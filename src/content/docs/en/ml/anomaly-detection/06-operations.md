@@ -1,16 +1,18 @@
 ---
 title: "Checking Elasticsearch ML jobs and datafeeds when alerts stop"
 description: "A restart can leave earlier gaps. Compare source records with finalized buckets to decide whether to replay data or check rule runs and delivery."
-translatedFrom: 210861f9cb5f90f9c44278d512d9f2bda2c55391
+translatedFrom: 3af3a2c2f879c2282555d7fb591ab48f7d7e2ae5
 sidebar:
   label: 06. Operations checklist
   order: 6
 ---
 
-Latency spiked on the order server, but the on-call engineer got no notification. The datafeed stopped and is running again. Before handing over the shift, should you replay the spike or investigate the alerting rule?
+Just before handoff, you find a 900 ms request in the order server logs. No notification arrived. The datafeed is running again after a stop. The source and the finalized bucket both show two requests for those five minutes. Was the slow request one of the two the job processed?
+
+First, see if you can trace the request ID in the input the job received. If the slow request was missing and could change your assessment, replay the interval in a separate job. If the job processed it, check which results the alerting rule evaluated.
 
 :::note[Scope]
-This checklist covers real-time anomaly detection jobs and Kibana Classic Alerting on Elasticsearch and Kibana 9.x. The documentation and subscription tables for [self-managed deployments](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) were checked on December 23, 2026. Anomaly detection alerting rules require Platinum or Enterprise.Only existing self-managed Platinum customers can renew or expand that subscription. Check the subscription and permissions for your notification connector separately.
+This checklist covers real-time anomaly detection jobs and Kibana Classic Alerting on Elasticsearch and Kibana 9.x. The documentation and subscription tables for [self-managed deployments](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) were checked on December 23, 2026. Anomaly detection alerting rules require Platinum or Enterprise. Only existing self-managed Platinum customers can renew or expand that subscription. Check the subscription and permissions for your notification connector separately.
 
 The rule execution examples come from the [Elastic Cloud Hosted 9.6.0 lab](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested) and a local replay of synthetic data on 9.6.0.
 :::
@@ -40,9 +42,12 @@ Both runs on self-managed Elasticsearch 9.6.0 Trial gave the same counts. Moving
 What if the handoff omits the 00:15 row? In the second case, the total stays at 12. Record zero only if the result shows `event_count: 0`. If the row is missing, mark that interval unverified. Each request with `size=12` returns at most 12 buckets. Split longer intervals into smaller windows and check for missing or duplicate rows by job ID and bucket start time.
 
 1. Read `state` in both the [job stats](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats) and the [datafeed stats](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-datafeed-stats). Investigate a `stopped` datafeed during scheduled real-time monitoring. A historical run that reached its specified `end` should stop. When the feed is `started`, `running_state.search_interval` shows the latest search interval. It cannot confirm coverage of an earlier interval.
-2. Query the source using the datafeed’s time field and filters. Compare each interval’s count with the `timestamp` and `event_count` of the corresponding [finalized bucket](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets). Check `data_counts.latest_record_timestamp` for the latest input. For [aggregated input](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation), check how many raw events each row represents. If the job covers multiple servers, look up the order server’s request IDs and latency values separately. The bucket total cannot tell you which servers contributed.
-3. If expected input is missing after allowing for `query_delay` and the polling interval, or if `model_size_stats.memory_status` is `hard_limit`, use [Failures and recovery](#failures-and-recovery) to decide whether to replay the interval. A zero count may be correct if the server received no requests. Check with the service owner whether expected traffic stopped.
-4. Once you can account for that server’s input, check the rule’s result type, filters, score at evaluation time and threshold. If the result qualified, check which runs succeeded and how many matched in succession. If an alert opened, verify connector execution and receipt at the destination. Record the interval, job ID, last finalized bucket, score, threshold, run times, alert creation and notification receipt in the handoff. Mark missing evidence as unknown.
+2. Query the source using the datafeed’s time field and filters. Compare each interval’s count with the `timestamp` and `event_count` of the corresponding [finalized bucket](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets). Check `data_counts.latest_record_timestamp` for the latest input. For [aggregated input](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation), use the field named by `summary_count_field_name` to check how many raw events each row represents.
+3. Find the order server’s request ID and latency in the source. If you retained a request-level copy of the input sent to the job, compare the latency for that ID. If all you have is the current source and the bucket count, mark that request’s processing status as **unverified** in the handoff.
+4. If expected input is missing after allowing for `query_delay` and the polling interval, or if `model_size_stats.memory_status` is `hard_limit`, use [Failures and recovery](#failures-and-recovery) to decide whether to replay the interval. A zero count may be correct if the server received no requests. Check with the service owner whether expected traffic stopped.
+5. Once you can account for that server’s input, check the rule’s result type, filters, score at evaluation time and threshold. If the result qualified, check which runs succeeded and how many matched in succession. If an alert opened, verify connector execution and receipt at the destination. Record the interval, job ID, last finalized bucket, score, threshold, run times, alert creation and notification receipt in the handoff. Mark missing evidence as unknown.
+
+Consider the slow order request again. Suppose the job processed requests A (100 ms) and B (900 ms) in the five minutes starting at 00:20 UTC. Their mean latency is 500 ms. Substitute C (100 ms) for B and the mean drops to 100 ms. The count stays at two even as the mean changes by 400 ms. This calculation cannot tell us the job’s anomaly score.
 
 In a [search test with five-minute windows](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/editorial-103/arrival-and-delivery), synthetic event B occurred 1 ms before the first window ended and arrived exactly when the next began. Each window included its start and excluded its end. Grouping by event time gave A and B in the first window and C in the second. Grouping by arrival time gave A first, then B and C. Both runs on self-managed Elasticsearch 9.6.0 Basic agreed. Look for the same ID in the next window before reporting a loss. This test did not run a datafeed.
 
@@ -238,7 +243,7 @@ Use the job and detector `description` fields to explain what you monitor and wh
 | `runtime_mappings` | Calculated fields used only within the datafeed. Handy for creating influencer fields. |
 | Permissions | With security enabled, [preview](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-preview-datafeed) uses the caller’s credentials. The running feed uses roles from its last creation or update. Check any secondary authorization credentials supplied. A successful preview alone cannot establish runtime access. |
 
-The [delayed data check](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-delayed-data-detection) compares recent finalized buckets with a fresh count of source documents. An annotation flags a discrepancy. You still need to verify whether the earlier analysis included the late documents. The check is unreliable if aggregations filter the data, if you use aggregations without setting `summary_count_field_name` to `doc_count`, or if you set that field without aggregations.
+The [delayed data check](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-delayed-data-detection) compares recent finalized buckets with a fresh count of source documents. An annotation flags a discrepancy. You still need to verify whether the earlier analysis included the late documents. The check is unreliable if aggregations filter the data or if you set `summary_count_field_name` without aggregations. To use the check with aggregated input, set `summary_count_field_name` to `doc_count`. If you specify a different field name, disable the delayed data check.
 
 ## Order for changing settings
 
@@ -266,11 +271,21 @@ A `hard_limit` value for `memory_status` indicates incomplete processing. Review
 For a `failed` job, record the job ID, node, failure time and message. Follow the [recovery procedure](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting) to force stop the datafeed, force close the job, reopen the job and start the datafeed. [Force closing](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-close-job) skips flushing buffers and saving a model snapshot. Use the normal shutdown procedure above for planned changes.
 If the failure recurs, pause retries and search the node logs for exceptions that include the job ID.
 
-After the restart, check the affected interval separately. If you set [`start`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed) earlier than the timestamp of the last processed record, the stopped datafeed resumes 1 ms after that record’s timestamp. For example, if the last processed record was at 00:20:00.000, setting `start` to 00:15 resumes processing at 00:20:00.001. A late document timestamped 00:15 still falls outside the search.
+For documents indexed while the feed was stopped, check the time field the job uses. If you set [`start`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed) earlier than the last processed record’s timestamp, the stopped datafeed resumes 1 ms after that timestamp.
 
-If that document could change the incident assessment, preserve the input and run a separate job starting with the training period before the incident. Compare both jobs and label the results separately in the handoff. [Reverting a model snapshot](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-revert-model-snapshot) with the defaults also leaves that interval closed to older input. Setting `delete_intervening_results: true` deletes results after the snapshot so you can resend the data. Check [which results you would lose](../05-noise-and-exceptions/#restoring-and-rerunning-models) before doing so.
+Suppose the last processed record had a timestamp of 00:20:00.000 UTC. Setting `start` to 00:15 UTC puts the lower bound at 00:20:00.001 UTC. Consider three documents indexed during the stop.
 
-The restart time above is a calculation based on the API documentation. The actual restart position and the effect of replaying late documents were outside the tests (unverified).
+| Document time field (UTC) | Search after restart |
+| --- | --- |
+| 00:19:59.999 | Excluded because it falls before the lower bound |
+| 00:20:00.000 | Excluded even with a different request ID because it shares the last record’s millisecond |
+| 00:20:00.001 | Eligible because it falls exactly on the lower bound |
+
+The last document must also match the filters and be searchable when the query runs. The table applies the documented time boundary. Verify actual processing after the restart.
+
+In [two runs on self-managed Elasticsearch 9.6.0 with a Trial license](https://github.com/Munsik/engineering-notes/tree/c5ffa1047b3c7a591ffa37d64ce4c331b3eeceb2/labs/editorial-103/identity-and-restart), we created a fresh five-minute count job each time. Call the first record’s timestamp T. After the feed stopped with one record processed, we added four documents at offsets of −1, 0, 1 and 2 ms from T. We requested a restart from T minus 1 ms up to, but excluding, T plus 2 ms. Both times, the cumulative count rose from one to two and the latest input timestamp advanced by 1 ms. Those statistics alone cannot identify an individual request.
+
+If a skipped document could change the incident assessment, preserve the input and run a separate job starting with the training period before the incident. Compare both jobs and label the results separately in the handoff. [Reverting a model snapshot](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-revert-model-snapshot) with the defaults also leaves that interval closed to older input. Setting `delete_intervening_results: true` deletes results after the snapshot so you can resend the data. Check [which results you would lose](../05-noise-and-exceptions/#restoring-and-rerunning-models) before doing so.
 
 Recheck detection quality in production the same way as in [validate before turning on alerts](#validate-before-turning-on-alerts). Just keep adding new incidents to the list.
 

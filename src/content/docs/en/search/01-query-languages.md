@@ -1,13 +1,15 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Choose a language the target API or UI supports. Compare matching IDs over the same time window to catch differences between word searches and whole-value comparisons."
-translatedFrom: 210861f9cb5f90f9c44278d512d9f2bda2c55391
+translatedFrom: 3af3a2c2f879c2282555d7fb591ab48f7d7e2ae5
 sidebar:
   label: 01. Choosing a query language
   order: 1
 ---
 
-A payment error appears in Discover but disappears in the application. Do you need to rewrite the Kibana Query Language (KQL) filter? You can keep it inside a Query DSL request and still control sorting and highlighting. Before switching, list the payment log IDs to include and exclude.
+Discover shows two payment errors. The application also shows two errors. You open yesterday’s and today’s logs and find an order error from yesterday in place of today’s payment error. Where would you look if the document IDs also matched?
+
+If the application needs sorting and highlighting, you can keep the Kibana Query Language (KQL) filter from Discover inside a Query DSL request to `_search`. For a table of error counts by service, apply the filter in ES|QL before you aggregate. In either case, use the source logs to decide which documents need attention and compare that list with the results before aggregation.
 
 :::note[Scope]
 - The examples target Elasticsearch and Kibana 9.5.x. We label the 9.6.0 results separately. We checked the documentation on December 21, 2026, and revisited row limits and multivalued fields on December 22. On December 23, we checked KQL options and how to identify partial results.
@@ -229,6 +231,31 @@ When you repeat the comparison, save the JSON responses alongside the IDs.
 - If the [SQL response](https://www.elastic.co/docs/reference/query-languages/sql/sql-pagination) contains a `cursor`, use it to fetch the next page. Collect all rows until the response omits the cursor.
 
 Even when every shard responds, `size` or `LIMIT` can leave IDs out. Keep the existing query until you have the full lists.
+
+### When two daily indices reuse an ID
+
+Consider the payment errors from the opening example. Suppose two fixed indices in one cluster use default routing. Each payment error document needs one investigation. Here are four sample records.
+
+| Source index | Payment error `_id` | Order error `_id` to exclude |
+| --- | --- | --- |
+| Yesterday, `logs-23` | `a` | `b` |
+| Today, `logs-24` | `b` | `c` |
+
+Filtering both days for payment errors gives you `a` and `b`. Taking every error from yesterday also gives you `a` and `b`. The second list misses today’s `b` in `logs-24`. **Reject the second query even though the counts and IDs agree.**
+
+In ES|QL, request [the index name and document ID](https://www.elastic.co/docs/reference/query-languages/esql/esql-metadata-fields) together. Suppose all four records are errors and `service.name` is a single-valued `keyword`. [Group by both fields](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by) to count the rows for each document.
+
+```esql
+FROM logs-23, logs-24 METADATA _index, _id
+| WHERE service.name == "payment"
+| STATS occurrences = COUNT(*) BY _index, _id
+```
+
+Expect one occurrence each of `(logs-23, a)` and `(logs-24, b)`. Reversing their order leaves the investigation list unchanged. If the response is partial, retrieve the full results again even if you see both pairs.
+
+In [two runs on self-managed Elasticsearch 9.6.0 with a Trial license](https://github.com/Munsik/engineering-notes/tree/c5ffa1047b3c7a591ffa37d64ce4c331b3eeceb2/labs/editorial-103/identity-and-restart), both filters returned one row for `a` and one for `b`. The second filter changed the source of `b` from `logs-24` to `logs-23`.
+
+With [custom routing](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field), different shards of the same index can contain the same `_id`. In that case, use an event identifier you have verified is unique in the source. If several logs describe one payment and you investigate each payment once, group by payment ID.
 
 ## A document with two tags
 
