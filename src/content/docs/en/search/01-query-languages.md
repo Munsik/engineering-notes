@@ -1,7 +1,7 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Choose a language the target API or UI supports. Compare matching IDs over the same time window to catch differences between word searches and whole-value comparisons."
-translatedFrom: aaf1a602cdad6f14d05534ac6107ed60d5eb5cff
+translatedFrom: 8ea8a54fdd264ad9eb4f4b6fadae8843f34b5d85
 sidebar:
   label: 01. Choosing a query language
   order: 1
@@ -182,7 +182,7 @@ To reuse one condition across features, you need to know which language each fea
 
 Inspect saved dashboard and rule queries separately. For example, an Elasticsearch query rule reads only the four DSL fields listed above. Pasting an entire `_search` request into the rule leaves `size` and `sort` unused. After choosing a query type in the editor below, check the rule’s time window and how many documents it sends to actions.
 
-Check licensing and execution privileges for each feature. Even if your ES|QL query runs on Basic, using it as a tool in [Agent Builder](https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder) on the Elastic Stack requires an Enterprise subscription.
+On December 24, 2026, the self-managed subscription matrix listed single-cluster ES|QL and the SQL API under Basic. Check where you plan to run the query. Basic excludes Watcher. The matrix lists SLOs and anomaly detection jobs under Platinum and Enterprise. Self-managed Platinum is for existing customers only. Elastic Workflows is listed under Enterprise. Check execution privileges separately. Even if your ES|QL query runs on Basic, using it as a tool in [Agent Builder](https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder) on the Elastic Stack requires an Enterprise subscription.
 
 ![Creating an Elasticsearch query rule. One rule type offers KQL or Lucene, Query DSL and ES|QL.](../../../../assets/search/es-query-rule-query-type.jpg)
 
