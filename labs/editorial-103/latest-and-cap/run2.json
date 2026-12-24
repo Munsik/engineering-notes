@@ -1,0 +1,645 @@
+{
+  "input": [
+    [
+      "doc",
+      0.8,
+      0.7
+    ],
+    [
+      "base",
+      0.9,
+      0.8
+    ],
+    [
+      "doc",
+      0.95,
+      0.9
+    ]
+  ],
+  "run": 2,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "?filter_path=version.number",
+      null,
+      null,
+      200,
+      {
+        "version": {
+          "number": "9.6.0"
+        }
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.status,license.type",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "scores",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "@timestamp": {
+              "type": "date"
+            },
+            "variant": {
+              "type": "keyword"
+            },
+            "correctness": {
+              "type": "double"
+            },
+            "attribution": {
+              "type": "double"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "scores"
+      }
+    ],
+    [
+      "PUT",
+      "scores/_doc/0?refresh=true",
+      {
+        "@timestamp": 1767225600000,
+        "variant": "doc",
+        "correctness": 0.8,
+        "attribution": 0.7
+      },
+      null,
+      201,
+      {
+        "_index": "scores",
+        "_id": "0",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM scores | SORT @timestamp DESC | LIMIT 1 | WHERE correctness < 0.9 OR attribution < 0.8 | KEEP variant, correctness, attribution"
+      },
+      null,
+      200,
+      {
+        "took": 375,
+        "is_partial": false,
+        "completion_time_in_millis": 1798076407151,
+        "documents_found": 1,
+        "values_loaded": 4,
+        "rows_emitted": 12,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 19675664,
+        "driver_nanos": 28202082,
+        "start_time_in_millis": 1798076406776,
+        "expiration_time_in_millis": 1798508407121,
+        "columns": [
+          {
+            "name": "variant",
+            "type": "keyword"
+          },
+          {
+            "name": "correctness",
+            "type": "double"
+          },
+          {
+            "name": "attribution",
+            "type": "double"
+          }
+        ],
+        "values": [
+          [
+            "doc",
+            0.8,
+            0.7
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM scores | WHERE variant == \"doc\" | SORT @timestamp DESC | LIMIT 1 | WHERE correctness < 0.9 OR attribution < 0.8 | KEEP variant, correctness, attribution"
+      },
+      null,
+      200,
+      {
+        "took": 14,
+        "is_partial": false,
+        "completion_time_in_millis": 1798076407246,
+        "documents_found": 1,
+        "values_loaded": 4,
+        "rows_emitted": 12,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1939877,
+        "driver_nanos": 1828377,
+        "start_time_in_millis": 1798076407232,
+        "expiration_time_in_millis": 1798508407121,
+        "columns": [
+          {
+            "name": "variant",
+            "type": "keyword"
+          },
+          {
+            "name": "correctness",
+            "type": "double"
+          },
+          {
+            "name": "attribution",
+            "type": "double"
+          }
+        ],
+        "values": [
+          [
+            "doc",
+            0.8,
+            0.7
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "scores/_doc/1?refresh=true",
+      {
+        "@timestamp": 1767225660000,
+        "variant": "base",
+        "correctness": 0.9,
+        "attribution": 0.8
+      },
+      null,
+      201,
+      {
+        "_index": "scores",
+        "_id": "1",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM scores | SORT @timestamp DESC | LIMIT 1 | WHERE correctness < 0.9 OR attribution < 0.8 | KEEP variant, correctness, attribution"
+      },
+      null,
+      200,
+      {
+        "took": 10,
+        "is_partial": false,
+        "completion_time_in_millis": 1798076407371,
+        "documents_found": 1,
+        "values_loaded": 4,
+        "rows_emitted": 9,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 2321957,
+        "driver_nanos": 2579832,
+        "start_time_in_millis": 1798076407361,
+        "expiration_time_in_millis": 1798508407322,
+        "columns": [
+          {
+            "name": "variant",
+            "type": "keyword"
+          },
+          {
+            "name": "correctness",
+            "type": "double"
+          },
+          {
+            "name": "attribution",
+            "type": "double"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM scores | WHERE variant == \"doc\" | SORT @timestamp DESC | LIMIT 1 | WHERE correctness < 0.9 OR attribution < 0.8 | KEEP variant, correctness, attribution"
+      },
+      null,
+      200,
+      {
+        "took": 12,
+        "is_partial": false,
+        "completion_time_in_millis": 1798076407438,
+        "documents_found": 1,
+        "values_loaded": 4,
+        "rows_emitted": 12,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1057418,
+        "driver_nanos": 961583,
+        "start_time_in_millis": 1798076407426,
+        "expiration_time_in_millis": 1798508407322,
+        "columns": [
+          {
+            "name": "variant",
+            "type": "keyword"
+          },
+          {
+            "name": "correctness",
+            "type": "double"
+          },
+          {
+            "name": "attribution",
+            "type": "double"
+          }
+        ],
+        "values": [
+          [
+            "doc",
+            0.8,
+            0.7
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "scores/_doc/2?refresh=true",
+      {
+        "@timestamp": 1767225720000,
+        "variant": "doc",
+        "correctness": 0.95,
+        "attribution": 0.9
+      },
+      null,
+      201,
+      {
+        "_index": "scores",
+        "_id": "2",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM scores | SORT @timestamp DESC | LIMIT 1 | WHERE correctness < 0.9 OR attribution < 0.8 | KEEP variant, correctness, attribution"
+      },
+      null,
+      200,
+      {
+        "took": 14,
+        "is_partial": false,
+        "completion_time_in_millis": 1798076407588,
+        "documents_found": 1,
+        "values_loaded": 4,
+        "rows_emitted": 9,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1113335,
+        "driver_nanos": 1224541,
+        "start_time_in_millis": 1798076407574,
+        "expiration_time_in_millis": 1798508407522,
+        "columns": [
+          {
+            "name": "variant",
+            "type": "keyword"
+          },
+          {
+            "name": "correctness",
+            "type": "double"
+          },
+          {
+            "name": "attribution",
+            "type": "double"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM scores | WHERE variant == \"doc\" | SORT @timestamp DESC | LIMIT 1 | WHERE correctness < 0.9 OR attribution < 0.8 | KEEP variant, correctness, attribution"
+      },
+      null,
+      200,
+      {
+        "took": 7,
+        "is_partial": false,
+        "completion_time_in_millis": 1798076407663,
+        "documents_found": 1,
+        "values_loaded": 4,
+        "rows_emitted": 9,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1000043,
+        "driver_nanos": 901042,
+        "start_time_in_millis": 1798076407656,
+        "expiration_time_in_millis": 1798508407522,
+        "columns": [
+          {
+            "name": "variant",
+            "type": "keyword"
+          },
+          {
+            "name": "correctness",
+            "type": "double"
+          },
+          {
+            "name": "attribution",
+            "type": "double"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "PUT",
+      "_cluster/settings",
+      {
+        "persistent": {
+          "xpack.ml.max_model_memory_limit": "64mb"
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "persistent": {
+          "xpack": {
+            "ml": {
+              "max_model_memory_limit": "64mb"
+            }
+          }
+        },
+        "transient": {}
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/auto?filter_path=job_id,analysis_limits,error,status",
+      {
+        "data_description": {
+          "time_field": "ts"
+        },
+        "analysis_config": {
+          "bucket_span": "15m",
+          "detectors": [
+            {
+              "function": "count"
+            }
+          ]
+        }
+      },
+      null,
+      200,
+      {
+        "job_id": "auto",
+        "analysis_limits": {
+          "model_memory_limit": "64mb",
+          "categorization_examples_limit": 4
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/exact?filter_path=job_id,analysis_limits,error,status",
+      {
+        "data_description": {
+          "time_field": "ts"
+        },
+        "analysis_config": {
+          "bucket_span": "15m",
+          "detectors": [
+            {
+              "function": "count"
+            }
+          ]
+        },
+        "analysis_limits": {
+          "model_memory_limit": "64mb"
+        }
+      },
+      null,
+      200,
+      {
+        "job_id": "exact",
+        "analysis_limits": {
+          "model_memory_limit": "64mb",
+          "categorization_examples_limit": 4
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/over?filter_path=job_id,analysis_limits,error,status",
+      {
+        "data_description": {
+          "time_field": "ts"
+        },
+        "analysis_config": {
+          "bucket_span": "15m",
+          "detectors": [
+            {
+              "function": "count"
+            }
+          ]
+        },
+        "analysis_limits": {
+          "model_memory_limit": "65mb"
+        }
+      },
+      null,
+      400,
+      {
+        "error": {
+          "root_cause": [
+            {
+              "type": "status_exception",
+              "reason": "model_memory_limit [65mb] must be less than the value of the xpack.ml.max_model_memory_limit setting [64mb]"
+            }
+          ],
+          "type": "status_exception",
+          "reason": "model_memory_limit [65mb] must be less than the value of the xpack.ml.max_model_memory_limit setting [64mb]"
+        },
+        "status": 400
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/_all?filter_path=jobs.job_id,jobs.analysis_limits",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "job_id": "auto",
+            "analysis_limits": {
+              "model_memory_limit": "64mb",
+              "categorization_examples_limit": 4
+            }
+          },
+          {
+            "job_id": "exact",
+            "analysis_limits": {
+              "model_memory_limit": "64mb",
+              "categorization_examples_limit": 4
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "_cluster/settings",
+      {
+        "persistent": {
+          "xpack.ml.max_model_memory_limit": "32mb"
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "persistent": {
+          "xpack": {
+            "ml": {
+              "max_model_memory_limit": "32mb"
+            }
+          }
+        },
+        "transient": {}
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/newjob?filter_path=job_id,analysis_limits,error,status",
+      {
+        "data_description": {
+          "time_field": "ts"
+        },
+        "analysis_config": {
+          "bucket_span": "15m",
+          "detectors": [
+            {
+              "function": "count"
+            }
+          ]
+        }
+      },
+      null,
+      200,
+      {
+        "job_id": "newjob",
+        "analysis_limits": {
+          "model_memory_limit": "32mb",
+          "categorization_examples_limit": 4
+        }
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/_all?filter_path=jobs.job_id,jobs.analysis_limits",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "job_id": "auto",
+            "analysis_limits": {
+              "model_memory_limit": "64mb",
+              "categorization_examples_limit": 4
+            }
+          },
+          {
+            "job_id": "exact",
+            "analysis_limits": {
+              "model_memory_limit": "64mb",
+              "categorization_examples_limit": 4
+            }
+          },
+          {
+            "job_id": "newjob",
+            "analysis_limits": {
+              "model_memory_limit": "32mb",
+              "categorization_examples_limit": 4
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "_cluster/settings",
+      {
+        "persistent": {
+          "xpack.ml.max_model_memory_limit": null
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "persistent": {},
+        "transient": {}
+      }
+    ]
+  ]
+}
