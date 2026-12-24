@@ -1,7 +1,7 @@
 ---
 title: "Building RAG context with permissions and citations"
 description: "A relevant document can still leave the answer out of the prompt. Enforce user permissions and inspect the passages, sources and dates the model receives."
-translatedFrom: 2da427dcb54dddf9c1f7f747f0daa692ca60dd60
+translatedFrom: 590c68b433b43c2d71a4a010bb2b2955f7d61530
 sidebar:
   label: 07. LLM context assembly
   order: 7
@@ -98,7 +98,7 @@ POST lab-rl-a4b/_search
 }
 ```
 
-The [diversify retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/diversify-retriever) has been in technical preview since Stack 9.3. Test it separately if near-duplicates dominate. For `semantic_text` with dense embeddings, supply `query_vector` or `query_vector_builder`. The experiment did not use this retriever. Request only the fields you need in `_source`.
+The [diversify retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/diversify-retriever) has been in preview since Stack 9.3. Test it separately if near-duplicates dominate. For `semantic_text` with dense embeddings, supply `query_vector` or `query_vector_builder`. The experiment did not use this retriever. Request only the fields you need in `_source`.
 
 Check where the application reads the text. The example above uses fragments from `highlight`. In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/ee45ee6eb223811174e7309b184627f8afebb492/labs/editorial-103/bucket-and-source), we searched for `apply` in two sections without highlighting. Restricting the [returned fields](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrieve-selected-fields) to `_source: ["section"]` kept both IDs but omitted the sentence about the Monday extension. Adding `body` back restored the sentence in both runs. The test stopped at the search response.
 
@@ -204,7 +204,7 @@ The `all` key initially returned sections about external storage, account lockou
 
 The test key had `feature_agentBuilder.read`, `feature_actions.read`, `monitor_inference`, `read` and `view_index_metadata`. Mapping inspection requires `view_index_metadata`. Calls to the Elasticsearch Inference API require `monitor_inference`.
 
-Operational topics for Agent Builder, such as user permissions, schedules and switching the connected LLM, continue in [09](../09-agents-in-production/). The same permission principle applies when you expose the tool to other agents through the MCP server. The test excluded [Context Engine](https://www.elastic.co/docs/explore-analyze/ai-features/context-engine), a preview feature in Stack 9.6.
+Operational topics for Agent Builder, such as user permissions, schedules and switching the connected LLM, continue in [09](../09-agents-in-production/). The same permission principle applies when you expose the tool to other agents through the MCP server. The test excluded [Context Engine](https://www.elastic.co/docs/explore-analyze/ai-features/context-engine), an experimental feature on Stack 9.6 and later and on Serverless.
 
 ## Logging and failure analysis
 
