@@ -1719,3 +1719,7 @@ id	url	resolved	response_sha256	extracted_characters
 1718	https://docs.rsyslog.com/doc/reference/parameters/imudp-ruleset.html		dd5e82bc2a513ab5b65d423bcb8cd512f977a848f7b08356b19c830a80d4372b	851
 1719	https://docs.rsyslog.com/doc/reference/parameters/imudp-rcvbufsize.html		18816096d36c86b3172bbe0d1a63260140c9bfe3741ff99764de6bc7c403305e	1493
 1720	https://docs.rsyslog.com/doc/concepts/queues.html		b5ca1104182b38c758b79976db216c754cec5c52785d0f8bb8ccf255afba6c36	39163
+1721	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-data-lifecycle		3fb467e0eb3898502bae181f1cbaeca766f4accdbf643de598bd41c45e24d271	4053
+1722	https://github.com/Munsik/engineering-notes/tree/1529192e3647b7408def5ec0ba0f0e2ff0a3f4d6/labs/editorial-103/routing-and-identity	1529192e3647b7408def5ec0ba0f0e2ff0a3f4d6:labs/editorial-103/routing-and-identity	552cb054642631ba162207260880411a64f69de61fcc1a4a28e687d7c33e9e26	139
+1723	https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-shards-capacity-issues		e14b70985aaefa9df6cac7a6a5c8478c15f2613f6fbbc0914be5059368c8a71c	5478
+1724	https://www.elastic.co/docs/manage-data/migrate/migrate-data-using-reindex-api		4aefd0467103251fff59c7e63f05731c041751aa4a7ad234532b6c5923d94567	5638
