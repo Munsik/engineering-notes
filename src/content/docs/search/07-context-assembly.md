@@ -101,7 +101,7 @@ POST lab-rl-a4b/_search
 }
 ```
 
-[diversify retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/diversify-retriever)는 Stack 9.3부터 기술 미리보기(technical preview)로 제공됩니다. 별도 환경에서 시험하세요. dense embedding을 쓰는 `semantic_text`에서는 `query_vector` 또는 `query_vector_builder`를 지정합니다. 위 실험에서는 쓰지 않았습니다. `_source`에는 필요한 필드만 요청하세요.
+[diversify retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/diversify-retriever)는 Stack 9.3부터 미리보기(Preview)로 제공됩니다. 별도 환경에서 시험하세요. dense embedding을 쓰는 `semantic_text`에서는 `query_vector` 또는 `query_vector_builder`를 지정합니다. 위 실험에서는 쓰지 않았습니다. `_source`에는 필요한 필드만 요청하세요.
 
 검색 응답에서 본문을 어디로 받는지도 확인하세요. 위 예제는 `highlight`에서 본문 조각을 읽습니다. [별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/ee45ee6eb223811174e7309b184627f8afebb492/labs/editorial-103/bucket-and-source)에서는 강조 표시 없이 `apply`가 들어간 두 절을 검색했습니다. [응답 필드](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrieve-selected-fields)를 `_source: ["section"]`으로 제한하자 두 ID는 그대로였지만 월요일까지 연장할 수 있다는 문장이 빠졌습니다. `body`를 다시 포함하자 두 회차 모두 문장이 돌아왔습니다. 이 시험은 검색 응답까지만 확인했습니다.
 
@@ -207,7 +207,7 @@ POST kbn:/api/agent_builder/tools
 
 키에 `feature_agentBuilder.read`, `feature_actions.read`, `monitor_inference`, `read`, `view_index_metadata`를 부여했습니다. 이는 실험 설정입니다. mapping 조회에는 `view_index_metadata`가 필요하고 Elasticsearch Inference API를 호출할 때는 `monitor_inference`가 필요합니다.
 
-Agent Builder를 쓰는 사용자 권한, 스케줄, 연결 LLM 교체 같은 운영 문제는 [09](../09-agents-in-production/)에서 이어서 다룹니다. MCP server로 다른 agent에 같은 tool을 내보낼 때도 권한 원칙은 같습니다. [Context Engine](https://www.elastic.co/docs/explore-analyze/ai-features/context-engine)은 Stack 9.6부터 프리뷰로 제공하며 이 시험에서는 쓰지 않았습니다.
+Agent Builder를 쓰는 사용자 권한, 스케줄, 연결 LLM 교체 같은 운영 문제는 [09](../09-agents-in-production/)에서 이어서 다룹니다. MCP server로 다른 agent에 같은 tool을 내보낼 때도 권한 원칙은 같습니다. [Context Engine](https://www.elastic.co/docs/explore-analyze/ai-features/context-engine)은 Stack 9.6 이상과 Serverless에서 실험 단계(Experimental)입니다. 이 시험에서는 쓰지 않았습니다.
 
 ## 기록과 실패 분석
 
