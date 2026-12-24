@@ -83,7 +83,7 @@ flowchart LR
 
 | # | 상황 | 놓치기 쉬운 점 | 확인할 job | 당직자 판단 |
 | --- | --- | --- | --- | --- |
-| 1 | 금요일 22시, 2라인 설비 I/F의 수신 스레드가 멈춤. 프로세스, CPU, 메모리 정상, ERROR 로그 없음. 다음 날 아침에야 Track-out 9시간 0건을 발견 | 오류 건수와 CPU 상한만으로는 수신 중단을 놓칠 수 있습니다. | L3, A2(건수 급감), H6 | MES 원장에 완료 실적이 있으면 수집 경로부터 확인합니다. |
+| 1 | 금요일 22시, 2라인 설비 I/F의 수신 스레드가 멈춤. 프로세스, CPU, 메모리 정상, ERROR 로그 없음. 다음 날 아침에야 Track-out 9시간 0건을 발견 | 오류 건수와 CPU 상한만으로는 수신 중단을 놓칠 수 있습니다. | L3, A2(서비스별 Track-out 건수), H6 | MES 원장에 2라인의 완료 실적이 있으면 수집 경로부터 확인합니다. |
 | 2 | 배포 직후 특정 Lot의 Track-in 요청 하나가 DB 락 재시도를 반복. 15분 동안 같은 WARN 수천 건, APM에 처음 보는 `LockTimeoutException` | 로그량 알림은 울리지만, 전체 장애인지 요청 하나의 문제인지 가리려면 로그를 직접 뒤져야 합니다. | L1, A3 | 같은 `trace.id`가 보이면 다른 요청의 실패율도 확인한 뒤 단일 요청 문제인지 판단합니다. |
 | 3 | 오전 10시 DB 스토리지 응답 저하. 10분 뒤 Track-in 평균 응답이 0.3초에서 2초로, DB 서버 iowait 상승 | 알림이 화면마다 따로 울려 원인 판단이 늦습니다. | A4, A2, H3 | overall score로 조사할 구간을 고르고 작업별 시각을 대조합니다. |
 | 4 | AP 서버 12대 중 1대의 메모리가 매일 2%씩 상승, 2주 뒤 OOM | 고정 임계값에 닿기 전까지 신호가 없습니다. | H1, H5 | 개별 추세와 동료 편차를 확인합니다. 완만한 상승을 모델이 학습할 수도 있습니다. |
@@ -786,7 +786,11 @@ PUT _ml/anomaly_detectors/mes-log-heartbeat-drop
 
 ### A2. 핵심 MES 트랜잭션 `mes-apm-key-tx`
 
-서비스 평균이 그대로여도 Track-out만 줄 수 있습니다. 시나리오 1과 3에서는 Track-in, Track-out, Lot Start를 따로 봅니다.
+시나리오 1과 3에서 A2는 서비스별로 Track-in, Track-out, Lot Start를 따로 봅니다. 아래 [`composite` 집계](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-composite-aggregation)는 1분 단위로 `service.name`과 `transaction.name`이 같은 APM 메트릭 문서를 묶습니다. 두 라인이 모두 `mes-core`에서 `TrackOut`을 처리한다면 1라인의 요청이 늘어 2라인의 감소분을 가릴 수 있습니다.
+
+**A2에서 건수 급감 경보가 없어도 2라인을 확인하세요.** 같은 15분 동안 MES 원장에 남은 2라인의 완료 실적과 해당 설비의 `labels.eqp_id`로 찾은 `TRACK_OUT COMPLETED` 수신 기록을 대조하세요. L3는 설비별로 Heartbeat까지 합산하므로 이때는 원본 로그에서 완료 메시지만 골라 봅니다.
+
+[집계 키를 확인한 합성 실험](https://github.com/Munsik/engineering-notes/tree/4cf6815698da8f344f784ed2fb2b49beec938d00/labs/editorial-103/lines-and-handlers)에서는 완료 한 건을 문서 하나로 두고 15분 동안 매분 두 라인에 한 건씩 배정했습니다. 2라인의 표지만 모두 1라인으로 바꾸면 2라인의 기록은 15건에서 0건으로 줄어듭니다. 그런데 서비스와 거래 이름으로 묶은 결과는 매분 두 건으로 같았습니다. Elasticsearch 9.6.0 체험판에서 두 번 확인한 집계 결과입니다. 실제 생산 중단이나 ML 경보 발생 여부는 시험하지 않았습니다.
 
 Elastic APM 제공 job의 detector 4종(Latency, Throughput, 실패율, 건수 급감)을 트랜잭션 이름 단위로 적용했습니다([apm_transaction](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/apm_transaction/ml), [07장](../07-scenarios/#apm-서비스-핵심-지표-4종)). 원본은 1분 단위로 미리 집계된 APM transaction metrics이고, Latency 단위는 마이크로초입니다. 트랜잭션 종류가 APM Server 한도를 넘으면 초과분이 `_other`로 묶이므로([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)), 핵심 트랜잭션 이름이 그대로 남아 있는지 먼저 확인하세요.
 

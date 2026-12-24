@@ -69,7 +69,20 @@ PUT _ingest/pipeline/logs-nginx.access@custom
 }
 ```
 
-integration의 pipeline 자체를 고치면 integration을 업그레이드할 때 덮어씁니다. 보완은 항상 `@custom`에 넣습니다.
+integration을 업그레이드하면 관리형 pipeline을 직접 수정한 내용은 덮어씁니다. 위 예시는 `labels.site`가 없어도 되는 경우에만 쓰세요. 사이트별로 장애를 집계한다면 이 필드는 필수입니다. `set`이 실패해도 `ignore_failure: true`이면 다음 단계로 넘어가므로, 일부 장애가 집계에서 빠질 수 있습니다.
+
+### 파싱에 실패해도 다음 단계를 실행할까?
+
+`dissect`로 사용자명을 추출한 뒤 로그인 이벤트를 분류한다고 가정해 보세요. [Elastic의 오류 처리 예제](https://www.elastic.co/docs/manage-data/ingest/transform-enrich/error-handling)에서는 같은 파싱 오류라도 [`on_failure`를 두는 위치](https://www.elastic.co/docs/manage-data/ingest/transform-enrich/ingest-pipelines)에 따라 분류 결과가 달라집니다.
+
+- 원문에서 로그인 여부를 따로 확인할 수 있다면 `dissect`의 `on_failure`에서 `event.kind`를 `pipeline_error`로 표시하세요. 오류 처리가 성공하면 뒤의 분류 단계도 실행됩니다.
+- 분류에 파싱 결과가 꼭 필요하다면 processor에서 예외를 처리하지 않고 pipeline의 `on_failure`에서 표시하세요. 해당 pipeline의 나머지 단계는 실행되지 않습니다.
+
+두 경우 모두 예외를 처리하고 색인에 성공하면 그 오류는 failure store에 남지 않습니다. 파서가 만들지 못한 필드도 [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)에 기록되지 않습니다. 이 필드는 색인 과정에서 제외된 필드 이름을 담습니다. 색인 단계에서 생긴 매핑 충돌은 ingest의 `on_failure`로 처리할 수 없습니다.
+
+[별도 모의 실험](https://github.com/Munsik/engineering-notes/tree/4cf6815698da8f344f784ed2fb2b49beec938d00/labs/editorial-103/lines-and-handlers)에서는 Elasticsearch 9.6.0 체험판의 `_simulate` API로 `grok` 뒤에 `continued` 표시를 넣었습니다. 정상 입력은 두 경로 모두 이름과 표시가 남았습니다. 패턴에 맞지 않는 입력은 두 번 모두 `grok`에서 오류를 처리했을 때만 후속 표시가 남았고, 어느 경로에서도 이름은 생기지 않았습니다. 모의 응답으로는 색인 성공 여부를 알 수 없습니다.
+
+시험용 스트림에 정상 입력과 패턴이 맞지 않는 입력을 한 건씩 보내세요. 두 입력 모두 처음에는 `event.category`가 없다고 가정합니다. 오류가 난 ID에서 `event.kind`가 `pipeline_error`인지, 뒤의 분류 단계가 `event.category`에 `authentication`을 추가했는지 확인하면 어느 경로를 거쳤는지 구분할 수 있습니다.
 
 <span id="실패한-문서는-어디로-가나"></span>
 
@@ -77,7 +90,7 @@ integration의 pipeline 자체를 고치면 integration을 업그레이드할 �
 
 | 실패 지점 | 기본 동작 | 남기는 방법 |
 | --- | --- | --- |
-| ingest pipeline에서 처리하지 못한 오류 | failure store가 꺼져 있으면 문서를 거부합니다. 수집기의 후속 조치는 문서별 응답에 따라 달라집니다. | processor의 `on_failure`, pipeline 수준 `on_failure`, failure store |
+| ingest pipeline에서 처리하지 못한 오류 | failure store가 꺼져 있으면 문서를 거부합니다. 수집기의 후속 조치는 문서별 응답에 따라 달라집니다. | failure store가 켜진 데이터 스트림에서 항목 응답의 `"failure_store": "used"`를 확인합니다. |
 | 객체 필드에 문자열 입력 | 문서 거부. 이 구조 오류에는 `ignore_malformed`가 적용되지 않음 | failure store에서 원문과 필드 타입 확인 |
 | 색인에서 일부 값을 제외한 경우(`ignore_above`, `ignore_malformed`) | 문서는 저장되지만 제외한 값으로는 검색할 수 없음 | `_ignored` 필드에 기록. Data Set Quality(beta)의 degraded document |
 | Logstash Elasticsearch output의 문서별 400, 404 | DLQ가 켜져 있으면 DLQ, 아니면 경고 로그만 남기고 버림 | Logstash DLQ |
@@ -116,7 +129,7 @@ integration의 pipeline 자체를 고치면 integration을 업그레이드할 �
 | --- | --- |
 | 보낸 문서 | 300건(정상 240, 객체 자리에 문자열이 온 mapping 실패 30, dissect 패턴이 맞지 않는 pipeline 실패 30) |
 | 적재 직후 | data stream 정상 예상 240건(직후 실측값 없음). failure store 60건(`document_parsing_exception` 30, `find_match` 30). 30건은 `error.pipeline` 없음 |
-| 원인 수정 | default pipeline의 dissect에 `ignore_failure`, 재처리 pipeline에서 문자열 `response`를 `labels.response_raw`로 이름 변경 |
+| 재처리 설정 | default pipeline의 dissect에 `ignore_failure`, 재처리 pipeline에서 문자열 `response`를 `labels.response_raw`로 이름 변경 |
 | reindex | 60건 모두 `created`, 실패 0 |
 | 재처리 뒤 | data stream 300건 |
 
@@ -172,7 +185,11 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 
 로컬 9.6.0에서 300건 중 pipeline 실패 30건과 mapping 실패 30건을 만들었습니다. 두 차례 모두 수정 후 reindex의 `created ÷ total`은 60/60, 충돌과 실패는 0건, 데이터 스트림은 최종 300건이었습니다. 원문을 `labels.response_raw`에 둔 30건과 `user.name`이 있는 270건도 확인했습니다.
 
-사용자 필드를 검색할 수 있는 문서의 비율은 270/300(90%)입니다. 사용자별로 집계해야 한다면 나머지 30건의 원문을 확인할 때까지 완료 판정을 보류하세요. 과거 실패 기록도 두 번 모두 60건씩 남았습니다. 새 실패는 발생 시각과 오류 유형으로 구분합니다. 중복 재실행이나 파서 간 처리량은 이 수치로 비교할 수 없습니다.
+[`exists` 쿼리](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-exists-query)로 `user.name`을 찾은 비율은 270/300(90%)입니다. [입력 생성 코드](https://github.com/Munsik/engineering-notes/blob/ac83bfa770d747e9d510d3cc81a7216d834e983d/labs/ingest/failure-remediation/run.py)를 보면 `broken line 7` 같은 메시지 30건에는 처음부터 사용자명이 없었습니다. `ignore_failure`로 이 줄을 저장할 수는 있어도 같은 원문을 다시 파싱해서 사용자명을 알아낼 수는 없습니다.
+
+사용자명이 필수라면 집계 승인을 보류하세요. 원문에 이름이 있으면 추출 규칙을 고쳐 해당 ID에서 기대한 이름이 검색되는지 확인합니다. 원문에도 없으면 송신 측에서 보완한 기록을 받거나 집계에서 제외한 건수를 보고합니다. 두 회차의 집계값만으로는 각 ID의 이름이 맞았는지, 재실행 때 중복이 없을지 알 수 없습니다.
+
+두 회차 모두 과거 실패 기록 60건이 남았습니다. 복구 후 새로 생긴 오류를 셀 때는 rollover 전후의 인덱스와 실패 시각을 구분하세요.
 
 [일반 인덱스에 합성 로그 네 건을 보낸 별도 시험](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results)에서도 요청 상태만 보면 실패를 놓칩니다. Elasticsearch 9.6.0 Trial에서 두 번 모두 [Bulk 요청](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)은 HTTP 200이었지만 항목별 상태는 201, 400, 201, 201이었습니다. 정수 필드에 `pending`을 보낸 ID가 1인 항목만 정수로 고쳐 다시 넣고 네 ID와 값을 확인했습니다. 이 시험에서는 failure store를 쓰지 않았습니다.
 
@@ -196,7 +213,7 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 | integration이 있는 소스 | integration 그대로, 보완은 `@custom` |
 | integration이 없고 변환이 단순 | ingest pipeline(dissect 우선, 필요할 때만 grok) |
 | 외부 조회 enrich, 여러 출력 | Logstash |
-| 실패 문서를 보존해야 함 | 처리·매핑 오류는 failure store, Logstash의 문서별 400·404는 DLQ를 확인합니다. 409·429는 쓰기 응답을 따로 확인하세요. |
+| 실패 문서를 보존해야 함 | `on_failure`에서 남긴 표시는 대상 스트림에서 조회합니다. 미처리 예외와 매핑 오류는 활성화한 failure store에서, Logstash의 문서별 400·404는 활성화한 DLQ에서 확인합니다. 409·429는 쓰기 응답을 따로 확인하세요. |
 
 ## 참고 문서
 
