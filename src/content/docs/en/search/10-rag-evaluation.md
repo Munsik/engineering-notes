@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG and AI agent answers with three LLM judges"
 description: "A reviewer and GPT-5.2 each accepted 30 of 36 answers. GPT-5.2 missed a critical error. Compare verdicts on saved answers before switching judges."
-translatedFrom: 5247c4abd3397d278a3cf1d26f01db59e7909883
+translatedFrom: 9286d9fb6960b4d68f14642dcd3708365eba2cf7
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10
@@ -37,7 +37,7 @@ A reviewer found that the citations did not fully support six of the 36 baseline
 | GPT-5.2 | Emergency change registration (q17) | Office Wi-Fi password (u02) | 34/36 |
 | Gemini 3.0 Flash | None | Muting notifications during maintenance (q27) | 35/36 |
 
-The reviewer and GPT-5.2 agreed on 29 passes and five failures. GPT-5.2 missed the emergency change error (q17) and rejected the Wi-Fi answer the reviewer accepted (u02). The manual never says where to find the Wi-Fi password. The archive lacks the full rationales needed to explain the disagreements.
+The reviewer and GPT-5.2 each accepted 30 answers, but **the reviewer rejected the incorrect emergency change instructions (q17) and GPT-5.2 accepted them.** The reverse happened on the Wi-Fi question (u02). The reviewer accepted the answer and GPT-5.2 rejected it. They agreed on the other 34 answers, accepting 29 and rejecting five. The manual never says where to find the Wi-Fi password. The archive lacks the full rationales needed to explain the disagreements.
 
 Sonnet 5 and Gemini even had the same agreement rate. If a single mistake in emergency change instructions can block a release, either Sonnet 5 or GPT-5.2 alone would have missed the problem here. With Gemini, someone would need to review the rejected answer about muting notifications.
 
