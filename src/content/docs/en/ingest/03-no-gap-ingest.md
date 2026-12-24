@@ -1,7 +1,7 @@
 ---
 title: "Reducing log loss during Elastic Agent and Logstash restarts"
 description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
-translatedFrom: 70bd1ff3864b4bbccf2dc059c199bca2014a5946
+translatedFrom: 1ed2838d35487fd23a61790646d5968eb9186f71
 sidebar:
   label: 03. Gap-free ingest
   order: 3
@@ -65,6 +65,8 @@ flowchart LR
 
 Patterns 1 and 3 start by changing Agent's output from Elasticsearch to Logstash or Kafka. The result differs a lot depending on whether you edit the existing output or assign a newly registered output to the policy.
 
+Before switching, check the [subscription matrix](https://www.elastic.co/subscriptions) separately for [per-policy](https://www.elastic.co/docs/reference/fleet/agent-policy) and [per-integration](https://www.elastic.co/docs/reference/fleet/integration-level-outputs) output assignment. For per-integration routing, the destination clusters must also have the same subscription level.
+
 | Action | Example | Result |
 | --- | --- | --- |
 | Keep the output assigned to the policy and only edit its settings | Adding a host that points to the same cluster, or changing a fixed IP to a load balancer address in front of the same cluster | No re-collection |
@@ -107,6 +109,8 @@ The [recorded Fleet test](https://github.com/Munsik/engineering-notes/blob/7f1a6
 ### Pattern 1: Agent to several Logstash nodes
 
 Put several hosts in Agent's Logstash output. With `loadbalance` off, Agent picks one at random, and if it cannot reach that host, it picks another at random ([Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output)). With `loadbalance` on, it spreads events across the hosts.
+
+Before using the [Logstash output](https://www.elastic.co/docs/reference/fleet/ls-output-settings), install the assets for every integration in the policy on the destination cluster. Policies used by Fleet Server or APM cannot send integration data or Agent monitoring data to Logstash.
 
 In the Logstash output settings in Fleet, add several hosts and put the following in the advanced YAML.
 
@@ -156,6 +160,8 @@ output {
   }
 }
 ```
+
+The example uses port `9200` for self-managed Elasticsearch. For [Elasticsearch Serverless](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch), set `hosts` in both branches to the project endpoint with explicit port `443` and authenticate with an API key.
 
 - `enrich => none` keeps the input from adding fields to events. The same documentation recommends not changing the structure of documents sent by Agent in the pipeline. If the structure changes, the integration's ingest pipeline may not work as expected.
 - With [client authentication](https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-elastic_agent) set to `required`, the example requires a client certificate signed by a trusted authority. Check separately that the sender is authorized.
@@ -312,12 +318,12 @@ The "recorded position" depends on how files are identified (file identity). In 
 
 | Situation | Behavior | Basis and what to do |
 | --- | --- | --- |
-| Files smaller than 1024 bytes | Before 9.5, not read until the file reaches that size. From 9.5, read right away with growing fingerprint (GA, on by default) | If small files arrive late on Agents before 9.5, suspect this |
-| copytruncate rotation | From 9.5, detected without extra settings when fingerprint defaults are used | Before 9.5, requires `rotation.external.strategy.copytruncate` |
+| Files smaller than 1024 bytes | Before 9.5, not read until the file reaches that size. From 9.5, the default growing fingerprint tracks small files too | [Rolling Filebeat back from 9.5 or later to a pre-9.5 version](https://www.elastic.co/docs/reference/beats/filebeat/file-identity) can cause a small file already read to be read again when it reaches the threshold |
+| copytruncate rotation | From 9.5, detected without extra settings when fingerprint defaults are used | The separate `rotation.external.strategy.copytruncate` option is in technical preview. The current default `fingerprint` ignores it |
 | Changing fingerprint settings (offset, length) | Every file matching the paths is read again from the beginning | Do not change them in production |
 | Changing the filestream input `id` | File state is lost and files are read again from the beginning | Removing and re-adding the integration does the same. The stream `id` Fleet generates contains the integration policy ID (`filestream-filestream.filestream-<policy ID>`), so re-adding it changes the `id` (checked in the lab). Editing only the integration settings keeps the `id`, so files are not read again |
 | Changing `file_identity` to another method | Only switching from `native` or `path` to `fingerprint` migrates the state. Other changes can create duplicates | Same page |
-| Migrating from Custom Logs (`log` input) to filestream | If both inputs read the same file, duplicates. The `log` input is off by default from 9.0 | Hand over state with `take_over`, or limit the range with `ignore_older` ([Migrate to filestream](https://www.elastic.co/docs/reference/beats/filebeat/migrate-to-filestream)) |
+| Migrating from Custom Logs (`log` input) to filestream | [Switching Custom Logs packages in Fleet](https://www.elastic.co/docs/reference/integrations/filestream) does not transfer read positions. Check for unread data before using `Ignore Older` or `Exclude Files` to limit replay | When [migrating Filebeat inputs directly](https://www.elastic.co/docs/reference/beats/filebeat/migrate-to-filestream), stop the old input before applying `take_over` to matching paths. The `log` input is disabled by default from 9.0 |
 
 RFC 3164 syslog files that are read again have no year, so the current year is attached again ([02](../02-where-to-parse/#common-breaking-points)). Past events are stored as if they were recent, and detection rules can fire again.
 
@@ -365,13 +371,13 @@ If sequences are still missing, check the Logstash Elasticsearch output logs. [A
 
 ### Agent
 
-- When an automatic minor or patch upgrade in a Fleet policy targets 10 or more Agents, a rollout period is added automatically and the upgrade proceeds in batches. The period is the larger of 10 minutes or `number of Agents x 0.03` seconds. You can also set a maintenance window yourself ([Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)).
+- If your subscription supports automatic upgrades and a Fleet policy targets 10 or more Agents for an automatic minor or patch upgrade, a rollout period is added automatically and the upgrade proceeds in batches. The period is the larger of 10 minutes or `number of Agents x 0.03` seconds. You can also set a maintenance window for a manual rolling upgrade. Check eligibility separately for scheduling a specific start time ([Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)).
 - Agent restarts during the upgrade. File inputs continue where they left off, but TCP and UDP reception on that Agent stops in the meantime. Run two or more dedicated receiving Agents and upgrade them one at a time.
-- From 9.3, [manual rollback](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) of a Fleet-managed Agent requires an eligible subscription and the previous installation artifacts on disk. Verify both on the affected host.
+- For [manual rollback in Fleet](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent), both the previous and current versions must be 9.3.0 or later. Roll back within 7 days of upgrading, with an eligible subscription and the previous installation files on disk. DEB and RPM installations are ineligible. Check for replay afterward.
 
 ### Fleet Server
 
-The recommendation is to run several Fleet Servers behind a load balancer. Increase the load balancer timeout to match Agents' long-polling connections, and use `GET /api/status` for health checks ([Deploy on-premises and self-managed Fleet Server](https://www.elastic.co/docs/reference/fleet/add-fleet-server-on-prem)).
+[Elastic Cloud Serverless](https://www.elastic.co/docs/reference/fleet/fleet-server) automatically configures hosted Fleet Server for Observability and Security projects. On-premises Fleet Server is unavailable in Serverless. If you manage Fleet Server yourself, run several instances behind a load balancer. Increase the load balancer timeout to match Agents' long-polling connections, and use `GET /api/status` for health checks ([Deploy on-premises and self-managed Fleet Server](https://www.elastic.co/docs/reference/fleet/add-fleet-server-on-prem)).
 If Fleet Server stops, Agents keep sending data. Only management tasks such as policy changes and upgrades stop.
 
 ## Operations
@@ -425,6 +431,8 @@ If the sender can reuse sequence numbers, include the run ID in the document ID.
 
 For a [data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams), check the write index as well. In [two tests on self-managed Elasticsearch 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/07f4f57c2e2744aea50cc2f1294e35722654b701/labs/editorial-103/visibility-and-rollover), we stored one event as `a-42` and resent the same payload. The [bulk `create` item](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) returned 201 on the first write and 409 on retry. After rollover changed the write index, another retry returned 201 and left one copy in each of two indices. An item status of 409 alone doesn’t tell you whether the payloads match. Have the ingest operator record the index name and ID from the response, search the entire stream and compare each copy with the original event.
 
+Even matching totals can hide a gap. In [two tests on self-managed 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/e67fbe457b3685ec73444ee441538ada60b309d6/labs/editorial-103/identity-and-receipts), one synthetic source sent sequence 42 once in run a and once in run b. We indexed one copy from each run in one index and two copies from a in another. Both searches returned two records for 42. Grouping by run exposed a missing b and an extra a in the second index. Recover only sequence 42 from b and investigate the duplicate from a separately.
+
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results) · [Key takeaway](#key-takeaway)
 
 ## Decision guide
@@ -432,9 +440,9 @@ For a [data stream](https://www.elastic.co/docs/manage-data/data-store/data-stre
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before stopping the next collector, check the stored records against the sender’s list for missing and duplicate sequence numbers.**
+**Reconcile missing sequences before stopping the next collector. The ingest owner should compare the sender’s list with the stored records.**
 
-In the second stop test at 500 events per second, all 4,000 sequence numbers reached storage, but 130 appeared twice. Ten subsequent graceful stops produced no duplicates. Even if you combine the results, these tests cannot establish the normal duplicate rate in production.
+These stop tests cannot tell you how often duplicates occur during normal operation. In the second stop test at 500 events per second, all 4,000 sequence numbers reached storage, but 130 appeared twice. Ten subsequent graceful stops produced no duplicates.
 
 Once the backlog clears and the last writes are searchable, count missing sequence numbers and extra copies separately for the same interval. If sources or runs reuse numbers, reconcile each source and run separately. Recover missing events from the originals and verify them again. Investigate duplicates using acknowledgment times for each path and document IDs.
 

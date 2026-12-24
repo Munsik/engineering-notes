@@ -1,7 +1,7 @@
 ---
 title: Alerting design
 description: How to design Kibana alerting rules so that silence can be trusted. Missing data, rule execution failures, broken notification paths, spikes and flapping are each handled with rule settings or a watchdog rule.
-translatedFrom: ad77a4487f17423a24bf67a4e52216ff3d61c7e0
+translatedFrom: 1ed2838d35487fd23a61790646d5968eb9186f71
 sidebar:
   label: Overview
   order: 0
@@ -28,7 +28,7 @@ This series covers how to tell those apart when you put Kibana alerting rules in
 
 | Question | Short answer | Details |
 | --- | --- | --- |
-| Will a threshold rule tell me when ingest stops? | Not by default. The custom threshold rule lets you choose the no-data behavior from 9.4. For an ES query rule you build a separate "count below N" rule. | [01](01-trustworthy-alerting/#when-there-is-no-data) |
+| Will a threshold rule tell me when ingest stops? | Not by default. The 9.4.0 and 9.2.8 release notes both list no-data options for custom threshold rules. For an ES query rule you build a separate "count below N" rule. | [01](01-trustworthy-alerting/#when-there-is-no-data) |
 | What if data arrives a few minutes late? | Compare the event time, when the event became searchable and when the rule next ran. The event can age out before that run even if the window exceeds the ingest delay. | [01](01-trustworthy-alerting/#late-data) |
 | How do I stop short spikes from alerting? | Use alert delay so the condition must hold for several runs in a row. | [01](01-trustworthy-alerting/#spikes-and-flapping) |
 | A rule fails and nobody notices | Rule runs are recorded in the event log. Add a rule that looks for failed runs. | [01](01-trustworthy-alerting/#rule-execution-failures) |

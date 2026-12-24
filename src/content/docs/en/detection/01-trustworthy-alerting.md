@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing missing Kibana alerts from data to delivery"
 description: "Check data arrival, rule execution and connector delivery separately. Monitor missing input and failed runs so silence has a clear meaning."
-translatedFrom: 1a30992a62a497fe62eb248480bd37bd0860000e
+translatedFrom: 1ed2838d35487fd23a61790646d5968eb9186f71
 sidebar:
   label: 01. Silence you can trust
   order: 1
@@ -10,10 +10,10 @@ sidebar:
 An application emits an error, but the on-call engineer hears nothing. Can you find the event, the rule execution that should have seen it and a delivery receipt? The first gap tells you where to test next.
 
 :::note[Scope]
-- This covers Kibana Classic Alerting. We checked the documentation for missing data, rule execution and connectors on December 21, 2026. See [02](../02-universal-alerting/) for migration to Universal Alerting, generally available in 9.6.
+- This covers Kibana Classic Alerting. We checked missing data, rule privileges and connector requirements against the documentation on December 25, 2026. [Universal Alerting](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview) was experimental in Stack 9.5 and became generally available in 9.6. See [02](../02-universal-alerting/) for migration.
 - We tested synthetic input on Elastic Cloud Hosted 9.5.5 starting at 07:17:31 UTC. T+ gives elapsed minutes. Screenshots use KST.
 - Test code and results are in [`labs/detection/trustworthy-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/trustworthy-alerting).
-- We did not test Elastic Security detection rules. Check `minimum_license_required` and `enabled_in_license` for each [rule type](https://www.elastic.co/docs/api/kibana/operation/operation-getruletypes) and [connector type](https://www.elastic.co/docs/api/kibana/operation/operation-get-actions-connector-types) in your deployment. The [ECH subscription matrix](https://www.elastic.co/subscriptions/cloud) lists Index starting at Standard and Webhook starting at Gold. Check availability under your contract with the APIs above.
+- We did not test Elastic Security detection rules. Check `minimum_license_required` and `enabled_in_license` for each [rule type](https://www.elastic.co/docs/api/kibana/operation/operation-getruletypes) and [connector type](https://www.elastic.co/docs/api/kibana/operation/operation-get-actions-connector-types) in your deployment. The [ECH subscription matrix](https://www.elastic.co/subscriptions/cloud) lists Index starting at Standard and Webhook starting at Gold. [Self-managed Basic](https://www.elastic.co/subscriptions) includes Index but excludes Webhook. Check `enabled_in_config` too. Kibana settings can disable a connector type even when the license permits it.
 - Follow-up on Kibana 9.6.0 (local) covered time to first alert with consecutive checks.
 :::
 
@@ -99,7 +99,9 @@ Decide whether missing data should open, keep or close an alert. To find hosts t
 | Targets come and go, as with auto scaling | `recover` or do nothing, plus a separate rule that watches the total ingest count |
 | ES query and index threshold rules | Filter to an expected target and check for a count below the threshold. [Checking only top groups](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-index-threshold) can omit a missing target entirely |
 
-The [custom threshold rule](https://www.elastic.co/docs/solutions/observability/incident-management/create-custom-threshold-rule) can recover active alerts, flag missing data or leave alerts unchanged. Grouped no-data alerts apply to previously observed groups that stop reporting. In an autoscaling environment, a retired host may trigger an alert. Confirm retirement before selecting Mark as untracked in Alerts.
+The [custom threshold rule](https://www.elastic.co/docs/solutions/observability/incident-management/create-custom-threshold-rule) can recover active alerts, flag missing data or leave alerts unchanged. The [Observability release notes](https://www.elastic.co/docs/release-notes/observability) list these options in both 9.4.0 and 9.2.8. If you use `Do nothing` with groups, check the patch version. Releases 9.4.7 and 9.5.4 fixed a problem with keeping grouped alerts active when data stops.
+
+Without grouping, a failed Elasticsearch query can also trigger a no-data alert. Check the run history before diagnosing an ingest outage. Grouped no-data alerts apply to previously observed groups that stop reporting. In an autoscaling environment, a retired host may trigger an alert. Confirm retirement before selecting Mark as untracked in Alerts.
 
 In `lab-ct-nodata` the no-data alert continues the same alert as the threshold alert. After T+40, host-a went from an active 400 ms alert to no data, and stayed open as long as ingest did not come back. Those are the three Active rows in the screenshot.
 
@@ -161,7 +163,7 @@ Between T+20 and 32 host-a flipped between 400 ms and normal every minute, which
 | --- | --- | --- |
 | `lab-ct-recover`, `lab-ct-nodata` | 3 each (active, recovered, active) | No new active entry when the sustained increase began at T+34 |
 | `lab-ct-flapping` | 3 | Recovered at T+34.2, active again at T+35.2 |
-| `lab-ct-delay3` | 0 | Never met the condition 3 times in a row |
+| `lab-ct-delay3` | 0 | No active receipt for three consecutive matches |
 
 In the test space, Kibana checked for four status changes in the last 20 runs. When alerts repeatedly open and close, flapping detection can delay recovery to reduce notifications.
 When the sustained increase began at T+34, neither `lab-ct-recover` nor `lab-ct-nodata` produced a new active entry. The destination recorded no recovery between the preceding active entry and T+34. We have no record of how Kibana classified flapping on each run.
@@ -208,7 +210,7 @@ FROM .kibana-event-log-*
 The watchdog checked the last 15 minutes every five minutes with one alert per row (`groupBy: row`). The summary confirms an alert for `lab-esql-missing-index`. Rules sharing a name can merge into one row, and overlapping windows can include the same failure. Check each original rule ID and execution time.
 
 - The event log index is marked technical preview in the Kibana documentation ([Event log index](https://www.elastic.co/docs/explore-analyze/alerting/alerts/event-log-index)). Its fields can change, so check that this watchdog still runs after each upgrade.
-- The user who saves this rule needs read access to `.kibana-event-log-*`. The rule runs with an API key created from the privileges of the user who saved it.
+- After an edit, check that the watchdog can still read `.kibana-event-log-*`. [Saving a rule in Kibana](https://www.elastic.co/docs/explore-analyze/alerting/alerts/alerting-setup) on Hosted or self-managed deployments updates its Elasticsearch API key with the editor’s privileges at that time. Serverless uses an Elastic Cloud API key scoped to the editor’s roles. We did not test event log access on Serverless.
 - When many rules fail, the watchdog can produce many notifications. Group failures by cause and address them before enabling notifications.
 
 ## The notification path
@@ -222,6 +224,8 @@ error calling webhook, request failed: [ENOTFOUND] getaddrinfo ENOTFOUND lab-unr
 ```
 
 Between 07:19 and 08:10 UTC we counted 34 successful `lab-es-gap-host-b` executions and six failed webhook executions. The saved totals lack the identifiers needed to link individual attempts. They cannot establish how many attempts were retries or which notifications failed to arrive.
+
+If an incident requires both email and a webhook, are two receipts enough? In [two tests on self-managed 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/e67fbe457b3685ec73444ee441538ada60b309d6/labs/editorial-103/identity-and-receipts), we queried synthetic receipts for incident X. One receipt per channel and two email receipts both gave us a total of two. The second case left webhook delivery unconfirmed. A third dataset with two email receipts and one webhook receipt confirmed both channels. Investigate the extra email record separately. We didn’t send notifications or reproduce the earlier failures.
 
 ### Watchdog rule and heartbeat
 
@@ -287,11 +291,11 @@ The two services differed by 1.080 seconds in the added delay. The rules ran at 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If a notification is missing, start the investigation at the last step you can verify for that incident.**
+**Start tracing a missing notification from the last confirmed stage for that incident.**
 
-An event you can find now may have been invisible when the rule ran. Have the ingest owner compare the time it became searchable with the actual check time. If the run is missing, ask the rule owner to investigate. If the alert opened but there’s no receipt, ask the notification owner to trace the dispatch.
+If all you have is an event you can find now, start with the ingest team. Compare when it became searchable with the actual run time from the rule owner. You don’t yet know whether an alert opened. If the run is missing, ask the rule owner to investigate. If the alert opened but there’s no receipt, ask the notification owner to trace the dispatch.
 
-The test recorded 34 successful rule runs and six failed webhook attempts. We don’t know whether any attempts were retries, so the number of missing notifications is unknown. Confirm delivery only when a receipt matches the incident.
+The test recorded 34 successful rule runs and six failed webhook attempts. We don’t know whether any attempts were retries, so the number of missing notifications is unknown. Confirm delivery only when you have a matching receipt for every required channel.
 
 </aside>
 
