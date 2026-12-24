@@ -1,7 +1,7 @@
 ---
 title: "Korean search in Elasticsearch with Nori and user dictionaries"
 description: "Use _analyze to inspect compounds and prefixes. After an index-time dictionary change, reindex existing documents to replace their stored tokens."
-translatedFrom: 3f9335e627f5eb34269fc4a89f4dea857acb50bc
+translatedFrom: f9b4535e562abe2c0374e207ee33fc3d36deeaeb
 sidebar:
   label: 04. Korean analyzer
   order: 4
@@ -10,7 +10,7 @@ sidebar:
 You changed only how the search analyzer splits Korean queries. A search for 폰 (phone) still returns the same number of products, but a phrase search for 휴대폰케이스 (phone case) now returns nothing. Compare the words and positions Nori produces for the indexed title and the query. If you also reindex the titles, check which products each phrase returns from the new index before moving the search alias.
 
 :::note[Scope]
-- The original tests used Elasticsearch 9.5.x with analysis-nori. We rechecked analysis and dictionary deployment requirements on December 21, 2026. For self-managed clusters, install the [plugin](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori) on every node and restart each node.
+- The original tests used Elasticsearch 9.5.x with analysis-nori. We rechecked analysis and dictionary deployment requirements on December 25, 2026. For self-managed clusters, install the [plugin](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori) version that matches Elasticsearch on every node and restart each node.
 - Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off, Basic). The product catalog is 100,000 synthetic documents with made-up brands. Test code and results are in [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
 - The [Dev Tools examples](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console) in `04-korean-analysis.console` create and delete test indices. Use an isolated environment, check for name collisions and stop after creating `lab-catalog-v2`. Follow the [checks below](#rolling-out-a-change) before switching.
 - Morphological analysis follows the mecab-ko-dic dictionary that Nori uses. The tokens below come from this version, and some words may be analyzed differently in other versions.
@@ -35,6 +35,8 @@ flowchart LR
 - With the default [`match`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-match-query) operator, one matching query token can be enough. For `match_phrase`, check token positions too.
 - `keyword` fields use a `normalizer` (lowercasing and similar) instead of an analyzer.
 - Check the result with the `_analyze` API. With `"explain": true` and `"attributes": ["posType", "leftPOS", "morphemes"]`, you also see the parts of speech Nori assigned ([nori_tokenizer](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-tokenizer)).
+
+[On self-managed 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/5e814413bea8e9a95dfbc5060e506b846d96b1c6/labs/editorial-103/page-and-position), we indexed 도시 교통 and 도시 버스 교통 with the default Nori analyzer. 도시 was at position 0 in both titles. 교통 was at position 1 in the first and 2 in the second. When we increased the allowed position difference (`slop`) from 0 to 1 in a [phrase query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-match-query-phrase) for 도시 교통, the second title matched too. Setting it back to 0 left only the first title. A fresh node gave the same results. If the words must be adjacent, test a title with an intervening word.
 
 ```console
 GET _analyze
@@ -105,7 +107,7 @@ The 폰 row uses the three same-mode controls in [experiment G](https://github.c
 | `title` | 0.50MB | 0.96MB | 1.08MB | 0.82MB |
 | `description` | 1.64MB | 2.12MB | 2.64MB | 1.80MB |
 
-- `discard` splits "휴대폰" into `휴대` and `폰` and searches them with OR, so it also matched "스마트폰" (smartphone) for 14,304 hits. With `operator: "and"` or `minimum_should_match: "100%"`, only documents that contain both `휴대` and `폰` remain. In a small index with 50 phone case and 50 smartphone products, the default `match` returned 100 and both options returned 50 (experiment H, ECH 9.5.5). `match_phrase` returned the expected 7,131 on the 100,000-document catalog as well.
+- `discard` splits 휴대폰 into `휴대` and `폰`. The default OR query can also match 스마트폰 (smartphone) on `폰`. In the 100,000-product catalog, `match` returned 14,304 hits and `match_phrase` returned 7,131. [Experiment H](https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_h.json) used 50 phone cases and 50 smartphones on ECH 9.5.5. The default `match` returned 100 hits. Requiring both tokens with either `operator: "and"` or `minimum_should_match: "100%"` returned 50 hits each. The phrase query also returned 50.
 - With `none`, 휴대폰 matched 7,131 documents. The shorter query 폰 returned none.
 - With `mixed`, both counts matched expectations. Its `description` inverted index used 2,635,837 bytes, about 24% more than the 2,118,536 bytes for `discard` (1 MB = 1,000,000 bytes). [Article 05](../05-synonyms/#when-rules-drop-out-with-nori) shows how a compound can make a rule disappear when the search analyzer uses `mixed` with `lenient: true`.
 
@@ -195,13 +197,14 @@ POST _analyze
 
 The result is `오픈서치`, `비정상`, `종료`, `시작`. The two dictionary words stayed as single tokens, and the default part-of-speech filter removed "재", which is not in the dictionary.
 
-How the file is placed depends on the deployment type.
+Duplicate dictionary entries cause an error by default. Set `lenient: true` to ignore duplicates. If you need a dictionary file, check the [restrictions for your deployment](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files).
 
 - On self-managed clusters, put the same file in the config directory of every node. When the file changes, every node has to be updated.
 - On ECH, upload dictionary files as a bundle extension. The official documentation warns that if a bundle referenced by a mapping is removed during an upgrade, new nodes cannot recover the cluster state, even when the referencing index is empty and unused ([Upload custom plugins and bundles](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/upload-custom-plugins-bundles)).
-- A word that appears twice in the dictionary causes an error by default. With `lenient: true`, duplicates are ignored.
+- On Elastic Cloud Enterprise (ECE), upload a bundle. On Elastic Cloud on Kubernetes (ECK), mount a ConfigMap or Secret.
+- Serverless includes Nori as a [core analysis plugin](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-plugins). You cannot upload custom plugins, bundles, or dictionary files. Specify words inline using `user_dictionary_rules` on the `nori_tokenizer` in the [create index API](https://www.elastic.co/docs/api/elasticsearch-serverless/operation/operation-indices-create). Check the tokens and phrase results in a separate index. We did not test Serverless.
 
-On Hosted, first check whether Nori is listed for your version. We installed Nori on self-managed 9.6.0 Basic for the three-title test. Hosted has [different requirements for custom plugins and dictionary bundles](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/add-plugins-extensions). Uploading a custom plugin requires Gold, Platinum, or Enterprise. All tiers, including Standard, support dictionary bundles. The upload guide above limits archives to 8 GB on Platinum and Enterprise and 20 MB on other tiers.
+We installed Nori on self-managed 9.6.0 Basic for the three-title test. On Hosted, enable Nori from the plugin list if it appears for your version. The [Gold, Platinum, or Enterprise requirement](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/add-plugins-extensions) applies to custom plugin uploads. All tiers, including Standard, support dictionary bundles. The upload guide above limits archives to 8 GB on Platinum and Enterprise and 20 MB on other tiers. Even within those limits, uploads over 200 MB require the API.
 
 ## What happens when the user dictionary changes
 
@@ -412,7 +415,7 @@ PUT catalog-v1
 
 We indexed 100,000 products twice from seed 42 on 9.6.0 with analysis-nori. Token examples, dictionary results and match counts agreed across runs. A match for `이어폰` returned 7,204 documents in all three Nori modes and zero with standard. In a separate 100-document fixture `휴대폰` matched 100 using OR and 50 using AND.
 
-Title inverted-index bytes from `_disk_usage` were 961,063 / 960,742 for discard, 1,080,039 / 1,079,628 for mixed and 816,149 / 816,648 for none. Higher values use more space for that field. If space matters, test the gain from mixed on queries requiring both compounds and parts. Counts alone cannot establish precision.
+[`_disk_usage`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage) reported 961,063 / 960,742 bytes for `discard`, 1,080,039 / 1,079,628 for `mixed` and 816,149 / 816,648 for `none`. The API has been experimental since 7.15. Those figures cover only the inverted index for `title`. The API may skip parts of a small index, making the figures less accurate. If space is tight, compare product IDs to see whether `mixed` finds more of the expected products for queries that need both whole compounds and their parts.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [nori1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori1.json) · [nori2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori2.json)
 
@@ -425,7 +428,7 @@ For 가곡역, the Nori tokenizer alone emitted 가곡역 in `none` mode, 가곡
 
 **Keep the current alias until the new index alone returns the expected IDs for each required phrase.**
 
-In the 도시교통 test, reindexing succeeded, but a query that split the word still found ID `a` only on the old index. Check the stored terms and the analyzer the application uses. If you can neither verify nor reconstruct the original terms, leave the cause open. If only the search settings changed, test the previous analyzer first. To change the terms stored for existing documents, reindex them. Record `_index` and `_id` for each phrase. Reconcile writes during the copy, then switch and repeat the checks through the alias.
+In the 도시교통 test, reindexing succeeded, but a query that split the word still found ID `a` only on the old index. Run the same compound through the index analyzer and the search analyzer your application uses. Compare the terms and positions, then check the terms stored for existing documents. If you can neither verify nor reconstruct the original terms, leave the cause open. If only the search settings changed, test the previous analyzer first. To change the terms stored for existing documents, reindex them. Record `_index` and `_id` for each phrase. Reconcile writes during the copy, then switch and repeat the checks through the alias.
 
 </aside>
 
