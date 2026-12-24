@@ -13,12 +13,13 @@ sidebar:
 ‘노트북’으로 등록한 상품을 ‘랩탑’으로도 찾게 하려 합니다. 먼저 [색인 당시와 현재의 토큰](../04-korean-analysis/)을 대조하세요. 단어가 제대로 나뉘었다면 검색 분석기에 동의어를 추가할 수 있습니다. 그런데 변경 뒤 기존 검색어로 찾던 상품이 사라져 직전 규칙으로 되돌렸습니다. 이제 새 검색어로 상품이 안 보이면 복구가 실패한 걸까요?
 
 :::note[기준]
-- Elasticsearch 9.5.x와 analysis-nori 플러그인을 기준으로 설명합니다. 2026년 12월 23일에 세트 교체와 규칙 추가, 분석기 갱신 조건을 다시 확인했습니다.
+- 자체 관리형 Elasticsearch 9.5.x와 Elastic Cloud Hosted(ECH) 9.5.5에서 [Nori](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori)를 쓰는 예입니다. 2026년 12월 25일 기준 [최신 배포판](https://www.elastic.co/downloads/elasticsearch)은 9.6.0입니다.
+- [동의어 관리와 Kibana 화면](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms), [`synonym_graph`](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)는 Elastic Stack과 Serverless의 Elasticsearch 프로젝트에서 정식 지원됩니다. [Serverless](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)에서는 동의어 파일, 세트별 규칙 한도 변경, 색인 닫기와 다시 열기를 지원하지 않습니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드([Basic](https://www.elastic.co/subscriptions), vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
 - ECH 9.5.5에서 실행한 [`05-synonyms.console`](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/console/05-synonyms.console)은 `lab-syn-` 이름과 운영 세트 한 개를 씁니다. 아래는 세트 두 개를 쓰는 별도 예입니다. 새 실습 환경에서 실행하세요.
-- analyzer 구성은 [04의 권장 구성](../04-korean-analysis/#권장-구성)을 그대로 쓰고, search analyzer에만 synonym을 붙였습니다.
+- [04의 권장 구성](../04-korean-analysis/#권장-구성)을 그대로 쓰고 검색 분석기에만 동의어를 추가했습니다.
 - 로컬 Elasticsearch 9.6.0에서 동의어 20개의 일괄 반영을 두 차례 확인했습니다. 2026년 12월 20일에는 별도로 요청 캐시를 우회하는 조건을 추가해 두 번 시험했습니다.
-- [자체 관리형](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 동적 갱신(Dynamically updateable synonyms)과 세트 관리(Synonym management)를 각각 확인하세요. 아래 Basic과 Trial은 시험 환경입니다. 2026년 12월 23일 기준 두 기능 모두 자체 관리형 Basic과 Hosted Standard부터 표시됩니다. 판매가 중단된 자체 관리형 Gold에는 동적 갱신만 표시됩니다.
+- [자체 관리형](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 동적 갱신(Dynamically updateable synonyms)과 세트 관리(Synonym management)를 각각 확인하세요. 아래 Basic과 Trial은 시험 환경입니다. 2026년 12월 25일 기준 두 기능 모두 자체 관리형 Basic과 Hosted Standard부터 표시됩니다. 판매가 중단된 자체 관리형 Gold에는 동적 갱신만 표시됩니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -114,7 +115,7 @@ PUT catalog-v2
 - 여러 단어로 된 동의어를 처리할 때는 검색 분석기 전용 필터인 `synonym_graph`를 씁니다([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)).
 - `updateable: true`인 필터는 검색 시점에만 쓸 수 있습니다. 기본적으로 규칙을 바꾸면 분석기를 다시 불러옵니다.
 - Stack 9.5부터 `synonyms_set` 배열로 필터 하나에 세트를 최대 100개까지 지정할 수 있습니다. `synonym_graph` 필터를 여러 개 이어 붙이지 마세요. 9.4 이하에서는 규칙을 한 세트에 모으세요.
-- 세트당 규칙 수는 기본 100,000개까지입니다. 9.5부터 `synonyms.max_synonym_rules`로 한도를 조정할 수 있습니다.
+- [Stack 9.5](https://www.elastic.co/docs/release-notes/elasticsearch)부터 세트당 규칙 수의 기본 한도가 10,000개에서 100,000개로 늘었습니다. `synonyms.max_synonym_rules`로 한도를 조정할 수 있습니다.
 - 색인보다 먼저 세트를 만드세요. 없는 세트를 참조하면 색인이 일부만 생성돼 사용할 수 없습니다.
 - 세트 관리에는 클러스터 권한 `manage_search_synonyms`가 필요합니다. 수동 reload와 요청 캐시 삭제([Clear the cache](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-clear-cache))에는 대상 색인의 `manage` 권한이 필요합니다.
 - ECH 9.5.5에서 `_validate/query?explain`으로 확인한 결과, `galaxy`는 `Synonym(title:galaxy title:갤럭시)`로 바뀌었지만 오타 `겔럭시`는 `title:갤럭시`로만 바뀌었습니다. 오타로도 영문 상품을 찾아야 한다면 제목이 `galaxy`인 문서를 넣고 `겔럭시`로 직접 검색해 보세요.
@@ -131,11 +132,17 @@ PUT catalog-v2
 
 ![Synonyms 화면에서 rule을 추가할 때 고르는 형식. Equivalent는 양방향, Explicit은 `=>` 단방향 rule입니다.](../../../assets/search/synonyms-ui-rule-type.jpg)
 
-세트 단위 [PUT](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym)은 기본적으로 세트 전체를 교체합니다. 세트 [GET](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-get-synonym)은 기본 10개만 반환하므로 첫 페이지만 복구에 쓰면 나머지 규칙이 사라집니다. 변경 전 전체 버전을 보관하고, 규칙 하나를 고칠 때는 아래처럼 규칙 ID까지 지정하세요. Stack 9.5부터 세트 PUT에 `append=true`를 지정하면 기존 규칙을 유지하면서 같은 ID의 규칙은 덮어씁니다. 기본값은 `false`입니다. 갱신을 미루는 `refresh=false`는 Stack 9.1부터 쓸 수 있습니다.
+상품 a의 제목은 `sofa`, b는 `couch`입니다. `sofa`로는 두 상품을, `couch`로는 b만 찾으려 합니다. `sofa => couch`를 쓰면 a도 남을까요?
+
+[자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/c49414adecd1342cb7a145c587493da91423ca7a/labs/editorial-103/ownership-and-expansion) 검색했습니다. `standard` 토크나이저와 검색 시점의 `synonym_graph`를 쓰고 요청 캐시를 우회했습니다. 처음에는 어느 검색어로도 b만 나왔습니다. `sofa => sofa, couch`로 바꾸자 `sofa`로는 a와 b가, `couch`로는 b만 나왔습니다. 원래 규칙으로 되돌리자 a가 다시 빠졌습니다. 기존 표현도 살리려면 화살표 오른쪽에 그 표현을 남기고 양쪽 검색어로 확인하세요.
+
+[핵심 판단](#key-takeaway)
+
+세트 단위 [PUT](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym)은 기본적으로 세트 전체를 교체합니다. 세트 [GET](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-get-synonym)은 기본 10개만 반환하므로 첫 페이지만 복구에 쓰면 나머지 규칙이 사라집니다. 백업할 때는 편집을 잠시 멈추고 모든 페이지를 보관하세요. 규칙 하나를 고칠 때는 아래처럼 규칙 ID까지 지정하세요. Stack 9.5부터 세트 PUT에 `append=true`를 지정하면 기존 규칙을 유지하면서 같은 ID의 규칙은 덮어씁니다. 기본값은 `false`입니다. 갱신을 미루는 `refresh=false`는 Stack 9.1부터 쓸 수 있습니다.
 
 백업에 규칙이 전부 들어갔는지는 `count`만 보고 알 수 없습니다. [Elasticsearch 9.6.0 Trial에서 11개 규칙을 두 번 복원했습니다](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/editorial-103/restore-and-scope). 편집을 멈춘 상태에서 기본 조회의 `count`는 11이었지만 `synonyms_set`에는 10개만 있었습니다. 두 번 모두 이 배열만 새 세트에 넣으면 `r10`이 빠졌습니다. `from=10&size=10`으로 다음 페이지까지 받아 복원하니 11개 규칙의 ID와 내용이 원본과 일치했습니다.
 
-예를 들어 복원 파일에서 `r10`의 내용만 `pc10, computer10`에서 `pc10, computer1`로 바뀌면 규칙 수와 ID 11개가 모두 일치합니다. 변경 전 백업과 ID별 규칙 본문까지 대조하고, 차이가 있으면 배포를 보류하세요. 복원 뒤에는 실제 검색도 따로 확인하세요.
+예를 들어 복원 파일에서 `r10`의 내용만 `pc10, computer10`에서 `pc10, computer1`로 바뀌면 규칙 수와 ID 11개가 모두 일치합니다. 복구할 때는 `append=true`로 직전 규칙을 추가해도 새 ID가 남습니다. 세트 전체를 직전 버전으로 교체한 뒤 변경 전 백업과 ID별 규칙 본문까지 대조하고, 차이가 있으면 배포를 보류하세요. 복원 뒤에는 실제 검색도 따로 확인하세요.
 
 ```console
 # 세트 목록과 세트별 규칙 수
@@ -206,14 +213,14 @@ POST catalog-v2/_cache/clear?request=true
 
 | 검색어 | `discard` | `mixed` | `none` |
 | --- | --- | --- | --- |
-| 노트북 | 랩탑, 노트, 북 | 노트북, 노트, 북(**rule 빠짐**) | 랩탑, 노트북 |
+| 노트북 | 랩탑, 노트, 북 | 노트북, 노트, 북(**규칙 누락**) | 랩탑, 노트북 |
 | 핸드폰 | 휴대, 스마트, 핸드, 폰 ... | 핸드폰, 핸드, 폰(**규칙 누락**) | 휴대폰, 스마트폰, 핸드폰 |
 | 갤럭시 | galaxy, 갤럭시 | galaxy, 갤럭시 | galaxy, 갤럭시 |
 
 이 실험에서 `mixed`를 쓰자 복합명사가 든 규칙이 빠졌습니다. “갤럭시”처럼 나뉘지 않는 단어는 여전히 검색됐습니다. 이런 단어만 확인하면 누락을 놓칠 수 있습니다.
-`lenient`의 기본값은 `updateable`을 따릅니다. 여기서는 `updateable: true`로 설정했습니다. 분석기가 처리하지 못한 규칙은 응답에 실패로 표시되지 않은 채 빠졌습니다.
+`lenient`의 기본값은 `updateable`을 따릅니다. 여기서는 `updateable: true`로 설정했습니다. 위 사례에서는 일부 규칙이 빠져도 실패가 표시되지 않았습니다. 필터가 동의어 중 일부만 지우면 남은 표현끼리는 연결될 수도 있습니다.
 
-[동의어 맵을 만들 때](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#synonym-graph-tokenizer-circuit-breaker)는 heap 사용량을 확인합니다. [상위 circuit breaker 한도](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings)의 기본값은 `indices.breaker.total.use_real_memory: true`이면 heap의 95%, `false`이면 70%입니다. 한도에 걸리면 `lenient: true`에서는 빈 동의어 맵을 쓰고 오류를 로그에 남깁니다. `false`에서는 해당 색인이 red 상태가 됩니다.
+[동의어 맵을 만들 때](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#synonym-graph-tokenizer-circuit-breaker)는 Stack 9.4부터 정식 지원되는 회로 차단기가 힙 사용량을 확인합니다. [상위 circuit breaker 한도](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings)의 기본값은 `indices.breaker.total.use_real_memory: true`이면 heap의 95%, `false`이면 70%입니다. 한도에 걸리면 `lenient: true`에서는 빈 동의어 맵을 쓰고 오류를 로그에 남깁니다. `false`에서는 해당 색인이 red 상태가 됩니다.
 
 <span id="lenient-false에서-생기는-시한폭탄"></span>
 
@@ -255,6 +262,8 @@ POST catalog-v2/_cache/clear?request=true
   F -->|"아니요"| G["직전 버전 복구 후 재검사"]
   F -->|"예"| H["변경 유지"]
 ```
+
+세트를 처음 만들 때는 아직 참조하는 색인이 없어 `reload_details`가 비어 있을 수 있습니다. 반면 이미 연결한 색인이 목록에서 빠지면 배포를 멈추고 세트 이름과 분석기 설정을 확인하세요.
 
 아래 예에서는 검증 색인에만 문서를 넣습니다. `cand-1`과 `cand-2`는 비어 있는 ID를 사용하세요. 한 번에 한 후보만 처리하고, 응답을 확인한 뒤 다음 요청을 실행합니다.
 
@@ -345,7 +354,7 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차�
 
 `모델3`에 대한 `model` 토큰은 일괄 방식에서 reload 전에는 나오지 않았습니다. 반영 대기 시간이 길면 개별 갱신을, 처리 시간이 길면 일괄 갱신과 마지막 토큰 확인을 고려하세요. 두 번의 비교로 운영 환경의 절감률은 예측할 수 없습니다. 합계는 API 왕복의 합이며 검사용 분석 요청과 실제 사용자 검색 지연은 제외했습니다.
 
-[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn2.json)
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn2.json)
 
 ## 기존 규칙을 남기는 방법
 
@@ -372,11 +381,11 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**검색 운영자는 새 규칙을 넣은 뒤 기존 검색어로 필수 상품을 놓치면 배포를 멈추세요.**
+**기존 검색어로 필수 상품을 찾지 못하면 검색 운영자는 새 규칙 배포를 멈추세요.** 두 검색어의 결과를 합치면 1건으로 같아도, `notebook` 대신 `portable`만 상품 `a`를 찾았다면 기존 검색이 깨졌습니다.
 
-`portable`은 상품 `a`를 찾았지만 `notebook`은 놓쳤습니다. 먼저 저장된 규칙의 ID와 내용을 직전 버전과 대조하세요. 직전 세트로 복구하면 이 사례에서는 `notebook`만 `a`를 찾아야 합니다. 이 상태에서는 새 규칙 배포를 보류하세요.
+**복구할 때**는 저장된 규칙의 ID와 내용을 직전 버전과 대조하고 그 버전을 복원하세요. 이 예에서는 `notebook`으로만 `a`가 나오면 복구에 성공한 겁니다. `portable`이 0건인 게 정상입니다. 새 규칙 배포는 계속 보류하세요.
 
-두 규칙을 함께 검증할 때는 두 검색어 모두 `a`를 찾아야 합니다. 복구할 때와 새 규칙을 시험할 때마다 대상 분석기의 갱신 성공을 확인하세요. 요청 캐시를 우회해 검색한 뒤 캐시를 비우고 일반 검색을 반복하세요. 새 버전에서 두 방식 모두 검색어별 필수 ID가 전부 나오고 제외 ID가 하나도 나오지 않을 때만 배포를 재개하세요.
+**배포를 재개하려면** 기존 규칙과 새 규칙을 함께 넣고 두 검색어 모두 `a`를 찾는지 확인하세요. 복구와 새 버전 검증 때마다 대상 분석기의 갱신을 확인하고, 요청 캐시를 우회해 검색한 뒤 캐시를 비우고 일반 검색을 반복하세요. 새 버전에서 두 방식 모두 검색어별 필수 ID가 전부 나오고 제외 ID가 하나도 나오지 않아야 합니다. 갱신 실패, 검색 시간 초과, 샤드 실패가 있으면 재개하지 마세요.
 
 </aside>
 
