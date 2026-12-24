@@ -15,7 +15,7 @@ Discover에서 결제 오류 두 건을 찾았습니다. 서비스 검색창에�
 서비스에서 정렬과 강조 표시가 필요하면 Query DSL을 쓰세요. Discover에서 쓰던 KQL(Kibana Query Language) 조건은 `_search` 요청의 `kql` 쿼리에 넣으면 됩니다. 서비스별 오류 건수를 표로 보려면 ES|QL에서 같은 조건으로 문서를 거른 뒤 집계하세요. 어느 쪽이든 교체 전에 원본 로그에서 조사할 문서를 정하고, 집계하기 전의 결과와 대조하세요.
 
 :::note[기준]
-- Elasticsearch와 Kibana 9.5.x를 기준으로 삼고, 9.6.0 결과를 구분했습니다. 2026년 12월 21일에 공식 문서를 대조하고 22일에 행 수 한도와 다중값 처리 방식을 다시 확인했습니다. 23일에는 KQL 옵션과 부분 결과를 확인하는 방법을 대조했습니다.
+- Elasticsearch와 Kibana 9.5.x를 기준으로 삼고 [Elastic Stack 9.6.0](https://www.elastic.co/docs/release-notes)에서 확인한 결과는 따로 표시했습니다. 2026년 12월 25일에 공식 문서와 구독표를 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, Basic, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/query-languages/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-languages)에 있습니다.
 - [Dev Tools 예제](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/01-query-languages.console)는 `lab-logs`에 실습 데이터를 넣은 뒤 실행하세요.
 - 자체 관리형 9.6.0에서는 일곱 가지 표현이 반환하는 문서 ID를 두 차례 대조했습니다. [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 SQL API는 Basic에 포함되지만 JDBC와 ODBC 클라이언트는 Basic에 포함되지 않습니다.
@@ -37,7 +37,7 @@ Discover에서 결제 오류 두 건을 찾았습니다. 서비스 검색창에�
 | KQL | Kibana 검색창, Query DSL `kql` query, ES\|QL `KQL()` | 필터 | 필드 조건을 짧게 쓰기 | 필터만 함. 집계, 변환, 정렬은 하지 않음([KQL](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql)) |
 | Lucene query syntax | Kibana 검색창, `query_string` query | 필터와 점수 | 정규식, fuzzy, 와일드카드 | nested object와 scripted field를 검색하지 못함([Lucene query syntax](https://www.elastic.co/docs/explore-analyze/query-filter/languages/lucene-query-syntax)). 문법 오류가 나기 쉬움 |
 
-기존 KQL 조건은 `_search`에서 Query DSL의 [`kql` 쿼리](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query)로, ES|QL에서는 [`KQL()`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/kql)으로 실행할 수 있습니다. 먼저 Discover와 같은 인덱스, 시간 범위, 추가 필터를 적용하세요.
+기존 KQL 조건은 `_search`에서 Query DSL의 [`kql` 쿼리](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query)로, ES|QL에서는 [`KQL()`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/kql)으로 실행할 수 있습니다. 두 기능 모두 Elastic Stack 9.1부터 정식 지원합니다. 먼저 Discover와 같은 인덱스, 시간 범위, 추가 필터를 적용하세요.
 
 예를 들어 `payment`만 입력하면 DSL의 `kql` 쿼리는 기본 검색 필드에 따라 서비스명 외에 다른 필드까지 검색할 수 있습니다. 결제 서비스로 한정하려면 `service.name: "payment"`처럼 필드를 지정하세요. 두 방식 모두 `case_insensitive`의 기본값은 `false`입니다. DSL 문서에 따르면 이 옵션을 켰을 때 필드명과 `keyword`·`text` 검색어의 대소문자를 무시합니다. ES|QL 함수 문서가 명시한 범위는 `keyword` 필드입니다. 필드명이나 분석된 문장에서도 같은 결과가 나오는지는 ID로 확인하세요.
 
@@ -166,7 +166,7 @@ POST _sql/translate
 
 ## 기능별로 받는 언어
 
-같은 조건을 여러 기능에 쓰려면 기능이 어떤 언어를 받는지 알아야 합니다.
+먼저 조건을 넣을 곳을 확인하세요. 같은 Elasticsearch 쿼리 규칙에서도 선택한 언어에 따라 입력할 수 있는 항목이 달라집니다.
 
 | 기능 | 받는 언어 | 근거 |
 | --- | --- | --- |
@@ -185,7 +185,9 @@ POST _sql/translate
 
 대시보드 패널과 규칙에 저장된 쿼리를 각각 확인하세요. 예를 들어 Elasticsearch 쿼리 규칙에 `_search` 요청을 통째로 붙여도 위 표의 네 필드 외에 `size`나 `sort`는 적용되지 않습니다. 아래 화면에서 쿼리 유형을 고른 뒤 규칙의 시간 범위와 발송할 문서 수를 확인하세요.
 
-2026년 12월 24일에 확인한 자체 관리형 구독표에서 한 클러스터의 ES|QL과 SQL API는 Basic에 포함됩니다. 이 쿼리를 어디에 쓸지도 확인하세요. Watcher는 Basic에 포함되지 않고, SLO와 이상 탐지 작업은 Platinum과 Enterprise에 표시됩니다. 자체 관리형 Platinum은 기존 고객용입니다. Elastic Workflows는 Enterprise에 표시됩니다. 구독과 별도로 실행 권한도 확인하세요. 예를 들어 Basic 환경에서 ES|QL 쿼리를 실행했더라도 [Agent Builder](https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder)에서 도구로 쓰려면 Elastic Stack에서 Enterprise 구독이 필요합니다.
+[자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 한 클러스터의 ES|QL과 SQL API는 Basic에 포함됩니다. 이 쿼리를 어디에 쓸지도 확인하세요. Watcher는 Basic에 포함되지 않고, SLO와 이상 탐지 작업은 Platinum과 Enterprise에 표시됩니다. 자체 관리형 Platinum은 기존 고객용입니다. Elastic Workflows는 Enterprise에 표시됩니다. Elastic Cloud Hosted는 [클라우드 구독표](https://www.elastic.co/subscriptions/cloud)에서 해당 플랜을 확인하세요. 예를 들어 Basic 환경에서 ES|QL 쿼리를 실행했더라도 [Agent Builder](https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder)에서 도구로 쓰려면 Elastic Stack에서 Enterprise 구독이 필요합니다.
+
+위 표의 두 Agent Builder 도구는 Elastic Stack 9.3부터 정식 지원합니다. Workflows의 단계 유형 문서에는 9.4부터 정식 지원으로 표시됩니다. 개별 단계의 지원 버전도 확인하세요. 규칙을 저장한 뒤에는 [백그라운드 실행에 쓰는 API 키](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query)가 대상 인덱스를 읽을 수 있는지도 확인하세요.
 
 ![Elasticsearch query rule을 만드는 화면. 한 rule 유형 안에서 KQL or Lucene, Query DSL, ES|QL 중 하나를 고릅니다.](../../../assets/search/es-query-rule-query-type.jpg)
 
@@ -215,7 +217,7 @@ POST _sql/translate
 
 ## 같은 건수에서 문서 ID 대조
 
-로컬 9.6.0에 seed 42로 로그 100만 건을 만들고 원본 순번 `seq`를 붙였습니다. 같은 index에 결제 서비스의 WARN·ERROR 중 상태 코드 500 이상을 찾는 7개 표현을 각각 두 번 실행했습니다. 세 DSL query, 세 ES|QL 표현과 SQL이 모두 매회 677건을 반환했습니다.
+로컬 9.6.0에 seed 42로 로그 100만 건을 만들고 원본 순번 `seq`를 붙였습니다. 같은 인덱스에 결제 서비스의 WARN·ERROR 중 상태 코드 500 이상을 찾는 7개 표현을 각각 두 번 실행했습니다. 세 DSL query, 세 ES|QL 표현과 SQL이 모두 매회 677건을 반환했습니다.
 
 각 결과의 `seq`는 677개 모두 고유했고 한쪽에만 있는 순번은 매번 0개였습니다. `_search`의 `size`와 ES|QL의 `LIMIT`은 각각 5,000입니다. SQL은 `fetch_size`를 5,000으로 설정했습니다. [실행 코드](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/replay/language.py)는 SQL 응답에 다음 페이지를 가리키는 커서가 없는지 검사하고 각 검색의 순번을 정렬해 저장했습니다. 이 목록으로는 원래 응답이 일부였는지, 어떤 순서로 반환됐는지 확인할 수 없습니다. 속도와 순위는 따로 평가하세요.
 
@@ -260,6 +262,10 @@ FROM logs-23, logs-24 METADATA _index, _id
 
 [사용자 지정 라우팅](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)을 쓰면 한 인덱스의 서로 다른 샤드에 같은 `_id`가 있을 수 있습니다. 이때는 원본에서 고유성을 확인한 이벤트 식별자로 대조하세요. 결제 한 건에 로그가 여러 개이고 결제마다 한 번만 조사한다면 결제 ID로 묶어야 합니다.
 
+종료가 확인된 티켓만 빼려면 상태가 없는 티켓은 어떻게 해야 할까요? `status`는 단일값 `keyword`이고 `null_value`를 설정하지 않았습니다. a는 `open`, b는 `closed`, c는 명시적 `null`이고 d에는 필드가 없습니다.
+
+[자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null) 비교했습니다. Query DSL에서 `must_not`으로 `status`가 `closed`인 문서만 제외하면 a·c·d가 남았습니다. ES|QL의 `WHERE status != "closed"`는 a만 남겼습니다. [`OR status IS NULL`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/operators)을 붙이자 두 회차 모두 a·c·d가 나왔습니다. 미확인 티켓도 조사해야 할 때 이 조건을 추가하세요. [핵심 판단](#key-takeaway)
+
 ## 태그가 두 개인 문서
 
 빨간 태그가 하나라도 있으면 조사 대상입니다. `keyword` 필드인 `tag`에 a는 red, b는 red와 blue, c는 blue만 넣고 d는 필드를 생략했습니다. 어떤 ID가 남아야 할까요?
@@ -288,11 +294,11 @@ FROM items METADATA _id
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**건수만으로는 두 검색의 조건이 같은지 알 수 없습니다. 조사 대상 ID가 하나라도 다르면 같은 결과가 아니므로 교체를 보류하세요.**
+**건수가 같아도 조사 대상이나 대상별 조치 횟수가 하나라도 다르면 교체를 보류하세요.**
 
-두 검색 모두 같은 문서를 놓칠 수 있으니 검색 담당자는 원본 로그에서 조사 대상과 대상별 조치 횟수를 먼저 정하세요. 한 클러스터에서 기본 라우팅을 쓰고 문서마다 한 번 조사한다면 `_index`와 `_id`를 함께 보세요. 오늘 결제 오류 `(logs-24, b)`가 어제 주문 오류 `(logs-23, b)`로 바뀌어도 ID는 `b`입니다.
+두 검색이 같은 문서를 놓칠 수도 있습니다. 검색 담당자는 원본 로그에서 조사 대상과 대상별 조치 횟수를 먼저 정하세요. 한 클러스터에서 기본 라우팅을 쓰고 문서마다 한 번 조사한다면 `_index`와 `_id`를 함께 보세요. 오늘 결제 오류 `(logs-24, b)`가 어제 주문 오류 `(logs-23, b)`로 바뀌어도 ID는 `b`입니다.
 
-인덱스와 기간을 고정하고 각 검색의 전체 결과를 원본 목록과 대조하세요. 일부만 받았다면 다시 조회하세요. 두 검색 모두 대상과 횟수가 맞을 때만 같은 조건으로 교체하세요. 기존 검색만 틀렸다면 오류 수정으로 따로 검토하세요.
+인덱스와 기간을 고정하고 각 검색의 전체 결과를 원본 목록과 대조하세요. 일부만 받았다면 다시 조회하세요. 두 결과 모두 원본 목록과 일치할 때만 이 조사에서 두 검색을 동등하게 볼 수 있습니다. 기존 검색만 틀렸다면 오류 수정으로 따로 검토하세요.
 
 </aside>
 

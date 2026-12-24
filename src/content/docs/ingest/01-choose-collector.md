@@ -13,7 +13,7 @@ sidebar:
 Elasticsearch가 한 시간 멈췄습니다. 서버 운영팀은 수집기가 끝까지 읽은 로그 파일을 지워도 되는지 묻습니다. 방화벽은 같은 시간에 UDP로 이벤트를 한 번씩만 보냈습니다. 수집기를 지금 교체한다면 각 경로에서 누가 어떤 로그를 다시 보낼 수 있을까요?
 
 :::note[기준]
-- 2026년 12월 22일에 Elastic Stack 9.x 문서를 확인했습니다. 자체 운영 환경과 Elastic Cloud Hosted가 대상입니다. 수집기는 직접 운영한다고 가정합니다.
+- 2026년 12월 25일에 Elastic Stack 9.x 문서를 확인했습니다. 자체 운영 환경과 Elastic Cloud Hosted가 대상입니다. 수집기는 직접 운영한다고 가정합니다.
 - [수집 경로 비교 환경](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)에서는 합성 파일을 사용했습니다. 한 시간 중단과 UDP 전송은 설계 예시입니다.
 :::
 
@@ -33,9 +33,9 @@ Elasticsearch가 한 시간 멈췄습니다. 서버 운영팀은 수집기가 �
 
 [Agent와 Beats 비교표](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)의 Internal queues 항목에 따르면 두 Agent 관리 방식 모두 사용자가 내부 메모리 큐만 설정할 수 있습니다. 호스트에 대기 중인 로그를 디스크로 남겨야 한다면 [Filebeat 디스크 큐](https://www.elastic.co/docs/reference/beats/filebeat/configuring-internal-queue)도 검토하세요.
 
-Logstash의 기본값은 `queue.type: memory`입니다. [PQ](https://www.elastic.co/docs/reference/logstash/persistent-queues)를 쓰려면 `persisted`로 바꿉니다. 강제 종료 시 마지막 체크포인트 이후 데이터를 잃을 수 있습니다. PQ는 다른 노드에 복제되지 않아 디스크를 잃으면 그 안의 미전송 건도 복구할 수 없습니다. `queue.checkpoint.writes`를 기본값 1024에서 1로 낮추면 이벤트마다 체크포인트를 남겨 처리량이 떨어질 수 있습니다. [고가용성 권장 구성](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)은 최소 2대입니다. 한 대를 멈추고 나머지가 새 입력을 감당하는지 확인하세요.
+Logstash의 기본값은 `queue.type: memory`입니다. 정식 출시된 [PQ](https://www.elastic.co/docs/reference/logstash/persistent-queues)를 쓰려면 `persisted`로 바꿉니다. 강제 종료 시 마지막 체크포인트 이후 데이터를 잃을 수 있습니다. PQ는 다른 노드에 복제되지 않아 디스크를 잃으면 그 안의 미전송 건도 복구할 수 없습니다. `queue.checkpoint.writes`를 기본값 1024에서 1로 낮추면 이벤트마다 체크포인트를 남겨 처리량이 떨어질 수 있습니다. [고가용성 권장 구성](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)은 최소 2대입니다. 한 대를 멈추고 나머지가 새 입력을 감당하는지 확인하세요.
 
-Agent 9.2에서는 Elasticsearch 출력으로 자체 모니터링 데이터를 보낼 때 [내장 Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)를 기본으로 사용합니다. [OpenTelemetry input package](https://www.elastic.co/docs/reference/fleet/otel-integrations)는 Fleet 관리 Agent나 `elastic-agent.yml`을 쓰는 standalone Agent에 적용합니다. [Collector 전용 구성](https://www.elastic.co/docs/reference/edot-collector)에서는 이 패키지를 쓸 수 없고 [Fleet에도 등록할 수 없습니다](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector#collector-comparison). 필요한 패키지의 정식 출시 여부를 개별 확인하세요.
+[Agent 내장 Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)는 Stack 9.2부터 정식 출시(GA)됐습니다. 9.2에서는 Elasticsearch 출력으로 자체 모니터링 데이터를 보낼 때 기본으로 사용합니다. [OpenTelemetry input package](https://www.elastic.co/docs/reference/fleet/otel-integrations)는 Stack 9.2부터 미리 보기(Preview) 기능입니다. Fleet 관리 Agent나 `elastic-agent.yml`을 쓰는 standalone Agent에 적용합니다. [Collector 전용 구성](https://www.elastic.co/docs/reference/edot-collector)에서는 이 패키지를 쓸 수 없고 [Fleet에도 등록할 수 없습니다](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector#collector-comparison). 예를 들어 Collector 전용 구성의 syslog receiver는 [Agent 9.6.0](https://www.elastic.co/docs/release-notes/elastic-agent)에서 추가됐습니다.
 
 ## 공식 reference architecture
 
@@ -50,9 +50,9 @@ Agent 9.2에서는 Elasticsearch 출력으로 자체 모니터링 데이터를 �
 | Logstash → Elasticsearch | Agent가 읽을 수 없는 소스에 맞는 Logstash input이 있습니다. |
 | 폐쇄망 | Fleet을 유지하려면 패키지와 업그레이드 파일을 내부에서 공급할 방법을 정합니다. |
 
-보안 로그와 일반 로그를 분리하려면 [Fleet의 integration별 출력](https://www.elastic.co/docs/reference/fleet/integration-level-outputs)을 확인하세요. integration 정책의 출력이 Agent 정책의 출력보다 우선하고, 둘 다 지정하지 않으면 Fleet의 기본 출력을 씁니다. 대상 클러스터의 구독 등급은 같아야 합니다. 같은 이벤트를 두 곳에 복사하려면 Logstash 다중 출력을 검토하세요.
+보안 로그와 일반 로그를 분리하려면 [Fleet의 integration별 출력](https://www.elastic.co/docs/reference/fleet/integration-level-outputs)(GA)을 확인하세요. integration 정책의 출력이 Agent 정책의 출력보다 우선하고, 둘 다 지정하지 않으면 Fleet의 기본 출력을 씁니다. 대상 클러스터의 구독 등급은 같아야 합니다. 같은 이벤트를 두 곳에 복사하려면 Logstash 다중 출력을 검토하세요.
 
-[Agent의 Logstash 출력](https://www.elastic.co/docs/reference/fleet/logstash-output)을 쓰면 integration의 ingest pipeline이 문서를 처리할 때까지 문서 구조와 필드 값을 유지하세요. integration별 출력과 Kibana의 [Logstash pipeline 중앙 관리](https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management)는 별도 구독 항목입니다. [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 두 기능의 사용 권한을 각각 확인하세요. 이 표에서 integration별 출력은 Enterprise, 중앙 관리는 Platinum과 Enterprise 및 판매가 종료된 Gold에 표시됩니다.
+[Agent의 Logstash 출력](https://www.elastic.co/docs/reference/fleet/logstash-output)을 쓰면 integration의 ingest pipeline이 문서를 처리할 때까지 문서 구조와 필드 값을 유지하세요. integration별 출력과 Kibana의 [Logstash pipeline 중앙 관리](https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management)는 별도 구독 항목입니다. [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 두 기능의 사용 권한을 각각 확인하세요. 이 표에서 integration별 출력은 Enterprise, 중앙 관리는 Platinum과 Enterprise 및 판매가 종료된 Gold에 표시됩니다. [Elastic Cloud Hosted 구독표](https://www.elastic.co/subscriptions/cloud)에서는 integration별 출력은 Enterprise, 중앙 관리는 모든 등급에 표시됩니다.
 
 ## 데이터 소스별 권장 경로
 
@@ -66,6 +66,8 @@ Agent 9.2에서는 Elasticsearch 출력으로 자체 모니터링 데이터를 �
 | HTTP POST | [Custom HTTP Endpoint](https://www.elastic.co/docs/reference/integrations/http_endpoint) | 응답이 없을 때 송신자가 같은 ID를 재전송하는지 |
 | OpenTelemetry 트레이스 | 기존 Collector 또는 Agent 내장 Collector | 수신기와 exporter 설정, 실패한 전송 기록 |
 | 기존 Kafka 토픽 | [Kafka Log Consumer](https://www.elastic.co/docs/reference/integrations/kafka_log) | 소비자 그룹별 offset과 토픽에서 가장 오래된 레코드 |
+
+위 표에서 링크한 네 패키지의 구독 등급은 Basic입니다. Kibana 9.x의 최소 버전은 Filestream 2.5.1이 9.4.0, HTTP Endpoint 2.5.1과 Kafka Log Consumer 2.1.3이 9.0.0입니다. CEL 1.21.1은 9.3 계열에서 9.3.6, 9.4 계열에서 9.4.2부터 사용할 수 있습니다. 기존 Custom Logs(Deprecated)에서 Filestream으로 옮기면 읽은 위치가 이전되지 않아 파일을 다시 읽습니다.
 
 Kafka에서 두 수집기가 같은 `group_id`를 쓰면 파티션을 나눠 읽습니다. 양쪽이 전체를 읽어야 한다면 그룹을 분리하세요. [Agent의 Kafka 출력](https://www.elastic.co/docs/reference/fleet/kafka-output)에서 이벤트 생성 시각을 보존 기준으로 쓰면 오래 밀린 로그가 도착 직후 보존 기한을 넘길 수 있습니다. 가장 오래된 미전송 이벤트로 재생 범위를 확인하세요.
 
@@ -141,7 +143,9 @@ flowchart TD
 
 문서 ID를 직접 정했다면 충돌한 원본을 지워도 될까요?
 
-[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions) 같은 일반 인덱스에 기본 라우팅으로 ID가 `b`인 문서를 한 건씩 보냈습니다. 수량을 1, 1, 2로 바꿔 가며 Bulk API의 `create`를 요청했습니다. HTTP 응답은 모두 200이었고 항목별 상태는 201, 409, 409였습니다. 매번 GET으로 읽은 수량은 1이었습니다. 두 번의 충돌 중 마지막에만 보낸 수량과 저장된 수량이 달랐습니다. 수집 담당자는 409만 보고 원본을 지우지 마세요. 송신 기록과 저장된 값을 대조하고, 다르면 어느 값이 맞는지 확인한 뒤 정정하세요.
+[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions) 같은 일반 인덱스에 기본 라우팅으로 ID가 `b`인 문서를 한 건씩 보냈습니다. 수량을 1, 1, 2로 바꿔 가며 Bulk API의 `create`를 요청했습니다. HTTP 응답은 모두 200이었고 항목별 상태는 201, 409, 409였습니다. 매번 GET으로 읽은 수량은 1이었습니다. 두 번의 충돌 중 마지막에만 보낸 수량과 저장된 수량이 달랐습니다. [같은 ID가 이미 있다는 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-create)만으로 실제 출고 수량은 알 수 없습니다. 원본을 보관하세요. 송신 기록과 저장된 값을 대조하고, 다르면 어느 값이 맞는지 확인한 뒤 정정하세요.
+
+그렇다면 `errors: false`만 확인하고 원본을 지워도 될까요? 주문 a와 점검 신호 b를 모두 보관해야 하는데 [`drop` 프로세서](https://www.elastic.co/docs/reference/ingest-processor/drop-processor)가 점검 신호를 버리도록 설정돼 있었습니다. [자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null) 확인했습니다. 두 회차 모두 a는 201 `created`, b는 200 `noop`이었고 검색에는 a만 나왔습니다. 이 시험에서는 다른 처리가 없어 b만 파이프라인 없이 다시 보내자 두 건이 각각 하나씩 남았습니다. 운영 환경에서는 먼저 폐기 조건을 확인하세요. 승인된 폐기라면 재전송하지 마세요. [핵심 판단](#key-takeaway)
 
 [핵심 판단](#key-takeaway)
 
@@ -154,7 +158,7 @@ flowchart TD
 
 원본을 다시 읽을 수 있고 직접 연결과 기본 처리가 가능하면 Agent 직접 전송부터 시험하세요. 한 번만 보내는 UDP 장비라면 수신 큐를 늘려도 큐에 도착하지 않은 이벤트는 복구할 수 없습니다. 이 유실을 허용할 수 없다면 송신 측에 보관과 수신 확인이 필요합니다.
 
-수집 담당자는 같은 시간대의 송신 ID와 저장된 ID를 대조하세요. `a, b` 대신 `a, a`가 보이면 원본 삭제를 보류하세요. 지연이나 재시도가 끝나도 `b`가 없으면 남은 복사본으로 복구하고 `a` 중복을 처리한 뒤 다시 대조하세요. 복사본이 없다면 누락을 기록하세요. 기대 ID를 확인할 기록이 없으면 수집 완료 여부는 미확인으로 남깁니다.
+파일을 끝까지 읽었어도 미전송 로그가 교체할 수집기의 메모리에만 남았다면 원본을 지우지 마세요. 같은 시간대의 송신 ID와 저장된 ID를 대조하고, ID가 충돌했다면 값도 확인하세요. `a, b` 대신 `a, a`가 보이면 원본 삭제를 보류하세요. 지연이나 재시도가 끝나도 `b`가 없으면 남은 복사본으로 복구하고 `a` 중복을 처리한 뒤 다시 대조하세요. 복사본이 없다면 누락을 기록하세요. 기대 ID를 확인할 기록이 없으면 수집 완료 여부는 미확인으로 남깁니다.
 
 </aside>
 
