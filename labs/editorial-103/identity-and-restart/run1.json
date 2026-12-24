@@ -1,0 +1,777 @@
+{
+  "input": [
+    [
+      "logs-23",
+      "a",
+      "payment"
+    ],
+    [
+      "logs-23",
+      "b",
+      "orders"
+    ],
+    [
+      "logs-24",
+      "b",
+      "payment"
+    ],
+    [
+      "logs-24",
+      "c",
+      "orders"
+    ]
+  ],
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "?filter_path=version.number",
+      null,
+      null,
+      200,
+      {
+        "version": {
+          "number": "9.6.0"
+        }
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.status,license.type",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "logs-23",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "service.name": {
+              "type": "keyword"
+            },
+            "ts": {
+              "type": "date"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "logs-23"
+      }
+    ],
+    [
+      "PUT",
+      "logs-24",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "service.name": {
+              "type": "keyword"
+            },
+            "ts": {
+              "type": "date"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "logs-24"
+      }
+    ],
+    [
+      "PUT",
+      "requests",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "service.name": {
+              "type": "keyword"
+            },
+            "ts": {
+              "type": "date"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "requests"
+      }
+    ],
+    [
+      "PUT",
+      "logs-23/_doc/a",
+      {
+        "service.name": "payment"
+      },
+      null,
+      201,
+      {
+        "_index": "logs-23",
+        "_id": "a",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "logs-23/_doc/b",
+      {
+        "service.name": "orders"
+      },
+      null,
+      201,
+      {
+        "_index": "logs-23",
+        "_id": "b",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "logs-24/_doc/b",
+      {
+        "service.name": "payment"
+      },
+      null,
+      201,
+      {
+        "_index": "logs-24",
+        "_id": "b",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "logs-24/_doc/c",
+      {
+        "service.name": "orders"
+      },
+      null,
+      201,
+      {
+        "_index": "logs-24",
+        "_id": "c",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "logs-*/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 2,
+          "successful": 2,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query?filter_path=columns,values,is_partial",
+      {
+        "query": "FROM logs-23, logs-24 METADATA _index, _id | WHERE service.name == \"payment\" | STATS occurrences = COUNT(*) BY _index, _id | SORT _index, _id"
+      },
+      null,
+      200,
+      {
+        "is_partial": false,
+        "columns": [
+          {
+            "name": "occurrences",
+            "type": "long"
+          },
+          {
+            "name": "_index",
+            "type": "keyword"
+          },
+          {
+            "name": "_id",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            1,
+            "logs-23",
+            "a"
+          ],
+          [
+            1,
+            "logs-24",
+            "b"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query?filter_path=columns,values,is_partial",
+      {
+        "query": "FROM logs-23, logs-24 METADATA _index, _id | WHERE _index == \"logs-23\" | STATS occurrences = COUNT(*) BY _index, _id | SORT _index, _id"
+      },
+      null,
+      200,
+      {
+        "is_partial": false,
+        "columns": [
+          {
+            "name": "occurrences",
+            "type": "long"
+          },
+          {
+            "name": "_index",
+            "type": "keyword"
+          },
+          {
+            "name": "_id",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            1,
+            "logs-23",
+            "a"
+          ],
+          [
+            1,
+            "logs-23",
+            "b"
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/orders",
+      {
+        "analysis_config": {
+          "bucket_span": "5m",
+          "detectors": [
+            {
+              "function": "count"
+            }
+          ]
+        },
+        "analysis_limits": {
+          "model_memory_limit": "32mb"
+        },
+        "data_description": {
+          "time_field": "ts",
+          "time_format": "epoch_ms"
+        }
+      },
+      null,
+      200,
+      {
+        "job_id": "orders",
+        "job_type": "anomaly_detector",
+        "job_version": "12.0.0",
+        "create_time": 1798072868536,
+        "analysis_config": {
+          "bucket_span": "5m",
+          "detectors": [
+            {
+              "detector_description": "count",
+              "function": "count",
+              "detector_index": 0
+            }
+          ],
+          "influencers": [],
+          "model_prune_window": "30d"
+        },
+        "analysis_limits": {
+          "model_memory_limit": "32mb",
+          "categorization_examples_limit": 4
+        },
+        "data_description": {
+          "time_field": "ts",
+          "time_format": "epoch_ms"
+        },
+        "model_snapshot_retention_days": 10,
+        "daily_model_snapshot_retention_after_days": 1,
+        "results_index_name": "shared",
+        "allow_lazy_open": false
+      }
+    ],
+    [
+      "PUT",
+      "_ml/datafeeds/datafeed-orders",
+      {
+        "job_id": "orders",
+        "indices": [
+          "requests"
+        ]
+      },
+      null,
+      200,
+      {
+        "datafeed_id": "datafeed-orders",
+        "job_id": "orders",
+        "authorization": {
+          "roles": [
+            "superuser"
+          ]
+        },
+        "query_delay": "101726ms",
+        "chunking_config": {
+          "mode": "auto"
+        },
+        "indices_options": {
+          "ignore_unavailable": false,
+          "expand_wildcards": [
+            "open"
+          ],
+          "allow_no_indices": true,
+          "ignore_throttled": true
+        },
+        "query": {
+          "match_all": {}
+        },
+        "indices": [
+          "requests"
+        ],
+        "scroll_size": 1000,
+        "delayed_data_check_config": {
+          "enabled": true
+        }
+      }
+    ],
+    [
+      "PUT",
+      "requests/_doc/first",
+      {
+        "ts": 1767225600123
+      },
+      null,
+      201,
+      {
+        "_index": "requests",
+        "_id": "first",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "requests/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "requests/_search?filter_path=hits.hits._id,hits.hits._source,_shards.failed,timed_out",
+      {
+        "sort": [
+          "ts"
+        ]
+      },
+      null,
+      200,
+      {
+        "timed_out": false,
+        "_shards": {
+          "failed": 0
+        },
+        "hits": {
+          "hits": [
+            {
+              "_id": "first",
+              "_source": {
+                "ts": 1767225600123
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/orders/_open",
+      null,
+      null,
+      200,
+      {
+        "opened": true,
+        "node": "bRhtu2rETXCN1iHEEWiR0A"
+      }
+    ],
+    [
+      "POST",
+      "_ml/datafeeds/datafeed-orders/_start",
+      {
+        "start": "1767225600122",
+        "end": "1767225600124"
+      },
+      null,
+      200,
+      {
+        "started": true,
+        "node": "bRhtu2rETXCN1iHEEWiR0A"
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/orders/_stats?filter_path=jobs.state,jobs.data_counts.input_record_count,jobs.data_counts.latest_record_timestamp,jobs.data_counts.processed_record_count",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "data_counts": {
+              "processed_record_count": 1,
+              "latest_record_timestamp": 1767225600123,
+              "input_record_count": 1
+            },
+            "state": "opened"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/orders/_stats?filter_path=jobs.state,jobs.data_counts.input_record_count,jobs.data_counts.latest_record_timestamp,jobs.data_counts.processed_record_count",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "data_counts": {
+              "processed_record_count": 1,
+              "latest_record_timestamp": 1767225600123,
+              "input_record_count": 1
+            },
+            "state": "closed"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/datafeeds/datafeed-orders/_stats?filter_path=datafeeds.state",
+      null,
+      null,
+      200,
+      {
+        "datafeeds": [
+          {
+            "state": "stopped"
+          }
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "requests/_doc/early",
+      {
+        "ts": 1767225600122
+      },
+      null,
+      201,
+      {
+        "_index": "requests",
+        "_id": "early",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "requests/_doc/same",
+      {
+        "ts": 1767225600123
+      },
+      null,
+      201,
+      {
+        "_index": "requests",
+        "_id": "same",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "requests/_doc/next",
+      {
+        "ts": 1767225600124
+      },
+      null,
+      201,
+      {
+        "_index": "requests",
+        "_id": "next",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "requests/_doc/end",
+      {
+        "ts": 1767225600125
+      },
+      null,
+      201,
+      {
+        "_index": "requests",
+        "_id": "end",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 4,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "requests/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "requests/_search?filter_path=hits.hits._id,hits.hits._source,_shards.failed,timed_out",
+      {
+        "sort": [
+          "ts"
+        ]
+      },
+      null,
+      200,
+      {
+        "timed_out": false,
+        "_shards": {
+          "failed": 0
+        },
+        "hits": {
+          "hits": [
+            {
+              "_id": "early",
+              "_source": {
+                "ts": 1767225600122
+              }
+            },
+            {
+              "_id": "first",
+              "_source": {
+                "ts": 1767225600123
+              }
+            },
+            {
+              "_id": "same",
+              "_source": {
+                "ts": 1767225600123
+              }
+            },
+            {
+              "_id": "next",
+              "_source": {
+                "ts": 1767225600124
+              }
+            },
+            {
+              "_id": "end",
+              "_source": {
+                "ts": 1767225600125
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/orders/_open",
+      null,
+      null,
+      200,
+      {
+        "opened": true,
+        "node": "bRhtu2rETXCN1iHEEWiR0A"
+      }
+    ],
+    [
+      "POST",
+      "_ml/datafeeds/datafeed-orders/_start",
+      {
+        "start": "1767225600122",
+        "end": "1767225600125"
+      },
+      null,
+      200,
+      {
+        "started": true,
+        "node": "bRhtu2rETXCN1iHEEWiR0A"
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/orders/_stats?filter_path=jobs.state,jobs.data_counts.input_record_count,jobs.data_counts.latest_record_timestamp,jobs.data_counts.processed_record_count",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "data_counts": {
+              "processed_record_count": 2,
+              "latest_record_timestamp": 1767225600124,
+              "input_record_count": 2
+            },
+            "state": "opened"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/orders/_stats?filter_path=jobs.state,jobs.data_counts.input_record_count,jobs.data_counts.latest_record_timestamp,jobs.data_counts.processed_record_count",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "data_counts": {
+              "processed_record_count": 2,
+              "latest_record_timestamp": 1767225600124,
+              "input_record_count": 2
+            },
+            "state": "closed"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/datafeeds/datafeed-orders/_stats?filter_path=datafeeds.state",
+      null,
+      null,
+      200,
+      {
+        "datafeeds": [
+          {
+            "state": "stopped"
+          }
+        ]
+      }
+    ]
+  ]
+}
