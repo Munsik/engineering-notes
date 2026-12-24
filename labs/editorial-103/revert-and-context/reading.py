@@ -20,11 +20,14 @@ cases = [
 ]
 
 
-def prompts(first=False):
+def prompts(first=False, *, archived=False):
     for slug, ko, en in cases:
         for lang, (start, question) in [("ko", ko), ("en", en)]:
             source = docs / ("en" if lang == "en" else "") / slug
             text = source.read_text()
+            if first or archived:
+                text = text.replace("on 2026-12-18. Yet", "on December 18, 2026. Yet")
+                text = text.replace("at 12 noon UTC on January 16, 2027", "at 12:00 UTC on January 16, 2027")
             if first:
                 previous = {
                     "For Web logs, the only zero count we measured was after reset. Never use the synthetic count as the missing Web logs measurement.": "This still leaves the post-revert count for Web logs unknown.",
@@ -54,7 +57,11 @@ if __name__ == "__main__":
         raise SystemExit("python3 -B reading.py [--capture]")
     weights = set()
     for n in (1, 2):
-        path = here / f"reading{n}.jsonl"
+        path = here / f"dates{n}.jsonl"
+        previous = here / f"reading{n}.jsonl"
+        for (slug, lang, _, h), row in zip(prompts(archived=True), map(json.loads, previous.read_text().splitlines()), strict=True):
+            assert (row["slug"], row["lang"], row["prompt_sha256"]) == (slug, lang, h)
+            weights.add(row["model"])
         first = here / f"first{n}.jsonl"
         for (slug, lang, _, h), row in zip(prompts(True), map(json.loads, first.read_text().splitlines()), strict=True):
             assert (row["slug"], row["lang"], row["prompt_sha256"]) == (slug, lang, h)

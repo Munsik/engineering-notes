@@ -41,5 +41,5 @@ ml/anomaly-detection/01-job-design.md	8aab6151b154c1fab5000ef81c47aa41df723d354f
 ingest/02-where-to-parse.md	840abc6af7ba146d94769a507f61f3ca3fb6f2b4788cf91e962fb14c2b53fa16	239995b1bd3fbaff8f5dfa5e18279bbc2fc71f150724fa23d7d953d6803bf101	batch-parse-review.md	E	E	E	P	P	E	P	P	E	E	P
 search/03-esql.md	24a6a2130faa2610431e12f0189fe2fb5f3d662e3e95ed832ef9d5208c7fd388	18f603914c6688e15ff9d666c7a2b01556f8194eec9f91e06f9b15ba883aa2a8	batch-search-review.md	E	E	E	P	P	E	P	E	P	E	P
 ml/anomaly-detection/07-scenarios.md	2bd51fa706a09c3eb0e4a99c9c1d5c2459ffc1a5cd7ed284acfedd7b68ed3d71	53b10bbe39f5b5be230443a22f56e51495999b9612000d9b901234b58d4ee929	batch-cases07-review.md	E	E	E	P	P	E	P	E	P	E	E
-ml/anomaly-detection/08-hands-on-lab.md	86a11d3fce91b7451eae4711b7177ef35ffb654864cbf37cb13d567e8c0aded1	f88a2d424fcc1f0afd4c19ccbb26a2d7984f8a82450995e99c67ded5e1eea7c7	batch65-review.md	E	E	E	P	P	E	P	E	P	E	E
+ml/anomaly-detection/08-hands-on-lab.md	86a11d3fce91b7451eae4711b7177ef35ffb654864cbf37cb13d567e8c0aded1	33dc2c3572bb076fcf452d2ea2b8510e6dc2047d93062cccfa42a6c6d1512d76	batch65-review.md	E	E	E	P	P	E	P	E	P	E	E
 search/06-retrieval-layer.md	7dbb942fd6dc819dcb014c12b55538ee2a390a68e9623f15f7909c61f7c4efbe	30d74d5c380135f2d5f7d22b132de25e41549671fb84380bc1d9aed4ced54fca	batch65-review.md	E	E	E	P	P	E	P	E	P	E	E

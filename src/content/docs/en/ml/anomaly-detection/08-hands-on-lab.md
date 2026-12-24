@@ -327,7 +327,7 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_reset
 
 We installed Kibana 9.6.0 sample logs once and ran two fresh sets of jobs over the same 14,074 documents. Sample timestamps spanned 2026-12-06 to 2027-02-04 UTC. In each run the combined hourly job with three detectors produced 118 records and peaked at 99.62.
 
-In both runs, the job created its only snapshot on December 18, 2026. Yet the highest-scoring record before the revert came from the bucket starting at 12:00 UTC on January 16, 2027. The sample includes future timestamps. The saved snapshot lists contain only IDs and creation times, so we can’t tell whether either snapshot would take the model back to a point before that bucket.
+In both runs, the job created its only snapshot on 2026-12-18. Yet the highest-scoring record before the revert came from the bucket starting at 12 noon UTC on January 16, 2027. The sample includes future timestamps. The saved snapshot lists contain only IDs and creation times, so we can’t tell whether either snapshot would take the model back to a point before that bucket.
 
 **We measured zero records after the reset.** Neither run counted records immediately after the revert, so we don’t know how many it removed. Run the Lab 3 records query without the score filter for the same interval immediately before and after the revert. With 10 records per page, increase `page.from` by 10 each time. Compare all final records before replaying any data.
 
