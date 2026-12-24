@@ -792,9 +792,15 @@ Elastic APM 제공 job의 detector 4종(Latency, Throughput, 실패율, 건수 �
 
 아래 `bucket_script`는 서비스와 트랜잭션 이름별로 매분 실패 건수를 성공과 실패 건수의 합으로 나눠 백분율로 표시합니다. `unknown`과 결과 필드가 없는 문서는 분모에서 빠집니다. 분모가 0이면 스크립트는 0을 반환합니다. 이때 실패율은 계산할 수 없습니다.
 
+분모를 확인할 때는 아래 `bucket_script`의 [`_count` 경로](https://www.elastic.co/docs/reference/aggregations/pipeline)를 따라가세요. `error_count>_count`는 실패 조건에 일치하는 버킷의 `doc_count`입니다. 이름이 비슷한 `actual_error_count`는 [`value_count`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation)로 `event.outcome`의 값 개수를 세며, 이 계산식에는 쓰이지 않습니다.
+
+집계 문서에 [`_doc_count`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-doc-count-field)가 있으면 버킷에는 그 값만큼 더해지고, 없으면 문서당 1이 더해집니다. 실패율을 요청 기준으로 읽으려면 각 문서가 한 가지 결과만 담고 그 건수가 실제 요청 수와 맞는지 먼저 대조하세요.
+
+[Elasticsearch 9.6.0 체험판에서 실패율 계산만 따로 시험했습니다](https://github.com/Munsik/engineering-notes/blob/7bc4d8445d27ec9348af8d4511ab7f31762d1642/labs/editorial-103/weights-and-windows/compare.py). 실패 문서와 성공 문서를 한 건씩 두고 각 문서가 나타내는 요청 수를 1건과 9건에서 9건과 1건으로 바꾼 뒤 복원했습니다. 두 번 모두 실패 필드 값은 하나였지만 실패율은 10% → 90% → 10%로 바뀌었습니다. 합성 문서 두 건을 집계한 결과입니다. 실제 APM 데이터가 요청 수를 보존하는지는 수집 전 기록과 대조해야 합니다.
+
 [계산식만 따로 시험한 두 회차](https://github.com/Munsik/engineering-notes/tree/f95f59832597db5931dca9d899a0a9f044f76af4/labs/editorial-103/pipeline-and-outcomes)에는 2라인의 합성 문서 두 건을 썼습니다. 두 건 모두 성공하면 0/2로 0%입니다. 같은 ID 두 건을 모두 `unknown`으로 바꾸면 분모가 0인데도 스크립트는 0을 반환했습니다. 성공과 실패가 한 건씩이면 50%, 두 건 모두 성공으로 되돌리면 0%였습니다. Elasticsearch 9.6.0에서 두 번 모두 같았습니다. 정상으로 판정하기 전에 원본에서 성공·실패 건수와 결과 미상 건수를 확인하세요.
 
-분별 실패율을 단순 평균하면 요청이 적은 분도 같은 비중을 갖습니다. [별도 합성 실험](https://github.com/Munsik/engineering-notes/blob/2df7877487338cc697b3b181bab662732e551894/labs/editorial-103/versions-and-rates/compare.py)에서 한 거래 유형의 요청 103건을 Elasticsearch 9.6.0으로 두 번 집계했습니다. 처음 4분은 매분 한 건씩 실패했고 나머지 11분은 매분 아홉 건씩 모두 성공했습니다. 두 번 모두 분별 실패율의 평균은 26.67%(4/15), 전체 요청 중 실패율은 3.88%(4/103)였습니다. 20%를 넘는 쪽은 분별 평균뿐입니다. 요청 기준으로 판단하려면 같은 구간의 총 실패 건수를 결과가 확인된 전체 요청 수로 나누세요. 이 비교에서는 ML 작업을 실행하지 않았습니다.
+1분마다 계산한 실패율을 단순 평균하면 요청이 적은 분도 같은 비중을 갖습니다. [별도 합성 실험](https://github.com/Munsik/engineering-notes/blob/2df7877487338cc697b3b181bab662732e551894/labs/editorial-103/versions-and-rates/compare.py)에서 한 거래 유형의 요청 103건을 Elasticsearch 9.6.0으로 두 번 집계했습니다. 처음 4분은 매분 한 건씩 실패했고 나머지 11분은 매분 아홉 건씩 모두 성공했습니다. 두 번 모두 분별 실패율의 평균은 26.67%(4/15), 전체 요청 중 실패율은 3.88%(4/103)였습니다. 20%를 넘는 쪽은 분별 평균뿐입니다. 요청 기준으로 판단하려면 같은 구간의 총 실패 건수를 결과가 확인된 전체 요청 수로 나누세요. 이 비교에서는 ML 작업을 실행하지 않았습니다.
 
 ```json
 PUT _ml/anomaly_detectors/mes-apm-key-tx

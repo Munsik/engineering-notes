@@ -26,7 +26,7 @@ sidebar:
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 - 로컬 Elasticsearch 9.6.0 환경에서 두 로컬 임베딩 모델의 검색 순위와 RRF 결과도 두 차례 확인했습니다.
 
-Elasticsearch의 RRF를 쓰려면 [자체 구축](https://www.elastic.co/subscriptions) 또는 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 RRF 항목을 확인하세요. 마지막 Hit@3 비교에서는 클라이언트가 순위를 합쳤습니다. 아래의 결합 창 시험에서는 서버의 RRF를 사용했습니다. [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect)로 자체 구축 환경에서 EIS를 사용하려면 Elasticsearch 9.3 이상과 Enterprise 라이선스 또는 무료 체험이 필요합니다. Hosted Enterprise에서는 EIS가 자동으로 활성화됩니다. 모델 사용량에 따른 비용은 별도로 확인하세요.
+Elasticsearch의 RRF를 쓰려면 [자체 구축](https://www.elastic.co/subscriptions) 또는 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 RRF 항목을 확인하세요. 두 표 모두 Enterprise에 표시되어 있습니다. 마지막 Hit@3 비교에서는 클라이언트가 순위를 합쳤습니다. 아래의 결합 창 시험에서는 서버의 RRF를 사용했습니다. [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect)로 자체 구축 환경에서 EIS를 사용하려면 Elasticsearch 9.3 이상과 Enterprise 라이선스 또는 무료 체험이 필요합니다. Hosted Enterprise에서는 EIS가 자동으로 활성화됩니다. 모델 사용량에 따른 비용은 별도로 확인하세요.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -129,6 +129,8 @@ PUT lab-rl-a4b
 Markdown 문서 18개와 질의 36개, `jina-embeddings-v5-text-small` 모델을 고정하고 여섯 가지 구성을 비교했습니다. 문서 전체를 색인한 경우에는 첫 번째 semantic highlight와 공백 단위로 일치하는 어절이 가장 많은 절을 택했습니다. 동점이면 먼저 나온 절을 택하므로 일치하는 어절이 없어도 첫 절을 고를 수 있습니다. 절별로 색인한 경우에는 제목도 붙였고 절 ID로 직접 채점했습니다. 마지막 행의 차이에는 제목과 채점 방식의 영향도 섞여 있습니다.
 
 [당시 코드](https://github.com/Munsik/engineering-notes/blob/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/labs/search/retrieval-layer/run_in_kibana.js#L136-L140)는 정렬한 값 중 가운데 두 값의 큰 쪽만 저장했습니다. 따라서 짝수 개의 chunk는 가운데 두 관측값 중 큰 값을, 아래 시간 표는 각각 짧은 순으로 36개 중 19번째 값을 표시합니다. 18번째 값이 없어 두 값의 평균은 복원할 수 없습니다. [수정한 계산의 검증 예제](https://github.com/Munsik/engineering-notes/blob/7db0b6f1829deac822c34a46e5447f11bb010c4b/labs/search/retrieval-layer/check-summary.mjs)에서는 0~35ms의 중앙값이 17.5ms입니다. [같은 36개 질의로 진행한 후속 실험](https://github.com/Munsik/engineering-notes/blob/0746ab75ba92f75aa474564830df88f046c0ea04/labs/editorial-103/observations/README.md)에서는 가운데 두 값 모두 기록했습니다. 로컬 어휘 검색으로는 이전 EIS 실험에서 빠진 시간을 복원할 수 없습니다.
+
+같은 65개 절을 Nori로 분석한 후속 실험에서 절 제목 가중치만 1에서 2로 올리자 두 번 모두 정답 절이 1위인 질의가 36개 중 30개에서 31개로 늘었습니다. 19번은 2위에서 1위로 올랐지만 20번은 4위에서 5위로, 23번은 3위에서 4위로 내려갔습니다. 상위 세 절만 넘긴다면 23번에서 정답 절이 빠집니다.
 
 | 구성 | chunk 수 | chunk 길이(어절, 가운데 두 값 중 큰 쪽) | 절을 가로지른 chunk | 정답 절 1등 | 정답 문서 1등 |
 | --- | --- | --- | --- | --- | --- |
@@ -242,13 +244,15 @@ lexical(형태소 분석 + BM25)과 semantic(vector)은 잘하는 질의가 다�
 - [순위 기반 결합(RRF)](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever)은 이 실험에서 각 목록에 절이 등장할 때마다 1을 (60 + 순위)로 나눠 더합니다. 양쪽에 나온 절은 두 번 점수를 받습니다. 각 목록에서 절반씩 뽑는 방식과 결과가 다를 수 있습니다.
 - 이 실험의 가중 합은 각 목록의 점수를 `minmax`로 0과 1 사이로 정규화하고 가중치를 곱해 더합니다. 가중치를 고를 때는 질의 유형별로 결과를 비교합니다.
 
-권한, 기간, 문서 유형 같은 조건은 결합 전에 두 검색 모두에 filter로 겁니다. 결합 뒤에 거르면 상위 N건이 모두 걸러져 결과가 비는 경우가 생깁니다.
+두 검색 모두 사용자가 읽을 수 있는 문서로 범위를 제한하세요. 기간과 문서 유형도 결합 전에 양쪽에 적용하세요. 결합 후에만 거르면 상위 후보가 모두 탈락할 수 있습니다.
 
 ### Elastic에서는
 
 `rrf`와 `linear`에서 `rank_window_size`는 각 검색에서 결합에 쓸 후보 수의 상한입니다. 결합 결과를 바로 반환할 때는 창을 요청의 `size` 이상으로 잡으세요. 위의 RRF 참조 문서는 기본 창을 10으로, [RRF 계산 설명](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion)은 `size`로 안내합니다. 아래 실험의 기본 설정에서는 `size`가 10이라 두 설명이 일치합니다. 반환 수를 바꿔 비교할 때는 결합 창도 명시하세요.
 
 [자체 구축 9.6.0 Trial에서 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/blob/0e49559d8b4fa19b767e2fe071e894e707234794/labs/editorial-103/windows-and-buckets/check.py). 합성 문서 5개를 두 검색이 각각 1·2·3·4·5번과 3·2·4·1·5번 순서로 내놓게 했습니다. 반환 수는 2로 고정했습니다. **결합 창을 2로 지정하면 2번이, 창을 생략하면 3번이 1위**였습니다. 창을 10으로 지정했을 때도 3번이 1위였습니다. 이 입력으로는 기본 창이 정확히 10인지 알 수 없습니다. 창이 5 이상이면 문서가 전부 들어가기 때문입니다.
+
+[같은 버전에서 후보를 검색별로 11개씩 두고 다시 비교했습니다](https://github.com/Munsik/engineering-notes/blob/7bc4d8445d27ec9348af8d4511ab7f31762d1642/labs/editorial-103/weights-and-windows/compare.py). A는 두 목록에서 각각 1위와 11위, B는 2위와 10위였습니다. 나머지는 한쪽에만 있었습니다. 순위 상수는 60, 반환 수는 2로 고정했습니다. 창이 10이면 A의 11위가 계산에서 빠져 B가 앞섰습니다. 창을 11로 늘리면 A가 앞섰고, 10으로 되돌리면 B가 다시 1위였습니다. 두 번 모두 창을 생략한 순서는 창 10과 같았습니다. 재정렬은 하지 않았습니다.
 
 예를 들어 두 목록에서 A절이 각각 1위와 11위, B절이 양쪽 2위, C절이 양쪽 6위이고 나머지 절은 한쪽에만 있다고 합시다. 가중치가 같고 순위 상수가 60이면 창 10에서 상위 두 절은 B와 C입니다. 창 11에서는 A가 두 번째 목록에서도 점수를 받아 B에 이어 2위가 됩니다. 단, 두 번째 검색이 10건만 넘기면 결합 창을 늘려도 A는 C를 앞서지 못합니다. 이 예는 순위를 가정한 모의 계산입니다. 창을 바꾸기 전에 각 검색이 실제로 넘긴 절 ID와 순위를 확인하세요.
 
@@ -276,8 +280,12 @@ POST lab-rl-c1/_search
 }
 ```
 
-- `semantic_text` dense 질의에 filter를 주면 9.3부터 kNN 탐색 전에 적용합니다(pre-filter). 결합 뒤에 걸러서 결과가 비는 문제를 피할 수 있습니다.
-- 같은 조합을 ES|QL에서도 쓸 수 있습니다. `FORK`는 Stack GA 9.4, `FUSE`는 GA 9.5입니다. 여기서는 retriever 기준으로 씁니다.
+위 예시는 Hosted 9.5.5의 [실험 코드](https://github.com/Munsik/engineering-notes/blob/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/labs/search/retrieval-layer/run_in_kibana.js#L147-L153)처럼 `semantic` 쿼리를 사용하고 별도 필터를 걸지 않았습니다. 새 프로젝트에는 Elastic이 [`match`를 권장합니다](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-semantic-query). 필터를 추가할 때는 쿼리 형태부터 확인하세요.
+
+- Stack 9.3부터 밀집 벡터를 쓰는 `semantic_text` 필드에 `match`를 적용하면 상위 `bool.filter`의 일반 `term` 조건은 벡터 후보를 고를 때 [자동으로 적용됩니다](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-reference). 같은 위치의 `nested` 쿼리나 ES|QL의 `WHERE TO_LOWER(my_field) == 'a'` 같은 조건은 후보를 고른 뒤 적용됩니다.
+- 같은 필드에 `knn` 쿼리를 직접 쓰면 자동 적용을 기대할 수 없습니다. 후보를 고를 때부터 기간을 제한하려면 [`knn.filter`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-knn-query)에 기간 조건을 넣으세요. 필요한 절이 빠졌다면 결합 창을 넓히기 전에 벡터 검색만 실행해 해당 절이 후보에 있는지 확인하세요.
+
+ES|QL에서는 [`FORK`](https://www.elastic.co/docs/reference/query-languages/esql/commands/fork)로 키워드 검색과 벡터 검색을 나누고 [`FUSE`](https://www.elastic.co/docs/reference/query-languages/esql/commands/fuse)로 결과를 합칠 수 있습니다. Stack에서 `FORK`는 9.4부터, `FUSE`는 9.5부터 정식 지원합니다. 아래 표는 retriever로 얻은 결과입니다.
 
 ### 실측: lexical, semantic, rrf, linear
 
@@ -290,11 +298,11 @@ POST lab-rl-c1/_search
 | linear 0.5 / 0.5 | 0.917 | 1.000 | 0.833 | 0.917 |
 | linear 0.7 / 0.3 | 0.861 | 1.000 | 0.667 | 0.917 |
 
-가중치는 lexical / semantic 순서입니다. 두 방법이 갈린 질의를 보면 이유가 보입니다.
+가중치는 lexical / semantic 순서입니다. 세 질의의 순위를 비교했습니다. 어떤 단어가 순위를 바꿨는지는 따로 시험하지 않았습니다.
 
 - "SL-5010 오류": lexical은 macOS 문서의 정답 절을 1등에 올렸습니다. semantic은 SL-로 시작하는 코드가 모인 Windows 문서 절을 1등에 두었습니다. rrf도 semantic 쪽 순서를 따랐습니다.
 - "집에서 회사망 붙었는데 위키가 안 열려요": lexical은 "위키"가 제목에 있는 위키 작성 규칙 문서를 1등에 올렸습니다. semantic은 VPN 문서의 DNS 절을 찾았습니다.
-- "월말에 운영 반영이 막혀 있는 이유": lexical 상위 3건에 정답(배포 동결)이 없었습니다. 문서에는 "운영 배포", "동결"이라고 썼기 때문입니다.
+- "월말에 운영 반영이 막혀 있는 이유"에 대해 lexical 상위 3건에는 정답 절이 없었습니다. semantic은 배포 동결을 설명하는 `deploy-freeze#1`을 1위에 올렸습니다.
 
 36개 중 정답 절이 1위인 질의는 RRF 30개, semantic 31개, linear 0.3 / 0.7은 34개였습니다. 이 가중치를 고른 세트에서의 결과입니다. 새 질의에서도 같은 조합이 앞설지는 별도로 확인하세요.
 
