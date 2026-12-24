@@ -1,7 +1,7 @@
 ---
 title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
 description: "Which events can you recover if a log file disappears during an outage? Compare direct delivery from Elastic Agent, Logstash queues and Kafka using sender records and replay options."
-translatedFrom: 0e32e4a77a433c569ee4620153a9a894bf657059
+translatedFrom: 99b11599ccb82b23cb2199f5b5e3261e00e6dd23
 sidebar:
   label: 01. Choosing a collector
   order: 1
@@ -10,7 +10,7 @@ sidebar:
 Elasticsearch has been down for an hour. The server team wants to delete a rotated log file because the collector reached the end. Meanwhile, a firewall sent each event just once over UDP. If you replace the collector now, who can resend the events from each source?
 
 :::note[Scope]
-- We reviewed the Elastic Stack 9.x documentation on December 22, 2026. This guide covers self-managed deployments and Elastic Cloud Hosted with collectors you operate.
+- We reviewed the Elastic Stack 9.x documentation on December 25, 2026. This guide covers self-managed deployments and Elastic Cloud Hosted with collectors you operate.
 - The [collection lab](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) used synthetic files. The hour-long outage and UDP traffic are design examples.
 :::
 
@@ -30,9 +30,9 @@ Elasticsearch has been down for an hour. The server team wants to delete a rotat
 
 The Internal queues row in the [Agent and Beats comparison](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison) lists only the internal memory queue as user-configurable in both Agent deployments. If you need to keep pending events on the host’s disk, consider the [Filebeat disk queue](https://www.elastic.co/docs/reference/beats/filebeat/configuring-internal-queue).
 
-Logstash defaults to `queue.type: memory`. Set it to `persisted` to enable the [PQ](https://www.elastic.co/docs/reference/logstash/persistent-queues). A crash can cost you writes since the last checkpoint. The PQ has no replica on another node. If the disk fails, you’ll need another copy to recover pending events. Lowering `queue.checkpoint.writes` from the default of 1024 to 1 forces a checkpoint per event and can reduce throughput. Elastic [recommends at least 2 nodes for high availability](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash). Stop one and check whether the others can handle incoming traffic.
+Logstash defaults to `queue.type: memory`. Set it to `persisted` to enable the generally available [PQ](https://www.elastic.co/docs/reference/logstash/persistent-queues). A crash can cost you writes since the last checkpoint. The PQ has no replica on another node. If the disk fails, you’ll need another copy to recover pending events. Lowering `queue.checkpoint.writes` from the default of 1024 to 1 forces a checkpoint per event and can reduce throughput. Elastic [recommends at least 2 nodes for high availability](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash). Stop one and check whether the others can handle incoming traffic.
 
-In [Agent 9.2](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector), self-monitoring uses the embedded Collector by default with the Elasticsearch output. [OpenTelemetry input packages](https://www.elastic.co/docs/reference/fleet/otel-integrations) work with Fleet-managed Agent or standalone Agent using `elastic-agent.yml`. An [Agent configured as an OTel Collector](https://www.elastic.co/docs/reference/edot-collector) cannot use these packages or [enroll in Fleet](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector#collector-comparison). Check the release status of each package you need.
+The [Collector built into Agent](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector) became generally available (GA) in Stack 9.2. In 9.2, Agent uses it by default for self-monitoring with the Elasticsearch output. [OpenTelemetry input packages](https://www.elastic.co/docs/reference/fleet/otel-integrations) are in preview starting with Stack 9.2. They work with Fleet-managed Agent or standalone Agent using `elastic-agent.yml`. An [Agent configured as an OTel Collector](https://www.elastic.co/docs/reference/edot-collector) cannot use these packages or [enroll in Fleet](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector#collector-comparison). For example, [Agent 9.6.0](https://www.elastic.co/docs/release-notes/elastic-agent) added the syslog receiver for Agent configured as an OTel Collector.
 
 ## Official reference architectures
 
@@ -47,9 +47,9 @@ Use [Elastic’s ingest architectures](https://www.elastic.co/docs/manage-data/i
 | Logstash → Elasticsearch | A Logstash input can read a source that Agent cannot. |
 | Air-gapped environment | To keep using Fleet, plan how to serve packages and upgrade artifacts internally. |
 
-For separate security and general log destinations, check [integration-level outputs in Fleet](https://www.elastic.co/docs/reference/fleet/integration-level-outputs). The integration policy takes precedence over the Agent policy. If neither specifies an output, Fleet uses its default. Destination clusters must share the same subscription level. To copy each event to both destinations, consider multiple Logstash outputs.
+For separate security and general log destinations, check [integration-level outputs in Fleet](https://www.elastic.co/docs/reference/fleet/integration-level-outputs) (GA). The integration policy takes precedence over the Agent policy. If neither specifies an output, Fleet uses its default. Destination clusters must share the same subscription level. To copy each event to both destinations, consider multiple Logstash outputs.
 
-With the [Agent Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), preserve the document structure and field values for the integration’s ingest pipeline. Check the [self-managed subscription table](https://www.elastic.co/subscriptions) for two separate entitlements, integration-level outputs and [centralized Logstash pipeline management](https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management) in Kibana. The table lists integration-level outputs under Enterprise and centralized pipeline management under Platinum, Enterprise and the discontinued Gold tier.
+With the [Agent Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), preserve the document structure and field values for the integration’s ingest pipeline. Check the [self-managed subscription table](https://www.elastic.co/subscriptions) for two separate entitlements, integration-level outputs and [centralized Logstash pipeline management](https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management) in Kibana. The table lists integration-level outputs under Enterprise and centralized pipeline management under Platinum, Enterprise and the discontinued Gold tier. The [Elastic Cloud Hosted table](https://www.elastic.co/subscriptions/cloud) lists integration-level outputs under Enterprise and centralized pipeline management in every tier.
 
 ## Recommended paths per data source
 
@@ -63,6 +63,8 @@ With the [Agent Logstash output](https://www.elastic.co/docs/reference/fleet/log
 | HTTP POST | [Custom HTTP Endpoint](https://www.elastic.co/docs/reference/integrations/http_endpoint) | Whether the sender retries the same ID after a timeout |
 | OpenTelemetry traces | Existing Collector or the one built into Agent | Receiver and exporter configuration, failed sends |
 | Existing Kafka topic | [Kafka Log Consumer](https://www.elastic.co/docs/reference/integrations/kafka_log) | Offsets by consumer group and the oldest record in the topic |
+
+The four packages linked above list the Basic subscription. For Kibana 9.x, Filestream 2.5.1 requires at least 9.4.0. HTTP Endpoint 2.5.1 and Kafka Log Consumer 2.1.3 require at least 9.0.0. CEL 1.21.1 lists two minimum versions, 9.3.6 for the 9.3 series and 9.4.2 for the 9.4 series. Migrating from Custom Logs (Deprecated) to Filestream causes files to be read again because the read position does not carry over.
 
 Two Kafka consumers with the same `group_id` split partitions. Use separate groups if each needs the full stream. With [Agent’s Kafka output](https://www.elastic.co/docs/reference/fleet/kafka-output), a delayed event can already be outside the retention window on arrival if retention uses the event creation time. Test replay with the oldest pending event.
 
@@ -138,7 +140,9 @@ In both runs, resending the batch left two copies of a and one of b. Retrying b 
 
 If you assign document IDs, can you discard the source after a conflict?
 
-[In two runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions), we sent three single-item Bulk API `create` requests to the same regular index using default routing. Each used ID `b`, with quantities of 1, 1 and 2 in order. All three HTTP responses were 200. The item statuses were 201, 409 and 409. A GET after each write attempt returned a quantity of 1. Only the last conflict involved a different quantity. Keep the source after a 409. Compare the sender’s record with the stored value and verify which is correct before making a correction.
+[In two runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions), we sent three single-item Bulk API `create` requests to the same regular index using default routing. Each used ID `b`, with quantities of 1, 1 and 2 in order. All three HTTP responses were 200. The item statuses were 201, 409 and 409. A GET after each write attempt returned a quantity of 1. Only the last conflict involved a different quantity. A 409 [confirms that the ID already exists](https://www.elastic.co/docs/api/elasticsearch/operation/operation-create). It cannot tell you how many units actually shipped. Keep the source. Compare the sender’s record with the stored value and verify which is correct before making a correction.
+
+Can you delete the source when the Bulk API returns `errors: false`? We needed to keep both order a and probe b, but a [`drop` processor](https://www.elastic.co/docs/reference/ingest-processor/drop-processor) discarded probes. In [two runs on self-managed 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null), a returned 201 `created` and b returned 200 `noop`. Only a appeared in search. The test pipeline had no other processors, so we resent just b without the pipeline and found one copy of each. In production, check the drop policy first. If the discard was authorized, do not replay the event. [Key takeaway](#key-takeaway)
 
 [Key takeaway](#key-takeaway)
 
@@ -151,7 +155,7 @@ If you assign document IDs, can you discard the source after a conflict?
 
 Test direct delivery from Agent first if you can reread the source, connect directly and use the built-in processing. For a device that sends each event once over UDP, a larger queue cannot recover events that never reached it. If that loss is unacceptable, design for sender retention and acknowledgments.
 
-Compare sent and stored IDs for the same interval. If you find `a, a` instead of `a, b`, keep the originals. If `b` is still missing after delayed deliveries and retries finish, recover it from a retained copy, resolve the duplicate `a` and check again. Record the loss if no copy remains. If you can’t establish the expected IDs, leave completeness unverified.
+Keep the file if any pending events exist only in the memory of the collector you plan to replace, even if it reached the end of the file. Compare sent and stored IDs for the same interval. If IDs conflict, check the values too. If you find `a, a` instead of `a, b`, keep the originals. If `b` is still missing after delayed deliveries and retries finish, recover it from a retained copy, resolve the duplicate `a` and check again. Record the loss if no copy remains. If you can’t establish the expected IDs, leave completeness unverified.
 
 </aside>
 

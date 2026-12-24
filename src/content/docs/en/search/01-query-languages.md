@@ -1,7 +1,7 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Choose a language the target API or UI supports. Compare matching IDs over the same time window to catch differences between word searches and whole-value comparisons."
-translatedFrom: 8ea8a54fdd264ad9eb4f4b6fadae8843f34b5d85
+translatedFrom: 99b11599ccb82b23cb2199f5b5e3261e00e6dd23
 sidebar:
   label: 01. Choosing a query language
   order: 1
@@ -12,7 +12,7 @@ Discover shows two payment errors. The application also shows two errors. You op
 If the application needs sorting and highlighting, you can keep the Kibana Query Language (KQL) filter from Discover inside a Query DSL request to `_search`. For a table of error counts by service, apply the filter in ES|QL before you aggregate. In either case, use the source logs to decide which documents need attention and compare that list with the results before aggregation.
 
 :::note[Scope]
-- The examples target Elasticsearch and Kibana 9.5.x. We label the 9.6.0 results separately. We checked the documentation on December 21, 2026, and revisited row limits and multivalued fields on December 22. On December 23, we checked KQL options and how to identify partial results.
+- The examples use Elasticsearch and Kibana 9.5.x. We identify results from [Elastic Stack 9.6.0](https://www.elastic.co/docs/release-notes) separately. We checked the documentation and subscription tables on December 25, 2026.
 - Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1 GB JVM heap, Basic license, security off). Test code and results are in [`labs/search/query-languages/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-languages).
 - Load the sample data into `lab-logs` before running the [Dev Tools examples](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/01-query-languages.console).
 - On self-managed 9.6.0, we compared IDs for seven expressions in two runs. The [self-managed subscription table](https://www.elastic.co/subscriptions) includes the SQL API in Basic and lists JDBC and ODBC clients separately under paid tiers.
@@ -34,7 +34,7 @@ The official documentation lists seven query languages ([Query languages](https:
 | KQL | Kibana search bar, Query DSL `kql` query, ES\|QL `KQL()` | Filter | Writing field conditions briefly | Filters only. No aggregation, transformation or sorting ([KQL](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql)) |
 | Lucene query syntax | Kibana search bar, `query_string` query | Filter and score | Regular expressions, fuzzy, wildcards | Cannot search nested objects or scripted fields ([Lucene query syntax](https://www.elastic.co/docs/explore-analyze/query-filter/languages/lucene-query-syntax)). Syntax errors are easy to make |
 
-To reuse a KQL expression in `_search`, pass it to the Query DSL [`kql` query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query). In ES|QL, use [`KQL()`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/kql). Start with the same indices, time range and additional filters you used in Discover.
+To reuse a KQL expression in `_search`, pass it to the Query DSL [`kql` query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query). In ES|QL, use [`KQL()`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/kql). Both features are generally available in Elastic Stack 9.1 and later. Start with the same indices, time range and additional filters you used in Discover.
 
 For example, a bare `payment` in the DSL `kql` query can match other fields depending on the default search fields. Specify `service.name: "payment"` to restrict the search to that service. Both interfaces default to `case_insensitive: false`. With the option enabled, the DSL reference describes case-insensitive matching for field names and for terms in `keyword` and `text` fields. The ES|QL function reference specifies this behavior for `keyword` fields. Compare IDs before assuming the same behavior for field names or analyzed text.
 
@@ -163,7 +163,7 @@ Test an existing KQL expression with `KQL()`. For a Query DSL `match` query, use
 
 ## Which language each feature accepts
 
-To reuse one condition across features, you need to know which language each feature accepts.
+Check where you plan to enter the condition. Even within an Elasticsearch query rule, the language you choose determines which inputs the rule accepts.
 
 | Feature | Accepted languages | Source |
 | --- | --- | --- |
@@ -182,7 +182,9 @@ To reuse one condition across features, you need to know which language each fea
 
 Inspect saved dashboard and rule queries separately. For example, an Elasticsearch query rule reads only the four DSL fields listed above. Pasting an entire `_search` request into the rule leaves `size` and `sort` unused. After choosing a query type in the editor below, check the rule’s time window and how many documents it sends to actions.
 
-On December 24, 2026, the self-managed subscription matrix listed single-cluster ES|QL and the SQL API under Basic. Check where you plan to run the query. Basic excludes Watcher. The matrix lists SLOs and anomaly detection jobs under Platinum and Enterprise. Self-managed Platinum is for existing customers only. Elastic Workflows is listed under Enterprise. Check execution privileges separately. Even if your ES|QL query runs on Basic, using it as a tool in [Agent Builder](https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder) on the Elastic Stack requires an Enterprise subscription.
+The [self-managed subscription matrix](https://www.elastic.co/subscriptions) lists single-cluster ES|QL and the SQL API under Basic. Check where you plan to run the query. Basic excludes Watcher. The matrix lists SLOs and anomaly detection jobs under Platinum and Enterprise. Self-managed Platinum is for existing customers only. Elastic Workflows is listed under Enterprise. For Elastic Cloud Hosted, check your plan in the [cloud subscription matrix](https://www.elastic.co/subscriptions/cloud). Even if your ES|QL query runs on Basic, using it as a tool in [Agent Builder](https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder) on the Elastic Stack requires an Enterprise subscription.
+
+Both Agent Builder tools in the table are generally available as of Elastic Stack 9.3. The Workflows step types reference lists general availability as of 9.4. Check the version for each step you use. After saving a rule, check that the [API key it uses for background tasks](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query) can read the target indices.
 
 ![Creating an Elasticsearch query rule. One rule type offers KQL or Lucene, Query DSL and ES|QL.](../../../../assets/search/es-query-rule-query-type.jpg)
 
@@ -257,6 +259,10 @@ In [two runs on self-managed Elasticsearch 9.6.0 with a Trial license](https://g
 
 With [custom routing](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field), different shards of the same index can contain the same `_id`. In that case, use an event identifier you have verified is unique in the source. If several logs describe one payment and you investigate each payment once, group by payment ID.
 
+If you want to exclude only tickets confirmed closed, what should happen to tickets with no status? We mapped `status` as a single-valued `keyword` without a `null_value` setting. Ticket a was `open`, b was `closed`, c had an explicit `null`, and d had no status field.
+
+In [two runs on self-managed 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null), a Query DSL `must_not` clause excluding `closed` tickets kept a, c and d. In ES|QL, `WHERE status != "closed"` kept only a. Adding [`OR status IS NULL`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/operators) returned a, c and d in both runs. Include that condition if tickets with unknown status also need investigation. [Key takeaway](#key-takeaway)
+
 ## A document with two tags
 
 An investigation needs every document with at least one red tag. The `keyword` field `tag` contains red for a, both red and blue for b, and only blue for c. Document d has no tag field. Which IDs should survive the filter?
@@ -285,9 +291,9 @@ On two documents with a `keyword` field, Query DSL with an explicit match requir
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Matching counts don’t prove that two queries use the same conditions. If even one target ID differs, the results differ. Hold off on the switch.**
+**If the counts match but a single target or its required number of actions differs, hold off on switching.**
 
-Both queries can miss the same document. Start with the source logs and list each target and how many actions it requires. For one investigation per document in a single cluster with default routing, compare `_index` and `_id` together. A query can miss today’s payment error `(logs-24, b)` and return yesterday’s order error `(logs-23, b)` instead. Both IDs read `b`.
+Both queries can miss the same document. As the search owner, start with the source logs and list each target and how many actions it requires. For one investigation per document in a single cluster with default routing, compare `_index` and `_id` together. A query can miss today’s payment error `(logs-24, b)` and return yesterday’s order error `(logs-23, b)` instead. Both IDs read `b`.
 
 Keep the indices and time range fixed. Compare each full result with the source list. If a response is incomplete, rerun the query. Treat the queries as equivalent for this task only if both match the expected targets and action counts. If only the old query fails, review the change separately as a fix.
 
