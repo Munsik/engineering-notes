@@ -1,7 +1,7 @@
 ---
 title: "Designing detectors and partitions for Elasticsearch ML jobs"
 description: "Decide which entities share a baseline and which need separate models. Changing the detectors or bucket span later requires a new job."
-translatedFrom: 71ef97005a849c5808bbe9b311be8239b10852fa
+translatedFrom: c9ebf3f515eed0bc3af5ba47555cbf3f53dabc1c
 sidebar:
   label: 01. Job design
   order: 1
@@ -12,11 +12,11 @@ Suppose Minsu usually downloads 10 files at this hour and Sujin downloads 70. To
 To spot Minsu’s spike, compare each user with their own history at this hour. If each document represents one download, use [`high_count`](https://www.elastic.co/docs/reference/machine-learning/ml-count-functions) with `partition_field_name` set to `user.id` for independent baselines. To find someone who stands out among peers, narrow the group to users doing similar work and set `over_field_name` to `user.id`. The two counts alone tell you little about what’s typical for the group.
 
 :::note[Scope]
-This guide covers job design in Elasticsearch and Kibana 9.x. I checked the job settings and forecast restrictions on December 21, 2026. The tests used Elastic Cloud Hosted 9.6.0 for anomaly records and a local Elasticsearch 9.6.0 trial for forecasts.
+This guide covers self-managed Elastic Stack and Elastic Cloud Hosted at 9.6.0. Serverless is outside its scope. The latency and error records came from Hosted. The download comparison and forecasts used a local trial.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
-The matrices list machine learning anomaly detection under Platinum and Enterprise. Check privileges and ML capacity separately. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
+The matrices list machine learning anomaly detection and time series forecasting under Platinum and Enterprise. Check privileges and ML capacity separately. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 24, 2026)
 :::
 
 [Key takeaway](#key-takeaway)
@@ -52,7 +52,7 @@ You decide what to look at and at what granularity. Finding periodicity and adap
 | --- | --- | --- |
 | Datafeed | Reads data from Elasticsearch for a job. Use `query` to select events and set `frequency`, `query_delay` and `aggregations` here. | A job can have [at most one datafeed](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed). |
 | Bucket span | The time interval used to summarize and model data. The [create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) defaults to `5m`. | Choose a span that fits the input frequency and the alert deadline. If the datafeed uses a date histogram, `bucket_span` must be a multiple of its interval. |
-| Detector | Selects the function, input field and split fields (`by`, `over`, `partition`). | A job can have several detectors. A new function or input field requires a new job. |
+| [Detector](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) | Selects a function and split fields. For a mean, set `field_name` to the measurement field. | `high_count` counts events, so omit `field_name`. |
 | influencer | A field that may explain an anomaly. Usually the `by`, `over` and `partition` fields, but fields not used in any detector work too. | With several detectors, influencers are a good idea because they roll results up by entity. |
 | model | The baseline that holds past patterns. It stays in memory and keeps updating while the job is open. | There is one `model_memory_limit` per job. |
 
@@ -143,9 +143,9 @@ When record volume rises, check which metrics moved together. The synthetic data
 | Metrics need different bucket spans (for example, short for rare, long for trend metrics) | Split into separate jobs. |
 | Only one detector needs aggregated input, or the summaries need different count fields | If the detectors cannot share raw input, split the jobs and check the count field for each summary. |
 | You need both forecasts and population analysis | Use a separate job for the forecast. A completed request does not establish which series it covered. |
-| The data source (index) or filter conditions differ | Split into separate jobs. There is only one datafeed per job. |
+| Metrics need separate queries | Split the jobs. If only the indices differ, [one datafeed](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed) can list several in `indices`. |
 | Different teams receive the alerts, or severity thresholds differ | Split the jobs, or manage them together as a job group. |
-| The split field has very high cardinality | Consider population analysis, or split the range across jobs with datafeed queries. |
+| The split field has many distinct values | Consider population analysis for peer comparisons. To retain individual baselines, you can split users into groups and run a job for each group. |
 
 [The decision log in article 09](../09-manufacturing-aiops/#decision-log) shows jobs from several areas split by these rules and then grouped again.
 
@@ -156,21 +156,21 @@ Name the metric in `detector_description`. To identify the detector behind an [a
 
 ## partition, by, over
 
-There are three ways to split data by field value, and they differ in what each value is compared with. The definitions below follow the 9.x API reference.
+In the [detector configuration](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job), decide which entities need independent baselines and which values to track within each one.
 
-| Setting | Compared with (API definition) | Examples | Watch out for |
+| Setting | Role | Examples | Watch out for |
 | --- | --- | --- | --- |
 | `partition_field_name` | Splits the analysis itself. Each value gets a completely independent baseline. | Count per response code, CPU iowait per host. Useful when values differ a lot in scale | [High cardinality](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) increases memory requirements. |
-| `by_field_name` | Each value is compared with its own history. Finds unusual values within a split. | Rare processes per host (`rare` by process, partition host), latency per APM transaction type | `rare` and `freq_rare` require a `by` field. Can be combined with `partition`. |
+| `by_field_name` | Identifies the values to track. With `high_count` and no `over`, each count is compared with its own history. | Within each user’s partition, specify `file.extension` to compare Minsu’s PDF downloads with his usual PDF count. | Some functions also require `over`. |
 | `over_field_name` | Compares each entity with a profile learned from the population over time. | An IP that crawls far more URLs than other clients, a customer who spends far more than others | Forecasting is unsupported for population analysis. May not work well with a cardinality below 10. |
 
 ![Host baselines on the left and client observations for one bucket on the right. The population baseline is learned over time.](../../../../../assets/ml-ad/partition-vs-over.png)
 
 The bars on the right show one bucket. To assess client-17, `over` compares its behavior with the [group profile learned over time](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-anomaly-detection-job-types). Its rank in that bucket alone cannot establish an anomaly.
 
-`by` and `partition` both model each value separately, but they play different roles.
-`partition` splits the analysis from the outside, and `by` looks at each value's history inside that split.
-That is why Elastic's prebuilt jobs often combine the two: "per host (`partition`), processes that are rare on that host (`by`)", or "per service (`partition`), latency by transaction type (`by`)".
+For [`rare` and `freq_rare`](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions), `by` identifies the potentially rare values and `over` identifies the population members. Both functions require `by`. Without `over`, `rare` looks for values that occur rarely over time. `freq_rare` requires `over` as well.
+
+For example, set `by` to the response code and `over` to the client IP. Suppose only a few IPs see a particular code and one IP sees it 20 times. For that IP, the code contributes one distinct rare value to `rare` and 20 occurrences to `freq_rare`.
 
 In [population analysis](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-populations), combining users with different roles can make ordinary differences in workload look unusual. Narrow the group with a datafeed query or use `partition` to separate groups.
 
@@ -182,8 +182,13 @@ You cannot use fields named [`by`, `count` or `over`](https://www.elastic.co/doc
 
 [Elastic recommends](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) starting with three or fewer influencers in most cases. Adding fields produces more results to interpret and adds some processing overhead.
 
-For example, the [Kibana 9.6.0 rare-process jobs](../07-scenarios/) share several fields. The Linux job also uses `process.executable` and `process.args`, while the Windows job uses `user.id`.
-Add one field at a time and compare memory use and result counts on the same input.
+In the opening example, if you add `user.id` only to [`influencers`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job), a `high_count` detector counting all downloads still sees a total of 80. To spot Minsu’s increase from 10 to 40, set the detector’s `partition_field_name` to `user.id`.
+
+[Synthetic download records](https://github.com/Munsik/engineering-notes/tree/ec7ed0cbb70c20b4269c04e19328614ac64eb23f/labs/editorial-103/counters-and-partitions) let us compare the two settings. For 14 days, A downloaded 10 files an hour and B downloaded 70. In the next hour each downloaded 40. Both jobs used `user.id` as an influencer. Only one partitioned the counts by user.
+
+When the input ended with the spike, both jobs processed 26,960 events and returned no final anomaly records for that hour. After we added one more hour of normal traffic, each job processed 27,040 events and reported 80 events in the final bucket for the hour of the spike. The aggregate job returned no anomaly records for that hour. The partitioned job returned one for A, with an actual count of 40 and a typical value of about 10.01.
+
+Both runs of each test agreed. If the last hour has no anomaly records, check whether that hour has a finalized bucket before drawing conclusions. These tests establish no general rule for how long to wait.
 
 An [influencer](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs) can be a field outside the detector. A datafeed query must return that field in the same document as the detector fields. With aggregations, include the influencer in the aggregation results. If the fields come from different indices, both indices must use the same time field name.
 If necessary, define an influencer field in the datafeed’s [`runtime_mappings`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed).
@@ -199,7 +204,7 @@ A design that follows the cause across different jobs by joining their results o
 
 **Use the customer’s own history as the baseline for a spike in that customer’s usage.**
 
-In the customer’s time series, compare usage now with what’s typical for that customer at this time. A drop elsewhere can leave the total unchanged. If the question is who stands out among people doing similar work, switch to a peer baseline. For forecasts, put the metric in a separate job and verify the start and end of each series.
+First check for a finalized bucket for that hour. Defer the decision if it’s missing. In the job partitioned by customer, compare `actual` and `typical` in the customer’s anomaly record. In the download example, A had 40 downloads against a typical value of about 10.01. A drop elsewhere can leave the total unchanged. If the question is who stands out among people doing similar work, switch to a peer baseline. For forecasts, put the metric in a separate job and verify the start and end of each series.
 
 </aside>
 
@@ -209,9 +214,9 @@ In the customer’s time series, compare usage now with what’s typical for tha
 | Starting point | A single metric job on one key metric |
 | When to retrain | Retrain for a new bucket span, function, split field or influencer. Update descriptions and custom rules on the existing detector |
 | Grouping detectors | One job if the metrics for the same service can share the input and bucket span. Separate jobs when bucket span, datafeed, aggregation, forecasting or alert policy differ |
-| How to split | `partition` when values differ in scale, `by` to compare with its own past, `over` to compare with the population |
+| How to split | Use `partition` for independent baselines, `by` for values to track and `over` for entities to compare with peers |
 | Influencers | Start with up to three. Measure memory and result counts as you add fields needed for investigations |
-| Detector descriptions | Always set `detector_description` |
+| Detector descriptions | Consider naming the metric in `detector_description` at creation to help distinguish results |
 
 ## References
 

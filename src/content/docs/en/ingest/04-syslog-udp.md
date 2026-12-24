@@ -1,7 +1,7 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: 71ef97005a849c5808bbe9b311be8239b10852fa
+translatedFrom: c9ebf3f515eed0bc3af5ba47555cbf3f53dabc1c
 sidebar:
   label: 04. UDP syslog
   order: 4
@@ -16,7 +16,7 @@ The December 21, 2026 revision used the original counts to correct the differenc
 :::
 
 :::note[Scope]
-- The receiver runs Linux. As of December 22, 2026, [Custom UDP Logs 2.5.1](https://www.elastic.co/docs/reference/integrations/udp) is available with a Basic subscription and requires Kibana 9.4.0 or later. The tests below did not measure this package’s performance.
+- The receiver runs Linux. As of December 24, 2026, [Custom UDP Logs 2.5.1](https://www.elastic.co/docs/reference/integrations/udp) is available with a Basic subscription and requires Kibana 9.4.0 or later. The tests below did not measure this package’s performance.
 - The [receiver examples](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/syslog-udp) include relay and load balancing options. The local socket and Filebeat tests did not validate those options.
 - Two local runs compared paths and send rates on Elasticsearch 9.6.0, Filebeat 9.5.5 and Logstash 9.5.5.
 :::
@@ -64,7 +64,7 @@ Run these commands in the receiver’s network namespace. The first command show
 
 ### Agent UDP input metrics
 
-The UDP input produces these metrics ([Filebeat UDP input](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)).
+With HTTP monitoring enabled, check the `device` field under `/inputs` for the host and port of the [Filebeat UDP input](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp).
 
 | Metric | Meaning |
 | --- | --- |
@@ -72,9 +72,11 @@ The UDP input produces these metrics ([Filebeat UDP input](https://www.elastic.c
 | `receive_queue_length` | Sum of system receive queue sizes (IPv4, IPv6). Linux only |
 | `system_packet_drops` | Sum of system packet drops (IPv4, IPv6). Linux only |
 
-Check the metric at both ends. The [Filebeat UDP input](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp) reports `system_packet_drops` as a gauge, a snapshot at the time of collection. If you enabled [Agent monitoring](https://www.elastic.co/docs/reference/integrations/elastic_agent) in Fleet, run `GET metrics-elastic_agent.filebeat_input-*/_mapping` to inspect the [stored field mapping](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping).
+`system_packet_drops` is a gauge that reports an aggregate at collection time. A zero sample cannot rule out drops on the listening socket. Compare it with the [change in that socket’s drop count](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/controlled/kernel.py) over the same interval.
 
-Use this query only when the [time series data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds) maps `filebeat_input.system_packet_drops` with `time_series_metric` set to `counter`. [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) skips non-time-series indices even when the wildcard matches them. [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase) calculates the increase for each series. If the field is missing or has a different type, leave loss unverified.
+If you enabled [Agent monitoring](https://www.elastic.co/docs/reference/integrations/elastic_agent) in Fleet, run `GET metrics-elastic_agent.filebeat_input-*/_mapping` to inspect the [stored field mapping](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping).
+
+This example targets Elastic Stack 9.4 or later, where `TS` and `INCREASE` are generally available. Use this query only when the [time series data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds) maps `filebeat_input.system_packet_drops` with `time_series_metric` set to `counter`. [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) skips non-time-series indices even when the wildcard matches them. [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase) calculates the increase for each series. Skip the query if the field is missing or has a different type. Treat an empty result as unknown, never as zero drops.
 
 ```sql
 TS metrics-elastic_agent.filebeat_input-*
@@ -82,6 +84,10 @@ TS metrics-elastic_agent.filebeat_input-*
 | STATS drops = SUM(INCREASE(filebeat_input.system_packet_drops)) BY t = TBUCKET(5 minutes), agent.name
 | SORT t
 ```
+
+Can you report the increase as the number of lost packets? [On self-managed Elasticsearch 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/ec7ed0cbb70c20b4269c04e19328614ac64eb23f/labs/editorial-103/counters-and-partitions), we queried a single receiver from 00:00 up to but excluding 00:05. With cumulative readings of 3, 5 and 9 at minutes 1, 2 and 3, the last reading minus the first was 6. The query returned 8. Moving the same readings to 00:00:00, 00:02:00 and 00:04:59.999 gave about 6.00002. Both runs of each test agreed.
+
+Mapping the field as a `gauge` instead of a `counter` caused all four queries to fail with HTTP 400. These tests used synthetic time series indices. To check actual drops, record the query boundaries and raw sample times and compare the readings with the socket counters.
 
 When adding a panel to the [flow dashboard](../06-flow-dashboard/), match the receiver and time window to the sender’s records.
 
@@ -136,24 +142,31 @@ The System integration’s syslog input may expose different options. Verify the
 
 ### A. rsyslog relay
 
-This example follows the [rsyslog forwarding guide](https://docs.rsyslog.com/doc/tutorials/reliable_forwarding.html). A named queue can spill to disk when the in-memory queue backs up. The action keeps retrying if the output becomes unavailable.
+A forwarding action in the [default ruleset](https://docs.rsyslog.com/doc/concepts/multi_ruleset.html) can also forward local logs that use the same rules. This example binds only the UDP 514 listener to `forward_udp514` with the [`imudp` ruleset parameter](https://docs.rsyslog.com/doc/reference/parameters/imudp-ruleset.html). The default rules no longer apply to that listener.
+
+Create the [queue directory](https://docs.rsyslog.com/doc/tutorials/reliable_forwarding.html) first and check that rsyslog can write to it. Give each forwarding action a unique `queue.filename`.
 
 ```text
 # /etc/rsyslog.d/10-relay.conf
 global(workDirectory="/var/spool/rsyslog")
 module(load="imudp")
-input(type="imudp" port="514" rcvbufSize="32m")
 
-action(type="omfwd" target="10.0.0.100" port="6514" protocol="tcp"
-       action.resumeRetryCount="-1"
-       queue.type="LinkedList"
-       queue.filename="fwd_elastic"
-       queue.maxDiskSpace="20g"
-       queue.saveOnShutdown="on")
+ruleset(name="forward_udp514") {
+    action(type="omfwd" target="10.0.0.100" port="6514" protocol="tcp"
+           action.resumeRetryCount="-1"
+           queue.type="LinkedList"
+           queue.filename="fwd_elastic"
+           queue.maxDiskSpace="20g"
+           queue.saveOnShutdown="on")
+}
+
+input(type="imudp" port="514" ruleset="forward_udp514")
 ```
 
+Omitting [`rcvbufSize`](https://docs.rsyslog.com/doc/reference/parameters/imudp-rcvbufsize.html) keeps the operating system’s receive buffer setting. Requesting a specific size disables Linux auto-tuning. Compare the actual socket buffer size and drop count before and after any change.
+
 - This example uses plain TCP. Port 6514 alone does not enable encryption. For a TLS listener, configure [TLS in omfwd](https://docs.rsyslog.com/doc/configuration/modules/omfwd.html) and verify the certificate and connection. During an outage, the relay can retry while it has queue space.
-- `queue.saveOnShutdown` saves queued messages during an orderly shutdown. A crash or power failure can still destroy messages held in memory.
+- The [disk-assisted queue](https://docs.rsyslog.com/doc/concepts/queues.html) starts writing to disk when the queue reaches `queue.highWatermark`. On orderly shutdown, `queue.saveOnShutdown` saves the messages still in memory. A crash or power failure can still destroy messages held in memory.
 - A TCP connection cannot tell you whether the peer processed a message. If both ends support [RELP](https://docs.rsyslog.com/doc/configuration/modules/omrelp.html), consider its per-message acknowledgments. Verify final storage separately.
 - Parse and transform downstream so that changing a rule rarely requires restarting the relay.
 
@@ -256,11 +269,11 @@ In a [separate socket test](https://github.com/Munsik/engineering-notes/tree/771
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**You can’t calculate the end-to-end UDP loss rate from receiver counts alone. If the sender records are missing, report the rate as unknown.**
+**You can’t calculate the end-to-end UDP loss rate from receiver counts alone. If sender records are missing, report the rate as unknown and leave the buffer unchanged. Once you have those records, roll out a change only if varying just the buffer at the same load consistently reduces the missing count.**
 
 Have the ingest operator compare the IDs of successful sends with the distinct IDs in storage for the same interval. The loss rate is the fraction of those sent IDs missing from storage. Count extra copies separately.
 
-In the second stop trial with socket monitoring, 12,294 of 64,000 sent IDs were missing. Every sample of the input drop metric was zero, yet the socket drop count rose by 12,294. If the missing count and the increase in socket drops differ, check each stage of the path first. Even if they match, change only the buffer and repeat the test at the same load. Roll out the change only if it consistently reduces the missing count.
+In the second stop trial with socket monitoring, 12,294 of 64,000 sent IDs were missing. Every sample of the input drop metric was zero, yet the socket drop count rose by 12,294. If the missing count and the increase in socket drops differ, check each stage of the path first. Even if they match, a larger buffer may not help.
 
 </aside>
 
