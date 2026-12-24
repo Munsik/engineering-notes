@@ -1,15 +1,15 @@
 ---
 title: "Building RAG context with permissions and citations"
 description: "A relevant document can still leave the answer out of the prompt. Enforce user permissions and inspect the passages, sources and dates the model receives."
-translatedFrom: 7ccb5418d992abfdf63c9635a00323aa4574a41e
+translatedFrom: d67b50cd2729b5b0a589c7002b61a8fe3a7be23f
 sidebar:
   label: 07. LLM context assembly
   order: 7
 ---
 
-“I need to query the production database.” The top three sections all came from the access manual. The answer cited the manual but omitted the default access duration. How would you score it if the user needed only the name of the gateway?
+“Can I apply on Monday if I have approval?” The answer gives only the Friday deadline. The log lists both section IDs, one for the deadline and one for the extension. Would retrieving more sections help?
 
-If the service must also explain how long access lasts, compare the sections returned by search with the sentences sent to the model for that request. If the manual never made the candidate list, start with [retrieval](../06-retrieval-layer/).
+Find the sentence **allowing applications through Monday with approval** in the final input for that request. If only the search results contain it, check where the application trimmed the text. If search missed it too, check [retrieval](../06-retrieval-layer/) with the caller’s permissions. If the model received it, review the answer and its citations separately. The [extension example](#the-deadline-and-the-extension) shows how a section ID can survive when its sentence disappears.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Official documentation rechecked on December 21, 2026. Agent Builder is Stack GA 9.3+.
@@ -121,7 +121,7 @@ Can both section IDs be correct while the versions disagree? In [two Elasticsear
 
 Use read-only roles for [document-level security (DLS)](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level). Elasticsearch combines a user’s DLS role queries on the same index with OR. One role granting unrestricted read access exposes every document. Store sections as separate documents if their permissions differ.
 
-[Self-managed pricing](https://www.elastic.co/pricing/self-managed) lists DLS under Platinum and Enterprise. The original context comparison used Hosted Enterprise. Check [subscription terms](https://www.elastic.co/subscriptions) for other deployments.
+Check the [self-managed subscriptions](https://www.elastic.co/subscriptions) before reproducing these tests. The following tests ran on [Elastic Cloud Hosted Enterprise](https://www.elastic.co/subscriptions/cloud). To reproduce the setup on a self-managed cluster, check the [Enterprise license for Agent Builder](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/monitor-usage) and the [EIS prerequisites](https://www.elastic.co/docs/explore-analyze/elastic-inference/connect-self-managed-cluster-to-eis) separately. Connecting a self-managed cluster to EIS requires Elasticsearch 9.3 or later, an Enterprise or active trial license, and an Elastic Cloud account with an active trial or billing details on file. After connecting through Cloud Connect, check that the model you need is available. On both deployment types, DLS is available with Platinum and Enterprise. The linear retriever, text similarity reranker, Inference API and EIS are listed under Enterprise. Check EIS usage charges separately.
 
 ### Measured: the same question with two DLS API keys
 
@@ -219,11 +219,19 @@ Use the request ID to pair the search response with the final request sent to th
 
 We used BGE-M3 fused rankings for the same eight questions and made 32 calls to local Gemma 4 per run, 64 in total. The first run used one, three and ten sections, then the entire document containing the first section. The second run reversed the order of the conditions. In both runs, median input token counts across eight requests per condition were 147.5, 309, 925 and 353 in the order listed.
 
-In each run, 6/8 responses per condition contained the expected phrase after removing spaces. If a response omits `4시간` (4 hours) or `100GB`, check whether the user needed that number. Even frequent phrase matches tell us little about the accuracy of the full answer or its citations.
+After removing spaces, the expected phrase appeared in 6/8 answers for every condition in both runs. The same two numbers were missing each time, `4시간` (4 hours) for production DB access and `100GB` for CorpSync.
+
+For “I need to query the production database,” `db-access#2` ranked fourth in both lists of ten sections. Both answers cited it and told the user to specify the requested duration on the form. Neither gave the default duration. If the service must give that number, check whether the sentence specifying four hours reached the model. The saved section lists and answers alone can’t establish that.
 
 With ten sections, median Ollama total duration across eight requests was 1,279.10 ms in run one and 525.35 ms in run two. We could not separate cache effects from run order, so the difference does not establish a speedup.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [answer1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/answer1.json) · [answer2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/answer2.json) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
+
+### Asking for the default duration
+
+In a [separate test](https://github.com/Munsik/engineering-notes/tree/1641fc77288ce03dd93e7308c55f7ec593a0eca8/labs/editorial-103/revert-and-context), we skipped retrieval and gave local Gemma 4 sections 3, 1 and 4 of the synthetic manual in that order. Even after we appended section 2 alone, both responses to “I need to query the production database” described the access route and omitted the default duration.
+
+We then added “How many hours does the default approval cover?” to the same Korean request. In both runs the model said it couldn’t find the information without section 2. With it, the model cited section 2 and answered four hours. Before counting omissions, decide whether a request about access alone requires the duration too. This comparison cannot explain the earlier Hosted response.
 
 ## Score the answer and the source separately
 
@@ -253,7 +261,7 @@ An extension request needs both the standard deadline and the exception. What wo
 
 In a [separate test](https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets) on self-managed Elasticsearch 9.6.0 Basic, we ranked four sections in a fixed order. They covered the deadline (`base`), a general note (`note`), the exception (`exception`) and private material (`private`). We matched only sections with the synthetic flag `visible` set to true and changed the [search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) parameter `size` from 2 to 3 and back to 2.
 
-In both environments, three sections matched throughout. The exception was missing from the first two hits, appeared when we requested three and disappeared when we returned to two. The private section never appeared. We checked only the candidate list. This filter did not test access controls, and we did not call a model.
+In [run one](https://github.com/Munsik/engineering-notes/blob/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets/run1.json) and [run two](https://github.com/Munsik/engineering-notes/blob/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets/run2.json), `hits.total.value` stayed at 3. The first and last responses listed only `base` and `note` in `hits.hits`. Only the request for three hits returned `exception`. No request returned `private`. We checked only the candidate list. This filter did not test access controls, and we did not call a model.
 
 What if the application trims the input after retrieval? In a [separate simulation](https://github.com/Munsik/engineering-notes/blob/747068ca5f8a67f6c2ea49a776639b7d440cd6cc/labs/editorial-103/context-cut/compare.py), a 78-character string set a Friday deadline and allowed applications through Monday with approval. Keeping the first 47 characters preserved both section IDs and the heading for extensions but dropped the approval requirement and the Monday deadline. Restoring all 78 characters brought back both sentences. Both runs gave the same result. We cut the text by character count and tested neither model token limits nor responses.
 

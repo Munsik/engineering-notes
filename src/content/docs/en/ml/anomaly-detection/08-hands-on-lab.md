@@ -1,7 +1,7 @@
 ---
 title: "Practicing Elasticsearch anomaly detection with Kibana web logs"
 description: "Compare three separate jobs with one job running three detectors on Kibana sample logs. Test rules and calendars separately and distinguish results from notifications."
-translatedFrom: 7ccb5418d992abfdf63c9635a00323aa4574a41e
+translatedFrom: d67b50cd2729b5b0a589c7002b61a8fe3a7be23f
 sidebar:
   label: 08. Hands-on lab
   order: 8
@@ -303,7 +303,9 @@ To see forecast results, click the Forecast button in Single Metric Viewer.
 
 ## Lab 8. Snapshot restore and reset
 
-Choose either [revert](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-revert-model-snapshot) or [reset](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-reset-job) below. Export the results and close the disposable job first. This revert request deletes results since the snapshot. Reset deletes all model state and results.
+Close the disposable job and export its results. Choose either [revert](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-revert-model-snapshot) or [reset](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-reset-job) below. The example revert request deletes results since the snapshot so the job can accept data for that period again. Reset deletes all model state and results.
+
+To replay from a particular bucket, check the [`model_snapshots`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-model-snapshots) response first. The `timestamp` field gives the snapshot creation time. Check that both the last input the job processed (`latest_record_time_stamp`) and the last bucket result (`latest_result_time_stamp`) predate the start of that bucket. If you can’t verify this, hold off on the revert request below.
 
 ```json
 GET _ml/anomaly_detectors/lab-weblogs-advanced/model_snapshots
@@ -314,13 +316,22 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_close
 POST _ml/anomaly_detectors/lab-weblogs-advanced/model_snapshots/<snapshot_id>/_revert
 { "delete_intervening_results": true }
 
+```
+
+```json
 # Keep the configuration, delete results and the model, and train again from scratch
 POST _ml/anomaly_detectors/lab-weblogs-advanced/_reset
 ```
 
 ## Repeating forecasts and restore with fixed Web logs
 
-We installed Kibana 9.6.0 sample logs once and ran two fresh sets of jobs over the same 14,074 documents. Sample timestamps spanned 2026-12-06 to 2027-02-04 UTC. In each run the combined hourly job with three detectors produced 118 records and peaked at 99.62. It had one snapshot. After reverting to it and then resetting, zero records remained.
+We installed Kibana 9.6.0 sample logs once and ran two fresh sets of jobs over the same 14,074 documents. Sample timestamps spanned 2026-12-06 to 2027-02-04 UTC. In each run the combined hourly job with three detectors produced 118 records and peaked at 99.62.
+
+In both runs, the job created its only snapshot on December 18, 2026. Yet the highest-scoring record before the revert came from the bucket starting at 12:00 UTC on January 16, 2027. The sample includes future timestamps. The saved snapshot lists contain only IDs and creation times, so we can’t tell whether either snapshot would take the model back to a point before that bucket.
+
+**We measured zero records after the reset.** Neither run counted records immediately after the revert, so we don’t know how many it removed. Run the Lab 3 records query without the score filter for the same interval immediately before and after the revert. With 10 records per page, increase `page.from` by 10 each time. Compare all final records before replaying any data.
+
+In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/1641fc77288ce03dd93e7308c55f7ec593a0eca8/labs/editorial-103/revert-and-context) on an Elasticsearch 9.6.0 trial, we took a snapshot after processing the first 168 of 192 hours. In both runs, the final 24 hours yielded four final records before the revert, zero immediately after reverting with deletion enabled, four after replaying the same data and zero after reset. All four timestamps and scores matched their original values. This still leaves the post-revert count for Web logs unknown.
 
 In [run one](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json) and [run two](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json), the [collector](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/replay/hands.py) saved only the five highest-scoring records from the combined job, in descending order. If you investigate scores of 80 or higher, how many of the 118 records qualify?
 
