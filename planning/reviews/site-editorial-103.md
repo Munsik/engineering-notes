@@ -132,7 +132,7 @@
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
-| [한](../../src/content/docs/search/01-query-languages.md) · [영](../../src/content/docs/en/search/01-query-languages.md) | 건수만으로는 두 검색의 조건이 같은지 알 수 없습니다. 조사 대상 ID가 하나라도 다르면 같은 결과가 아니므로 교체를 보류하세요. | Matching counts don’t prove that two queries use the same conditions. If even one target ID differs, the results differ. Hold off on the switch. |
+| [한](../../src/content/docs/search/01-query-languages.md) · [영](../../src/content/docs/en/search/01-query-languages.md) | 건수가 같아도 조사 대상이나 대상별 조치 횟수가 하나라도 다르면 교체를 보류하세요. | If the counts match but a single target or its required number of actions differs, hold off on switching. |
 | [한](../../src/content/docs/search/02-query-dsl.md) · [영](../../src/content/docs/en/search/02-query-dsl.md) | 결제 장애 후보만 보여 주려면 결제 서비스 필터와 같은 `bool`에 ERROR와 503을 각각 `should`로 넣고 `minimum_should_match: 1`을 지정하세요. | To show only suspected payment failures, put ERROR and 503 in separate `should` clauses in the same `bool` as the payment filter and set `minimum_should_match: 1`. |
 | [한](../../src/content/docs/search/03-esql.md) · [영](../../src/content/docs/en/search/03-esql.md) | 다른 서비스가 남긴 결제 오류까지 찾아야 한다면 서비스명으로 먼저 거르지 마세요. | If you need payment failures logged by other services, skip the service prefilter. |
 | [한](../../src/content/docs/search/04-korean-analysis.md) · [영](../../src/content/docs/en/search/04-korean-analysis.md) | 새 index만 검색해 필수 구문마다 예상한 ID가 나올 때까지 기존 별칭을 유지하세요. | Keep the current alias until the new index alone returns the expected IDs for each required phrase. |

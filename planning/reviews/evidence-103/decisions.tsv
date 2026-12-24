@@ -540,3 +540,5 @@ search/02-query-dsl.md	C06	E	batch92-review.md · 검색 02 · Query DSL 및 KQL
 ml/anomaly-detection/02-bucket-span-and-data.md	C06	E	batch93-review.md · 이상 탐지 02 · Stack 이상 탐지의 GA 범위와 단일·다중 지표 구독, 집계 입력과 지연 검사 제약을 대조했다.
 search/05-synonyms.md	C06	E	batch93-review.md · 검색 05 · 동의어 관리와 필터의 배포 범위, 9.4 메모리 검사와 9.5 세트 한도 및 변경 옵션을 확인했다.
 ml/anomaly-detection/05-noise-and-exceptions.md	C06	E	batch94-review.md · 이상 탐지 05 · 규칙과 캘린더의 Stack GA 배지, 9.6.0 직접 입력의 폐기 예정 표시와 배포별 구독 조건을 대조했다. rare 시간 조건은 미확인으로 유지한다.
+ingest/01-choose-collector.md	C06	E	batch95-review.md · 수집 01 · 내장 Collector와 입력 패키지의 GA·Preview 차이, 수집기 모드와 패키지별 최소 버전, 자체 관리형과 Hosted 출력·중앙 관리 구독을 대조했다.
+search/01-query-languages.md	C06	E	batch95-review.md · 검색 01 · KQL 두 실행 위치와 Agent Builder 도구, Workflows 단계 버전, SQL API와 드라이버의 배포별 구독 차이를 확인했다.
