@@ -185,7 +185,7 @@ POST _sql/translate
 
 대시보드 패널과 규칙에 저장된 쿼리를 각각 확인하세요. 예를 들어 Elasticsearch 쿼리 규칙에 `_search` 요청을 통째로 붙여도 위 표의 네 필드 외에 `size`나 `sort`는 적용되지 않습니다. 아래 화면에서 쿼리 유형을 고른 뒤 규칙의 시간 범위와 발송할 문서 수를 확인하세요.
 
-기능마다 구독 조건과 실행 권한도 확인하세요. 예를 들어 Basic 환경에서 ES|QL 쿼리를 실행했더라도 [Agent Builder](https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder)에서 도구로 쓰려면 Elastic Stack에서 Enterprise 구독이 필요합니다.
+2026년 12월 24일에 확인한 자체 관리형 구독표에서 한 클러스터의 ES|QL과 SQL API는 Basic에 포함됩니다. 이 쿼리를 어디에 쓸지도 확인하세요. Watcher는 Basic에 포함되지 않고, SLO와 이상 탐지 작업은 Platinum과 Enterprise에 표시됩니다. 자체 관리형 Platinum은 기존 고객용입니다. Elastic Workflows는 Enterprise에 표시됩니다. 구독과 별도로 실행 권한도 확인하세요. 예를 들어 Basic 환경에서 ES|QL 쿼리를 실행했더라도 [Agent Builder](https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder)에서 도구로 쓰려면 Elastic Stack에서 Enterprise 구독이 필요합니다.
 
 ![Elasticsearch query rule을 만드는 화면. 한 rule 유형 안에서 KQL or Lucene, Query DSL, ES|QL 중 하나를 고릅니다.](../../../assets/search/es-query-rule-query-type.jpg)
 
