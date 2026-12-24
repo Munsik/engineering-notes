@@ -82,7 +82,7 @@ The screenshot shows 101 responses with status 404 against a typical value of 1.
 [Renormalization](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-explain) adjusts earlier scores as new data arrives. A larger anomaly can lower earlier scores. `renormalization_window_days` controls how far back the adjustment can reach.
 In a [record](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records), `initial_record_score` is the first score and `record_score` is the score at query time. For buckets, compare `initial_anomaly_score` with `anomaly_score`.
 
-Check whether the [rule](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) evaluated a bucket, record or influencer. Match the job ID and bucket start. For a record, check the detector index and, if the job splits results by entity, the entity value.where applicable. If the rule included interim results, an anomaly can disappear once the bucket closes.
+Check whether the [rule](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) evaluated a bucket, record or influencer. Match the job ID and bucket start. For a record, also match the detector index and entity where applicable. If the rule included interim results, an anomaly can disappear once the bucket closes.
 
 The bucket start can differ from the time the rule ran. Compare the score the rule evaluated with the threshold in effect at the time. If either is missing, record the threshold check as unknown. Neither the initial nor the current score can fill in for a missing evaluation score.
 
