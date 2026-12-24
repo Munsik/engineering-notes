@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: 5d9969a8d114a034447a195bccb6a30983d7ffbd
+translatedFrom: 89d1c36f3c87a326df4669502f3b6af1631d2ea2
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
@@ -23,7 +23,7 @@ The earlier wording assigned a fixed 0.028 change to any metric. That is the cha
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 - Follow-up on Elasticsearch 9.6.0 (local) covered ranking and RRF with two local embedding models.
 
-Check the RRF entry for [self-managed](https://www.elastic.co/subscriptions) or [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) before using Elasticsearch’s RRF retriever. The final Hit@3 comparison combined ranks in the client. The fusion window test used RRF on the server. On self-managed clusters, EIS through [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect) requires Elasticsearch 9.3 or later and an Enterprise license or a free trial. Hosted Enterprise enables EIS automatically. Check usage charges separately.
+Check the RRF entry for [self-managed](https://www.elastic.co/subscriptions) or [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) before using Elasticsearch’s RRF retriever. Both tables list it under Enterprise. The final Hit@3 comparison combined ranks in the client. The fusion window test used RRF on the server. On self-managed clusters, EIS through [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect) requires Elasticsearch 9.3 or later and an Enterprise license or a free trial. Hosted Enterprise enables EIS automatically. Check usage charges separately.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -126,6 +126,8 @@ PUT lab-rl-a4b
 I compared six setups on 18 Markdown documents and 36 queries with `jina-embeddings-v5-text-small`. For a whole document, I assigned the first semantic highlight to the section with the most matching whitespace-separated words. Ties went to the earliest section, even with zero overlap. For pre-split sections I also added titles and scored section IDs directly. Both changes could contribute to the last row.
 
 [The original script](https://github.com/Munsik/engineering-notes/blob/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/labs/search/retrieval-layer/run_in_kibana.js#L136-L140) saved only the upper middle observation for even counts. The chunk table uses that convention. Each timing column below gives the 19th of 36 observations, sorted separately from fastest to slowest. We cannot recover the midpoint without the 18th value. [The regression test](https://github.com/Munsik/engineering-notes/blob/7db0b6f1829deac822c34a46e5447f11bb010c4b/labs/search/retrieval-layer/check-summary.mjs) checks that the revised code reports 17.5 ms for 0 through 35 ms. The [follow-up using the same 36 questions](https://github.com/Munsik/engineering-notes/blob/0746ab75ba92f75aa474564830df88f046c0ea04/labs/editorial-103/observations/README.md) retained both middle times. It ran lexical search locally, so it cannot recover the missing EIS timings.
+
+In both follow-up runs on the same 65 sections analyzed with Nori, raising only the section title weight from 1 to 2 put the correct section first for 31 of 36 queries, up from 30. Query 19 improved from second to first, but query 20 slipped from fourth to fifth and query 23 from third to fourth. Passing only the top three sections would exclude the correct section for query 23.
 
 | Setup | Chunks | Chunk length (words, upper middle) | Chunks crossing sections | Correct section first | Correct document first |
 | --- | --- | --- | --- | --- | --- |
@@ -239,13 +241,15 @@ There are two ways to combine them.
 - In this test, [reciprocal rank fusion (RRF)](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever) adds 1 / (60 + rank) for each list in which a section appears. A section in both lists earns two contributions. Either list can supply more than half the final results.
 - The weighted sum in this test uses `minmax` to scale each list’s scores to the range from 0 to 1, then adds the weighted scores. Compare results by query type when choosing weights.
 
-Apply conditions such as permissions, date range and document type as filters to both searches before combining. Filtering after combining can remove the whole top N and leave nothing.
+Restrict both searches to documents the user can read. Apply date and document type filters to both searches before fusion. Filtering only after fusion can eliminate every top candidate.
 
 ### In Elastic
 
 For both `rrf` and `linear`, `rank_window_size` limits how many candidates each search contributes to fusion. When returning the fused results directly, set the window at least as high as the requested `size`. The RRF retriever reference above lists a default of 10. The [RRF calculation guide](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion) lists `size` as the default. Both give 10 for the `size` we requested in the baseline test. Set the fusion window explicitly when comparing different response sizes.
 
 [We ran two tests on self-managed Elasticsearch 9.6.0 with a Trial license](https://github.com/Munsik/engineering-notes/blob/0e49559d8b4fa19b767e2fe071e894e707234794/labs/editorial-103/windows-and-buckets/check.py). The two searches ranked five synthetic documents in the orders 1, 2, 3, 4, 5 and 3, 2, 4, 1, 5. We requested two results. **Document 2 won with a window of 2, and document 3 won when we omitted the window.** A window of 10 also put document 3 first, but we cannot infer the exact default because any window of 5 or more includes all five documents.
+
+[We tested the boundary with 11 candidates per list on the same version](https://github.com/Munsik/engineering-notes/blob/7bc4d8445d27ec9348af8d4511ab7f31762d1642/labs/editorial-103/weights-and-windows/compare.py). A ranked first and eleventh. B ranked second and tenth. All other documents appeared on just one list. We fixed the rank constant at 60 and requested two results. A window of 10 excluded A’s eleventh-place contribution, so B won. A won at 11 and B won again at 10. In both runs, omitting the window gave the same order as setting it to 10. We did not run a reranker.
 
 Suppose section A ranks 1st in one list and 11th in the other. B ranks 2nd in both, C ranks 6th in both, and no other section appears in both lists. With equal weights and a rank constant of 60, a window of 10 puts B and C in the top two. At 11, A earns a second contribution and the top two become B and A. If the second search supplies only 10 candidates, widening the window still leaves A behind C. This example uses simulated rankings. Check which section IDs and ranks each search actually supplied before changing the window.
 
@@ -273,8 +277,12 @@ POST lab-rl-c1/_search
 }
 ```
 
-- From 9.3, a filter on a dense `semantic_text` query is applied before the kNN search (pre-filter). That avoids empty results from filtering after combining.
-- The same combination is available in ES|QL. `FORK` is Stack GA 9.4 and `FUSE` is GA 9.5. Here I use retrievers.
+The example above follows the [Hosted 9.5.5 experiment](https://github.com/Munsik/engineering-notes/blob/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/labs/search/retrieval-layer/run_in_kibana.js#L147-L153). It uses the `semantic` query without filters. Elastic [recommends `match` for new projects](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-semantic-query). How you write the query determines when filters take effect.
+
+- Starting in Stack 9.3, when you use `match` on a dense `semantic_text` field, Elasticsearch [automatically applies](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-reference) a simple `term` condition in the parent `bool.filter` during vector candidate selection. A `nested` query in that position runs afterward. So do some ES|QL filters, such as `WHERE TO_LOWER(my_field) == 'a'`.
+- A direct `knn` query on the same field skips automatic pre-filtering. Put the date range in [`knn.filter`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-knn-query) to restrict candidates during the search. If a required section is missing, run vector search alone and check its candidates before widening the fusion window.
+
+In ES|QL, use [`FORK`](https://www.elastic.co/docs/reference/query-languages/esql/commands/fork) to run lexical and vector searches in separate branches, then merge their results with [`FUSE`](https://www.elastic.co/docs/reference/query-languages/esql/commands/fuse). In Elastic Stack, `FORK` became generally available in 9.4 and `FUSE` in 9.5. The table below reports results from retrievers.
 
 ### Measured: lexical, semantic, rrf, linear
 
@@ -287,11 +295,11 @@ POST lab-rl-c1/_search
 | linear 0.5 / 0.5 | 0.917 | 1.000 | 0.833 | 0.917 |
 | linear 0.7 / 0.3 | 0.861 | 1.000 | 0.667 | 0.917 |
 
-Weights are lexical / semantic. The queries where the two disagreed show why.
+The lexical weight comes first. We compared the rankings for three queries without testing which words caused the differences.
 
 - "SL-5010 오류" (SL-5010 error): lexical put the correct macOS section first. Semantic put the Windows section, full of other SL- codes, first. rrf followed the semantic order.
-- "집에서 회사망 붙었는데 위키가 안 열려요" (connected to the company network from home but the wiki won't open): lexical put the wiki writing guide first because "위키" is in its title. Semantic found the DNS section of the VPN document.
-- "월말에 운영 반영이 막혀 있는 이유" (why production releases are blocked at month end): the correct document (deployment freeze) was not in lexical's top 3, because the document says "운영 배포" and "동결", not these words.
+- "집에서 회사망 붙었는데 위키가 안 열려요" (I connected to the company network from home but the wiki won’t open). Lexical search put the wiki writing guide first. Its title contains "위키" (wiki). Semantic search found the DNS section of the VPN document.
+- "월말에 운영 반영이 막혀 있는 이유" (why production releases are blocked at month end). Lexical search missed the correct section in its top three. Semantic search ranked `deploy-freeze#1`, which explains the deployment freeze, first.
 
 RRF ranked the correct section first for 30 of 36 queries. Semantic search did so for 31 and linear fusion at 0.3 / 0.7 for 34. We chose the weights on this set. Check whether they still work on a separate set of queries.
 

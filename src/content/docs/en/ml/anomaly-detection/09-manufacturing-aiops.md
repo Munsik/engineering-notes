@@ -1,7 +1,7 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: d8f94bce5ac27580ef19081c47d5b10d9c5d28d6
+translatedFrom: 89d1c36f3c87a326df4669502f3b6af1631d2ea2
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
@@ -788,6 +788,12 @@ Track-out volume can fall while the service average stays flat. Scenarios 1 and 
 This job applies the four detectors of Elastic APM's prebuilt job (latency, throughput, failure rate, count drop) per transaction name ([apm_transaction](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/apm_transaction/ml), [article 07](../07-scenarios/#four-core-apm-service-metrics)). The source is APM transaction metrics pre-aggregated per minute, and latency is in microseconds. When the number of transaction names exceeds the APM Server limit, the excess is grouped as `_other` ([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)), so first check that the key transaction names are kept as they are.
 
 For each service and transaction name, the `bucket_script` divides failures by successes plus failures each minute and reports a percentage. It excludes `unknown` outcomes and documents without an outcome. When the denominator is zero, the script returns zero even though the rate is undefined.
+
+To check the denominator, follow the [`_count` paths](https://www.elastic.co/docs/reference/aggregations/pipeline) in the `bucket_script` below. The path `error_count>_count` reads the failure bucket’s `doc_count`. Despite its name, `actual_error_count` uses [`value_count`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation) to count values of `event.outcome`. The script never reads that metric.
+
+A summary document contributes its [`_doc_count`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-doc-count-field) to the bucket, or 1 if the field is absent. Before reporting the percentage of requests that failed, check that each document covers a single outcome and that its count matches the number of requests it represents.
+
+[We isolated the rate calculation on an Elasticsearch 9.6.0 trial](https://github.com/Munsik/engineering-notes/blob/7bc4d8445d27ec9348af8d4511ab7f31762d1642/labs/editorial-103/weights-and-windows/compare.py). One failure document represented one request and one success document represented nine. We swapped the counts, then restored them. In both runs, the failure field still had one value while the failure rate went from 10% to 90% and back to 10%. These two synthetic documents can’t tell you whether your APM data preserves request counts. Compare the totals with the source records.
 
 A [separate test of this formula on two Elasticsearch 9.6.0 nodes](https://github.com/Munsik/engineering-notes/tree/f95f59832597db5931dca9d899a0a9f044f76af4/labs/editorial-103/pipeline-and-outcomes) used two synthetic documents from line 2. With two successes, 0/2 gave 0%. Setting both outcomes to `unknown` for the same IDs left 0/0, yet the script still returned zero. One failure and one success gave 50%. Restoring both successes gave 0% again. Both runs agreed. Check the source counts for successes, failures and unknown outcomes before declaring the service healthy.
 
