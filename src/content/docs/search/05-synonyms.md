@@ -136,6 +136,8 @@ PUT catalog-v2
 
 [자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/c49414adecd1342cb7a145c587493da91423ca7a/labs/editorial-103/ownership-and-expansion) 검색했습니다. `standard` 토크나이저와 검색 시점의 `synonym_graph`를 쓰고 요청 캐시를 우회했습니다. 처음에는 어느 검색어로도 b만 나왔습니다. `sofa => sofa, couch`로 바꾸자 `sofa`로는 a와 b가, `couch`로는 b만 나왔습니다. 원래 규칙으로 되돌리자 a가 다시 빠졌습니다. 기존 표현도 살리려면 화살표 오른쪽에 그 표현을 남기고 양쪽 검색어로 확인하세요.
 
+두 표현을 `sofa, couch`로 묶으면 어떨까요? [자체 관리형 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/64bca689a76b09db6bde3cb919f59162239f684b/labs/editorial-103/calendar-retry-and-direction) 두 번 확인했습니다. `sofa`는 단방향 규칙과 동등 규칙 모두 a와 b를 찾았습니다. 차이는 `couch`에서 드러났습니다. 단방향일 때는 b만, 동등 규칙으로 바꾸면 a와 b가 나왔습니다. 원래 단방향 규칙으로 되돌리자 다시 b만 남았습니다. [핵심 판단](#key-takeaway)
+
 [핵심 판단](#key-takeaway)
 
 세트 단위 [PUT](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym)은 기본적으로 세트 전체를 교체합니다. 세트 [GET](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-get-synonym)은 기본 10개만 반환하므로 첫 페이지만 복구에 쓰면 나머지 규칙이 사라집니다. 백업할 때는 편집을 잠시 멈추고 모든 페이지를 보관하세요. 규칙 하나를 고칠 때는 아래처럼 규칙 ID까지 지정하세요. Stack 9.5부터 세트 PUT에 `append=true`를 지정하면 기존 규칙을 유지하면서 같은 ID의 규칙은 덮어씁니다. 기본값은 `false`입니다. 갱신을 미루는 `refresh=false`는 Stack 9.1부터 쓸 수 있습니다.
@@ -354,7 +356,7 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차�
 
 `모델3`에 대한 `model` 토큰은 일괄 방식에서 reload 전에는 나오지 않았습니다. 반영 대기 시간이 길면 개별 갱신을, 처리 시간이 길면 일괄 갱신과 마지막 토큰 확인을 고려하세요. 두 번의 비교로 운영 환경의 절감률은 예측할 수 없습니다. 합계는 API 왕복의 합이며 검사용 분석 요청과 실제 사용자 검색 지연은 제외했습니다.
 
-[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn2.json)
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn2.json)
 
 ## 기존 규칙을 남기는 방법
 

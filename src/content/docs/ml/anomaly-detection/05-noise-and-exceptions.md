@@ -13,7 +13,9 @@ sidebar:
 매주 점검 때 배치 서버의 응답 시간이 치솟습니다. 지난번에는 같은 15분 동안 주문 서버도 느려졌습니다. 당직자는 점검 중 배치 서버의 급증만 검토 대상에서 빼려고 합니다. 주문 장애와 점검이 끝난 뒤의 배치 서버 장애는 어떻게 찾을까요? 한 시간 동안 검토할 건수는 줄까요? 작업을 복제해 예외 목록을 바꾸면 원래 작업의 범위는 그대로일까요?
 
 :::note[기준]
-Elasticsearch와 Kibana 9.x의 자체 구축 및 Elastic Cloud Hosted 기준입니다. 2026년 12월 23일에 확인한 [자체 구축](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 단일·다중 지표 이상 탐지는 Platinum과 Enterprise에 표시됩니다. 자체 구축 Platinum은 신규 고객에게 판매하지 않습니다.
+[Elasticsearch](https://www.elastic.co/downloads/elasticsearch)와 [Kibana](https://www.elastic.co/downloads/kibana) 9.6.0 기준입니다. 자체 구축과 Elastic Cloud Hosted에서 쓰는 [탐지기 규칙](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-detector-custom-rules)과 [점검 일정](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)을 다룹니다. 두 기능 모두 Elastic Stack에서 정식 지원됩니다(GA). Serverless는 검증 범위에서 제외했습니다.
+
+2026년 12월 25일에 확인한 [자체 구축](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 단일·다중 지표 이상 탐지는 Platinum과 Enterprise에 표시됩니다. 자체 구축 Platinum은 신규 고객에게 판매하지 않습니다.
 
 [2026년 12월 18일 실측 환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/repeat-96)
 
@@ -74,15 +76,15 @@ Kibana의 Anomalies 표에서 해당 행의 Actions → Configure job rules를 �
 | 18:30 | 55ms | 13.12 | 76.02 |
 | 18:45 | 54ms | 5.38 | 32.00 |
 
-매회 새 작업으로 두 번 실행한 [기존 결과](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/repeat-96/ech-ml.json)를 다시 세어 보니 두 회차가 같았습니다. 전체 레코드는 4건에서 3건으로 줄었지만 75점 이상은 1건에서 2건으로 늘었습니다. 90점 이상은 양쪽 다 1건인데 시각은 18:00에서 18:15로 바뀌었습니다. 두 기준은 비교용입니다.
+매회 새 작업으로 두 번 실행한 [기존 결과](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/repeat-96/ech-ml.json)를 다시 세어 보니 두 회차가 같았습니다. 전체 레코드는 4건에서 3건으로 줄었지만 75점 이상은 1건에서 2건으로 늘었습니다. 90점 이상은 양쪽 다 1건인데 시각은 18:00에서 18:15로 바뀌었습니다. 두 기준 모두 반올림 전 점수로 비교했습니다. 90점 이상인 건수만 보면 검토 시각이 바뀐 사실을 놓칩니다.
 
-다른 입력인 [로컬 h12](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/repeat-96/local-ml.json)에서는 55분 동안 지연 시간이 높았습니다. 두 회차 모두 그 한 시간의 확정 레코드는 기본 작업에서 4건, 예외를 적용한 작업에서 0건이었습니다. 입력 자체가 달라 급증이 이어진 시간의 영향만 분리할 수 없습니다.
+다른 입력인 [로컬 h12](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/repeat-96/local-ml.json)에서는 [5분 간격 표본](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/anomaly-detection/operating-loop/gen_metrics.py) 11개의 지연 시간을 높였습니다. 표본당 5분으로 환산하면 55분입니다. 두 회차 모두 그 한 시간의 확정 레코드는 기본 작업에서 4건, 예외를 적용한 작업에서 0건이었습니다. 입력 자체가 달라 급증이 이어진 시간의 영향만 분리할 수 없습니다.
 
 점수가 바뀐 원인은 분리하지 못했습니다. 이 입력에는 호스트 구분이 없어 다른 호스트의 장애를 계속 잡는지는 알 수 없습니다. 실제 경보와 발송 건수도 측정하지 않았습니다. [핵심 판단](#key-takeaway)
 
 ### 상황별 rule 예
 
-| 상황 | rule |
+| 상황 | 규칙 |
 | --- | --- |
 | CPU iowait가 아주 낮은 수준에서 오르내림 | condition `actual lt 0.25`, `skip_result` ([Kibana 9.6.0 · `high_mean_cpu_iowait_ecs`](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json)) |
 | DNS 질의의 정보량이 낮은 결과 | condition `actual lt 350`, `skip_result` ([Kibana 9.6.0 · `dns_tunneling_ea`](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/security_network/ml/dns_tunneling_ea.json)) |
@@ -91,7 +93,7 @@ Kibana의 Anomalies 표에서 해당 행의 Actions → Configure job rules를 �
 | 부하 테스트 서버가 늘 이상하게 보여 다른 결과까지 흐려짐 | 해당 host filter list를 scope에 연결, `skip_result`와 `skip_model_update` |
 | 폐기했거나 장기 정지한 장비의 수집 단절 | 장비 이름 filter list를 scope에 연결, `skip_result`. [09장 H6](../09-manufacturing-aiops/#h6-수집-단절-mes-host-telemetry-gap)의 예 |
 
-다음은 실측과 별개로 두 호스트를 비교하기 위한 예입니다. 기존 규칙이 없는 시험 작업의 첫 detector가 `host.name`을 `partition_field_name`으로 쓰고, 지연 시간의 15분 평균을 계산한다고 가정합니다. `batch-01`에서만 평균 120ms 초과를 숨깁니다. 이 규칙에는 시각 조건이 없습니다. 점검이 끝난 뒤에도 같은 호스트의 15분 평균이 120ms를 넘으면 예외에 해당합니다. 이때 실제 장애 기록이 빠지는지는 확인이 필요합니다.
+다음은 호스트만 제한했을 때의 위험을 확인하는 시험용 예시입니다. 기존 규칙이 없는 시험 작업의 첫 detector가 `host.name`을 `partition_field_name`으로 쓰고, 지연 시간의 15분 평균을 계산한다고 가정합니다. `batch-01`에서만 평균 120ms 초과를 숨깁니다. 이 규칙에는 시각 조건이 없습니다. 점검이 끝난 뒤에도 같은 호스트의 15분 평균이 120ms를 넘으면 예외에 해당합니다. 점검 시간만 승인받았다면 이 규칙을 그대로 쓰지 마세요.
 
 ```json
 PUT _ml/filters/batch-hosts
@@ -115,6 +117,8 @@ POST _ml/anomaly_detectors/<job_id>/_update
 ### 두 서버가 동시에 느려졌을 때
 
 [별도 실험](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/editorial-103/restore-and-scope)에서는 자체 구축 Elasticsearch 9.6.0 Trial에서 `host`별로 15분 평균 지연 시간을 분석했습니다. `batch`와 `orders`가 각각 5분마다 보낸 합성 표본 4,032개를 작업마다 똑같이 넣었습니다. 2025년 12월 14일 18:00 이상 18:15 미만(UTC)에 두 서버의 평균은 각각 203.33ms였습니다.
+
+작업마다 8,064개를 처리했습니다. 이 실험에서 쓴 [직접 입력 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-data)는 지원 중단 예정입니다.
 
 예외가 없을 때는 두 서버의 확정 레코드가 하나씩 남았습니다. 120ms를 초과하면 `skip_result`를 적용하자 둘 다 사라졌습니다. 같은 조건에 `batch`만 포함하는 범위를 지정하니 `orders`의 레코드 하나가 남았습니다. 두 회차 모두 결과가 같았고 주문 서버의 점수는 예외가 없을 때와 같은 97.34였습니다. [확정 레코드 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)에는 `exclude_interim=true`를 썼습니다. 실제 통지 여부는 확인하지 않았습니다. [핵심 판단](#key-takeaway)
 
@@ -140,6 +144,8 @@ POST _ml/anomaly_detectors/<job_id>/_update
 배치와 주문 서버를 한 작업에서 분석한다면 점검 시간을 통째로 제외할 때 주문 장애도 가릴 수 있습니다. 일회성 점검이라도 연결한 작업의 모든 detector에 같은 예외를 적용해도 될 때만 분석 전에 calendar에 등록하세요. 이미 분석한 구간은 바뀌지 않습니다. 모델은 매주 반복되는 점검 패턴을 학습할 수 있으므로 먼저 같은 패턴이 계속 이상으로 잡히는지 확인하세요. 길거나 잦은 예외는 학습을 늦추거나 다른 이상을 가릴 수 있습니다.
 
 [일정 추가 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)에서 `skip_result`와 `skip_model_update`는 기본값이 모두 `true`입니다. 개별 이상 레코드를 만들지 않고 모델 갱신을 건너뜁니다. [구간 요약](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)은 0점으로 남습니다. 이때 0점은 장애가 없었다는 증거가 아닙니다. 반복 일정을 iCalendar(`.ics`) 파일로 가져오면 첫 회만 등록됩니다.
+
+점검 일정 등록 요청의 응답을 받지 못했다면 다시 보내기 전에 캘린더에서 승인된 일정의 시각과 설명, 이벤트 ID를 확인하세요. [자체 구축 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/64bca689a76b09db6bde3cb919f59162239f684b/labs/editorial-103/calendar-retry-and-direction) 같은 일정을 연속으로 등록했습니다. 두 회차 모두 12월 1일 01:00~03:00(UTC) 일정 하나에 서로 다른 ID 두 개가 생겼습니다. 시험용 ID를 모두 삭제한 뒤 남은 일정은 0건이었습니다. 작업을 연결하지 않아 중복 등록이 점수에 미치는 영향은 알 수 없습니다.
 
 아래 시각은 예시입니다. 시험용 작업 그룹과 아직 분석하지 않은 UTC 구간으로 바꾸세요.
 
@@ -184,7 +190,7 @@ DST calendar는 데이터가 생성된 지역의 일광 절약 시간 전환에 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**점검 중 배치 서버의 급증만 제외하려면 같은 시간의 주문 장애와 점검 시간 밖의 배치 서버 장애가 모두 확정 레코드에 남는지 확인하세요.**
+**예외를 적용하기 전에 장애 원장과 확정 레코드를 대조해 점검 중 주문 서버 장애와 점검 시간 밖의 배치 서버 장애가 모두 남는지 확인하세요.**
 
 두 서버의 15분 평균이 모두 120ms를 넘은 합성 실험에서 지연 조건만 쓰면 두 레코드가 모두 빠졌습니다. 배치 서버로 범위를 좁히니 주문 레코드가 남았습니다. 하지만 이 규칙은 점검 후에도 같은 배치 서버의 평균이 120ms를 넘으면 적용됩니다. 점검 시간만 승인받았다면 그대로 적용하지 마세요. 주문 서버까지 예외에 포함하는 변경안도 철회하세요.
 
