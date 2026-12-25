@@ -1,7 +1,7 @@
 ---
 title: "Five Elasticsearch upgrade checks from 9.5.7 to 9.6.0"
 description: "The six deprecation categories checked on 9.5.7 had no warnings. Check TSDS lifecycle settings, lookup indices, pipeline size and dense_vector retrieval before moving to 9.6.0."
-translatedFrom: 86432059accfbf3e6a2ec591848f4182bc4b99fb
+translatedFrom: a2dc059695389a057c2c9ff1fb26e94c9e556477
 sidebar:
   label: 11. 9.6 upgrade
   order: 11
@@ -10,8 +10,8 @@ sidebar:
 Can you upgrade Elasticsearch to 9.6.0 and redeploy your ingest pipeline in the next maintenance window? In our 9.5.7 test, none of the six categories we checked in `GET _migration/deprecations` showed warnings. You still need to check whether the deployment request succeeds and whether the existing policy deletes data after the first rollover.
 
 :::note[Scope]
-- Tested on December 14, 2026 on a local self-managed single node. I started Elasticsearch 9.5.7, created test objects, stopped the node and started 9.6.0 on the same data path. Security and ML were disabled. The data was synthetic. Run the lab shell scripts only in isolation because they can delete indices.
-- I did not reproduce a rolling upgrade, multiple nodes, or a cluster with Kibana and integrations. What I checked on Elastic Cloud Hosted (ECH) 9.6.0 is in [03](../03-managed-assets/#when-upgrades-change-definitions) and [04](../04-data-definitions/#pipeline-size-and-count-limits).
+- Tested on December 14, 2026 on a local self-managed single node. I started Elasticsearch 9.5.7, created test objects, stopped the node and started 9.6.0 on the same data path. According to the lab README, security and ML were disabled. The result files don’t include responses for these settings. The data was synthetic. Run the lab shell scripts only in isolation because they can delete indices.
+- I did not reproduce a rolling upgrade, multiple nodes, or a cluster with Kibana and integrations. The requests and summarized results from a separate check of new TSDS on the `metrics` policy on Elastic Cloud Hosted (ECH) 9.6.0 are in [`metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/change/metrics-lifecycle-96.console). The results survive only as comments above each request. The raw responses were not saved.
 - On December 25, 2026, we compared the [9.6.0 breaking changes](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes) with the two archived runs. We tested 9.6.0. Check the known issues for the exact patch you plan to deploy.
 - The upgrade records do not identify the subscription tier. We verified Basic for the separate vector test below. Check your [self-managed](https://www.elastic.co/subscriptions) or [Hosted](https://www.elastic.co/subscriptions/cloud) subscription and verify the deployment account’s API privileges separately.
 - Use the ILM steps below only on the versioned Elastic Stack. Elasticsearch Serverless does not support [index lifecycle management (ILM)](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management). [Ingest pipeline limits](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/ingest-settings) also apply on Serverless, where increases require a support request.
@@ -79,7 +79,7 @@ Treat the output as a list of candidates. For streams on the `metrics` policy, c
 | Pipelines | `GET _ingest/pipeline` | Compact JSON size and count |
 | `dense_vector` | `GET _field_caps?fields=*&types=dense_vector&include_unmapped=true&expand_wildcards=all` and the index setting `index.mapping.exclude_source_vectors` | Indices where the value is `false` |
 
-We ran the script twice with simulated API responses. All six definitions exceeded the size threshold, yet the report named only five in each run. When we enlarged the smallest definition until it ranked first, its name appeared and another dropped out. Match every name on your deployment list against an unfiltered `GET _ingest/pipeline` response.
+The script prints only the five largest pipelines. If six or more definitions exceed the limit, some names are left out. Match every name on your deployment list against an unfiltered `GET _ingest/pipeline` response.
 
 The script can underestimate or overestimate the size of a deployment request. Indentation adds bytes to the request. In the other direction, the script uses [Python’s default JSON encoding](https://docs.python.org/3/library/json.html), which escapes Korean characters. A deployment tool that sends those characters directly can produce a smaller request.
 
@@ -115,7 +115,7 @@ I changed two dynamic cluster settings in sequence. The first applies only to ne
 | 2 | `minimum.enabled: false` | `notes-tsds-unmanaged` is Unmanaged again. ILM manages `000003`. `000002`, which has `prefer_ilm: false`, shows ILM |
 | 3 | Both settings set to `null` | `notes-tsds-unmanaged` is back on data stream lifecycle |
 
-`notes-tsds-preferfalse` also went back to ILM with `minimum.enabled: false` and back to data stream lifecycle with `null`. I did not check what happens to `000002` with only step 1 applied. Changing `metrics_enabled` alone leaves existing index settings untouched. Results from applying `PUT _data_stream/<name>/_settings` to existing generations on ECH 9.6.0 are in [03](../03-managed-assets/#when-upgrades-change-definitions).
+`notes-tsds-preferfalse` also went back to ILM with `minimum.enabled: false` and back to data stream lifecycle with `null`. I did not check what happens to `000002` with only step 1 applied. Changing `metrics_enabled` alone leaves existing index settings untouched. On ECH 9.6.0, setting `index.lifecycle.prefer_ilm: true` with `PUT _data_stream/<name>/_settings` on a newly created stream moved its existing `000001` to ILM without a rollover, according to the summary in [`metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/change/metrics-lifecycle-96.console). No repeat run was recorded.
 
 [Template changes](https://www.elastic.co/docs/manage-data/data-store/data-streams/modify-data-stream) apply to new backing indices. Check `indices[].managed_by` in `GET _data_stream/<name>` and `_ilm/explain` for each existing generation. Compare them with the prediction in `next_generation_managed_by`. Explicit values in stream settings or the create request also override the `metrics` default.
 
@@ -161,7 +161,7 @@ With security enabled, the `read_pipeline` privilege needed to [simulate a pipel
 
 Suppose the stored pipeline writes `tagged: old` and the candidate writes `tagged: new`. Sending the candidate definition in the body of `POST _ingest/pipeline/_simulate` tests the candidate. If the PUT fails, sending the same input to `POST _ingest/pipeline/<id>/_simulate` can still run the old definition. You’ll miss the difference if you check only the input field `msg: ok` in both responses.
 
-In a separate 9.6.0 test, a PUT with `if_version=2` against version 1 returned HTTP 400 for a version conflict. Simulating by ID with `event: test` produced `tagged: old`. After we checked the stored version and retried with `if_version=1`, the same input produced `tagged: new`. We saw this sequence in both runs.
+In a [separate 9.6.0 test](https://github.com/Munsik/engineering-notes/tree/9b143d4fa6f758202bb335376adcbd8c023dbebe/labs/editorial-103/alias-and-version), a PUT with `if_version=2` against version 1 returned HTTP 400 for a version conflict. Simulating by ID with `event: test` produced `tagged: old`. After we checked the stored version and retried with `if_version=1`, the same input produced `tagged: new`. We saw this sequence in both runs.
 
 In an isolated environment, record the request size in bytes and the PUT response from the deployment tool. After a successful PUT, compare the processors and settings returned by `GET _ingest/pipeline/<id>` with the candidate. Check the version separately and exclude server-generated creation and modification timestamps. Simulate by the same ID without a response filter. Check the input `msg` and the output `tagged` against their expected values before [deciding on cutover](#key-takeaway).
 
@@ -181,7 +181,7 @@ In a [separate test](https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f
 
 ## Known issues to check as well
 
-[Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues) lists an upload issue with `s3` repositories on both the starting version, 9.5.7, and the target version, 9.6.0. With storage that is not fully compatible with Amazon S3, uploads can fail during snapshot creation or repository analysis. Amazon S3 and fully compatible products are unaffected. If recovery depends on that repository, test snapshot creation and restore on 9.5.7 first, then repeat the test in staging on 9.6.0. This lab did not exercise that path. See [08](../08-major-upgrade/#known-issues-in-9x) for the `simple_pattern` tokenizer test.
+[Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues) lists an upload issue with `s3` repositories on both the starting version, 9.5.7, and the target version, 9.6.0. With storage that is not fully compatible with Amazon S3, uploads can fail during snapshot creation or repository analysis. Amazon S3 and fully compatible products are unaffected. The same page says that on 9.5.7, `azure` repositories can, under certain conditions, store snapshot data incorrectly even though snapshot creation reports success, and the failure may only show up at restore. The fix shipped in 9.5.9 and does not repair snapshots already written, so if you use Azure, also run a repository integrity check with `verify_blob_contents=true`. If recovery depends on that repository, test snapshot creation and restore on 9.5.7 first, then repeat the test in staging on 9.6.0. This lab did not exercise that path. See [08](../08-major-upgrade/#known-issues-in-9x) for the `simple_pattern` tokenizer test.
 
 ## Upgrade checklist
 

@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: bee220cbcc6b3c45278707923baa654f52d84158
+translatedFrom: a2dc059695389a057c2c9ff1fb26e94c9e556477
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -127,9 +127,9 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 The two conditions were added after reconciling the numbers in the lab.
 
 - `*monitoring*` components send Agent's own metrics and logs, so they are excluded.
-- An Agent using the Elasticsearch output (9.5.4) reported the same events with the same `acked` value under both the input component (`udp-default`) and the output component (`elasticsearch-default`). Adding both doubles the count. After switching to the Logstash output, the `elasticsearch-*` component no longer appeared (checked in the lab).
+- An Agent using the Elasticsearch output (9.5.4) reported the same events with the same `acked` value under both the input component (`udp-default`) and the output component (`elasticsearch-default`). Adding both doubles the count. After switching to the Logstash output, the `elasticsearch-*` component no longer appeared. This comes from lab notes; the original responses weren’t kept, so it remains unverified.
 
-`INCREASE` adjusts values to the bucket boundaries, so results come out as decimals. If you need a per-second value, use `RATE`. When I counted the same periods in the lab by converting to `TO_LONG` and taking the difference between maximum and minimum, the result was smaller than `INCREASE` because increases spanning bucket boundaries were left out.
+`INCREASE` returns a double, so results can include decimals. If you need a per-second value, use `RATE`. When I counted the same periods in the lab by converting to `TO_LONG` and taking the difference between maximum and minimum, my lab notes say the result was smaller than `INCREASE`. The original output wasn’t kept, so the size and cause of the gap remain unverified.
 
 Logstash input count. `logstash.pipeline.total.events.in` is a counter, and since `in` is an ES|QL reserved word, wrap the field name in backticks. Flow metrics are under `logstash.pipeline.total.flow` (checked on lab 9.5.5 with `logstash` package 2.11.3).
 
@@ -153,7 +153,7 @@ FROM metrics-logstash.pipeline-*
 | SORT t
 ```
 
-![The custom ingest flow dashboard. Three lines, Agent output acks, Logstash input and Elasticsearch storage, move almost on top of each other, with tables for ingest delay and Agent queue usage below.](../../../../assets/ingest/ingest-flow-dashboard.jpg)
+![The custom ingest flow dashboard. Three lines, Agent output acks, Logstash input and Elasticsearch storage, move almost on top of each other, with an ingest delay chart and an Agent queue usage table below.](../../../../assets/ingest/ingest-flow-dashboard.jpg)
 
 The lines for Agent acknowledgments, Logstash input and Elasticsearch writes nearly overlap. This view cannot tell you which events went missing before they reached the Agent. Check the [UDP receiver records](../04-syslog-udp/#what-the-lab-showed), then [compare successful sends with stored IDs](../05-count-reconciliation/) for the same interval.
 
