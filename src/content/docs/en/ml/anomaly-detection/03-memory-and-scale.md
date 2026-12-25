@@ -1,7 +1,7 @@
 ---
 title: "Estimating model_memory_limit and node capacity in Elasticsearch ML"
 description: "When hosts change, count distinct names across the full period and per 15-minute bucket. Check peak memory, the effective limit and node assignment."
-translatedFrom: e2412cbc756b07107e6114429d8865b528346202
+translatedFrom: 91e2e3cd22713d54622ddffc4350f6a0dc96e57e
 sidebar:
   label: 03. Memory and scale
   order: 3
@@ -20,7 +20,7 @@ This covers self-managed Elasticsearch and Kibana 9.x and Elastic Cloud Hosted (
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
-Machine learning anomaly detection is listed under Platinum and Enterprise in the [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices. Self-managed Platinum is for existing customers.
+In the [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices, the Anomaly detection rows of the machine learning section, such as Single metric and multi-metric, are listed under Platinum and Enterprise. Self-managed Platinum is for existing customers.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -57,7 +57,7 @@ What if you only know the busiest bucket’s host count? In [two separate 9.6.0 
 
 In the [log job in article 09](../09-manufacturing-aiops/#memory-estimates), the count to check is the number of distinct `trace.id` values per bucket. Label any assumed maximum and measure it again across a period that includes peak traffic.
 
-What if only one host changes? In the first 15 minutes, a and b each send one record. The next 15 minutes bring two more records. The total number of distinct hosts depends on who sent them.
+What if only some hosts change? In the first 15 minutes, a and b each send one record. The next 15 minutes bring two more records. The total number of distinct hosts depends on who sent them.
 
 | Hosts in the second bucket | Hosts across both buckets | Overall count | Bucket maximum |
 | --- | --- | ---: | ---: |
@@ -75,7 +75,7 @@ Save [job stats](https://www.elastic.co/docs/api/elasticsearch/operation/operati
 GET _ml/anomaly_detectors/<job_id>/_stats
 ```
 
-Use the datafeed’s time range and query to list the input `host.name` values and compare them with the expected hosts. For the same job, compare the change in `jobs[0].data_counts.processed_record_count` across the replay with the expected number of records sent to the job. If the datafeed aggregates the input, count the records after aggregation. If the count falls short, check for increases in `invalid_date_count` and `out_of_order_timestamp_count` over the same period.
+Use the datafeed’s time range and query to list the input `host.name` values and compare them with the expected hosts. For the same job, compare the change in `jobs[0].data_counts.processed_record_count` across the replay with the expected number of records sent to the job. If the datafeed aggregates the input, [the job receives aggregated input](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation), so count the expected records after aggregation. If the count falls short, check for increases in `invalid_date_count` and `out_of_order_timestamp_count` over the same period.
 
 For each response, save the server’s timestamp for the statistics (`log_time`), usage (`model_bytes`), limit (`model_bytes_memory_limit`), peak (`peak_model_bytes`) and [memory status](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) from `jobs[0].model_size_stats`. Mark the limit or peak as missing if the response omits it. The peak covers the model’s history. If it was already that high before the replay, you cannot tell from that figure whether usage reached it again.
 
