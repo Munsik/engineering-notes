@@ -123,7 +123,7 @@ FROM logs-lab.syslog-*
 | 5와 9 누락, 4가 세 번 | 2 | 2 | 2 |
 | 양끝 누락 사례에 11 추가 | 1 | 2 | 2 |
 
-[두 회차의 원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-sequence.json)에서 건수는 모두 같았습니다. `received`는 범위 안의 고유 순번 수입니다. 4번이 세 번이면 중복된 순번(`duplicated`)은 하나, 초과 복사본(`extra`)은 두 건입니다. 양끝 누락 사례의 수집률은 고유 순번 8개를 송신한 10개로 나눈 **80%**입니다. 11처럼 범위 밖의 값은 분자에서 빼고 별도로 조사합니다.
+[두 회차의 응답](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-sequence.json)에서 건수는 모두 같았습니다. 이 파일에는 응답만 있고 요청 원문과 버전 조회 응답은 없습니다. 9.6.0은 실행 당시 기록한 값입니다. 각 응답의 문서 수와 값은 같은 폴더의 `console.py`가 만드는 네 입력과 맞습니다. `received`는 범위 안의 고유 순번 수입니다. 4번이 세 번이면 중복된 순번(`duplicated`)은 하나, 초과 복사본(`extra`)은 두 건입니다. 양끝 누락 사례의 수집률은 고유 순번 8개를 송신한 10개로 나눈 **80%**입니다. 11처럼 범위 밖의 값은 분자에서 빼고 별도로 조사합니다.
 
 표에서 1번과 10번을 뺀 경우와 5번과 9번을 뺀 경우를 비교하세요. 송신 범위로 집계하면 둘 다 누락 2건, 초과 복사본 2건입니다. 이 숫자만으로는 어느 순번이 빠졌는지 알 수 없습니다. 두 경우 모두 누락과 중복을 미리 넣었으므로 네트워크에서 얼마나, 어디서 유실됐는지도 알 수 없습니다.
 
@@ -332,7 +332,7 @@ output {
 - **검증할 때까지 `clean_consumed => false`로 둡니다.** 읽기 위치 저장과 색인 성공을 구분하세요. DLQ input에서 읽은 이벤트는 다시 실패해도 [DLQ에 재등록되지 않습니다](https://www.elastic.co/docs/reference/logstash/dead-letter-queues). 같은 자료를 다시 읽으려면 보존 기간과 용량을 확인하고 새 읽기 위치를 씁니다.
 - **재시도해도 같은 문서 ID를 씁니다.** ID가 같아 409를 받았다면 기존 문서가 기대한 이벤트인지 원본과 대조하세요.
 - **재처리 전후의 write index를 기록합니다.** rollover가 끼면 두 backing index에서 같은 ID를 찾아 중복을 따로 셉니다. 위 로컬 시험에서도 rollover 뒤 다시 보낸 이벤트는 409 없이 새 backing index에 한 건 더 저장됐습니다.
-- **metrics(TSDS) data stream에는 이 방법을 쓸 수 없습니다.** TSDS는 문서 ID를 dimension과 `@timestamp`로 직접 만들고 사용자가 정한 `_id`를 거부합니다. 시각이 쓰기 가능한 backing index의 범위를 벗어난 문서도 거부합니다([데이터 설계 07](../../data/07-time-series/)).
+- **metrics(TSDS) data stream에는 이 방법을 쓸 수 없습니다.** TSDS는 문서 ID를 dimension과 `@timestamp`로 직접 만들고 사용자가 정한 `_id`를 거부합니다. 기본 설정에서는 시각이 쓰기 가능한 backing index의 범위를 벗어난 문서도 거부합니다([데이터 설계 07](../../data/07-time-series/)).
 
 failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-parse/#실패한-문서-재처리)에 있습니다.
 

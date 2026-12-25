@@ -35,7 +35,7 @@ sidebar:
 | 경보 기준을 숫자로 정할 수 있다(디스크 사용률 90% 이상, 인증서 만료 7일 전) | 임계값 규칙 | 기준이 분명하면 학습이 필요 없고, 왜 울렸는지 설명하기도 쉽습니다. |
 | 계약이나 규정에 판정 기준값이 명시돼 있다 | 임계값 규칙 | 명시된 값과 관측값을 직접 비교합니다. [이상 점수](../04-reading-results/#score가-정해지는-방식)는 과거 이상에 따라 달라져 기준값 초과 여부를 알려 주지 않습니다. |
 | 사용자 영향 기준의 목표(가용성, 응답 시간)를 관리하고 싶다 | SLO | 목표 대비 error budget이 얼마나 빨리 줄어드는지(burn rate)로 판단하는 게 맞습니다. |
-| 시간대와 요일에 따라 정상 값이 달라 고정값을 정할 수 없다 | anomaly detection | [학습에 쓴 기간](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)에 반복되는 패턴이 있는지 확인하세요. |
+| 시간대와 요일에 따라 정상 값이 달라 고정값을 정할 수 없다 | anomaly detection | [학습에 쓴 기간](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting)에 반복되는 패턴이 있는지 확인하세요. |
 | entity가 많아서 사람이 entity마다 기준을 정할 수 없다(호스트 수백 대, 설비, 사용자) | anomaly detection | `partition`으로 entity마다, `over`로 집단 대비로 봅니다. |
 | 드문 프로세스나 로그 유형을 찾고 싶다 | 이상 탐지 | 프로세스 이름처럼 이미 구분되는 값에는 [`rare`](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)를 씁니다. 로그 본문만 있다면 [메시지 분류](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)로 유형을 묶은 뒤 드문 유형을 찾습니다. |
 | 이제 막 수집을 시작해 과거 데이터가 부족하다 | 우선 임계값 규칙으로 감시 | 주기가 있다면 [3주를 넘는 데이터](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting)로 시작해 [과거 사례를 검증](../02-bucket-span-and-data/#학습에-필요한-데이터-양)합니다. |
@@ -78,7 +78,7 @@ Kibana에서 [작업 유형](https://www.elastic.co/docs/explore-analyze/machine
 | Categorization | 메시지를 범주로 묶고 `count`나 `rare`로 분석합니다. | 반복되는 로그의 빈도나 드문 패턴을 찾을 때 |
 | Rare, Geo | 드문 값에는 `rare` 또는 `freq_rare`, 위치에는 `lat_long`을 씁니다. | 드문 값이나 평소와 다른 위치를 찾을 때 |
 
-![data view를 고른 뒤 나오는 job 유형 선택 화면. 위쪽에는 데이터에 맞는 preconfigured job이, 아래에는 wizard 7종이 보입니다.](../../../../assets/ml-ad/kibana-job-wizards.jpg)
+![Kibana 9.5.5에서 data view를 고른 뒤 나오는 job 유형 선택 화면. 위쪽에는 데이터에 맞는 preconfigured job이, 아래에는 wizard 7종이 보입니다.](../../../../assets/ml-ad/kibana-job-wizards.jpg)
 
 각 마법사가 생성하는 필드는 버전별로 확인해야 합니다. [작업 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)에서 각 detector의 함수와 분할 필드를 대조하세요.
 
@@ -181,7 +181,7 @@ record 수가 많을 때는 같은 시각에 어떤 지표가 함께 반응했�
 
 [희귀 함수 안내](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)는 조건이 있는 규칙을 지원하지 않는다고 설명하지만, [작업 생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)의 `applies_to`에는 시간 조건을 허용하는 예외가 있습니다. [자체 관리형 9.6.0 Trial에서 확인했습니다](https://github.com/Munsik/engineering-notes/tree/f72ed2c811cf76d6b420bf588a6972df3c677563/labs/editorial-103/rules-and-short-files). 같은 5분 구간에 응답 코드를 `by`, IP를 `over`로 두고 `skip_result` 규칙을 추가했습니다. `actual > 1`이면 `count` 작업만 생성됐고 `rare`와 `freq_rare`는 HTTP 400을 반환했습니다. 추가 시험 두 번에서 `time > 1`로 바꾸자 세 작업 모두 생성됐습니다. 이 값은 조건의 허용 여부를 확인하기 위한 예시입니다. 실제로 결과가 제외되는지는 시험하지 않았습니다.
 
-[집단 분석](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-populations)에서 업무가 다른 사용자를 한데 묶으면 평소 업무량 차이를 이상으로 오인할 수 있습니다. 이때는 datafeed의 query로 비교 대상을 좁히거나 `partition`으로 집단을 나누세요.
+[집단 분석](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-populations)은 집단 안의 행동이 대체로 비슷할 때 효과적입니다. 행동이 크게 다른 사용자를 한데 묶으면 효과가 떨어질 수 있습니다. 이때는 datafeed의 query로 비교 대상을 좁히거나 `partition`으로 집단을 나누세요.
 
 [`use_null`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)의 기본값은 `false`입니다. `true`로 바꾸면 `by`나 `partition` 값이 없는 데이터도 별도 시계열로 분석합니다.
 
