@@ -609,3 +609,6 @@ detection/02-universal-alerting.md	C21,C42,C43,C44,C45	E	batch116-review.md · �
 detection/02-universal-alerting.md	C12,C13	P	batch116-review.md · ECH 실험은 한 번씩 요약만 있고 로컬은 한 실행 안의 두 그룹이다. 1건 차이·HTTP 400·감시 룰 원본과 351행 계산 스크립트가 없다.
 ingest/08-fleet-at-scale.md	C21,C26,C42,C43,C44	E	batch116-review.md · 링크 33개와 전 문장을 대조했다. check-in 조정 출처, 9.4 기준, 주소 변경 범위, 도입부 완결성 표현을 바로잡았다. 31b 단답·설명형이 기대 N과 같다.
 ingest/08-fleet-at-scale.md	C12,C13	P	batch116-review.md · 이미지 교체가 한 연속 시리즈이고 1,044건 대조가 한 건이다. 145초 시간 초과는 README에만 있고 코드가 없다.
+ml/anomaly-detection/07-scenarios.md	C06,C21,C26,C42,C43,C44,C45	E	batch117-review.md · 배포별 GA와 Serverless 미시험, 원본 없는 ECH 관찰의 태그 근거 대체, detector별 예측값, 화면 환경, 요점의 두 회차 표현을 바로잡았다. 31b 단답·설명형이 기대 Y와 같다.
+ml/anomaly-detection/10-operating-loop.md	C21,C26,C42,C43,C44	E	batch117-review.md · 링크 28개와 전 문장을 대조했다. 9.5.5 요약 범위, 영어 두 차례, Run Workflow·정밀도 시험 출처, 실험 단계 범위, 삭제 기록 표현을 바로잡았다. 31b 단답·설명형이 기대 N과 같다.
+ml/anomaly-detection/10-operating-loop.md	C12,C13	P	batch117-review.md · ECH 9.5.5 측정이 요약 기록 하나이고 replay/verdict 두 회차는 같은 노드에서 실행했다.
