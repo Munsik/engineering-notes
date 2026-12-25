@@ -562,3 +562,6 @@ ingest/06-flow-dashboard.md	C21	P	batch101-review.md · 수집 06 · 수신 시�
 ingest/04-syslog-udp.md	C43	E	batch102-review.md · Custom UDP Logs 2.5.1 한도·구독, Filebeat HTTP 기본 비활성·기술 미리보기, 시계열 조회 조건과 중계 제품별 제한을 재확인했다. 배포별 매핑과 System 변수는 단정하지 않는다.
 ml/anomaly-detection/04-reading-results.md	C21,C42	E	batch102-review.md · 결과 API와 UI, 구독, 경보 변수 및 08의 버전별 기록을 원고 순서대로 다시 대조했다. 동명 지표와 점수의 시각을 구분하고 양쪽에 직접 근거를 연결했다.
 ml/anomaly-detection/04-reading-results.md	C26	P	batch102-review.md · V11 ml/anomaly-detection/04-reading-results.md · 18시 구간의 3/12→2/12와 203ms, 통지 점수·수신 여부와 업무 영향에 따른 재판정 조건을 대조했다. 한국어 단답과 설명에서 결론이 갈려 C26·V09를 유지한다.
+ingest/01-choose-collector.md	C26	P	batch103-review.md · V11 ingest/01-choose-collector.md · 512바이트 단위로 본 출력 편차와 사본 없는 UDP, 승인된 폐기와 재전송의 차이를 대조했다. 모델의 한국어 단답과 설명이 달라 C26·V09 보류.
+ingest/01-choose-collector.md	C43	E	batch103-review.md · 450의 기본 파일 크기와 전환 예외, 430·443의 출시 단계, 큐 기본값, 네 패키지의 최소 버전과 구독표를 확인했다. 독립 Filebeat 관측과 패키지 사양을 구분했다.
+ml/anomaly-detection/01-job-design.md	C43	E	batch103-review.md · 147 생성 API와 468 함수 문서의 차이를 9.6.0 Trial에서 두 번씩 대조했다. 시간 예외를 추가하고 5m, use_null, 예측 기본 보관과 구독 범위를 확인했다.
