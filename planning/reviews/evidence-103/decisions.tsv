@@ -592,3 +592,7 @@ data/06-mappings-and-fields.md	C21,C26,C42,C43,C44	E	batch112-review.md · 외�
 data/06-mappings-and-fields.md	C13	P	batch112-review.md · 수치 72건은 원본과 일치하지만 9.5.5 환경 응답, 실험 C의 항목별 bulk 응답과 _ignored, 996과 추가 매퍼 17개의 구성 원본이 없다.
 data/07-time-series.md	C21,C26,C42,C43,C44	E	batch112-review.md · 외부 39개 링크, 사실 문장 226건, 기본값 19건을 대조했다. 기본 look-ahead 시간을 실측과 문서 값으로 나누고 설정 이름 단계, 시간 범위 근거, counter 초기화 범위를 바로잡았다. 요점 편집 대조와 31b 진단이 한영 Y다.
 data/07-time-series.md	C13	P	batch112-review.md · 수치 34묶음은 원본과 일치하지만 9.5.5 버전·노드 사양 응답, 실험 A·B·C·E의 라이선스 응답, 디스크 사용률과 watermark 설정 응답이 없다.
+change/11-upgrade-95-96.md	C21,C42,C43,C44	E	batch113-review.md · 외부 21개 URL, 기본값 7개와 breaking change 5건, 사실 문장을 대조했다. 원본 없는 모의 시험을 코드 동작으로 좁히고 ECH·설정 결과를 고정 콘솔 파일에 연결했으며 9.5.7 azure 알려진 문제와 README 설정 범위를 밝혔다.
+change/11-upgrade-95-96.md	C12,C13	P	batch113-review.md · 9.5.7 minimum.enabled 400, lookup, binary 행, preferfalse, ECH 결과가 한 회차나 같은 호스트 순차 실행이고 환경·라이선스 응답과 첫 회차 집계 방법이 없다.
+ingest/06-flow-dashboard.md	C21,C26,C42,C43,C44	E	batch113-review.md · 외부 39개 링크와 필드 이름, 알림 조건, 사실 문장을 대조했다. INCREASE 설명과 그림 설명을 바로잡고 lab 메모뿐인 두 관찰을 확인 필요로 표시했다. 요점 편집 대조와 31b 진단이 한영 Y다.
+ingest/06-flow-dashboard.md	C45	P	batch113-review.md · Agent 9.5.3 지표 위치, acked 중복 보고와 TO_LONG 비교 관찰, 그림 2의 시각은 원 시계열이나 응답이 없다.

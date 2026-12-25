@@ -1793,3 +1793,4 @@ id	url	resolved	response_sha256	extracted_characters
 1792	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions		d1f2729c609d13bcc5291adeaeb19be435043ae2fa35b45dc0d3a1215b15e34e	157535
 1793	https://github.com/Munsik/engineering-notes/tree/9b143d4fa6f758202bb335376adcbd8c023dbebe/labs/editorial-103/alias-and-version	9b143d4fa6f758202bb335376adcbd8c023dbebe:labs/editorial-103/alias-and-version	0965dfbda78587f6b6b333c73eb7fcc5355811c314d342b3188d2e832bce5ccc	250
 1794	https://www.elastic.co/docs/manage-data/data-store/mapping/explicit-mapping		2a9be914daa7964a9276d3d9fe586103d8514cd192b8f0c1e0d249b2a401520e	9818
+1795	https://github.com/Munsik/engineering-notes/blob/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/change/metrics-lifecycle-96.console	6c4a0ae51f507f5166fdb469d1111cc998490357:labs/change/metrics-lifecycle-96.console	8db1d1991a5ef6a60ab49d09230938fb996bf1d07daabaf63664b69e82ad0c78	3079
