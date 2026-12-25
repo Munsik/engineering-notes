@@ -1,7 +1,7 @@
 ---
 title: "Why Elasticsearch anomaly scores change after detection"
 description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
-translatedFrom: 0fb3022d572eb846db6fcceb1223203d036a3a5a
+translatedFrom: 8b8c5085006653f03731c075aa99114681f1188b
 sidebar:
   label: 04. Reading the results
   order: 4
@@ -10,11 +10,11 @@ sidebar:
 You take over the morning shift and see that an anomaly score has dropped overnight. Should you mark the alert as a false positive? First, check whether the result on screen is the one the rule evaluated.
 
 :::note[Scope]
-We checked the Elasticsearch and Kibana 9.x documentation on December 22, 2026. The [lab](../08-hands-on-lab/) screenshots are from Elastic Cloud Hosted (ECH) 9.5.5. The [ES|QL query](#querying-results-with-esql) ran on ECH 9.6.0.
+We checked the Elasticsearch and Kibana 9.x documentation on December 25, 2026. The [lab](../08-hands-on-lab/) screenshots are from Elastic Cloud Hosted (ECH) 9.5.5. The [ES|QL query](#querying-results-with-esql) ran on ECH 9.6.0.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/repeat-96)
 
-The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. Replaying a saved score does not exercise the job that generates it. (December 22, 2026)
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. Replaying a saved score does not exercise the job that generates it. (December 25, 2026)
 :::
 
 [Key takeaway](#key-takeaway)
@@ -23,11 +23,11 @@ The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Host
 
 | Result | Meaning | Mainly used for |
 | --- | --- | --- |
-| Bucket `anomaly_score` | A summary score for one time interval (bucket) in a job, even if the job has several detectors | Find the time of an anomaly |
-| `record_score` | A score from 0 to 100 for an individual anomaly. Use `detector_index` to identify the detector. | Compare `actual` (observed) with `typical` (expected) |
-| `influencer_score` | How much a value such as an IP address or response code contributed to the anomaly | Pick candidates to investigate across detectors |
+| [Bucket `anomaly_score`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets) | One score for a time interval (bucket) in a job, even if the job has several detectors | Find the time of an anomaly |
+| [`record_score`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) | A score from 0 to 100 for an individual anomaly. Use `detector_index` to identify the detector. | Compare `actual` (observed) with `typical` (expected) |
+| [`influencer_score`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-influencers) | A score from 0 to 100 for a value such as an IP address or response code, aggregated across detectors in that bucket | Pick candidates to investigate across detectors |
 
-In Kibana Anomaly Explorer, the timeline uses bucket scores, the influencer swim lanes and Top influencers use influencer scores, and the Anomalies table uses record scores.
+In [Kibana Anomaly Explorer](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results), the timeline uses bucket scores, the influencer swim lanes and Top influencers use influencer scores, and the Anomalies table uses record scores.
 That is why the numbers for the same moment can differ slightly from one panel to another.
 
 The result’s `timestamp` marks the [start of the bucket](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets). A 15-minute bucket labeled 11:45 includes events at 11:45. An event at noon belongs to the next bucket.
@@ -63,7 +63,7 @@ Two other factors can reduce a score.
 - **High variance**. A large deviation may be less unusual during a period of high variability, such as a nightly batch run.
 - **Incomplete bucket**. Fewer samples than expected can lower the score. Check arrival times to distinguish a delay from a drop in traffic.
 
-Check `anomaly_score_explanation` in the [records API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) or expand a row in Kibana’s Anomalies table and open Anomaly explanation.
+The [records API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) returns `anomaly_score_explanation` to explain the **initial score**. Expand the row in Kibana’s Anomalies table and check Anomaly explanation. That explanation alone won’t tell you how many points the score gained or lost during renormalization.
 
 | Field | Contents |
 | --- | --- |
@@ -73,18 +73,22 @@ Check `anomaly_score_explanation` in the [records API](https://www.elastic.co/do
 | `high_variance_penalty`, `incomplete_bucket_penalty` | Whether a score-lowering factor was applied |
 | `typical_value`, `lower_confidence_bound`, `upper_confidence_bound` | Typical value and 95% confidence interval |
 
-![The Anomalies table with the row for response code 404 expanded. Actual 101, typical 1.17, record score 98.8, and the Anomaly explanation on the right shows Single bucket impact and High variance interval: Yes.](../../../../../assets/ml-ad/anomaly-explanation.jpg)
+Check the field path in the [record response](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records). The table refers to `anomaly_score_explanation.multi_bucket_impact`, an integer describing the impact on the initial score. The top-level `multi_bucket_impact` ranges from −5 for a purely single-bucket anomaly to +5 for a purely multi-bucket anomaly. Population analysis results omit that top-level field.
+
+![The Anomalies table with the row for response code 404 expanded. Actual 101, typical 1.17, record score 98.808, and the Anomaly explanation on the right shows Single bucket impact and High variance interval: Yes.](../../../../../assets/ml-ad/anomaly-explanation.jpg)
 
 The screenshot shows 101 responses with status 404 against a typical value of 1.17. `High variance interval` reads `Yes`. The flag alone cannot tell you how many points the penalty cost.
 
 ## Renormalization
 
 [Renormalization](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-explain) adjusts earlier scores as new data arrives. A larger anomaly can lower earlier scores. `renormalization_window_days` controls how far back the adjustment can reach.
-In a [record](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records), `initial_record_score` is the first score and `record_score` is the score at query time. For buckets, compare `initial_anomaly_score` with `anomaly_score`.
+In a [record](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records), `initial_record_score` is the first score and `record_score` is the score at query time. For [buckets](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets), compare `initial_anomaly_score` with `anomaly_score`.
 
 Check whether the [rule](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) evaluated a bucket, record or influencer. Match the job ID and bucket start. For a record, also match the detector index and entity where applicable. If the rule included interim results, an anomaly can disappear once the bucket closes.
 
-The bucket start can differ from the time the rule ran. Compare the score the rule evaluated with the threshold in effect at the time. If either is missing, record the threshold check as unknown. Neither the initial nor the current score can fill in for a missing evaluation score.
+The time and score in an alert message can refer to different moments. In [Kibana Classic Alerting action variables](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts), `context.timestamp` is the start of the anomalous bucket and `context.score` is the score at the time of the notification action. `context.topRecords` holds at most three records. If an entity is missing from that list, check separately whether the rule evaluated it.
+
+Look for the score and threshold in effect when the rule ran. If all you have are the initial, current or notification scores and you can’t tie them to that evaluation, leave the threshold check unresolved.
 
 Even if the score met the threshold, check the filter that was in effect. Suppose a job partitions records by response code and the rule filters for `partition_field_value: "404"`. A 500 response falls outside that filter even if it scores higher. Kibana Classic Alerting supports these KQL filters for record and influencer rules.
 
@@ -95,7 +99,7 @@ In a [separate synthetic example](https://github.com/Munsik/engineering-notes/tr
 The counts come from [two archived ECH 9.6.0 runs](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/repeat-96/ech-ml.json) with 4,032 synthetic latency values including a [15-minute spike](../02-bucket-span-and-data/). The [job](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/repeat-96/console.py) used `high_mean` on `latency_ms` in five-minute buckets. The comparison uses finalized results in chronological order for December 16, 2026, from 18:00 UTC up to but excluding 19:00.
 At 18:00, 18:05 and 18:10 the observed values were 200, 207 and 203 ms. In both runs all three scores started at 90.65 and ended at 94.89, 94.89 and 85.03. Two went up. Scores are shown to two decimal places.
 
-The default threshold for an anomaly detection rule is 75. We also counted records at or above 90 for comparison. In each run, 3 of 12 records scored at least 75 initially and the same number did at job close. At 90, the count fell from 3 of 12 to 2 of 12. We compared unrounded scores.
+The default threshold for [a Classic anomaly detection rule](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) is 75. We also counted records at or above 90 for comparison. In each run, 3 of 12 records scored at least 75 initially and the same number did at job close. At 90, the count fell from 3 of 12 to 2 of 12. We compared unrounded scores.
 
 At a cutoff of 92, the count went up instead. In both runs, none of the 12 records initially scored 92 or higher. At job close, two did, at 18:00 and 18:05 UTC. These three comparisons count matching records. They can’t tell you how many alerts fired.
 
@@ -126,9 +130,9 @@ Low-scoring anomalies still matter when they appear in several jobs at the same 
 
 ## Reading a job with several detectors
 
-The overall swim lane shows the job's bucket score, and the influencer swim lanes show influencer scores. They come from different results, so color and numbers can differ for the same time slot. Adding up the influencer swim lanes does not give the overall value.
+For a single job, [Anomaly Explorer](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results) shows bucket scores in Overall and influencer scores in the rows for individual values. If the numbers differ for a given interval, check the job’s bucket score directly instead of adding up the visible rows.
 
-Compare the maximum and the sum in Top influencers. Inspect individual intervals to distinguish a single large spike from a recurring contributor.
+Compare the maximum and the sum in [Top influencers](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started). Inspect individual intervals to distinguish a single large spike from a recurring contributor.
 
 For jobs with multiple detectors, the [Anomalies table](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) shows the most severe anomaly for each detector and entity by default. Set `Interval` to `Show all` to inspect lower-scoring anomalies for the same entity.
 
@@ -142,10 +146,10 @@ Match the record’s `detector_index` to the detectors in the job configuration.
 
 | Screen | What you see there |
 | --- | --- |
-| Machine Learning → Anomaly Detection → Anomaly Explorer | The overall picture across jobs: timeline swim lane, influencer swim lanes, Top influencers, the Anomalies table, and an Alerts panel if there is an alert rule |
-| Machine Learning → Anomaly Detection → Single Metric Viewer | Actual values and model bounds (95% confidence interval) for one time series. The shading appears only for jobs with model plot on. |
+| Machine Learning → Anomaly Detection → [Anomaly Explorer](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results) | Timelines, Top influencers and the Anomalies table. If a rule for the job has fired, compare its alerts with the timeline in the Alerts panel. |
+| Machine Learning → Anomaly Detection → [Single Metric Viewer](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) | Actual values and model bounds (95% confidence interval) for one time series. The shading appears only for jobs with model plot on. |
 | Expand a row in the Anomalies table → Anomaly explanation | Anomaly type, contributing factors, and factors that lowered the score |
-| Anomalies table → Actions → Raw data | Opens the source documents for that period in Discover. |
+| Anomalies table → Actions → [Raw data](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) | Opens a query for the relevant documents in Discover. For a cross-project search, select the job’s project scope in Discover because the link doesn’t carry it over. |
 
 ![Single Metric Viewer. The gray shading is the model bounds, and the teal section on the right is a forecast.](../../../../../assets/ml-ad/smv-forecast.jpg)
 
@@ -166,22 +170,26 @@ FROM .ml-anomalies
 | SORT max_score DESC NULLS LAST
 ```
 
-In the [lab](../08-hands-on-lab/), this query groups current scores for finalized records into ten-minute intervals and keeps only positive maxima. A lower score in the same interval disappears from the summary. The first row cannot reconstruct an individual alert. The screenshot documents a single query.
+In the [lab](../08-hands-on-lab/), this query groups current scores for finalized records into ten-minute intervals and keeps only positive maxima. A lower score in the same interval disappears from the summary. The screenshot documents a single query.
 
-![Running the `.ml-anomalies` view query in Dev Tools Console. The query is on the left and the result on the right, and the top row has a max_score of 98.8.](../../../../../assets/ml-ad/esql-ml-anomalies-view.jpg)
+Rounded to one decimal place, the first score is 98.8, just like the earlier 404 result. But the query targets `response_code_rates`, while the expanded 404 row belongs to `lab-weblogs-advanced`. Don’t combine the rows as evidence for the same alert.
+
+![Running the `.ml-anomalies` view query in Dev Tools Console. The query is on the left and the result on the right, and the top row has a max_score of about 98.8.](../../../../../assets/ml-ad/esql-ml-anomalies-view.jpg)
+
+The peak can stay flat even when another record needs review. In [two runs on Elasticsearch 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/e0fa29f9a35e1881437fb5ded15e7da89109c349/labs/editorial-103/window-and-restart), we grouped synthetic scores in a regular index into ten-minute intervals. We kept the 18:00 UTC score at 95 and changed only the 18:05 score from 89 to 90. In both runs, the first interval still peaked at 95, but the number of final records scoring at least 90 rose from one to two. The score of 91 at 18:10 fell in the next interval. We ran neither an anomaly detection job nor an alert rule for this comparison.
 
 ## Decision guide
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Don’t mark the alert as a false positive just because its score fell.** If either the score the rule evaluated or the threshold in effect is missing, record the threshold check as unknown.
+**Defer any decision to label the alert a false positive if all you know is that the score fell.** First, have the on-call engineer find the rule execution record. If the score or threshold at evaluation time is missing, leave the threshold check unresolved.
 
 The synthetic record for 18:10 UTC scored 90.65 initially and 85.03 at job close. Both met the default threshold of 75. Only the initial score met the example cutoff of 90. The score at evaluation time is unknown.
 
-First, find the rule execution record. Match the job ID, bucket start and result type. For a record, check the detector index and, if the job splits results by entity, the entity value. Check the filters and interim result setting in effect then. Compare the score the rule evaluated with its threshold. Include the actual value (203 ms) and typical value (about 56.29 ms) in the handoff.
+Match the job ID, bucket start and result type. For a record, check the detector index and, if the job splits results by entity, the entity value. Check the filters and interim result setting in effect then. Compare the score the rule evaluated with its threshold. Include the actual value (203 ms) and typical value (about 56.29 ms) in the handoff.
 
-Once you know which results the rule covered and whether the score met the threshold, check request logs and incident reports for that interval. Revisit the classification when you know the cause and impact on users. Check receipt separately by comparing outbound and receiver logs. Without receiver evidence, as in this case, leave receipt unknown and exclude the case from the count of missed notifications.
+A score in a notification alone cannot establish the evaluation score. Revisit the classification once request logs and incident reports for that interval establish the cause and impact on users. Compare outbound and receiver logs separately. Without receiver evidence, as in this case, leave receipt unknown and exclude the case from the count of missed notifications.
 
 </aside>
 
