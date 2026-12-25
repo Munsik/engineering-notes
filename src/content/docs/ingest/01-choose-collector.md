@@ -35,7 +35,7 @@ Elasticsearch가 한 시간 멈췄습니다. 서버 운영팀은 수집기가 �
 
 Logstash의 기본값은 `queue.type: memory`입니다. 정식 출시된 [PQ](https://www.elastic.co/docs/reference/logstash/persistent-queues)를 쓰려면 `persisted`로 바꿉니다. 강제 종료 시 마지막 체크포인트 이후 데이터를 잃을 수 있습니다. PQ는 다른 노드에 복제되지 않아 디스크를 잃으면 그 안의 미전송 건도 복구할 수 없습니다. `queue.checkpoint.writes`를 기본값 1024에서 1로 낮추면 이벤트마다 체크포인트를 남겨 처리량이 떨어질 수 있습니다. [고가용성 권장 구성](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)은 최소 2대입니다. 한 대를 멈추고 나머지가 새 입력을 감당하는지 확인하세요.
 
-[Agent 내장 Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)는 Stack 9.2부터 정식 출시(GA)됐습니다. 9.2에서는 Elasticsearch 출력으로 자체 모니터링 데이터를 보낼 때 기본으로 사용합니다. [OpenTelemetry input package](https://www.elastic.co/docs/reference/fleet/otel-integrations)는 Stack 9.2부터 미리 보기(Preview) 기능입니다. Fleet 관리 Agent나 `elastic-agent.yml`을 쓰는 standalone Agent에 적용합니다. [Collector 전용 구성](https://www.elastic.co/docs/reference/edot-collector)에서는 이 패키지를 쓸 수 없고 [Fleet에도 등록할 수 없습니다](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector#collector-comparison). 예를 들어 Collector 전용 구성의 syslog receiver는 [Agent 9.6.0](https://www.elastic.co/docs/release-notes/elastic-agent)에서 추가됐습니다.
+[Agent 내장 Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)는 Stack 9.2부터 정식 출시(GA)됐습니다. 9.2에서는 Elasticsearch 출력으로 자체 모니터링 데이터를 보낼 때 기본으로 사용합니다. [OpenTelemetry input package](https://www.elastic.co/docs/reference/fleet/otel-integrations)는 Stack 9.2부터 미리 보기(Preview) 기능입니다. Fleet 관리 Agent나 `elastic-agent.yml`을 쓰는 standalone Agent에 적용합니다. [Collector 전용 구성](https://www.elastic.co/docs/reference/edot-collector)에서는 이 패키지를 쓸 수 없고 [Fleet에도 등록할 수 없습니다](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector#collector-comparison). Collector 전용 구성의 syslog receiver는 [Agent 9.6.0](https://www.elastic.co/docs/release-notes/elastic-agent)에서 추가됐습니다.
 
 ## 어떤 경로를 고를까
 
@@ -46,19 +46,19 @@ Logstash의 기본값은 `queue.type: memory`입니다. 정식 출시된 [PQ](ht
 | Agent → Elasticsearch | 필요한 integration이 있고 ingest pipeline으로 처리를 마칠 수 있습니다. |
 | Agent → Logstash → Elasticsearch | 외부 조회, 이벤트별 목적지 선택, 같은 이벤트 복사 또는 로컬 PQ가 필요합니다. |
 | Agent → 프록시 → Elasticsearch | 네트워크 정책 때문에 직접 연결할 수 없습니다. |
-| Agent → Kafka → 처리 계층 → Elasticsearch | 독립적인 소비나 재처리가 필요합니다. Logstash나 Kafka용 Elasticsearch sink connector를 검토합니다. [03의 Kafka 구성](../03-no-gap-ingest/#패턴-3-kafka로-수신과-처리를-나누기)도 비교하세요. |
+| Agent → Kafka → 처리 계층 → Elasticsearch | Kafka를 중간 메시지 큐로 쓰거나 독립적인 소비나 재처리가 필요합니다. Logstash나 Kafka용 Elasticsearch sink connector를 검토합니다. [03의 Kafka 구성](../03-no-gap-ingest/#패턴-3-kafka로-수신과-처리를-나누기)도 비교하세요. |
 | Logstash → Elasticsearch | Agent가 읽을 수 없는 소스에 맞는 Logstash input이 있습니다. |
 | 폐쇄망 | Fleet을 유지하려면 패키지와 업그레이드 파일을 내부에서 공급할 방법을 정합니다. |
 
 보안 로그와 일반 로그를 분리하려면 [Fleet의 integration별 출력](https://www.elastic.co/docs/reference/fleet/integration-level-outputs)(GA)을 확인하세요. integration 정책의 출력이 Agent 정책의 출력보다 우선하고, 둘 다 지정하지 않으면 Fleet의 기본 출력을 씁니다. 대상 클러스터의 구독 등급은 같아야 합니다. 같은 이벤트를 두 곳에 복사하려면 Logstash 다중 출력을 검토하세요.
 
-[Agent의 Logstash 출력](https://www.elastic.co/docs/reference/fleet/logstash-output)을 쓰면 integration의 ingest pipeline이 문서를 처리할 때까지 문서 구조와 필드 값을 유지하세요. integration별 출력과 Kibana의 [Logstash pipeline 중앙 관리](https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management)는 별도 구독 항목입니다. [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 두 기능의 사용 권한을 각각 확인하세요. 이 표에서 integration별 출력은 Enterprise, 중앙 관리는 Platinum과 Enterprise 및 판매가 종료된 Gold에 표시됩니다. [Elastic Cloud Hosted 구독표](https://www.elastic.co/subscriptions/cloud)에서는 integration별 출력은 Enterprise, 중앙 관리는 모든 등급에 표시됩니다.
+[Agent의 Logstash 출력](https://www.elastic.co/docs/reference/fleet/logstash-output)을 쓰면 integration의 ingest pipeline이 문서를 처리할 때까지 문서 구조와 필드 값을 유지하세요. integration별 출력과 Kibana의 [Logstash pipeline 중앙 관리](https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management)는 별도 구독 항목입니다. [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 두 기능의 사용 권한을 각각 확인하세요. 이 표에서 integration별 출력은 Enterprise, 중앙 관리는 Enterprise와 신규 고객 판매가 중단된 Platinum·Gold에 표시됩니다. [Elastic Cloud Hosted 구독표](https://www.elastic.co/subscriptions/cloud)에서는 integration별 출력은 Enterprise, 중앙 관리는 모든 등급에 표시됩니다.
 
 ## 데이터 소스별 권장 경로
 
 | 소스 | 먼저 검토할 경로 | 확인할 기록 |
 | --- | --- | --- |
-| 서버 파일 | 호스트 Agent와 [Custom Logs](https://www.elastic.co/docs/reference/integrations/filestream) | 교체한 파일의 삭제 시각, 마지막으로 읽은 위치, 저장된 순번 |
+| 서버 파일 | 호스트 Agent와 [Custom Logs (Filestream)](https://www.elastic.co/docs/reference/integrations/filestream) | 교체한 파일의 삭제 시각, 마지막으로 읽은 위치, 저장된 순번 |
 | Windows 이벤트 | 호스트 Agent | 이벤트 로그를 덮어쓰기까지 남은 시간 |
 | 장비 syslog | 장비 가까이에 relay 배치 | 장비 송신 순번, relay 수신 순번, UDP drop |
 | 클라우드 큐 | 소스별 integration | 보존 기간과 처리 확인 시점, 여러 수집기의 작업 분배 방식 |
