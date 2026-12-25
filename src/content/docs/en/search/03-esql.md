@@ -1,7 +1,7 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: 70bd1ff3864b4bbccf2dc059c199bca2014a5946
+translatedFrom: b71412930fc11eca90f5c0240525723d3256fc2b
 sidebar:
   label: 03. ES|QL
   order: 3
@@ -60,7 +60,7 @@ These are the functions used inside commands that come up most in search and agg
 | Search | `MATCH` (`:`), `MATCH_PHRASE`, `QSTR`, `KQL` | Search for terms or whole values, depending on type and analyzer |
 | Time | `NOW()`, `DATE_TRUNC`, [`TRANGE`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/date-time-functions/trange) (GA in 9.3) | Time ranges and time buckets. `WHERE TRANGE(1h)` selects the past hour |
 | Grouping | `BUCKET`, `CATEGORIZE` (GA in 9.1, requires Platinum) | Group by time, numeric interval or message pattern |
-| Aggregation | `COUNT`, `COUNT_DISTINCT`, `SUM`, `AVG`, `PERCENTILE`, `VALUES`, `TOP` | Used in `STATS`. `COUNT_DISTINCT` is approximate |
+| Aggregation | `COUNT`, `COUNT_DISTINCT`, `SUM`, `AVG`, `PERCENTILE`, `VALUES`, `TOP` | Used in `STATS`. [`COUNT_DISTINCT`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct) is approximate |
 | Conditions | `CASE`, `COALESCE` | Pick a value by condition, replace nulls |
 | Strings | `CONCAT`, `SUBSTRING`, `TO_LOWER`, `STARTS_WITH` | Transform strings. Inspect the plan for pushdown |
 | Type conversion | `TO_STRING`, `TO_LONG`, `TO_DATETIME`, `TO_IP` | Align fields whose type differs across indices |
@@ -234,7 +234,7 @@ The two queries counted 125,063 documents each in [experiment B](https://github.
 
 Treat the document count in Discover as a clue. If it differs sharply from the aggregate, inspect the plan for a later filter.
 
-![Documents processed, shown below the Discover ES|QL editor. The top query, with a condition on a computed column, shows 60,000. The direct comparison below shows 1 (ECH 9.5.5 lab).](../../../../assets/search/esql-documents-processed.jpg)
+![Documents processed, shown below the Discover ES|QL editor. The top query, with a condition on a computed column, shows 60K. The direct comparison below shows 1 (ECH 9.5.5 lab).](../../../../assets/search/esql-documents-processed.jpg)
 
 On 9.5.7, `TO_LOWER` still used `LuceneCountOperator`. Both rounds with `CONCAT` showed an additional `FilterOperator`.
 Removing `TO_LOWER` could exclude a value such as `Payment`. Check that the same documents match with and without the function.
@@ -242,7 +242,7 @@ Removing `TO_LOWER` could exclude a value such as `Payment`. Check that the same
 ## How text fields behave
 
 Without search functions, a `text` field behaves like `keyword`. Comparisons are case sensitive and need the whole string to match ([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-keyword-fallback)).
-Experiment F used default dynamic mapping (`text` + `.keyword`).
+Experiment F ran each condition once on an index with default dynamic mapping (`text` + `.keyword`).
 
 | Condition | Result |
 | --- | --- |
@@ -304,7 +304,7 @@ For a repeat, fix both endpoints and their inclusivity. Align tie-breaking and c
 - Grouping by a high-cardinality field can consume enough memory to trip a circuit breaker. Group timestamps with `DATE_TRUNC` or `BUCKET`.
 - Filter before `LOOKUP JOIN`, and keep the lookup index small.
 - Use `TS` for time series aggregation functions on time series indices (GA in 9.4).
-- Consider [approximate STATS](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-approximation) for exploratory dashboards that tolerate error (preview in 9.4, GA in 9.5). Use exact counts for alerts that require them.
+- Consider [approximate STATS](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-approximation) for exploratory dashboards that tolerate error (preview in 9.4, GA in 9.5). Self-managed and ECH deployments need an Enterprise subscription for it. Use exact counts for alerts that require them.
 
 ## Log analysis queries
 
@@ -314,7 +314,7 @@ These are shapes that come up again and again in log analysis. Each puts the tim
 
 If the 15-minute window closes at 10:15, include 10:00 and leave 10:15 for the next window. A lower bound alone would also count an error stamped 10:16 by a server whose clock runs fast. All six examples below exclude the end time. To compare two queries, replace every `NOW()` with the same fixed timestamp and check late arrivals separately.
 
-In [two runs with synthetic logs](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results) on Elasticsearch 9.6.0 Trial, we fixed the window at 00:00 UTC up to but excluding 00:15 and counted all rows together. The one INFO row failed to index, leaving one error in one row. After we restored the INFO row, a lower bound alone counted three errors in four rows, including errors at 00:15:00 and 00:15:01. The exclusive upper bound gave one error in two rows.
+In [two runs with synthetic logs](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results) on Elasticsearch 9.6.0 Trial, we fixed the window at 00:00 UTC up to but excluding 00:15 and counted all rows together. The one INFO row failed to index, leaving one error in one row with the exclusive upper bound and three errors in three rows with a lower bound alone. After we restored the INFO row, a lower bound alone counted three errors in four rows, including errors at 00:15:00 and 00:15:01. The exclusive upper bound gave one error in two rows.
 
 For each service, the query reports the percentage of log rows marked `ERROR` in the last 15 minutes. Suppose the two rows in the window after recovery came from the same service. Applying the filter only to the `errors` count gives 1/2. Moving that filter before `STATS` also removes the INFO row from the denominator, giving 1/1.
 
@@ -426,9 +426,9 @@ An unmatched service keeps its row with `null` in `team` and `oncall`. Check for
 | Inspect in Discover and dashboards | [Performance guide](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance) | Compare the submitted query and server `took` with Kibana rendering time |
 | `profile: true` | Unstable response format | Inspect operator times and filter placement |
 | [Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity) | Preview since 9.4 | Viewing requires cluster `monitor` and Kibana read access. Cancellation requires `manage` and full Query activity access |
-| [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs) | Preview in 9.4, GA in 9.6 | Log queries to a data stream by duration. The [ES\|QL file log](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-log) went GA in 9.1 |
+| [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs) | Preview in 9.4, GA in 9.6 | Writes requests at or above a duration threshold to `*_querylog.json` on the node. Shipping them to a data stream is configured separately. The [ES\|QL file log](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-log) went GA in 9.1 |
 
-![The Statistics tab in Discover Inspect. It shows the number of documents processed and the time Elasticsearch spent on the query, separately from the time Kibana spent rendering.](../../../../assets/search/esql-inspect-statistics.jpg)
+![The Statistics tab in Discover Inspect. It shows the number of documents processed and the Elasticsearch query time (12 ms) separately from the request time Kibana displays (57 ms).](../../../../assets/search/esql-inspect-statistics.jpg)
 
 ![The Query activity page. Running queries are listed regardless of language and can be canceled with the button on the right.](../../../../assets/search/query-activity.jpg)
 

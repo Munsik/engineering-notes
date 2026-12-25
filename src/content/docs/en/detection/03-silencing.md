@@ -1,7 +1,7 @@
 ---
 title: "Kibana alert suppression and what happens after maintenance"
 description: "Choose between acknowledging one alert and snoozing a series. Check which services a maintenance window covers and who receives the first notification afterward."
-translatedFrom: 8a03949b6106c454681a351bd1ed8b0aa5adb82b
+translatedFrom: b71412930fc11eca90f5c0240525723d3256fc2b
 sidebar:
   label: 03. Pausing notifications
   order: 3
@@ -11,9 +11,9 @@ A latency alert clears during a deployment, then the same service triggers anoth
 
 :::note[Scope]
 - The December 14, 2026 tests on Elastic Cloud Hosted (ECH) 9.6.0 started with the rule and policies from the [second experiment in 02](../02-universal-alerting/#second-experiment). Times are UTC. The December 18 local tests used different inputs and a different environment.
-- Documentation checked December 23, 2026. [Universal Alerting](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview) was experimental in Stack 9.5 and [became generally available in 9.6.0](https://www.elastic.co/docs/release-notes/kibana). For [maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows), the Kibana Maintenance Windows privilege is `Read` for viewing and `All` for full access.
+- Documentation checked December 23, 2026. [Universal Alerting](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview) was experimental in Stack 9.5 and [became generally available in 9.6.0](https://www.elastic.co/docs/release-notes/kibana). The overview also lists Serverless Observability projects as generally available, but these tests did not cover Serverless. For [maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows), the Kibana Maintenance Windows privilege is `Read` for viewing and `All` for full access.
 - Classic delivery remains unverified because the rule had no connector. These tests excluded disabling rules.
-- Compare the [test code](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing) with the [ECH summary](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json). The archive lacks a complete set of requests and payloads. A receipt here means the workflow received a notification. It says nothing about whether a person read it.
+- Compare the [test code](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing) with the [ECH summary](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json). Each ECH experiment ran once, with no repeat under the same conditions. The archive lacks a complete set of requests and payloads. A receipt here means the workflow received a notification. It says nothing about whether a person read it.
 
 The [self-managed](https://www.elastic.co/subscriptions) and [ECH](https://www.elastic.co/subscriptions/cloud) subscription tables list Maintenance Windows under Platinum and Enterprise and Elastic Workflows under Enterprise. Self-managed Platinum is for existing customers only. To [invoke a workflow from a policy](https://www.elastic.co/docs/explore-analyze/alerting/esql/notifications-actions), you need a subscription that includes workflows and the appropriate role privileges. Individual entitlements remain unverified.
 :::
@@ -32,7 +32,7 @@ The [dispatcher](https://www.elastic.co/docs/explore-analyze/alerting/esql/actio
 | action policy snooze | One policy, for every alert routed to it | Lifts on its own at the time you set | No `suppress` observed for the policy pause |
 | maintenance window | The [create API](https://www.elastic.co/docs/api/kibana/operation/operation-post-maintenance-window) excludes V2 when you omit `scope.alerting_v2`. Enable that object and omit `query` to include all V2 alerts in the space. | Schedule ends | `suppress` (reason `maintenance_window:<id>`) |
 
-The ECH summary includes `.alert-actions` counts for acknowledgments, alert snoozes and maintenance windows. It shows no `suppress` entry for a policy snooze. See [how to check the policy](#finding-forgotten-pauses).
+The ECH summary includes `.alert-actions` counts for acknowledgments, alert snoozes and maintenance windows. It shows no `suppress` entry for a policy snooze. See [how to check the policy](#finding-forgotten-pauses). The `reason` values in the table above are the wording we observed. A [comment in the 9.6.0 source](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/alerting_v2/server/resources/datastreams/alert_actions.ts) says that wording is not stable and to rely on `action_type` and `action_subtype` instead. The ECH records did not capture `action_subtype`.
 
 ## Test setup
 
@@ -281,16 +281,16 @@ If B has no acknowledgment, do not assume the person investigating A has taken B
 
 ## Notification behavior when scope is omitted
 
-On December 18, 2026 we fed 5,000 ms samples for `west` and `east` to a one-minute rule with a single every-time policy on isolated Kibana 9.6.0. We counted workflow writes to a local index as receipts. Neither configuration supplied KQL.
+On December 18, 2026 we fed 5,000 ms samples for `west` and `east` to a one-minute rule with a single every-time policy on isolated Kibana 9.6.0. We counted workflow writes to a local index as receipts. Neither configuration supplied KQL. One session alternated two windows of each configuration.
 
-| Window | Runs | fire / notified / suppress | Receipts |
+| Window setting | Window | fire / notified / suppress | Receipts |
 | --- | --- | --- | ---: |
 | Scope omitted, 120 s | Each of 1 and 2 | 4 / 4 / 0 | 4 |
 | `scope.alerting_v2.enabled: true`, 90 s | Each of 1 and 2 | 2 / 2 / 2 | 2 |
 
-Using action times from the UTC start inclusive to the end exclusive, calculate `suppress ÷ (fire + suppress)`. Exclude `notified` to avoid counting the same dispatch twice. Each run yielded 0/4 with scope omitted and 2/4 with V2 enabled, a difference of zero percentage points between runs of each configuration. The receiver stored group keys as `[object Object]`, so only receipt totals could be compared.
+Using action times from the UTC start inclusive to the end exclusive, calculate `suppress ÷ (fire + suppress)`. Exclude `notified` to avoid counting the same dispatch twice. Each window yielded 0/4 with scope omitted and 2/4 with V2 enabled, a difference of zero percentage points between the two windows of each configuration. The receiver stored group keys as `[object Object]`, so only receipt totals could be compared.
 
-For the two V2 windows the preceding evaluations were 5.12 and 5.05 seconds before the start. `fire` followed 5.28 and 5.39 seconds after the start. The first evaluations inside the windows came at +54.90 and +54.94 seconds. Both groups logged `suppress` at +63.97 and +63.94 seconds, respectively. In each window, both receipt documents had an `executed_at` time six seconds after the start. The 50% figure counts two suppressions among four actions within the window. Both groups evaluated inside the window showed suppression. Different durations and evaluation offsets prevent isolating the effect of scope or recommending a lead time. Status polling started after the first unscoped window ended. Compare evaluations and receipts inside and outside the target group before applying the [Key takeaway](#key-takeaway).
+For the two V2 windows the preceding evaluations were 5.12 and 5.05 seconds before the start. `fire` followed 5.28 and 5.39 seconds after the start. The first evaluations inside the windows came at +54.90 and +54.94 seconds. In each window both groups logged `suppress` together, at +63.97 and +63.94 seconds. In each window, both receipt documents had an `executed_at` time six seconds after the start. The 50% figure counts two suppressions among four actions within the window. Both groups evaluated inside the window showed suppression. Different durations and evaluation offsets prevent isolating the effect of scope or recommending a lead time. Status polling started after the first unscoped window ended. Compare evaluations and receipts inside and outside the target group before applying the [Key takeaway](#key-takeaway).
 
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [alerts.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/alerts.py) · [windows.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/windows.json) · [explicit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/explicit.json) · [window-status.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/window-status.json) · [alerts.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/alerts.json)
 
