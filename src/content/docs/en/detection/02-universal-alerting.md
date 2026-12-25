@@ -1,7 +1,7 @@
 ---
 title: "Checking notification gaps during Kibana Universal Alerting migration"
 description: "Compare when Classic and Universal Alerting rules activate. Keep Classic running until the destination records the required incident notifications."
-translatedFrom: 88c1584030b90620eeafefe701bff9980eaaf12a
+translatedFrom: 9979a2afbeceb51d696ac48e9ff33ab2484a6e6d
 sidebar:
   label: 02. Moving to Universal Alerting
   order: 2
@@ -10,7 +10,7 @@ sidebar:
 The Classic rule and the Universal Alerting rule using `keep_last` both activated alerts for `checkout` at 07:14. The first notification recorded for Universal Alerting arrived at 07:25, when the alert was already `recovering`. The Classic rule had no actions configured, so we could compare alert timing only. Before disabling Classic, check both the new rule’s action policy and the destination’s records.
 
 :::note[Scope]
-- We ran two different experiments on Elastic Cloud Hosted (ECH) 9.6.0 on December 14, 2026. The first test compares Classic and Universal Alerting side by side. The [second experiment](#second-experiment), from 08:29, covers frequency, severity conditions, `resolve` and watchdog rules. Times in the text and screenshots are UTC. We checked the documentation on setup, policy scope, execution history and missing data on December 24, 2026.
+- We ran two different experiments on Elastic Cloud Hosted (ECH) 9.6.0 on December 14, 2026. The first test compares Classic and Universal Alerting side by side. The [second experiment](#second-experiment), from 08:29, covers frequency, severity conditions, `resolve` and watchdog rules. Each experiment ran once, and only summaries remain, without the raw requests and responses. Times in the text and screenshots are UTC. We checked the documentation on setup, policy scope, execution history and missing data on December 24, 2026.
 - [Kibana 9.6.0 release notes](https://www.elastic.co/docs/release-notes/kibana) list Universal Alerting as generally available and enabled by default. If you tried the experimental 9.5 release, [upgrade to 9.6 or later](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview) and retest alert states and notification routing with the same input. Compatibility with your previous settings is unverified.
 - On Elastic Stack, sending notifications with Universal Alerting requires an Enterprise license ([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)). On Serverless, Universal Alerting is available only in Observability projects.
 - The Classic Alerting design is in [01. Silence you can trust](../01-trustworthy-alerting/). Code and results for the first test are in [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting), and for the second experiment in [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing).
@@ -108,11 +108,11 @@ We created the rules and policy at 07:13. The workflow was ready at 07:16. The [
 
 ## State transitions: pending and recovering
 
-For `checkout` on ECH, we compared Universal Alerting events in `.rule-events` with Classic alert documents. The ECH query used `episode.status`. The local capture below stores the field as `alert.status`. Check the field names before replaying either query.
+For `checkout` on ECH, we compared Universal Alerting events in `.rule-events` with Classic alert documents. The ECH query used `episode.status`. The local capture below stores the field as `alert.status`. Check the field names before replaying either query. The Kibana v9.6.0 [mapping](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/alerting_v2/server/resources/datastreams/alert_events.ts#L37-L55) writes new documents to `alert.*` and keeps `episode.*` as aliases that resolve to `alert.*` at query time.
 
 | Time | `notes-96-ua-keep` (pending 1, recovering 1) | `notes-96-ua-ignore` (0, 0) | Classic (`alert_delay.active: 2`) |
 | --- | --- | --- | --- |
-| 07:13 | pending | active | Condition met, no alert |
+| 07:13 | pending | active | No alert (the summary has no 07:13 record) |
 | 07:14 | active | active | Alert starts (07:14:27) |
 | 07:15 to 07:24 | active | active | active |
 | 07:25 | recovering | inactive | recovered (07:25:27) |
@@ -126,7 +126,7 @@ The [recovery documentation](https://www.elastic.co/docs/explore-analyze/alertin
 
 Severity changes within the same alert. The `checkout` alert recorded high 6 times and critical 6 times, all in one episode. The Alert series on the alert page shows the change in its Lifecycle and Severity bars.
 
-![Overview tab of a Universal Alerting alert. The Trend shows the checkout p95 above the 2,000 ms threshold line until 07:25. In the Alert series, the Lifecycle bar goes pending, active, recovering, and the Severity bar goes from high to critical and back to high.](../../../../assets/detection/ua-alert-overview.jpg)
+![Overview tab of a Universal Alerting alert. The Trend shows the checkout p95 above the 2,000 ms threshold line through 07:24. In the Alert series, the Lifecycle bar goes pending, active, recovering, and the Severity bar goes from high to critical and back to high.](../../../../assets/detection/ua-alert-overview.jpg)
 
 ## Services that stop sending data
 
@@ -228,7 +228,7 @@ These are the minutes at which the workflow received notifications. `i` marks an
 
 - We set `pst3` to repeat every 3 minutes. For `beta` the active notifications at 08:43, 08:46, 08:50 and 08:54 were 3, 4 and 4 minutes apart on the minute clock. Without the original timestamps we cannot tell why the gaps varied.
 - For `delta`, `pst3` recorded active at 08:39 and inactive at 08:40. A status change triggered a notification before 3 minutes had elapsed. Under `rep1`, 9 minutes had active entries and 1 had an inactive entry.
-- The [reference](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference) lists `At most once every…` for Alert. The ECH 9.6.0 summary reports HTTP 400 when creating `int3` with `per_alert`. The original request and response are unavailable, so the cause remains unverified. We used Group for a per-service limit. For periodic reminders about an individual alert, test `On status change + repeat at interval`.
+- The [reference](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference) lists `At most once every…` for Alert. The ECH 9.6.0 summary reports HTTP 400 when creating `int3` with `per_alert`. The Kibana v9.6.0 [policy schema](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/packages/shared/response-ops/alerting-v2-schemas/src/action_policy_data_schema.ts#L169-L246) accepts only `on_status_change`, `per_status_interval` and `every_time` with `per_alert`, and rejects `time_interval`. The original request and response are unavailable, so whether this check caused the 400 remains unverified. We used Group for a per-service limit. For periodic reminders about an individual alert, test `On status change + repeat at interval`.
 
 **Did the same notification arrive twice in one minute?** In the [receipt summary](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json), counting minutes with a `rep1` receipt separately for each service gives 19 + 22 + 19 + 10 + 20 = 90. There are 97 `notified` records. The [collection query](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/08-results.console) uses [`VALUES`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/values) to collect distinct values. The saved table retains only minutes, and the dispatch totals have no recorded end time. We cannot classify the difference of 7 as duplicates.
 

@@ -1,13 +1,13 @@
 ---
 title: "Rolling out policies and upgrades to large Elastic Agent fleets"
 description: "After a Fleet policy or version change, match each canary’s sent sequence numbers to the collecting agent ID before expanding the rollout."
-translatedFrom: e2412cbc756b07107e6114429d8865b528346202
+translatedFrom: 9979a2afbeceb51d696ac48e9ff33ab2484a6e6d
 sidebar:
   label: 08. Fleet at scale
   order: 8
 ---
 
-After a container replacement, Fleet lists the same host twice. Both entries are `online`, and you can find every new log entry in search. Before you roll out to the next group, check which agent collected those logs after the switch.
+After a container replacement, Fleet lists the same host twice. Both entries are `online`, and new log entries show up in search. Before you roll out to the next group, check which agent collected those logs after the switch.
 
 :::note[Scope]
 - This guide covers Elastic Stack 9.6 with self-managed Fleet Server. We checked the documentation on December 25, 2026. The lab used Fleet Server and agents on 9.5.x.
@@ -20,7 +20,7 @@ After a container replacement, Fleet lists the same host twice. Both entries are
 
 ## Fleet structure: policies, revisions, check-in
 
-- Agents check in to Fleet Server with HTTP long-polling. By default, if there’s no configuration change or action to deliver, the agent checks in again after 5 minutes. You can adjust this interval ([Agent health status](https://www.elastic.co/docs/reference/fleet/agent-health-status)).
+- Agents check in to Fleet Server with HTTP long-polling. By default, if there’s no configuration change or action to deliver, the agent checks in again after 5 minutes ([Agent health status](https://www.elastic.co/docs/reference/fleet/agent-health-status)). You can adjust this with the Fleet Server `server.timeouts.checkin_long_poll` setting ([Fleet Server scalability](https://www.elastic.co/docs/reference/fleet/fleet-server-scalability)).
 - Changing a policy creates a new revision, and that policy's Agents receive it in their next check-in response. Disconnected agents can lag behind.
 - [Fleet](https://www.elastic.co/docs/reference/fleet/monitor-elastic-agent) shows `Healthy` when an agent has enrolled and checked in and no policy update or automatic binary update is in progress. The installed version can still be out of date. For `Unhealthy`, investigate errors or degraded functionality, such as missing permissions for an input. [Fleet Server](https://www.elastic.co/docs/reference/fleet/fleet-server-scalability) marks an agent `Offline` after 5 minutes without a check-in. Extending the long poll leaves that threshold unchanged. The inactivity timeout determines when an `Offline` agent becomes `Inactive`.
 
@@ -46,11 +46,11 @@ A [self-managed Fleet instance](https://www.elastic.co/docs/reference/fleet/flee
 3. Record the agent ID, policy ID, revision and version for each canary and each agent in the control group. If you reenroll a canary, record its old and new IDs together. Verify that the canary has the target policy and version and that the control remains unchanged.
 4. Write new logs after the switch. Once the writer stops, [compare sent and stored sequence numbers](../05-count-reconciliation/) and identify the collector for each event. If the send log is missing, pause the rollout and request it from the sender. If no new logs appear, use the [flow dashboard](../06-flow-dashboard/) to locate when input and output diverged.
 
-Check the [policy type](https://www.elastic.co/docs/reference/fleet/agent-policy). For a locked hosted policy, upgrade through the platform that manages the agent, such as Kubernetes or Elastic Cloud. If an integration requires a minimum agent version, Fleet may [reassign the agent to a version-specific policy](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) after the upgrade. Check the policy ID and revision you expect after reassignment.
+Check the [policy type](https://www.elastic.co/docs/reference/fleet/agent-policy). For a locked hosted policy, upgrade through the platform that manages the agent, such as Kubernetes or Elastic Cloud. From Stack 9.4, if an integration requires a minimum agent version, Fleet may [reassign the agent to a version-specific policy](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) after the upgrade. Check the policy ID and revision you expect after reassignment.
 
 A binary auto-upgrade percentage does not limit the scope of ordinary policy edits.
 
-Be especially careful with output changes. Editing the settings of the output assigned to a policy (hosts, load balancer address, TLS) does not trigger re-collection. Registering a new output and assigning it to a policy makes Agent recreate its integrations and a new registry, so logs still on the source are likely to be sent again ([Considerations when changing outputs](https://www.elastic.co/docs/reference/fleet/fleet-settings-changing-outputs)). If the destination cluster is the same, edit the existing output, and assign a new output only when the destination really changes. The procedure is in [03](../03-no-gap-ingest/#when-changing-outputs-editing-and-replacing-are-different).
+Be especially careful with output changes. Editing the existing output assigned to a policy, such as replacing a static IP address with a load balancer address for the same cluster, does not trigger re-collection. Registering a new output and assigning it to a policy makes Agent recreate its integrations and a new registry, so logs still on the source are likely to be sent again ([Considerations when changing outputs](https://www.elastic.co/docs/reference/fleet/fleet-settings-changing-outputs)). If the destination cluster is the same, edit the existing output, and assign a new output only when the destination really changes. The procedure is in [03](../03-no-gap-ingest/#when-changing-outputs-editing-and-replacing-are-different).
 
 Two agents can use the same sequence number. In a [check of stored records](https://github.com/Munsik/engineering-notes/tree/d673d29a720619e2f18c82f976c717a6f15f03cb/labs/editorial-103/identity-check), we expected sequence 1 once from A and once from B. Changing the sender on the second document from B to A left the sequence numbers at 1 and 1. Pairing each number with its sender revealed a duplicate for A and a missing record for B. Changing the sender back restored both expected pairs. We indexed synthetic documents directly in self-managed Elasticsearch 9.6.0 Basic twice with the same results. This test cannot identify the cause of a retry by a real agent.
 
