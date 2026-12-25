@@ -548,3 +548,6 @@ ml/anomaly-detection/06-operations.md	C06	E	batch97-review.md · 이상 탐지 0
 search/07-context-assembly.md	C06	E	batch97-review.md · 검색 07 · Agent Builder와 추적, diversify, Context Engine의 기능 단계와 응답 필드, DLS·검색기·추론의 구독 차이를 대조했다.
 ml/anomaly-detection/10-operating-loop.md	C06	E	batch98-review.md · 이상 탐지 10 · Alerts 필터 미리보기와 경보 유형, Workflows 단계와 출력 형식, LOOKUP JOIN, Agent Builder 작업 생성의 제공 범위를 공식 표기로 확인했다.
 search/08-model-dependency.md	C06	E	batch98-review.md · 검색 08 · EIS 모델 3종의 정식 제공과 ECH 기본값 변경 시점, 기존 필드와 색인 예외, 매핑·재색인과 리전별 복귀 조건을 확인했다.
+change/11-upgrade-95-96.md	C26	E	batch99-review.md · 무경고여도 전환을 보류하는 조건과 좌표·등록·처리 필드·보관 확인을 맞췄다. 기존 문항에서 양쪽 단답과 설명이 N으로 일치했고 좌표만 복원한 추가 사례도 보류했다.
+change/11-upgrade-95-96.md	C06	E	batch99-review.md · 변경 11 · ILM의 Serverless 제외와 최소 수명주기, 파이프라인 한도 변경 경로, 등록·시뮬레이션·벡터의 공식 제공 범위를 대조했다.
+search/09-agents-in-production.md	C06	E	batch99-review.md · 검색 09 · Agent Builder, Workflows, 동시성, 서비스 계정, 이력 API와 별도 미리보기 통합의 지원 버전 및 배포 범위를 확인했다.
