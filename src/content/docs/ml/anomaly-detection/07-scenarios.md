@@ -15,7 +15,7 @@ sidebar:
 [06의 운영 점검](../06-operations/)에서 해당 시간의 입력과 분석 완료 여부를 먼저 확인하세요. 아래 12가지 구성 중 [호스트 사례](#호스트-자원-지표와-기본-noise-rule)에서 같은 시간에 예외를 켜고 끄면 어떤 결과가 남을지 예상해 보세요. [핵심 판단](#key-takeaway)
 
 :::note[기준]
-Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9.6.0의 [작업 18개와 데이터 피드 18개](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)를 버전별로 대조했습니다. 아래 점수 비교에는 별도로 생성한 입력을 썼습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 로컬 Elasticsearch 9.6.0 Trial의 합성 입력 실측과 제공 작업의 설정을 구분합니다. 아래 수치는 저장된 두 회차를 재검산한 값입니다.
+Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9.6.0의 [작업 18개와 데이터 피드 18개](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)를 버전별로 대조했습니다. 아래 점수 비교에는 별도로 생성한 입력을 썼습니다. 화면은 Kibana 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 배포 형태는 기록하지 않았습니다. 로컬 Elasticsearch 9.6.0 Trial의 합성 입력 실측과 제공 작업의 설정을 구분합니다. 아래 수치는 저장된 두 회차를 재검산한 값입니다.
 
 2026년 12월 23일 [작업 생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)와 [결과 조회 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)를 확인했습니다. [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 이상 탐지와 사전 구성 작업은 모두 Platinum과 Enterprise에 표시됩니다. 자체 구축 Platinum은 기존 고객용입니다. Trial에서 작업을 실행한 결과만으로 운영 환경의 사용 권한을 판단할 수 없습니다. [이상 탐지 문서](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection)는 이 기능을 Elastic Stack과 Serverless의 Elasticsearch·Observability·Security 프로젝트에서 정식 기능(GA)으로 표시합니다. Serverless에서 제공 작업을 실행하지는 않았습니다.
 
