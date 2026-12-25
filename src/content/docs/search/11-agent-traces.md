@@ -53,7 +53,7 @@ sidebar:
 
 새 space에서 기본값으로 무엇을 확인할 수 있을까요? [추적 설정](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/collect-traces)에서 다음 항목을 따로 제어합니다.
 
-- **대화 내용**은 기본적으로 수집하지 않습니다. 이 실험에서도 `attributes.gen_ai.input.messages`는 `"[]"`였습니다. 사용자 질문, 모델 응답, 시스템 프롬프트는 따로 설정합니다. 도구의 인자와 결과는 설정 하나로 함께 관리합니다.
+- **대화 내용**은 기본적으로 수집하지 않습니다. 이 실험에서 `attributes.gen_ai.input.messages` 값을 보관한 기록은 없습니다. 사용자 질문, 모델 응답, 시스템 프롬프트는 따로 설정합니다. 도구의 인자와 결과는 설정 하나로 함께 관리합니다.
 - **도구 이름**은 기본 제공 도구에만 그대로 남습니다. 직접 만든 도구는 모두 `execute_tool custom`으로 묶입니다. `agentBuilder:tracing:includeRealNames`를 켜면 도구별로 구분할 수 있지만 도구 정의와 설명, 에이전트와 워크플로 이름, 대화 제목까지 기록될 수 있습니다.
 - **대화 ID**는 기본적으로 16자리 해시입니다. 실제 UUID를 기록하는 설정은 `agentBuilder:tracing:includeRealIds`입니다. 이 설정은 에이전트와 워크플로의 ID에도 영향을 줍니다. 사용자 ID와 이름은 `agentBuilder:tracing:includeUserData`로 따로 관리합니다.
 
