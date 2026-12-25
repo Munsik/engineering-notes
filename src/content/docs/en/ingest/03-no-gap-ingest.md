@@ -1,7 +1,7 @@
 ---
 title: "Reducing log loss during Elastic Agent and Logstash restarts"
 description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
-translatedFrom: 6b6a1239b00de3f770a212deb5866515478f0076
+translatedFrom: b0db15f002903fae25bb5603e9a9a783ca2b8936
 sidebar:
   label: 03. Gap-free ingest
   order: 3
@@ -31,7 +31,7 @@ On top of that, there are events queued inside the collector. Events in a memory
 
 The basis:
 
-- Beats and Agent send at-least-once to outputs that support acknowledgments (Elasticsearch, Logstash, Kafka and others). If the output received an event but could not return an ack, the same event is sent again and a duplicate can occur ([Deduplicate data](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication)).
+- Beats send at-least-once to outputs that support acknowledgments (Elasticsearch, Logstash, Kafka and others). If the output received an event but could not return an ack, the same event is sent again and a duplicate can occur ([Deduplicate data](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication)). Agent's [Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output) keeps events in memory until it receives an acknowledgment, but the same page says events are typically dropped after `max_retries` attempts (default 3). We could not confirm from the docs whether the same guarantee applies to every Agent output.
 - Logstash [TCP and UDP inputs](https://www.elastic.co/docs/reference/logstash/persistent-queues) lack event acknowledgments. The [HTTP input](https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-http) can return 429. Retry with backoff and jitter on 429. Processing can continue after a client timeout, so reconcile writes when resending the event.
 - Users cannot configure a disk queue on Agent ([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)). When Agent's memory queue is full, a file input stops reading and waits, but a UDP input has nowhere to put the packets it receives. That difference is the starting point of [04](../04-syslog-udp/).
 
@@ -222,7 +222,7 @@ Keep the receiving integrations (syslog, TCP, device-specific integrations) as t
 
 Three Kafka output settings affect loss:
 
-- Set ACK reliability to Wait for all replicas to commit instead of the default Wait for local commit. The default acknowledges once the leader writes, so if the leader dies before replicating, the event can be lost. Do not wait loses events silently on errors.
+- Set ACK reliability to Wait for all replicas to commit instead of the default Wait for local commit. The default is `required_acks: 1` in the [Agent Kafka output](https://www.elastic.co/docs/reference/fleet/kafka-output). The [Kafka documentation](https://kafka.apache.org/41/configuration/producer-configs/) says that with `acks=1`, a record is lost if the leader fails before followers replicate it. Do not wait can lose events silently on errors.
 - Start with a single Default topic. If sources differ a lot in retention or throughput, split by `data_stream.dataset`. When you split topics, add them to the Topics list of the back-end integration too.
 - Set Kafka's `log.message.timestamp.type` to LogAppendTime instead of the default CreateTime. Agent puts the event's original time in the Kafka message timestamp, so events older than the retention period (backlogged file logs, for example) are deleted as soon as they reach Kafka. From Kafka 3.6, if `log.message.timestamp.before.max.ms` or `after.max.ms` is set on the broker or topic, messages with a large time difference may be rejected. The check runs only with CreateTime, not with LogAppendTime.
 
@@ -321,9 +321,9 @@ The "recorded position" depends on how files are identified (file identity). In 
 | Files smaller than 1024 bytes | Before 9.5, not read until the file reaches that size. From 9.5, the default growing fingerprint tracks small files too | [Rolling Filebeat back from 9.5 or later to a pre-9.5 version](https://www.elastic.co/docs/reference/beats/filebeat/file-identity) can cause a small file already read to be read again when it reaches the threshold |
 | copytruncate rotation | From 9.5, detected without extra settings when fingerprint defaults are used | The separate `rotation.external.strategy.copytruncate` option is in technical preview. The current default `fingerprint` ignores it |
 | Changing fingerprint settings (offset, length) | Every file matching the paths is read again from the beginning | Do not change them in production |
-| Changing the filestream input `id` | File state is lost and files are read again from the beginning | Removing and re-adding the integration does the same. The stream `id` Fleet generates contains the integration policy ID (`filestream-filestream.filestream-<policy ID>`), so re-adding it changes the `id` (checked in the lab). Editing only the integration settings keeps the `id`, so files are not read again |
+| Changing the filestream input `id` | Filestream cannot track file state, so [data can be duplicated](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-filestream) | In the single Fleet test above, removing and re-adding the integration caused a full re-read (step 6). The record notes that the stream `id` changed but keeps neither value. Editing only the integration settings (step 5) did not trigger a re-read |
 | Changing `file_identity` to another method | Only switching from `native` or `path` to `fingerprint` migrates the state. Other changes can create duplicates | Same page |
-| Migrating from Custom Logs (`log` input) to filestream | [Switching Custom Logs packages in Fleet](https://www.elastic.co/docs/reference/integrations/filestream) does not transfer read positions. Check for unread data before using `Ignore Older` or `Exclude Files` to limit replay | When [migrating Filebeat inputs directly](https://www.elastic.co/docs/reference/beats/filebeat/migrate-to-filestream), stop the old input before applying the beta `take_over` option to matching paths. The `log` input is disabled by default from 9.0 |
+| Migrating from Custom Logs (`log` input) to filestream | [Switching Custom Logs packages in Fleet](https://www.elastic.co/docs/reference/integrations/filestream) does not transfer read positions. Check for unread data before using `Ignore Older` or `Exclude Files` to limit replay | When [migrating Filebeat inputs directly](https://www.elastic.co/docs/reference/beats/filebeat/migrate-to-filestream), stop the old input before applying `take_over` to matching paths. The [filestream input reference](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-filestream) marks `take_over` as beta, while the migration guide labels its syntax examples GA, so the two pages disagree on the release stage. The `log` input is disabled by default from 9.0 |
 
 RFC 3164 syslog files that are read again have no year, so the current year is attached again ([02](../02-where-to-parse/#common-breaking-points)). Past events are stored as if they were recent, and detection rules can fire again.
 
@@ -371,19 +371,19 @@ If sequences are still missing, check the Logstash Elasticsearch output logs. [A
 
 ### Agent
 
-- If your subscription supports automatic upgrades and a Fleet policy targets 10 or more Agents for an automatic minor or patch upgrade, a rollout period is added automatically and the upgrade proceeds in batches. The period is the larger of 10 minutes or `number of Agents x 0.03` seconds. You can also set a maintenance window for a manual rolling upgrade. Check eligibility separately for scheduling a specific start time ([Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)).
+- On Stack 9.1 or later, if your subscription supports automatic upgrades and a Fleet policy targets 10 or more Agents for an automatic minor or patch upgrade, a rollout period is added automatically and the upgrade proceeds in batches. The period is the larger of 10 minutes or `number of Agents x 0.03` seconds. You can also set a maintenance window for a manual rolling upgrade. Check eligibility separately for scheduling a specific start time ([Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)).
 - Agent restarts during the upgrade. File inputs continue where they left off, but TCP and UDP reception on that Agent stops in the meantime. Run two or more dedicated receiving Agents and upgrade them one at a time.
 - For [manual rollback in Fleet](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent), both the previous and current versions must be 9.3.0 or later. Roll back within 7 days of upgrading, with an eligible subscription and the previous installation files on disk. DEB and RPM installations are ineligible. Check for replay afterward.
 
 ### Fleet Server
 
 [Elastic Cloud Serverless](https://www.elastic.co/docs/reference/fleet/fleet-server) automatically configures hosted Fleet Server for Observability and Security projects. On-premises Fleet Server is unavailable in Serverless. If you manage Fleet Server yourself, run several instances behind a load balancer. Increase the load balancer timeout to match Agents' long-polling connections, and use `GET /api/status` for health checks ([Deploy on-premises and self-managed Fleet Server](https://www.elastic.co/docs/reference/fleet/add-fleet-server-on-prem)).
-If Fleet Server stops, Agents keep sending data. Only management tasks such as policy changes and upgrades stop.
+[Fleet Server](https://www.elastic.co/docs/reference/fleet/fleet-server) is the control plane for policy updates, status collection, and coordinating Agent actions, so stopping it halts management tasks such as policy changes and upgrades. We did not test whether Agents keep sending data meanwhile.
 
 ## Operations
 
 - Gaps in the collection layer usually show up first as falling counts. Watch the last received time per source and throughput per stage with the dashboard in [06](../06-flow-dashboard/).
-- [Elastic Agent built-in alerts](https://www.elastic.co/docs/reference/fleet/alert-templates) require an eligible subscription or trial before installation or upgrade. Enable the rules, which are off by default, and review each Agent ID and component ID. High pipeline queue fires when peak queue utilization exceeds 90%. Dropped events fires when dropped events reach at least 5% of acknowledged events. If no events were acknowledged, leave the ratio undefined.
+- [Elastic Agent built-in alerts](https://www.elastic.co/docs/reference/fleet/alert-templates) (Stack 9.2 or later) require an eligible subscription or trial before installation or upgrade. Enable the rules, which are off by default, and review each Agent ID and component ID. High pipeline queue fires when peak queue utilization exceeds 90%. Dropped events fires when dropped events reach at least 5% of acknowledged events. If no events were acknowledged, leave the ratio undefined.
 - [`queue_backpressure`](https://www.elastic.co/docs/reference/logstash/tuning-logstash) reflects the time inputs spend trying to push events into the queue. Compare the same pipeline over time. If the metric rises, check filters and outputs separately for delays.
 
 ## Gaps and duplicates during a stop
@@ -405,7 +405,7 @@ A separate follow-up stored 4,000 documents from 4,000 messages in each of four 
 
 The [sampling code](https://github.com/Munsik/engineering-notes/blob/3050eb70fd68a64714204843bab5cec3c2a54d2f/labs/editorial-103/delivery/capture.py#L48-L52) queried Filebeat and then Elasticsearch. These samples cannot distinguish indexing still in progress from a delay before indexed documents became searchable. For the [final check in the lab](https://github.com/Munsik/engineering-notes/blob/3050eb70fd68a64714204843bab5cec3c2a54d2f/labs/editorial-103/delivery/capture.py#L97-L123), the script requested a refresh after the readings stabilized. In production, wait for a periodic refresh when possible and check again. Replaying the apparent shortfall immediately can duplicate events already stored.
 
-When can one sequence leave two documents? In a separate test, both receivers stayed up. I delayed only the acknowledgment of the first 130 events by five seconds. Filebeat waited three seconds. The first connection went to A and the next to B. Each condition ran twice, reversing order the second time.
+When can one sequence leave two documents? In a separate test, both receivers stayed up. I delayed only the acknowledgment of the first 130 events by five seconds. For this test, I set Filebeat's response timeout to three seconds. The first connection went to A and the next to B. Each condition ran twice, reversing order the second time.
 
 | Condition | Processed by A / B | Documents / distinct sequences | Sequences stored twice |
 | --- | ---: | ---: | ---: |

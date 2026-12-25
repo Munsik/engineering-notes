@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing missing Kibana alerts from data to delivery"
 description: "Check data arrival, rule execution and connector delivery separately. Monitor missing input and failed runs so silence has a clear meaning."
-translatedFrom: 1ed2838d35487fd23a61790646d5968eb9186f71
+translatedFrom: b0db15f002903fae25bb5603e9a9a783ca2b8936
 sidebar:
   label: 01. Silence you can trust
   order: 1
@@ -11,10 +11,10 @@ An application emits an error, but the on-call engineer hears nothing. Can you f
 
 :::note[Scope]
 - This covers Kibana Classic Alerting. We checked missing data, rule privileges and connector requirements against the documentation on December 25, 2026. [Universal Alerting](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview) was experimental in Stack 9.5 and became generally available in 9.6. See [02](../02-universal-alerting/) for migration.
-- We tested synthetic input on Elastic Cloud Hosted 9.5.5 starting at 07:17:31 UTC. T+ gives elapsed minutes. Screenshots use KST.
+- We ran one test with synthetic input on Elastic Cloud Hosted 9.5.5 on November 30, 2026, starting at 07:17:31 UTC. T+ gives elapsed minutes. Screenshots use KST.
 - Test code and results are in [`labs/detection/trustworthy-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/trustworthy-alerting).
 - We did not test Elastic Security detection rules. Check `minimum_license_required` and `enabled_in_license` for each [rule type](https://www.elastic.co/docs/api/kibana/operation/operation-getruletypes) and [connector type](https://www.elastic.co/docs/api/kibana/operation/operation-get-actions-connector-types) in your deployment. The [ECH subscription matrix](https://www.elastic.co/subscriptions/cloud) lists Index starting at Standard and Webhook starting at Gold. [Self-managed Basic](https://www.elastic.co/subscriptions) includes Index but excludes Webhook. Check `enabled_in_config` too. Kibana settings can disable a connector type even when the license permits it.
-- Follow-up on Kibana 9.6.0 (local) covered time to first alert with consecutive checks.
+- Two follow-up tests on local Kibana 9.6.0 measured time to first alert with consecutive checks.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -31,7 +31,7 @@ flowchart LR
   A -. "① data stops" .-> X1(("silence"))
   B -. "② data arrives late" .-> X1
   C -. "③ rule run fails" .-> X1
-  D -. "④ settings suppress it<br/>delay, flapping, disabled" .-> X1
+  D -. "④ settings suppress it<br/>delay, flapping, snooze" .-> X1
   E -. "⑤ notification path fails" .-> X1
 ```
 
@@ -165,7 +165,7 @@ Between T+20 and 32 host-a flipped between 400 ms and normal every minute, which
 | `lab-ct-flapping` | 3 | Recovered at T+34.2, active again at T+35.2 |
 | `lab-ct-delay3` | 0 | No active receipt for three consecutive matches |
 
-In the test space, Kibana checked for four status changes in the last 20 runs. When alerts repeatedly open and close, flapping detection can delay recovery to reduce notifications.
+In the test space, Kibana checked for four status changes in the last 20 runs. When alerts repeatedly open and close, flapping detection can [delay recovery](https://www.elastic.co/docs/explore-analyze/alerting/alerts/view-alerts) to reduce notifications.
 When the sustained increase began at T+34, neither `lab-ct-recover` nor `lab-ct-nodata` produced a new active entry. The destination recorded no recovery between the preceding active entry and T+34. We have no record of how Kibana classified flapping on each run.
 
 For `lab-ct-flapping` we changed two [flapping settings](https://www.elastic.co/docs/explore-analyze/alerting/alerts/create-manage-rules) together. The window dropped from 20 checks to 10 and the change threshold from four to three. We saw an active entry at T+35.2. This comparison cannot isolate the effect of either setting.
@@ -178,7 +178,7 @@ For `lab-ct-flapping` we changed two [flapping settings](https://www.elastic.co/
 | Transitions matter, as with repeated restarts | Lowering the threshold within the same window makes flapping easier to trigger. Count transitions separately and vary one setting at a time to compare missed changes and notification volume |
 | Most rules | Keep the space default for flapping, and combine "on status change" with a periodic summary |
 
-An alert that stays in flapping state is worth a look in itself. Filter by flapping on the Alerts page on a regular schedule.
+An alert that stays in flapping state is worth a look in itself. Review flapping alerts on the Alerts page on a regular schedule.
 
 ## Rule execution failures
 
@@ -265,7 +265,7 @@ As a monthly review, look at rules that never sent a notification (the condition
 
 ## Time to a second breach
 
-Two local Kibana 9.6.0 rules checked whether the two-minute p95 exceeded 2,000 ms per service every minute. We targeted 153 seconds at 5,000 ms followed by 160 seconds at 100 ms per group, sampling roughly every ten seconds. Scheduling delays left 16 and 14 high samples respectively and 16 normal samples each. From the first high sample to the event log’s `new-instance`, one required breach took 58.69 / 37.38 s and two consecutive breaches took 115.83 / 119.65 s. All four alerts recovered.
+Two local Kibana 9.6.0 rules checked whether the two-minute p95 exceeded 2,000 ms per service every minute. We targeted 153 seconds at 5,000 ms followed by 160 seconds at 100 ms per group, sampling roughly every ten seconds. Time spent on generator requests and interim sampling left 16 and 14 high samples respectively and 16 normal samples each. From the first high sample to the event log’s `new-instance`, one required breach took 58.69 / 37.38 s and two consecutive breaches took 115.83 / 119.65 s. All four alerts recovered.
 
 The observed gap was 57.14 / 82.27 s. Other work shared the cluster and rule schedules were offset. For a tight latency budget, check actual execution history alongside the configured interval before changing the consecutive count. This does not measure external delivery or false-positive reduction on short spikes.
 
