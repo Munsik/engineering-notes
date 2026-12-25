@@ -14,9 +14,9 @@ sidebar:
 
 :::note[기준]
 - 2026년 12월 14일 Elastic Cloud Hosted(ECH) 9.6.0에서 [02의 두 번째 실험](../02-universal-alerting/#두-번째-실험)에 쓴 규칙과 정책으로 시작했습니다. 시각은 UTC입니다. 12월 18일 로컬 실험과는 환경과 입력이 다릅니다.
-- 2026년 12월 23일 공식 문서 확인. [Kibana Universal Alerting](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)은 Stack 9.5에서 실험 단계였고 [9.6.0부터 정식 출시](https://www.elastic.co/docs/release-notes/kibana)됐습니다. [점검 구간 관리](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)에는 Kibana의 Maintenance Windows 권한이 필요합니다. 조회는 `Read`, 전체 관리는 `All`입니다.
+- 2026년 12월 23일 공식 문서 확인. [Kibana Universal Alerting](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)은 Stack 9.5에서 실험 단계였고 [9.6.0부터 정식 출시](https://www.elastic.co/docs/release-notes/kibana)됐습니다. 개요에는 Serverless Observability 프로젝트도 정식 지원으로 표시되지만 이 글은 Serverless에서 시험하지 않았습니다. [점검 구간 관리](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)에는 Kibana의 Maintenance Windows 권한이 필요합니다. 조회는 `Read`, 전체 관리는 `All`입니다.
 - 확인 필요. Classic 규칙에는 connector를 연결하지 않아 실제 전달 여부는 확인하지 못했습니다. 규칙을 끄는 방법은 비교에서 제외했습니다.
-- [생성 코드](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing)와 [ECH 실험 요약](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json)을 대조했습니다. ECH에는 전체 요청과 수신 원문이 남아 있지 않습니다. 아래 수신 기록은 workflow에 도달한 내역입니다. 당직자가 실제로 읽었는지는 알 수 없습니다.
+- [생성 코드](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing)와 [ECH 실험 요약](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json)을 대조했습니다. ECH의 각 실험은 한 번씩만 실행했고 같은 조건으로 반복한 기록은 없습니다. ECH에는 전체 요청과 수신 원문이 남아 있지 않습니다. 아래 수신 기록은 workflow에 도달한 내역입니다. 당직자가 실제로 읽었는지는 알 수 없습니다.
 
 [자체 운영](https://www.elastic.co/subscriptions)과 [ECH](https://www.elastic.co/subscriptions/cloud)의 구독표에서 Maintenance Windows는 Platinum과 Enterprise에, Elastic Workflows는 Enterprise에 표시됩니다. 자체 운영 Platinum은 기존 고객용입니다. [정책에서 workflow를 호출](https://www.elastic.co/docs/explore-analyze/alerting/esql/notifications-actions)하려면 workflow를 포함한 구독과 역할 권한이 필요합니다. 개별 계약의 제공 범위는 확인이 필요합니다.
 :::
@@ -35,7 +35,7 @@ sidebar:
 | action policy snooze | policy 하나. 그 policy로 가는 모든 alert | 정한 시각에 저절로 풀림 | 정책 중지 사유의 `suppress` 미관측 |
 | maintenance window | [생성 API](https://www.elastic.co/docs/api/kibana/operation/operation-post-maintenance-window)에서 `scope.alerting_v2`를 생략하면 V2는 제외됩니다. 이 항목을 켜고 `query`를 생략하면 해당 공간의 V2 경보 전체가 대상입니다. | 일정 종료 | `suppress`(사유 `maintenance_window:<id>`) |
 
-ECH 요약에는 ack, snooze, 점검 구간으로 건너뛴 횟수가 `.alert-actions`에 남았습니다. 정책 자체를 멈춘 구간에는 해당 사유의 `suppress` 기록을 찾지 못했습니다. [정책 확인 방법](#잊은-멈춤-찾기)을 참고하세요.
+ECH 요약에는 ack, snooze, 점검 구간으로 건너뛴 횟수가 `.alert-actions`에 남았습니다. 정책 자체를 멈춘 구간에는 해당 사유의 `suppress` 기록을 찾지 못했습니다. [정책 확인 방법](#잊은-멈춤-찾기)을 참고하세요. 위 표의 `reason` 값은 관측한 문구입니다. [9.6.0 소스 주석](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/alerting_v2/server/resources/datastreams/alert_actions.ts)은 이 문구가 바뀔 수 있으니 `action_type`과 `action_subtype`으로 판정하라고 적습니다. ECH 기록에는 `action_subtype`을 수집하지 않았습니다.
 
 ## 실험 구성
 
@@ -259,7 +259,7 @@ GET kbn:/api/alerting/v2/action_policies?per_page=50
 
 Elasticsearch 9.6.0에서 고정 시각과 합성 이력으로 ES|QL을 실행했습니다. 한 규칙의 세 그룹 모두 11:00에 13:00까지 중지하고 11:10에 해제한 뒤, 11:20에 각각 12:00, 12:30, 13:00까지 다시 중지한 이력입니다.
 
-12:30에 두 번째 식이 반환한 후보는 세 그룹입니다. 모두 과거 만료 시각인 13:00이 최댓값입니다. 인계 기준에서는 종료 시각을 제외하므로 마지막 요청이 13:00까지인 한 그룹만 중지 상태입니다. 마지막 요청별 만료를 조회한 두 회차 모두 이 한 그룹만 남았습니다. Kibana의 실제 통지와 당직자 열람 여부는 확인하지 않았습니다.
+12:30에 두 번째 식이 반환한 후보는 세 그룹입니다. 모두 해제한 첫 중지의 만료 시각 13:00이 최댓값입니다. 인계 기준에서는 종료 시각을 제외하므로 마지막 요청이 13:00까지인 한 그룹만 중지 상태입니다. 마지막 요청별 만료를 조회한 두 회차 모두 이 한 그룹만 남았습니다. Kibana의 실제 통지와 당직자 열람 여부는 확인하지 않았습니다.
 
 [두 회차의 입력과 응답](https://github.com/Munsik/engineering-notes/tree/c35de1f71f6539e941513ad238ddea80c027bb9e/labs/editorial-103/receipt-and-silence)
 
@@ -286,16 +286,16 @@ B에 대한 확인 처리가 없다면 A의 담당자가 B도 조사한다고 �
 
 ## scope를 생략했을 때의 알림 범위
 
-2026년 12월 18일 다른 정책이 없는 로컬 Kibana 9.6.0에서 `west`와 `east`에 5,000 ms를 계속 넣었습니다. 1분 주기 규칙과 매회 실행하는 정책 하나를 두고 외부 발송 대신 workflow가 쓴 문서를 셌습니다. 두 조건 모두 KQL은 비웠습니다.
+2026년 12월 18일 다른 정책이 없는 로컬 Kibana 9.6.0에서 `west`와 `east`에 5,000 ms를 계속 넣었습니다. 1분 주기 규칙과 매회 실행하는 정책 하나를 두고 외부 발송 대신 workflow가 쓴 문서를 셌습니다. 두 조건 모두 KQL은 비웠습니다. 같은 실행에서 두 조건의 구간을 번갈아 두 번씩 열었습니다.
 
-| window 설정 | 회차 | fire / notified / suppress | 수신 문서 |
+| window 설정 | 구간 | fire / notified / suppress | 수신 문서 |
 | --- | --- | --- | ---: |
 | scope 생략, 120초 | 1, 2 각각 | 4 / 4 / 0 | 4 |
 | `scope.alerting_v2.enabled: true`, 90초 | 1, 2 각각 | 2 / 2 / 2 | 2 |
 
-UTC 시작 포함·끝 제외로 action 시각을 골라 `suppress ÷ (fire + suppress)`를 계산했습니다. `notified`는 같은 발송을 다시 세지 않도록 뺍니다. scope 생략은 0/4, V2 명시는 2/4였고 각 조건의 회차 간 차이는 0%p였습니다. 수신 문서의 그룹 키가 `[object Object]`로 저장돼 수신은 합계만 비교했습니다.
+UTC 시작 포함·끝 제외로 action 시각을 골라 `suppress ÷ (fire + suppress)`를 계산했습니다. `notified`는 같은 발송을 다시 세지 않도록 뺍니다. scope 생략은 0/4, V2 명시는 2/4였고 각 조건의 두 구간 간 차이는 0%p였습니다. 수신 문서의 그룹 키가 `[object Object]`로 저장돼 수신은 합계만 비교했습니다.
 
-V2 두 구간의 직전 평가는 시작 5.12초와 5.05초 전이었고, `fire`는 시작 5.28초와 5.39초 뒤였습니다. 구간 안 첫 평가는 시작 54.90초와 54.94초 뒤, 두 그룹의 `suppress`는 63.97초와 63.94초 뒤였습니다. 두 구간 모두 수신 문서 두 건의 `executed_at`은 시작 6초 뒤였습니다. 50%는 구간 안에 기록된 동작 네 건 중 억제 두 건의 비율입니다. 구간 안에서 평가한 두 그룹 중 하나만 억제됐다는 뜻은 아닙니다. 구간 길이와 평가 시점이 달라 설정만의 효과나 필요한 여유 시간은 알 수 없습니다. 첫 생략 구간의 상태 조회는 종료 후 시작됐습니다. 작업 전에는 대상 안팎의 평가와 수신을 대조한 뒤 [핵심 판단](#key-takeaway)을 확인하세요.
+V2 두 구간의 직전 평가는 시작 5.12초와 5.05초 전이었고, `fire`는 시작 5.28초와 5.39초 뒤였습니다. 구간 안 첫 평가는 시작 54.90초와 54.94초 뒤였고, 두 구간 모두 두 그룹의 `suppress`가 63.97초와 63.94초 뒤에 함께 기록됐습니다. 두 구간 모두 수신 문서 두 건의 `executed_at`은 시작 6초 뒤였습니다. 50%는 구간 안에 기록된 동작 네 건 중 억제 두 건의 비율입니다. 구간 안에서 평가한 두 그룹 중 하나만 억제됐다는 뜻은 아닙니다. 구간 길이와 평가 시점이 달라 설정만의 효과나 필요한 여유 시간은 알 수 없습니다. 첫 생략 구간의 상태 조회는 종료 후 시작됐습니다. 작업 전에는 대상 안팎의 평가와 수신을 대조한 뒤 [핵심 판단](#key-takeaway)을 확인하세요.
 
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [alerts.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/alerts.py) · [windows.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/windows.json) · [explicit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/explicit.json) · [window-status.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/window-status.json) · [alerts.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/alerts.json)
 

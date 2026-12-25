@@ -63,7 +63,7 @@ command 안에서 쓰는 함수 중 검색과 집계에 자주 나오는 함수�
 | 검색 | `MATCH`(`:`), `MATCH_PHRASE`, `QSTR`, `KQL` | 필드 타입과 analyzer에 따라 단어나 값 전체를 검색 |
 | 시간 | `NOW()`, `DATE_TRUNC`, [`TRANGE`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/date-time-functions/trange)(9.3 GA) | 시간 범위와 시간 단위 묶기. `WHERE TRANGE(1h)`처럼 범위를 짧게 씀 |
 | 그룹 | `BUCKET`, `CATEGORIZE`(9.1 GA, Platinum 필요) | 시간·숫자 구간이나 비슷한 로그 형식으로 묶기 |
-| 집계 | `COUNT`, `COUNT_DISTINCT`, `SUM`, `AVG`, `PERCENTILE`, `VALUES`, `TOP` | `STATS` 안에서 씀. `COUNT_DISTINCT`는 근사값 |
+| 집계 | `COUNT`, `COUNT_DISTINCT`, `SUM`, `AVG`, `PERCENTILE`, `VALUES`, `TOP` | `STATS` 안에서 씀. [`COUNT_DISTINCT`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct)는 근사값 |
 | 조건 | `CASE`, `COALESCE` | 조건에 따라 값 고르기, null 대체 |
 | 문자열 | `CONCAT`, `SUBSTRING`, `TO_LOWER`, `STARTS_WITH` | 값 가공. 조건에 쓰면 pushdown 여부를 profile로 확인 |
 | 형 변환 | `TO_STRING`, `TO_LONG`, `TO_DATETIME`, `TO_IP` | index마다 타입이 다른 필드를 맞출 때 |
@@ -237,7 +237,7 @@ POST _query
 
 Discover의 처리 문서 수는 단서입니다. 집계값과 차이가 크면 실행 계획을 열어 후속 필터를 확인하세요.
 
-![Discover ES|QL 편집기 아래의 처리 문서 수. 계산한 열에 조건을 건 위쪽 query는 60,000, 아래쪽의 직접 비교는 1로 표시됩니다(ECH 9.5.5 lab).](../../../assets/search/esql-documents-processed.jpg)
+![Discover ES|QL 편집기 아래의 처리 문서 수. 계산한 열에 조건을 건 위쪽 query는 60K, 아래쪽의 직접 비교는 1로 표시됩니다(ECH 9.5.5 lab).](../../../assets/search/esql-documents-processed.jpg)
 
 이 9.5.7 기록에서는 `TO_LOWER`를 써도 `LuceneCountOperator`가 보였습니다. `CONCAT`을 쓰면 두 회차 모두 `FilterOperator`가 추가됐습니다.
 `Payment`처럼 대문자가 섞여 있으면 `TO_LOWER`를 빼면서 결과가 달라질 수 있습니다. 함수 제거 전후에 같은 문서가 남는지 확인하세요.
@@ -245,7 +245,7 @@ Discover의 처리 문서 수는 단서입니다. 집계값과 차이가 크면 
 ## text 필드에서 생기는 차이
 
 검색 함수를 쓰지 않으면 `text` 필드는 `keyword`처럼 동작합니다. 대소문자를 구분하고 전체 문자열이 같아야 합니다([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-keyword-fallback)).
-dynamic 기본 mapping(`text` + `.keyword`)으로 넣은 index에서 확인했습니다.
+dynamic 기본 mapping(`text` + `.keyword`)으로 넣은 index에서 실험 F로 조건마다 한 번씩 확인했습니다.
 
 | 조건 | 결과 |
 | --- | --- |
@@ -307,7 +307,7 @@ FROM lab-logs
 - 고유값이 많은 필드로 `STATS BY`를 실행하면 메모리 사용량이 커져 circuit breaker가 작동할 수 있습니다. 시간은 `DATE_TRUNC`나 `BUCKET`으로 묶습니다.
 - `LOOKUP JOIN` 앞에서 거르고, lookup index는 작게 유지합니다.
 - 시계열 index에서 시계열 집계 함수를 쓰려면 `TS`를 사용합니다(9.4 GA).
-- 오차를 허용하는 탐색용 dashboard라면 [근사 STATS](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-approximation)(9.4 preview, 9.5 GA)를 검토합니다. 정확한 건수가 필요한 경보에는 쓰지 않습니다.
+- 오차를 허용하는 탐색용 dashboard라면 [근사 STATS](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-approximation)(9.4 preview, 9.5 GA)를 검토합니다. 자체 운영과 ECH에서는 Enterprise 구독이 필요합니다. 정확한 건수가 필요한 경보에는 쓰지 않습니다.
 
 ## 자주 쓰는 query 묶음
 
@@ -317,7 +317,7 @@ FROM lab-logs
 
 최근 15분을 10시 15분에 마감한다면 10시 정각은 포함하고 10시 15분은 다음 구간에 넣습니다. 시작 조건만 쓰면 시계가 빠른 서버가 보낸 10시 16분의 오류까지 들어옵니다. 아래 여섯 예제는 종료 시각을 제외합니다. 두 식을 비교할 때는 양쪽의 `NOW()`를 같은 고정 시각으로 바꾸고 늦게 도착한 행도 따로 확인하세요.
 
-[합성 로그로 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results). Elasticsearch 9.6.0 Trial에서 00:00부터 00:15 UTC 직전까지 오류 한 건과 정상 한 건을 보냈습니다. 정상 행이 색인에 실패한 동안에는 오류율이 1/1이었습니다. 복구 뒤에도 시작만 지정하면 00:15 정각과 1초 뒤의 오류까지 들어와 3/4입니다. 종료 미만 조건을 넣으면 1/2입니다. 한 서비스 안에서 비교하듯 그룹을 나누지 않고 시각을 고정했습니다.
+[합성 로그로 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results). Elasticsearch 9.6.0 Trial에서 00:00부터 00:15 UTC 직전까지 오류 한 건과 정상 한 건을 보냈습니다. 정상 행이 색인에 실패한 동안에는 종료 미만 조건에서 오류율이 1/1, 시작만 지정하면 3/3이었습니다. 복구 뒤에도 시작만 지정하면 00:15 정각과 1초 뒤의 오류까지 들어와 3/4입니다. 종료 미만 조건을 넣으면 1/2입니다. 한 서비스 안에서 비교하듯 그룹을 나누지 않고 시각을 고정했습니다.
 
 서비스별로 최근 15분의 전체 로그 행 중 `ERROR` 행의 비율(%)을 구합니다. 복구 후 구간 안에 남은 두 행이 같은 서비스의 로그라고 가정해 보세요. `errors`에만 조건을 걸면 1/2입니다. `STATS` 앞에서 오류만 남기면 정상 행이 분모에서도 빠져 1/1이 됩니다.
 
@@ -429,9 +429,9 @@ POST _query?format=txt
 | Discover와 dashboard의 Inspect | [성능 가이드](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance) | 보낸 query와 서버의 `took`을 확인하고 Kibana 렌더링과 구분 |
 | `profile: true` | 응답 형식 변경 가능 | operator별 처리 시간과 필터 위치 조사 |
 | [Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity) | 9.4 preview | 조회는 클러스터 `monitor`와 Kibana 읽기, 취소는 `manage`와 전체 권한 필요 |
-| [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs) | 9.4 preview, 9.6 GA | 설정한 시간 기준에 따라 data stream에 기록. [ES\|QL 파일 로그](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-log)는 9.1 GA |
+| [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs) | 9.4 preview, 9.6 GA | 설정한 시간 이상 걸린 요청을 노드의 `*_querylog.json`에 기록. data stream 수집은 따로 설정. [ES\|QL 파일 로그](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-log)는 9.1 GA |
 
-![Discover Inspect의 Statistics 탭. 처리한 문서 수와 Elasticsearch가 query를 처리한 시간을 Kibana가 그린 시간과 나눠 봅니다.](../../../assets/search/esql-inspect-statistics.jpg)
+![Discover Inspect의 Statistics 탭. 처리한 문서 수와 Elasticsearch의 query 처리 시간(12ms)을 Kibana에 표시된 요청 시간(57ms)과 나눠 봅니다.](../../../assets/search/esql-inspect-statistics.jpg)
 
 ![Query activity 화면. 실행 중인 query를 언어와 상관없이 보고, 오른쪽 버튼으로 취소합니다.](../../../assets/search/query-activity.jpg)
 
