@@ -1,7 +1,7 @@
 ---
 title: "Checking search quality when switching embedding models in Elasticsearch"
 description: "A new query model can change rankings even when dimensions match. Re-embed the documents and defer cutover if key results drop on the same queries."
-translatedFrom: 0fcee4e7f9a7c858ec914b88991a569ca4c7c438
+translatedFrom: 4d1eb948a57f5e91e5143ba4ce0ad13934bdf5c1
 sidebar:
   label: 08. Model dependency
   order: 8
@@ -29,9 +29,12 @@ For [`semantic_text`](https://www.elastic.co/docs/reference/elasticsearch/mappin
 
 | When you map the field | Default endpoint |
 | --- | --- |
+| ECH 9.0–9.2 | `.elser-2-elasticsearch` (ML node) |
 | ECH 9.3 | `.elser-2-elastic` |
 | ECH 9.4 or later, index created before 9.4 | `.elser-2-elastic` |
 | ECH 9.4 or later, index created on 9.4 or later | `.jina-embeddings-v5-text-small` |
+
+Serverless defaults to `.jina-embeddings-v5-text-small`. On self-managed clusters, the default depends on whether the cluster is connected to EIS through Cloud Connect when you map the field.
 
 A new index on ECH 9.5.5 defaulted to Jina v5 small with 1,024 dimensions and `cosine`. Adding a new index to an existing alias after an upgrade can mix ELSER and Jina scores. Specify the endpoint on production indices and index templates.
 
@@ -56,7 +59,7 @@ PUT _index_template/it-manual
 
 ## Ranking changes at the same dimensions
 
-A replacement endpoint must be compatible with existing embeddings. That restriction does not apply to a field with no indexed values. The test kept 65 sections embedded with Jina v3 and changed `inference_id` to v5 small. [Experiment C in 06](https://github.com/Munsik/engineering-notes/blob/main/labs/search/retrieval-layer/results/ech-9.5.5.json) recorded 1,024 dimensions for both models. With no separate `search_inference_id`, queries use the new model. So would any newly indexed documents. The test added none. This request modifies an existing lab index. Keep it out of production.
+On 9.3 and later, a replacement endpoint must be compatible with existing embeddings. That restriction does not apply to a field with no indexed values. On 9.0–9.2, you can’t update `inference_id`. The test kept 65 sections embedded with Jina v3 and changed `inference_id` to v5 small. [Experiment C in 06](https://github.com/Munsik/engineering-notes/blob/main/labs/search/retrieval-layer/results/ech-9.5.5.json) recorded 1,024 dimensions for both models. With no separate `search_inference_id`, queries use the new model. So would any newly indexed documents. The test added none. This request modifies an existing lab index. Keep it out of production.
 
 ```json
 PUT lab-rl-c4/_mapping
@@ -93,7 +96,7 @@ Suppose only the first section goes into the answer prompt. In a [two-section te
 
 For external float vectors in [`dense_vector`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector), check which similarity the model recommends. With `cosine`, Elasticsearch normalizes vectors at index time and rejects zero vectors. With `dot_product`, both document and query vectors must have unit length.
 
-In a separate test on self-managed Elasticsearch 9.6.0 with a trial license, we indexed a vector with four coordinates of 0.5 each. After we doubled each value, `cosine` accepted the vector and `dot_product` rejected it. Both rejected the zero vector and accepted the original vector again. We saw the same behavior in two runs. Successful indexing alone tells you little about model compatibility.
+In a [separate test](https://github.com/Munsik/engineering-notes/tree/5ed47408e4e1d74cf407abd0744e7ad09005becb/labs/editorial-103/vector-and-deadline) on self-managed Elasticsearch 9.6.0 with a trial license, we indexed a vector with four coordinates of 0.5 each. After we doubled each value, `cosine` accepted the vector and `dot_product` rejected it. Both rejected the zero vector and accepted the original vector again. We saw the same behavior in two runs. Successful indexing alone tells you little about model compatibility.
 
 Scaling `[0.5, 0.5, 0.5, 0.5]` on ECH, the `dot_product` test accepted magnitudes of 1 and 1.0001 and rejected 1.001, 1.01 and 1.05. These observations establish no guaranteed tolerance. Inspect the failed items’ vector magnitudes and the model’s normalization settings.
 
@@ -128,7 +131,7 @@ POST _aliases
 }
 ```
 
-Check `acknowledged` and `errors`, then verify the alias target and rankings again. When the test searched both indices together, `vpn-win#3` took both first and second place for `SL-2040` with scores of 0.706 and 0.699.
+Check `acknowledged` and `errors`, then verify the alias target and rankings again. When the test searched both indices together, `vpn-win#3` took both first and second place for `SL-2040` with scores of 0.706 and 0.699. This is a single ECH record, and the request code that produced it is not in the repository.
 
 How much space can two copies of a section take up? In a [synthetic 9.6.0 Trial test](https://github.com/Munsik/engineering-notes/tree/b597961440bf76c03b82abb9248b81ac1a9d956e/labs/editorial-103/ties-and-copies), each index contained sections 1, 2 and 3. We sorted by section number, then version. With the read alias pointing to the old index, the first three results were 1, 2 and 3. With both indices, we got 1, 1 and 2 in both runs. Required section 3 returned when we switched to the new index alone. This test used no relevance scores. At cutover, check both the alias targets and the distinct section IDs on screen.
 
@@ -162,7 +165,7 @@ Each local model on 9.6.0 embedded 65 sections and 44 questions. The [test scrip
 
 Preparation included embedding the sections and questions, creating the index, loading the data and refreshing the index. The switch and rollback timers covered only the alias change request and response. They excluded subsequent count and ranking checks.
 
-Both runs still counted 65 documents after cutover, yet Hit@3 fell from 36/36 to 32/36. For the Korean query “급한 보안 패치를 연말에 내보내야 해요” (“I need to ship an emergency security patch at year-end”), `deploy-freeze#2` dropped from first to fifth in both runs. Showing five results would cover that question. But for the question about missing an overnight page, the wrong section of the right manual, `oncall#3`, came first. The required section, `oncall#2`, ranked sixth both times.
+Both runs still counted 65 documents after the cutover from BGE-M3 to EmbeddingGemma-2 270M, yet Hit@3 fell from 36/36 to 32/36. For the Korean query “급한 보안 패치를 연말에 내보내야 해요” (“I need to ship an emergency security patch at year-end”), `deploy-freeze#2` dropped from first to fifth in both runs. Showing five results would cover that question. But for the question about missing an overnight page, the wrong section of the right manual, `oncall#3`, came first. The required section, `oncall#2`, ranked sixth both times.
 
 If the emergency patch section must stay in the top three, defer cutover. If you have already switched, confirm that the old index is current, restore both the alias and the external query model, then rerun the question. The lab checked only the count after rollback. The emergency patch section’s rank after rollback is unknown. The test did not measure availability under concurrent traffic.
 

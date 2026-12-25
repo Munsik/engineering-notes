@@ -1,7 +1,7 @@
 ---
 title: "Updating Elasticsearch synonyms at search time without reindexing"
 description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
-translatedFrom: de9c556c4d0c3237d464971300ad1760f9bec34c
+translatedFrom: 4d1eb948a57f5e91e5143ba4ce0ad13934bdf5c1
 sidebar:
   label: 05. Synonyms API
   order: 5
@@ -11,12 +11,12 @@ A shopper should be able to find a product listed as 노트북 by typing 랩탑.
 
 :::note[Scope]
 - These examples use [Nori](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori) on self-managed Elasticsearch 9.5.x and Elastic Cloud Hosted (ECH) 9.5.5. The [latest release](https://www.elastic.co/downloads/elasticsearch) as of December 25, 2026, is 9.6.0.
-- [Synonym management and the Kibana UI](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms) and [`synonym_graph`](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter) are generally available in Elastic Stack and Serverless Elasticsearch projects. [Serverless](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings) does not support synonym files, changing the per-set rule limit, or closing and reopening an index.
-- Measurements were taken on a local single-node Elasticsearch 9.5.7 ([Basic](https://www.elastic.co/subscriptions), 1 vCPU, 1GB JVM heap, security off). Test code and results are in [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
+- [Synonym management and the Kibana UI](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms) and [`synonym_graph`](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter) are generally available in Elastic Stack and Serverless Elasticsearch projects. [Serverless](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings) does not support synonym files, changing the [per-set rule limit](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter), or closing and reopening an index.
+- Measurements were taken on a local single-node Elasticsearch 9.5.7 ([Basic](https://www.elastic.co/subscriptions), 1 vCPU, 1GB JVM heap, security off). Test code and results are in [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms). Experiments A through H were each run once. Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
 - The [`05-synonyms.console`](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/console/05-synonyms.console) exercise on ECH 9.5.5 uses the `lab-syn-` prefix and one production set. The two-set example below is separate. Use a fresh test environment.
 - The analyzer is the [recommended setup from 04](../04-korean-analysis/#recommended-setup), with synonyms added only to the search analyzer.
 - Two local trials on Elasticsearch 9.6.0 covered batch updates of 20 rules. On December 20, 2026 we ran two separate trials with a cache bypass control.
-- Check Dynamically updateable synonyms and Synonym management separately in the [self-managed](https://www.elastic.co/subscriptions) and [Hosted](https://www.elastic.co/subscriptions/cloud) subscription tables. Basic and Trial describe test environments. As of December 25, 2026, both features are listed starting at Basic for self-managed deployments and Standard for Hosted. The discontinued self-managed Gold tier lists only dynamic updates.
+- Check Dynamically updateable synonyms and Synonym management separately in the [self-managed](https://www.elastic.co/subscriptions) and [Hosted](https://www.elastic.co/subscriptions/cloud) subscription tables. Basic and Trial describe test environments. As of December 25, 2026, both features are listed starting at Basic for self-managed deployments and Standard for Hosted. The self-managed Gold tier, no longer sold to new customers, lists only dynamic updates.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -61,7 +61,7 @@ Decide where to manage the rules. Kibana and the API work with the same set.
 | File (`synonyms_path`) | Deploy to every node. Reload only updatable search analyzers | Can also be used at index time. Reindex to change existing tokens |
 | Inline (`synonyms`) | Change the index settings | Testing. Grows the cluster state as rules increase |
 
-![The Kibana Synonyms page (Elasticsearch, Relevance, Synonyms). Rules from a set created through the API appear here, and editing them here changes the same set.](../../../../assets/search/synonyms-ui-set.jpg)
+![The Kibana Synonyms page (Elasticsearch, Relevance, Synonyms). Rules from the set appear here, and editing them here changes the same set.](../../../../assets/search/synonyms-ui-set.jpg)
 
 Sets created with the Synonyms API or the Kibana UI are for search time only. If you need index-time synonyms, put file or inline rules in a `synonym` filter ([Configure synonyms](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms#synonyms-store-synonyms)). In the test, adding a filter with `synonyms_set` and `updateable: true` to an index analyzer failed at mapping time with `analyzer [a] contains filters [s] that are not allowed to run in index time mode`.
 
@@ -133,7 +133,7 @@ Product a is titled `sofa` and b is titled `couch`. You want `sofa` to find both
 
 In [two runs on self-managed 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/c49414adecd1342cb7a145c587493da91423ca7a/labs/editorial-103/ownership-and-expansion), we used the `standard` tokenizer and a search-time `synonym_graph` filter and bypassed the request cache. Both queries initially returned only b. With `sofa => sofa, couch`, searching for `sofa` returned a and b, while `couch` still returned only b. Reverting the rule dropped a again. To keep the original term in a one-way expansion, include it on the right and test both queries.
 
-What if you group the terms as `sofa, couch`? In [two runs on self-managed 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/64bca689a76b09db6bde3cb919f59162239f684b/labs/editorial-103/calendar-retry-and-direction), `sofa` found a and b with either rule. Only the reverse query exposed the change. Searching for `couch` returned b with the one-way expansion, a and b with the equivalent rule, and only b again after rollback. [Key takeaway](#key-takeaway)
+What if you group the terms as `sofa, couch`? In [two runs on self-managed 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/64bca689a76b09db6bde3cb919f59162239f684b/labs/editorial-103/calendar-retry-and-direction), `sofa` found a and b with both the one-way rule `sofa => sofa, couch` and the equivalent rule. Only the reverse query exposed the change. Searching for `couch` returned b with the one-way expansion, a and b with the equivalent rule, and only b again after rollback.
 
 [Key takeaway](#key-takeaway)
 
@@ -200,13 +200,13 @@ POST catalog-v2/_cache/clear?request=true
 
 ## When rules drop out with Nori
 
-Elasticsearch analyzes the terms in each synonym rule. If tokens overlap at one position or leave a gap, the rule can fail to load ([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#analysis-synonym-graph-token-order)). We saw three cases with Nori.
+Elasticsearch analyzes the terms in each synonym rule. If tokens overlap at one position, the rule can fail to load ([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#analysis-synonym-graph-token-order)). In the tests below, a gap in positions also made a rule fail. We saw three cases with Nori.
 
 | Cause | Example | `lenient: true` (tested configuration) | `lenient: false` |
 | --- | --- | --- | --- |
-| `decompound_mode: mixed` in the search analyzer | `노트북, 랩탑` (노트북 is a compound noun split into 노트 and 북) | Rule drops out silently | `term: 노트북 analyzed to a token (노트) with position increment != 1 (got: 0)` |
+| `decompound_mode: mixed` in the search analyzer | `노트북, 랩탑` (노트북 is a compound noun split into 노트 and 북) | Rule drops out silently | Index red right after creation (error text not retained) |
 | The part-of-speech filter removes the whole word | `그리고, 그러나` (conjunctive adverbs), `의, 에서` (particles) | Rule drops out silently | `term: 그리고 was completely eliminated by analyzer` |
-| The part-of-speech filter removes the middle of a word | `검증용규칙` (the suffix "용" is removed) | Rule drops out silently | `term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)` |
+| The part-of-speech filter removes the middle of a word | `검증용규칙` (the suffix "용" is removed) | Not tested | `term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)` |
 
 We held the set constant and varied `decompound_mode`.
 
@@ -340,7 +340,7 @@ POST catalog-v2/_reload_search_analyzers
 POST catalog-v2/_cache/clear?request=true
 ```
 
-Sending `match: model3` to `_validate/query?explain` before and after the reload shows the difference. Before the reload it was `title:model title:3`; after, `(title:"모델 3" title:"model 3")` (ECH 9.5.5).
+Send `match: model3` to `_validate/query?explain` before and after the reload to see the difference. In two local 9.6.0 runs with the same rule, `모델3` analyzed to `모델`, `3` before the reload and to `model`, `모델`, `3`, `3` after it.
 
 - In this Korean example, use the base noun without particles or suffixes. Match the spelling of any entries in the user dictionary.
 - Revalidate the full set after changing the dictionary. The new tokens may prevent existing rules from loading.
@@ -349,7 +349,7 @@ Sending `match: model3` to `_validate/query?explain` before and after the reload
 
 ## Batch timing including reload
 
-On local 9.6.0 each condition started with a fresh index and the same initial dictionary. We added the same twenty rules, reversing condition order in run two. Summed PUT round trips with `refresh=false` took 486.400 / 448.752 ms and final reload took 14.171 / 6.057 ms. The batches took 500.571 and 454.809 ms in total. Refreshing after each update took 582.975 and 536.212 ms, respectively.
+On local 9.6.0 each condition started with a fresh index and the same initial synonym set. We added the same twenty rules, reversing condition order in run two. Summed PUT round trips with `refresh=false` took 486.400 / 448.752 ms and final reload took 14.171 / 6.057 ms. The batches took 500.571 and 454.809 ms in total. Refreshing after each update took 582.975 and 536.212 ms, respectively.
 
 For `모델3` the `model` token was absent before the batch reload. Favor individual refreshes when visibility cannot wait. For long update cycles try batching and verify tokens afterward. Two trials cannot predict production savings. Totals sum API round trips and exclude analysis probes and end-user search latency.
 
@@ -405,9 +405,9 @@ To resume the rollout, test both rules together. Both queries must find `a`. Aft
 
 - [Configure synonyms in Elasticsearch](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms)
 - [Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)
-- [Create or update synonym set API examples](https://www.elastic.co/docs/solutions/search/full-text/create-update-synonyms-api-example)
+- [Create or update synonyms set API examples](https://www.elastic.co/docs/solutions/search/full-text/create-update-synonyms-api-example)
 - [Create or update a synonym set API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym)
 - [Reload search analyzers API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-reload-search-analyzers)
 - [Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)
 - Search Labs: [Update your synonyms in Elasticsearch: Introducing the synonyms API](https://www.elastic.co/search-labs/blog/update-synonyms-elasticsearch-introducing-synonyms-api)
-- Search Labs: [Phrase synonyms like a boss with the Elasticsearch synonyms API](https://www.elastic.co/search-labs/blog/phrase-synonyms-api)
+- Search Labs: [Elasticsearch synonyms: Phrase synonyms using the synonyms API](https://www.elastic.co/search-labs/blog/phrase-synonyms-api)
