@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: c355ff78146ae8b14bc570177a26f2b6aed8aab7
+translatedFrom: 8cdf5a5e0d12bb098cfee86c03f010971dbf9bb6
 sidebar:
   label: 06. Mappings and field count
   order: 6
@@ -11,7 +11,7 @@ The collector got a 201 for a log yesterday, but a search by request ID finds no
 
 :::note[Scope]
 - The tests used Elasticsearch 9.5.5 and 9.6.0. We checked the documentation on December 22, 2026, and revisited the field limit settings on December 24.
-- Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1 GB JVM heap) with a Basic license. Experiment code and results are in [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields).
+- According to the experiment README, measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1 GB JVM heap) with a Basic license. The result files do not include version or license responses. Experiment code and results are in [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields).
 - Two local runs on Elasticsearch 9.6.0 compared index creation and write times with dynamic and explicit mappings. All tests used synthetic inputs.
 - The [self-managed subscription matrix](https://www.elastic.co/subscriptions) lists logsdb under Basic and synthetic `_source` for logsdb under Enterprise. Columnar indices are in technical preview. The exceptions for columnar indices below come from the documentation. We did not test them. The documented changes for 9.7 do not apply to the deployments covered here. See the [9.6.0 release notes](https://www.elastic.co/docs/release-notes/elasticsearch).
 :::
@@ -30,7 +30,7 @@ The collector got a 201 for a log yesterday, but a search by request ID finds no
 | Master | The master distributes mapping updates to all nodes. A surge in new fields can delay `put-mapping` tasks | [Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion) |
 | Kibana | Data views read the field list. With many fields, Discover can slow down or rule payloads can exceed limits | Same page |
 
-You cannot remove an indexed field from the mapping of an existing index. To reduce the field count, reindex with a new mapping, or apply a new template from the next rollover and wait for the old indices to age out of retention.
+The [update mapping API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-mapping) adds fields and changes supported parameters, and [you can’t change the mapping or field type of an existing field](https://www.elastic.co/docs/manage-data/data-store/mapping/explicit-mapping#update-mapping). To reduce the field count of an existing index, reindex with a new mapping, or apply a new template from the next rollover and wait for the old indices to age out of retention.
 
 ### Measured: heap estimate by field count
 
@@ -140,7 +140,7 @@ If an integration upgrade changes a field type in the template, the next backing
 - In a separate test environment, send a value that violates the new type and inspect the response. Check the failure store if enabled and inspect `_ignored` on the stored document if `ignore_malformed` applies.
 - Check whether the template alone exceeds the limit and whether dynamic fields exhaust the remaining capacity after rollover. Dynamic additions to the old index do not automatically carry over.
 
-See [Ingest 02](../../ingest/02-where-to-parse/#operations) for the upgrade checks. If types conflict, query each generation separately first. ES|QL [union types](https://www.elastic.co/docs/reference/query-languages/esql/esql-multi-index) are in technical preview. For `keyword` and `long`, test a conversion function that accepts both types. ES|QL automatically converts a mix of `date` and `date_nanos` to `date_nanos`. Check the original values because out-of-range dates return `null` by default.
+See [Ingest 02](../../ingest/02-where-to-parse/#operations) for the upgrade checks. If types conflict, query each generation separately first. ES|QL [union types](https://www.elastic.co/docs/reference/query-languages/esql/esql-multi-index) are in technical preview. For `keyword` and `long`, test a conversion function that accepts both types. ES|QL automatically converts a mix of `date` and `date_nanos` to `date_nanos` (generally available since Stack 9.2). Check the original values because out-of-range dates return `null` by default.
 
 ## When to declare 50,000 fields
 

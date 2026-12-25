@@ -1,7 +1,7 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: 8a0b377afccdbf4d270c11cdf0d06d404d253028
+translatedFrom: 8cdf5a5e0d12bb098cfee86c03f010971dbf9bb6
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
@@ -11,7 +11,7 @@ After a collector recovers, it sends two disk usage readings with the same times
 
 :::note[Scope]
 - We used synthetic metrics on self-managed Elasticsearch 9.5.5 and 9.6.0. We rechecked the documentation on series identity, write windows and downsampling on December 25, 2026.
-- On a local Elasticsearch 9.5.5 node (1 vCPU, 1 GB JVM heap), we tested write windows, duplicates and past index creation on Basic. We measured storage on Basic and Trial and ran downsampling on Trial. Experiment code and results are in [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series).
+- According to the lab notes, on a local Elasticsearch 9.5.5 node (1 vCPU, 1 GB JVM heap), we tested write windows, duplicates and past index creation on Basic. We measured storage on Basic and Trial and ran downsampling on Trial. The 9.5.5 result files have no version or node responses, and only the storage results record the license. Experiment code and results are in [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series).
 - Local 9.6.0 tests covered storage by index mode and five-minute downsampling. For duplicates, we compared [item responses and stored points](https://github.com/Munsik/engineering-notes/tree/493efcdbad77984b37b2ceab10c8e56382122731/labs/editorial-103/tsds) in two runs on Rancher Desktop, each with a fresh single-node 9.6.0 Basic cluster.
 :::
 
@@ -63,7 +63,7 @@ With [`date_nanos`](https://www.elastic.co/docs/reference/elasticsearch/mapping-
 
 ## The time range a TSDS accepts for writes
 
-Use `GET _data_stream/<name>` to inspect the time ranges. Each backing index accepts an `@timestamp` **at or after its start and before its end**. After rollover, an older index can still accept late points while it exists and remains writable. The initial range starts `index.look_back_time` before creation and ends `index.look_ahead_time` after creation. The default `index.look_ahead_time` is nine minutes in 9.5 and four minutes in 9.6. Check the [time ranges](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds) and [index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/time-series).
+Use `GET _data_stream/<name>` to inspect the time ranges. Each backing index accepts an `@timestamp` **at or after its start and before its end**. After rollover, an older index can still accept late points while it exists and remains writable. The initial range starts `index.look_back_time` before creation and ends `index.look_ahead_time` after creation. In our 9.5.5 test, the default `index.look_ahead_time` was nine minutes. The current [index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/time-series) reference lists a default of nine minutes for 9.6 and four minutes for a planned release, but 30 minutes for 9.0 to 9.5, which differs from our measurement. Don’t assume a default. Check the ranges returned above and the [time ranges](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds) page.
 
 In the [9.5.5 test](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series/results/exp_a_time_range.json), we sent four points to each of two new streams. The table shows the individual Bulk results.
 
@@ -80,9 +80,9 @@ In the [9.5.5 test](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f
 
 ### Late data: automatic past backing index creation (9.5)
 
-[Starting with Stack 9.5](https://www.elastic.co/docs/manage-data/data-store/data-streams/set-up-tsds), you can enable past index creation to fill gaps in an existing TSDS. The setting applies to all TSDSs in the cluster and leaves existing read-only indices closed to writes. Backfills stop at the retention limit or the first lifecycle action that makes an index read-only, whichever comes first. The setting leaves the future boundary unchanged.
+[Starting with Stack 9.5](https://www.elastic.co/docs/manage-data/data-store/data-streams/set-up-tsds), you can enable past index creation to fill gaps in an existing TSDS. The setting applies to all TSDSs in the cluster and leaves existing read-only indices closed to writes. Backfills stop at the retention limit or the first lifecycle action that makes an index read-only, whichever comes first. The setting leaves the future boundary unchanged ([time ranges](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds)).
 
-We used `data_stream.past_tsdb_index_creation_enabled` in 9.5.5. The current [cluster settings reference](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings) marks that name as deprecated and recommends `data_streams.past_tsdb_index_creation_enabled`. Before changing the setting, check which name your version accepts and record the current value.
+We used `data_stream.past_tsdb_index_creation_enabled` in 9.5.5. The current [cluster settings reference](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings) marks that name as deprecated and recommends `data_streams.past_tsdb_index_creation_enabled`, but lists the plural name as planned for Stack. Before changing the setting, check which name your version accepts and record the current value.
 
 [We checked the setting names separately on 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/1b86ece444d19c4e161db9d00eccbaa5e3c7daa2/labs/editorial-103/replay-and-precision/opt1). Both clusters returned 400 for the plural prefix (`data_streams`), reporting an unknown setting. The singular prefix (`data_stream`) returned 200. We read back `true` and verified that setting it to `null` removed the override. We didn’t backfill data in this test.
 
@@ -94,7 +94,7 @@ These are the results of [one 9.5.5 run](https://github.com/Munsik/engineering-n
 | On | 201. A past backing index covering one day is created | 201. Another one-day past backing index is created |
 
 - In the lab, the past backing indices covered one day and had `index.lifecycle.indexing_complete: true`. The stream had no retention period configured and accepted the 30-day-old document.
-- Elasticsearch sets `index.lifecycle.origination_date` to `index.time_series.end_time` for past backing indices. Retention and index lifecycle management (ILM) phases use the end of that interval as their reference time (same page).
+- Elasticsearch sets `index.lifecycle.origination_date` to `index.time_series.end_time` for past backing indices. Retention and index lifecycle management (ILM) phases use the end of that interval as their reference time ([time ranges](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds)).
 - With the setting enabled, the next write in the same past interval used a timestamp 1 minute later. Its 201 tells us nothing about a retry at the original timestamp.
 - The cluster setting `data_streams.past_tsdb_index_interval` controls the interval for past indices. For long backfills, check how many indices and [shards](../04-shards-and-bulk/) were created.
 
@@ -137,7 +137,7 @@ Can a 1-minute histogram of the summary tell you which host spiked first?
 
 ## Storage with free disk space
 
-The earlier 9.5.5 run used a 99% merge high watermark at 96% disk usage. Local 9.6.0 started about 78% free with no overrides. We loaded 200 hosts at ten-second intervals for 100 minutes twice per mode. Each value is primary store bytes divided by 120,000 after merging to one segment, flushing and observing three equal sizes.
+According to the lab notes, the earlier 9.5.5 run used a 99% merge high watermark at 96% disk usage. Local 9.6.0 started about 78% free with no overrides. We loaded 200 hosts at ten-second intervals for 100 minutes twice per mode. Each value is primary store bytes divided by 120,000 after merging to one segment, flushing and observing three equal sizes.
 
 | B/doc | standard | logsdb | time_series |
 | --- | ---: | ---: | ---: |
