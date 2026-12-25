@@ -1,7 +1,7 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Compare 12 Kibana anomaly detection configurations. Match source averages to final records before adopting a rule that can hide 16% iowait."
-translatedFrom: 05917bdd7f152fe6a7e879ce4c475234fc79d8a5
+translatedFrom: bb1e4c372da8d4ab5207e809d00430fb3e27c1f1
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -12,7 +12,7 @@ A host’s CPU I/O wait ratio (iowait) rose from about 1% to 16%. You can see th
 Use the [operations checklist in article 06](../06-operations/) to verify the input and confirm that analysis finished for that hour. Of the 12 configurations below, start with the [host example](#host-resource-metrics-and-a-built-in-noise-rule). Predict which records will remain with and without the exception. [Key takeaway](#key-takeaway)
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. We compared [18 job definitions and 18 datafeeds per release](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md) in Kibana 9.5.5 and 9.6.0 on December 20, 2026. The synthetic tests below use separate inputs. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. The measurements come from synthetic inputs on local Elasticsearch 9.6.0 Trial. We recalculated the results from two saved runs. These jobs differ from the prebuilt configurations.
+Elasticsearch and Kibana 9.x. We compared [18 job definitions and 18 datafeeds per release](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md) in Kibana 9.5.5 and 9.6.0 on December 20, 2026. The synthetic tests below use separate inputs. Screenshots come from running the [lab](../08-hands-on-lab/) on Kibana 9.5.5. The deployment type was not recorded. The measurements come from synthetic inputs on local Elasticsearch 9.6.0 Trial. We recalculated the results from two saved runs. These jobs differ from the prebuilt configurations.
 
 We checked the [create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) and [get records API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) on December 23, 2026. Check access to anomaly detection and prebuilt jobs separately in the [self-managed](https://www.elastic.co/subscriptions) or [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) subscription matrix. Both features are listed for Platinum and Enterprise in each table. Self-managed Platinum is limited to existing customers. Running a job on Trial does not establish production entitlement. The [anomaly detection documentation](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection) lists the feature as generally available (GA) in Elastic Stack and in Serverless Elasticsearch, Observability and Security projects. We did not run the prebuilt jobs on Serverless.
 
