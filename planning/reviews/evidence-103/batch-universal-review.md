@@ -46,3 +46,8 @@ Classic 전환 전 발생·회복 수신을 대조한다. 12건의 키를 확인
 - V01 detection/02-universal-alerting.md main 8261b4a와 PR 6ba123d에서 출처·용어·문체 기준은 같고 체크리스트 추가 5항과 권리 표시가 다르다. 열린 #100·101·102와 한영 색인, 탐지 01→02→03 경로를 확인했다. 공개 시 권리 고지는 다시 확인한다.
 - V08 detection/02-universal-alerting.md 07:14 활성과 07:25 첫 수신으로 전환 보류 이유를 제시한다. 실험 구성에서 정책 이름만 따라 쓰는 대신 두 종류의 태그를 대조하도록 한영 문단을 고쳤다.
 - V11 detection/02-universal-alerting.md UTC, notes-96-route와 ops, 태그 하나와 KQL 동시 조건, 목적지 확인, Classic의 동작 미설정, 도식과 캡처 두 장을 대조했다. 한영 320·1280px 일반 진입과 핵심 판단 직행, 표와 언어 전환을 확인했다. 별도 웹 실습은 없다. 실제 독자와 최종 승인은 미확인이다. [근거와 반례](batch78-review.md).
+
+## 2026-12-26 · 실험 범위와 소스 근거 재심
+
+- V04 detection/02-universal-alerting.md · 문서 정의, ECH·로컬 9.6.0 관측, Kibana 9.6.0 태그 소스(구현)를 나눠 출처를 달았다. 효과 주장이 없다. [116회차](batch116-review.md)
+- V09 detection/02-universal-alerting.md · 한영 요점의 결정·사례·첫 기록·전환 조건이 같다. 기대 N인 전이 질문에 31b 단답·설명형과 gemma4:latest 자유 단답·제한 응답이 한영 N으로 두 회차 같았다. 320·1280px 한영 화면을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다.

@@ -605,3 +605,7 @@ change/08-major-upgrade.md	C21,C42,C43,C44,C45	E	batch115-review.md · 외부 �
 change/08-major-upgrade.md	C12,C13	P	batch115-review.md · Hosted 9.5.5·9.6.0 점검은 원 응답이 없는 단일 회차이고 예비 실행 45초 값과 코드는 README에만 있다.
 data/05-tiers-and-retention.md	C21,C26,C42,C43,C44	E	batch115-review.md · 링크 32개와 전 문장을 대조했다. min_age 출처, 룰 부분 실패 권고, space 설정 범위를 바로잡았다. 31b 단답·설명형이 기대 N과 같다.
 data/05-tiers-and-retention.md	C12,C13	P	batch115-review.md · 저장 크기·마운트, ILM 전환, 로컬 필터, ECH shard 비교가 한 번씩 측정이다.
+detection/02-universal-alerting.md	C21,C42,C43,C44,C45	E	batch116-review.md · 링크 37개와 링크 문장 62건, 전 문장을 대조했다. ECH 단일 실행, alert.*·episode.* 별칭, per_alert 스키마와 문서 차이, 그림 시각, 07:13 Classic 칸을 바로잡았다.
+detection/02-universal-alerting.md	C12,C13	P	batch116-review.md · ECH 실험은 한 번씩 요약만 있고 로컬은 한 실행 안의 두 그룹이다. 1건 차이·HTTP 400·감시 룰 원본과 351행 계산 스크립트가 없다.
+ingest/08-fleet-at-scale.md	C21,C26,C42,C43,C44	E	batch116-review.md · 링크 33개와 전 문장을 대조했다. check-in 조정 출처, 9.4 기준, 주소 변경 범위, 도입부 완결성 표현을 바로잡았다. 31b 단답·설명형이 기대 N과 같다.
+ingest/08-fleet-at-scale.md	C12,C13	P	batch116-review.md · 이미지 교체가 한 연속 시리즈이고 1,044건 대조가 한 건이다. 145초 시간 초과는 README에만 있고 코드가 없다.

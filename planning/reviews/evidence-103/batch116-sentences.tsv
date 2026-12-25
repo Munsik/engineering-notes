@@ -1,0 +1,173 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+detection/02-universal-alerting.md	2-3	2-3	제목·설명: 경보 시각 비교, 발생 알림 수신 확인 전 전환 보류	본문 전체	n/a	판단 문장
+detection/02-universal-alerting.md	13	10	Classic·Universal keep_last 모두 07:14 경보 활성	E1 요약 keep 07:14 active, Classic 07:14:27	ok	-
+detection/02-universal-alerting.md	13	10	UA 수신 기록은 07:25 recovering부터	E1 notifications_received	ok	-
+detection/02-universal-alerting.md	13	10	Classic 룰은 알림 미설정, 경보 시각만 비교	"02-rules-policy.console ""actions"": []"	ok	-
+detection/02-universal-alerting.md	16	13	ECH 9.6.0, 2026-12-14 두 실험, 두 번째 08:29부터 frequency·severity·resolve·감시 룰	E1·E2 _env	ok	-
+detection/02-universal-alerting.md	16	13	[신규] 두 실험은 각각 한 번, 요청·응답 원본 없이 요약만	labs 파일 목록(results/*.json만)	ok	이번 회차 추가
+detection/02-universal-alerting.md	16	13	시각은 UTC	두 요약 _env.note	ok	-
+detection/02-universal-alerting.md	16	13	2026-12-24 문서 대조	커밋 bc2ed9f 2026-12-24 KST	ok	-
+detection/02-universal-alerting.md	17	14	9.6.0 GA·기본 켜짐	release notes	ok	-
+detection/02-universal-alerting.md	17	14	9.5 실험판은 9.6 이상 업그레이드 후 재시험, 기존 설정 작동은 확인 필요	system-overview	ok	-
+detection/02-universal-alerting.md	18	15	Stack 알림 Enterprise, Serverless Observability만	setup	ok	-
+detection/02-universal-alerting.md	19	16	01 링크, labs 위치	repo 트리	ok	-
+detection/02-universal-alerting.md	20	17	로컬 9.6.0 같은 환경 서비스 두 개 차례 시험, index 기록 확인, 외부 전달·담당자 확인 미측정	replay/controlled environment.json, notify.py, alerts.py	ok	-
+detection/02-universal-alerting.md	29	24	운영자가 룰·정책·Workflow 설정, Kibana가 이벤트 기록·경보 생성	system-overview	ok	"EN ""five building blocks""도 문서와 일치"
+detection/02-universal-alerting.md	31-39	26-34	도식 노드·순서·라벨	system-overview, rule-event-field-reference, about-action-policies 게이트 순서(eligibility→scope→frequency)	ok	ES|QL, 1분마다는 이 실험 설정
+detection/02-universal-alerting.md	43	38	Classic은 rule type+parameter, UA는 ES|QL, Threshold builder	create-a-rule	ok	-
+detection/02-universal-alerting.md	44	39	Classic은 .alerts-* 갱신, UA는 일치 행마다 새 문서, 회복·no_data 이벤트	"rule-event-field-reference(""never overwrites""), replay .alerts-stack 문서"	ok	-
+detection/02-universal-alerting.md	45	40	Classic 룰별 action, UA 태그·KQL 둘 다 충족·빈 범위 전체	about-action-policies, rule-type-es-query(actions)	ok	-
+detection/02-universal-alerting.md	46	41	alert_delay.active / state_transition.pending.count	Classic API, UA API	ok	-
+detection/02-universal-alerting.md	47	42	시험한 ES query 룰은 첫 회복 때 종료 / recovering.count	E1 Classic end 07:25:27, controlled event log	ok	-
+detection/02-universal-alerting.md	48	43	Classic rule type마다 다름 / no_data 3값, ignore 기본	no-data 문서	ok	Classic 쪽은 일반 서술(근거 링크 없음)
+detection/02-universal-alerting.md	49	44	Classic action 빼도 경보 생성 / signal은 경보 없이 기록	E1 Classic actions [] 상태에서 alert 생성; overview	ok	-
+detection/02-universal-alerting.md	50	45	Classic rule type마다 / severity column	configure-a-rule	ok	-
+detection/02-universal-alerting.md	52	47	9.6 문서에서 변환 기능 못 찾음, 4경로, ES|QL로 재작성	create-a-rule; 2026-12-26 docs 검색	ok	-
+detection/02-universal-alerting.md	57	52	생성 파일 첫 줄 DELETE notes-96-ua-lat, 인덱스·문서 삭제, 공간 나눠도 같음	gen.py lines.append DELETE; indices-delete; manage-spaces(saved objects)	ok	공간 근거는 간접
+detection/02-universal-alerting.md	60	55	입력 3 서비스, T0 07:08, 10초, 642 vs 643, 원인 미확인, 종료 시각 제외	gen.py 재계산, E1 요약	ok	-
+detection/02-universal-alerting.md	64-66	59-61	입력 구간 표	gen.py 재계산	ok	-
+detection/02-universal-alerting.md	68	63	4룰 1분, 2분 p95 > 2000, 07:13 생성	02-rules-policy.console, E1 _env	ok	Classic은 PERCENTILE p95 ES|QL, timeWindowSize 2m
+detection/02-universal-alerting.md	72-75	67-70	룰 설정 표	02-rules-policy.console	ok	-
+detection/02-universal-alerting.md	77	72	severity column → alert severity	configure-a-rule	ok	-
+detection/02-universal-alerting.md	80-94	75-89	룰 요청 JSON	02-rules-policy.console과 동일	ok	-
+detection/02-universal-alerting.md	97	92	matcher.tags와 routing_tags 대조, 둘 다 notes-96-route, metadata.tags는 대신 못 함	"API(matcher.tags ↔ metadata.routing_tags), about-action-policies(""doesn't depend on ... rule tags"")"	ok	-
+detection/02-universal-alerting.md	97	92	Workflow가 받은 내용을 notes-96-ua-notify에 기록	03-workflow.console	ok	-
+detection/02-universal-alerting.md	100-107	95-102	정책 JSON	02-rules-policy.console(description 생략)	ok	-
+detection/02-universal-alerting.md	110	105	KQL 거짓이면 태그 일치해도 범위 밖; 태그 하나로 통과; 일반 태그 변경 무관; 6조건 모의; 빈 범위 전체; 수신은 목적지에서	about-action-policies, policy-check.py	ok	-
+detection/02-universal-alerting.md	112	107	룰·정책 07:13, Workflow 07:16; API 경로; 두 경보 workflow_not_found 두 시점	E1 _env·policy_history, workflows API	ok	-
+detection/02-universal-alerting.md	116	111	ECH .rule-events와 Classic 문서 대조, episode.status vs 로컬 alert.status	05-results.console(episode.status), controlled events alert 객체 32·episode 0	ok	-
+detection/02-universal-alerting.md	116	111	[신규] v9.6.0 매핑: 새 문서 alert.*, episode.* 별칭	Kibana v9.6.0 alert_events.ts	ok	이번 회차 추가
+detection/02-universal-alerting.md	118-124	113-119	상태 전이 표	E1 요약	revise	"조정자: 07:13 Classic 칸은 요약에 기록이 없어 ""alert 없음(요약에 07:13 기록 없음)""으로 좁힘"
+detection/02-universal-alerting.md	126	121	두 설정 모두 두 번째 연속 위반에서 active; 시간 조건·실행 시각 다르면 보장 없음	E1, alert-delay 문서	ok	-
+detection/02-universal-alerting.md	127	122	recovering.count 1 동작; Classic 첫 실행 recovered	API 설명, E1	ok	-
+detection/02-universal-alerting.md	128	123	0/0이면 바로 active/inactive	"API(""Set to 0""), E1 ignore, controlled paired-zero"	ok	-
+detection/02-universal-alerting.md	130	125	recovering 지연은 flapping 못 줄임, condition 권고	configure-rule-recovery	ok	-
+detection/02-universal-alerting.md	132	127	severity 같은 alert 안에서 변함, high 6·critical 6·episode 1, Alert series에서 확인	E1 severity_checkout_keep; 캡처	ok	-
+detection/02-universal-alerting.md	134	129	캡처 설명	ua-alert-overview.jpg	revise→ok	"Trend 마지막 점은 07:24. ""07:25에 끝나고""→""07:24까지 이어지고""(EN ""until 07:25""→""through 07:24"")"
+detection/02-universal-alerting.md	138	133	inventory 위반 중 데이터 끊김, 세 룰 다르게 처리	gen.py, E1	ok	-
+detection/02-universal-alerting.md	142-144	137-139	inventory 표	E1	ok	-
+detection/02-universal-alerting.md	146	141	ignore 데이터 확인 안 함, 기본 회복이면 회복 처리, Classic도 닫힘, 정상 판단 불가	no-data 문서, E1	ok	-
+detection/02-universal-alerting.md	147	142	keep_last presence query·유지; 07:22 no_data 뒤 이벤트 없고 끝까지 Active	"no-data 문서, E1 ""07:23- rule event 없음 ... Active"""	ok	-
+detection/02-universal-alerting.md	148	143	delta 08:38 중단, resolve 08:40:32 no_data 즉시 inactive, rep1·pst3 08:40 inactive, 문서상 지연 무관, 지연 0	E2, recovery 문서, 02-setup.console	ok	-
+detection/02-universal-alerting.md	150	145	keep_last는 단절 미통지, on_status_change 추가 발송 없음, 데이터 유무 확인 시점, 마지막 입력 별도 감시	E1 policy_history inventory, no-data 문서	ok	정상 상태 단절은 별도 감시는 권고
+detection/02-universal-alerting.md	150	145	조회 필드 type·status 실측 사용	05-results.console(type, status)	ok	-
+detection/02-universal-alerting.md	152-156	147-151	no_data 조회 ES|QL	v9.6.0 매핑 필드(type, status, rule.id, group_hash)	ok	"이 조회 자체를 실행한 기록은 없음 — 본문은 ""필드로 만든 query""로 한정"
+detection/02-universal-alerting.md	158	153	감시 룰은 한 룰 최근 5분 no_data 셈	02-setup.console meta-nodata	ok	-
+detection/02-universal-alerting.md	162	157	첫 실험 수신 index 알림 2건	E1	ok	-
+detection/02-universal-alerting.md	164-167	159-162	수신 표	E1	ok	-
+detection/02-universal-alerting.md	169	164	pending·active 알림 없음; recovering/inactive 구분; inventory 수신 0건	E1	ok	-
+detection/02-universal-alerting.md	171	166	Policy history 캡처 설명	ua-policy-history.jpg	ok	-
+detection/02-universal-alerting.md	173-179	168-174	Policy history 표, 그때 상태	E1 policy_history + rule events	ok	-
+detection/02-universal-alerting.md	181	176	07:16 이후 active 재발송 없음, 일반화 불가	E1	ok	-
+detection/02-universal-alerting.md	182	177	on_status_change 동작, 07:15부터 Throttled, 07:25 다음 호출, 네 상태마다 한 번 시도	"reference(""One notification for each transition""), E1"	ok	-
+detection/02-universal-alerting.md	183	178	severity 변화 새 알림 없음, 문서 일치, 다른 정책 첫 진입 가능	E1 수신, about-action-policies tip	ok	-
+detection/02-universal-alerting.md	184	179	inventory Failed 2, 07:22:30까지 Throttled, 이후 없음, keep_last active는 재호출 없음	E1	ok	-
+detection/02-universal-alerting.md	185	180	alerts[].data 확인, ECH 요약에 없음	E1 키 목록(notifications_received에 data 없음), controlled payload 예시엔 data 있음	ok	-
+detection/02-universal-alerting.md	187	182	Failed 이유 5종, 24시간, event log, 4종 기록 확인	review 문서, E1 event_log	ok	더 길게는 추론(보존 기간 미기재)
+detection/02-universal-alerting.md	189-193	184-188	event log ES|QL 형태	05-results.console(2 hours)와 형태 동일	ok	"본문 ""1 hour""는 형태 예시"
+detection/02-universal-alerting.md	195	190	Throttled 10·8, 로그 10, 18 vs 10 누락 판단 불가	E1	ok	-
+detection/02-universal-alerting.md	197	192	unmatched 13건 시간대, 룰 ID 없어 귀속 불가	E1	ok	-
+detection/02-universal-alerting.md	199	194	실행 이력 비어도 태그 변경 말 것; 제외 경보 미표시; 정책 enabled/snooze; suppress reason; Dispatched=호출	review 문서, about-action-policies	ok	-
+detection/02-universal-alerting.md	203	198	signal 동작, checkout 12·inventory 9, episode·severity 없음, Alerts·policy 대상 아님	rule-event 문서, E1	ok	-
+detection/02-universal-alerting.md	205	200	Alerts 화면 사용 시 kind alert 유지, signal은 기록만	rule-event 문서	ok	권고
+detection/02-universal-alerting.md	209	204	같은 날 08:29부터 네 가지; ack 등은 03	E2	ok	-
+detection/02-universal-alerting.md	213	208	5개 서비스 08:31~08:55 직전, gamma > 4000, delta 08:38	silencing gen.py 재계산	ok	-
+detection/02-universal-alerting.md	214	209	main 룰 설정	02-setup.console	ok	-
+detection/02-universal-alerting.md	215	210	정책 네 개 같은 workflow, payload 기록	02-setup.console	ok	-
+detection/02-universal-alerting.md	216	211	감시 룰 두 개, routing tag 없음	02-setup.console(meta 룰 metadata에 routing_tags 없음)	ok	-
+detection/02-universal-alerting.md	218-223	213-218	정책 UI↔API 표, int3 08:46:50	02-setup.console, v9.6.0 UI constants, E2	ok	-
+detection/02-universal-alerting.md	227	222	분 표 범례, beta 수동 종료·새 경보, rep1 08:47:16 일시 중지, 08:47~50 rep1 beta 없음, pst3 08:50	E2	ok	-
+detection/02-universal-alerting.md	231-232	226-227	분 표	E2	ok	-
+detection/02-universal-alerting.md	234	229	간격 3·4·4, 초 단위 없어 원인 불명	E2(분 단위만)	ok	-
+detection/02-universal-alerting.md	235	230	delta pst3 39 active·40 inactive, 3분 전 통지, rep1 9·1	E2	ok	-
+detection/02-universal-alerting.md	236	231	문서는 Alert에도 At most once every, ECH 400	reference, E2 late_items	ok	-
+detection/02-universal-alerting.md	236	231	[신규] v9.6.0 스키마는 per_alert에 3종만 허용, time_interval 거부; 400 원인은 확인 필요	action_policy_data_schema.ts L169-L246	ok	이번 회차 추가. 문서-소스 불일치
+detection/02-universal-alerting.md	236	231	서비스별 제한은 Group, 개별 alert 반복은 repeat at interval로 시험	02-setup.console int3 per_field	ok	-
+detection/02-universal-alerting.md	238	233	19+22+19+10+20=90, notified 97, VALUES, 분까지만, 종료 시각 없음, 7건 중복 판단 불가	E2, 08-results.console, VALUES 문서	ok	-
+detection/02-universal-alerting.md	240	235	합성 기록 4/8건 같은 숫자, 중복 판정 절차, 회복은 새 전환, 7건 이동 두 차례 합계 동일, 실제 발송 없음	notifications.py, observations run1/2	ok	-
+detection/02-universal-alerting.md	244	239	int3 data.service.name별 3분, 분 표	E2	ok	-
+detection/02-universal-alerting.md	246	241	08:57 네 서비스 회복, inactive 하나, 그룹 정책 묶음, 본문 없어 확인 불가	E2, reference	ok	-
+detection/02-universal-alerting.md	248	243	티켓 키 시험 권고	-	n/a	권고
+detection/02-universal-alerting.md	252	247	crit 08:31 1회·회복 없음, suppress 23, 회복 event severity 없음, 문서 일치, 회복 정책 추가	E2, reference	ok	-
+detection/02-universal-alerting.md	256	251	감시 룰 두 개 1분 주기	02-setup.console	ok	-
+detection/02-universal-alerting.md	258-273	253-268	meta-nodata JSON	02-setup.console 27~40행	ok	-
+detection/02-universal-alerting.md	275	270	long 감시 룰 lookback 10분, episode.status active, group_hash별, 8건 이상	02-setup.console 42~54행	ok	-
+detection/02-universal-alerting.md	279-280	274-275	감시 표 원래 기록	E2	ok	-
+detection/02-universal-alerting.md	282	277	조회문 있으나 감시 룰 실행 내역 없음, 확인 필요	08-results.console, E2	ok	-
+detection/02-universal-alerting.md	283	278	kind alert면 recovery·no_data	API	ok	-
+detection/02-universal-alerting.md	284-287	279-282	권고 목록	-	n/a	다른 룰에서도 같은 그룹 값: group_hash에 rule id 없음(E2 group_hash_source)
+detection/02-universal-alerting.md	291	286	08:29부터 정책별 합산	E2	ok	-
+detection/02-universal-alerting.md	295-297	290-292	합계 표	E2 재계산	ok	-
+detection/02-universal-alerting.md	299	294	차이 int3, 19·16, 4건 한 묶음/2건씩 세 묶음 모두 3, 개별 수신 필요	E2 재계산	ok	-
+detection/02-universal-alerting.md	301	296	실행 이력은 정책별 dispatcher 실행, 원본 없어 비율 계산 안 함, 로컬 unmatched 10 모두 ignore	review 문서, controlled events	ok	-
+detection/02-universal-alerting.md	305-310	300-305	옮기는 순서 1~6	about-action-policies, setup, 03	ok	권고. AD 대체 여부 확인 필요 유지
+detection/02-universal-alerting.md	312-318	307-313	대조 예시 표	E1	ok	-
+detection/02-universal-alerting.md	320	315	수집 재개 시험은 제안, 실측 확인 필요	-	n/a	-
+detection/02-universal-alerting.md	322	317	API key 스냅샷, 실행 이력, missing_api_key, schedule_error, Workflow 정책 키	authorization	ok	-
+detection/02-universal-alerting.md	324	319	새 Alerts 화면, 설정	setup	ok	-
+detection/02-universal-alerting.md	328	323	로컬 9.6.0 두 서비스, 입력 16/16·14/16, 1분·2분, 4/2·4/1·4/0, keep_last만 라우팅 태그	replay 원본	revise→ok	"KO ""두 번 모두""는 두 회차로 읽힐 수 있어 ""두 그룹 모두""로 수정(EN ""Each group"")"
+detection/02-universal-alerting.md	330	325	fire 4·notified 4·억제 2, 단위, 수신 8건 시각·정책 ID만	replay 원본, review 문서(fire/notified 정의)	ok	-
+detection/02-universal-alerting.md	336	331	두 룰 keep_last·per_alert·on_status_change, 서비스별 14·20건 10초, 같은 입력, 두 설정 함께 변경, 한 환경	alerts.py, inputs.json	ok	-
+detection/02-universal-alerting.md	338-341	333-336	전이 표	events.json	ok	verify.py가 표 행을 검사
+detection/02-universal-alerting.md	343	338	수신 12, group_hash 2, payload.id 4, 조합 8/12, 전환마다 1건, 일반 기준 금지	events.json 재계산	ok	-
+detection/02-universal-alerting.md	345	340	상태 전환과 재시도 분리, active만 전달 권고, 발송 감소≠정확도	overview	ok	권고
+detection/02-universal-alerting.md	349	344	한 건씩 가림 → 1건 미확인, 실패/기록 누락 구분 불가, 고정 시계 두 번 642	labels-and-events/check.py	ok	-
+detection/02-universal-alerting.md	351	346	12건=12전환? 복사본 교체해도 그룹·상태 건수 동일, 1건 미확인·1건 2회, 재전송 증거 아님	이번 회차 재계산	ok	저장 스크립트 없음(C13)
+detection/02-universal-alerting.md	360-362	355-357	핵심 판단	E1	ok	변경 없음
+detection/02-universal-alerting.md	366-377	361-372	판단 기준 표	위 근거들	ok	resolve ... 닫힐 때 no_data = E2 08:40:32
+ingest/08-fleet-at-scale.md	3	3	description: 카나리별 송신 순번과 수집 Agent ID 대조로 배포 결정	본문 요약	n/a	-
+ingest/08-fleet-at-scale.md	13	10	교체 뒤 같은 호스트 두 번, 둘 다 online, 새 로그 빠짐없이 검색	"pilot.json·reenroll.json(두 항목 online); ""빠짐없이""는 가상 상황"	revise	조정자: 양 언어에서 "빠짐없이"를 삭제. 도입 장면. 재등록 시험에서 로그 완결성은 대조하지 않았다(pilot 838+102 건만). 실험 결과로 읽히지 않는지 조정자 판단 필요
+ingest/08-fleet-at-scale.md	16	13	9.6·직접 운영 Fleet Server 기준, 2026-12-25 문서 확인, 실습 9.5.x	batch96-sources.tsv(커밋 39dbd8c 2026-12-25 07:45 KST), environment.json	ok	-
+ingest/08-fleet-at-scale.md	17	14	9.1 GA, 구독표, Platinum 기존 고객, 롤백 9.3 GA	K01–K04	ok	-
+ingest/08-fleet-at-scale.md	26	23	long-polling, 5분, 조정 가능	K06, K07	revise	근거 링크 보정(수정함)
+ingest/08-fleet-at-scale.md	27	24	정책 변경 시 새 revision, 다음 check-in 응답으로 수신, 끊긴 Agent 미반영	agent-health-status long-poll 설명, policy.json(revision 증가)	ok	-
+ingest/08-fleet-at-scale.md	28	25	Healthy·Unhealthy·Offline 5분·inactivity timeout	K08–K10	ok	-
+ingest/08-fleet-at-scale.md	32	29	카나리 정의	용어 정의	n/a	-
+ingest/08-fleet-at-scale.md	36-39	33-36	정책 분리 기준 표	운영 권고	n/a	-
+ingest/08-fleet-at-scale.md	41	38	Agent 하나에 정책 하나	agent-policy(정책에 등록된 Agent), Fleet 구조	ok	-
+ingest/08-fleet-at-scale.md	41	38	직접 설치 호스트당 1, 컨테이너 볼륨 분리	K11	ok	-
+ingest/08-fleet-at-scale.md	43	40	1,000/500 상한	K12, K13	ok	-
+ingest/08-fleet-at-scale.md	47-50	44-47	변경 적용 순서 1–4	운영 절차, 공유 통합 정책 K14, 05 링크	ok	-
+ingest/08-fleet-at-scale.md	52	49	hosted 정책·버전별 재할당	K15, K16	revise	9.4 범위 추가(수정함)
+ingest/08-fleet-at-scale.md	54	51	자동 업그레이드 비율이 정책 수정 범위를 제한하지 않음	upgrade 페이지(비율은 바이너리 업그레이드 대상만), 정책 revision은 정책의 모든 Agent에 전달	ok	문서 직접 문구 없음, 두 기능 설명에서 도출
+ingest/08-fleet-at-scale.md	56	53	출력 수정 vs 새 출력 할당	K17	revise	TLS 확장 삭제, 문서 예시로 축소(수정함)
+ingest/08-fleet-at-scale.md	58	55	순번 동일·송신자 변경 합성 시험	K18, identity-check run1/2	ok	-
+ingest/08-fleet-at-scale.md	64-68	61-65	업그레이드 방법 표	K19–K23	ok	-
+ingest/08-fleet-at-scale.md	70-72	67-69	Updating, 디스크 두 배(07), 재시작(03)	"K24; 07 본문 ""두 배가 필요""; 03 ""수신 전용 Agent는 ... 한 대씩"""	ok	-
+ingest/08-fleet-at-scale.md	74	71	스크린샷 alt	이미지: Upgrade 3 agents, 9.5.7, Rollout period 2 hours	ok	-
+ingest/08-fleet-at-scale.md	76	73	3대, 9.5.7, 2시간	이미지 직접 확인	ok	-
+ingest/08-fleet-at-scale.md	78	75	bulk_upgrade	K25	ok	-
+ingest/08-fleet-at-scale.md	82-84	79-81	업그레이드 순서	"K26, K27, upgrade ""Schedule an upgrade ... only for certain subscription levels"""	ok	예: 하루, 10%·50%·100%는 예시
+ingest/08-fleet-at-scale.md	86	83	known issues	K28, environment.json(Fleet Server 9.5.5)	ok	-
+ingest/08-fleet-at-scale.md	88	85	integration 업그레이드는 02 참조	02 본문 운영 절	ok	-
+ingest/08-fleet-at-scale.md	92	89	12-18, 환경, 구성, 절차	records.tsv	ok	-
+ingest/08-fleet-at-scale.md	94-97	91-94	정책 표 8값	policy.json	ok	-
+ingest/08-fleet-at-scale.md	99	96	측정 정의, 1.37–1.98, 3.38–4.41, 8회 반대쪽 불변, 해석 한계	policy.py, policy.json	ok	-
+ingest/08-fleet-at-scale.md	105	102	upgradeable false, 두 시험 online·revision 6, 코드, ID 없음	K29, K30, pilot/reenroll.json	ok	-
+ingest/08-fleet-at-scale.md	107	104	볼륨 유지, 새 토큰, FLEET_ENROLL=1, 145초, 600/444	server.enroll(), README, reenroll.json, rollout.json	ok	145초는 README 서술 1회(C13 참고)
+ingest/08-fleet-at-scale.md	111	108	GET agent 필드, agent.id	K32, K33	ok	-
+ingest/08-fleet-at-scale.md	113	110	agent tags	K34–K36	ok	-
+ingest/08-fleet-at-scale.md	115	112	합성 예시 설정	collector-and-alert compare.py	ok	-
+ingest/08-fleet-at-scale.md	117-121	114-118	표 2/2, 1/2, 1/2	collector-and-alert run1/2.json	ok	-
+ingest/08-fleet-at-scale.md	123	120	new로 좁히면 2번 안 보임, 재전송 중복	합성 예시 논리	ok	-
+ingest/08-fleet-at-scale.md	127	124	9.6.0 두 번, 2·1·1·2	K38, run1/2.log	ok	-
+ingest/08-fleet-at-scale.md	131	128	0.1초·256B, 선정 기준, 20.13/20.03, 19.97/19.62, 기록 시점, ID 유지, 1,044	rollout.py, rollout.json	ok	-
+ingest/08-fleet-at-scale.md	133	130	113, 289, 308, 19·20·16·15	rollout.json	ok	-
+ingest/08-fleet-at-scale.md	135	132	해석 한계, 합계 0의 반례	rollout.py 순차 조회	ok	-
+ingest/08-fleet-at-scale.md	137	134	인계 기록, 미시험 목록	"README ""No ... tested""류, rollout 범위"	ok	-
+ingest/08-fleet-at-scale.md	139	136	별도 합성 시험 a·b	K39, receipt-windows run1/2	revise	"KO ""수신 내역만 바꾼"" → ""조회할 기록만 바꾼""(수정함). EN은 이미 정확"
+ingest/08-fleet-at-scale.md	141	138	9.6.0 Basic, [0,1000), 1,000ms	K40	ok	-
+ingest/08-fleet-at-scale.md	149	146	CA 교체 방법, 재등록 시 새 항목, mTLS	K46, K47	ok	-
+ingest/08-fleet-at-scale.md	151-152	148-149	hot reload 없음, 디렉터리 불가	K47	ok	-
+ingest/08-fleet-at-scale.md	154	151	mTLS 클라이언트 CA 선추가	K47	ok	-
+ingest/08-fleet-at-scale.md	156-159	153-156	교체 순서	K48	ok	3단계 check-in 확인은 운영 권고
+ingest/08-fleet-at-scale.md	161	158	역순 시 연결 실패	K48에서 도출	ok	-
+ingest/08-fleet-at-scale.md	165-168	162-165	Fleet Server 가용성	K49–K51, 07 링크	ok	-
+ingest/08-fleet-at-scale.md	172	169	Fleet Server 단절 시 확인	운영 권고	n/a	-
+ingest/08-fleet-at-scale.md	173	170	메모리 큐	K52	ok	-
+ingest/08-fleet-at-scale.md	174	171	disk queue, TCP·UDP	K53, 04	ok	-
+ingest/08-fleet-at-scale.md	175	172	회전으로 미독 파일 손실 가능	운영 일반론	n/a	"출처 없음. 파일 회전 일반 동작, 문장이 ""수 있습니다""로 한정"
+ingest/08-fleet-at-scale.md	179	176	내장 경보 조건	K54	ok	-
+ingest/08-fleet-at-scale.md	183-186	180-183	운영 점검 표	"K55, K56, upgrade ""View upgrade status"""	ok	-
+ingest/08-fleet-at-scale.md	194-198	190-194	핵심 판단	본문 실험·예시 요약	ok	변경하지 않음(C26은 조정자)
+ingest/08-fleet-at-scale.md	204-210	200-206	판단 표	본문 각 절 요약	ok	-

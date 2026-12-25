@@ -1,0 +1,81 @@
+slug	ko_line	en_line	figure	raw_file	code	recomputed_value	match	note
+detection/02-universal-alerting.md	13,121,362	10,116,357	양쪽 07:14 활성, 첫 수신 07:25(:29) recovering	labs/detection/universal-alerting/results/ech-9.6.0.json	recompute.py E1.keep.checkout/E1.classic/E1.receipts	keep active 07:14; Classic start 07:14:27; 수신 07:25:29 recovering	Y	ECH 1회 실행, 요약 JSON만(원본 응답 없음)
+detection/02-universal-alerting.md	16	13	2026-12-14 ECH 9.6.0, 두 번째 실험 08:29	labs/detection/universal-alerting/results/ech-9.6.0.json ; labs/detection/silencing/results/ech-9.6.0.json	_env 필드	date 2026-12-14, T0 08:29	Y	커밋 40386b12 2026-12-14 08:06 UTC
+detection/02-universal-alerting.md	60	55	270+270+102=642	labs/detection/universal-alerting/gen.py	recompute.py E1.gen.counts; labels-and-events/check.py	checkout=270 inventory=102 payment=270 total=642	Y	2회 바이트 동일; 고정 시계 07:08
+detection/02-universal-alerting.md	60	55	요약 643건	labs/detection/universal-alerting/results/ech-9.6.0.json	recompute.py E1.summary.docs	643	Y	1건 차이 원인 미확인(입력 원본 없음)
+detection/02-universal-alerting.md	64	59	checkout >2000 07:11~07:23, >4000 07:15~07:19	gen.py	recompute.py E1.gen.checkout>2000/>4000	07:11:00-07:22:50 / 07:15:00-07:18:50	Y	종료 시각 제외 표기와 일치
+detection/02-universal-alerting.md	65	60	inventory >2000 07:11~07:20, 07:20부터 없음	gen.py	recompute.py E1.gen.inventory	07:11:00-07:19:50, 마지막 07:19:50	Y	-
+detection/02-universal-alerting.md	66	61	payment 정상	gen.py	recompute.py E1.gen.payment.max	max 549 ms	Y	-
+detection/02-universal-alerting.md	68	63	1분 주기, 2분 p95 > 2000, 07:13 생성	labs/detection/universal-alerting/02-rules-policy.console ; labs/detection/universal-alerting/results/ech-9.6.0.json	_env.rules_and_policy_created_utc	every 1m, lookback 2m, segment > 2000, 07:13	Y	Classic: interval 1m, timeWindowSize 2 m
+detection/02-universal-alerting.md	112	107	Workflow 07:16, workflow_not_found 두 시점	labs/detection/universal-alerting/results/ech-9.6.0.json	E1.policy.*	07:16; Failed 07:13:31, 07:14:26 (두 경보)	Y	-
+detection/02-universal-alerting.md	118-124	113-119	상태 전이 표	labs/detection/universal-alerting/results/ech-9.6.0.json	E1.keep.checkout, E1.ignore, E1.classic	keep: 07:13 pending/07:14-24 active(11)/07:25 recovering/07:26 inactive; ignore 07:13-24 active(12)/07:25 inactive; Classic 07:14:27-07:25:27	Y	07:13 Classic 조건 만족, alert 없음은 alert_delay 2와 07:14:27 시작에서 추론(Classic 07:13 실행 원본 없음)
+detection/02-universal-alerting.md	132	127	high 6, critical 6, episode 1	labs/detection/universal-alerting/results/ech-9.6.0.json	E1.severity	high=6 critical=6 episodes=1; pending+active 이벤트 12	Y	-
+detection/02-universal-alerting.md	142-144	137-139	inventory 07:22 처리	labs/detection/universal-alerting/results/ech-9.6.0.json	E1.ignore/E1.keep.inventory/E1.classic	ignore 07:22 inactive recovered; keep 07:22 active/no_data 1, 이후 없음; Classic 07:22:27	Y	-
+detection/02-universal-alerting.md	148	143	delta 08:38 중단, 08:40:32 no_data, rep1·pst3 40i	labs/detection/silencing/results/ech-9.6.0.json	E2.delta.rule_events, E2.gen.delta.last, E2.pst3.delta	delta 마지막 입력 08:37:50; 08:40:32 inactive no_data; rep1 40i, pst3 40i	Y	지연 0: 02-setup.console pending 0 recovering 0
+detection/02-universal-alerting.md	166-167	161-162	수신 2건	labs/detection/universal-alerting/results/ech-9.6.0.json	E1.receipts	07:25:29 recovering, 07:26:30 inactive	Y	-
+detection/02-universal-alerting.md	175-179	170-174	Policy history checkout	labs/detection/universal-alerting/results/ech-9.6.0.json	E1.policy.checkout	Failed×2, Throttled 10 (07:15:26-07:24:27), Dispatched 07:25:27, 07:26:27	Y	캡처 이미지와도 일치(07:13:31, 07:14:26, 07:15:26, 07:16:28)
+detection/02-universal-alerting.md	184	179	inventory Failed 2, Throttled ~07:22:30	labs/detection/universal-alerting/results/ech-9.6.0.json	E1.policy.inventory	Throttled 8, 07:15:26-07:22:30, 이후 없음	Y	-
+detection/02-universal-alerting.md	195	190	Throttled 10/8, 로그 10	labs/detection/universal-alerting/results/ech-9.6.0.json	E1.throttled	checkout=10 inventory=8 sum=18 eventlog=10	Y	-
+detection/02-universal-alerting.md	197	192	unmatched 13건 07:13:31~07:25:32	labs/detection/universal-alerting/results/ech-9.6.0.json	E1.eventlog	unmatched=13@07:13:31-07:25:32	Y	룰 ID 없는 집계
+detection/02-universal-alerting.md	187	182	event log 4종 확인	labs/detection/universal-alerting/results/ech-9.6.0.json	E1.eventlog	dispatch_failed 4, throttled 10, dispatched 2, unmatched 13	Y	-
+detection/02-universal-alerting.md	203	198	signal checkout 12, inventory 9, episode·severity 없음	labs/detection/universal-alerting/results/ech-9.6.0.json	E1.signal	12 / 9 / None / None	Y	-
+detection/02-universal-alerting.md	209,213	204,208	5개 서비스 08:31~08:55 직전, gamma >4000, delta 08:38 중단	labs/detection/silencing/gen.py ; labs/detection/silencing/results/ech-9.6.0.json	E2.gen.*	1284건(요약 1284와 일치), >2000 08:31:00-08:54:50, gamma 최소 4312, delta 마지막 08:37:50	Y	-
+detection/02-universal-alerting.md	222	217	int3 08:46:50 생성	labs/detection/silencing/results/ech-9.6.0.json	E2.late, E2.int3	08:46:50	Y	-
+detection/02-universal-alerting.md	227	222	beta 08:38 수동 종료·08:39 새 경보, rep1 08:47:16 일시 중지, 08:47~50 beta rep1 없음, pst3 08:50	labs/detection/silencing/results/ech-9.6.0.json	silence_actions, E2.beta.rule_events, notifications_by_policy_minute	08:38:30 deactivate; 08:39:31 새 episode; rep1 snooze 08:47:16; rep1 beta 51부터; pst3 beta 50	Y	-
+detection/02-universal-alerting.md	231-232	226-227	rep1/pst3 분 표	labs/detection/silencing/results/ech-9.6.0.json	E2.rep1.*, E2.pst3.*	문자열 그대로 일치	Y	-
+detection/02-universal-alerting.md	234	229	pst3 beta 간격 3,4,4	labs/detection/silencing/results/ech-9.6.0.json	E2.pst3.beta	gaps [3,4,4]	Y	-
+detection/02-universal-alerting.md	235	230	rep1 delta active 9분, inactive 1	labs/detection/silencing/results/ech-9.6.0.json	E2.rep1.delta	9 / 1	Y	-
+detection/02-universal-alerting.md	238	233	19+22+19+10+20=90, notified 97, 차이 7	labs/detection/silencing/results/ech-9.6.0.json	E2.rep1.minutes, E2.notified	90; rep1 97	Y	"notifications.py 출력 ""rep1=90"" 동일"
+detection/02-universal-alerting.md	240	235	08:54 4건/8건 같은 합계	labs/editorial-103/notifications.py	notifications.py (2회)	either 8 or 4 receipts at 08:54	Y	합성 기록
+detection/02-universal-alerting.md	240	235	7건 1분 이동 두 차례	labs/editorial-103/observations/run1.jsonl, run2.jsonl	observations/check.py (2회)	두 run 모두 97 rows / 90 bins, minute 54: 8 vs 4	Y	run.py는 Docker 필요 → 재실행 안 함, 저장 결과 검사만
+detection/02-universal-alerting.md	244	239	int3 46,50,54 / eps 50,54	labs/detection/silencing/results/ech-9.6.0.json	E2.int3	alpha/beta/gamma 46 50 54, eps 50 54	Y	-
+detection/02-universal-alerting.md	246	241	08:57 네 서비스 회복, inactive 표시 하나	labs/detection/silencing/results/ech-9.6.0.json	rule_events_main, E2.int3	alpha·beta·gamma·eps 08:57:32 inactive; int3 alpha 57i 하나	Y	-
+detection/02-universal-alerting.md	252	247	crit 08:31 1회, throttled suppress 23	labs/detection/silencing/results/ech-9.6.0.json	E2.crit, E2.throttled	gamma 31 한 번; crit 23	Y	-
+detection/02-universal-alerting.md	279	274	delta 08:40:32 no_data 1건	labs/detection/silencing/results/ech-9.6.0.json	E2.delta.rule_events	08:40:32 inactive no_data	Y	감시 룰 자체 실행 기록 없음
+detection/02-universal-alerting.md	280	275	beta 08:38 닫힘, 08:39 새 경보	labs/detection/silencing/results/ech-9.6.0.json	E2.beta.rule_events	08:38:33.974 recovered, 08:39:31 새 episode	Y	-
+detection/02-universal-alerting.md	282	277	감시 룰별 실행 내역 없음	labs/detection/silencing/results/ech-9.6.0.json	키 목록 검사	감시 룰 결과 키 없음	Y	전환·수신 미확인 유지
+detection/02-universal-alerting.md	295	290	fire 1+19+36+97=153	labs/detection/silencing/results/ech-9.6.0.json	E2.fire	153	Y	-
+detection/02-universal-alerting.md	296	291	notified 1+16+36+97=150	labs/detection/silencing/results/ech-9.6.0.json	E2.notified	150	Y	-
+detection/02-universal-alerting.md	297	292	throttled 23+32+74=129	labs/detection/silencing/results/ech-9.6.0.json	E2.throttled	129	Y	-
+detection/02-universal-alerting.md	299	294	차이 int3 19-16=3	labs/detection/silencing/results/ech-9.6.0.json	E2.diff	int3 3, 나머지 0	Y	-
+detection/02-universal-alerting.md	301	296	로컬 unmatched 10건 모두 ignore	labs/controlled/results/events.json	K.alert_actions	(notes-96-ua-ignore, unmatched) 10	Y	.alert-actions 기준
+detection/02-universal-alerting.md	316-318	311-313	대조 예시 표	labs/detection/universal-alerting/results/ech-9.6.0.json	E1.policy.checkout, E1.receipts	07:14:26 Failed/기록 없음; 07:25:27→07:25:29; 07:26:27→07:26:30	Y	-
+detection/02-universal-alerting.md	328	323	입력 16/16, 14/16	labs/replay/results/signal-input.json	R.inputs	app1 5000×16, 100×16; app2 5000×14, 100×16	Y	-
+detection/02-universal-alerting.md	328	323	breached/recovered 4/2, 4/1, 4/0 (두 그룹 모두)	labs/replay/results/notifications.json	R.rule_events, replay/verify.py	두 group_hash 모두 일치	Y	"KO ""두 번 모두""→""두 그룹 모두""로 수정(EN ""Each group""과 일치)"
+detection/02-universal-alerting.md	330	325	fire 4, notified 4, 억제 2, 수신 8건(시각·정책 ID만)	labs/replay/results/notifications.json	R.alert_actions, R.receipts	그룹별 fire 4 notified 4 suppress 2 (+unmatched 5); 수신 8, 키 executed_at·policy_id	Y	-
+detection/02-universal-alerting.md	336	331	서비스별 5000×14, 100×20, 10초	labs/controlled/results/inputs.json	K.inputs	phase1/2 각 14/20	Y	alerts.py: 10초 간격, 위상 360초
+detection/02-universal-alerting.md	340-341	335-336	전이 표	labs/controlled/results/events.json	K.transitions; controlled/verify.py	keep: pending→active→recovering→inactive ×2; paired-zero: active→inactive ×2	Y	"verify.py 2회 ""detection/02 verified in both languages"""
+detection/02-universal-alerting.md	343	338	수신 12, group_hash 2, payload.id 4, 조합 8/12	labs/controlled/results/events.json	K.receipts; labels-and-events/check.py	12/2/4/8/12	Y	-
+detection/02-universal-alerting.md	343	338	전환마다 수신 한 건	labs/controlled/results/events.json	K.transition_count; check.py archived_join	전환 12 = 수신 12, 키 일대일	Y	-
+detection/02-universal-alerting.md	349	344	한 건씩 가리면 1건 미확인(12회)	labs/controlled/results/events.json	labels-and-events/check.py	unknown_after_mask [1]*12	Y	-
+detection/02-universal-alerting.md	349	344	고정 시계 생성 두 번 642건	gen.py	labels-and-events/check.py run1/run2 + 이번 2회	642, data sha256 bfd8c772…	Y	-
+detection/02-universal-alerting.md	351	346	5번째를 2번째 복사본으로 교체: 그룹·상태 건수 동일, 1건 미확인·1건 2회	labs/controlled/results/events.json	이번 회차 인라인 재계산(아래 c12-c13.md)	group/status Counter 동일, missing 1, dup max 2	Y	원래 계산 스크립트를 저장소에서 찾지 못함(C13 공백)
+ingest/08-fleet-at-scale.md	16	13	실습 Fleet Server·Agent 9.5.x	labs/field-validation/environment.json; policy.json	recompute.py	images agent 9.5.4/9.5.5; versions in polls {9.5.4}	yes	Fleet Server 이미지 9.5.5(server.py:99)
+ingest/08-fleet-at-scale.md	92	89	2026-12-18, Rancher Desktop arm64, 2 vCPU, 5.79 GiB, 평가판	labs/field-validation/environment.json; README.md	recompute.py	docker 29.1.3 aarch64 2 6212427776 → 5.786 GiB; license trial; ES 9.6.0	yes	날짜는 README 제목과 기록 커밋 c959886(2026-12-18T22:38+09:00)
+ingest/08-fleet-at-scale.md	92	89	ES·Kibana 9.6.0, Fleet Server 9.5.5, Agent 9.5.4 두 대	environment.json; server.py	recompute.py	kibana:9.6.0, elastic-agent:9.5.5(Fleet Server), 9.5.4×2	yes	-
+ingest/08-fleet-at-scale.md	92	89	켜기→끄기 두 차례, 카나리→대조군 순서	policy.json; policy.py	recompute.py	"logs [T,F,T,F] × [canary, control], monitoring_enabled [""logs""]"	yes	server.policy()
+ingest/08-fleet-at-scale.md	96	93	로그 수집 켜기 카나리 3.38 / 3.76	policy.json	recompute.py; report.py	3.378 / 3.758	yes	차 0.38
+ingest/08-fleet-at-scale.md	96	93	켜기 대조군 3.95 / 4.14	policy.json	recompute.py	3.95 / 4.141	yes	차 0.191
+ingest/08-fleet-at-scale.md	97	94	끄기 카나리 4.41 / 3.72	policy.json	recompute.py	4.41 / 3.717	yes	차 0.693
+ingest/08-fleet-at-scale.md	97	94	끄기 대조군 3.67 / 3.94	policy.json	recompute.py	3.669 / 3.936	yes	차 0.267
+ingest/08-fleet-at-scale.md	99	96	저장 응답 1.37–1.98초	policy.json	recompute.py	1.373–1.979	yes	-
+ingest/08-fleet-at-scale.md	99	96	반영 확인 3.38–4.41초	policy.json	recompute.py	3.378–4.41	yes	-
+ingest/08-fleet-at-scale.md	99	96	8회 모두 반대쪽 revision 유지	policy.json	report.py validate(); recompute.py	True	yes	-
+ingest/08-fleet-at-scale.md	105	102	두 대 모두 upgradeable: false	policy.json; rollout.json	recompute.py	policy polls {(False,False)}; rollout polls {False}	yes	-
+ingest/08-fleet-at-scale.md	105	102	재등록 두 번 모두 9.5.4·9.5.5 online, revision 6	pilot.json; reenroll.json	recompute.py	양쪽 agents [9.5.5 online 6, 9.5.4 online 6]	yes	-
+ingest/08-fleet-at-scale.md	105	102	두 번째 시험 코드는 hostname canary 선택, 목록에 Agent ID 없음	reenroll.py; reenroll.json	검토	entries()에 id 필드 없음	yes	-
+ingest/08-fleet-at-scale.md	107	104	첫 시험만 쓰기 진행, 145초 시간 초과	README.md(Fleet policy and version tests)	없음(서술 기록)	README 문장만 존재. pilot.json에는 시각 없음	partial	"1회 사건, 당시 실행 코드 원본 미보존(""The replay now stops on duplicate hostnames""). 본문은 ""시험 기록에 따르면""으로 귀속"
+ingest/08-fleet-at-scale.md	107	104	9.5.4 600건, 9.5.5 444건(앞서 쓴 로그)	reenroll.json; rollout.json	recompute.py; originals.py	reenroll buckets 600/444 = rollout received Counter 600/444	yes	-
+ingest/08-fleet-at-scale.md	127	124	합성 수집자 대조 2,1,1,2, 매번 2건	collector-and-cardinality/run1.log, run2.log, run{1,2}/responses.jsonl	compare.py(Docker, 미실행); recompute.py	run1.log==run2.log 바이트 동일; pairs (1,new)(2,new|old|None|new)	yes	responses.jsonl 행 수 24/23 차이는 기동 중 _license 404 재시도 1행뿐
+ingest/08-fleet-at-scale.md	131	128	약 0.1초마다 256바이트 한 줄	rollout.py; rollout.json send_s	recompute.py	간격 평균 0.1033 s, 중앙값 0.1040 s; 6+1+248+1=256 B	yes	-
+ingest/08-fleet-at-scale.md	131	128	9.5.4→9.5.5 20.13 / 20.03초	rollout.json changes	report.py; historical.py; recompute.py	20.127 / 20.031	yes	교체 1·3번째
+ingest/08-fleet-at-scale.md	131	128	9.5.4 복귀 19.97 / 19.62초	rollout.json changes	same	19.973 / 19.617	yes	교체 2·4번째
+ingest/08-fleet-at-scale.md	131	128	시각은 count 수신 후 Fleet 조회 전 기록	rollout.py poll()	검토	[elapsed(), len(times), c, view()] 평가 순서	yes	-
+ingest/08-fleet-at-scale.md	131	128	네 번 모두 Agent ID 유지	rollout.json changes.same_id	report.py	True×4	yes	-
+ingest/08-fleet-at-scale.md	131	128	1,044건, 000000–001043, 누락·중복 0	rollout.json received	report.py; recompute.py	sent 1044 received 1044 unique 1044 min 000000 max 001043	yes	단일 연속 시리즈 1회의 최종 대조
+ingest/08-fleet-at-scale.md	133	130	교체 전 113줄, 20.13초 뒤 289건, 누적 308	rollout.json polls/changes	report.py; recompute.py	sent_before 113; (308, 289)	yes	-
+ingest/08-fleet-at-scale.md	133	130	차이 19, 20, 16, 15	rollout.json	report.py; recompute.py	[19, 20, 16, 15]	yes	-
+ingest/08-fleet-at-scale.md	58	55	A/B→A/A→A/B, 순번 1·1, 두 회차, 9.6.0 Basic	identity-check/run1.json, run2.json	compare.py(오프라인 검증) ×2	[[A,1],[B,1]] / [[A,1],[A,1]] / [[A,1],[B,1]] 양 회차 동일; license basic 9.6.0	yes	-
+ingest/08-fleet-at-scale.md	139	136	a·b → a·a → a·b, 합계 2, 두 회차	receipt-windows/run1.json, run2.json	check.py(오프라인) ×2	['a','b'],['a','a'],['a','b'] 양 회차	yes	선택한 ids만 변경(수신 내역 자체 변경 아님) → KO 문구 수정
+ingest/08-fleet-at-scale.md	141	138	[0,1000) 네 건 b/1 두 번 b/2 없음, 1000 포함 후 중복 유지, 9.6.0 Basic	query-and-rollout/run1.json, run2.json	check.py(오프라인) ×2	[(a,1),(a,2),(b,1),(b,1)] → +(b,2) 양 회차	yes	-
+ingest/08-fleet-at-scale.md	115-121	112-118	합성 예시 표 2/2, 1/2, 1/2	collector-and-alert/run1.json, run2.json	run.py ×2(-IB, 별도 디렉터리)	confirmed_unique 2/1/1, observed proceed/mismatch/unknown	yes	재실행 결과가 보관 run1.json과 바이트 동일
