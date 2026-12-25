@@ -44,7 +44,7 @@ sidebar:
 
 ### ILM 단계와 searchable snapshot
 
-이 ILM 정책은 hot에서 frozen으로 바로 넘어갑니다. frozen의 `min_age: 14d`와 delete의 `min_age: 365d`는 모두 롤오버 시각부터 셉니다. frozen으로 옮길 때 삭제 기한을 새로 계산하지 않습니다. 각 단계는 최소 기간이 지나고 앞 단계의 작업이 끝나야 시작할 수 있습니다.
+이 ILM 정책은 hot에서 frozen으로 바로 넘어갑니다. frozen의 `min_age: 14d`와 delete의 `min_age: 365d`는 모두 [롤오버 시각부터](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management/index-lifecycle) 셉니다. frozen으로 옮길 때 삭제 기한을 새로 계산하지 않습니다. 각 단계는 최소 기간이 지나고 앞 단계의 작업이 끝나야 시작할 수 있습니다.
 
 ```console
 PUT _ilm/policy/logs-1y
@@ -102,7 +102,7 @@ Elastic Stack 9.5부터는 data stream lifecycle의 frozen 전환이 정식 지�
 | fully mounted | 110MB | `data_cold,data_warm,data_hot` | 0.5초 |
 | partially mounted | 0MB | `data_frozen` | 0.3초 |
 
-[생성 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/setup.jsonl)에서 스냅샷 생성은 3.2초였습니다. 로컬 `fs` 저장소에서 측정한 한 번의 결과입니다. 표의 마운트 시간에는 이후 첫 조회 시간이 들어 있지 않습니다.
+[생성 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/setup.jsonl)에서 스냅샷 생성은 3.2초였습니다. 스냅샷 생성 시간과 표의 마운트 시간은 모두 로컬 `fs` 저장소에서 한 번씩 측정한 결과입니다. 표의 마운트 시간에는 이후 첫 조회 시간이 들어 있지 않습니다.
 부분 마운트 인덱스의 `store.size`는 MB 단위로 0이었습니다. 이 열에는 노드의 공유 캐시 크기가 나타나지 않습니다. 노드에서 실제로 쓴 디스크와 캐시 할당량을 따로 확인하세요.
 
 ### 첫 조회와 반복 조회
@@ -154,7 +154,7 @@ ILM poll 주기를 5초로, 정책을 "10만 건에서 rollover, 20초 뒤 froze
 | 72 | `.ds-ilm-lab-...-000001` | frozen / searchable_snapshot / wait-for-index-color |
 | 74 | `partial-.ds-ilm-lab-...-000001` | frozen / complete |
 
-경과 시간은 12만 건의 입력을 시작하기 직전부터 잰 값입니다. 각 단계를 처음 확인한 시각을 초 단위로 반올림했습니다. 2초 간격의 조회 사이에 단계가 끝날 수도 있습니다. 이 기록에는 복제 단계가 보이지 않습니다.
+경과 시간은 12만 건의 입력을 시작하기 직전부터 잰 값입니다. 각 단계를 처음 확인한 시각을 초 단위로 반올림했습니다. 2초 간격의 조회 사이에 단계가 끝날 수도 있습니다. 한 번 실행한 기록이라 단계별 시간의 편차는 알 수 없습니다. 이 기록에는 복제 단계가 보이지 않습니다.
 data stream의 backing index 목록에서 원본이 `partial-` 접두사 index로 바뀌었고, snapshot 이름은 `<날짜>-<index 이름>-<정책 이름>-<임의 문자열>` 형식이었습니다. 결과 원본은 [`results/ilm.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/ilm.jsonl)에 있습니다.
 
 ### regular index로 되돌리기
@@ -198,9 +198,9 @@ GET .ds-tier-lab-*,full-lab,partial-lab/_search
 }
 ```
 
-[로컬 응답](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/tier.jsonl)에서 필터를 넣자 `_shards.total`은 3, `skipped`는 1이었습니다. 인덱스별 집계에서 `partial-lab`이 빠졌습니다. 나머지 두 인덱스에는 각각 같은 원본 100만 건이 있으므로 두 건수를 합쳐 고유 이벤트 수로 쓰지 마세요. 이 기록으로 캐시를 읽었는지는 알 수 없습니다.
+한 번 실행한 [로컬 응답](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/tier.jsonl)에서 필터를 넣자 `_shards.total`은 3, `skipped`는 1이었습니다. 인덱스별 집계에서 `partial-lab`이 빠졌습니다. 나머지 두 인덱스에는 각각 같은 원본 100만 건이 있으므로 두 건수를 합쳐 고유 이벤트 수로 쓰지 마세요. 이 기록으로 캐시를 읽었는지는 알 수 없습니다.
 
-로컬 9.5.5에서 ES|QL API 요청 본문의 `filter`에 같은 조건을 넣자 `is_partial: false`였지만 결과에는 `partial-lab`이 없었습니다. 이 예는 API를 직접 호출한 결과입니다. Elastic Security의 ES|QL 탐지 룰에서는 룰별 Query DSL 필터를 지원하지 않습니다.
+같은 로컬 9.5.5 실행에서 ES|QL API 요청 본문의 `filter`에 같은 조건을 넣자 `is_partial: false`였지만 결과에는 `partial-lab`이 없었습니다. 이 예는 API를 직접 호출한 결과입니다. Elastic Security의 ES|QL 탐지 룰에서는 룰별 Query DSL 필터를 지원하지 않습니다.
 
 ```console
 POST _query
@@ -216,7 +216,7 @@ POST _query
 
 #### frozen shard를 쓸 수 없을 때
 
-frozen node가 재시작하거나 빠지면 그 node의 partially mounted shard를 쓸 수 없습니다. ECH 9.5.5 lab(frozen node 1대)에서 이 상태를 만들어 비교했습니다. node를 실제로 재시작하는 대신, partially mounted index에 frozen node를 제외하는 allocation 설정을 넣고 close, open해서 shard를 할당되지 않은 상태로 두었습니다. 대상은 위 S3 실험의 일반 인덱스와 전체·부분 마운트 인덱스입니다. 입력 코드의 기본값은 100만 건입니다. 당시 세 인덱스의 전체 문서 수를 확인할 기록은 없습니다.
+frozen node가 재시작하거나 빠지면 그 node의 partially mounted shard를 쓸 수 없습니다. ECH 9.5.5 lab(frozen node 1대)에서 이 상태를 한 번 만들어 비교했습니다. node를 실제로 재시작하는 대신, partially mounted index에 frozen node를 제외하는 allocation 설정을 넣고 close, open해서 shard를 할당되지 않은 상태로 두었습니다. 대상은 위 S3 실험의 일반 인덱스와 전체·부분 마운트 인덱스입니다. 입력 코드의 기본값은 100만 건입니다. 당시 세 인덱스의 전체 문서 수를 확인할 기록은 없습니다.
 
 | 요청 | 결과 |
 | --- | --- |
@@ -232,13 +232,13 @@ frozen node가 재시작하거나 빠지면 그 node의 partially mounted shard�
 
 Elastic Security는 cold, frozen 데이터를 rule 실행에서 빼는 방법을 두 가지로 안내합니다([Set rule data sources](https://www.elastic.co/docs/solutions/security/detect-and-alert/set-rule-data-sources)).
 
-- space 단위: Kibana의 `securitySolution:excludedDataTiersForRuleExecution`에 `data_frozen`을 지정합니다. 이 설정은 machine learning rule에는 적용되지 않습니다. 필드 목록용 설정은 `data_views:fields_excluded_data_tiers`입니다.
+- space 단위: Elastic Stack에서는 Kibana의 `securitySolution:excludedDataTiersForRuleExecution`에 `data_frozen`을 지정합니다. 이 설정은 machine learning rule에는 적용되지 않습니다. 필드 목록용 설정은 `data_views:fields_excluded_data_tiers`입니다.
 - rule 단위: rule의 Query DSL filter에 위의 `_tier` `must_not` 조건을 넣습니다. ES|QL rule과 ML rule에는 쓸 수 없습니다.
 
 같은 문서의 권고입니다.
 
 - Elastic은 hot에 최소 24시간 보관을 권장합니다. cold나 frozen으로 옮기기 전 hot과 warm을 합쳐 최소 24시간을 확보하고 실제 조회 기간과 지연도 확인하세요.
-- [Searchable snapshot](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots)은 기본적으로 replica가 없습니다. 업그레이드 도중에도 shard가 재할당되는 동안 일부 조회가 실패하거나 불완전할 수 있습니다. 탐지 규칙의 실행 기록과 실패한 shard를 확인하고, 복구 후에는 누락된 시간대와 중복 경보 가능성을 확인한 뒤 다시 실행하세요.
+- [Searchable snapshot](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots)은 기본적으로 replica가 없습니다. shard가 빠지면 룰 실행이 일부 실패할 수 있고, 업그레이드 도중이나 이후에도 같은 일이 생길 수 있습니다. shard가 정상으로 돌아오면 영향받은 시간대의 룰을 수동으로 다시 실행하세요. 그 전에 룰 실행 기록과 실패한 shard로 누락 구간을 확인하세요.
 - indicator match와 event correlation rule은 필터를 적용해도 대상 샤드를 읽을 수 없으면 실패할 수 있습니다. hot으로 대상을 좁히기 전에 필요한 이벤트가 모두 포함되는지 확인하세요.
 
 frozen shard를 쓸 수 없을 때 넓은 pattern 검색과 tier 제외 검색이 어떻게 다른지는 위 ["frozen shard를 쓸 수 없을 때"](#frozen-shard를-쓸-수-없을-때)에 적었습니다.
@@ -254,7 +254,7 @@ searchable snapshot index의 유일한 완전한 복사본은 repository의 snap
 | 여러 클러스터가 같은 repository를 쓰면 쓰기는 한 곳만, 나머지는 `readonly: true`로 등록한다 | [Self-managed snapshot repositories](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/self-managed) |
 | 다른 클러스터가 쓰기 권한을 가진 repository에서 mount했다면 그 클러스터가 snapshot을 지우지 않게 한다 | Searchable snapshots |
 | repository를 쓰는 클러스터는 모두 같은 버전으로 맞춘다 | Self-managed snapshot repositories |
-| 저장소 수준의 백업 동안 쓰기를 차단한다. 마운트에 쓰이는 저장소는 등록을 유지하고 읽기 전용으로 설정한다 | 같은 문서 |
+| 저장소 수준의 백업 동안 쓰기를 차단한다. 마운트에 쓰이는 저장소는 등록을 유지하고 읽기 전용으로 설정한다 | 같은 문서, Searchable snapshots |
 | snapshot repository와 클러스터는 같은 region에 둔다 | Searchable snapshots |
 | S3 호환 저장소(MinIO 등)는 repository analysis API로 적합성을 확인한다 | Searchable snapshots |
 

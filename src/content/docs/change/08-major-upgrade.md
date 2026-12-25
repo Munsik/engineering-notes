@@ -13,7 +13,7 @@ sidebar:
 업그레이드 전 스냅샷을 확보했습니다. 전환 뒤 두 시간 동안 받은 주문까지 이전 버전 환경에서 복구하려면 무엇이 더 필요할까요? 별도 클러스터를 준비하는 시간과 그 사이의 쓰기를 되살릴 경로가 복구 계획에 들어가야 합니다.
 
 :::note[기준]
-- 자체 관리형 Elasticsearch 8.19.x에서 9.5.x 또는 9.6.0으로 올릴 때의 복구 계획입니다. 2026년 12월 21일에 지원 경로, snapshot 복원 조건과 알려진 문제를 확인했습니다.
+- 자체 관리형 Elasticsearch 8.19.x에서 9.5.x 또는 9.6.0으로 올릴 때의 복구 계획입니다. 2026년 12월 21일에 지원 경로와 snapshot 복원 조건을, 12월 26일에 알려진 문제를 다시 확인했습니다.
 - [2026년 11월 30일 점검 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md)에 따르면 Elastic Cloud Hosted 9.5.5에서는 [점검 명령](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console) 중 snapshot 범위를 실습용 data stream과 feature state로 제한했습니다. 공용 Kibana의 저장 객체를 덮어쓰는 복원 요청은 실행하지 않았습니다. 개별 응답 원본은 확인하지 못했습니다.
 - Hosted 9.6.0의 [tokenizer 점검](#9x에서-알려진-문제)과 별개로, 로컬 단일 노드에서는 8.19.10에서 복원한 뒤 9.6.0으로 올리는 과정을 두 차례 실행했습니다. 업그레이드 후 새로 받은 주문의 복구는 시험하지 않았습니다.
 :::
@@ -28,7 +28,7 @@ sidebar:
 - 노드 하나라도 목표 버전으로 올라가면 클러스터가 되돌릴 수 없는 변경을 할 수 있으므로, 시작한 업그레이드는 마지막 노드까지 끝내야 합니다.
 - 중간에 멈춰야 하면 기존 클러스터를 이전 버전으로 돌릴 수 없고, 이전 버전의 빈 클러스터를 새로 만들어 업그레이드 전 snapshot에서 복원해야 합니다.
 - snapshot은 더 오래된 버전의 Elasticsearch에 복원할 수 없습니다([Snapshot compatibility](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore#snapshot-restore-version-compatibility)). 9.x에서 만든 snapshot은 8.x 클러스터에 복원되지 않습니다.
-- Kibana는 업그레이드 때 saved object를 새 형식으로 바꿉니다. 이전 버전 Kibana로 돌아가려면 업그레이드 전 snapshot의 `kibana` feature state가 필요합니다.
+- Kibana는 업그레이드 때 saved object를 새 형식으로 바꿉니다. 이전 버전 Kibana로 돌아가려면 업그레이드 전 snapshot의 `kibana` feature state가 필요합니다([Upgrade Kibana](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana)).
 
 ## 롤백 대안 비교
 
@@ -51,7 +51,7 @@ Kafka를 쓴다면 snapshot을 시작하기 전에 [파티션별 재생 위치�
 
 ### 복구 클러스터에서 쓸 수 있는 기능
 
-[자체 관리형 구독표 3·5쪽](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)에서 일반 스냅샷 생성·복원 API와 SLM은 Basic부터 사용할 수 있습니다. CCR은 Platinum과 Enterprise에서 제공하지만 9.x의 주문을 8.19로 복제할 수는 없습니다. 이전 버전으로 돌아갈 때 쓸 주문 원본과 재생 위치를 따로 확보하세요.
+[자체 관리형 구독표 3쪽](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)에서 일반 스냅샷 생성·복원 API와 SLM은 Basic부터 사용할 수 있습니다. [현재 구독표](https://www.elastic.co/subscriptions)에서 CCR은 Platinum과 Enterprise에서 제공하지만 9.x의 주문을 8.19로 복제할 수는 없습니다. 이전 버전으로 돌아갈 때 쓸 주문 원본과 재생 위치를 따로 확보하세요.
 
 원격 검색도 [연결 방식별 구독 조건](https://www.elastic.co/subscriptions)을 확인하세요. 자체 관리형에서 기존 인증서 방식의 `_search`는 Basic부터, API 키를 쓰는 고급 보안 방식과 클러스터 간 ES|QL은 Enterprise에서 지원합니다. Platinum은 기존 고객의 갱신과 확장에 한합니다.
 
@@ -143,7 +143,7 @@ GET kbn:/api/upgrade_assistant/status
 
   [별도 로컬 시험](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis)에서는 Elasticsearch 9.6.0 노드를 매번 새로 띄워 두 차례 확인했습니다. 두 식 모두 단독 분석과 새 인덱스에서 같은 토큰을 반환했고 두 인덱스 모두 green이었습니다. 기존 인덱스를 업그레이드한 뒤 다시 열 수 있는지는 여전히 확인해야 합니다.
 - **`term` filter와 무거운 절의 조합**: bool query의 `term` filter 값이 segment에 없지만 있는 값들 사이에 정렬되는 경우, 9.x는 그 segment의 다른 필수 절을 건너뛰지 못합니다. 앞에 wildcard가 붙은 `wildcard`나 `query_string`처럼 비싼 절이 함께 있으면 8.19보다 크게 느려질 수 있습니다. 값 하나짜리 `terms` query로 바꾸면 8.19처럼 건너뜁니다. 이것도 Lucene 10 업그레이드로 생긴 결함입니다. 리허설에서 대표 query의 지연을 비교할 때 이 모양의 query를 꼭 넣습니다.
-- **cluster state 암호화 password**: 9.5.0 이후 버전에 올라 있습니다. 암호화 key가 만들어진 뒤에는 password(`cluster.state.encryption.active_password_id`와 짝이 맞는 `cluster.state.encryption.password.<id>`)가 없는 노드가 cluster state를 디스크에 쓰지 못합니다. 모든 노드의 keystore에 password를 넣기 전에 `POST _nodes/reload_secure_settings`를 실행하면 생길 수 있습니다. 오류 메시지에 `cannot wrap PEK for disk`가 나옵니다.
+- **cluster state 암호화 password**: 9.5.0부터 올라 있고 9.5.9와 9.6.1에서 수정됐습니다. 암호화 key가 만들어진 뒤에는 password(`cluster.state.encryption.active_password_id`와 짝이 맞는 `cluster.state.encryption.password.<id>`)가 없는 노드가 cluster state를 디스크에 쓰지 못합니다. 모든 노드의 keystore에 password를 넣기 전에 `POST _nodes/reload_secure_settings`를 실행하면 생길 수 있습니다. 오류 메시지에 `cannot wrap PEK for disk`가 나옵니다.
 
 ### 리허설
 
@@ -157,13 +157,12 @@ GET kbn:/api/upgrade_assistant/status
 flowchart TB
   M["monitoring 클러스터<br/>remote 클러스터"] --> E["Elasticsearch<br/>frozen, cold, warm, hot, 그 밖의 data,<br/>data도 master도 아닌 노드, master 후보 순"]
   E --> K["Kibana<br/>모든 인스턴스를 내린 뒤 함께 올림"]
-  K --> A["APM"]
-  A --> F["Fleet Server로 쓰는 Agent"]
+  K --> F["Fleet Server로 쓰는 Agent와<br/>APM(사용 시)"]
   F --> G["Agent, Beats, Logstash"]
   G --> C["애플리케이션 client"]
 ```
 
-Elasticsearch 노드는 역할별로 한 대씩 올립니다. 역할이 여러 개인 노드는 아래 순서에서 처음 해당하는 그룹에 넣습니다. data 노드를 tier 순서로 먼저(frozen, cold, warm, hot, 그 밖의 data), 그다음 data도 master도 아닌 노드(ml, ingest, coordinating, transform, remote_cluster_client), 마지막에 master 후보입니다. 새 버전 노드는 이전 버전 master가 있는 클러스터에 들어갈 수 있지만, 이전 버전 노드는 새 버전 master가 있는 클러스터에 들어가지 못할 수 있기 때문입니다. 순서를 어기면 `cannot allocate replica shard to a node with version [x] since this is older than the primary version [y]` 같은 오류가 업그레이드가 끝날 때까지 이어질 수 있습니다([Nodes upgrade order](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch#upgrade-order)).
+Elasticsearch 노드는 역할별로 한 대씩 올립니다. 역할이 여러 개인 노드는 아래 순서에서 처음 해당하는 그룹에 넣습니다. data 노드를 tier 순서로 먼저(frozen, cold, warm, hot, 그 밖의 data), 그다음 data도 master도 아닌 노드(ml, ingest, coordinating, transform, remote_cluster_client), 마지막에 master 후보입니다. 새 버전 노드는 이전 버전 master가 있는 클러스터에 들어갈 수 있지만, 이전 버전 노드는 새 버전 master가 있는 클러스터에 들어가지 못할 수 있기 때문입니다. 순서를 어기면 여러 오류가 업그레이드가 끝날 때까지 이어질 수 있습니다. 같은 data tier 안에서도 더 많은 노드를 올리기 전까지 `cannot allocate replica shard to a node with version [x] since this is older than the primary version [y]` 같은 shard 할당 오류가 보일 수 있습니다([Nodes upgrade order](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch#upgrade-order)).
 
 Kibana는 Elasticsearch 다음에 같은 버전으로 올립니다. rolling upgrade를 지원하지 않으므로 이전 버전 인스턴스를 모두 내린 뒤 새 버전을 띄웁니다([Upgrade Kibana](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana)).
 
@@ -212,7 +211,7 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 
 ## patch 버전 고르기
 
-목표 마이너의 최신 patch로 가는 것이 기본입니다. 다만 최신 patch가 나온 직후라면 known issues를 먼저 봅니다. 특정 patch에 큰 문제가 있어 바로 다음 patch로 가라는 안내가 나온 사례가 실제로 있었습니다. 버전 선택 기준은 [09의 버전 고르기](../09-security-advisory/#어느-버전으로-갈지-고르기)에 정리했습니다.
+목표 마이너의 최신 patch로 가는 것이 기본입니다. 다만 최신 patch가 나온 직후라면 known issues를 먼저 봅니다. 예를 들어 [알려진 문제](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)에는 9.5.5로 올린 뒤 Amazon S3와 완전히 호환되지 않는 저장소에서 생기는 `s3` 저장소 오류에 9.5.6 이상으로 올리고 클라이언트 설정을 바꾸는 임시 해결책이 실려 있습니다. 버전 선택 기준은 [09의 버전 고르기](../09-security-advisory/#어느-버전으로-갈지-고르기)에 정리했습니다.
 
 ## ECH, ECE, ECK
 
