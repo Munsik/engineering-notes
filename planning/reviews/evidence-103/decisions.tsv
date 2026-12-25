@@ -555,3 +555,7 @@ ml/anomaly-detection/09-manufacturing-aiops.md	C06	E	batch100-review.md · Workf
 ml/anomaly-detection/09-manufacturing-aiops.md	C26	P	batch100-review.md · V11 ml/anomaly-detection/09-manufacturing-aiops.md · 양쪽의 15분 원장, 4건 중 2건 거절, 승인 대상 불일치·누락과 재시도 보류를 대조했다. 영어 설명과 마지막 답이 달라 C26·V09를 남긴다.
 search/01-query-languages.md	C21	P	batch100-review.md · 범위 구문과 페이지 조회에 출처를 추가했다. 기능별 표의 전체 인용 대조는 남았다.
 search/01-query-languages.md	C26	P	batch100-review.md · V11 search/01-query-languages.md · 상태 코드 500 포함, PIT, 677건의 순번, b·b와 b·c의 그룹 수와 조치 단위를 대조했다. 제한 단답과 설명이 달라 C26·V09를 남긴다.
+data/03-storage-footprint.md	C26	P	batch101-review.md · V11 data/03-storage-footprint.md · std-bc 대비 44.8%·52.4%, z 10ms와 a 90ms의 짝, 앱 오동작 시 보류와 반대 조건을 대조했다. 영어 단답 형식과 자유 응답에 따라 판단이 달라 C26·V09를 유지한다.
+data/03-storage-footprint.md	C21	P	batch101-review.md · 데이터 03 · 두 배 보관의 분모와 객체 배열의 짝을 대조했다. 변경 문단의 공식 근거와 원응답을 연결했고 다른 절의 전수 대조는 남았다.
+ingest/06-flow-dashboard.md	C26	P	batch101-review.md · V11 ingest/06-flow-dashboard.md · 수신 시각 2·1·0·2건, 16분, 중복 ID 1,600개와 증설 보류·재검토 조건을 대조했다. 영어 제한 단답과 설명형 응답이 달라 C26·V09를 유지한다.
+ingest/06-flow-dashboard.md	C21	P	batch101-review.md · 수집 06 · 수신 시각 누락, 출력 중복과 저장 중복을 구별했다. 변경 문단의 공식 근거와 원응답을 연결했고 다른 절의 전수 대조는 남았다.
