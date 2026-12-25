@@ -1,0 +1,34 @@
+Sending Logstash logs to /usr/share/logstash/logs which is now configured via log4j2.properties
+[2026-12-25T09:51:52,620][INFO ][logstash.runner          ] Log4j configuration path used is: /usr/share/logstash/config/log4j2.properties
+[2026-12-25T09:51:52,627][INFO ][logstash.runner          ] Starting Logstash {"logstash.version" => "9.5.5", "jruby.version" => "jruby 10.0.7.0 (3.4.5) 2026-09-21 06989ab73b OpenJDK 64-Bit Server VM 21.0.12.1+1-LTS on 21.0.12.1+1-LTS +indy +jit [aarch64-linux]"}
+[2026-12-25T09:51:52,630][INFO ][logstash.runner          ] JVM bootstrap flags: [-Xms1g, -Xmx1g, -Djava.awt.headless=true, -Dfile.encoding=UTF-8, -XX:+HeapDumpOnOutOfMemoryError, -Djava.security.egd=file:/dev/urandom, -Dls.cgroup.cpuacct.path.override=/, -Dls.cgroup.cpu.path.override=/, -Xms512m, -Xmx512m, -Djruby.regexp.interruptible=true, -Djruby.compile.invokedynamic=true, -Djdk.io.File.enableADS=true, -Dlog4j2.isThreadContextMapInheritable=true, --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED, --add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED, --add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED, --add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED, --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED, --add-opens=java.base/java.security=ALL-UNNAMED, --add-opens=java.base/java.io=ALL-UNNAMED, --add-opens=java.base/java.nio.channels=ALL-UNNAMED, --add-opens=java.base/sun.nio.ch=ALL-UNNAMED, --add-opens=java.management/sun.management=ALL-UNNAMED, -Dio.netty.allocator.maxOrder=11]
+[2026-12-25T09:51:52,655][INFO ][org.logstash.jackson.StreamReadConstraintsUtil] Jackson default value override `logstash.jackson.stream-read-constraints.max-string-length` configured to `200000000` (logstash default)
+[2026-12-25T09:51:52,655][INFO ][org.logstash.jackson.StreamReadConstraintsUtil] Jackson default value override `logstash.jackson.stream-read-constraints.max-number-length` configured to `10000` (logstash default)
+[2026-12-25T09:51:52,655][INFO ][org.logstash.jackson.StreamReadConstraintsUtil] Jackson default value override `logstash.jackson.stream-read-constraints.max-nesting-depth` configured to `1000` (logstash default)
+[2026-12-25T09:51:52,658][INFO ][org.logstash.settings.WritableDirectorySetting] Creating directory for setting path.queue: /usr/share/logstash/data/queue
+[2026-12-25T09:51:52,658][INFO ][org.logstash.settings.WritableDirectorySetting] Creating directory for setting path.dead_letter_queue: /usr/share/logstash/data/dead_letter_queue
+[2026-12-25T09:51:52,713][WARN ][logstash.config.source.multilocal] Ignoring the 'pipelines.yml' file because command line options are specified
+[2026-12-25T09:51:52,727][INFO ][logstash.agent           ] No persistent UUID file found. Generating new UUID {uuid: "7747888c-c4fd-4e76-9aac-2f843a8f5769", path: "/usr/share/logstash/data/uuid"}
+[2026-12-25T09:51:53,028][INFO ][logstash.agent           ] Successfully started Logstash API endpoint {port: 9600, ssl_enabled: false}
+[2026-12-25T09:51:53,176][WARN ][deprecation.logstash.codecs.jsonlines] The default value for `decode_size_limit_bytes`, currently at 512Mb, will be lowered in a future version to prevent Out of Memory errors from abnormally large messages or missing delimiters. Please set a value that reflects the largest expected message size (e.g. 20971520 for 20Mb)
+[2026-12-25T09:51:53,179][INFO ][logstash.codecs.jsonlines] ECS compatibility is enabled but `target` option was not specified. This may cause fields to be set at the top-level of the event where they are likely to clash with the Elastic Common Schema. It is recommended to set the `target` option to avoid potential schema conflicts (if your data is ECS compliant or non-conflicting, feel free to ignore this message)
+[2026-12-25T09:51:53,288][INFO ][logstash.javapipeline    ][main] Pipeline `main` is configured with `pipeline.ecs_compatibility: v8` setting. All plugins in this pipeline will default to `ecs_compatibility => v8` unless explicitly configured otherwise.
+[2026-12-25T09:51:53,294][INFO ][org.logstash.execution.AbstractPipelineExt] Pipeline `main` batch metrics estimated memory consumption: 5191680 bytes
+[2026-12-25T09:51:53,297][INFO ][logstash.outputs.elasticsearch][main] New Elasticsearch output {class: "LogStash::Outputs::ElasticSearch", hosts: ["http://es:9200"]}
+[2026-12-25T09:51:53,384][INFO ][logstash.outputs.elasticsearch][main] Elasticsearch pool URLs updated {changes: {removed: [], added: [http://es:9200/]}}
+[2026-12-25T09:51:53,416][INFO ][logstash.outputs.elasticsearch][main] Connected to ES instance {url: "http://es:9200/"}
+[2026-12-25T09:51:53,417][INFO ][logstash.outputs.elasticsearch][main] Elasticsearch version determined (9.6.0) {es_version: 9}
+[2026-12-25T09:51:53,429][INFO ][logstash.outputs.elasticsearch][main] New Elasticsearch output {class: "LogStash::Outputs::ElasticSearch", hosts: ["http://es:9200"]}
+[2026-12-25T09:51:53,431][INFO ][logstash.outputs.elasticsearch][main] Elasticsearch pool URLs updated {changes: {removed: [], added: [http://es:9200/]}}
+[2026-12-25T09:51:53,442][INFO ][logstash.outputs.elasticsearch][main] Connected to ES instance {url: "http://es:9200/"}
+[2026-12-25T09:51:53,442][INFO ][logstash.outputs.elasticsearch][main] Elasticsearch version determined (9.6.0) {es_version: 9}
+[2026-12-25T09:51:53,448][WARN ][logstash.javapipeline    ][main] 'pipeline.ordered' is enabled and is likely less efficient, consider disabling if preserving event order is not necessary
+[2026-12-25T09:51:53,457][INFO ][logstash.javapipeline    ][main] Starting pipeline {pipeline_id: "main", "pipeline.workers" => 1, "pipeline.batch.size" => 125, "pipeline.batch.delay" => 50, "pipeline.batch.output_chunking.growth_threshold_factor" => 1000, "pipeline.max_inflight" => 125, "batch_metric_sampling" => "minimal", "pipeline.sources" => ["config string"], "pipeline.recoverable" => false, thread: "#<Thread:0x287ab6a4 /usr/share/logstash/logstash-core/lib/logstash/java_pipeline.rb:149 run>"}
+[2026-12-25T09:51:53,730][INFO ][logstash.javapipeline    ][main] Pipeline Java execution initialization time {"seconds" => 0.27}
+[2026-12-25T09:51:53,745][INFO ][logstash.javapipeline    ][main] Pipeline started {"pipeline.id" => "main"}
+[2026-12-25T09:51:53,762][INFO ][logstash.agent           ] Pipelines running {count: 1, running_pipelines: [:main], non_running_pipelines: []}
+[2026-12-25T09:51:54,451][INFO ][logstash.javapipeline    ][main] Pipeline terminated {"pipeline.id" => "main"}
+[2026-12-25T09:51:54,769][INFO ][logstash.pipelinesregistry] Removed pipeline from registry successfully {pipeline_id: :main}
+[2026-12-25T09:51:54,773][INFO ][logstash.runner          ] Logstash shut down.
+2026/12/25 09:51:48 Setting 'xpack.monitoring.enabled' from environment.
+Using bundled JDK: /usr/share/logstash/jdk
