@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch bool queries and minimum_should_match defaults"
 description: "Use filter for conditions that need no score. When a bool query has must or filter, should defaults to zero required matches. Set minimum_should_match when needed."
-translatedFrom: 6fe878eb56f899152b86a19dfa71869949e2b8a7
+translatedFrom: 6090878193f8d365ddbad22f73c84264526b0d03
 sidebar:
   label: 02. Query DSL
   order: 2
@@ -42,7 +42,7 @@ Being in filter context does not mean a query gets cached ([Node query cache set
 - `term` queries are not cached. Check hits from other clauses separately.
 - Elasticsearch uses query history to decide which results to cache.
 - Caching is per segment. Only segments with at least 10,000 documents and at least 3% of the shard's documents qualify. A merge can invalidate the cache.
-- By default, the cache uses up to 10% of the heap and holds up to 10,000 queries.
+- The self-managed node settings reference sets the defaults at up to 10% of the heap and 10,000 queries.
 
 [Experiment A](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_a.json) moved three conditions together. They selected the payment service (`term`), ERROR or WARN (`terms`), and status codes of at least 500 (`range`). Both placements matched 677 documents in each round. The last row tests the service alone. Both rounds reported `value: 10000` with `relation: gte`. This gives a lower bound of 10,000 matches. The exact count is unknown from these responses.
 
@@ -62,7 +62,7 @@ A high hit rate means frequent reuse of cached results. If the rate is low, chec
 
 Excluding warmup, median `took` over 40 requests was 7 ms for `must` and 1 ms for `filter` in round one, then 1 ms each in round two. We did not vary concurrency.
 
-Which clause tracked the change? In the [ECH 9.5.5 test](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_i_ech-9.5.5.json), we ran 40 searches per `must` combination over 200,001 documents in one segment.
+Which clause tracked the change? In the [ECH 9.5.5 test](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_i_ech-9.5.5.json), we ran a single round of 40 searches per `must` combination over 200,001 documents in one segment.
 
 | Conditions in `must` | New query cache entries |
 | --- | --- |
@@ -91,7 +91,7 @@ What `should` does depends on what else is in the same `bool`.
 - If there is at least one `should` and neither `must` nor `filter`, `minimum_should_match` defaults to 1. Adding only `must_not` leaves that default unchanged.
 - With a `must` or `filter`, the default is 0. A document can qualify without matching any `should` clause.
 
-[Experiment D](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_d.json) used `_count` across the full dataset. Searching for ERROR or 503 across all services matched 69,434 documents.
+[Experiment D](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_d.json) ran each `_count` request once across the full dataset. Searching for ERROR or 503 across all services matched 69,434 documents.
 
 | Query | Count |
 | --- | --- |
@@ -268,7 +268,7 @@ PUT _index_template/lab-app-logs
 POST lab-app-logs-2026.11/_doc?refresh=true
 { "@timestamp": "2026-11-29T01:00:00Z", "message": "order failed: payment timeout", "host": { "name": "host-00001", "ip": "10.0.0.1" }, "order_id": "1000123", "user": "user0001" }
 
-# CIDR, a numeric range and a term on a string that was not in the mapping (user) all match
+# Expected: one hit, with CIDR, a numeric range and a term on a string that was not in the mapping (user) all matching
 GET lab-app-logs-2026.11/_search
 {
   "query": {
@@ -449,7 +449,7 @@ Each request has a payment attempt and a cart attempt in a `nested` array. Reque
 
 Now exclude any request with a recorded 503, regardless of service. Add d with an empty array of attempts and e with one payment attempt but no status code. Where should `must_not` go?
 
-[In two separate runs](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions), excluding 503 inside `nested` kept a, b, c and e. Both a and b have an attempt with status 200, and the attempt in e doesn’t match 503 either. Putting the entire `nested` query for 503 in the outer `bool.must_not` kept c, d and e. Mark d and e as unknown because d has no attempts and e lacks a status. We required at least one attempt with an indexed status in the outer `bool.filter` and excluded requests with any 503 or any missing status. Only c remained. That still doesn’t tell us whether the payment succeeded.
+[In two separate runs on self-managed 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions), excluding 503 inside `nested` kept a, b, c and e. Both a and b have an attempt with status 200, and the attempt in e doesn’t match 503 either. Putting the entire `nested` query for 503 in the outer `bool.must_not` kept c, d and e. Mark d and e as unknown because d has no attempts and e lacks a status. We required at least one attempt with an indexed status in the outer `bool.filter` and excluded requests with any 503 or any missing status. Only c remained. That still doesn’t tell us whether the payment succeeded.
 
 [Key takeaway](#key-takeaway)
 

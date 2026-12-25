@@ -1,7 +1,7 @@
 ---
 title: "Capacity limits when running hundreds of Elasticsearch ML jobs"
 description: "Find out why 101 of 600 jobs waited on one ML node. After an upgrade, check job assignment and the return to real-time processing separately."
-translatedFrom: f9b4535e562abe2c0374e207ee33fc3d36deeaeb
+translatedFrom: 6090878193f8d365ddbad22f73c84264526b0d03
 sidebar:
   label: 11. Many jobs
   order: 11
@@ -37,7 +37,7 @@ The [9.5.5 allocation record](https://github.com/Munsik/engineering-notes/blob/m
 
 When the [operator privileges feature](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings) is enabled, only operators can change `node_concurrent_job_allocations`. Our request on Elastic Cloud Hosted (ECH) 9.5.5 failed because we lacked those privileges. Setting `max_open_jobs` to 600 failed because the maximum is 512.
 
-The deployment used `use_auto_machine_memory_percent: true`, `max_lazy_ml_nodes: 1` and `max_ml_node_size: 65536Mb`. Who set those values remains unverified. [`max_lazy_ml_nodes`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings) defaults to 0. The existing ML node already met the configured count of 1. This setting alone wouldn’t request a second node.
+The deployment used `use_auto_machine_memory_percent: true`, `max_lazy_ml_nodes: 1` and `max_ml_node_size: 65536Mb`. With operator privileges enabled, only operators can change these three settings as well. [Operator privileges are enabled on Elastic Cloud](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/operator-privileges), so deployment administrators can’t access these settings. Who set them on this deployment, and when, remains unverified. [`max_lazy_ml_nodes`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings) defaults to 0. The existing ML node already met the configured count of 1. This setting alone wouldn’t request a second node.
 
 ## What happened when we tried to open 600 jobs on one node
 
@@ -50,9 +50,9 @@ The test sent requests to open 600 jobs in four batches. Each job had one `count
 | 3 | 301 to 500 | At about 56 seconds, 499 test jobs assigned and 1 waiting | 22.35 GB |
 | 4 | 501 to 600 | No new assignments, 101 waiting in total | Not recorded |
 
-![Machine Learning Overview in Stack Management. The Nodes section shows the memory usage bar of one 32 GB ML node, and the Anomaly Detection Jobs section below shows 562 jobs in total and 493 open.](../../../../../assets/ml-ad/many-jobs-ml-overview.jpg)
+![Machine Learning Overview. The Nodes section shows the memory usage bar of one 32 GB ML node, and the Anomaly Detection Jobs section below shows 562 jobs in total and 493 open.](../../../../../assets/ml-ad/many-jobs-ml-overview.jpg)
 
-**Machine Learning Overview** in Stack Management shows memory usage per node and the number of open jobs on one screen. The screenshot above was taken with 480 test jobs open (493 including the 13 existing jobs).
+**Machine Learning Overview** shows memory usage per node and the number of open jobs on one screen. The screenshot above shows 493 open jobs. Excluding the 13 jobs open before the test leaves 480, but we did not record when the screenshot was taken.
 
 At step 3, the 13 existing jobs and 499 test jobs filled all 512 slots. That accounts for 101 of the 600 test jobs waiting at step 4. The counts cannot identify which job waited first.
 
