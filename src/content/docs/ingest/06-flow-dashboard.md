@@ -38,7 +38,7 @@ sidebar:
 | Elasticsearch | data stream별 문서 증가, indexing rate | failure store 건수, `_ignored` 비율 | data stream 자체, Stack Monitoring |
 | 지연 | `event.ingested` - `@timestamp` | | data stream 자체 |
 
-Logstash integration의 pipeline data stream은 `logstash.pipeline.total.flow` 아래에 flow metrics(`input_throughput`, `worker_utilization`, `worker_concurrency`, `queue_backpressure`의 `current`, `last_1_minute`)를 수집합니다(elastic/integrations `logstash` 패키지 필드 정의 기준). flow metrics 자체는 Logstash node stats API가 제공합니다([Tuning and profiling Logstash performance](https://www.elastic.co/docs/reference/logstash/tuning-logstash)).
+[Logstash integration의 pipeline 필드](https://www.elastic.co/docs/reference/integrations/logstash)에서 `logstash.pipeline.total.flow` 아래의 `input_throughput`, `worker_utilization`, `worker_concurrency`, `queue_backpressure`를 찾으세요. 각각 현재 값(`current`)과 최근 1분 값(`last_1_minute`)이 있습니다.
 
 ## 기본 제공 화면으로 되는 것
 
@@ -117,7 +117,7 @@ FROM logs-*
 | SORT silent_min DESC
 ```
 
-Agent의 출력 대상이 확인 응답(ACK)을 보낸 이벤트 수를 5분 단위로 추정합니다. 출력 대상이 Logstash라면 ACK는 Logstash가 수신했다는 뜻입니다. Elasticsearch 저장 여부는 별도로 확인하세요.
+아래 쿼리는 P1의 Agent 선에 쓸 [출력 대상이 확인 응답(ACK)을 보낸 이벤트 수](https://www.elastic.co/docs/reference/beats/filebeat/understand-filebeat-logs)를 5분 단위로 추정합니다. Logstash가 응답했다면 Elasticsearch 저장 여부는 따로 확인하세요. UDP 수신량은 [Filebeat 입력](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 `received_events_total`에서 같은 구간의 증가량을 확인하세요.
 
 ```sql
 TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
@@ -143,7 +143,9 @@ TS metrics-logstash.pipeline-*
 | SORT t
 ```
 
-Logstash 노드별 worker 사용률과 backpressure입니다. 두 값은 gauge라 `FROM`과 `AVG`로 봅니다.
+P4는 호스트별로 5분 동안의 worker 사용률과 입력이 큐에 이벤트를 넣으려 시도한 시간(`queue_backpressure`)을 평균냅니다. 차트에는 사용률만 표시됩니다.
+
+한 호스트에서 여러 파이프라인이 실행되면 이 평균에 다른 파이프라인의 표본도 섞입니다. 파이프라인별로 나눠 보려면 아래 쿼리의 `BY` 끝에 `, logstash.pipeline.name`을 추가하세요. [같은 파이프라인의 평소 값](https://www.elastic.co/docs/reference/logstash/tuning-logstash)보다 `queue_backpressure`가 계속 오르면 해당 파이프라인의 필터와 출력부터 점검하세요.
 
 ```sql
 FROM metrics-logstash.pipeline-*
@@ -179,6 +181,10 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 - `duplicates`가 늘면 같은 문서 ID를 다시 보낸 경로를 확인하세요. 재시도와 원본 재생 모두 같은 ID를 다시 만들 수 있습니다. 같은 시간의 출력 응답 지연과 재시도 기록, 송신 원장을 맞춰 보기 전에는 원인을 확정하지 마세요.
 - `toomany`가 늘면 같은 시간대에 HTTP 429 응답이 있었는지 확인하세요. [거절 사유](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests)와 쓰기 대기열, 색인 부하를 대조한 뒤 처리 용량을 늘릴지 결정하세요.
 - `dropped`는 재시도할 수 없는 오류로 Agent가 전송을 포기한 이벤트 수입니다. failure store가 없는 data stream에 직접 쓸 때 생긴 mapping 충돌이 한 예입니다([02](../02-where-to-parse/#처리-실패-후-문서의-경로)). beats는 failure store로 간 수를 `output.events.failure_store`로도 세지만, 패키지 2.9.6에는 이 필드 정의가 없습니다. failure store 건수는 패널 정의 파일의 `::failures` 쿼리로 셉니다.
+
+수신 시각이 일부만 빠지면 P7에 잘못된 경보 후보가 뜰 수 있습니다. [자체 관리형 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/9c86b0f0067b5e6ea42123b8637f2a9cf3454768/labs/editorial-103/objects-and-receipts) 같은 dataset의 호스트 A와 B에 각각 08:44와 08:59 UTC에 도착한 것으로 정한 문서 두 건을 넣고 09:00에 판단했습니다. B의 08:59 문서에서 수신 시각만 비우자 B가 16분 무수신으로 표시됐습니다. 두 시각을 모두 비우면 B는 표에서 사라졌습니다. 복구한 뒤에도 표는 비어 있었습니다.
+
+해당 송신 구간의 문서를 ID로 먼저 모을 수 있다면 수신 시각으로 거르기 전에 호스트별 `COUNT(*)`와 `COUNT(event.ingested)`를 비교하세요. B의 전체 건수는 계속 2였고 시각이 있는 건수는 2 → 1 → 0 → 2였습니다. 두 건수가 다르면 무수신 여부를 미확인으로 남기고 시각을 기록하는 단계를 점검하세요.
 
 ## 끊김 알림
 
@@ -251,7 +257,9 @@ Logstash 한 대를 멈춘 상태에서 초당 8,000건씩 두 번 전송했습�
 | 1 | 38,520 | 40,120 | 38,520 | 60.19% |
 | 2 | 50,063 | 51,663 | 50,063 | 78.22% |
 
-저장 문서에는 매회 1,600건의 중복이 포함됐습니다. 두 회차의 도착률 차이는 고유 ID 수로 계산하면 `(50,063 − 38,520) ÷ 64,000 × 100`으로 18.04%p입니다. 이 수치만으로 누락 지점을 특정할 수 없습니다.
+두 번 모두 Filebeat가 Logstash로 보낸 출력의 마지막 `duplicates` 값은 0이었습니다. 그런데 [저장된 송신 ID 목록](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)을 세어 보니 매회 1,600개 ID가 각각 두 번씩 나왔습니다. 1차 송신 건수에서 저장 문서 수를 빼면 23,880건 차이지만 실제로 그때까지 찾지 못한 ID는 25,480개였습니다.
+
+두 회차의 도착률 차이는 고유 ID 수로 계산하면 `(50,063 − 38,520) ÷ 64,000 × 100`으로 18.04%p입니다. 이 수치만으로 누락 지점을 특정할 수 없습니다.
 
 [Filebeat 출력](https://www.elastic.co/docs/reference/beats/filebeat/understand-filebeat-logs)의 `failed`는 두 번 모두 3,200이었습니다. 같은 경로에서 초당 500건을 보냈을 때도 각각 130과 260이었지만 두 번 모두 모든 ID를 찾았습니다. 실패한 전송은 재시도될 수 있으므로 누락 건수에 더하지 마세요. 수신이 0이면 ACK 비율은 미정입니다. 수신 대비 ACK가 낮으면 출력 대기를 확인하고, ACK 비율이 높아도 도착률이 낮으면 송신·수신·저장 기록을 대조하세요.
 
@@ -266,11 +274,11 @@ Logstash 한 대를 멈춘 상태에서 초당 8,000건씩 두 번 전송했습�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**수집기 입력량과 Elasticsearch 색인 처리량이 함께 줄었다면 증설을 결정하기 전에 같은 시간대의 소스 송신 성공 건수부터 확인하세요.** 소스가 적게 보내도 두 지표는 함께 내려갑니다.
+**수집기 입력량과 Elasticsearch 색인 처리량이 함께 줄면 수집기 증설을 보류하고 같은 구간의 소스 송신 성공 건수부터 확인하세요.**
 
-송신량도 줄었다면 소스의 작업 일정을 확인하세요. 송신량은 그대로인데 수신량이 줄었다면 전송 경로와 수집기 입력을 점검하세요. 수신량은 유지되는데 큐가 계속 찬다면 출력 대상의 처리 속도를 확인하세요.
+송신량도 줄었다면 소스의 작업 일정을 확인하세요. 송신량은 그대로인데 수신량이 줄었다면 전송 경로와 수집기 입력을 점검하세요. 수신량이 유지되는데 큐가 계속 차오르면 출력 대상을 먼저 확인하세요. 같은 부하에서 전송 경로와 출력에 여유가 있는데도 수집기 입력이 반복해서 포화될 때 증설을 다시 검토하세요.
 
-Logstash 한 대를 멈춘 고부하 시험 두 번에서 수신 대비 ACK는 모두 100%였지만 송신 ID 중 저장된 비율은 60.19%와 78.22%였습니다. 무수신 표가 비어도 등록된 소스별 마지막 수신 시각을 확인하고, 원래 송신 구간의 ID를 저장된 ID와 대조하세요. 송신 기록이 없으면 완료 판단을 보류하세요. 담당자와 다음 확인 시각을 남기고, 그때까지 도착한 ID와 여전히 빠진 ID를 나눠 기록하세요.
+Logstash 한 대를 멈춘 고부하 시험 두 번에서 수신 대비 ACK는 모두 100%였지만 송신 ID 중 저장된 비율은 60.19%와 78.22%였습니다. 무수신 표가 비어도 당직자는 등록 소스별 마지막 수신 시각을 확인하고 원래 송신 구간의 ID를 저장된 ID와 대조하세요. 송신 기록이 없거나 저장소에서 찾지 못한 ID가 남으면 완료 판단을 보류하세요. 담당자와 다음 확인 시각을 남기고, 재점검 때 늦게 도착한 ID와 여전히 빠진 ID를 구분하세요.
 
 </aside>
 

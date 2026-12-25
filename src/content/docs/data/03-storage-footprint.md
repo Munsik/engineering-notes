@@ -39,7 +39,7 @@ sidebar:
 | [General index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules) 문서의 `index.codec` | 최대 약 28% | `best_compression` 대 `default` codec |
 
 같은 logsdb라도 비교 대상이 `default` codec이면 절감률이 크게 나오고, 이미 `best_compression`을 쓰던 index와 비교하면 작게 나옵니다.
-내장 `logs@settings` component template도 `index.codec: best_compression`을 넣어 둡니다(로컬 9.5.5와 9.6.0에서 `GET _component_template/logs@settings`로 확인). integration template이나 직접 만든 template은 구성에 따라 다르므로, backing index의 실제 `index.codec`을 먼저 봅니다. 현재 standard index에서 `best_compression`으로 원문을 저장한다면 크기 비교표의 `std-bc`가 기준입니다.
+현재 로그를 쓰는 backing index에서 `include_defaults=true`로 [실제 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-settings)을 조회하세요. standard 인덱스가 `best_compression`으로 원문을 저장한다면 아래 표에서 `std-bc`를 기준으로 삼으세요.
 
 ## 저장 공간을 차지하는 네 가지 구조
 
@@ -54,7 +54,7 @@ sidebar:
 
 각 설정이 줄이는 대상이 다릅니다.
 
-- `best_compression`: stored fields 압축을 LZ4에서 ZSTD로 바꿉니다. 8.16에서 DEFLATE 대신 ZSTD로 바뀌었습니다([LogsDB storage evolution](https://www.elastic.co/observability-labs/blog/elasticsearch-logsdb-storage-evolution)). 나머지 구조는 그대로입니다.
+- [`index.codec`](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules)의 기본값은 저장 필드를 LZ4로 압축합니다. `best_compression`은 ZSTD를 씁니다. 기존 인덱스에서 코덱을 바꿔도 이전 세그먼트에는 병합 후에 적용됩니다.
 - synthetic `_source`: 원본 JSON을 저장하지 않고, 조회할 때 doc values와 stored field에서 다시 만듭니다([_source field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field#synthetic-source)).
 - `logsdb`는 이번 trial에서 `best_compression`, synthetic `_source`, `host.name`과 `@timestamp` 정렬을 함께 적용했습니다. 구독 조건에 따라 원문이 저장될 수 있고, `host.name`을 정렬에 쓸 수 없으면 기본 정렬에는 `@timestamp`만 남습니다([설정과 예외](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure)).
 - `logsdb_columnar`에서는 이번 실험의 `keyword` 필드를 기본적으로 색인하지 않고 doc values로 읽었습니다. 일반 객체는 평탄화합니다([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)).
@@ -193,7 +193,7 @@ sidebar:
 9.5.5와 9.6.0의 결과가 같았습니다. 결과 원본은 [`results/9.6.0/fidelity.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/fidelity.json)에 있습니다.
 
 - `logsdb`의 기본값인 `index.mapping.synthetic_source_keep: arrays`에서 이 문서의 IP 순서와 중복, `links`의 짝은 유지됐습니다. 하지만 `service.name` 키는 객체로 바뀌었습니다. [배열 유지 설정](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#logsdb-synthetic-source)이 모든 객체 구조의 보존을 보장하지는 않습니다.
-- standard index에 synthetic `_source`만 켜면 keep 기본값이 `none`이라 IP 배열이 정렬되고 중복이 사라졌습니다. DNS 응답처럼 순서와 중복이 의미 있는 필드는 이렇게 바뀝니다.
+- standard 인덱스에서 [기본 합성 설정](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)을 쓴 `std-syn`에서는 IP 주소가 정렬되고 중복이 사라졌습니다. 합성 원문은 매핑의 필드 이름을 따릅니다. 기본 동적 매핑에서는 점이 객체 경계를 나타내지만 `subobjects`를 끈 객체 안에서는 점이 필드 이름에 남습니다.
 - `logsdb_columnar`는 객체 배열의 짝을 복원할 수 없고, 매핑되지 않은 내용은 버립니다. 필드 하나만 원본을 보관하는 옵션(`synthetic_source_keep`, `store: true`)도 거부합니다. 짝이 중요한 객체 배열은 `nested`로 매핑해야 합니다([What columnar `_source` preserves](https://www.elastic.co/docs/reference/elasticsearch/columnar#columnar-source-fidelity)).
 
 `_source`를 그대로 읽는 소비자가 있다면 전환 전에 이 차이를 확인해야 합니다. reindex 대상 시스템, `params._source['a.b']`처럼 점 표기로 원본을 읽는 script, 원문 그대로 다른 시스템에 넘기는 연동이 대표적입니다.
@@ -201,6 +201,8 @@ sidebar:
 [9.6.0 trial의 별도 시험](https://github.com/Munsik/engineering-notes/tree/3b2e86b36a6b2c281aa28abbcb77e6cdf39aa63b/labs/editorial-103/ids-and-source)에서는 standard 인덱스의 두 keyword 필드 `route`와 `tags`에 각각 `["b","a","b"]`를 넣고 GET으로 읽었습니다. 두 회차 모두 stored는 두 배열을 그대로 돌려줬고 synthetic은 둘 다 `["a","b"]`로 바꿨습니다. `route`에만 `synthetic_source_keep: all`을 지정하면 그 필드만 원래대로 돌아옵니다. `tags`의 순서도 쓰는 프로그램이라면 전환을 미루세요. 이 시험에서는 logsdb의 기본 배열 설정을 쓰지 않았습니다.
 
 [소비자별 전환 조건](#key-takeaway)
+
+경로별 지연을 다시 계산할 때는 이름과 시간의 짝도 확인하세요. [자체 관리형 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/9c86b0f0067b5e6ea42123b8637f2a9cf3454768/labs/editorial-103/objects-and-receipts) standard 인덱스에 두 구간을 순서대로 넣었습니다. `z`는 10ms, `a`는 90ms였습니다. 기본 설정으로 합성한 원문에는 이름이 `[a, z]`, 시간이 `[10, 90]`으로 남았습니다. 두 배열을 위치로 맞추면 `a`에 10ms를 잘못 배정합니다. 원문을 저장하거나 합성할 때 `hops` 객체에 [`synthetic_source_keep: all`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)을 지정하자 두 번 모두 입력한 짝과 순서가 유지됐습니다. 이 설정의 추가 저장량은 따로 측정하세요.
 
 ## 라이선스와 index template에 따라 달라지는 것
 
@@ -324,13 +326,13 @@ POST logs-nginx.access-default/_rollover
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**배열 순서나 키 구조가 바뀌어 앱이 잘못된 결과를 내면 저장 공간이 줄어도 LogsDB 전환을 보류하세요.** 예제의 `logsdb` 검색 결과에서 DNS 응답 순서는 그대로였지만, `"service.name"`의 값은 최상위 키로 찾을 수 없고 `service` 객체 안에 있었습니다.
+**배열 순서나 키 구조가 바뀌어 앱이 잘못된 결과를 내면 LogsDB 전환을 보류하고 원문 저장을 유지하세요.**
 
-현재 설정과 후보 설정으로 같은 로그를 색인하세요. 앱별로 선택한 경로나 읽어 온 값을 기록해 대조하세요. 출력이 다르면 원문 저장을 유지하고, 모든 앱이 두 설정에서 기대한 결과를 낼 때만 전환을 다시 검토하세요.
+앱 담당자는 먼저 같은 로그를 현재 설정과 후보 설정에 넣고 각 앱이 읽은 값과 선택한 경로를 기록하세요. 검색 시험에서 `logsdb`는 DNS 응답 순서를 유지했지만 최상위 키 `"service.name"`의 값 `"checkout"`은 `service` 객체 안으로 옮겨 갔습니다. 앱이 두 구조에서 모두 기대한 결과를 내면 키 변경만으로 전환을 막을 이유는 없습니다.
 
-이미 `best_compression`으로 원문을 저장한다면 예산에 64.8% 절감을 적용하지 마세요. 9.6.0 Trial의 `base` 2회차에서 `logsdb`는 문서당 117.90바이트로, 기본 압축(334.79바이트)보다 64.8%, `best_compression`(213.43바이트)보다 44.8% 작았습니다.
+보관 기간을 두 배로 늘리려는 운영자는 실제 `index.codec`과 `_source` 모드를 기록하고 같은 입력과 병합 조건에서 문서당 primary 바이트를 재세요. 하루 문서 수와 설정별 문서당 바이트가 일정하면 후보의 문서당 바이트가 현재의 절반 이하여야 같은 용량에 들어갑니다.
 
-예산을 잡기 전에 두 설정에 실제 적용된 `index.codec`과 `_source` 모드를 기록하고 같은 병합 조건에서 문서당 바이트를 재세요. 절감률의 분모는 현재 설정의 문서당 바이트입니다. 하루 문서 수와 설정별 문서당 바이트가 일정하다고 가정해 보세요. 같은 primary 용량으로 보관 기간을 두 배로 늘리려면 50% 이상 줄여야 합니다. 44.8%로는 부족합니다.
+9.6.0 Trial 2회차에서 합성 로그 `base`의 64.8% 절감은 기본 압축 대비 수치입니다. 이미 `best_compression`으로 원문을 저장한다면 `logsdb`의 절감률은 `base`에서 44.8%로 부족하고 `fields200`에서 52.4%로 충분합니다. 모든 앱이 기대한 결과를 내고 실제 로그를 대표하는 입력으로 용량 목표를 충족하면 전환을 다시 검토하세요.
 
 </aside>
 
