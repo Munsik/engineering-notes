@@ -1,7 +1,7 @@
 ---
 title: "Detecting Agent Builder failures with tool and chat spans"
 description: "Two requests with a string argument in 9.6.0 produced chat span errors and no tool spans. Check the caller’s records when a trace is missing."
-translatedFrom: 447b38a4689093a9a72ed4730688216e4b90733c
+translatedFrom: 97044d3f0051c3472d38f87e410789cf5ba621a1
 sidebar:
   label: 11. Agent traces and alerts
   order: 11
@@ -50,7 +50,7 @@ To [select a conversation round](https://www.elastic.co/docs/explore-analyze/ai-
 
 What can you tell from a new space with the defaults in place? The [trace settings](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/collect-traces) let you control these details separately.
 
-- **Message content** is off by default. In this test, `attributes.gen_ai.input.messages` was `"[]"`. Separate switches control user prompts, model responses, system instructions and tool call details.
+- **Message content** is off by default. We kept no record of the `attributes.gen_ai.input.messages` value from this test. Separate switches control user prompts, model responses, system instructions and tool call details.
 - **Tool names** remain visible for built-in tools. All custom tools share the name `execute_tool custom` by default. Enabling `agentBuilder:tracing:includeRealNames` separates them by name. It can also expose tool definitions and descriptions, agent and workflow names, and conversation titles.
 - **Conversation IDs** appear as stable 16-character hashes by default. To record the actual UUID, use `agentBuilder:tracing:includeRealIds`. This also affects agent and workflow IDs. A separate setting, `agentBuilder:tracing:includeUserData`, controls user IDs and usernames.
 
