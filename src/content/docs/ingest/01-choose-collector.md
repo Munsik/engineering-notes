@@ -37,7 +37,7 @@ Logstash의 기본값은 `queue.type: memory`입니다. 정식 출시된 [PQ](ht
 
 [Agent 내장 Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)는 Stack 9.2부터 정식 출시(GA)됐습니다. 9.2에서는 Elasticsearch 출력으로 자체 모니터링 데이터를 보낼 때 기본으로 사용합니다. [OpenTelemetry input package](https://www.elastic.co/docs/reference/fleet/otel-integrations)는 Stack 9.2부터 미리 보기(Preview) 기능입니다. Fleet 관리 Agent나 `elastic-agent.yml`을 쓰는 standalone Agent에 적용합니다. [Collector 전용 구성](https://www.elastic.co/docs/reference/edot-collector)에서는 이 패키지를 쓸 수 없고 [Fleet에도 등록할 수 없습니다](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector#collector-comparison). 예를 들어 Collector 전용 구성의 syslog receiver는 [Agent 9.6.0](https://www.elastic.co/docs/release-notes/elastic-agent)에서 추가됐습니다.
 
-## 공식 reference architecture
+## 어떤 경로를 고를까
 
 [Elastic 수집 구성](https://www.elastic.co/docs/manage-data/ingest/ingest-reference-architectures)을 기준으로 경로를 좁힙니다.
 
@@ -67,11 +67,17 @@ Logstash의 기본값은 `queue.type: memory`입니다. 정식 출시된 [PQ](ht
 | OpenTelemetry 트레이스 | 기존 Collector 또는 Agent 내장 Collector | 수신기와 exporter 설정, 실패한 전송 기록 |
 | 기존 Kafka 토픽 | [Kafka Log Consumer](https://www.elastic.co/docs/reference/integrations/kafka_log) | 소비자 그룹별 offset과 토픽에서 가장 오래된 레코드 |
 
-위 표에서 링크한 네 패키지의 구독 등급은 Basic입니다. Kibana 9.x의 최소 버전은 Filestream 2.5.1이 9.4.0, HTTP Endpoint 2.5.1과 Kafka Log Consumer 2.1.3이 9.0.0입니다. CEL 1.21.1은 9.3 계열에서 9.3.6, 9.4 계열에서 9.4.2부터 사용할 수 있습니다. 기존 Custom Logs(Deprecated)에서 Filestream으로 옮기면 읽은 위치가 이전되지 않아 파일을 다시 읽습니다.
+위 표에서 링크한 네 패키지의 구독 등급은 Basic입니다. Kibana 9.x의 최소 버전은 Filestream 2.5.1이 9.4.0, HTTP Endpoint 2.5.1과 Kafka Log Consumer 2.1.3이 9.0.0입니다. CEL 1.21.1은 9.3 계열에서 9.3.6, 9.4 계열에서 9.4.2부터 사용할 수 있습니다.
 
-Kafka에서 두 수집기가 같은 `group_id`를 쓰면 파티션을 나눠 읽습니다. 양쪽이 전체를 읽어야 한다면 그룹을 분리하세요. [Agent의 Kafka 출력](https://www.elastic.co/docs/reference/fleet/kafka-output)에서 이벤트 생성 시각을 보존 기준으로 쓰면 오래 밀린 로그가 도착 직후 보존 기한을 넘길 수 있습니다. 가장 오래된 미전송 이벤트로 재생 범위를 확인하세요.
+서버 파일을 수집한다면 [Filestream의 파일 식별 조건과 전환 주의 사항](https://www.elastic.co/docs/reference/integrations/filestream)을 먼저 보세요. 기본 설정에서는 파일이 1,024바이트 이상이 돼야 읽기 시작합니다. 줄바꿈까지 512바이트인 로그 한 줄만 쓰고 닫은 파일이라면 수집 큐에 들어가기 전부터 빠질 수 있습니다. 짧은 파일을 얼마나 자주 교체하는지 확인하세요. `Fingerprint length`를 바꾸면 파일을 식별하는 기준도 달라집니다.
 
-## Decision tree
+[독립형 Filebeat 9.5.5의 filestream 입력](https://github.com/Munsik/engineering-notes/tree/f72ed2c811cf76d6b420bf588a6972df3c677563/labs/editorial-103/rules-and-short-files)에서 같은 파일에 512바이트씩 한 줄을 추가하고 매번 6초 뒤 콘솔을 확인했습니다. 처음 512바이트에서는 두 번 모두 출력이 없었습니다. 1,024바이트에서 누적 출력은 각각 두 줄과 한 줄이었습니다. 파일이 읽기 기준을 넘더라도 곧바로 모든 줄이 보인다고 가정하지 마세요. 별도 시험 두 번에서는 세 번째 줄을 쓴 뒤 약 6초에 한 줄, 약 18초에 세 줄 모두 보였습니다. 처음 두 시험에서는 그때까지 기다리지 않아 나머지 줄이 어떻게 됐는지 모릅니다. 최종 저장 여부는 저장소에서 따로 확인하세요.
+
+기존 Custom Logs(Deprecated)에서 옮길 때는 읽은 위치가 넘어오지 않아 같은 파일을 다시 읽을 수 있습니다. 한 번의 정책 변경으로 기존 입력을 빼고 새 입력을 추가하면 전환 중에 일부 로그가 빠질 수도 있습니다. 원본을 남겨 두고 전환 전후의 송신 순번을 저장된 순번과 대조하세요.
+
+Kafka에서 두 수집기가 같은 `group_id`를 쓰면 파티션을 나눠 읽습니다. 양쪽이 과거 기록까지 모두 읽어야 한다면 그룹을 분리하고 [각 그룹의 시작 위치](https://www.elastic.co/docs/reference/integrations/kafka_log)와 파티션별로 남아 있는 가장 오래된 레코드를 확인하세요. [Agent의 Kafka 출력](https://www.elastic.co/docs/reference/fleet/kafka-output)에서 이벤트 생성 시각을 보존 기준으로 쓰면 오래 밀린 로그가 도착 직후 보존 기한을 넘길 수 있습니다. 가장 오래된 미전송 이벤트로 재생 범위를 확인하세요.
+
+## 복구 조건으로 경로 좁히기
 
 ```mermaid
 flowchart TD
@@ -90,7 +96,7 @@ flowchart TD
 
 [Filebeat의 파일 교체와 삭제 제약](https://www.elastic.co/docs/reference/beats/filebeat/how-filebeat-works)을 참고해 [수집 중단과 복구](../03-no-gap-ingest/)에서 파일과 큐의 보관 조건을 점검하세요. 장비 로그는 [UDP syslog](../04-syslog-udp/)에서 첫 수신 전 유실을 확인하세요.
 
-## 자주 보는 잘못된 조합
+## 교체 전에 확인할 세 가지
 
 - **수신기 두 대를 둔 뒤 기존 큐를 폐기합니다.** 새 이벤트가 두 번째 노드에 도착해도 첫 노드의 PQ에 미전송 건이 남을 수 있습니다. 교체 전에 큐 잔량과 저장 ID를 확인하세요.
 - **API 폴링 정책을 그대로 복사합니다.** 두 Agent가 같은 범위를 독립적으로 읽으면 중복이 생깁니다. 담당 범위를 나누거나 한 대만 활성화하세요.
@@ -123,7 +129,7 @@ flowchart TD
 
 송신 목록에 `a`와 `b`가 한 번씩 있습니다. 검색 결과가 두 건이면 원본을 지워도 될까요?
 
-[별도 실험](https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets)에서 자체 관리형 Elasticsearch 9.6.0 Basic 환경 두 곳에 각각 일반 index를 만들었습니다. 문서 `_id`는 저장할 위치를, `event`는 송신 ID를 나타냅니다. 처음 두 문서를 만든 뒤 [Index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)로 `_id=2`만 덮어썼습니다. 이 API로 data stream의 기존 문서를 같은 방식으로 갱신할 수는 없습니다.
+[별도 실험](https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets)에서 자체 관리형 Elasticsearch 9.6.0 Basic 환경 두 곳에 각각 일반 index를 만들었습니다. 이 인덱스에서 `_id`는 문서 식별자이고 `event`는 송신 ID입니다. 처음 두 문서를 만든 뒤 [Index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)로 `_id=2`만 덮어썼습니다. 이 API로 data stream의 기존 문서를 같은 방식으로 갱신할 수는 없습니다.
 
 | 실험자가 한 작업 | 검색한 `event` 값(문서 1 / 2) | 송신 목록과 비교 |
 | --- | --- | --- |
@@ -145,7 +151,7 @@ flowchart TD
 
 [Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions) 같은 일반 인덱스에 기본 라우팅으로 ID가 `b`인 문서를 한 건씩 보냈습니다. 수량을 1, 1, 2로 바꿔 가며 Bulk API의 `create`를 요청했습니다. HTTP 응답은 모두 200이었고 항목별 상태는 201, 409, 409였습니다. 매번 GET으로 읽은 수량은 1이었습니다. 두 번의 충돌 중 마지막에만 보낸 수량과 저장된 수량이 달랐습니다. [같은 ID가 이미 있다는 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-create)만으로 실제 출고 수량은 알 수 없습니다. 원본을 보관하세요. 송신 기록과 저장된 값을 대조하고, 다르면 어느 값이 맞는지 확인한 뒤 정정하세요.
 
-그렇다면 `errors: false`만 확인하고 원본을 지워도 될까요? 주문 a와 점검 신호 b를 모두 보관해야 하는데 [`drop` 프로세서](https://www.elastic.co/docs/reference/ingest-processor/drop-processor)가 점검 신호를 버리도록 설정돼 있었습니다. [자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null) 확인했습니다. 두 회차 모두 a는 201 `created`, b는 200 `noop`이었고 검색에는 a만 나왔습니다. 이 시험에서는 다른 처리가 없어 b만 파이프라인 없이 다시 보내자 두 건이 각각 하나씩 남았습니다. 운영 환경에서는 먼저 폐기 조건을 확인하세요. 승인된 폐기라면 재전송하지 마세요. [핵심 판단](#key-takeaway)
+그렇다면 `errors: false`만 확인하고 원본을 지워도 될까요? 주문 a와 점검 신호 b를 모두 보관해야 하는데 [`drop` 프로세서](https://www.elastic.co/docs/reference/ingest-processor/drop-processor)가 점검 신호를 버리도록 설정돼 있었습니다. [자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null) 확인했습니다. 두 회차 모두 a는 201 `created`, b는 200 `noop`이었고 검색에는 a만 나왔습니다. 이 시험에서는 다른 처리가 없어 b만 파이프라인 없이 다시 보내자 두 건이 각각 하나씩 남았습니다. 운영 환경에서는 먼저 폐기 조건을 확인하세요. 승인된 폐기라면 재전송하지 마세요.
 
 [핵심 판단](#key-takeaway)
 
@@ -156,9 +162,11 @@ flowchart TD
 
 **수집 경로를 정할 때는 장애가 나도 누가 어느 복사본을 다시 보낼 수 있는지 확인하세요.**
 
-원본을 다시 읽을 수 있고 직접 연결과 기본 처리가 가능하면 Agent 직접 전송부터 시험하세요. 한 번만 보내는 UDP 장비라면 수신 큐를 늘려도 큐에 도착하지 않은 이벤트는 복구할 수 없습니다. 이 유실을 허용할 수 없다면 송신 측에 보관과 수신 확인이 필요합니다.
+원본을 다시 읽을 수 있고 직접 연결과 기본 처리가 가능하면 Agent 직접 전송부터 시험하세요.
 
-파일을 끝까지 읽었어도 미전송 로그가 교체할 수집기의 메모리에만 남았다면 원본을 지우지 마세요. 같은 시간대의 송신 ID와 저장된 ID를 대조하고, ID가 충돌했다면 값도 확인하세요. `a, b` 대신 `a, a`가 보이면 원본 삭제를 보류하세요. 지연이나 재시도가 끝나도 `b`가 없으면 남은 복사본으로 복구하고 `a` 중복을 처리한 뒤 다시 대조하세요. 복사본이 없다면 누락을 기록하세요. 기대 ID를 확인할 기록이 없으면 수집 완료 여부는 미확인으로 남깁니다.
+**수신 큐에 도착하기 전에 사라진 UDP 이벤트는 큐를 늘려도 복구할 수 없습니다.** 장비가 한 번만 보내고 사본을 남기지 않는다면 재전송할 원본이 없습니다. 유실을 허용할 수 없다면 먼저 장비에서 수신 확인을 받을 때까지 원본을 보관하고 다시 보낼 수 있는지 확인하세요.
+
+파일을 끝까지 읽었어도 미전송 로그가 교체할 수집기의 메모리에만 남았다면 원본을 지우지 마세요. 수집 담당자는 같은 시간대에 보관해야 할 송신 ID와 저장된 ID를 대조하고, ID가 충돌했다면 값도 확인하세요. 폐기가 승인된 이벤트는 재전송에서 제외하세요. `a, b` 대신 `a, a`가 보이면 원본 삭제를 보류하세요. 지연이나 재시도가 끝나도 `b`가 없으면 남은 복사본으로 복구하고 `a` 중복을 처리한 뒤 다시 대조하세요. 복사본이 없다면 누락을 기록하세요. 기대 ID를 확인할 기록이 없으면 수집 완료 여부는 미확인으로 남깁니다.
 
 </aside>
 

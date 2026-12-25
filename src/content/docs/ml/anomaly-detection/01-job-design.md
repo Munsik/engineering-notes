@@ -19,7 +19,7 @@ sidebar:
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
-구독표에서 이상 탐지와 시계열 예측은 Platinum과 Enterprise 항목입니다. 작업 생성 권한과 ML 용량도 따로 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-24)
+구독표에서 이상 탐지와 시계열 예측은 Platinum과 Enterprise 항목입니다. 작업 생성 권한과 ML 용량도 따로 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-25)
 :::
 
 [핵심 판단](#key-takeaway)
@@ -35,29 +35,29 @@ sidebar:
 | 경보 기준을 숫자로 정할 수 있다(디스크 사용률 90% 이상, 인증서 만료 7일 전) | 임계값 규칙 | 기준이 분명하면 학습이 필요 없고, 왜 울렸는지 설명하기도 쉽습니다. |
 | 계약이나 규정에 판정 기준값이 명시돼 있다 | 임계값 규칙 | 명시된 값과 관측값을 직접 비교합니다. [이상 점수](../04-reading-results/#score가-정해지는-방식)는 과거 이상에 따라 달라져 기준값 초과 여부를 알려 주지 않습니다. |
 | 사용자 영향 기준의 목표(가용성, 응답 시간)를 관리하고 싶다 | SLO | 목표 대비 error budget이 얼마나 빨리 줄어드는지(burn rate)로 판단하는 게 맞습니다. |
-| 시간대와 요일에 따라 정상 값이 달라 고정값을 정할 수 없다 | anomaly detection | 주기성을 알아서 배웁니다. |
+| 시간대와 요일에 따라 정상 값이 달라 고정값을 정할 수 없다 | anomaly detection | [학습에 쓴 기간](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)에 반복되는 패턴이 있는지 확인하세요. |
 | entity가 많아서 사람이 entity마다 기준을 정할 수 없다(호스트 수백 대, 설비, 사용자) | anomaly detection | `partition`으로 entity마다, `over`로 집단 대비로 봅니다. |
-| 무엇이 이상인지 미리 정의할 수 없다(처음 보는 로그 패턴, 드문 process) | anomaly detection | `rare`와 categorization이 이 용도입니다. |
+| 드문 프로세스나 로그 유형을 찾고 싶다 | 이상 탐지 | 프로세스 이름처럼 이미 구분되는 값에는 [`rare`](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)를 씁니다. 로그 본문만 있다면 [메시지 분류](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)로 유형을 묶은 뒤 드문 유형을 찾습니다. |
 | 이제 막 수집을 시작해 과거 데이터가 부족하다 | 우선 임계값 규칙으로 감시 | 주기가 있다면 [3주를 넘는 데이터](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting)로 시작해 [과거 사례를 검증](../02-bucket-span-and-data/#학습에-필요한-데이터-양)합니다. |
 | 특정 사건이 한 번이라도 나오면 바로 알아야 한다(특정 에러 코드, 특정 계정 로그인) | 조건 rule | 한 건 발생 자체가 사건이라면 확률 모델이 필요 없습니다. |
 
-실제로는 하나만 고르는 경우가 드뭅니다. 기준이 분명한 부분은 임계값 rule로, 기준을 정하기 어려운 부분은 anomaly detection으로 나눠 맡깁니다.
+기준이 명확한 사건에는 조건 규칙을 쓰고 평소와 다른 변화를 찾을 때는 이상 탐지를 함께 쓸 수 있습니다.
 [09장](../09-manufacturing-aiops/)도 업무상 의미 없는 낮은 사용률은 custom rule로 걸러 내고, 그 위에서 평소와 다른 변화만 anomaly detection으로 봅니다.
 
-처음 시작한다면 핵심 지표 하나로 single metric job부터 만들어 결과를 보고, 그다음에 multi-metric job이나 split을 늘리는 순서를 공식 문서도 권합니다.
+첫 작업은 핵심 지표 하나로 시작하세요. 결과를 보고 다른 지표를 함께 볼지, 사용자별로 나눌지 결정하세요.
 
 ## 구성 요소
 
 Anomaly detection은 시계열을 일정한 시간 단위(bucket)로 잘라 요약한 다음, 그 값이 과거 패턴에서 얼마나 벗어났는지를 확률로 따집니다.
-사용자가 정하는 건 "무엇을 어떤 단위로 볼지"까지입니다. 주기성을 찾고 변화에 적응하는 일은 알고리즘이 알아서 합니다.
+학습 기간에 평일 기록밖에 없다면 주말까지 같은 패턴이 반복된다고 가정하지 마세요. 주말 기록도 확보한 뒤 과거 사건이 어떻게 나타나는지 확인하세요.
 
 | 구성 요소 | 하는 일 | 알아 둘 점 |
 | --- | --- | --- |
 | datafeed | Elasticsearch에서 데이터를 읽어 작업에 넘깁니다. `query`로 대상을 고르고 `frequency`, `query_delay`, `aggregations`를 설정합니다. | [작업 하나에 datafeed를 최대 하나까지](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed) 연결할 수 있습니다. |
 | bucket span | 데이터를 요약하고 모델링하는 시간 단위입니다. [생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)의 기본값은 `5m`입니다. | 입력 간격과 필요한 경보 시점에 맞추세요. datafeed에서 날짜 히스토그램을 쓰면 `bucket_span`은 그 집계 간격의 정수배여야 합니다. |
 | [detector](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) | 분석 함수와 분할 기준을 정합니다. 평균을 구할 때는 `field_name`에 측정값 필드를 지정합니다. | `high_count`는 이벤트를 세므로 `field_name`을 생략합니다. |
-| influencer | 이상의 원인으로 의심할 만한 field입니다. 보통 `by`, `over`, `partition` field를 넣고, detector에 없는 field를 넣어도 됩니다. | detector가 여러 개라면 influencer를 두는 게 좋습니다. 결과를 entity별로 모아 주기 때문입니다. |
-| model | 과거 패턴을 담은 baseline입니다. job이 열려 있는 동안 메모리에 올라가 계속 갱신됩니다. | `model_memory_limit`은 job마다 하나입니다. |
+| [influencer](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs) | 이상이 나타났을 때 조사할 필드입니다. 여러 탐지기에 공통으로 영향을 준 값을 찾는 데 씁니다. | 사용자 ID를 여기에만 넣어도 사용자별 기준선이 생기지는 않습니다. |
+| 모델 | 과거 패턴을 학습한 기준선입니다. | 작업을 열어 둔 시간과 실제로 학습한 기간을 구분하세요. 처리한 데이터의 시각을 확인하세요. |
 
 :::caution[작업을 새로 만들어야 하는 경우]
 [작업을 생성](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)할 때 정한 `bucket_span`과 분석 함수, 분할 필드는 나중에 바꿀 수 없습니다. 이 중 하나를 바꾸려면 작업을 복제하거나 새로 만들고 같은 과거 데이터로 다시 학습하세요.
@@ -101,7 +101,7 @@ Kibana에서 [작업 유형](https://www.elastic.co/docs/explore-analyze/machine
 | job 단위 | `model_memory_limit`, 결과 index, model snapshot, calendar | 메모리 한도 하나를 detector들이 나눠 씁니다. calendar event도 job 안의 모든 detector에 걸립니다. |
 | job 단위 | forecast | [공식 제약](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-limitations)에 따르면 `over_field_name`을 쓰는 작업과 `rare`, `time_of_day` 등의 함수가 있는 작업은 예측을 지원하지 않습니다. |
 | detector마다 | `function`, `field_name`, `by`, `over`, `partition` | detector마다 다른 질문을 던질 수 있습니다. |
-| detector마다 | `custom_rules`, `exclude_frequent`, `use_null` | noise 처리는 detector별로 다르게 가져갈 수 있습니다. |
+| detector마다 | `custom_rules`, `exclude_frequent`, `use_null` | 함수별 제약을 확인하세요. [`rare`와 `freq_rare`](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)에서 관측값 조건은 쓸 수 없습니다. 시간 조건은 아래의 작업 생성 결과를 확인하세요. Elastic은 두 함수에 `exclude_frequent`를 함께 쓰지 않도록 권합니다. |
 
 ### 두 방식 비교
 
@@ -175,7 +175,11 @@ record 수가 많을 때는 같은 시각에 어떤 지표가 함께 반응했�
 
 [`rare`와 `freq_rare`](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)에서는 `by`로 드문 값을, `over`로 비교할 대상을 지정합니다. 두 함수 모두 `by`가 필요합니다. `rare`는 `over`를 생략하면 시간에 걸쳐 드물게 나타나는 값을 찾습니다. `freq_rare`에는 `over`도 필수입니다.
 
-예를 들어 `by`를 응답 코드, `over`를 클라이언트 IP로 정해 보세요. 소수의 IP에서만 나타나는 코드 한 종류가 한 IP에서 20번 나왔다고 가정해 보세요. 이 IP에서 `rare`는 드문 코드 1종을, `freq_rare`는 발생 횟수 20회를 셉니다.
+예를 들어 `by`를 응답 코드, `over`를 클라이언트 IP로 정하세요. 집단에서 드문 코드 한 종류가 한 구간에 같은 IP에서 20번 나왔다면 `rare`는 한 종류를, `freq_rare`는 20회를 셉니다. 이 숫자만으로 이상 점수를 알 수는 없습니다.
+
+[드문 값의 학습](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)에는 일반적인 데이터에서 최소 20개 구간이 필요합니다. 15분씩 20개면 5시간입니다. [집단 분석에서는 구간별 참여자 수에 따라 더 빨리 학습할 수도 있습니다](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting). 5시간 뒤에 경보가 나온다는 뜻은 아닙니다. 특정 코드가 처음 나타날 때부터 대응해야 한다면 그 코드를 직접 확인하는 규칙을 두세요.
+
+[희귀 함수 안내](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)는 조건이 있는 규칙을 지원하지 않는다고 설명하지만, [작업 생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)의 `applies_to`에는 시간 조건을 허용하는 예외가 있습니다. [자체 관리형 9.6.0 Trial에서 확인했습니다](https://github.com/Munsik/engineering-notes/tree/f72ed2c811cf76d6b420bf588a6972df3c677563/labs/editorial-103/rules-and-short-files). 같은 5분 구간에 응답 코드를 `by`, IP를 `over`로 두고 `skip_result` 규칙을 추가했습니다. `actual > 1`이면 `count` 작업만 생성됐고 `rare`와 `freq_rare`는 HTTP 400을 반환했습니다. 추가 시험 두 번에서 `time > 1`로 바꾸자 세 작업 모두 생성됐습니다. 이 값은 조건의 허용 여부를 확인하기 위한 예시입니다. 실제로 결과가 제외되는지는 시험하지 않았습니다.
 
 [집단 분석](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-populations)에서 업무가 다른 사용자를 한데 묶으면 평소 업무량 차이를 이상으로 오인할 수 있습니다. 이때는 datafeed의 query로 비교 대상을 좁히거나 `partition`으로 집단을 나누세요.
 
@@ -191,9 +195,9 @@ record 수가 많을 때는 같은 시각에 어떤 지표가 함께 반응했�
 
 [합성 다운로드 기록](https://github.com/Munsik/engineering-notes/tree/ec7ed0cbb70c20b4269c04e19328614ac64eb23f/labs/editorial-103/counters-and-partitions)으로 두 설정을 비교했습니다. 14일 동안 매시간 A는 10건, B는 70건을 받았고 다음 한 시간에는 각각 40건을 받았습니다. 두 작업 모두 `user.id`를 조사 필드로 두고 한쪽만 사용자별로 나눴습니다.
 
-급증한 시간까지만 입력하자 두 작업 모두 26,960건을 처리했지만 해당 시간의 확정 이상 기록은 없었습니다. 평소와 같은 한 시간을 덧붙여 27,040건을 처리하자 두 작업 모두 급증한 시간의 확정 버킷에 80건을 집계했습니다. 전체를 분석한 작업에는 이상 기록이 없었고, 사용자별로 나눈 작업에만 A의 기록 한 건이 남았습니다. 실제 값은 40건, 모델의 평소 값은 약 10.01건이었습니다.
+급증한 시간까지만 입력하자 두 작업 모두 26,960건을 처리했지만 해당 시간의 확정 이상 기록은 없었습니다. 평소와 같은 한 시간을 덧붙이고 datafeed 종료 시각도 한 시간 늦춰 27,040건을 처리하자 두 작업 모두 급증한 시간의 확정 버킷에 80건을 집계했습니다. 전체를 분석한 작업에는 이상 기록이 없었고, 사용자별로 나눈 작업에만 A의 기록 한 건이 남았습니다. 실제 값은 40건, 모델의 평소 값은 약 10.01건이었습니다.
 
-두 조건을 각각 두 번 확인했습니다. 마지막 시간에 이상 기록이 없으면 먼저 그 시간의 확정 버킷이 있는지 확인하세요. 이 결과만으로 다른 작업에서도 한 시간을 더 기다리면 된다고 볼 수는 없습니다.
+두 조건을 각각 두 번 확인했습니다. 마지막 시간에 이상 기록이 없으면 먼저 그 시간의 확정 버킷이 있는지 확인하세요. 관측값과 종료 시각을 함께 바꿨으므로, 종료 시각만 늦춰도 같은 결과가 나올지는 알 수 없습니다.
 
 [조사할 필드](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)가 detector에 없어도 됩니다. datafeed의 query를 쓰면 해당 필드와 detector 필드가 같은 문서에 있어야 합니다. 집계를 쓰면 조사할 필드를 집계 결과에 포함하세요. 서로 다른 index에서 두 필드를 가져올 때는 양쪽의 시간 필드 이름도 같아야 합니다.
 필요하면 datafeed의 [`runtime_mappings`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)로 조사할 필드를 만들 수 있습니다.
