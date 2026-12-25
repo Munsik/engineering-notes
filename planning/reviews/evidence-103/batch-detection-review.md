@@ -84,3 +84,9 @@
 [두 초안의 모델 응답](section52-detection-drafts.jsonl)과 마지막 원고의 [전이 단답](../../../labs/editorial-103/reader/transfer/responses.jsonl) 및 [설명형](../../../labs/editorial-103/reader/transfer/explain.jsonl)을 구분했다. 마지막에는 두 언어 모두 두 형식에서 Y였다. 자유 응답은 한영 모두 필요한 기록을 일부만 언급했다. 한국어 반론 응답에는 재발 여부 판단까지 덧붙인 대목이 있어 적용 범위에 주의한다. 별도 시험을 명시하고 활성 통지와 회복, 첫 평가와 실제 수신을 구분했으며 증거가 없을 때의 담당자와 보류 해제 조건까지 본문에 남겼다. 두 언어의 발췌만으로도 확인할 수 있어 C26의 기존 판정을 유지한다. 실제 초독자가 같은 판단을 내리는지는 별도 검증한다.
 
 기존 검토의 출처 스냅샷은 [e2c89ed의 기록](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/planning/reviews/evidence-103/batch-detection-sources.tsv)에 남아 있다. 현재 표는 이번 대조본이다.
+
+## 2026-12-26 · 반복 범위와 요점 판정 재심
+
+- V04 detection/03-silencing.md · 문서상 동작(정의), ECH 9.6.0 1회 관측·로컬 9.6.0 교차 구간·Kibana 9.6.0 태그 소스(구현)를 나눠 출처를 달았다. 효과 주장이 없다. [114회차](batch114-review.md)
+- V09 detection/03-silencing.md · 한영 요점의 결정·사례·첫 기록·전환 조건이 같다. 기대 Y인 전이 질문에 31b 단답·설명형과 gemma4:latest 자유 단답·제한 응답이 한영 Y로 두 회차 같았다. 모델 대리 독해이며 실제 독자는 미확인이다.
+- V11 detection/03-silencing.md · 시간 경계·부정·보류·단위·사례 ID를 대조했고 대응 C 기준(C25, C33~38, C44~50)이 모두 E 또는 N이다. 320·1280px 한영 일반 진입, 요점 직행, 언어 전환, 표를 확인했다. 실제 독자, 편집 승인과 공개는 미확인이다.

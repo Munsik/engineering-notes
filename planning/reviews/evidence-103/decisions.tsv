@@ -583,7 +583,7 @@ ml/anomaly-detection/03-memory-and-scale.md	C13,C21,C42,C43,C44	E	batch109-revie
 ingest/02-where-to-parse.md	C21,C42,C43,C44	E	batch109-review.md · 외부 35개 링크와 링크 문장 36곳, 기본값 29건, 사실 문장을 대조해 재실행 방지 범위와 타입 충돌·필드 한도 문장을 좁혔다.
 ingest/02-where-to-parse.md	C13	P	batch109-review.md · 재처리 실험의 항목별 bulk 응답, 실패 ID, 문서별 변환 전후 값, 9.5.5 버전 응답, Streams 화면 원본이 없다. 저장된 9.6.0 실패 기록 두 회차가 바이트까지 같다.
 ml/anomaly-detection/05-noise-and-exceptions.md	C21,C42,C43,C44	E	batch110-review.md · 외부 34개 URL, 기본값 31건, 사실 문장 75행, 수치 16건을 대조했다. 되돌리기의 job 닫기 조건을 API 경로로 좁혀 공식 문서를 연결하고 영어 exclude_frequent 표현을 문서에 맞췄다.
-ml/anomaly-detection/05-noise-and-exceptions.md	C26	P	batch110-review.md · 한영 요점은 같지만 기대 Y인 전이 질문에 31b 진단이 한국어 U, gemma4:latest 설명형이 한영 U였다. 105회차 판정 조건을 충족하지 못했다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C26	P	batch110-review.md · 한영 요점은 같지만 기대 Y인 전이 질문에 31b 진단이 한국어 U, 31b 설명형이 한영 U였다. 105회차 판정 조건을 충족하지 못했다.
 search/01-query-languages.md	C21,C26,C42,C43,C44	E	batch110-review.md · 외부 링크와 기능표 모든 셀, 기본값, 사실 문장, 수치 12건을 대조했다. 대시보드·SLO 범위를 좁히고 Security 규칙 문서 3개, Watcher Serverless 미지원, 시간대 설정 9.6 조건을 반영했다. 원 기록 없는 모의 시험은 코드 동작으로 좁혔다. 요점 편집 대조와 31b 진단이 한영 N이다.
 data/03-storage-footprint.md	C21,C26,C42,C43,C44	E	batch111-review.md · 외부 44개 URL, 사실 문장 115건, 기본값 23건을 대조해 host 수, 회차별 배수, 정렬 표 범위, 구조별 크기를 원본에 맞추고 근거 링크 세 곳을 바로잡았다. 요점 편집 대조와 31b 진단이 한영 Y다.
 data/03-storage-footprint.md	C13	P	batch111-review.md · 수치 47건은 원본과 일치하지만 9.5.5 Basic 응답, 정렬 표 1·2·4행 원본, Hosted 9.6.0 원응답, 지연 개별 표본, fidelity 반복 회차가 없다.
@@ -596,3 +596,8 @@ change/11-upgrade-95-96.md	C21,C42,C43,C44	E	batch113-review.md · 외부 21개 
 change/11-upgrade-95-96.md	C12,C13	P	batch113-review.md · 9.5.7 minimum.enabled 400, lookup, binary 행, preferfalse, ECH 결과가 한 회차나 같은 호스트 순차 실행이고 환경·라이선스 응답과 첫 회차 집계 방법이 없다.
 ingest/06-flow-dashboard.md	C21,C26,C42,C43,C44	E	batch113-review.md · 외부 39개 링크와 필드 이름, 알림 조건, 사실 문장을 대조했다. INCREASE 설명과 그림 설명을 바로잡고 lab 메모뿐인 두 관찰을 확인 필요로 표시했다. 요점 편집 대조와 31b 진단이 한영 Y다.
 ingest/06-flow-dashboard.md	C45	P	batch113-review.md · Agent 9.5.3 지표 위치, acked 중복 보고와 TO_LONG 비교 관찰, 그림 2의 시각은 원 시계열이나 응답이 없다.
+detection/03-silencing.md	C21,C42,C43,C44	E	batch114-review.md · 링크 27개와 링크 문장 31건, 기본값·API 필드를 v9.6.0 소스와 대조했다. ECH 단일 실행, 구간 교차 방식, suppress 시각, reason 문구 주의를 바로잡았다.
+detection/03-silencing.md	C12,C13	P	batch114-review.md · ECH 실험이 한 번씩이고 요약 JSON만 있다. 로컬 scope 비교는 구간 길이와 평가 시점이 함께 달라 설정 하나만 바꾼 비교가 아니다.
+search/03-esql.md	C21,C42,C44	E	batch114-review.md · 외부 40개 페이지와 앵커, 저장소 링크 25개, 수치 78건을 대조했다. COUNT_DISTINCT 출처, 근사 STATS 구독, query logging 위치, 그림 설명, 실험 F 단일 실행, 복구 전 오류율 조건을 바로잡았다.
+search/03-esql.md	C12,C13	P	batch114-review.md · 실험 F·H와 12월 14일 콘솔 결과가 한 번씩이고 C·D·E·G는 NOW() 기준이라 시간 경계가 고정되지 않았다. A~G는 요약값만 있다.
+search/03-esql.md	C26	P	batch114-review.md · 한영 요점은 같지만 기대 N인 전이 질문에 31b 설명형이 영어에서 U였다. 105회차 판정 조건을 충족하지 못했다.

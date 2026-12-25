@@ -97,4 +97,4 @@ Chrome 한영 320px·1280px에서 각각 표 11개의 마지막 열과 도식 �
 ## 2026-12-25 · 원본 범위와 요점 판정 재심
 
 - V07 data/03-storage-footprint.md · 입력은 `loggen.py`의 합성 데이터(seed 42, 고객 데이터 미사용)이고 파생값(`raw_run*.jsonl`, summary.csv)과 생성 코드(summarize.py, run.py, fidelity.py)가 저장소에 있다. 그림은 Mermaid뿐이고 PNG·스크린샷·제3자 화면이 없다. [111회차](batch111-review.md)
-- V09 data/03-storage-footprint.md · 한영 요점의 결정·사례·첫 기록·전환 조건이 같다. 31b 진단이 한영 Y로 두 회차 같고 gemma4:latest 설명형·자유 단답도 한영 Y다. gemma4:latest 제한 응답의 영어 N은 불일치로 기록한다. 320·1280px 일반 진입과 직행을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다.
+- V09 data/03-storage-footprint.md · 한영 요점의 결정·사례·첫 기록·전환 조건이 같다. 31b 진단이 한영 Y로 두 회차 같고 31b 설명형과 gemma4:latest 자유 단답도 한영 Y다. gemma4:latest 제한 응답의 영어 N은 불일치로 기록한다. 320·1280px 일반 진입과 직행을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다.
