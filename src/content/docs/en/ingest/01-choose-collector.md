@@ -1,7 +1,7 @@
 ---
 title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
 description: "Which events can you recover if a log file disappears during an outage? Compare direct delivery from Elastic Agent, Logstash queues and Kafka using sender records and replay options."
-translatedFrom: 9df04e25e5e1394af7d0ccd03258a54654f88740
+translatedFrom: fe7b8eee45f416104c3bcd9226a7000e81f57cbd
 sidebar:
   label: 01. Choosing a collector
   order: 1
@@ -161,7 +161,7 @@ Can you delete the source when the Bulk API returns `errors: false`? We needed t
 
 Test direct delivery from Agent first if you can reread the source, connect directly and use the built-in processing.
 
-**A larger receive queue cannot recover UDP events lost before they reached it.** If the device sends each event once and keeps no copy, there’s nothing to replay. If you can’t tolerate that loss, first check whether the sender can retain events until it receives an acknowledgment and resend them if needed.
+A larger downstream buffer cannot recover UDP events lost before they reached the receiver. If the device sends each event once and keeps no copy, there’s nothing to replay. If you can’t tolerate that loss, first check whether the sender can retain events until it receives an acknowledgment and resend them if needed.
 
 Keep the file if any pending events exist only in the memory of the collector you plan to replace, even if it reached the end of the file. Have the ingestion team compare the IDs you need to retain with the IDs stored for the same interval. If IDs conflict, check the values too. Exclude events approved for disposal from replay. If you find `a, a` instead of `a, b`, keep the originals. If `b` is still missing after delayed deliveries and retries finish, recover it from a retained copy, resolve the duplicate `a` and check again. Record the loss if no copy remains. If you can’t establish the expected IDs, leave completeness unverified.
 
