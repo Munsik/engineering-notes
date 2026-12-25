@@ -1,7 +1,7 @@
 ---
 title: "Designing detectors and partitions for Elasticsearch ML jobs"
 description: "Decide which entities share a baseline and which need separate models. Changing the detectors or bucket span later requires a new job."
-translatedFrom: c9ebf3f515eed0bc3af5ba47555cbf3f53dabc1c
+translatedFrom: 9df04e25e5e1394af7d0ccd03258a54654f88740
 sidebar:
   label: 01. Job design
   order: 1
@@ -32,29 +32,29 @@ Check whether a fixed threshold rule or an SLO would solve the same problem more
 | You can specify the alert threshold (e.g., disk usage at or above 90%, certificate expiring in 7 days) | Threshold rule | With a clear threshold there is nothing to learn, and it is easy to explain why the alert fired. |
 | A contract or regulation specifies a threshold | Threshold rule | Compare the observation directly with that threshold. The [anomaly score](../04-reading-results/#how-scores-are-set) depends on past anomalies and cannot tell you whether the threshold was crossed. |
 | You want to manage user-facing targets (availability, response time) | SLO | Judge by how fast the error budget is being used up against the target (burn rate). |
-| Normal values change by hour and weekday, so no fixed value works | Anomaly detection | It learns periodicity on its own. |
+| Normal values change by hour and weekday, so no fixed value works | Anomaly detection | Check for a recurring pattern in the [training period](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs). |
 | There are too many entities for people to set a threshold for each (hundreds of hosts, equipment, users) | Anomaly detection | `partition` models each entity, `over` compares each entity with the population. |
-| You cannot define in advance what counts as abnormal (log patterns never seen before, rare processes) | Anomaly detection | This is what `rare` and categorization are for. |
+| You want to find rare processes or log message types | Anomaly detection | Use [`rare`](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) for values such as process names. For free text, [categorize the messages](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs) first, then look for rare categories. |
 | A new service has little history | Start with a threshold rule | For periodic data, try [more than three weeks of history](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting) and [validate against past events](../02-bucket-span-and-data/#how-much-data-training-needs). |
 | A single occurrence of a specific event must be caught right away (a particular error code, a login from a particular account) | Condition rule | If one occurrence is the incident, you do not need a probabilistic model. |
 
-In practice you rarely pick just one. Threshold rules handle the parts with a clear threshold, and anomaly detection handles the parts where a threshold is hard to define.
+You can pair a rule for a known event with anomaly detection for changes in behavior.
 [Article 09](../09-manufacturing-aiops/) does exactly this: custom rules filter out low utilization that means nothing to the business, and anomaly detection only looks at unusual changes on top of that.
 
-If you are just starting, the documentation also recommends building a single metric job on one key indicator, looking at the results, and only then moving on to multi-metric jobs or more splits.
+Start with a single metric. Review the results before adding metrics or splitting the data by user.
 
 ## Components
 
 Anomaly detection cuts a time series into fixed time intervals (buckets), summarizes each one, and then calculates how likely that value is given past patterns.
-You decide what to look at and at what granularity. Finding periodicity and adapting to change is the algorithm's job.
+If the training data covers only weekdays, check how the job handles past incidents once you have weekend data too.
 
 | Component | What it does | Worth knowing |
 | --- | --- | --- |
 | Datafeed | Reads data from Elasticsearch for a job. Use `query` to select events and set `frequency`, `query_delay` and `aggregations` here. | A job can have [at most one datafeed](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed). |
 | Bucket span | The time interval used to summarize and model data. The [create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) defaults to `5m`. | Choose a span that fits the input frequency and the alert deadline. If the datafeed uses a date histogram, `bucket_span` must be a multiple of its interval. |
 | [Detector](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) | Selects a function and split fields. For a mean, set `field_name` to the measurement field. | `high_count` counts events, so omit `field_name`. |
-| influencer | A field that may explain an anomaly. Usually the `by`, `over` and `partition` fields, but fields not used in any detector work too. | With several detectors, influencers are a good idea because they roll results up by entity. |
-| model | The baseline that holds past patterns. It stays in memory and keeps updating while the job is open. | There is one `model_memory_limit` per job. |
+| [Influencer](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs) | A field to investigate when an anomaly occurs. Look for values that contributed across detectors. | Adding a user ID here alone won’t give each user a separate baseline. |
+| Model | A baseline learned from past observations. | Check the timestamps of processed data to see how much history the model has seen. |
 
 :::caution[When to create a new job]
 The `bucket_span`, analysis function and split fields are fixed at [job creation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job). To change them, clone the job or create a new one and train it on the same history.
@@ -96,7 +96,7 @@ Two detectors can share a job if they read latency and error flags from the same
 | Job | `model_memory_limit`, results index, model snapshots, calendars | Detectors share one memory limit. Calendar events apply to every detector in the job. |
 | Job | Forecast | [Forecast restrictions](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-limitations) apply to the job. Forecasting is unsupported for jobs with `over_field_name` or functions such as `rare` and `time_of_day`. |
 | Per detector | `function`, `field_name`, `by`, `over`, `partition` | Each detector can ask a different question. |
-| Per detector | `custom_rules`, `exclude_frequent`, `use_null` | Noise handling can differ per detector. |
+| Per detector | `custom_rules`, `exclude_frequent`, `use_null` | Check the function first. [`rare` and `freq_rare`](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) reject rules based on the observed value. See the job creation test below for time conditions. Elastic advises against combining either function with `exclude_frequent`. |
 
 ### Comparing the two approaches
 
@@ -170,7 +170,11 @@ The bars on the right show one bucket. To assess client-17, `over` compares its 
 
 For [`rare` and `freq_rare`](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions), `by` identifies the potentially rare values and `over` identifies the population members. Both functions require `by`. Without `over`, `rare` looks for values that occur rarely over time. `freq_rare` requires `over` as well.
 
-For example, set `by` to the response code and `over` to the client IP. Suppose only a few IPs see a particular code and one IP sees it 20 times. For that IP, the code contributes one distinct rare value to `rare` and 20 occurrences to `freq_rare`.
+For example, set `by` to the response code and `over` to the client IP. If a code that is rare across the population appears 20 times for one IP in a single bucket, it contributes one distinct value to `rare` and 20 occurrences to `freq_rare`. Neither count tells you the anomaly score.
+
+For typical data, [modeling rare values](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) requires at least 20 buckets of training. At 15 minutes per bucket, that’s five hours. [Population models can learn faster](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting) depending on how many users are active per bucket. An alert at the five-hour mark is not guaranteed. If the first occurrence of a particular code requires action, set up a rule that matches that code directly.
+
+The [rare functions guide](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) rules out conditional rules, but the [create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) lists a time exception under `applies_to`. We [tested job creation on self-managed Elasticsearch 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/f72ed2c811cf76d6b420bf588a6972df3c677563/labs/editorial-103/rules-and-short-files). We used five-minute buckets, response code as `by`, and IP address as `over`. With a `skip_result` rule for `actual > 1`, only `count` succeeded. Both `rare` and `freq_rare` returned HTTP 400. In two follow-up runs, all three jobs accepted `time > 1`. We chose that value to test which conditions the API accepts. We didn't run the jobs to check which results they skipped.
 
 In [population analysis](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-populations), combining users with different roles can make ordinary differences in workload look unusual. Narrow the group with a datafeed query or use `partition` to separate groups.
 
@@ -186,9 +190,9 @@ In the opening example, if you add `user.id` only to [`influencers`](https://www
 
 [Synthetic download records](https://github.com/Munsik/engineering-notes/tree/ec7ed0cbb70c20b4269c04e19328614ac64eb23f/labs/editorial-103/counters-and-partitions) let us compare the two settings. For 14 days, A downloaded 10 files an hour and B downloaded 70. In the next hour each downloaded 40. Both jobs used `user.id` as an influencer. Only one partitioned the counts by user.
 
-When the input ended with the spike, both jobs processed 26,960 events and returned no final anomaly records for that hour. After we added one more hour of normal traffic, each job processed 27,040 events and reported 80 events in the final bucket for the hour of the spike. The aggregate job returned no anomaly records for that hour. The partitioned job returned one for A, with an actual count of 40 and a typical value of about 10.01.
+When the input ended with the spike, both jobs processed 26,960 events and returned no final anomaly records for that hour. After we added an hour of normal traffic and moved the datafeed end time forward by an hour, each job processed 27,040 events and reported 80 events in the final bucket for the hour of the spike. The aggregate job returned no anomaly records for that hour. The partitioned job returned one for A, with an actual count of 40 and a typical value of about 10.01.
 
-Both runs of each test agreed. If the last hour has no anomaly records, check whether that hour has a finalized bucket before drawing conclusions. These tests establish no general rule for how long to wait.
+Both runs of each test agreed. If the last hour has no anomaly records, check whether that hour has a finalized bucket before drawing conclusions. We changed both the input and the end time, so we can’t tell whether changing the end time alone would have produced the same result.
 
 An [influencer](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs) can be a field outside the detector. A datafeed query must return that field in the same document as the detector fields. With aggregations, include the influencer in the aggregation results. If the fields come from different indices, both indices must use the same time field name.
 If necessary, define an influencer field in the datafeed’s [`runtime_mappings`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed).

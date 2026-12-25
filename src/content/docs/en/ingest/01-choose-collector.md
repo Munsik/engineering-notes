@@ -1,7 +1,7 @@
 ---
 title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
 description: "Which events can you recover if a log file disappears during an outage? Compare direct delivery from Elastic Agent, Logstash queues and Kafka using sender records and replay options."
-translatedFrom: 99b11599ccb82b23cb2199f5b5e3261e00e6dd23
+translatedFrom: 9df04e25e5e1394af7d0ccd03258a54654f88740
 sidebar:
   label: 01. Choosing a collector
   order: 1
@@ -34,7 +34,7 @@ Logstash defaults to `queue.type: memory`. Set it to `persisted` to enable the g
 
 The [Collector built into Agent](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector) became generally available (GA) in Stack 9.2. In 9.2, Agent uses it by default for self-monitoring with the Elasticsearch output. [OpenTelemetry input packages](https://www.elastic.co/docs/reference/fleet/otel-integrations) are in preview starting with Stack 9.2. They work with Fleet-managed Agent or standalone Agent using `elastic-agent.yml`. An [Agent configured as an OTel Collector](https://www.elastic.co/docs/reference/edot-collector) cannot use these packages or [enroll in Fleet](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector#collector-comparison). For example, [Agent 9.6.0](https://www.elastic.co/docs/release-notes/elastic-agent) added the syslog receiver for Agent configured as an OTel Collector.
 
-## Official reference architectures
+## Choosing a path
 
 Use [Elastic’s ingest architectures](https://www.elastic.co/docs/manage-data/ingest/ingest-reference-architectures) to narrow the choices.
 
@@ -64,11 +64,17 @@ With the [Agent Logstash output](https://www.elastic.co/docs/reference/fleet/log
 | OpenTelemetry traces | Existing Collector or the one built into Agent | Receiver and exporter configuration, failed sends |
 | Existing Kafka topic | [Kafka Log Consumer](https://www.elastic.co/docs/reference/integrations/kafka_log) | Offsets by consumer group and the oldest record in the topic |
 
-The four packages linked above list the Basic subscription. For Kibana 9.x, Filestream 2.5.1 requires at least 9.4.0. HTTP Endpoint 2.5.1 and Kafka Log Consumer 2.1.3 require at least 9.0.0. CEL 1.21.1 lists two minimum versions, 9.3.6 for the 9.3 series and 9.4.2 for the 9.4 series. Migrating from Custom Logs (Deprecated) to Filestream causes files to be read again because the read position does not carry over.
+The four packages linked above list the Basic subscription. For Kibana 9.x, Filestream 2.5.1 requires at least 9.4.0. HTTP Endpoint 2.5.1 and Kafka Log Consumer 2.1.3 require at least 9.0.0. CEL 1.21.1 lists two minimum versions, 9.3.6 for the 9.3 series and 9.4.2 for the 9.4 series.
 
-Two Kafka consumers with the same `group_id` split partitions. Use separate groups if each needs the full stream. With [Agent’s Kafka output](https://www.elastic.co/docs/reference/fleet/kafka-output), a delayed event can already be outside the retention window on arrival if retention uses the event creation time. Test replay with the oldest pending event.
+For server logs, check [how Filestream identifies files and handles migration](https://www.elastic.co/docs/reference/integrations/filestream). By default, it waits until the file reaches 1,024 bytes. If the application closes a file after writing a single 512-byte line including the newline, the event may never reach the queue. Check how often the application rotates small files. Changing `Fingerprint length` also changes how Filestream identifies files.
 
-## Decision tree
+In [two runs with the standalone Filebeat 9.5.5 filestream input](https://github.com/Munsik/engineering-notes/tree/f72ed2c811cf76d6b420bf588a6972df3c677563/labs/editorial-103/rules-and-short-files), we appended one 512-byte line at a time and checked console output six seconds after each step. Neither run showed a line at 512 bytes. At 1,024 bytes, one run showed two lines and the other showed one. Reaching the file size threshold doesn’t mean all lines appear immediately. In two separate runs, we saw one line about six seconds after the third write and all three after about 18 seconds. We didn’t wait that long in the original runs, so the fate of the remaining lines is unknown. Check the destination separately to confirm storage.
+
+When you migrate from Custom Logs (Deprecated), the read position does not carry over, so Filestream may reread files. Removing the old input and adding the new one in a single policy change can also leave a gap. Keep the originals and reconcile sent and stored sequence numbers on both sides of the switch.
+
+Two Kafka consumers with the same `group_id` split partitions. If both need the entire history, use separate groups and check [where each group starts reading](https://www.elastic.co/docs/reference/integrations/kafka_log) against the oldest record available in each partition. With [Agent’s Kafka output](https://www.elastic.co/docs/reference/fleet/kafka-output), a delayed event can already be outside the retention window on arrival if retention uses the event creation time. Test replay with the oldest pending event.
+
+## Recovery requirements
 
 ```mermaid
 flowchart TD
@@ -87,7 +93,7 @@ Suppose an hour offline leaves a backlog that takes 20 minutes to drain. A file 
 
 Check [Filebeat’s limits on rotation and deletion](https://www.elastic.co/docs/reference/beats/filebeat/how-filebeat-works) and review file and queue retention in [outage recovery](../03-no-gap-ingest/). For devices, see [UDP syslog](../04-syslog-udp/) for loss before the first receiver.
 
-## Common bad combinations
+## Three checks before switching collectors
 
 - **Retiring the old queue once the second receiver takes traffic.** The first node’s PQ may still hold pending events. Check queue depth and stored IDs before replacing it.
 - **Copying an API polling policy.** Two Agents independently reading the same range can produce duplicates. Split the ranges or keep one poller active.
@@ -120,7 +126,7 @@ The Kafka test used one broker, one partition and a replication factor of one. W
 
 The sender recorded `a` and `b` once each. Would you delete the originals if a search returned two documents?
 
-In a [separate test](https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets), we created a regular index in each of two self-managed Elasticsearch 9.6.0 Basic environments. The document `_id` identified the storage location. The `event` field held the sender’s ID. After creating both documents, we used the [index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) to overwrite only `_id=2`. This API cannot update an existing data stream document that way.
+In a [separate test](https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets), we created a regular index in each of two self-managed Elasticsearch 9.6.0 Basic environments. The `_id` identified a document in that index. The `event` field held the sender’s ID. After creating both documents, we used the [index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) to overwrite only `_id=2`. This API cannot update an existing data stream document that way.
 
 | Test action | Retrieved `event` values (documents 1 / 2) | Compared with the sender’s list |
 | --- | --- | --- |
@@ -142,7 +148,7 @@ If you assign document IDs, can you discard the source after a conflict?
 
 [In two runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions), we sent three single-item Bulk API `create` requests to the same regular index using default routing. Each used ID `b`, with quantities of 1, 1 and 2 in order. All three HTTP responses were 200. The item statuses were 201, 409 and 409. A GET after each write attempt returned a quantity of 1. Only the last conflict involved a different quantity. A 409 [confirms that the ID already exists](https://www.elastic.co/docs/api/elasticsearch/operation/operation-create). It cannot tell you how many units actually shipped. Keep the source. Compare the sender’s record with the stored value and verify which is correct before making a correction.
 
-Can you delete the source when the Bulk API returns `errors: false`? We needed to keep both order a and probe b, but a [`drop` processor](https://www.elastic.co/docs/reference/ingest-processor/drop-processor) discarded probes. In [two runs on self-managed 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null), a returned 201 `created` and b returned 200 `noop`. Only a appeared in search. The test pipeline had no other processors, so we resent just b without the pipeline and found one copy of each. In production, check the drop policy first. If the discard was authorized, do not replay the event. [Key takeaway](#key-takeaway)
+Can you delete the source when the Bulk API returns `errors: false`? We needed to keep both order a and probe b, but a [`drop` processor](https://www.elastic.co/docs/reference/ingest-processor/drop-processor) discarded probes. In [two runs on self-managed 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null), a returned 201 `created` and b returned 200 `noop`. Only a appeared in search. The test pipeline had no other processors, so we resent just b without the pipeline and found one copy of each. In production, check the drop policy first. If the discard was authorized, do not replay the event.
 
 [Key takeaway](#key-takeaway)
 
@@ -153,9 +159,11 @@ Can you delete the source when the Bulk API returns `errors: false`? We needed t
 
 **Before choosing a collection path, identify who can replay each event after a failure and where they’ll get a copy.**
 
-Test direct delivery from Agent first if you can reread the source, connect directly and use the built-in processing. For a device that sends each event once over UDP, a larger queue cannot recover events that never reached it. If that loss is unacceptable, design for sender retention and acknowledgments.
+Test direct delivery from Agent first if you can reread the source, connect directly and use the built-in processing.
 
-Keep the file if any pending events exist only in the memory of the collector you plan to replace, even if it reached the end of the file. Compare sent and stored IDs for the same interval. If IDs conflict, check the values too. If you find `a, a` instead of `a, b`, keep the originals. If `b` is still missing after delayed deliveries and retries finish, recover it from a retained copy, resolve the duplicate `a` and check again. Record the loss if no copy remains. If you can’t establish the expected IDs, leave completeness unverified.
+**A larger receive queue cannot recover UDP events lost before they reached it.** If the device sends each event once and keeps no copy, there’s nothing to replay. If you can’t tolerate that loss, first check whether the sender can retain events until it receives an acknowledgment and resend them if needed.
+
+Keep the file if any pending events exist only in the memory of the collector you plan to replace, even if it reached the end of the file. Have the ingestion team compare the IDs you need to retain with the IDs stored for the same interval. If IDs conflict, check the values too. Exclude events approved for disposal from replay. If you find `a, a` instead of `a, b`, keep the originals. If `b` is still missing after delayed deliveries and retries finish, recover it from a retained copy, resolve the duplicate `a` and check again. Record the loss if no copy remains. If you can’t establish the expected IDs, leave completeness unverified.
 
 </aside>
 
