@@ -573,3 +573,5 @@ change/10-data-migration.md	C21,C43,C44	E	batch104-review.md · 외부 24개 URL
 change/10-data-migration.md	C42	P	batch104-review.md · 링크 없는 문장 전체의 새 대조가 남았다.
 ml/anomaly-detection/04-reading-results.md	C26	E	batch105-review.md · 요점의 결정·사례·첫 기록·뒤집는 조건이 한영 일치한다. 같은 단답 프롬프트의 31b 진단과 설명형이 개정 전후 두 회차 모두 N이며 gemma4:latest 한국어 단답만 Y다. 모델 대리 결과이며 실제 독자 시험은 아니다.
 ingest/04-syslog-udp.md	C21,C42,C44	E	batch105-review.md · 외부 44개 URL과 고정 링크 8개, 링크 문장 58건과 사실 문장 83개를 대조했다. RELP 근거를 omfwd 문서로 바꾸고 relay 예시와 버퍼 권고 범위를 본문에 맞췄다.
+ingest/05-count-reconciliation.md	C13,C26,C42	E	batch106-review.md · 수치 34건을 저장 원본에서 두 번 재집계해 일치했다. ECH 기록이 응답만 보관한다는 점과 버전 출처를 본문에 밝혔다. 106문장을 대조해 TSDS 문장을 기본 설정에 한정했다. 요점이 한영 일치하고 31b 진단이 두 회차 Y이며 gemma4:latest 한국어 제한 단답만 N이다. 모델 대리 결과이며 실제 독자 시험은 아니다.
+ml/anomaly-detection/01-job-design.md	C21,C42,C44	E	batch106-review.md · 외부 27개 URL과 링크 59건을 대조해 두 문장의 근거를 고쳤다. 사실 문장 80묶음과 실습 수치를 재확인했다. 다른 장에 기대던 네 문장은 조정자가 대조했다.

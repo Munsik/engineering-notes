@@ -2,7 +2,7 @@ slug	ko_sha256	en_sha256	evidence	V01	V02	V03	V04	V05	V06	V07	V08	V09	V10	V11
 change/06-dashboards-as-code.md	fa8947978f57c0450f44a0cd9ed43e00dcbe9bc37168a08de59b16ae3dcd4151	faea742dd15cbfa3b84d65fab7370e60ff546166363d082e97529523161937cb	project-v1-sample.md	P	P	P	P	P	P	P	P	P	P	P
 change/07-cluster-config.md	e2986dc3fdb9aa64d455ad1ccc77c2752ae594849b18a8feac51036879fc7a35	ed7415c2af0f61520e74181df1e03921afd79e36c0ccc86570271c367bb81715	project-v1-sample.md	P	P	P	P	P	P	P	P	P	P	P
 change/09-security-advisory.md	a3e7e41e6f3ad872b7b716ece0410192d68b90fde740dd86f512311aff8afc84	61eded1f8dcd0c961f4edfeef176c3dd35b0f4049d8bf33a79b966be36de63d2	project-v1-sample.md	P	P	P	P	P	E	P	P	P	P	P
-ingest/05-count-reconciliation.md	8daee27299da5d1b20b344a8d0420984549faab11fcb1e361e3b25bbe1f33115	52a53cb8824d95e07104eea1743a57511e1f789fb0ce66038b5c40fa86795ebb	batch-ledger-review.md	E	E	E	P	P	E	P	E	P	E	E
+ingest/05-count-reconciliation.md	5a8575b045946b0631c012e7196c7af5cb3a8a7dca8c69f53baa070223743742	b83b773b706d27414a62df6a77e8be60f55098b1a7f0d97056fc6f06139678d4	batch-ledger-review.md	E	E	E	P	P	E	E	E	E	E	E
 detection/03-silencing.md	d0d54915bf649db3adf6e7796699e588a929d31ca78fd4db45a1a6804f0b24b8	ad1751b13e808baddc98c7104ae1936e55cfc7138b0f285c51da0e8e4a25ff9f	batch-detection-review.md	E	E	E	P	P	E	P	E	P	E	P
 data/04-shards-and-bulk.md	f45dc548ce4f796df97cd6d7b5b39fdb29556e132f48cf3ce10b3b3197f897e4	a676f2a59884815ba611ddeb9c5487f2e65471703eeee0329fa368f45201ae0d	batch-bulk-review.md	E	E	E	P	P	E	P	E	E	E	E
 ingest/03-no-gap-ingest.md	9960723c8c696565ee35b3e0789af71433bc47999de5770211ecfd14b995b75b	8c7ca22562d1c494f67ddecee34ba797c6f5b5439b415d75dc9ee1ac5d7bc34a	batch-delivery-review.md	E	E	E	P	P	E	P	E	P	E	E
@@ -37,7 +37,7 @@ search/04-korean-analysis.md	6f3472cccdfc4da50b473fa60e3dd10999e1f6e9eac383d27f4
 ml/anomaly-detection/10-operating-loop.md	07317e3dcbe5305edb3ba4026a0fe78aacaebbab3ed2c2538025587343166422	9bf3115754480618b4f032369ca80714e2ba7bfa417280f6df7e3f90a24493e5	batch-loopwindow-review.md	E	E	E	P	P	E	P	E	P	E	E
 search/08-model-dependency.md	fc51c36bbbc5c13060236374d70c57ef47746ae6f91b9a9399d5ede66916bfa1	615ab89c51b215757a99f5af6ec59c18a8c9b04b6acc68a2f5ba0a2741ff3dcf	batch-modelrank-review.md	E	E	E	P	P	E	P	E	P	E	E
 ingest/06-flow-dashboard.md	50e26f87f54fec4fbcd16e036d7830424c88d79306f6b64de05e073e5613a82e	d43a9ff4a2aec59f4120bae7d76dedeaefa620141723cb1bff2817e7536d4836	batch-flow-review.md	E	E	E	P	P	E	P	E	P	E	E
-ml/anomaly-detection/01-job-design.md	8dab23717a0f1b712d7a791ea4c8d54a13d148e4c280401c9bbf3e712a781176	d4370c5af2a9eb3a3f148b32c13c65c3dbf2aba3418770a63e5f77a50183c996	batch-forecast-review.md	E	E	E	P	P	E	P	E	P	E	E
+ml/anomaly-detection/01-job-design.md	fe94c1d26a7b2c4299b9e64d65e218cf4a0209da23939ad87e9eb816a808dc62	a1a67711f847d4864a09fa826728f435237f2a29689bbd21cfa1fe323d5c72c4	batch-forecast-review.md	E	E	E	P	P	E	P	E	E	E	E
 ingest/02-where-to-parse.md	5189c3811ce2eee71ab95fcb11ccb9048cd09569670081bfde6c43c738d6f9e4	fd266d24e65f56d8c6441257f696b44ab2af65551d4f352f7f46d889db55dcb0	batch-parse-review.md	E	E	E	P	P	E	P	E	E	E	E
 search/03-esql.md	24a6a2130faa2610431e12f0189fe2fb5f3d662e3e95ed832ef9d5208c7fd388	18f603914c6688e15ff9d666c7a2b01556f8194eec9f91e06f9b15ba883aa2a8	batch-search-review.md	E	E	E	P	P	E	P	E	P	E	P
 ml/anomaly-detection/07-scenarios.md	2bd51fa706a09c3eb0e4a99c9c1d5c2459ffc1a5cd7ed284acfedd7b68ed3d71	53b10bbe39f5b5be230443a22f56e51495999b9612000d9b901234b58d4ee929	batch-cases07-review.md	E	E	E	P	P	E	P	E	P	E	E

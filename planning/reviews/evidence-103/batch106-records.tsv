@@ -1,0 +1,35 @@
+slug	ko_line	en_line	figure	raw_file	code	recomputed_value	match	note
+ingest/05-count-reconciliation.md	20	17	실측 환경: 로컬 self-managed와 ECH	labs/repeat-96/README.md; labs/editorial-103/*/run*.json(ndjson)	-	로컬 응답 version 9.6.0·trial 확인. ECH는 README 기재만	부분	ECH 버전 응답 미보관(아래 126)
+ingest/05-count-reconciliation.md	24	21	2026-12-18 추가 실측	labs/repeat-96/* (커밋 8c4ba475 2026-12-18 22:00 KST)	git log	커밋 시각 2026-12-18	일치	커밋 시각은 실행 시각의 상한일 뿐
+ingest/05-count-reconciliation.md	81	78	송신기 sent·send_errors·first_seq·last_seq, 오류 때도 seq 증가	labs/ingest/_sender/send.py L39-60	코드 판독	오류 분기에서 seq += 1 실행	일치	코드 확인. 새 실행 아님
+ingest/05-count-reconciliation.md	93	90	1·3·null 세 문서에서 missing=0	labs/editorial-103/missing-keys-and-ratings/run{1,2}.json	recompute.py §1 (check.py 대조)	[[3,3,0]] 두 회차	일치	9.6.0 trial 응답 보관. 재집계
+ingest/05-count-reconciliation.md	95	92	IS NOT NULL 추가 시 missing 0→1, 9.6.0 Trial 두 번	같은 파일	recompute.py §1	[[2,3,1]] 두 회차, version 9.6.0, license trial active	일치	사전 계획 plan.ko.md(결과와 같은 커밋 530cff0)
+ingest/05-count-reconciliation.md	101	98	MV_COUNT [7,7] long 2·keyword 1, [7,8] 2, [7]로 고친 뒤 모두 1	labs/editorial-103/sequence-and-subfields/run{1,2}/responses.jsonl	recompute.py §2 (compare.py가 생성)	long b=2→1, keyword b=1→1, c=2, d=null 두 회차	일치	d(null)는 본문에 수치 없음
+ingest/05-count-reconciliation.md	103	100	1~20,000 중 5,001~5,300 제외, 12,001~12,050 두 번; 저장 19,750·고유 19,700·중복 순번 50·누락 300	labs/editorial-103/reconciliation/run{1,2}.ndjson	recompute.py §3 (cases.py·verify.py)	bulk 줄 수 기준 19,750건; 응답 [[19700,50,1,20000,20000,300]] 두 회차; 산술 동일	일치	19,750은 응답이 아니라 요청(bulk 줄 수·해시)에서 계산
+ingest/05-count-reconciliation.md	103	100	9.6.0 trial 단일 노드 두 번	같은 파일 rows[0..2]	recompute.py §3	9.6.0, trial, number_of_nodes 1 두 회차	일치	-
+ingest/05-count-reconciliation.md	119	116	ECH 표 4조건 관측 범위 누락 0/0/2/1	labs/repeat-96/ech-sequence.json (sha256 24e498db…)	recompute.py §5, verify.mjs	run1·run2 span 쿼리 missing 0,0,2,1	일치	응답만 보관. 요청 원문·버전 응답 없음
+ingest/05-count-reconciliation.md	119	116	송신 범위 누락 0/2/2/2, 초과 0/2/2/2	같은 파일	recompute.py §5	known 쿼리 missing·extra 0/2/2/2 두 회차, is_partial false	일치	documents_found 10/10/10/11(관측식), 10×4(범위식)이 console.py의 네 입력과 일치
+ingest/05-count-reconciliation.md	119	116	ECH 9.6.0	labs/repeat-96/README.md 'ECH에서 재현'	-	README 기재값만. 저장 응답에 버전 없음	미확인→좁힘	본문 126에 '실행 당시 기록한 값'으로 명시(수정)
+ingest/05-count-reconciliation.md	119	116	회차마다 새 index	ech-sequence.json index 필드	recompute.py §5	enlab-1218-b7e2-seq1/seq2	일치	console.py 접두사 형식(enlab-+hex10)으로는 이 이름이 나오지 않음 → 저장된 생성기가 실제 요청과 바이트 동일하다는 증거 없음
+ingest/05-count-reconciliation.md	126	123	고유 8/송신 10 = 80%	ech-sequence.json case1	recompute.py §5	8/10=0.8	일치	합성 입력의 수집률
+ingest/05-count-reconciliation.md	134	131	UDP 정지 1회: 64,000 송신, 63,706 고유, 294 누락	labs/controlled/results/path-1-stop-256.json (fbb32bb0…)	recompute.py §6 (zlib+base64 해제)	sent 64000 오류 0, stored 63706, unique 63706, missing 294, extra 0	일치	Filebeat·Logstash 9.5.5(controlled/README)
+ingest/05-count-reconciliation.md	134	131	2회: 저장 53,306, 단순 차 10,694, 고유 51,706, 누락 12,294, 초과 1,600	path-2-stop-256.json (6ec57b19…)	recompute.py §6	53306, 10694, 51706, 12294, 1600	일치	기존 recheck_ingest.py 출력과도 일치
+ingest/05-count-reconciliation.md	159	156	20,000 예제 부족 구간 5번뿐, 5,301~6,000, 700개	reconciliation run{1,2}.ndjson	recompute.py §3	[[700,5301,6000,5]] 두 회차; 산술 {5:700}	일치	-
+ingest/05-count-reconciliation.md	161	158	1~7,000에서 1,300 제외+5,301 재등장: 단순 차 1,299, 5번만 표시, 실제 누락 1,300	reconciliation run{1,2}.ndjson	recompute.py §3	[[5701,7000,1299]], present<1000 [[700,5301,6000,5]], 산술 누락 1300	일치	-
+ingest/05-count-reconciliation.md	163	160	묶음 3: 1~12, 2 중복, 7~9 제외 → 0·1·3번 각 3	labs/editorial-103/counting/run{1,2}.ndjson	recompute.py §4	[[0,3],[1,3],[3,3]] 두 회차, 9.6.0	일치	-
+ingest/05-count-reconciliation.md	175	172	송신 실패 2→빠진 성공 ID 4, 실패 4→2	합성 예(랩 기록 없음, 산술)	recompute.py §8	missing [4]/[2], matched 3/4, extra 1	일치	본문에 '합성 예'로 표시
+ingest/05-count-reconciliation.md	180	177	성공 1,3,4,5 vs 저장 1,2,3,5 → 3/4(75%)	합성 산술	recompute.py §8	0.75	일치	-
+ingest/05-count-reconciliation.md	184	181	IPv4 루프백, 정상 5건 수신, 오류 사례 성공 4건 모두 수신, 5건 중 고유 4	labs/editorial-103/ids-and-source/udp{1,2}.json	recompute.py §7 (udp.py·verify.py)	received=success 6사례, errno 90, after_retry 5·unique 4	일치	저장·재처리는 모의(udp.py model)
+ingest/05-count-reconciliation.md	210	207	Logstash 9.5.5(output 12.1.6)·ES 9.6.0, 2026-12-25, 세 필드 같은 e3 미저장, 409 경고 1줄, 종료 0; seq 포함 시 저장	labs/editorial-103/ledger-and-migration/fingerprint/run{1,2}/result.json, plugins.txt	recompute.py §10 (run.py·verify.py)	step1 a=4(e3 없음) b=5, 409 1, exit 0; 시작 18:50:33/18:51:24; 이미지 digest 일치; output 12.1.6	일치	사전 계획 plan.md 18:44
+ingest/05-count-reconciliation.md	242	239	rollover 뒤 재기록은 fingerprint 시험에서만 확인	같은 파일 step3	recompute.py §10	a=5(e1 000001·000002), b=6, step3 409 0	일치	-
+ingest/05-count-reconciliation.md	334	331	rollover 뒤 재전송 이벤트 409 없이 새 backing index에 한 건 더	같은 파일 step3	recompute.py §10	위와 같음	일치	-
+ingest/05-count-reconciliation.md	350	347	2026-12-18 ES 9.6.0·Logstash 9.5.5, 정상 2·qty 단위 4·code 2	labs/ops-checks/dlq.py, environment.json, results/dlq-{1,2}	recompute.py §9	index .ds-…-2026.12.18-000001, image logstash 9.5.5 digest d170c921…(environment.json), ignored qty 4·code 2	일치	DLQ 시험의 회차별 플러그인 버전은 미기록(본문 278이 이미 '별도 확인'으로 표시)
+ingest/05-count-reconciliation.md	354	351	최초 저장 8 / 2	dlq-{1,2}/default-main, dlq-main	recompute.py §9	[8,8,8] / [2,6,6]	일치	-
+ingest/05-count-reconciliation.md	355	352	_ignored 6 / 별도 조회 안 함	dlq-{1,2}/ignored.json	recompute.py §9	code 2+qty 4=6; 설정 ignore_malformed true(defaults), logsdb	일치	strict 분기 ignored 조회 코드 없음 확인
+ingest/05-count-reconciliation.md	356	353	DLQ에서 읽은 문서 0 / 6	dlq-retry1 dlq_events	recompute.py §9	default trace 0, strict trace 6	일치	-
+ingest/05-count-reconciliation.md	357	354	8→8 / 6→6	retry1·retry2 hits	recompute.py §9	동일, same_retry true	일치	-
+ingest/05-count-reconciliation.md	359	356	6/8(75%)	ignored.json	recompute.py §9	0.75	일치	-
+ingest/05-count-reconciliation.md	361	358	TRACE 6건 모두 400, 기존 조건 일치 0, 대상 4 복구, 4/6, code 2 남음, SHA-256 ID 4 유지, 추가 0	dlq-retry1·2	recompute.py §9	status400 6, old_match 0, qty_reason 4, sha_ids 4, 409 매치 0	일치	409 응답 수는 알 수 없음(본문 명시)
+ingest/05-count-reconciliation.md	367	364	1~10 기대, 10건 색인, 고유 8, 4번 3건, 로컬 9.6.0 두 번	labs/editorial-103/run{1,2}.ndjson (FROM sent)	recompute.py §11	seq 2..9, 4→3, docs 10, groups 8, is_partial false, 9.6.0 두 회차	일치	-
+ingest/05-count-reconciliation.md	369	366	1·10 추가 → 고유 10, 문서 12; 같은 ID로 다시 써도 12; 초과 두 건 삭제 후 순번마다 1	labs/editorial-103/first-value-and-counts/run{1,2}.json	recompute.py §11	fill [10,12,3], retry [10,12,3], clean [10,10,1] 두 회차	일치	사전 계획 plan.ko.md
+ingest/05-count-reconciliation.md	374	371	핵심 판단: 열 건 중 4번 세 번, 1·10 없음	run{1,2}.ndjson·first-value gap	recompute.py §11	gap [8,10,3]	일치	핵심 판단 미수정

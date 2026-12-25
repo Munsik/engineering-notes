@@ -75,3 +75,8 @@ Chrome 한영 320px·1280px에서 각각 표 8개의 마지막 열과 도식 한
 ## 104회차 후속
 
 [104회차 검토](batch104-review.md)에서 fingerprint 출처 표현과 failure store 링크, logsdb 설정 표현, DLQ 링크를 고치고 세 필드 해시의 충돌·rollover 시험 두 회차를 더했다. 요점과 질문은 바꾸지 않았다. 위 V01·02·03·06·08·10·11의 범위는 이 수정과 겹치지 않으며 V11은 최종본 화면으로 다시 확인했다. V04·05·07·09와 C13·26·42는 미결이다.
+
+## 106회차 후속
+
+- V07 ingest/05-count-reconciliation.md 입력은 합성 순번과 저자 실험이고 코드는 labs(MIT), 그림은 본문 Mermaid 하나다. 외부 화면·데이터를 쓰지 않았다. ECH 기록은 응답만 보관한다고 본문에 밝혔다. [106회차 검토](batch106-review.md)
+- V09 ingest/05-count-reconciliation.md 한영 추가 응답이 성공 순번별 저장 건수 확인을 첫 확인으로 꼽았고 31b 단답·설명이 한영 Y다. 320·1280px 일반 진입과 직접 진입을 확인했다. gemma4:latest 한국어 제한 단답만 N이다. 모델 대리 독해이며 실제 독자는 미확인이다. [106회차 검토](batch106-review.md)
