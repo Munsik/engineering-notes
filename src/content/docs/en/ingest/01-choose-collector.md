@@ -1,7 +1,7 @@
 ---
 title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
 description: "Which events can you recover if a log file disappears during an outage? Compare direct delivery from Elastic Agent, Logstash queues and Kafka using sender records and replay options."
-translatedFrom: fe7b8eee45f416104c3bcd9226a7000e81f57cbd
+translatedFrom: a1b5efeedf9037c576b9c698a0ed4bd6f8a3f8ea
 sidebar:
   label: 01. Choosing a collector
   order: 1
@@ -32,7 +32,7 @@ The Internal queues row in the [Agent and Beats comparison](https://www.elastic.
 
 Logstash defaults to `queue.type: memory`. Set it to `persisted` to enable the generally available [PQ](https://www.elastic.co/docs/reference/logstash/persistent-queues). A crash can cost you writes since the last checkpoint. The PQ has no replica on another node. If the disk fails, you’ll need another copy to recover pending events. Lowering `queue.checkpoint.writes` from the default of 1024 to 1 forces a checkpoint per event and can reduce throughput. Elastic [recommends at least 2 nodes for high availability](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash). Stop one and check whether the others can handle incoming traffic.
 
-The [Collector built into Agent](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector) became generally available (GA) in Stack 9.2. In 9.2, Agent uses it by default for self-monitoring with the Elasticsearch output. [OpenTelemetry input packages](https://www.elastic.co/docs/reference/fleet/otel-integrations) are in preview starting with Stack 9.2. They work with Fleet-managed Agent or standalone Agent using `elastic-agent.yml`. An [Agent configured as an OTel Collector](https://www.elastic.co/docs/reference/edot-collector) cannot use these packages or [enroll in Fleet](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector#collector-comparison). For example, [Agent 9.6.0](https://www.elastic.co/docs/release-notes/elastic-agent) added the syslog receiver for Agent configured as an OTel Collector.
+The [Collector built into Agent](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector) became generally available (GA) in Stack 9.2. In 9.2, Agent uses it by default for self-monitoring with the Elasticsearch output. [OpenTelemetry input packages](https://www.elastic.co/docs/reference/fleet/otel-integrations) are in preview starting with Stack 9.2. They work with Fleet-managed Agent or standalone Agent using `elastic-agent.yml`. An [Agent configured as an OTel Collector](https://www.elastic.co/docs/reference/edot-collector) cannot use these packages or [enroll in Fleet](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector#collector-comparison). [Agent 9.6.0](https://www.elastic.co/docs/release-notes/elastic-agent) added the syslog receiver for Agent configured as an OTel Collector.
 
 ## Choosing a path
 
@@ -43,19 +43,19 @@ Use [Elastic’s ingest architectures](https://www.elastic.co/docs/manage-data/i
 | Agent → Elasticsearch | An integration covers your source and an ingest pipeline handles the processing. |
 | Agent → Logstash → Elasticsearch | You need external lookups, routing by event, copies of the same event or a local PQ. |
 | Agent → proxy → Elasticsearch | Network policy blocks direct connections. |
-| Agent → Kafka → processing layer → Elasticsearch | You need independent consumers or replay. Consider Logstash or a Kafka Elasticsearch sink connector. Compare the [Kafka setup in 03](../03-no-gap-ingest/#pattern-3-separating-receiving-and-processing-with-kafka). |
+| Agent → Kafka → processing layer → Elasticsearch | Kafka is your middleware message queue, or you need independent consumers or replay. Consider Logstash or a Kafka Elasticsearch sink connector. Compare the [Kafka setup in 03](../03-no-gap-ingest/#pattern-3-separating-receiving-and-processing-with-kafka). |
 | Logstash → Elasticsearch | A Logstash input can read a source that Agent cannot. |
 | Air-gapped environment | To keep using Fleet, plan how to serve packages and upgrade artifacts internally. |
 
 For separate security and general log destinations, check [integration-level outputs in Fleet](https://www.elastic.co/docs/reference/fleet/integration-level-outputs) (GA). The integration policy takes precedence over the Agent policy. If neither specifies an output, Fleet uses its default. Destination clusters must share the same subscription level. To copy each event to both destinations, consider multiple Logstash outputs.
 
-With the [Agent Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), preserve the document structure and field values for the integration’s ingest pipeline. Check the [self-managed subscription table](https://www.elastic.co/subscriptions) for two separate entitlements, integration-level outputs and [centralized Logstash pipeline management](https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management) in Kibana. The table lists integration-level outputs under Enterprise and centralized pipeline management under Platinum, Enterprise and the discontinued Gold tier. The [Elastic Cloud Hosted table](https://www.elastic.co/subscriptions/cloud) lists integration-level outputs under Enterprise and centralized pipeline management in every tier.
+With the [Agent Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), preserve the document structure and field values for the integration’s ingest pipeline. Check the [self-managed subscription table](https://www.elastic.co/subscriptions) for two separate entitlements, integration-level outputs and [centralized Logstash pipeline management](https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management) in Kibana. The table lists integration-level outputs under Enterprise and centralized pipeline management under Enterprise and the Platinum and Gold tiers, which are no longer sold to new customers. The [Elastic Cloud Hosted table](https://www.elastic.co/subscriptions/cloud) lists integration-level outputs under Enterprise and centralized pipeline management in every tier.
 
 ## Recommended paths per data source
 
 | Source | Start with | Evidence to check |
 | --- | --- | --- |
-| Server files | Agent on the host with [Custom Logs](https://www.elastic.co/docs/reference/integrations/filestream) | Rotated file deletion time, last read position and stored sequence IDs |
+| Server files | Agent on the host with [Custom Logs (Filestream)](https://www.elastic.co/docs/reference/integrations/filestream) | Rotated file deletion time, last read position and stored sequence IDs |
 | Windows events | Agent on the host | Time left before Windows overwrites events |
 | Device syslog | Relay near the device | Sequence numbers at sender and relay, UDP drops |
 | Cloud queue | Integration for the source | Retention, acknowledgment timing and work distribution across collectors |

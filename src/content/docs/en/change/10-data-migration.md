@@ -1,7 +1,7 @@
 ---
 title: "Migrating OpenSearch and older Elasticsearch data to Elasticsearch 9.x"
 description: "Choose a transfer method based on source version and access. Before cutover, compare mappings, document counts and the results of identical searches and aggregations."
-translatedFrom: 7549831b35d070ea68bc18630bda7cc3a8801484
+translatedFrom: a1b5efeedf9037c576b9c698a0ed4bd6f8a3f8ea
 sidebar:
   label: 10. Data migration
   order: 10
@@ -155,7 +155,7 @@ For these tests, divide version conflicts by the number of eligible source docum
 
 If you combine multiple source indices, check whether the [same ID](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices) identifies the same transaction. If the transactions differ, give each a unique destination ID before copying. If they are versions of one transaction, preserve the version the ledger identifies as current.
 
-In a [self-managed 9.6.0 Trial test](https://github.com/Munsik/engineering-notes/tree/1529192e3647b7408def5ec0ba0f0e2ff0a3f4d6/labs/editorial-103/routing-and-identity), east and west each used IDs 1 and 2 for distinct transactions. The amounts were 10 and 40 in east and 20 and 30 in west. Starting with an empty regular index, we ran one `_reindex` request per source using default writes. Copying east first left 20 and 30. Copying west first left 10 and 40. Both destinations held two transactions totaling 50. The ledger showed four totaling 100. Prefixing each ID with its source name in a fresh destination preserved all four amounts. Both runs with synthetic transactions agreed. The order here applies only to two sequential requests.
+In a [self-managed 9.6.0 Trial test](https://github.com/Munsik/engineering-notes/tree/1529192e3647b7408def5ec0ba0f0e2ff0a3f4d6/labs/editorial-103/routing-and-identity), east and west each used IDs 1 and 2 for distinct transactions. The amounts were 10 and 40 in east and 20 and 30 in west. We ran one `_reindex` request per source using default writes. The destination did not exist beforehand, so the first request created it as a regular index. Copying east first left 20 and 30. Copying west first left 10 and 40. Both destinations held two transactions totaling 50. The ledger showed four totaling 100. Prefixing each ID with its source name in a fresh destination preserved all four amounts. Both runs with synthetic transactions agreed. The order here applies only to two sequential requests.
 
 ### Replaying a canceled order
 
