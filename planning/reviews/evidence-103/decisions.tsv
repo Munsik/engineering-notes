@@ -625,3 +625,7 @@ search/09-agents-in-production.md	C21,C26,C42,C43,C44	E	batch120-review.md · �
 search/09-agents-in-production.md	C12,C13	P	batch120-review.md · ECH 9.5.5 세 실험이 한 번씩이고 요약 JSON만 있으며 원 응답과 실행 코드가 없다.
 search/11-agent-traces.md	C21,C26,C42,C44,C45	E	batch120-review.md · 링크 20개와 전 문장을 대조했다. execute_tool 주의사항의 9.5 한정, 해시 ID, trace 그룹 수, input.messages 관측, 요점의 인자 표현을 바로잡았다. 31b 단답과 개정 후 설명형이 기대 N과 같다.
 search/11-agent-traces.md	C12,C13	P	batch120-review.md · ECH 제품 관측이 한 번이고 개별 span 원본이 없다.
+detection/01-trustworthy-alerting.md	C21,C26,C42,C43,C44,C45	E	batch121-review.md · 링크 18개와 전 문장, 기본값을 태그 소스까지 대조했다. 실험 날짜와 단일 회차, snooze, flapping 표현, 표본 감소 원인을 바로잡았다. 31b 단답·설명형이 기대 Y와 같다.
+detection/01-trustworthy-alerting.md	C12,C13	P	batch121-review.md · 9.5.5 본 실험이 한 번이고 생성 문서·event log·Alerts 원본 없이 집계만 있다.
+ingest/03-no-gap-ingest.md	C21,C26,C42,C43,C44,C45	E	batch121-review.md · 링크 41개와 전 문장을 대조했다. 출력 보장 범위, Kafka ack, filestream id, take_over 단계, Fleet Server 역할, 버전 조건, 시험 설정을 바로잡았다. 31b 단답·설명형이 기대 Y와 같다.
+ingest/03-no-gap-ingest.md	C12,C13	P	batch121-review.md · Fleet 출력 시험이 한 번이고 원 응답이 없으며 환경은 README에만 있다.
