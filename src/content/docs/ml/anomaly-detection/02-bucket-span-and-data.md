@@ -45,7 +45,7 @@ UTC 00:00부터 00:15 직전까지 두 요청의 응답 시간은 10ms와 90ms�
 | Windows 호스트에서 드물게 실행된 프로세스 | 2h | `v3_rare_process_by_host_windows_ea` |
 
 [드문 이벤트를 찾는 함수](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)는 한 구간에 값이 한 번이라도 나타났는지를 봅니다. 구간이 길어지면 그 값이 나타날 가능성도 커져 드문 사건이 두드러지지 않을 수 있습니다.
-공식 문서가 예로 드는 1시간 미만은 권장 출발점입니다. Windows 작업의 2시간 설정처럼 실제 데이터와 탐지 목적에 따라 더 길게 잡기도 합니다.
+공식 문서는 드문 이벤트를 찾을 때 1시간 미만 같은 짧은 구간을 권장하고, 알맞은 구간은 데이터 특성에 따라 다르다고 설명합니다. Windows 작업의 2시간 설정처럼 더 길게 잡은 기본 제공 작업도 있습니다.
 
 몇 분간의 급증이 긴 구간의 평균에 묻히는지 보려면 같은 입력을 여러 구간으로 나눠 점수를 비교하세요. 작업을 만들면 `analysis_config`의 `bucket_span`은 바꿀 수 없으므로 후보별로 새 작업을 만드세요. 경보가 제때 울리는지는 실시간으로 따로 확인합니다.
 [구간이 짧고 고유 값이 많을수록](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) 자원 사용량도 확인해야 합니다.
@@ -83,7 +83,7 @@ ECH 9.6.0에서 14일 동안 5분마다 합성한 응답 시간 4,032개를 작�
 | `mean`, `min`, `max`, `median` 같은 표본 지표 | 비어 있지 않은 구간 8개 또는 2시간 중 큰 쪽 |
 | 그 밖에 0이나 결측값을 제외하는 지표와 건수 기반 지표 | 비어 있지 않은 구간 4개 또는 2시간 중 큰 쪽 |
 | `count`, `sum` (빈 구간도 의미가 있는 함수) | 구간 8개 또는 2시간 중 큰 쪽 |
-| `rare` | 일반적인 데이터는 최소 20개 구간을 계획. 집단 분석은 구간별 참여자 수에 따라 더 빨리 학습할 수 있음 |
+| `rare` | 보통 약 20개 구간. 집단 분석은 구간별 참여자 수에 따라 더 빨리 학습할 수 있음 |
 
 [공식 FAQ](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting)는 모델에 필요한 최소 데이터와 운영을 준비할 때 참고할 경험칙을 구분합니다.
 주기성이 있다면 3주를 넘는 데이터로, 없다면 수백 개 구간으로 시작해 보세요. 주간 패턴을 정확히 3주 만에 학습한다는 보장은 없습니다.
@@ -112,7 +112,7 @@ ECH 9.6.0에서 14일 동안 5분마다 합성한 응답 시간 4,032개를 작�
 
 실시간 데이터 피드가 해당 구간을 읽은 뒤에 문서가 검색 가능해지면 처음 분석에서 빠질 수 있습니다.
 
-[데이터 피드의 `query_delay`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)는 실시간 조회를 얼마나 늦출지 정합니다. 기본값은 여러 작업의 부하가 한꺼번에 몰리지 않도록 60~120초 사이에서 임의로 정합니다.
+[데이터 피드의 `query_delay`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)는 실시간 조회를 얼마나 늦출지 정합니다. 기본값은 60~120초 사이에서 임의로 정합니다. 같은 노드에서 여러 작업이 실행될 때 조회 성능을 높이기 위해서입니다.
 
 수집 지연이 반복되면 `low_count` 같은 함수는 아직 도착하지 않은 요청 때문에 실제로 건수가 줄었다고 잘못 판단할 수 있습니다.
 
@@ -138,7 +138,7 @@ Kibana에 지연 주석이 보이면 해당 구간을 기록하세요. 이 검�
 
 `count`와 `mean`은 높아지는 쪽과 낮아지는 쪽을 모두 봅니다. 한쪽만 궁금하다면 `high_count`, `low_count`, `high_mean`처럼 방향을 정한 함수를 쓰세요. 예를 들어 건수 감소를 찾아야 한다면 `high_count`만으로는 부족합니다.
 
-[집계 데이터 피드](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation)에서는 데이터 노드에서 먼저 요약합니다. 다음 조건을 확인하세요.
+[집계 데이터 피드](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation)에서는 Elasticsearch가 클러스터에 계산을 나눠 먼저 요약합니다. 다음 조건을 확인하세요.
 
 - 시간 필드에 `max` 집계를 포함한 `date_histogram` 또는 최상위 `composite`를 사용합니다. `composite`의 시간 축은 `date_histogram` 하나로 구성하고 오름차순으로 정렬하세요. 길이가 일정하지 않은 월 단위 간격은 지원하지 않습니다.
 - 분석에 쓸 influencer와 분할 필드를 집계에 포함하세요. `composite`를 쓰지 않는다면 `terms`의 `size`가 고유 값을 모두 담을 수 있는지 확인하세요.

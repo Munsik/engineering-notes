@@ -13,9 +13,9 @@ sidebar:
 bulk 요청을 키우자 한 노드에서만 쓰기 대기열이 길어졌습니다. 요청 크기를 다시 바꾸기 전에 같은 시간 동안 각 노드의 기본 샤드(primary shard)가 몇 건씩 처리했는지 비교하세요. 문서가 한 샤드에 몰렸는지, 쓰기가 많은 샤드 여러 개가 한 노드에 모였는지에 따라 다음 조치가 달라집니다.
 
 :::note[기준]
-- 자체 관리형 Elasticsearch 9.5.5와 9.6.0, Elastic Cloud Hosted(ECH) 9.6.0에서 얻은 결과입니다. 2026년 12월 24일에 shard 배치, bulk 크기, tenant별 접근 제어 관련 문서를 다시 확인했습니다.
+- 자체 관리형 Elasticsearch 9.5.5와 9.6.0, Elastic Cloud Hosted(ECH) 9.6.0에서 얻은 결과입니다. 2026년 12월 25일에 shard 배치, bulk 크기, tenant별 접근 제어 관련 문서를 다시 확인했습니다.
 - Elastic Cloud Serverless는 Elastic이 sharding을 직접 관리하고 자동으로 조정합니다. custom routing과 ILM은 지원하지 않으며, 데이터 스트림의 수명 주기는 data stream lifecycle로 관리합니다([Differences from other Elasticsearch offerings](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). 이 글의 shard 수 결정은 Serverless에는 해당하지 않습니다.
-- [기존 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk)은 단일 노드 9.5.5(vCPU 1개, JVM heap 1GB)에서 진행했습니다. 분산 성능은 2026년 12월 20일 Elastic Cloud Hosted 9.6.0의 hot 노드 3대에서 별도로 측정했습니다.
+- [기존 실험](https://github.com/Munsik/engineering-notes/tree/fb4d743f42290dba00b881de37f5b7c481f545d8/labs/data/shards-and-bulk)은 단일 노드 9.5.5(vCPU 1개, JVM heap 1GB)에서 진행했습니다. 분산 성능은 2026년 12월 20일 Elastic Cloud Hosted 9.6.0의 hot 노드 3대에서 별도로 측정했습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -47,7 +47,7 @@ shard 하나는 Lucene index 하나입니다([01](../01-segments/#shard는-lucen
 
 ### 기본 rollover 조건
 
-자체 관리형과 ECH에서는 [`GET _data_stream/<name>`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-data-stream)의 `indices` 배열에서 마지막 항목을 보세요. 이 항목의 `index_name`과 `managed_by`가 현재 쓰기 인덱스와 관리 방식을 알려 줍니다. `next_generation_managed_by`는 다음 인덱스에 적용됩니다. 실험 당시의 ILM 정책 응답은 남아 있지 않습니다.
+자체 관리형과 ECH에서는 [`GET _data_stream/<name>`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-data-stream)의 `indices` 배열에서 마지막 항목을 보세요. 이 항목의 `index_name`과 `managed_by`가 현재 쓰기 인덱스와 관리 방식을 알려 줍니다. `next_generation_managed_by`는 다음 인덱스에 적용됩니다. 9.5.5 실험 당시 내장 `logs` ILM 정책을 조회한 응답은 남아 있지 않아 그 정책의 rollover 값은 적지 않았습니다.
 
 | 현재 관리 방식 | 확인 방법 |
 | --- | --- |
@@ -79,7 +79,7 @@ flowchart LR
 ### 실측: bulk 크기 x primary shard 수
 
 primary 1개, 5개, 20개 조건에 같은 회차의 합성 문서를 순서대로 보냈습니다. 한 클라이언트, replica 0개, `refresh_interval: 30s`, 자동 생성 ID입니다. 회차마다 생성 시드가 다릅니다. 1건씩 보낼 때는 총 5,000건, 10건씩은 30,000건, 나머지는 100,000건입니다.
-표는 모든 열이 1회차 / 2회차입니다. 노드 재시작 직후의 2회차도 포함했습니다. [측정 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/run.py)는 각 조건의 마지막 요청 본문 길이를 1,024로 나눕니다. ASCII로 직렬화한 작업 행과 개행까지 포함한 크기입니다.
+표는 모든 열이 1회차 / 2회차입니다. 노드 재시작 직후의 2회차도 포함했습니다. [측정 코드](https://github.com/Munsik/engineering-notes/blob/fb4d743f42290dba00b881de37f5b7c481f545d8/labs/data/shards-and-bulk/run.py)는 각 조건의 마지막 요청 본문 길이를 1,024로 나눕니다. ASCII로 직렬화한 작업 행과 개행까지 포함한 크기입니다.
 
 초당 적재 문서 수:
 
@@ -101,7 +101,7 @@ primary 1개, 5개, 20개 조건에 같은 회차의 합성 문서를 순서대�
 | 1,000 | 25.4 (1.00) / 33.7 (1.00) | 31.3 (5.00) / 32.5 (5.00) | 40.2 (20.00) / 41.0 (20.00) |
 | 5,000 | 26.6 (1.00) / 30.7 (1.00) | 29.4 (5.00) / 29.9 (5.00) | 32.4 (20.00) / 33.1 (20.00) |
 
-모든 조건에서 `write` 풀의 거절 건수는 0이었습니다. `write_coordination`의 거절 건수는 기록하지 않았습니다. 결과 원본은 [`results/A_bulk_shards.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/A_bulk_shards.csv)에 있습니다.
+모든 조건에서 `write` 풀의 거절 건수는 0이었습니다. `write_coordination`의 거절 건수는 기록하지 않았습니다. 결과 원본은 [`results/A_bulk_shards.csv`](https://github.com/Munsik/engineering-notes/blob/fb4d743f42290dba00b881de37f5b7c481f545d8/labs/data/shards-and-bulk/results/A_bulk_shards.csv)에 있습니다.
 
 - **1건씩 보낼 때와 1,000건씩 보낼 때의 처리량 차이는 36.7~105.4배였습니다.** 같은 회차와 primary 수로 비교했습니다. 총 문서 수와 실행 시간이 달라 요청당 고정 비용을 따로 계산할 수는 없습니다.
 - 100건을 primary 20개로 보냈을 때 요청당 shard 작업은 평균 19.87회와 19.88회였습니다. 작업 하나에 평균 약 5건이 돌아갔지만 각 shard가 정확히 5건씩 받았다는 뜻은 아닙니다.
@@ -151,7 +151,7 @@ primary 1개와 3개를 비교했습니다. 대상 index는 노드당 shard 한 
 | B | 1→3 | 812 | 947 |
 | C | 3→1 | 886 | 912 |
 
-primary 3개가 각각 33,436건, 33,183건, 33,381건을 처리했습니다. 각 샤드를 맡은 노드는 회차마다 달랐습니다. 단일 primary를 A에 두면 두 번 모두 3개가 빨랐고, C에 두면 두 번 모두 1개가 빨랐습니다. B에서는 한 번씩 빨랐습니다.
+primary 3개가 각각 33,436건, 33,183건, 33,381건을 처리했습니다. 샤드와 노드의 대응은 세 가지 배치가 두 번씩 쓰였습니다. 단일 primary를 A에 두면 두 번 모두 3개가 빨랐고, C에 두면 두 번 모두 1개가 빨랐습니다. B에서는 한 번씩 빨랐습니다.
 
 여섯 쌍 중 세 쌍에서만 3개가 더 빨랐습니다. 초당 처리량 중앙값은 1개가 111,984건, 3개가 110,134건으로 첫 시험과 순위가 바뀌었습니다.
 
@@ -221,9 +221,9 @@ tenant 100곳에서 각각 app, access, audit 세 종류의 로그가 들어온�
 | tenant 하나 조회 (log level 집계) | 14.5 / 8.4ms | 14.3 / 7.3ms |
 | 전체 tenant 집계 (`mt-*`, 시간 범위 + tenant terms) | 245.4 / 187.0 ms | 15.6 / 9.8 ms |
 
-필드 mapping heap 추정치는 `GET _nodes/stats`의 `indices.mappings.total_estimated_overhead_in_bytes`입니다. 결과 원본은 [`results/B_multitenant.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/B_multitenant.csv)에 있습니다.
+필드 mapping heap 추정치는 `GET _nodes/stats`의 `indices.mappings.total_estimated_overhead_in_bytes`입니다. 결과 원본은 [`results/B_multitenant.csv`](https://github.com/Munsik/engineering-notes/blob/fb4d743f42290dba00b881de37f5b7c481f545d8/labs/data/shards-and-bulk/results/B_multitenant.csv)에 있습니다.
 
-[측정 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/run.py)에서 한 회차 안의 두 구성은 같은 입력을 사용했습니다. 회차마다 생성 시드를 바꿨고 tenant별 구성을 항상 먼저 실행했습니다. 적재 시간에는 요청 생성과 마지막 refresh가 포함됩니다. 한 tenant 조회는 20회, 전체 집계는 10회 측정한 클라이언트 경과 시간의 중앙값입니다.
+[측정 코드](https://github.com/Munsik/engineering-notes/blob/fb4d743f42290dba00b881de37f5b7c481f545d8/labs/data/shards-and-bulk/run.py)에서 한 회차 안의 두 구성은 같은 입력을 사용했습니다. 회차마다 생성 시드를 바꿨고 tenant별 구성을 항상 먼저 실행했습니다. 적재 시간에는 요청 생성과 마지막 refresh가 포함됩니다. 한 tenant 조회는 20회, 전체 집계는 10회 측정한 클라이언트 경과 시간의 중앙값입니다.
 
 - 공용 구성의 초당 적재 건수는 tenant별 구성의 **3.33배와 3.49배**였습니다. 5,000건을 보낼 때 tenant별 구성은 shard 300개에 평균 약 17건씩 보냈습니다. index 생성과 실행 순서의 영향까지 분리한 결과는 아닙니다.
 - 두 회차 모두 tenant별 구성의 primary 저장량은 공용의 **1.66배**였습니다. 한 tenant 조회의 중앙값 차이는 0.2ms와 1.1ms였지만, 전체 집계 시간은 각각 15.7배와 19.1배였습니다. 한 tenant 조회는 전용 index를 선택한 방식과 공용 index에서 `tenant.id`를 필터링한 방식을 비교했습니다.
@@ -246,7 +246,7 @@ tenant 100곳에서 각각 app, access, audit 세 종류의 로그가 들어온�
 
 ## 한 shard나 노드에 쓰기가 몰릴 때
 
-hot spotting은 노드 사이 자원 사용이 고르지 않은 상태입니다. 하드웨어 차이, shard 배치, 특정 index에 몰린 쓰기가 대표 원인입니다([Hot spotting](https://www.elastic.co/docs/troubleshoot/elasticsearch/hotspotting)).
+hot spotting은 노드 사이 자원 사용이 고르지 않은 상태입니다. 하드웨어 차이, shard 배치, 작업 부하가 대표 원인입니다([Hot spotting](https://www.elastic.co/docs/troubleshoot/elasticsearch/hotspotting)).
 
 ### 실측: routing 편중으로 shard 하나만 커지는 경우
 
@@ -260,11 +260,11 @@ hot spotting은 노드 사이 자원 사용이 고르지 않은 상태입니다.
 | 3 | 148,993 | 53.7MB | 5,299ms |
 
 shard 3에 문서의 74.5%(148,993/200,000)와 누적 색인 시간의 74.4%(5,299/7,119 ms)가 몰렸습니다. 한 노드에서 얻은 결과라 다중 노드의 CPU나 쓰기 대기열 편중은 확인할 수 없습니다. routing을 따로 분할하지 않으면 primary를 늘려도 같은 routing 값의 문서가 여러 shard로 나뉘지 않습니다.
-`index.routing_partition_size`로 routing 값 하나를 여러 shard에 나눌 수 있지만, index를 만들 때만 정할 수 있고 join 필드와 같이 쓸 수 없으며, 같은 routing 값으로 검색할 때 조회하는 shard가 늘어납니다([_routing field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)). 분할 크기는 1보다 크고 primary 수보다 작아야 하며, 매핑에서 `_routing`을 필수로 지정해야 합니다. 반면 routing이 선택 사항인 인덱스에서 기존 문서의 routing 값을 생략하면 같은 ID가 다른 shard에도 저장될 수 있습니다. 큰 tenant의 쓰기가 계속 몰린다면 별도 index로 옮기는 방안도 시험하세요. 결과 원본은 [`results/C_skew.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/C_skew.json)에 있습니다.
+`index.routing_partition_size`로 routing 값 하나를 여러 shard에 나눌 수 있지만, index를 만들 때만 정할 수 있고 join 필드와 같이 쓸 수 없으며, 같은 routing 값으로 검색할 때 조회하는 shard가 늘어납니다([_routing field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)). 분할 크기는 1보다 크고 primary 수보다 작아야 하며, 매핑에서 `_routing`을 필수로 지정해야 합니다. 반면 routing이 선택 사항인 인덱스에서 기존 문서의 routing 값을 생략하면 같은 ID가 다른 shard에도 저장될 수 있습니다. 큰 tenant의 쓰기가 계속 몰린다면 별도 index로 옮기는 방안도 시험하세요. 결과 원본은 [`results/C_skew.json`](https://github.com/Munsik/engineering-notes/blob/fb4d743f42290dba00b881de37f5b7c481f545d8/labs/data/shards-and-bulk/results/C_skew.json)에 있습니다.
 
 ### 재시도 뒤 같은 ID가 두 건이면
 
-자체 관리형 9.6.0 Trial에서 기본 샤드가 4개인 일반 인덱스에 ID 42를 `routing=tenant-000`으로 썼습니다. 두 번의 독립 시험에서 첫 쓰기는 샤드 3으로 갔습니다. routing이 선택 사항일 때 같은 내용을 routing 없이 쓰자 샤드 2에도 한 건이 생겼습니다. 처음 값으로 다시 써도 두 건이 남았습니다.
+[자체 관리형 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/368e4b1be414ebf05c3e0bf93bbe98cba033243e/labs/editorial-103/routing-and-restore)에서 기본 샤드가 4개인 일반 인덱스에 ID 42를 `routing=tenant-000`으로 썼습니다. 두 번의 독립 시험에서 첫 쓰기는 샤드 3으로 갔습니다. routing이 선택 사항일 때 같은 내용을 routing 없이 쓰자 샤드 2에도 한 건이 생겼습니다. 처음 값으로 다시 써도 두 건이 남았습니다.
 
 `_routing.required`를 켜자 routing을 빠뜨린 요청은 HTTP 400으로 거절됐고 올바른 값으로 재시도한 뒤에도 한 건만 보였습니다. 이 설정은 값의 누락만 막습니다. 적재 담당자는 최초 요청과 재시도의 routing 값을 대조하고 이미 생긴 사본은 원장과 맞춰 정리하세요. 두 값이 같은 샤드로 향하면 이 중복은 재현되지 않습니다.
 
