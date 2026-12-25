@@ -15,9 +15,9 @@ sidebar:
 [핵심 판단](#key-takeaway)
 
 :::note[기준]
-- 2026-12-24에 Elasticsearch 9.x의 매핑과 재색인, EIS 사용 조건을 다시 확인했습니다. Elastic Cloud Hosted(ECH) 9.5.5에서는 Elastic Inference Service(EIS)의 Jina 모델을, 로컬 9.6.0에서는 별도 모델 두 개를 썼습니다. [06](../06-retrieval-layer/)의 합성 문서 65개 절과 평가 질문 36개를 씁니다.
+- 2026년 12월 25일에 Elasticsearch 9.x의 매핑과 재색인, EIS 사용 조건을 다시 확인했습니다. Elastic Cloud Hosted(ECH) 9.5.5에서는 Elastic Inference Service(EIS)의 Jina 모델을, 로컬 9.6.0에서는 별도 모델 두 개를 썼습니다. [06](../06-retrieval-layer/)의 합성 문서 65개 절과 평가 질문 36개를 씁니다.
 - [실험 코드](https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency)와 [ECH 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/search/model-dependency/results/ech-9.5.5.json)는 기존 기록입니다. Kibana console proxy는 오류도 HTTP 200으로 돌려줘 응답 본문을 확인했습니다. ECH 반복 편차는 알 수 없습니다.
-- ECH Enterprise에서는 EIS가 자동으로 활성화됩니다. 자체 구축에서 EIS를 쓰려면 Elasticsearch 9.3 이상에서 [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect) 연결과 Enterprise 또는 체험 라이선스가 필요합니다. EIS 사용료와 모델별 제공 단계는 배포 전에 확인하세요. [자체 구축 구독표](https://www.elastic.co/subscriptions) · [ECH 구독표](https://www.elastic.co/subscriptions/cloud)
+- ECH Enterprise에서는 EIS가 자동으로 활성화됩니다. 자체 구축에서 [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect)로 EIS를 쓰려면 Elasticsearch 9.3 이상과 Enterprise 또는 유효한 체험 라이선스가 필요합니다. [Elastic Cloud 계정](https://www.elastic.co/docs/explore-analyze/elastic-inference/connect-self-managed-cluster-to-eis)도 체험 기간 중이거나 결제 정보가 등록돼 있어야 합니다. 사용 가능한 모델은 제한될 수 있고 EIS 사용량에 따라 비용이 듭니다. [자체 구축 구독표](https://www.elastic.co/subscriptions) · [ECH 구독표](https://www.elastic.co/subscriptions/cloud)
 :::
 
 ## 모델에 의존하는 지점
@@ -104,7 +104,7 @@ ECH에서 4차원 `[0.5, 0.5, 0.5, 0.5]`를 배수로 늘렸습니다. `dot_prod
 
 기존 alias가 이전 index 하나만 가리키고 쓰기를 멈출 수 있는 경우입니다. 쓰기가 계속된다면 그동안의 추가·수정·삭제를 양쪽에 반영하고 검증할 방법부터 정하세요.
 
-1. [재색인 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)는 원본 설정을 복사하지 않습니다. 대상 index에 분석 설정과 mapping을 미리 만들고 `content`에는 위의 v5 small과 `chunking_settings.strategy: none`을 지정합니다. 실험에서는 이미 절 단위로 잘랐습니다.
+1. [재색인 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)는 원본 문서의 `_source`가 필요하고 원본 설정을 복사하지 않습니다. 대상 index에 분석 설정과 mapping을 미리 만들고 `content`에는 위의 v5 small과 `chunking_settings.strategy: none`을 지정합니다. 실험에서는 이미 절 단위로 잘랐습니다.
 2. 다음 요청으로 원문을 다시 임베딩합니다. 같은 `inference_id`로 옮길 때만 9.2 이상에서 [`_source.exclude_vectors: false`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-search-retrieval)로 기존 임베딩을 재사용할 수 있습니다. 원본과 대상의 `inference_id`가 다른데 기존 임베딩까지 넘기면 해당 문서의 재색인이 실패합니다.
 
 ```json
@@ -133,9 +133,12 @@ POST _aliases
 
 `acknowledged`와 `errors`를 확인하고 alias 대상과 순위를 다시 조회합니다. 두 index를 함께 검색한 실험에서는 `SL-2040`의 1위와 2위가 모두 `vpn-win#3`이었습니다. 점수는 각각 0.706과 0.699였습니다.
 
+두 버전의 같은 절이 화면을 얼마나 차지할까요? [9.6.0 Trial 합성 시험](https://github.com/Munsik/engineering-notes/tree/b597961440bf76c03b82abb9248b81ac1a9d956e/labs/editorial-103/ties-and-copies)에서 두 index에 각각 1·2·3번 절을 넣고 절 번호와 버전 순으로 정렬했습니다. 읽기 alias가 한쪽만 가리키면 첫 세 건은 1·2·3이었습니다. 두 index를 함께 가리키자 두 번 모두 1·1·2가 돼 필수 절인 3번이 밀려났습니다. 새 index만 남기자 다시 1·2·3이 됐습니다. 점수를 쓰지 않은 비교입니다. 전환할 때는 alias가 가리키는 index와 화면에 남은 고유 절 ID를 함께 확인하세요.
+
 ## EIS를 쓸 때 대비할 것
 
-- [모델 목록](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis)에서 기존 모델의 지원 종료일과 [허용 리전](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-region-and-hosting)을 확인합니다. 복귀할 모델도 허용 리전에서 쓸 수 있어야 합니다.
+- [EIS 지원 모델 표](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-supported-models)에서 Jina Embeddings v3, v5 Text Small, v5 Text Nano는 모두 정식 제공(GA)이며 Stack 버전은 9.3으로 표시됩니다. 이는 앞서 본 ECH 기본값 변경 시점인 9.4와 다릅니다. 확인일에 세 모델의 지원 종료일은 비어 있었습니다. 전환 전에 다시 확인하세요.
+- [모델 목록](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis)에서 새 모델과 복귀할 모델을 각각 열어 [조직이 허용한 리전](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-region-and-hosting)에서 둘 다 쓸 수 있는지 확인하세요. 모델이 지원하는 리전이 정책에서 모두 제외되면 해당 모델을 쓸 수 없습니다. 이전 index를 남겨 둬도 질의 모델을 쓸 수 없으면 복귀가 막힙니다.
 - [조직별 모델 한도](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)에서 Jina v5 small의 색인 한도는 분당 30,000요청과 30,000,000토큰입니다. 먼저 닿는 한도가 적용됩니다. 429가 나오면 동시 요청을 줄이고 실제 처리량으로 남은 시간을 다시 계산하세요. 검색 한도는 별도입니다.
 
 Agent Builder의 연결 LLM 교체는 [09](../09-agents-in-production/)에서 다룹니다.
@@ -175,10 +178,12 @@ GET lab-md-search/_mapping/field/content
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**벡터 차원이 같다는 이유로 질의 모델만 교체하지 마세요.**
+**필수 절이 화면에 보이는 순위 밖으로 밀리거나 순위를 확인할 수 없으면 모델 전환을 보류하세요.**
 
-먼저 색인과 질의에 쓰는 모델과 설정이 호환되는지 확인하세요. Jina v3로 색인한 문서에 v5 small로 질의하자 정답 절이 1위인 질문이 36개 중 하나도 없었습니다. 별도 로컬 시험에서는 문서까지 다시 임베딩해도 긴급 패치 절이 1위에서 5위로 밀렸습니다.
+검색 담당자는 배포 전에 필수 질문마다 정답 절 ID와 허용 순위를 정하세요. 벡터 차원이 같아도 질의 모델만 바꾸면 검색 결과가 달라질 수 있습니다. Jina v3로 색인한 문서에 v5 small로 질의하자 36개 질문에서 정답 절이 한 번도 1위에 오르지 못했습니다.
 
-검색 담당자는 필수 질문별로 정답 절 ID와 허용 순위를 정하세요. 새 index에서 모두 통과한 뒤 alias를 옮기고, 전환 뒤 필수 절이 기준을 벗어나면 최신 상태인 이전 index와 그에 맞는 질의 모델로 복귀하세요.
+별도 로컬 시험에서는 문서까지 다시 임베딩해도 긴급 패치 절이 두 번 모두 1위에서 5위로 밀렸습니다. 세 건만 보여 주는 화면에서는 그 절을 찾을 수 없습니다.
+
+문서 ID와 재색인 실패 내역을 대조한 뒤 같은 질문으로 새 index를 직접 조회하세요. 필수 절이 모두 기준 안에 들고 기존 모델로 복귀할 수 있을 때 alias를 옮기세요. 전환 뒤 순위가 기준을 벗어나면 이전 index가 최신인지 확인하고 alias와 질의 모델을 함께 되돌리세요. 같은 질문을 다시 실행해 순위가 회복됐는지 확인하세요.
 
 </aside>

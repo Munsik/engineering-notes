@@ -1,6 +1,6 @@
 ---
 title: "Elasticsearch 이상 탐지 오탐 기록과 개선 효과 측정"
-description: "담당자가 alert를 판정한 결과를 집계 가능한 형태로 남깁니다. 같은 기준으로 변경 전후를 비교해 예외 처리 후 확인해야 할 알림이 얼마나 줄었는지 봅니다."
+description: "야간 배치 예외를 유지할지 결정하려면 당직자의 판정과 장애 기록을 대조하세요. 마감까지 판정이 없는 경보를 따로 세고, 같은 호스트의 낮 장애를 여전히 알리는지 확인합니다."
 related:
   - ml/anomaly-detection/05-noise-and-exceptions
   - ml/anomaly-detection/04-reading-results
@@ -17,14 +17,14 @@ sidebar:
 :::
 
 :::note[기준]
-- Elasticsearch와 Kibana 9.x 기준입니다. 2026년 12월 22일 공식 문서와 API를 대조했습니다.
+- Elasticsearch와 Kibana 9.x 기준입니다. 2026년 12월 25일 공식 문서와 API를 대조했습니다.
 - 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. 데이터 생성기와 요청은 [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop)에 있습니다.
 - Kibana 9.5.5의 Stack Management **Alerts** 화면에는 **Technical preview** 표시가 있었습니다. [공식 문서](https://www.elastic.co/docs/explore-analyze/alerting/alerts/view-alerts)는 목록 필터에 이 표시를 붙입니다. 화면에서 본 동작은 아래에 따로 적었습니다.
 - 격리된 실습 환경을 사용하세요. 생성기는 기존 `lab-loop-metrics`를 삭제하고, 정리 요청은 접두어가 같은 다른 작업까지 중지할 수 있습니다.
-- 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. Agent Builder로 job을 만드는 기능은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 직접 실행했고, 만든 job과 datafeed는 확인 뒤 지웠습니다.
+- Agent Builder의 이상 탐지 작업 생성은 Stack 9.6의 실험 기능입니다. 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 시험한 뒤 작업과 datafeed를 삭제했습니다. 당시 처리 건수는 다시 확인할 수 없습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 미판정 경보가 포함된 정탐 비율 계산도 두 차례 확인했습니다.
 
-[자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud)의 이상 탐지 기반 경보 규칙은 Platinum과 Enterprise에서 제공됩니다. 이 실습의 [사용자 정의 Workflow](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting)에는 Enterprise가 필요합니다. 판정 집계만 실행해서는 ML 작업과 규칙의 실행 권한을 확인할 수 없습니다. (2026-12-22)
+[자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud)에서 이상 탐지 기반 경보 규칙을 쓰려면 Platinum 또는 Enterprise가 필요합니다. 자체 구축 Platinum은 기존 고객의 갱신과 확장만 가능합니다. 이 실습의 [사용자 정의 워크플로](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting)는 두 배포 형태 모두 Enterprise가 필요합니다. 판정 집계에 성공해도 ML 작업과 경보 규칙을 실행할 권한은 따로 확인하세요.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -154,7 +154,9 @@ PUT lab-ad-verdicts
 | `cause` | 미리 정한 원인 코드 | 자유 입력으로 두면 같은 원인이 여러 이름으로 흩어집니다 |
 | `action` | `none`, `rule_added`, `calendar_added`, `job_redesign`, `incident` | 반영 단계에서 무엇을 했는지 남깁니다 |
 
-[09의 Workflow](../09-manufacturing-aiops/#69단계-분기-사람의-판단-후속-조치)는 `waitForInput`으로 후속 조치를 묻습니다. 아래는 이 실습의 `verdict-workflow.yaml`에서 판정 네 가지 중 하나를 받아 저장하는 부분입니다. 한 번에 경보 한 건만 받습니다. 여러 건을 받으면 `alerts[0]`은 첫 건만 가리킵니다.
+[09의 워크플로](../09-manufacturing-aiops/#69단계-분기-사람의-판단-후속-조치)는 후속 조치를 묻습니다. 여기서는 당직자에게 판정 네 가지 중 하나를 받습니다. `verdict-workflow.yaml`에 `type: alert`를 선언한 뒤 경보 규칙의 **Run Workflow** 동작에도 이 워크플로를 연결하세요. 아래 저장 단계는 `alerts[0]`만 읽으므로 한 번에 경보를 한 건씩 넘겨야 합니다.
+
+[`waitForInput`의 출력 형식](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input)은 버전에 따라 다릅니다. 아래 예시는 Stack 9.5 이상과 Serverless에서 미리보기로 제공하는 형식을 씁니다. 판정은 `output.response.decision`에서, 응답자는 `output.respondedBy`에서 읽습니다. Stack 9.4에서는 판정이 `output.decision`에 있으므로 이 예시를 그대로 쓰지 마세요.
 
 ```yaml
       - name: record_verdict
@@ -285,6 +287,8 @@ FROM .alerts-ml.anomaly-detection.alerts-default
 
 로컬 Elasticsearch 9.6.0 Basic에서 두 번 모두 현재 판정으로는 A와 B가 완료됐고, 마감 시각까지는 A만 완료됐습니다. 조인 전후 행 수는 세 건으로 같았습니다. 이 비교는 경보마다 판정이 최대 한 건입니다. 판정을 덮어썼다면 시각 조건만으로 이전 상태를 복원할 수 없습니다.
 
+판정 이력이 남아 있어도 같은 시각에 서로 다른 값이 들어올 수 있습니다. [9.6.0 Trial에서 경보 한 건의 판정 두 개](https://github.com/Munsik/engineering-notes/tree/b597961440bf76c03b82abb9248b81ac1a9d956e/labs/editorial-103/ties-and-copies)를 비교했습니다. 마감은 1,000ms까지이고 정탐 판정은 1,000ms에 고정했습니다. 오탐 판정이 999ms라면 정탐이 더 늦고, 1,001ms라면 오탐은 마감 뒤입니다. 오탐도 1,000ms에 들어오자 두 번 모두 최신 시각에 두 값이 남았습니다. 이때는 조회 순서로 하나를 고르지 말고 당직 책임자가 어느 판정이 유효한지 확인할 때까지 미확정으로 남기세요.
+
 ## 분기 점검
 
 분기마다 아래를 봅니다. 대부분 이미 있는 API로 조회할 수 있습니다.
@@ -302,7 +306,7 @@ FROM .alerts-ml.anomaly-detection.alerts-default
 
 ### Agent Builder로 후보 job 만들기
 
-Elastic Stack 9.6부터 Agent Builder에서 대화로 anomaly detection job을 만들 수 있습니다. 9.6.0에서는 experimental이고, Kibana Advanced Settings의 `agentBuilder:experimentalFeatures`를 켜야 anomaly-detection skill이 보입니다([Create anomaly detection jobs with AI in chat](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder)). 9.5에서는 쓸 수 없습니다. 분기 점검에서 job을 다시 설계해야 할 때 후보 job을 빠르게 만들어 보는 데 쓸 만합니다.
+Stack 9.6에서 [Agent Builder로 이상 탐지 작업을 만드는 기능](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder)은 실험 단계입니다. Stack 9.5에서는 사용할 수 없습니다. Kibana 고급 설정에서 `agentBuilder:experimentalFeatures`를 켜고, 에이전트에 `anomaly-detection` 스킬이 있는지 확인하세요. 사용자에게도 Kibana와 Elasticsearch에서 작업을 만들고 실행할 권한이 필요합니다.
 
 예를 들어 호스트별 CPU 급증을 찾고 싶다면 이렇게 요청할 수 있습니다.
 
@@ -339,11 +343,11 @@ Elastic Stack 9.6부터 Agent Builder에서 대화로 anomaly detection job을 �
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**당직자의 판정과 장애 원장을 대조하기 전에는 야간 배치 예외를 유지할지 결정하지 마세요.**
+**경보 수만 보고 오탐이 줄었다고 판단하거나 야간 배치 예외를 유지하지 마세요.**
 
-경보가 줄어도 오탐이 줄었다고 단정할 수 없습니다. 실험에서 `h07`의 변경 뒤 새벽 2시 결과는 없었지만, 장애를 넣은 호스트는 `h12`였습니다.
+실습에서 예외를 적용한 뒤 `h07`의 새벽 2시 이상 기록은 없었습니다. 장애 경보를 확인한 호스트는 `h12`였습니다. 낮에 `h07`에서 장애가 나도 경보가 울릴지는 확인하지 못했습니다.
 
-당직 책임자는 같은 입력으로 승인 시간 안팎을 시험하세요. 배치 경보만 줄고 필수 장애 경보가 모두 남아야 합니다. 하나라도 빠지면 이전 설정으로 되돌리고 경보가 다시 오는지 확인하세요.
+당직 책임자는 변경 전후의 경보 ID별 판정을 장애 원장과 대조하세요. 마감까지 판정이 없는 건은 따로 셉니다. 같은 입력으로 배치 중 다른 호스트의 장애와 배치 밖 같은 호스트의 장애를 시험하세요. 배치 경보만 줄고 필수 경보가 모두 남을 때만 예외를 유지합니다. 하나라도 빠지면 이전 설정으로 되돌리고 경보가 다시 오는지 확인하세요.
 
 </aside>
 
