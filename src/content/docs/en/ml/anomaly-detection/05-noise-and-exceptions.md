@@ -1,7 +1,7 @@
 ---
 title: "Reducing false positives in Elasticsearch anomaly detection"
 description: "Limit a maintenance exception to the approved host and time window. Check final records for order server incidents during maintenance and batch server incidents outside it."
-translatedFrom: de9c556c4d0c3237d464971300ad1760f9bec34c
+translatedFrom: 08a97d6ca454ca0e77fc08e1d2f089a22286f73c
 sidebar:
   label: 05. Noise and exceptions
   order: 5
@@ -31,7 +31,7 @@ If you need to keep the [final records from article 04](../04-reading-results/) 
 | You only care about one direction but both are flagged | Directional functions such as `high_*` and `low_*` | detector (at creation) |
 | Small changes that are statistically significant but do not matter to the business | Custom rule conditions that set a floor on `actual`, `typical` or `diff_from_typical` | detector rule |
 | Expected behavior on specific hosts or processes | Use a filter list to limit the scope of the rule | detector rule |
-| Frequent entities dominate the results | `exclude_frequent` (`all`, `none`, `by`, `over`). Unavailable for rare functions. | detector (at creation) |
+| Frequent entities dominate the results | `exclude_frequent` (`all`, `none`, `by`, `over`). Do not use it with rare functions. | detector (at creation) |
 | Repeated outliers distort the model and affect other results | Use `skip_model_update` to keep those values out of model updates | detector rule |
 | Entities with very different behavior are mixed in one population | Split jobs with datafeed queries, or add a `partition` | job design |
 | A one-time maintenance exception can cover the entire job | Add a scheduled event to a calendar before analysis | calendar |
@@ -178,7 +178,7 @@ Korea has no DST, so if you only look at data from Korea there is nothing to do.
 | --- | --- | --- |
 | Custom rule | Skip results or model updates under specific conditions | Applies only to future results. Past anomalies stay |
 | Calendar event | Exclude a period known in advance | Must be added before the period is analyzed |
-| Model snapshot revert | Roll back a model affected by a one-time event to an earlier point | Run with the job closed. The default `delete_intervening_results` is false. Replaying that interval requires deleting intervening results |
+| Model snapshot revert | Roll back a model affected by a one-time event to an earlier point | [With the API, close the job first](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-reverting-model-snapshot). The default `delete_intervening_results` is false. Replaying that interval requires deleting intervening results |
 | Job reset | Retrain from scratch with the same settings | Close the job first. This deletes results and model state |
 | Clone and rerun | Retrain with changed settings (including adding detectors or changing the bucket span) | Needs the training period again. Run it after the rules are settled |
 

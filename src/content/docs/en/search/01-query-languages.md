@@ -1,7 +1,7 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Choose a language the target API or UI supports. Compare matching IDs over the same time window to catch differences between word searches and whole-value comparisons."
-translatedFrom: e06b425f3c782668a79112337b603cac26532812
+translatedFrom: 08a97d6ca454ca0e77fc08e1d2f089a22286f73c
 sidebar:
   label: 01. Choosing a query language
   order: 1
@@ -167,18 +167,18 @@ Check where you plan to enter the condition. Even within an Elasticsearch query 
 
 | Feature | Accepted languages | Source |
 | --- | --- | --- |
-| Discover | KQL, Lucene, ES\|QL | [ES\|QL in Kibana](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana) |
-| Dashboard | Search bar: KQL, Lucene. Panels: data view based or ES\|QL | Same page |
+| Discover | KQL, Lucene, ES\|QL | [KQL](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql), [ES\|QL in Kibana](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana) |
+| Dashboard | Search bar: KQL by default. Panels: data view based or ES\|QL | [KQL](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql), [ES\|QL in Kibana](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana) |
 | Elasticsearch query rule | Query DSL, ES\|QL, KQL, Lucene. Query DSL uses only `query`, `fields`, `_source` and `runtime_mappings` | [Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query) |
-| Security detection rule | Custom query, threshold, indicator match and new terms take KQL or Lucene. Sequences use EQL rules, aggregation and transformation use ES\|QL rules | [Choose the right rule type](https://www.elastic.co/docs/solutions/security/detect-and-alert/choose-the-right-rule-type) |
+| Security detection rule | Custom query, threshold, indicator match and new terms take KQL or Lucene. Sequences use EQL rules, aggregation and transformation use ES\|QL rules | [Choose the right rule type](https://www.elastic.co/docs/solutions/security/detect-and-alert/choose-the-right-rule-type), [Threshold](https://www.elastic.co/docs/solutions/security/detect-and-alert/threshold), [Indicator match](https://www.elastic.co/docs/solutions/security/detect-and-alert/indicator-match), [New terms](https://www.elastic.co/docs/solutions/security/detect-and-alert/new-terms) |
 | Maps | ES\|QL layer | [ES\|QL in Kibana](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana) |
 | Agent Builder | ES\|QL tools (queries with parameters) and index search tools (the agent decides how to search) | [ES\|QL tools](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/tools/esql-tools), [Index search tools](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/tools/index-search-tools) |
 | Security Timeline | The main query bar takes KQL, the Correlation tab EQL, the ES\|QL tab ES\|QL | [Timeline](https://www.elastic.co/docs/solutions/security/investigate/timeline) |
-| SLO (custom query and others) | Good events, total events and the target documents are KQL filters | [Create an SLO](https://www.elastic.co/docs/solutions/observability/incident-management/create-an-slo) |
+| SLO (custom query and others) | The query filter that selects documents is KQL. The custom query examples for good and total queries also use KQL syntax | [Create an SLO](https://www.elastic.co/docs/solutions/observability/incident-management/create-an-slo) |
 | Workflows | `elasticsearch.search` (Query DSL), `elasticsearch.esql.query` (ES\|QL) | [Elasticsearch steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/elasticsearch), [Step types](https://www.elastic.co/docs/explore-analyze/workflows/reference/step-types) |
 | Transform | Query DSL in `source.query` | [Create transform API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-transform-put-transform) |
 | ML anomaly detection datafeed | Query DSL | [Create datafeed API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed) |
-| Watcher | Query DSL in the search input | [Watcher](https://www.elastic.co/docs/explore-analyze/alerting/watcher) |
+| Watcher | Query DSL in the search input. Unavailable on Serverless | [Watcher](https://www.elastic.co/docs/explore-analyze/alerting/watcher) |
 
 Inspect saved dashboard and rule queries separately. For example, an Elasticsearch query rule reads only the four DSL fields listed above. Pasting an entire `_search` request into the rule leaves `size` and `sort` unused. After choosing a query type in the editor below, check the rule’s time window and how many documents it sends to actions.
 
@@ -192,7 +192,7 @@ Both Agent Builder tools in the table are generally available as of Elastic Stac
 
 - **Row limits.** For an ordinary `FROM` query, the [defaults](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit) are 1,000 rows without `LIMIT` and a cap of 10,000 with an explicit limit. The two settings can change independently. [Discover](https://www.elastic.co/docs/explore-analyze/discover/esql-results) displays query results and has separate export limits. Time-series aggregations have their own limits. In [two Elasticsearch 9.6.0 API runs](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/esql-limits/README.md), `STATS total = COUNT(*) | LIMIT 5` counted all 10,003 input rows. Moving `LIMIT 5` before `STATS` reduced the count to 5. Both queries returned one row.
 - **Scores.** Unless you request `METADATA _score`, ES|QL runs even `MATCH` as a plain filter. When you need relevance order, use `METADATA _score` together with `SORT _score DESC` ([ES|QL for search](https://www.elastic.co/docs/solutions/search/esql-for-search)).
-- **Time zone.** Check [Kibana’s `dateFormat:tz`](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone) in Discover, dashboards and Maps. [Elasticsearch query rules](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone) ignore that setting. `SET time_zone` takes precedence. Otherwise the rule uses `esql.query.settings.time_zone` on clusters that support it and have it configured, falling back to UTC. The example counts errors from 09:00 inclusive to 18:00 exclusive in Seoul. The lower bound is 15 minutes ago. There is no upper bound, so future timestamps can qualify.
+- **Time zone.** Check [Kibana’s `dateFormat:tz`](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone) in Discover, dashboards and Maps. [Elasticsearch query rules](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone) ignore that setting. `SET time_zone` takes precedence. Otherwise the rule uses `esql.query.settings.time_zone` on Elastic Stack 9.6 and later clusters that have it configured, falling back to UTC. The example counts errors from 09:00 inclusive to 18:00 exclusive in Seoul. The lower bound is 15 minutes ago. There is no upper bound, so future timestamps can qualify.
 
   ```console
   POST _query?format=txt
@@ -224,7 +224,7 @@ All seven expressions could miss the same event. To check for that, we ran the [
 
 In a copy, we replaced the last ID, `998609`, with the first, `689`. The list still had 677 rows. Acting once per row would skip one event and process another twice. Check separately for missing and repeated IDs.
 
-What gets lost when you save only IDs? We gave the comparison function simulated responses with the same two IDs and flagged a timeout, a shard failure or a partial ES|QL result one at a time. In both trials, it saved the same lists as it did for the clean responses. Only a SQL cursor stopped it before it saved the lists. We can’t tell whether any of these conditions occurred in the original runs.
+What gets lost when you save only IDs? The [comparison function](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/replay/language.py) keeps only the IDs from each response. It doesn't check for timeouts, shard failures or partial ES|QL results, and it stops before saving only when a SQL response includes a cursor. We can’t tell whether any of these conditions occurred in the original runs.
 
 When you repeat the comparison, save the JSON responses alongside the IDs.
 
