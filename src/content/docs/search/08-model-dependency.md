@@ -32,9 +32,12 @@ sidebar:
 
 | 필드 추가 시점 | 기본 endpoint |
 | --- | --- |
+| ECH 9.0–9.2 | `.elser-2-elasticsearch`(ML 노드) |
 | ECH 9.3 | `.elser-2-elastic` |
 | ECH 9.4 이상, 9.4 전에 생성한 index | `.elser-2-elastic` |
 | ECH 9.4 이상, 9.4 이상에서 생성한 index | `.jina-embeddings-v5-text-small` |
+
+Serverless의 기본값은 `.jina-embeddings-v5-text-small`입니다. 자체 구축에서는 필드를 매핑할 때 Cloud Connect로 EIS에 연결돼 있는지에 따라 달라집니다.
 
 ECH 9.5.5에서 새 index의 기본값은 Jina v5 small, 1,024차원, `cosine`이었습니다. 업그레이드 뒤 새 index를 기존 alias에 붙이면 ELSER와 Jina의 점수가 섞일 수 있습니다. 운영 index와 index template에 endpoint를 명시하세요.
 
@@ -59,7 +62,7 @@ PUT _index_template/it-manual
 
 ## 같은 차원에서 달라진 순위
 
-이미 값이 있는 필드의 endpoint를 바꾸려면 기존 임베딩과 호환돼야 합니다. 아직 값이 없는 필드는 이 제약을 받지 않습니다. 실험에서는 Jina v3로 임베딩한 65개 절을 그대로 두고 `inference_id`를 v5 small로 바꿨습니다. [06의 실험 C](https://github.com/Munsik/engineering-notes/blob/main/labs/search/retrieval-layer/results/ech-9.5.5.json)에서 두 모델의 차원은 모두 1,024였습니다. 이 필드에는 별도 `search_inference_id`가 없어 검색도 새 모델을 씁니다. 변경 후 새로 색인하는 문서에도 새 모델이 적용되므로 실험 중에는 문서를 추가하지 않았습니다. 기존 실험용 index를 변경하므로 운영 환경에서는 실행하지 마세요.
+9.3 이상에서 이미 값이 있는 필드의 endpoint를 바꾸려면 기존 임베딩과 호환돼야 합니다. 아직 값이 없는 필드는 이 제약을 받지 않습니다. 9.0–9.2에서는 `inference_id`를 바꿀 수 없습니다. 실험에서는 Jina v3로 임베딩한 65개 절을 그대로 두고 `inference_id`를 v5 small로 바꿨습니다. [06의 실험 C](https://github.com/Munsik/engineering-notes/blob/main/labs/search/retrieval-layer/results/ech-9.5.5.json)에서 두 모델의 차원은 모두 1,024였습니다. 이 필드에는 별도 `search_inference_id`가 없어 검색도 새 모델을 씁니다. 변경 후 새로 색인하는 문서에도 새 모델이 적용되므로 실험 중에는 문서를 추가하지 않았습니다. 기존 실험용 index를 변경하므로 운영 환경에서는 실행하지 마세요.
 
 ```json
 PUT lab-rl-c4/_mapping
@@ -96,7 +99,7 @@ mapping 변경은 성공했지만 `SL-2040`으로 검색하자 자원 할당, �
 
 외부에서 만든 float 벡터를 [`dense_vector`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector)에 직접 넣는다면 모델이 권장하는 유사도부터 확인하세요. `cosine`은 색인 때 길이를 1로 맞추며 영벡터는 허용하지 않습니다. `dot_product`는 문서와 질의 모두 길이가 1이어야 합니다.
 
-별도 시험에서 자체 관리형 Elasticsearch 9.6.0 Trial에 네 좌표가 모두 0.5인 벡터를 넣었습니다. 값을 두 배로 키우자 `cosine`은 색인했지만 `dot_product`는 거절했습니다. 영벡터는 양쪽 모두 거절했고 원래 벡터로 되돌리면 둘 다 색인했습니다. 두 번 모두 같았습니다. 색인에 성공해도 모델 간 호환성은 따로 검증해야 합니다.
+[별도 시험](https://github.com/Munsik/engineering-notes/tree/5ed47408e4e1d74cf407abd0744e7ad09005becb/labs/editorial-103/vector-and-deadline)에서 자체 관리형 Elasticsearch 9.6.0 Trial에 네 좌표가 모두 0.5인 벡터를 넣었습니다. 값을 두 배로 키우자 `cosine`은 색인했지만 `dot_product`는 거절했습니다. 영벡터는 양쪽 모두 거절했고 원래 벡터로 되돌리면 둘 다 색인했습니다. 두 번 모두 같았습니다. 색인에 성공해도 모델 간 호환성은 따로 검증해야 합니다.
 
 ECH에서 4차원 `[0.5, 0.5, 0.5, 0.5]`를 배수로 늘렸습니다. `dot_product`는 길이 1과 1.0001을 받아들였고 1.001, 1.01, 1.05를 거부했습니다. 이 경곗값을 허용 규격으로 쓰지 마세요. 실패한 항목의 벡터 길이와 모델 출력 정규화를 확인하세요.
 
@@ -131,7 +134,7 @@ POST _aliases
 }
 ```
 
-`acknowledged`와 `errors`를 확인하고 alias 대상과 순위를 다시 조회합니다. 두 index를 함께 검색한 실험에서는 `SL-2040`의 1위와 2위가 모두 `vpn-win#3`이었습니다. 점수는 각각 0.706과 0.699였습니다.
+`acknowledged`와 `errors`를 확인하고 alias 대상과 순위를 다시 조회합니다. 두 index를 함께 검색한 실험에서는 `SL-2040`의 1위와 2위가 모두 `vpn-win#3`이었습니다. 점수는 각각 0.706과 0.699였습니다. ECH에서 한 번 남긴 기록이고, 이 값을 만든 요청 코드는 저장소에 없습니다.
 
 두 버전의 같은 절이 화면을 얼마나 차지할까요? [9.6.0 Trial 합성 시험](https://github.com/Munsik/engineering-notes/tree/b597961440bf76c03b82abb9248b81ac1a9d956e/labs/editorial-103/ties-and-copies)에서 두 index에 각각 1·2·3번 절을 넣고 절 번호와 버전 순으로 정렬했습니다. 읽기 alias가 한쪽만 가리키면 첫 세 건은 1·2·3이었습니다. 두 index를 함께 가리키자 두 번 모두 1·1·2가 돼 필수 절인 3번이 밀려났습니다. 새 index만 남기자 다시 1·2·3이 됐습니다. 점수를 쓰지 않은 비교입니다. 전환할 때는 alias가 가리키는 index와 화면에 남은 고유 절 ID를 함께 확인하세요.
 
@@ -165,7 +168,7 @@ GET lab-md-search/_mapping/field/content
 
 준비 시간에는 문서와 질문 임베딩, index 생성, 적재와 refresh가 포함됩니다. 전환과 복귀는 각각 alias 변경 요청부터 응답까지 쟀습니다. 이후 건수 조회와 순위 확인은 이 시간에 들어가지 않습니다.
 
-두 회차 모두 전환 뒤 65건이었지만 Hit@3은 36/36에서 32/36으로 떨어졌습니다. “급한 보안 패치를 연말에 내보내야 해요”의 정답 `deploy-freeze#2`는 두 번 모두 1위에서 5위로 밀렸습니다. 노출을 다섯 건으로 늘리면 이 질문은 통과합니다. 하지만 “새벽에 호출 왔는데 못 받으면 어떻게 되나요”에서는 당직 문서의 다른 절인 `oncall#3`이 1위이고 정답 `oncall#2`는 두 번 모두 6위였습니다.
+두 회차 모두 BGE-M3에서 EmbeddingGemma-2 270M으로 전환한 뒤에도 65건이었지만 Hit@3은 36/36에서 32/36으로 떨어졌습니다. “급한 보안 패치를 연말에 내보내야 해요”의 정답 `deploy-freeze#2`는 두 번 모두 1위에서 5위로 밀렸습니다. 노출을 다섯 건으로 늘리면 이 질문은 통과합니다. 하지만 “새벽에 호출 왔는데 못 받으면 어떻게 되나요”에서는 당직 문서의 다른 절인 `oncall#3`이 1위이고 정답 `oncall#2`는 두 번 모두 6위였습니다.
 
 긴급 패치 절이 상위 세 건 안에 있어야 한다면 전환을 보류하세요. 이미 전환했다면 기존 index가 최신인지 확인하고 alias와 외부 질의 모델을 함께 되돌린 뒤 같은 질문으로 순위를 확인하세요. 실험에서는 복귀 후 건수만 확인했습니다. 긴급 패치 절이 복귀 뒤 몇 위였는지는 알 수 없습니다. 동시 요청 중 가용성도 측정하지 않았습니다.
 

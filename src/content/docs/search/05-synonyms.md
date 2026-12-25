@@ -14,12 +14,12 @@ sidebar:
 
 :::note[기준]
 - 자체 관리형 Elasticsearch 9.5.x와 Elastic Cloud Hosted(ECH) 9.5.5에서 [Nori](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori)를 쓰는 예입니다. 2026년 12월 25일 기준 [최신 배포판](https://www.elastic.co/downloads/elasticsearch)은 9.6.0입니다.
-- [동의어 관리와 Kibana 화면](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms), [`synonym_graph`](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)는 Elastic Stack과 Serverless의 Elasticsearch 프로젝트에서 정식 지원됩니다. [Serverless](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)에서는 동의어 파일, 세트별 규칙 한도 변경, 색인 닫기와 다시 열기를 지원하지 않습니다.
-- 실측은 로컬 Elasticsearch 9.5.7 단일 노드([Basic](https://www.elastic.co/subscriptions), vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
+- [동의어 관리와 Kibana 화면](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms), [`synonym_graph`](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)는 Elastic Stack과 Serverless의 Elasticsearch 프로젝트에서 정식 지원됩니다. [Serverless](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)에서는 동의어 파일, [세트별 규칙 한도 변경](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter), 색인 닫기와 다시 열기를 지원하지 않습니다.
+- 실측은 로컬 Elasticsearch 9.5.7 단일 노드([Basic](https://www.elastic.co/subscriptions), vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms)에 있습니다. 실험 A부터 H까지는 실험마다 한 번 실행한 기록입니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
 - ECH 9.5.5에서 실행한 [`05-synonyms.console`](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/console/05-synonyms.console)은 `lab-syn-` 이름과 운영 세트 한 개를 씁니다. 아래는 세트 두 개를 쓰는 별도 예입니다. 새 실습 환경에서 실행하세요.
 - [04의 권장 구성](../04-korean-analysis/#권장-구성)을 그대로 쓰고 검색 분석기에만 동의어를 추가했습니다.
 - 로컬 Elasticsearch 9.6.0에서 동의어 20개의 일괄 반영을 두 차례 확인했습니다. 2026년 12월 20일에는 별도로 요청 캐시를 우회하는 조건을 추가해 두 번 시험했습니다.
-- [자체 관리형](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 동적 갱신(Dynamically updateable synonyms)과 세트 관리(Synonym management)를 각각 확인하세요. 아래 Basic과 Trial은 시험 환경입니다. 2026년 12월 25일 기준 두 기능 모두 자체 관리형 Basic과 Hosted Standard부터 표시됩니다. 판매가 중단된 자체 관리형 Gold에는 동적 갱신만 표시됩니다.
+- [자체 관리형](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 동적 갱신(Dynamically updateable synonyms)과 세트 관리(Synonym management)를 각각 확인하세요. 아래 Basic과 Trial은 시험 환경입니다. 2026년 12월 25일 기준 두 기능 모두 자체 관리형 Basic과 Hosted Standard부터 표시됩니다. 신규 고객에게 판매하지 않는 자체 관리형 Gold에는 동적 갱신만 표시됩니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -64,7 +64,7 @@ flowchart TD
 | 파일(`synonyms_path`) | 모든 노드에 배포한 뒤 갱신 가능한 검색 분석기를 다시 불러옴 | 색인 시점에도 사용 가능. 기존 토큰 변경은 재색인 |
 | 인라인(`synonyms`) | 색인 설정 변경 | 시험용. 규칙이 많아지면 클러스터 상태 정보가 커짐 |
 
-![Kibana의 Synonyms 화면(Elasticsearch, Relevance, Synonyms). API로 만든 set의 rule이 그대로 보이고, 여기서 고쳐도 같은 set이 바뀝니다.](../../../assets/search/synonyms-ui-set.jpg)
+![Kibana의 Synonyms 화면(Elasticsearch, Relevance, Synonyms). set의 rule이 그대로 보이고, 여기서 고쳐도 같은 set이 바뀝니다.](../../../assets/search/synonyms-ui-set.jpg)
 
 Synonyms API와 Kibana UI로 만든 set은 search time에만 씁니다. index-time synonym이 필요하면 파일이나 inline rule을 `synonym` filter에 둡니다([Configure synonyms](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms#synonyms-store-synonyms)). 실측에서 `synonyms_set`과 `updateable: true`를 둔 filter를 index analyzer에 넣으면 mapping 단계에서 `analyzer [a] contains filters [s] that are not allowed to run in index time mode` 오류가 났습니다.
 
@@ -136,7 +136,7 @@ PUT catalog-v2
 
 [자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/c49414adecd1342cb7a145c587493da91423ca7a/labs/editorial-103/ownership-and-expansion) 검색했습니다. `standard` 토크나이저와 검색 시점의 `synonym_graph`를 쓰고 요청 캐시를 우회했습니다. 처음에는 어느 검색어로도 b만 나왔습니다. `sofa => sofa, couch`로 바꾸자 `sofa`로는 a와 b가, `couch`로는 b만 나왔습니다. 원래 규칙으로 되돌리자 a가 다시 빠졌습니다. 기존 표현도 살리려면 화살표 오른쪽에 그 표현을 남기고 양쪽 검색어로 확인하세요.
 
-두 표현을 `sofa, couch`로 묶으면 어떨까요? [자체 관리형 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/64bca689a76b09db6bde3cb919f59162239f684b/labs/editorial-103/calendar-retry-and-direction) 두 번 확인했습니다. `sofa`는 단방향 규칙과 동등 규칙 모두 a와 b를 찾았습니다. 차이는 `couch`에서 드러났습니다. 단방향일 때는 b만, 동등 규칙으로 바꾸면 a와 b가 나왔습니다. 원래 단방향 규칙으로 되돌리자 다시 b만 남았습니다. [핵심 판단](#key-takeaway)
+두 표현을 `sofa, couch`로 묶으면 어떨까요? [자체 관리형 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/64bca689a76b09db6bde3cb919f59162239f684b/labs/editorial-103/calendar-retry-and-direction) 두 번 확인했습니다. `sofa`는 단방향 규칙 `sofa => sofa, couch`와 동등 규칙 모두 a와 b를 찾았습니다. 차이는 `couch`에서 드러났습니다. 단방향일 때는 b만, 동등 규칙으로 바꾸면 a와 b가 나왔습니다. 원래 단방향 규칙으로 되돌리자 다시 b만 남았습니다.
 
 [핵심 판단](#key-takeaway)
 
@@ -203,13 +203,13 @@ POST catalog-v2/_cache/clear?request=true
 
 ## Nori와 같이 쓸 때 rule이 빠지는 조건
 
-동의어 규칙도 먼저 토큰으로 나뉩니다. 이때 한 위치에 토큰이 둘 이상 겹치거나 중간 위치가 비면 규칙을 만들지 못할 수 있습니다([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#analysis-synonym-graph-token-order)). Nori에서 확인한 세 가지 사례입니다.
+동의어 규칙도 먼저 토큰으로 나뉩니다. 이때 한 위치에 토큰이 둘 이상 겹치면 규칙을 만들지 못할 수 있습니다([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#analysis-synonym-graph-token-order)). 아래 실험에서는 중간 위치가 비어도 규칙이 실패했습니다. Nori에서 확인한 세 가지 사례입니다.
 
 | 원인 | 예 | `lenient: true`(실험 설정) | `lenient: false` |
 | --- | --- | --- | --- |
-| 검색 분석기가 `decompound_mode: mixed` | `노트북, 랩탑`(노트북은 노트, 북으로 나뉘는 복합명사) | 오류 없이 규칙 누락 | `term: 노트북 analyzed to a token (노트) with position increment != 1 (got: 0)` |
+| 검색 분석기가 `decompound_mode: mixed` | `노트북, 랩탑`(노트북은 노트, 북으로 나뉘는 복합명사) | 오류 없이 규칙 누락 | 색인 생성 직후 red(오류 원문은 보존하지 않음) |
 | 품사 필터가 단어를 모두 지움 | `그리고, 그러나`(접속부사), `의, 에서`(조사) | 오류 없이 규칙 누락 | `term: 그리고 was completely eliminated by analyzer` |
-| 품사 필터가 단어 가운데를 지움 | `검증용규칙`(접미사 "용"이 빠짐) | 오류 없이 규칙 누락 | `term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)` |
+| 품사 필터가 단어 가운데를 지움 | `검증용규칙`(접미사 "용"이 빠짐) | 시험하지 않음 | `term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)` |
 
 같은 세트로 `decompound_mode`만 바꿨을 때의 결과입니다.
 
@@ -343,7 +343,7 @@ POST catalog-v2/_reload_search_analyzers
 POST catalog-v2/_cache/clear?request=true
 ```
 
-reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차이가 보입니다. reload 전은 `title:model title:3`, reload 뒤는 `(title:"모델 3" title:"model 3")`이었습니다(ECH 9.5.5).
+reload 전후로 `_validate/query?explain`에 `match: model3`을 보내 차이를 확인하세요. 같은 규칙을 넣은 로컬 9.6.0 두 회차에서 `모델3`의 분석 토큰은 reload 전 `모델`, `3`이었고 reload 뒤 `model`, `모델`, `3`, `3`이었습니다.
 
 - 이 한국어 예제에서는 조사와 접미사를 뺀 명사 원형을 씁니다. 사용자 사전에 넣은 단어는 사전 표기와 맞춥니다.
 - 사전을 바꾸면 세트 전체를 다시 검증하세요. 규칙을 분석한 결과가 달라져 기존 규칙이 빠질 수 있습니다.
@@ -352,7 +352,7 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차�
 
 ## 다시 불러오는 시간을 포함한 일괄 반영 속도
 
-로컬 9.6.0에서 같은 초기 사전으로 조건마다 새 색인을 만들고 동일한 규칙 20개를 추가했습니다. 두 번째는 순서를 뒤집었습니다. `refresh=false` PUT 왕복 시간의 합은 486.400 / 448.752ms, 마지막 reload는 14.171 / 6.057ms였습니다. 합계 500.571 / 454.809ms로 매번 갱신한 582.975 / 536.212ms보다 두 번 모두 짧았습니다.
+로컬 9.6.0에서 같은 초기 동의어 세트로 조건마다 새 색인을 만들고 동일한 규칙 20개를 추가했습니다. 두 번째는 순서를 뒤집었습니다. `refresh=false` PUT 왕복 시간의 합은 486.400 / 448.752ms, 마지막 reload는 14.171 / 6.057ms였습니다. 합계 500.571 / 454.809ms로 매번 갱신한 582.975 / 536.212ms보다 두 번 모두 짧았습니다.
 
 `모델3`에 대한 `model` 토큰은 일괄 방식에서 reload 전에는 나오지 않았습니다. 반영 대기 시간이 길면 개별 갱신을, 처리 시간이 길면 일괄 갱신과 마지막 토큰 확인을 고려하세요. 두 번의 비교로 운영 환경의 절감률은 예측할 수 없습니다. 합계는 API 왕복의 합이며 검사용 분석 요청과 실제 사용자 검색 지연은 제외했습니다.
 
@@ -408,9 +408,9 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차�
 
 - [Configure synonyms in Elasticsearch](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms)
 - [Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)
-- [Create or update synonym set API examples](https://www.elastic.co/docs/solutions/search/full-text/create-update-synonyms-api-example)
+- [Create or update synonyms set API examples](https://www.elastic.co/docs/solutions/search/full-text/create-update-synonyms-api-example)
 - [Create or update a synonym set API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym)
 - [Reload search analyzers API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-reload-search-analyzers)
 - [Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)
 - Search Labs: [Update your synonyms in Elasticsearch: Introducing the synonyms API](https://www.elastic.co/search-labs/blog/update-synonyms-elasticsearch-introducing-synonyms-api)
-- Search Labs: [Phrase synonyms like a boss with the Elasticsearch synonyms API](https://www.elastic.co/search-labs/blog/phrase-synonyms-api)
+- Search Labs: [Elasticsearch synonyms: Phrase synonyms using the synonyms API](https://www.elastic.co/search-labs/blog/phrase-synonyms-api)
