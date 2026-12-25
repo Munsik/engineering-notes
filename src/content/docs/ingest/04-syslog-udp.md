@@ -19,7 +19,7 @@ sidebar:
 :::
 
 :::note[기준]
-- Linux에서 UDP syslog를 받는 경우를 다룹니다. 2026년 12월 24일 확인한 [Custom UDP Logs 2.5.1](https://www.elastic.co/docs/reference/integrations/udp)은 Basic 구독에서 사용할 수 있고 Kibana 9.4.0 이상이 필요합니다. 아래 실험은 이 패키지의 성능을 측정하지 않았습니다.
+- Linux에서 UDP syslog를 받는 경우를 다룹니다. 2026년 12월 25일 확인한 [Custom UDP Logs 2.5.1](https://www.elastic.co/docs/reference/integrations/udp)은 Basic 구독에서 사용할 수 있고 Kibana 9.4.0 이상이 필요합니다. 아래 실험은 이 패키지의 성능을 측정하지 않았습니다.
 - [수신 설정 예시](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/syslog-udp)와 아래 실측은 범위가 다릅니다. 로컬 소켓과 Filebeat 시험에서는 relay나 부하 분산기 설정을 검증하지 않았습니다.
 - 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 전송 경로와 부하에 따른 UDP 누락률도 두 차례 확인했습니다.
 :::
@@ -28,7 +28,7 @@ sidebar:
 
 ## UDP 구간에서 남는 위험
 
-UDP 송신 성공은 수신 확인이 아닙니다. 장비 가까이에서 로그를 받아 다음 구간부터 TCP로 전달하면 UDP 구간은 짧아집니다. 그래도 첫 수신기가 멈추거나 버퍼가 차면 로그가 빠질 수 있습니다. 송신 장비와 첫 수신기 양쪽에 기록을 남기세요.
+[UDP 송신에 성공해도 수신 여부는 알 수 없습니다](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash). 장비 가까이에서 로그를 받아 다음 구간부터 TCP로 전달해도 첫 수신기가 멈추거나 버퍼가 차면 로그가 빠질 수 있습니다. 송신 장비와 첫 수신기 양쪽에 기록을 남기세요.
 
 여기서는 전송과 파싱을 구분합니다. [Filebeat syslog 입력](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-syslog)은 8.14.0부터 사용 중단 예정입니다. UDP 입력에서 받은 메시지는 [syslog 프로세서](https://www.elastic.co/docs/reference/beats/filebeat/syslog)로 파싱할 수 있습니다.
 
@@ -49,7 +49,7 @@ flowchart LR
 | ① 네트워크 | 경로 위 장비의 버퍼, 링크 대역폭 | 네트워크 장비 통계. 수신 서버에서는 보이지 않음 |
 | ② 커널 socket 수신 버퍼 | 애플리케이션이 읽기 전에 버퍼가 가득 참 | [`/proc/net/snmp`](https://codebrowser.dev/linux/linux/net/ipv4/proc.c.html#165) (IPv4), [`/proc/net/snmp6`](https://codebrowser.dev/linux/linux/net/ipv6/proc.c.html#106) (IPv6) |
 | ③ UDP input 읽기 | 입력이 버퍼를 비우는 속도가 들어오는 속도보다 느림 | Agent UDP input 지표 `receive_queue_length`, `system_packet_drops` |
-| ④ 출력 지연 | Elasticsearch나 Logstash가 느려 memory queue가 가득 참. 입력이 버퍼를 비우지 못해 ②가 넘침 | Agent의 pipeline queue 사용률, output 오류 |
+| ④ 출력 지연 | 출력이 늦어져 [메모리 큐](https://www.elastic.co/docs/reference/beats/filebeat/configuring-internal-queue)가 가득 차면 새 이벤트가 대기함. 소켓에서 읽는 속도까지 떨어지면 ②가 넘칠 수 있음 | Agent의 큐 사용률과 출력 오류 |
 
 처리가 느려진 뒤 drop이 늘었다면 ④부터 확인하세요. [Filebeat 9.2.0부터는 UDP 읽기와 발행을 분리합니다](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp). 같은 송신 속도에서 출력 대기열이 먼저 차고 수신 소켓의 drop이 뒤따르는지 보세요. 두 현상이 겹쳐도 원인은 아직 모릅니다. 다른 조건을 고정하고 추가한 처리만 뺀 뒤 다시 비교하세요.
 
@@ -67,7 +67,7 @@ grep '^Udp6RcvbufErrors' /proc/net/snmp6
 
 ### Agent UDP input 지표
 
-[Filebeat UDP 입력](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 HTTP 모니터링을 켰다면 `/inputs`에서 `device`로 수신 주소와 포트를 확인하세요.
+독립형 Filebeat의 [HTTP 모니터링 엔드포인트](https://www.elastic.co/docs/reference/beats/filebeat/http-endpoint)는 기술 미리보기 기능으로, 기본적으로 꺼져 있습니다. 이미 사용 중이라면 수신 서버에서 `/inputs`의 `device`로 [UDP 입력](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 주소와 포트를 확인하세요.
 
 | 지표 | 의미 |
 | --- | --- |
@@ -77,9 +77,9 @@ grep '^Udp6RcvbufErrors' /proc/net/snmp6
 
 `system_packet_drops`는 조회 시점의 집계값(gauge)입니다. 값이 0이어도 해당 소켓의 드롭이 0이라고 단정할 수 없습니다. 같은 구간의 [수신 소켓별 드롭 증가량](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/controlled/kernel.py)과 대조하세요.
 
-Fleet에서 [Agent 모니터링](https://www.elastic.co/docs/reference/integrations/elastic_agent)을 켰다면 `GET metrics-elastic_agent.filebeat_input-*/_mapping`으로 [필드 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping)을 확인하세요.
+Fleet에서 [Agent 모니터링](https://www.elastic.co/docs/reference/integrations/elastic_agent)을 켰다면 먼저 입력 지표가 어느 데이터 스트림에 저장되는지 확인하세요. 아래 예시와 같은 이름을 쓴다면 `GET metrics-elastic_agent.filebeat_input-*/_mapping`으로 [필드 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping)을 확인하세요.
 
-아래 예시는 `TS`와 `INCREASE`가 정식 지원되는 Elastic Stack 9.4 이상을 기준으로 합니다. [시계열 데이터 스트림](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds)에서 `filebeat_input.system_packet_drops`의 `time_series_metric`이 `counter`일 때만 사용하세요. [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts)는 와일드카드에 일치해도 시계열이 아닌 인덱스를 건너뜁니다. [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)는 시계열별 증가량을 계산합니다. 필드가 없거나 유형이 다르면 이 쿼리를 건너뛰세요. 결과가 비어 있어도 드롭 0건으로 집계하지 마세요.
+아래 예시는 `TS`와 `INCREASE`가 정식 지원되는 Elastic Stack 9.4 이상을 기준으로 합니다. [시계열 데이터 스트림](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds)에서 `filebeat_input.system_packet_drops`의 `time_series_metric`이 `counter`일 때만 사용하세요. [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts)는 와일드카드에 일치해도 시계열이 아닌 인덱스를 건너뜁니다. [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)는 시계열별 증가량을 계산합니다. 필드가 없거나 `gauge`로 저장됐다면 이 쿼리를 건너뛰세요. 매핑이 `counter`여도 수집한 표본이 실제 누적값인지는 별도로 확인하세요. 결과가 비어 있어도 드롭 0건으로 집계하지 마세요.
 
 ```sql
 TS metrics-elastic_agent.filebeat_input-*
@@ -112,7 +112,7 @@ TS metrics-elastic_agent.filebeat_input-*
 
 [Custom UDP Logs](https://www.elastic.co/docs/reference/integrations/udp)의 `read_buffer_size`와 [독립형 Filebeat](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 `read_buffer`는 수신 버퍼 요청값입니다.
 
-순번은 모두 있는데 로그 끝이 잘렸다면 메시지 한 건의 크기부터 확인하세요. Custom UDP Logs의 **Max Message Size**와 독립형 Filebeat의 `max_message_size`는 기본값이 10 KiB입니다. Custom UDP Logs는 이 한도를 넘는 내용을 잘라냅니다. 수신 버퍼는 그대로 두고 한도 바로 아래와 위의 시험 메시지를 한 건씩 보내세요. 순번은 앞에, 확인용 표시는 끝에 넣고 파싱 전 원문을 대조하세요. 짧은 메시지에서도 끝 표시가 빠졌다면 이 한도만으로는 설명할 수 없습니다.
+순번은 모두 있는데 로그 끝이 잘렸다면 메시지 한 건의 크기부터 확인하세요. [Filebeat UDP 입력](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 `max_message_size` 기본값은 10 KiB입니다. [Custom UDP Logs 2.5.1](https://www.elastic.co/docs/reference/integrations/udp)의 **Max Message Size**도 기본 10 KiB이며, 이 한도를 넘으면 메시지 끝이 잘립니다. 정책에 적용된 값을 확인하세요. 수신 버퍼는 그대로 두고 한도 바로 아래와 위의 시험 메시지를 한 건씩 보내세요. 순번은 앞에, 확인용 표시는 끝에 넣고 파싱 전 원문을 대조하세요. 짧은 메시지에서도 끝 표시가 빠졌다면 이 한도만으로는 설명할 수 없습니다.
 
 [Linux 루프백에서 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/tree/c230d7dda3e3ad494ca220bfab5011669dbc700b/labs/editorial-103/payload-and-expiry). 10,239·10,240·10,241바이트를 한 건씩 보냈습니다. `recvmsg`로 한 번에 10,240바이트까지 읽으면 순번 세 개는 모두 남았지만 마지막 메시지의 끝 한 바이트가 빠졌습니다. 읽기 한도를 10,241바이트로 늘려 다시 보내자 세 건 모두 원문과 일치했습니다. 이 시험은 소켓을 직접 사용했습니다. Agent나 Filebeat가 저장한 결과는 아닙니다.
 
@@ -131,7 +131,7 @@ read_buffer_size: 32MiB
 max_message_size: 64KiB
 ```
 
-System 통합의 syslog 입력에서 같은 변수를 지정할 수 있는지는 확인이 필요합니다. 사용 중인 정책이 생성한 입력 설정에서 실제 값을 확인하세요.
+위 예시는 수신 버퍼로 32 MiB를 요청하고 메시지 한 건의 읽기 한도를 64 KiB로 지정합니다. System 통합의 syslog 입력에서도 같은 변수를 쓸 수 있는지는 확인이 필요합니다. 정책에서 생성한 입력 설정과 소켓에서 읽은 값을 따로 기록하세요.
 
 [Linux의 SO_RCVBUF](https://man7.org/linux/man-pages/man7/socket.7.html)는 관리에 필요한 공간까지 포함해 설정값을 두 배로 돌려줍니다. 그 값 전체를 메시지에 쓸 수는 없습니다. 버퍼를 늘려도 계속 쌓인다면 송신량을 처리 속도와 비교하세요.
 
@@ -166,7 +166,7 @@ ruleset(name="forward_udp514") {
 input(type="imudp" port="514" ruleset="forward_udp514")
 ```
 
-이 예시는 [`rcvbufSize`](https://docs.rsyslog.com/doc/reference/parameters/imudp-rcvbufsize.html)를 생략해 운영체제의 수신 버퍼 설정을 유지합니다. 버퍼 크기를 직접 지정하면 Linux의 자동 조정이 꺼지므로 변경 전후에 실제 소켓 버퍼 크기와 드롭 수를 비교하세요.
+이 예시는 [`rcvbufSize`](https://docs.rsyslog.com/doc/reference/parameters/imudp-rcvbufsize.html)를 생략해 운영체제의 수신 버퍼 설정을 유지합니다. 크기를 직접 지정한다면 변경 전후에 실제 소켓 버퍼 크기와 드롭 수를 비교하세요.
 
 - 위 예는 평문 TCP입니다. 6514번 포트를 지정해도 암호화되지 않습니다. TLS를 요구하는 수신기에는 [omfwd의 TLS 설정](https://docs.rsyslog.com/doc/configuration/modules/omfwd.html)을 적용하고 인증서 검증과 연결을 확인하세요. 출력이 끊기면 relay가 대기열 용량 안에서 재전송을 시도합니다.
 - [디스크 보조 대기열](https://docs.rsyslog.com/doc/concepts/queues.html)은 대기 건수가 `queue.highWatermark`에 이르면 디스크에 쓰기 시작합니다. `queue.saveOnShutdown`은 정상 종료 때 메모리에 남은 메시지를 저장합니다. 강제 종료나 정전 때 메모리에 남은 메시지까지 보존하지는 못합니다.
@@ -195,7 +195,7 @@ stream {
 - 이 예에서 [`proxy_responses 0`](https://nginx.org/en/docs/stream/ngx_stream_proxy_module.html)은 응답을 기대하지 않는다는 뜻입니다. UDP syslog 수신기가 조용하다는 이유만으로 정상과 중단을 가려낼 수 없습니다. 수신기 중지 시험에서 새 순번이 다른 수신기에 도착하는지, 중단된 대상이 분산 목록에서 빠지는지 따로 확인하세요.
 
 - HAProxy는 [2.3부터 UDP syslog를 받아 전달](https://www.haproxy.com/documentation/haproxy-configuration-tutorials/protocol-support/syslog-forwarding/)하고 [2.9부터 여러 수신기로 분산](https://www.haproxy.com/documentation/haproxy-configuration-tutorials/protocol-support/syslog/)할 수 있습니다. UDP syslog 서비스 자체를 검사할 수 없어 별도 TCP 점검이나 agent 점검이 필요합니다. [범용 UDP 모듈](https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/udp-load-balancing/installation/)은 HAProxy Enterprise 2.8r1 이상에서 제공합니다.
-- 부하 분산기를 거치면 수신기가 보는 송신 IP가 바뀔 수 있습니다. `host.ip`나 `log.source.address`로 장비를 구분한다면 원래 주소를 보존하는 방식(DSR, transparent proxy)을 확인합니다.
+- 수신 기록으로 장비를 구분한다면 같은 순번을 보낸 장비의 IP와 수신기에서 본 송신 IP를 대조하세요. 서로 다르면 nginx의 [`proxy_bind`와 `transparent`](https://nginx.org/en/docs/stream/ngx_stream_proxy_module.html)에서 요구하는 권한과 라우팅 조건부터 확인하세요.
 
 ### C. 이중 송신
 
@@ -231,6 +231,8 @@ stream {
 첫 경우에 4번이 늦게 도착하자 누락률은 0%로 바뀌었고 추가 사본은 그대로 남았습니다. 두 번 모두 같은 결과였습니다. 수집 담당자는 대사를 마친 시각도 함께 기록하세요. 여기서는 합성 문서를 Elasticsearch 9.6.0에서 순번별로 집계하고 Python에서 송신 원장과 대조했습니다. 실제 UDP 전송은 아래에서 따로 다룹니다.
 
 [두 회차의 입력과 응답](https://github.com/Munsik/engineering-notes/tree/c35de1f71f6539e941513ad238ddea80c027bb9e/labs/editorial-103/receipt-and-silence)
+
+장비가 재시작할 때 순번을 1부터 다시 쓴다면 송신 기록에 실행 ID도 남기세요. [Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/e0fa29f9a35e1881437fb5ded15e7da89109c349/labs/editorial-103/window-and-restart) 한 장비가 재시작 전후에 각각 1번과 2번을 보냈다고 가정하고 합성 문서를 조회했습니다. 순번만 세면 1번과 2번이 두 건씩입니다. 실행 ID까지 나누자 재시작 전 2번은 두 건이고 재시작 후 2번은 없었습니다. 뒤늦게 후자의 문서를 추가하니 네 건이 모두 확인됐고 추가 사본 한 건은 남았습니다. 이 비교에서는 UDP로 전송하지 않았습니다.
 
 ## 같은 송신량에서 경로별로 빠진 순번
 
