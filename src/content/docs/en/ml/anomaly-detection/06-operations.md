@@ -1,7 +1,7 @@
 ---
 title: "Checking Elasticsearch ML jobs and datafeeds when alerts stop"
 description: "A restart can leave earlier gaps. Compare source records with finalized buckets to decide whether to replay data or check rule runs and delivery."
-translatedFrom: 2da427dcb54dddf9c1f7f747f0daa692ca60dd60
+translatedFrom: ca7bb9f2f44e422becafaebb5f981dae355fbb9a
 sidebar:
   label: 06. Operations checklist
   order: 6
@@ -187,7 +187,7 @@ The warning “The datafeed is not started” is expected after a historical run
 
 Starting in [Kibana 9.6.0](https://www.elastic.co/docs/release-notes/kibana), anomaly detection rules query `event.ingested` when the result includes that field. The [advanced rule settings](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) distinguish the bucket start (`timestamp`) from the time the result was indexed (`event.ingested`). When the latter is present, the rule checks results indexed since the previous run. Older results without it use the lookback interval.
 
-The [December 14, 2026 Elastic Cloud Hosted 9.6.0 summary](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested/results/ech-9.6.0.json) uses UTC. The job used five-minute buckets. The rules looked back six hours and excluded interim results. Start with the two rules that checked every minute at severity 50.
+The [December 14, 2026 Elastic Cloud Hosted 9.6.0 summary](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested/results/ech-9.6.0.json) uses UTC. It is a hand-written summary of a single session, and the raw rule execution logs were not kept. The job used five-minute buckets. The rules looked back six hours and excluded interim results. Start with the two rules that checked every minute at severity 50.
 
 - At 11:24:08, rule2 opened an alert on its first run for the 08:00 bucket (53.1 points). At 11:25:08, the alert changed to `recovered` while the bucket was still within the six-hour lookback.
 - The 12:00 bucket scored 56.2 and was indexed at 12:05:30. The alert for rule1 opened 13 seconds later at 12:05:43 and changed to `recovered` at 12:06:46.
@@ -302,7 +302,7 @@ Check the [anomaly detection limitations](https://www.elastic.co/docs/explore-an
 | Split field names | Fields named `by`, `count` or `over` cannot be used as `by_field_name` or `over_field_name`. |
 | Array fields | Converted to a single comma-separated string for analysis. Sorting and deduplication apply only to aggregatable fields. Non-aggregatable arrays read from `_source` are joined as they are. Large arrays use a lot of resources, so filter them out in the datafeed query. |
 | Time field | A runtime time field slows things down a lot. Use an indexed field. |
-| Forecasts | An open job can run up to three forecasts at once. Insufficient history or memory pressure can prevent a forecast from starting. The API does not support forecasts for jobs configured with `over_field_name`. `lat_long`, `rare`, `freq_rare`, `time_of_day` and `time_of_week` cannot be forecast either. For jobs that mix in a population detector, see [article 01](../01-job-design/#decision-guide). |
+| Forecasts | An open job can run up to three forecasts at once. Requesting one for a closed job returns an error. The API does not support forecasts for jobs configured with `over_field_name`. `lat_long`, `rare`, `freq_rare`, `time_of_day` and `time_of_week` cannot be forecast either. For jobs that mix in a population detector, see [article 01](../01-job-design/#decision-guide). |
 | Kibana charts | `freq_rare`, `time_of_day` and `time_of_week` have no chart in Single Metric Viewer or Anomaly Explorer, so read them from lists and tables. `lat_long` shows a map in Anomaly Explorer instead of a chart. `info_content` and `varp` functions need model plot on to show a chart. |
 | Frozen tier, rollups | Jobs on frozen tier data cannot be created with the Kibana wizards and need the API. Rollup indices and data views that include them cannot be used for jobs and datafeeds in Kibana. |
 | Categorization | The default tokenizer (`ml_standard`) and dictionary are built for English logs. For logs in other languages, such as Korean, define a `categorization_analyzer` and check the results. |

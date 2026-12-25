@@ -1,7 +1,7 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: e06b425f3c782668a79112337b603cac26532812
+translatedFrom: ca7bb9f2f44e422becafaebb5f981dae355fbb9a
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
@@ -190,7 +190,7 @@ After enabling log correlation in the APM agent, check that the logs contain `tr
 | --- | --- | --- |
 | Scope | The whole path of one request across several services ([Traces](https://www.elastic.co/docs/solutions/observability/apm/traces)) | The top-level unit of work within one service: request handling, a batch, a background job ([Transactions](https://www.elastic.co/docs/solutions/observability/apm/transactions)) |
 | Across services | Ties logs and errors from the MES AP, the DB integration service and the equipment interface service together with one value. | Each service has its own value, so the same request is split by service. |
-| Within one service | Mostly one to one with transaction.id. | Mostly one to one with trace.id. |
+| Within one service | One to one with transaction.id when each request is handled as one transaction. | One to one with trace.id when each request is handled as one transaction. |
 | Investigation screen | APM shows the whole call flow (waterfall) right away. | Shows one transaction of that service. |
 
 In scenario 2, use `trace.id` to connect L1 logs to A3 errors when retries share a trace. A trace can span several transactions. Compare timestamps and `transaction.id` values to identify the attempt that failed.
@@ -899,7 +899,7 @@ PUT _ml/anomaly_detectors/mes-apm-key-tx
 
 In scenario 2, check whether the error group existed before deployment.
 
-APM groups errors by `error.grouping_key` ([APM errors](https://www.elastic.co/docs/solutions/observability/apm/errors)). Use `high_count` for spikes and `rare` for uncommon groups. If L1 and A3 share a `trace.id`, inspect the trace for failed calls and retries.
+APM error documents contain `error.grouping_key` and `error.grouping_name` ([APM errors](https://www.elastic.co/docs/solutions/observability/apm/errors)). For each key, use `high_count` for spikes and `rare` for uncommon groups. If L1 and A3 share a `trace.id`, inspect the trace for failed calls and retries.
 
 ```json
 PUT _ml/anomaly_detectors/mes-apm-error-groups
@@ -1234,7 +1234,7 @@ The alert document created by the anomaly detection rule contains the following 
 | `kibana.alert.top_influencers` | Top influencers: `influencer_field_name`, `influencer_field_value`, `influencer_score` |
 | `kibana.alert.reason`, `kibana.alert.url` | Human-readable description, link to Anomaly Explorer |
 
-In a workflow, read these values with dot notation, as in `event.alerts[0].kibana.alert.job_id`. Elastic's observability examples do the same ([RCA example](https://www.elastic.co/docs/explore-analyze/workflows/use-cases/observability/root-cause-analysis), [elastic/workflows](https://github.com/elastic/workflows)). If you open the alert trigger in the workflow editor, you can see the actual payload and copy field paths from it, so take the paths from there the first time.
+In a workflow, read these values with dot notation, as in `event.alerts[0].kibana.alert.job_id`. Elastic's observability examples do the same ([RCA example](https://www.elastic.co/docs/explore-analyze/workflows/use-cases/observability/root-cause-analysis), [elastic/workflows](https://github.com/elastic/workflows)). The shape of an alert document depends on the rule type and source data ([Alert triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/alert-triggers)), so the first time, confirm the paths in `event.alerts` from a test alert.
 
 The source code shows that this rule reports only one alert per run and puts the lists of top records and influencers inside it. So it does not fit a design that expects a separate alert per entity, such as "one alert per host". The workflow in this article takes one alert as its starting point and looks up related anomalies in the results index again.
 
@@ -1288,11 +1288,11 @@ On Stack 9.6 and later, assigning a [service account](https://www.elastic.co/doc
 
 #### Concurrency
 
-`settings.concurrency` limits concurrent runs with the same key, and handles overflow with `queue` (from 9.5), `drop` or `cancel-in-progress` ([Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings)). This workflow does not set it. The official documentation does not say how runs waiting for a human response count toward concurrency, so with a limit in place, a pending decision could delay or drop the next alert. The rule acts only on new alerts. Repeated new alerts for one device can still lead to duplicate restart requests. If the same job alerts repeatedly at short intervals, consider a separate short workflow without human judgment, and put a concurrency limit only on that one.
+`settings.concurrency` limits concurrent runs with the same key, and handles overflow with `queue` (from 9.5), `drop` or `cancel-in-progress` ([Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings)). This workflow does not set it. The official documentation says the next queued run starts after an earlier run reaches a terminal state. A run waiting for a human response has not reached one, so with a limit in place, a pending decision could delay or drop the next alert. The rule acts only on new alerts. Repeated new alerts for one device can still lead to duplicate restart requests. If the same job alerts repeatedly at short intervals, consider a separate short workflow without human judgment, and put a concurrency limit only on that one.
 
 #### Kibana Task Manager
 
-Workflows run in Kibana Task Manager. On self-managed clusters with many alert rules and other tasks, a busy Task Manager can delay the start of workflows. If step durations on the run screen look normal but the start is late, check the [Task Manager health API](https://www.elastic.co/docs/deploy-manage/monitor/kibana-task-manager-health-monitoring) (`GET api/task_manager/_health`) first.
+Alert rules run in Kibana Task Manager. On self-managed clusters with many alert rules and other tasks, a busy Task Manager can also delay workflows started by rule actions. We could not confirm in the official documentation whether workflow execution itself goes through Task Manager. If step durations on the run screen look normal but the start is late, check the [Task Manager health API](https://www.elastic.co/docs/deploy-manage/monitor/kibana-task-manager-health-monitoring) (`GET api/task_manager/_health`) first.
 
 ### Step 3: Extract only the values you need from the alert and collect evidence
 
@@ -1881,7 +1881,7 @@ POST _ml/anomaly_detectors/_estimate_model_memory
 }
 ```
 
-On a 9.5.5 lab cluster, these requests estimated `29mb` for H1 and `491mb` for L1. H1 fits within 128mb. At 3,000 distinct `trace.id` values per 15 minutes, L1 exceeds its 256mb limit. Estimate again with the observed `max_trace_ids` before setting the limit.
+This article has no stored responses for these two requests, so it does not give estimates. In each environment, check whether the H1 estimate fits within its 128mb limit and the L1 estimate within its 256mb limit. For L1, estimate again with the observed `max_trace_ids` before setting the limit.
 
 ### Starting jobs
 
@@ -1959,7 +1959,7 @@ Custom rules, groups, custom URLs, model plot and results retention can be chang
 
 ## A2 detection and the approval gate in a lab
 
-On December 18, 2026, two new jobs on ECH 9.6.0 (four data nodes) each processed the same 1,352 synthetic 15-minute summaries for `mes / TrackIn` and closed. Each interval contained 1,500 to 1,590 transactions for the first 14 days. We injected one incident in the first interval of day 15 and added seven normal intervals.
+On December 18, 2026, two new jobs on ECH 9.6.0 (four data nodes) each processed the same 1,352 synthetic 15-minute summaries for `mes / TrackIn` and closed. Each interval contained 1,500 to 1,590 transactions for the first 14 days. We injected one incident in the first interval of day 15 and added seven normal intervals. The deployment version and number of data nodes come from the lab README; the published ML responses do not contain them.
 
 | A2 detector | Model estimate → observed during the incident | Record score at retrieval, runs 1 / 2 |
 | --- | --- | --- |
@@ -1980,7 +1980,7 @@ For each job we manually ran the workflow twice with the incident response and o
 | Incident, reject | 1,615 / 1,549 | 2/2 | 0/2 |
 | Previous day, no anomaly records | 1,551 / 1,615 | 0/2 | 0/2 |
 
-Both rejected runs had a `completed` gate with `response.approved` set to `false` and no `marker`. Both approved runs had `marker.output.simulated` set to `true`. The lab README reports that all six executions completed. The published JSON contains step records, so it cannot independently verify the overall execution statuses. None of the four published `gate.output` objects identifies the responder or device. These records cannot establish who approved a particular device.
+Both rejected runs had a `completed` gate with `response.approved` set to `false` and no `marker`. Both approved runs had `marker.output.simulated` set to `true`. The lab README reports that all six executions completed. The published JSON contains step records, so it cannot independently verify the overall execution statuses. The four published records keep only `response.approved` from `gate.output`, so the responder was not stored, and the approval step in the tested YAML has no device ID. These records cannot establish who approved a particular device.
 
 The simulation wrote a marker after 0 of 2 rejections. The denominator excludes two approvals and two previous-day runs that never reached the approval step. With no rejections, the rate is undefined. If even one rejection produces a marker, suspend automated actions and inspect the response path and the `approved : true` condition. The AI step’s `executionTimeMs` excludes time spent waiting for approval.
 
