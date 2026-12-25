@@ -601,3 +601,7 @@ detection/03-silencing.md	C12,C13	P	batch114-review.md · ECH 실험이 한 번�
 search/03-esql.md	C21,C42,C44	E	batch114-review.md · 외부 40개 페이지와 앵커, 저장소 링크 25개, 수치 78건을 대조했다. COUNT_DISTINCT 출처, 근사 STATS 구독, query logging 위치, 그림 설명, 실험 F 단일 실행, 복구 전 오류율 조건을 바로잡았다.
 search/03-esql.md	C12,C13	P	batch114-review.md · 실험 F·H와 12월 14일 콘솔 결과가 한 번씩이고 C·D·E·G는 NOW() 기준이라 시간 경계가 고정되지 않았다. A~G는 요약값만 있다.
 search/03-esql.md	C26	P	batch114-review.md · 한영 요점은 같지만 기대 N인 전이 질문에 31b 설명형이 영어에서 U였다. 105회차 판정 조건을 충족하지 못했다.
+change/08-major-upgrade.md	C21,C42,C43,C44,C45	E	batch115-review.md · 외부 링크 51개와 전 문장을 대조했다. 확인일, Kibana 복귀 근거, CCR 구독, 암호화 수정 버전, tier 오류 예시, S3 사례, Fleet Server·APM 단계를 바로잡았다.
+change/08-major-upgrade.md	C12,C13	P	batch115-review.md · Hosted 9.5.5·9.6.0 점검은 원 응답이 없는 단일 회차이고 예비 실행 45초 값과 코드는 README에만 있다.
+data/05-tiers-and-retention.md	C21,C26,C42,C43,C44	E	batch115-review.md · 링크 32개와 전 문장을 대조했다. min_age 출처, 룰 부분 실패 권고, space 설정 범위를 바로잡았다. 31b 단답·설명형이 기대 N과 같다.
+data/05-tiers-and-retention.md	C12,C13	P	batch115-review.md · 저장 크기·마운트, ILM 전환, 로컬 필터, ECH shard 비교가 한 번씩 측정이다.
