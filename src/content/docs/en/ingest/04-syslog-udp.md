@@ -1,7 +1,7 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: 8b8c5085006653f03731c075aa99114681f1188b
+translatedFrom: 3c704a49b9a220b1d0408a9da45910053a9a476f
 sidebar:
   label: 04. UDP syslog
   order: 4
@@ -167,7 +167,7 @@ Omitting [`rcvbufSize`](https://docs.rsyslog.com/doc/reference/parameters/imudp-
 
 - This example uses plain TCP. Port 6514 alone does not enable encryption. For a TLS listener, configure [TLS in omfwd](https://docs.rsyslog.com/doc/configuration/modules/omfwd.html) and verify the certificate and connection. During an outage, the relay can retry while it has queue space.
 - The [disk-assisted queue](https://docs.rsyslog.com/doc/concepts/queues.html) starts writing to disk when the queue reaches `queue.highWatermark`. On orderly shutdown, `queue.saveOnShutdown` saves the messages still in memory. A crash or power failure can still destroy messages held in memory.
-- A TCP connection cannot tell you whether the peer processed a message. If both ends support [RELP](https://docs.rsyslog.com/doc/configuration/modules/omrelp.html), consider its per-message acknowledgments. Verify final storage separately.
+- A TCP connection cannot tell you whether the peer processed a message. The [omfwd documentation](https://docs.rsyslog.com/doc/configuration/modules/omfwd.html) recommends [RELP](https://docs.rsyslog.com/doc/configuration/modules/omrelp.html) when you need acknowledgments. Check that both ends support it. Verify final storage separately.
 - Parse and transform downstream so that changing a rule rarely requires restarting the relay.
 
 ### B. UDP load balancing
@@ -283,7 +283,7 @@ In the second stop trial with socket monitoring, 12,294 of 64,000 sent IDs were 
 | --- | --- |
 | The device supports TCP | Switch to TCP and use the L4 load balancing from article 03 |
 | UDP only, and the collection layer changes often | rsyslog relay close to the devices (disk-assisted queue) → TCP → collection layer |
-| UDP only, and no relay is possible | UDP load balancing + two or more receiving Agents + buffer tuning |
+| UDP only, and no relay is possible | UDP load balancing + two or more receiving Agents. Change buffers only if repeated before-and-after drop comparisons under the same load show a consistent improvement |
 | Strict audit requirements | Reconcile sender records with stored IDs. Flag unknown intervals and check whether deduplication merges distinct events. |
 | Counts drop only at peak times | Compare sender IDs, socket drops and input and output queues over the same interval. Vary one condition at a time and retest |
 | One device slows down collection from other devices | Test whether moving it to another Agent reduces delays before splitting the deployment |

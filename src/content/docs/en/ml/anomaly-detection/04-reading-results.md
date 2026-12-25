@@ -126,7 +126,7 @@ The [anomaly detection rule](https://www.elastic.co/docs/explore-analyze/machine
 | 3 to under 25 | warning | Check related metrics for changes |
 | 0 to under 3 | low | Check the source data if someone reported an incident at the same time |
 
-Low-scoring anomalies still matter when they appear in several jobs at the same time. Do not look only at the high scores of a single job. Also check for simultaneous anomalies with [overall buckets](../06-operations/#viewing-split-jobs-together).
+If several jobs show low scores at the same time, also check for simultaneous anomalies with [overall buckets](../06-operations/#viewing-split-jobs-together).
 
 ## Reading a job with several detectors
 
