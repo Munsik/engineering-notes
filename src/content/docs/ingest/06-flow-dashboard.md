@@ -130,9 +130,9 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 조건 두 개는 lab에서 숫자를 맞춰 보고 넣었습니다.
 
 - `*monitoring*` component는 Agent 자체 지표와 로그를 보내는 몫이라 뺍니다.
-- Elasticsearch 출력을 쓰는 Agent(9.5.4)는 같은 이벤트를 입력 component(`udp-default`)와 출력 component(`elasticsearch-default`) 양쪽에 같은 `acked` 값으로 보고했습니다. 둘 다 더하면 두 배가 됩니다. Logstash 출력으로 바꾸자 `elasticsearch-*` component는 나오지 않았습니다(lab 확인).
+- Elasticsearch 출력을 쓰는 Agent(9.5.4)는 같은 이벤트를 입력 component(`udp-default`)와 출력 component(`elasticsearch-default`) 양쪽에 같은 `acked` 값으로 보고했습니다. 둘 다 더하면 두 배가 됩니다. Logstash 출력으로 바꾸자 `elasticsearch-*` component는 나오지 않았습니다. lab 메모의 관찰이며 원 응답은 보관하지 않아 확인 필요입니다.
 
-`INCREASE`는 구간 경계에 맞춰 값을 보정하므로 결과가 소수로 나옵니다. 초당 값이 필요하면 `RATE`를 씁니다. lab에서 같은 구간을 `TO_LONG`으로 바꿔 최댓값과 최솟값의 차이로 세 보면, 구간 사이에 걸친 증가분이 빠져 `INCREASE`보다 작게 나왔습니다.
+`INCREASE`의 결과 타입은 double이라 소수로 나올 수 있습니다. 초당 값이 필요하면 `RATE`를 씁니다. lab에서 같은 구간을 `TO_LONG`으로 바꿔 최댓값과 최솟값의 차이로 세 본 값이 `INCREASE`보다 작았다고 lab 메모에 적었습니다. 원 결과를 보관하지 않아 차이의 크기와 원인은 확인 필요입니다.
 
 Logstash 입력 건수입니다. `logstash.pipeline.total.events.in`은 counter이고, `in`이 ES|QL 예약어라 필드 이름을 backtick으로 감쌉니다. flow metrics는 `logstash.pipeline.total.flow` 아래에 있습니다(lab 9.5.5, `logstash` 패키지 2.11.3 확인).
 
@@ -156,7 +156,7 @@ FROM metrics-logstash.pipeline-*
 | SORT t
 ```
 
-![직접 만든 수집 흐름 dashboard. Agent 출력 ack, Logstash 입력, Elasticsearch 저장 세 선이 거의 겹쳐 움직이고, 아래에 수집 지연과 Agent queue 사용률 표가 있습니다.](../../../assets/ingest/ingest-flow-dashboard.jpg)
+![직접 만든 수집 흐름 dashboard. Agent 출력 ack, Logstash 입력, Elasticsearch 저장 세 선이 거의 겹쳐 움직이고, 아래에 수집 지연 선 차트와 Agent queue 사용률 표가 있습니다.](../../../assets/ingest/ingest-flow-dashboard.jpg)
 
 화면에서 Agent 출력, Logstash 입력, Elasticsearch 저장을 나타내는 세 선은 거의 겹칩니다. Agent에 도달하기 전의 누락은 이 화면만으로 확인할 수 없습니다. [UDP 수신 기록](../04-syslog-udp/#lab에서-본-것)을 확인한 뒤 [송신 성공 ID와 저장 ID](../05-count-reconciliation/)를 같은 구간에서 대조하세요.
 
@@ -182,7 +182,7 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 - `toomany`가 늘면 같은 시간대에 HTTP 429 응답이 있었는지 확인하세요. [거절 사유](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests)와 쓰기 대기열, 색인 부하를 대조한 뒤 처리 용량을 늘릴지 결정하세요.
 - `dropped`는 재시도할 수 없는 오류로 Agent가 전송을 포기한 이벤트 수입니다. failure store가 없는 data stream에 직접 쓸 때 생긴 mapping 충돌이 한 예입니다([02](../02-where-to-parse/#처리-실패-후-문서의-경로)). beats는 failure store로 간 수를 `output.events.failure_store`로도 세지만, 패키지 2.9.6에는 이 필드 정의가 없습니다. failure store 건수는 패널 정의 파일의 `::failures` 쿼리로 셉니다.
 
-수신 시각이 일부만 빠지면 P7에 잘못된 경보 후보가 뜰 수 있습니다. [자체 관리형 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/9c86b0f0067b5e6ea42123b8637f2a9cf3454768/labs/editorial-103/objects-and-receipts) 같은 dataset의 호스트 A와 B에 각각 08:44와 08:59 UTC에 도착한 것으로 정한 문서 두 건을 넣고 09:00에 판단했습니다. B의 08:59 문서에서 수신 시각만 비우자 B가 16분 무수신으로 표시됐습니다. 두 시각을 모두 비우면 B는 표에서 사라졌습니다. 복구한 뒤에도 표는 비어 있었습니다.
+수신 시각이 일부만 빠지면 P7에 잘못된 경보 후보가 뜰 수 있습니다. [자체 관리형 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/9c86b0f0067b5e6ea42123b8637f2a9cf3454768/labs/editorial-103/objects-and-receipts) 같은 dataset의 호스트 A와 B에 08:44와 08:59 UTC에 도착한 것으로 정한 문서를 두 건씩 넣고 09:00에 판단했습니다. B의 08:59 문서에서 수신 시각만 비우자 B가 16분 무수신으로 표시됐습니다. 두 시각을 모두 비우면 B는 표에서 사라졌습니다. 복구한 뒤에도 표는 비어 있었습니다.
 
 해당 송신 구간의 문서를 ID로 먼저 모을 수 있다면 수신 시각으로 거르기 전에 호스트별 `COUNT(*)`와 `COUNT(event.ingested)`를 비교하세요. B의 전체 건수는 계속 2였고 시각이 있는 건수는 2 → 1 → 0 → 2였습니다. 두 건수가 다르면 무수신 여부를 미확인으로 남기고 시각을 기록하는 단계를 점검하세요.
 

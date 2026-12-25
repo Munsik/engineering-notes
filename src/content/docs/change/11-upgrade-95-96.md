@@ -13,8 +13,8 @@ sidebar:
 다음 점검 시간에 Elasticsearch를 9.6.0으로 올리고 수집 파이프라인을 다시 배포해도 될까요? 9.5.7 시험 환경에서 `GET _migration/deprecations`로 확인한 여섯 항목에는 경고가 없었습니다. 그래도 배포 요청이 받아들여지는지, 쓰기 인덱스가 처음 교체된 뒤에도 기존 정책이 데이터를 지우는지 따로 확인해야 합니다.
 
 :::note[기준]
-- 2026년 12월 14일 로컬 self-managed 단일 노드에서 확인했습니다. Elasticsearch 9.5.7을 띄워 테스트 객체를 만들고, 노드를 멈춘 뒤 같은 data path로 9.6.0을 띄웠습니다. security와 ML은 껐습니다. 합성 데이터를 사용했습니다. 인덱스를 삭제하는 실습 셸 스크립트는 격리 환경에서만 실행하세요.
-- rolling upgrade, 여러 노드, Kibana와 integration이 있는 클러스터는 재현하지 않았습니다. Elastic Cloud Hosted(ECH) 9.6.0에서 확인한 내용은 [03](../03-managed-assets/#업그레이드로-정의가-바뀌는-경우)과 [04](../04-data-definitions/#pipeline-크기와-개수-제한)에 있습니다.
+- 2026년 12월 14일 로컬 self-managed 단일 노드에서 확인했습니다. Elasticsearch 9.5.7을 띄워 테스트 객체를 만들고, 노드를 멈춘 뒤 같은 data path로 9.6.0을 띄웠습니다. 실험 README에 따르면 security와 ML은 껐습니다. 결과 파일에는 이 설정의 응답이 없습니다. 합성 데이터를 사용했습니다. 인덱스를 삭제하는 실습 셸 스크립트는 격리 환경에서만 실행하세요.
+- rolling upgrade, 여러 노드, Kibana와 integration이 있는 클러스터는 재현하지 않았습니다. Elastic Cloud Hosted(ECH) 9.6.0에서 `metrics` 정책을 쓰는 TSDS를 새로 만들어 확인한 요청과 결과 요약은 [`metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/change/metrics-lifecycle-96.console)에 있습니다. 결과는 요청 위 주석으로만 남아 있고 원본 응답은 없습니다.
 - [9.6.0의 변경 목록](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes)과 기존 두 회차의 기록을 2026년 12월 25일에 대조했습니다. 9.6.0은 시험한 버전입니다. 실제 배포할 패치 버전의 알려진 문제도 확인하세요.
 - 원래 업그레이드 기록에는 구독 등급이 없습니다. 아래의 별도 벡터 시험에서는 Basic을 확인했습니다. 대상 환경의 [자체 관리형](https://www.elastic.co/subscriptions) 또는 [Hosted](https://www.elastic.co/subscriptions/cloud) 구독과 배포 계정의 API 권한을 각각 확인하세요.
 - Elasticsearch Serverless에서는 [인덱스 수명주기 관리(ILM)](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management)를 지원하지 않습니다. 아래의 ILM 전환 절차는 버전을 직접 선택하는 Elastic Stack에만 적용하세요. Serverless에도 [수집 파이프라인 한도](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/ingest-settings)는 적용되지만 한도를 높이려면 지원팀에 요청해야 합니다.
@@ -82,7 +82,7 @@ version 9.5.7
 | pipeline | `GET _ingest/pipeline` | 공백 없는 JSON 크기와 개수 |
 | `dense_vector` | `GET _field_caps?fields=*&types=dense_vector&include_unmapped=true&expand_wildcards=all`, index의 `index.mapping.exclude_source_vectors` | 값이 `false`인 index |
 
-점검 스크립트에 가상의 조회 응답을 넣어 두 번 확인했습니다. 파이프라인 여섯 개의 추정 크기가 모두 한도를 넘었지만 두 번 모두 이름이 다섯 개만 나왔습니다. 가장 작았던 정의를 가장 크게 바꾸자 그 이름이 나타나고 다른 하나가 빠졌습니다. 배포 목록의 모든 이름을 필터 없이 조회한 `GET _ingest/pipeline` 결과와 대조하세요.
+점검 스크립트는 크기가 큰 순서로 파이프라인 다섯 개만 출력합니다. 한도를 넘는 정의가 여섯 개 이상이면 일부 이름이 빠집니다. 배포 목록의 모든 이름을 필터 없이 조회한 `GET _ingest/pipeline` 결과와 대조하세요.
 
 스크립트의 크기 추정값은 실제 배포 요청보다 작을 수도, 클 수도 있습니다. 배포 도구가 들여쓰기를 넣으면 요청이 더 커집니다. 반대로 스크립트는 [Python의 기본 설정](https://docs.python.org/3/library/json.html)으로 한글을 이스케이프하므로 한글을 그대로 보내는 도구보다 크게 계산할 수 있습니다.
 
@@ -118,7 +118,7 @@ version 9.5.7
 | 2 | `minimum.enabled: false` | `notes-tsds-unmanaged`는 다시 Unmanaged. `000003`은 ILM. `prefer_ilm: false`가 붙은 `000002`는 ILM으로 표시 |
 | 3 | 두 설정을 `null`로 | `notes-tsds-unmanaged`는 다시 data stream lifecycle |
 
-`notes-tsds-preferfalse`도 `minimum.enabled: false`를 넣자 ILM으로 돌아갔고, `null`로 되돌리자 다시 data stream lifecycle이 됐습니다. 1번만 넣었을 때 `000002`가 어떻게 되는지는 따로 보지 않았습니다. `metrics_enabled`만 바꾸면 이미 만들어진 인덱스의 설정은 그대로입니다. 기존 세대에 `PUT _data_stream/<이름>/_settings`를 적용해 ECH 9.6.0에서 확인한 결과가 [03](../03-managed-assets/#업그레이드로-정의가-바뀌는-경우)에 있습니다.
+`notes-tsds-preferfalse`도 `minimum.enabled: false`를 넣자 ILM으로 돌아갔고, `null`로 되돌리자 다시 data stream lifecycle이 됐습니다. 1번만 넣었을 때 `000002`가 어떻게 되는지는 따로 보지 않았습니다. `metrics_enabled`만 바꾸면 이미 만들어진 인덱스의 설정은 그대로입니다. ECH 9.6.0에서 새로 만든 스트림에 `PUT _data_stream/<이름>/_settings`로 `index.lifecycle.prefer_ilm: true`를 넣자 rollover 없이 기존 `000001`도 ILM으로 표시됐다는 요약이 위 [`metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/change/metrics-lifecycle-96.console)에 있습니다. 반복 실행 기록은 없습니다.
 
 [템플릿 변경](https://www.elastic.co/docs/manage-data/data-store/data-streams/modify-data-stream)은 새 backing index에 반영됩니다. 기존 세대마다 `GET _data_stream/<name>`의 `indices[].managed_by`와 `_ilm/explain`을 확인하고 다음 세대 예상값인 `next_generation_managed_by`와 비교하세요. 스트림 설정이나 생성 요청의 명시값도 `metrics` 기본값보다 우선합니다.
 
@@ -165,7 +165,7 @@ could not create pipeline [notes-new] because the maximum number of pipelines [2
 
 저장된 파이프라인은 `tagged: old`를 쓰고 배포 후보는 `tagged: new`를 쓴다고 가정하세요. 후보 정의를 요청 본문에 넣어 `POST _ingest/pipeline/_simulate`를 호출하면 후보를 시험합니다. 등록 요청이 거부된 뒤 `POST _ingest/pipeline/<id>/_simulate`로 같은 입력을 보내면 저장된 이전 정의가 실행될 수 있습니다. 두 응답에서 입력값 `msg: ok`만 보면 이 차이를 놓칩니다.
 
-별도 9.6.0 시험에서 버전 1인 파이프라인에 `if_version=2`로 교체를 요청하자 HTTP 400이 돌아왔습니다. 같은 입력(`event: test`)으로 ID를 지정해 시뮬레이션하니 `tagged: old`가 나왔습니다. 저장된 버전을 확인하고 `if_version=1`로 다시 배포한 뒤에는 `tagged: new`가 나왔습니다. 두 번 모두 같았습니다. 여기서 거절 사유는 버전 충돌입니다.
+[별도 9.6.0 시험](https://github.com/Munsik/engineering-notes/tree/9b143d4fa6f758202bb335376adcbd8c023dbebe/labs/editorial-103/alias-and-version)에서 버전 1인 파이프라인에 `if_version=2`로 교체를 요청하자 HTTP 400이 돌아왔습니다. 같은 입력(`event: test`)으로 ID를 지정해 시뮬레이션하니 `tagged: old`가 나왔습니다. 저장된 버전을 확인하고 `if_version=1`로 다시 배포한 뒤에는 `tagged: new`가 나왔습니다. 두 번 모두 같았습니다. 여기서 거절 사유는 버전 충돌입니다.
 
 격리 환경에서 배포 도구가 보낸 요청의 바이트 수와 PUT 응답을 기록하세요. 등록에 성공하면 `GET _ingest/pipeline/<id>`로 읽은 정의에서 프로세서와 설정을 배포본과 대조하세요. 서버가 붙인 생성·수정 시각은 비교에서 빼고 버전은 따로 확인하세요. 같은 ID로 응답 필터 없이 시뮬레이션해 입력값 `msg`와 처리 결과 `tagged`가 각각 기대값과 일치하는지 확인한 뒤 [전환 여부](#key-takeaway)를 결정하세요.
 
@@ -185,7 +185,7 @@ could not create pipeline [notes-new] because the maximum number of pipelines [2
 
 ## 함께 볼 known issues
 
-[알려진 문제](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)에 따르면 출발 버전인 9.5.7과 목표 버전인 9.6.0 모두 `s3` 저장소에 업로드할 때 오류가 날 수 있습니다. Amazon S3와 완전히 호환되지 않는 스토리지에서 스냅샷 생성이나 저장소 분석이 실패하는 문제입니다. Amazon S3 자체와 완전 호환 제품에는 이 문제가 없습니다. 복구를 이 저장소에 의존한다면 9.5.7에서 먼저 스냅샷 생성과 시험 복원을 확인하고 9.6.0 검증 환경에서 다시 시험하세요. 이번 실험은 이 경로를 다루지 않았습니다. `simple_pattern` 토크나이저를 확인한 결과는 [08](../08-major-upgrade/#9x에서-알려진-문제)에 있습니다.
+[알려진 문제](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)에 따르면 출발 버전인 9.5.7과 목표 버전인 9.6.0 모두 `s3` 저장소에 업로드할 때 오류가 날 수 있습니다. Amazon S3와 완전히 호환되지 않는 스토리지에서 스냅샷 생성이나 저장소 분석이 실패하는 문제입니다. Amazon S3 자체와 완전 호환 제품에는 이 문제가 없습니다. 같은 문서는 9.5.7의 `azure` 저장소도 특정 조건에서 스냅샷 생성이 성공으로 보고돼도 데이터를 잘못 저장할 수 있고, 복원할 때에야 실패가 드러날 수 있다고 적습니다. 9.5.9에서 수정됐고 이미 쓴 스냅샷은 고쳐지지 않으므로 Azure를 쓴다면 `verify_blob_contents=true`로 저장소 무결성 검사도 하세요. 복구를 이 저장소에 의존한다면 9.5.7에서 먼저 스냅샷 생성과 시험 복원을 확인하고 9.6.0 검증 환경에서 다시 시험하세요. 이번 실험은 이 경로를 다루지 않았습니다. `simple_pattern` 토크나이저를 확인한 결과는 [08](../08-major-upgrade/#9x에서-알려진-문제)에 있습니다.
 
 ## 업그레이드 체크리스트
 
