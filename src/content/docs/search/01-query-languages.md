@@ -35,9 +35,9 @@ Discover에서 결제 오류 두 건을 찾았습니다. 서비스 검색창에�
 | EQL | `_eql/search` API | 이벤트와 시퀀스 | 순서와 빠진 이벤트 찾기. [시간 필드](https://www.elastic.co/docs/api/elasticsearch/operation/operation-eql-search) 기본값은 `@timestamp` | 집계와 변환 |
 | Elasticsearch SQL | `_sql` API, JDBC/ODBC | 표 | BI 도구 연결. `_sql/translate`로 생성된 Query DSL 확인 | 드라이버를 쓰면 구독 조건 확인 |
 | KQL | Kibana 검색창, Query DSL `kql` query, ES\|QL `KQL()` | 필터 | 필드 조건을 짧게 쓰기 | 필터만 함. 집계, 변환, 정렬은 하지 않음([KQL](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql)) |
-| Lucene query syntax | Kibana 검색창, `query_string` query | 필터와 점수 | 정규식, fuzzy, 와일드카드 | nested object와 scripted field를 검색하지 못함([Lucene query syntax](https://www.elastic.co/docs/explore-analyze/query-filter/languages/lucene-query-syntax)). 문법 오류가 나기 쉬움 |
+| Lucene query syntax | Kibana 검색창, `query_string` query | 필터와 점수 | 정규식, fuzzy, 와일드카드 | [Kibana의 Lucene 문법](https://www.elastic.co/docs/explore-analyze/query-filter/languages/lucene-query-syntax)으로는 `nested` 객체와 스크립트 필드를 검색할 수 없음 |
 
-기존 KQL 조건은 `_search`에서 Query DSL의 [`kql` 쿼리](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query)로, ES|QL에서는 [`KQL()`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/kql)으로 실행할 수 있습니다. 두 기능 모두 Elastic Stack 9.1부터 정식 지원합니다. 먼저 Discover와 같은 인덱스, 시간 범위, 추가 필터를 적용하세요.
+기존 KQL 조건은 `_search`에서 Query DSL의 [`kql` 쿼리](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query)로, ES|QL에서는 [`KQL()`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/kql)으로 실행할 수 있습니다. 두 기능 모두 Elastic Stack 9.1부터 정식 지원합니다. ES|QL의 `KQL()`에 `case_insensitive` 같은 옵션을 넘기려면 9.3.0 이상이 필요합니다. 먼저 Discover와 같은 인덱스, 시간 범위, 추가 필터를 적용하세요.
 
 예를 들어 `payment`만 입력하면 DSL의 `kql` 쿼리는 기본 검색 필드에 따라 서비스명 외에 다른 필드까지 검색할 수 있습니다. 결제 서비스로 한정하려면 `service.name: "payment"`처럼 필드를 지정하세요. 두 방식 모두 `case_insensitive`의 기본값은 `false`입니다. DSL 문서에 따르면 이 옵션을 켰을 때 필드명과 `keyword`·`text` 검색어의 대소문자를 무시합니다. ES|QL 함수 문서가 명시한 범위는 `keyword` 필드입니다. 필드명이나 분석된 문장에서도 같은 결과가 나오는지는 ID로 확인하세요.
 
@@ -211,7 +211,7 @@ POST _sql/translate
   }
   ```
 
-- **KQL과 Lucene의 차이.** KQL은 정규식과 fuzzy를 지원하지 않습니다. Lucene은 nested object를 검색하지 못합니다. 두 문법은 연산자 표기도 다르므로(`and`와 `AND`, 범위 표기) 문자열을 그대로 바꿔 넣으면 안 됩니다.
+- **KQL과 Lucene의 차이.** 상태 코드가 500 이상이라는 조건을 [KQL](https://www.elastic.co/docs/reference/query-languages/kql)로 쓰면 `http.response.status_code >= 500`, [Query DSL의 `query_string`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-query-string-query)으로 쓰면 `http.response.status_code:>=500`입니다. `query_string`에서 `AND`와 `OR`를 섞을 때는 앞의 로그 수준 조건처럼 괄호로 묶으세요. `nested` 문서를 검색할 때는 Query DSL의 `nested` 쿼리를 쓰세요.
 
 <span id="건수가-같으면-문서도-같을까"></span>
 
@@ -236,6 +236,8 @@ POST _sql/translate
 - [SQL 응답](https://www.elastic.co/docs/reference/query-languages/sql/sql-pagination)에 `cursor`가 있으면 그 값으로 다음 페이지를 요청하세요. 커서가 없어질 때까지 받은 행을 모두 모으세요.
 
 샤드가 모두 응답해도 `size`나 `LIMIT` 때문에 일부 ID만 보일 수 있습니다. 전체 목록을 확보하지 못했다면 교체를 보류하세요.
+
+`_search`에서 여러 페이지를 받는 사이에 인덱스가 갱신되면 결과 순서가 바뀔 수 있습니다. [페이지를 넘길 때](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results)는 검색 시점의 인덱스 상태를 고정하는 PIT(point in time)를 열고, 조회 시작과 끝을 절대 시각으로 지정하세요. 다음 요청에서는 `query`와 `sort`를 유지하고 최신 PIT ID를 쓰세요. 마지막 문서의 `sort` 값은 동점 순서를 가르는 `_shard_doc`까지 모두 `search_after`에 넣으세요. 조회가 끝나면 최신 ID로 PIT를 닫으세요. ES|QL이나 SQL도 같은 시점의 데이터를 봤는지는 따로 확인하세요.
 
 ### 두 날짜에 같은 문서 ID가 있다면
 
@@ -262,6 +264,8 @@ FROM logs-23, logs-24 METADATA _index, _id
 
 [사용자 지정 라우팅](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)을 쓰면 한 인덱스의 서로 다른 샤드에 같은 `_id`가 있을 수 있습니다. 이때는 원본에서 고유성을 확인한 이벤트 식별자로 대조하세요. 결제 한 건에 로그가 여러 개이고 결제마다 한 번만 조사한다면 결제 ID로 묶어야 합니다.
 
+[같은 인덱스에서 이벤트 두 건을 서로 다른 샤드에 저장해 봤습니다](https://github.com/Munsik/engineering-notes/tree/1aaa3fcef55c5059624b7f1fbbebec734dd389d3/labs/editorial-103/targets-and-routing). 두 문서의 `_id`가 모두 `b`이면 Query DSL로 두 건이 조회돼도 ES|QL에서 `STATS BY _id`로 묶은 결과는 한 행입니다. 비교용 인덱스에서 ID를 `b`와 `c`로 나누면 두 행입니다. 원본 이벤트 키로 묶으면 두 인덱스 모두 E1과 E2가 한 행씩 남습니다. 자체 관리형 Elasticsearch 9.6.0 Trial에서 두 번 모두 같은 결과를 얻었습니다.
+
 종료가 확인된 티켓만 빼려면 상태가 없는 티켓은 어떻게 해야 할까요? `status`는 단일값 `keyword`이고 `null_value`를 설정하지 않았습니다. a는 `open`, b는 `closed`, c는 명시적 `null`이고 d에는 필드가 없습니다.
 
 [자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null) 비교했습니다. Query DSL에서 `must_not`으로 `status`가 `closed`인 문서만 제외하면 a·c·d가 남았습니다. ES|QL의 `WHERE status != "closed"`는 a만 남겼습니다. [`OR status IS NULL`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/operators)을 붙이자 두 회차 모두 a·c·d가 나왔습니다. 미확인 티켓도 조사해야 할 때 이 조건을 추가하세요. [핵심 판단](#key-takeaway)
@@ -283,7 +287,7 @@ FROM items METADATA _id
 
 이번에는 두 검색 모두 단일값 문서만 대상으로 삼았다고 가정해 보세요. 양쪽이 a만 반환하면 서로 다른 ID는 없습니다. 하지만 조사 대상 a와 b에 비춰 보면 두 검색 모두 b를 놓쳤습니다. 기존 검색 결과를 그대로 정답으로 쓰면 이 누락을 찾지 못합니다.
 
-한 문서에 일치하는 태그가 두 개라면 어떻게 될까요? [별도 시험](https://github.com/Munsik/engineering-notes/tree/a495ad4ba0ed833170e3c48f9845d7dab68f02e5/labs/editorial-103/scope-recheck)에서 b의 blue를 rose로 바꾸고 r로 시작하는 태그를 찾았습니다. 두 회차 모두 Query DSL의 `prefix`는 a와 b를 한 번씩 반환했습니다. ES|QL에서 `MV_EXPAND tag | WHERE tag LIKE "r*"`를 쓰면 b가 두 행에 나옵니다. 이 단일 인덱스에서 문서마다 한 번만 조치한다면 필터 뒤에 `STATS BY _id`를 넣어 a와 b를 한 행씩 남깁니다. 태그별로 조치할 때는 두 행을 유지하세요.
+한 문서에 일치하는 태그가 두 개라면 어떻게 될까요? [별도 시험](https://github.com/Munsik/engineering-notes/tree/a495ad4ba0ed833170e3c48f9845d7dab68f02e5/labs/editorial-103/scope-recheck)에서 b의 blue를 rose로 바꾸고 r로 시작하는 태그를 찾았습니다. 두 회차 모두 Query DSL의 `prefix`는 a와 b를 한 번씩 반환했습니다. ES|QL에서 `MV_EXPAND tag | WHERE tag LIKE "r*"`를 쓰면 b가 두 행에 나옵니다. 이 예제처럼 인덱스 안에서 `_id`가 고유하고 문서마다 한 번만 조치한다면 필터 뒤에 `STATS BY _id`를 넣어 a와 b를 한 행씩 남깁니다. 태그별로 조치할 때는 두 행을 유지하세요.
 
 [핵심 판단](#key-takeaway)
 
@@ -294,11 +298,11 @@ FROM items METADATA _id
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**건수가 같아도 조사 대상이나 대상별 조치 횟수가 하나라도 다르면 교체를 보류하세요.**
+**건수만으로는 검색을 교체하지 마세요. 같은 두 건이라도 오늘 조사할 결제 오류가 빠질 수 있습니다.**
 
-두 검색이 같은 문서를 놓칠 수도 있습니다. 검색 담당자는 원본 로그에서 조사 대상과 대상별 조치 횟수를 먼저 정하세요. 한 클러스터에서 기본 라우팅을 쓰고 문서마다 한 번 조사한다면 `_index`와 `_id`를 함께 보세요. 오늘 결제 오류 `(logs-24, b)`가 어제 주문 오류 `(logs-23, b)`로 바뀌어도 ID는 `b`입니다.
+검색 담당자는 먼저 원본 로그에서 조사할 대상과 대상별 조치 횟수를 적으세요. 한 클러스터에서 기본 라우팅을 쓰고 문서마다 한 번씩 조사한다면 인덱스와 문서 ID를 한 쌍으로 기록합니다. 오늘 결제 오류 `(logs-24, b)` 대신 어제 주문 오류 `(logs-23, b)`가 나온다면 `b` 하나가 빠지고 다른 `b`가 잘못 들어온 겁니다. 사용자 지정 라우팅을 쓴다면 원본에서 고유성을 확인한 이벤트 ID를 쓰세요.
 
-인덱스와 기간을 고정하고 각 검색의 전체 결과를 원본 목록과 대조하세요. 일부만 받았다면 다시 조회하세요. 두 결과 모두 원본 목록과 일치할 때만 이 조사에서 두 검색을 동등하게 볼 수 있습니다. 기존 검색만 틀렸다면 오류 수정으로 따로 검토하세요.
+기간과 데이터를 고정하고 기존 검색과 새 검색의 결과를 각각 원본 목록과 대조하세요. 일부만 받았다면 교체를 보류하고 전체 결과를 다시 받으세요. 두 검색 모두 대상과 조치 횟수가 원본과 일치해야 이 조사에서 동등하다고 판단할 수 있습니다. 기존 검색만 틀렸다면 오류 수정으로 따로 검토하세요.
 
 </aside>
 

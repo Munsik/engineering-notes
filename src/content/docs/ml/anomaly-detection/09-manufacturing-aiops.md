@@ -13,13 +13,13 @@ sidebar:
 2라인에서 생산 완료를 알리는 Track-out 로그가 끊겼습니다. 야간 당직자는 설비 인터페이스 재시작을 요청하기 전에 제조 실행 시스템(MES) 원장부터 엽니다. 같은 시간에 2라인의 생산 실적은 계속 들어왔을까요?
 
 :::note[기준]
-- Elasticsearch, Kibana 9.x 기준입니다. Workflow 예시는 9.5 이상을 기준으로 썼고, 9.4와 다른 부분은 [기능별 상태](#기능별-상태)에 정리했습니다.
-- 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다. Kibana 제공 job과 alert 문서 구조는 [elastic/kibana](https://github.com/elastic/kibana) main 브랜치를, workflow 작성 관례는 [elastic/workflows](https://github.com/elastic/workflows) 예제를 참고했습니다.
+- 승인 절차는 Elasticsearch와 Kibana 9.5~9.6을 기준으로 설계했습니다. 9.6.0에서 시험한 범위와 [기능별 상태](#기능별-상태)를 구분하세요. Workflows가 정식 버전이어도 여기서 쓴 승인 단계는 미리보기입니다.
+- 2026년 11월에 공식 문서와 API를 대조하고, 12월 25일에 APM 탐지기와 워크플로의 제공 단계 및 실행 권한을 다시 확인했습니다. Kibana 제공 job과 alert 문서 구조는 [elastic/kibana](https://github.com/elastic/kibana) main 브랜치를, workflow 작성 관례는 [elastic/workflows](https://github.com/elastic/workflows) 예제를 참고했습니다.
 - 가상의 생산망을 대상으로 만든 설계 예시입니다. index와 필드 이름, 임계값은 예시이며 실제 시험한 범위는 아래에 표시했습니다.
 - Workflow 전체 YAML은 저장소 [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/anomaly-detection/manufacturing)에 있습니다.
 - Elastic Cloud Hosted(ECH) 9.6.0에서 A2 detector 네 개를 두 job으로 시험했습니다. 두 job의 결과를 축약한 승인 workflow에 총 여섯 번 전달했습니다.
 
-이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 승인에 쓰는 [Elastic Workflows](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting)는 두 배포 형태에서 Enterprise가 필요합니다. (2026-12-22)
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 승인에 쓰는 [Elastic Workflows](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting)는 두 배포 형태에서 Enterprise가 필요합니다. 자체 구축형 Platinum은 기존 Platinum 구독의 갱신과 확장만 가능합니다. (2026-12-25)
 :::
 
 [핵심 판단](#key-takeaway)
@@ -104,10 +104,10 @@ flowchart LR
 | 8 | AI를 어디까지 쓸까 | 안 씀 / 분류와 요약(`ai.prompt`) / agent 조사(`ai.agent`) / 자동 조치 | `ai.prompt`로 분류와 요약까지 | workflow가 수집한 근거와 AI의 해석을 따로 확인할 수 있습니다. [4단계](#4단계-ai-1차-분석) | 분류가 안정된 뒤, 더 깊은 조사가 필요하면 `ai.agent` |
 | 9 | AI가 실패하면 | workflow 실패 / 계속 진행 | 계속 진행하고 `needs_review`로 사람에게 | AI 장애 때문에 탐지 자체가 묻히면 안 됩니다. [4단계](#4단계-ai-1차-분석) | 없음 |
 | 10 | 누구를 언제 부를까 | 항상 / AI 분류 기준 / 안 부름 | AI 분류가 `service_degradation`, `line_stop_risk`, `needs_review`일 때만 | 알림 피로를 줄이되 애매하면 사람에게 넘깁니다. [6~9단계](#69단계-분기-사람의-판단-후속-조치) | AI 분류와 사람 결정의 불일치가 많을 때는 항상 부름 |
-| 11 | 판단을 받는 방식 | `waitForInput` / `waitForApproval` | 판단은 `waitForInput`, 영향 큰 조치만 `waitForApproval` | 선택지가 넷이고 메모와 종료 시각이 필요합니다. 예/아니오만 필요한 조치에는 approval이 단순합니다. | 9.4에서는 approval도 `waitForInput`으로 |
+| 11 | 판단을 받는 방식 | `waitForInput` / `waitForApproval` | 판단은 `waitForInput`, 영향 큰 조치만 `waitForApproval` | 선택지가 넷이고 메모와 종료 시각이 필요합니다. 예/아니오만 필요한 조치에는 approval이 단순합니다. | 9.4에서는 승인자와 대상 확인 전까지 재시작 보류 |
 | 12 | 승인 링크를 밖으로 보낼까 | Slack 링크 / Kibana 안에서만 | 판단 요청 알림은 Slack, 승인 응답은 Kibana 안에서만 | 외부 응답 링크는 로그인 없이 누를 수 있어서, 공식 문서도 영향이 큰 조치에는 쓰지 말라고 안내합니다. | 알림만 필요한 단계 |
 | 13 | 응답이 없으면 | 무한 대기 / timeout 후 실패 | 판단 4h, 승인 1h, 전체 8h | 대기 중인 실행이 쌓이지 않게 합니다. 실패는 별도 workflow로 알립니다. [응답이 없을 때](#응답이-없을-때) | 교대 근무 주기에 맞춰 조정 |
-| 14 | 누구 권한으로 돌까 | 개인 계정 / 운영용 계정 | 운영용 계정으로 rule을 저장 | alert workflow는 rule을 마지막으로 저장한 사용자 권한으로 돕니다. [권한](#권한) | 담당자 교체, 권한 변경 시 rule을 다시 저장 |
+| 14 | 누구 권한으로 돌까 | 규칙 저장자 / 지정한 서비스 계정 | 이 예제는 운영용 사용자로 규칙을 저장 | 서비스 계정을 지정하지 않은 경보 실행에는 규칙을 마지막으로 저장한 사용자의 권한이 적용됩니다. [권한](#권한) | 담당자 교체나 권한 변경 시 실행 계정 확인 |
 | 15 | 동시 실행 제한 | 없음 / per job / 전체 | 걸지 않음 | 사람 응답을 기다리는 workflow에 동시 실행 제한을 걸면, 대기 중인 실행이 어떻게 계산되는지에 따라 다음 alert가 밀리거나 버려질 수 있습니다. [동시 실행](#동시-실행) | 같은 job에서 alert가 짧은 간격으로 반복될 때 |
 | 16 | 계획 정지 등록 | 공통 calendar / 전용 calendar | 모든 대상이 멈출 때만 공통 등록 | 이벤트 설명에 라인 이름을 적어도 적용 범위는 좁아지지 않습니다. | 일부 라인만 정비하면 공통 등록을 보류 |
 
@@ -782,7 +782,7 @@ PUT _ml/anomaly_detectors/mes-log-heartbeat-drop
 
 - Kibana **Applications**에서 **Anomaly detection** → **Create Job** → 환경 선택 순서로 만듭니다. job은 환경 단위로 생기고 최근 4주 데이터로 학습을 시작합니다([APM과 ML](https://www.elastic.co/docs/solutions/observability/apm/machine-learning)).
 - 서비스 상태 표시는 트랜잭션 유형이 `request`나 `page-load`일 때만 나옵니다.
-- 트랜잭션 건수 급감(low count) detector는 Elastic Stack 9.6부터(GA) 새로 만든 APM job에 들어갑니다. 그 전에 만든 job에는 없고, 넣으려면 환경의 APM job을 지우고 다시 만들어야 합니다(기존 결과와 모델은 사라집니다). close만 해서는 안 되고, 다시 만든 뒤 기존 APM anomaly rule의 **Detector types**에서 low transaction count를 골라 저장해야 알림이 옵니다. 9.5 이하이거나 job을 다시 만들기 어렵다면 A2로 보완합니다([Detect low transaction counts](https://www.elastic.co/docs/solutions/observability/apm/machine-learning#apm-ml-low-transaction-count)).
+- Elastic Stack 9.6부터 새 APM 트랜잭션 작업에는 건수 급감을 찾는 `low_count`가 포함됩니다(GA). 기존 작업은 업그레이드해도 바뀌지 않습니다. 먼저 `analysis_config.detectors`를 확인하세요. 이미 있다면 작업을 유지하세요. 빠진 탐지기를 추가하려면 해당 환경의 작업을 삭제하고 다시 만들어야 합니다. 기존 결과와 모델은 사라집니다. 기존 경보 규칙 중 급감도 감지할 규칙에서 **Detector types**의 low transaction count를 선택하고 저장하세요. 9.5 이하이거나 기존 모델을 보존해야 한다면 아래 A2로 주요 트랜잭션을 따로 조사할 수 있습니다([Detect low transaction counts](https://www.elastic.co/docs/solutions/observability/apm/machine-learning#apm-ml-low-transaction-count)).
 
 ### A2. 핵심 MES 트랜잭션 `mes-apm-key-tx`
 
@@ -1189,25 +1189,27 @@ sequenceDiagram
 
 ### 기능별 상태
 
+2026년 12월 25일에 대조한 공식 문서의 제공 단계입니다. 표의 GA는 정식 제공을, preview는 미리보기를 뜻합니다. Serverless에서 이 설계를 실행하지는 않았습니다.
+
 | 기능 | Elastic Stack | Elastic Cloud Serverless | 출처 |
 | --- | --- | --- | --- |
-| Workflows, alert trigger, workflow settings | 9.3 preview, 9.4부터 GA | GA | [Workflows](https://www.elastic.co/docs/explore-analyze/workflows), [Alert triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/alert-triggers) |
-| `ai.prompt`, `ai.agent` | 9.3 preview, 9.4부터 GA | GA | [AI steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) |
+| Workflows, alert trigger, workflow settings | 9.4부터 GA | GA | [Workflows](https://www.elastic.co/docs/explore-analyze/workflows), [Alert triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/alert-triggers) |
+| `ai.prompt`, `ai.agent` | 9.4부터 GA | GA | [AI steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) |
 | `ai.classify`, `ai.summarize` | 9.4부터 GA | GA | [AI steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) |
 | `waitForInput` | 9.4부터 GA. step의 `timeout`, `channels`는 9.5부터 preview | GA(`timeout`, `channels`는 preview) | [waitForInput](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input) |
 | `waitForApproval` | 9.5부터 preview | preview | [waitForApproval](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval) |
 | HITL 외부 채널(Slack 응답 링크) | 9.5부터 preview | preview | [Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop) |
 | 동시 실행 `queue` 전략 | 9.5부터 GA | GA | [Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings) |
-| `workflows.failed` trigger | 9.4 preview, 9.5부터 GA | GA | [Event-driven triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/event-driven-triggers) |
+| `workflows.failed` trigger | 9.5부터 GA | GA | [Event-driven triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/event-driven-triggers) |
 
 | 항목 | 9.4 | 9.5 이상 |
 | --- | --- | --- |
 | wait step 기본 timeout | `waitForInput`은 기본 timeout이 없고 `settings.timeout`으로 제한합니다. | `waitForInput` 72시간, `waitForApproval` 24시간. 응답이 없으면 step이 실패합니다. |
 | `waitForInput` 응답 경로 | `steps.review.output.decision` | `steps.review.output.response.decision`, 응답자는 `output.respondedBy` |
 | AI step의 top-level field(`connector-id` 등)에 Liquid | 평가되지 않으므로 값을 직접 씁니다. | 평가됩니다. |
-| `connector-id`를 생략했을 때 모델 | 기본 AI connector | Feature Settings에서 step별로 지정한 모델, 없으면 기본 AI connector |
+| `connector-id`를 생략했을 때 모델 | 기본 AI connector | Feature Settings에서 해당 단계에 지정한 모델 중 처음으로 사용 가능한 모델, 없으면 기본 AI connector |
 
-9.4에서는 `waitForInput` 응답 경로에서 `.response`를 빼고, `waitForApproval`을 `waitForInput`(승인 boolean 하나)으로 바꾸세요.
+9.4에서는 `waitForInput`의 응답 경로와 대기 시간 설정이 다릅니다. 승인 여부를 불리언으로 받아도 예제의 응답자 필드가 생기지 않습니다. 승인자의 신원과 대상 설비를 별도로 확인할 수 없다면 재시작 단계를 연결하지 마세요.
 9.5부터 Generative AI connector는 deprecated로 표시돼 있습니다. 다만 `ai.prompt`, `ai.classify`, `ai.summarize`는 여전히 `connector-id`만 받습니다. inference endpoint(`inference-id`)를 받는 건 `ai.agent`뿐입니다([AI steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps)). Workflows와 ML 기능은 구독 등급에 따라 쓸 수 있는 범위가 다릅니다([Elastic subscriptions](https://www.elastic.co/subscriptions)).
 
 ### 1단계: Anomaly detection rule
@@ -1274,12 +1276,12 @@ steps:
 
 | 확인할 것 | 내용 |
 | --- | --- |
-| 누구 권한으로 도는가 | alert로 실행된 workflow는 **rule을 마지막으로 저장한 사용자**의 권한으로 돕니다([Workflow authorization](https://www.elastic.co/docs/explore-analyze/workflows/authorization)). |
+| 누구 권한으로 도는가 | 이 예제는 서비스 계정을 지정하지 않았습니다. 경보가 워크플로를 시작하면 **규칙을 마지막으로 저장한 사용자**의 권한을 씁니다([Workflow authorization](https://www.elastic.co/docs/explore-analyze/workflows/authorization)). |
 | 필요한 권한 | `.ml-anomalies-*`, `logs-mes-*` 읽기, ML calendar 수정(`manage_ml`), Cases(Observability), Workflows, 사용하는 connector |
-| API key | `elasticsearch.*`와 `kibana.*` step은 저장된 API key 하나를 같이 씁니다. connector step은 connector에 저장된 자격 증명으로 외부 시스템에 접속합니다. |
-| 권한이 바뀌었을 때 | 사용자를 비활성화하거나 role을 바꿔도 저장된 key는 자동으로 바뀌지 않습니다. rule이나 workflow를 다시 저장하거나, Enabled를 껐다 켜서 key를 갱신합니다. |
+| 단계별 자격 증명 | `elasticsearch.*`와 `kibana.*`는 같은 계정으로 실행합니다. 커넥터는 외부 서비스에 접속할 때 자체 저장 자격 증명을 씁니다. |
+| 권한이 바뀌었을 때 | 사용자를 비활성화하거나 역할을 바꿔도 저장된 API 키는 자동 갱신되지 않습니다. 이 예제에서는 인수할 운영용 사용자로 규칙을 다시 저장한 뒤 시험하세요. |
 
-그래서 rule과 workflow는 개인 계정이 아니라 운영용 계정으로 저장하는 걸 권합니다. 담당자가 바뀌어도 자동화가 조용히 깨지지 않습니다.
+Stack 9.6 이상에서 [서비스 계정](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account)을 `settings.run_as`로 지정하면 경보로 시작해도 그 계정의 권한을 씁니다. 실행 상세의 **Triggered by**와 **Run as**를 대조하세요. 계정이 비활성화되면 다음 실행은 실패합니다. 역할 변경은 Kibana가 다음 자격 증명을 발급받을 때 반영됩니다.
 
 #### 실행 단위와 크기
 
@@ -1747,7 +1749,7 @@ flowchart TD
 
 - `planned_or_benign`이면 Case에 메모를 남깁니다. `single_request`이면 Slack에 정보 알림을 보내고, 두 경우 모두 당직자의 응답을 기다리지 않습니다. 나머지 분류에서는 Slack으로 판단을 요청하고 실행 화면에서 응답을 기다립니다. `switch.cases`는 map이 아니라 배열입니다([cheat sheet](https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet)).
 - 판단은 `waitForInput`으로 받습니다. 선택지가 넷이고 메모와 종료 시각까지 받아야 해서 JSON Schema 폼이 적합합니다([waitForInput](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input)). 메시지 첫 줄에 결정할 내용을 쓰고, 근거를 메시지 안에 넣고, field는 적게 두라는 공식 가이드를 따랐습니다([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)).
-- 응답 경로를 정해 둡니다. Kibana의 workflow 실행 화면, resume API(`POST /api/workflows/executions/{executionId}/resume`), 9.5부터는 Slack 응답 링크(preview)로 받을 수 있습니다. 응답 토큰은 한 번만 쓸 수 있어서, 공유 채널에서 여러 명이 눌러도 첫 응답만 반영됩니다([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)). 여기서는 판단 요청을 일반 `slack` step으로 알리고, 응답은 실행 화면에서 받습니다.
+- 이 예제에서 Slack은 알림만 보내고 담당자는 Kibana 실행 화면에서 응답합니다. [실행 재개 API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume)를 호출하려면 `workflowsManagement:execute`가 필요합니다. 9.5부터 제공하는 [Slack 응답 링크](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)(미리보기)는 Kibana에 로그인하지 않아도 사용할 수 있고 첫 응답만 받습니다. 해당 설비의 승인 권한은 별도로 확인하세요.
 - `line_stop_risk`에서 당직자가 에스컬레이션을 선택하면 [waitForApproval](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval)이 재시작 승인을 요청합니다. 거절해도 단계는 완료됩니다. `restart_adapter`와 `record_restart`는 모두 `response.approved`가 `true`일 때만 실행합니다.
 - HTTP 본문의 `requested_by`에는 승인 단계의 응답자(`respondedBy`)가 들어갑니다. 본문에 있는 다른 값은 Case ID뿐입니다. 현장 책임자가 2라인 설비를 승인했는데 API가 1라인 설비를 선택해도 위 조건은 참입니다. 실제로 연결하려면 조치 API에서 응답자의 승인 권한과 해당 실행에서 승인한 설비를 대조하고, 둘 중 하나라도 확인할 수 없으면 요청을 거부하도록 하세요. 이 검사는 예시 코드에 없습니다.
 - 승인 뒤 HTTP 응답을 받지 못했다면 요청은 이미 처리됐을 수 있습니다. 같은 조치를 다시 보내기 전에 API 접수 기록과 설비 로그를 확인하세요. 한 Case에 여러 조치가 있을 수 있으므로 승인한 조치마다 고유한 요청 ID를 발급하고, 같은 ID가 다시 오면 기존 처리 결과를 반환하도록 설계하세요.
@@ -1948,7 +1950,7 @@ custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중�
 | 증상 | 원인 | 확인과 대응 |
 | --- | --- | --- |
 | alert는 생기는데 workflow가 안 돈다 | rule의 Actions에 workflow가 붙어 있지 않거나, workflow가 disabled | rule 편집 화면의 Actions에서 Workflows 확인. `type: alert`만으로는 실행되지 않습니다. |
-| step이 권한 오류로 실패한다 | rule을 마지막으로 저장한 사용자에게 권한이 없음 | 실행 화면의 실패 step에서 오류 확인. 권한 있는 운영용 계정으로 rule을 다시 저장 |
+| 단계에서 권한 오류가 발생한다 | 실행 계정의 권한 부족 | 규칙 저장자와 지정한 서비스 계정을 구분해 실패한 단계에 필요한 권한을 확인합니다. 외부 접속 오류는 커넥터 자격 증명도 봅니다. |
 | `elasticsearch` step이 API key 오류로 실패한다 | 저장된 API key가 무효(의존하던 role 삭제 등). 목록 화면에는 따로 표시되지 않음 | workflow를 다시 저장하거나 Enabled를 껐다 켜서 key 갱신([Workflow authorization](https://www.elastic.co/docs/explore-analyze/workflows/authorization)) |
 | 실행 시작이 몇 분씩 늦다 | Kibana Task Manager 포화(직접 구축 환경에서 rule과 task가 많을 때) | Task Manager health API, [Task Manager 문제 해결](https://www.elastic.co/docs/troubleshoot/kibana/task-manager) |
 | 첫 step이 출력 크기 한도로 실패한다 | 많은 alert를 한 번에 받았거나 alert 문서를 통째로 복사 | action을 alert마다 실행으로, 첫 step에서 필요한 field만 추출. 필요하면 `settings.max-step-size` 조정 |
@@ -1982,7 +1984,7 @@ Workflow에는 각 작업의 장애 구간 응답을 두 번씩, 전날 응답�
 | 장애, 거절 | 1,615 / 1,549 | 2/2 | 0/2 |
 | 전날, 이상 레코드 없음 | 1,551 / 1,615 | 0/2 | 0/2 |
 
-거절 두 건 모두 `gate` 단계는 `completed`였지만 `response.approved`는 `false`였고 `marker`가 없었습니다. 승인 두 건에는 `marker.output.simulated`가 `true`로 남았습니다. 실습 README에는 여섯 실행이 모두 완료됐다고 적혀 있습니다. 공개한 JSON은 단계별 기록이므로 전체 실행 상태를 독립적으로 확인할 수는 없습니다.
+거절 두 건 모두 `gate` 단계는 `completed`였지만 `response.approved`는 `false`였고 `marker`가 없었습니다. 승인 두 건에는 `marker.output.simulated`가 `true`로 남았습니다. 실습 README에는 여섯 실행이 모두 완료됐다고 적혀 있습니다. 공개한 JSON은 단계별 기록이므로 전체 실행 상태를 독립적으로 확인할 수는 없습니다. 공개한 네 건의 `gate.output`에는 응답자와 설비 ID도 없습니다. 어느 설비에 대해 누가 승인했는지는 이 기록으로 확인할 수 없습니다.
 
 거절 뒤 모의 조치 표시가 남은 실행은 거절 두 건 중 0건입니다. 승인 두 건과 승인 대기 단계에 들어가지 않은 전날 두 건은 분모에서 제외했습니다. 거절이 없으면 이 비율을 계산할 수 없습니다. 거절 뒤 표시가 하나라도 남으면 자동 조치를 중지하고 응답 경로와 `approved : true` 조건을 확인하세요. 표의 시간은 AI 단계의 `executionTimeMs`로 승인 대기 시간을 제외합니다.
 
@@ -1993,6 +1995,8 @@ Workflow에는 각 작업의 장애 구간 응답을 두 번씩, 전날 응답�
 [핵심 판단](#key-takeaway)
 
 [승인 기록을 조회한 별도 시험](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/editorial-103/approval-and-grades)에서는 합성 문서 다섯 건 중 조치 표시가 있는 세 건을 확인했습니다. A는 승인, C는 거절, D는 응답 누락이었습니다. ES|QL에서 표시가 있는 문서에 `approved == false`를 적용하면 C만 나왔고, 괄호 안에 `OR approved IS NULL`을 더하면 C와 D가 나왔습니다. 자체 관리형 Elasticsearch 9.6.0 Basic에서 두 번 모두 같았습니다. D는 승인 여부가 미확인입니다. 워크플로를 다시 실행하기 전에 해당 요청과 응답 기록부터 찾으세요.
+
+승인이 두 건이고 요청도 두 건이면 충분할까요? [실행별로 승인 대상과 요청 대상을 대조했습니다](https://github.com/Munsik/engineering-notes/tree/1aaa3fcef55c5059624b7f1fbbebec734dd389d3/labs/editorial-103/targets-and-routing). L1과 L2의 승인은 그대로 두고 요청 대상만 맞바꾸자 일치한 기록이 2건에서 0건으로 줄었습니다. 첫 요청을 바로잡고 둘째 요청의 대상 값을 비우자 한 건은 일치했고 다른 한 건은 미확인이었습니다. 둘째 대상도 복구하자 다시 두 건이 일치했습니다. 자체 관리형 Elasticsearch 9.6.0 Trial에서 합성 기록을 두 번 비교한 결과가 같았습니다. 실제 설비에는 요청을 보내지 않았습니다. 승인자와 대상 설비를 실행별로 확인할 수 있을 때까지 재시작을 보류하세요.
 
 ## 검증과 적용 순서
 
@@ -2020,7 +2024,7 @@ Workflow에는 각 작업의 장애 구간 응답을 두 번씩, 전날 응답�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**Track-out 기록이 끊겨도 라인을 자동으로 멈추지 마세요.** 현장 책임자가 자동화할 조치의 범위를 미리 정합니다. 이 설계에서 설비 인터페이스 재시작은 그 책임자가 대상 설비를 명시해 승인할 때까지 보류합니다.
+**현장 책임자가 자동화할 조치와 대상 설비를 먼저 정합니다.** 이 설계에서는 경보를 받으면 조사 자료를 자동으로 모읍니다. Track-out 로그가 끊겨도 라인을 자동으로 멈추지 마세요. 인터페이스 재시작은 책임자가 해당 설비에 대해 그 요청을 승인할 때까지 보류하세요.
 
 당직자는 먼저 제조 실행 시스템(MES) 원장에서 같은 15분 동안 새 생산 실적이 들어왔는지 확인하세요. 실적이 이어졌다면 설비별 수신 로그와 APM, 호스트 수집 기록에서 누락 지점을 찾습니다. 원장도 비었다면 현장에 생산 상태를 확인하세요. 인터페이스 장애가 확인되면 재시작 대상과 복구 절차를 검토합니다.
 
