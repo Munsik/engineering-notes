@@ -567,7 +567,8 @@ source_id	page_sha256	badges	placement_in_article
 1772	68712c2d811eb701e3712f952192d670fae36ce39666c5a40b3880afeeefaf1b	3	Stack ga @1 | Serverless ga @2 | Stack ga 9.4+ @3
 1776	f2e8de2b8685711ce8bb4e26aa820e76bacf1efdecc145ceb7d22f07d81d87f1	0	""
 1780	4fbc618e09ca6ca7661c816394fc6773b0a2d57dde76eac562bafb269f52e1d6	3	Serverless preview @1 | Stack preview @2 | Stack preview 9.5+ @3
-1788	517262808a6727bda513369a4117c29f856362337be1558ee528aea62b979545	4	Serverless Elasticsearch ga @1 | Serverless Observability ga @2 | Serverless Security ga @3 | Stack ga @4
-1789	1b16d0904d8a80309a6ccf49bb4f2f81b83fb077e8ddda1a1c7cf55936e53d81	2	Serverless Security ga @1 | Stack ga @2
-1790	c8f2443a43184eeba00e4cac634386f52309214b6b661f221a1159ad96a2e538	2	Serverless Security ga @1 | Stack ga @2
+1788	517262808a6727bda513369a4117c29f856362337be1558ee528aea62b979545	6	Serverless Elasticsearch ga @1 | Serverless Observability ga @2 | Serverless Security ga @3 | Stack ga @4,5 | Serverless unavailable @6
+1789	1b16d0904d8a80309a6ccf49bb4f2f81b83fb077e8ddda1a1c7cf55936e53d81	4	Serverless Security ga @1 | Stack ga @2 | Stack ga 9.0-9.1 @3 | Stack ga 9.2+ @4
+1790	c8f2443a43184eeba00e4cac634386f52309214b6b661f221a1159ad96a2e538	3	Serverless Security ga @1 | Stack ga @2 | Stack ga 9.2+ @3
 1791	eeedd675cbe6e838bd12541a4f8f7cbbb373d875807169ea315145042475dc8d	2	Serverless Security ga @1 | Stack ga @2
+1792	d1f2729c609d13bcc5291adeaeb19be435043ae2fa35b45dc0d3a1215b15e34e	23	Serverless ga @1,4,6,7,9,12,15,17 | Stack ga @2 | Stack ga 9.6+ @3,5 | Stack preview 9.3-9.6 @8 | Stack preview 9.0+ @10,13,18 | Stack ga 9.1+ @11,14,16,19 | Serverless preview @20,22 | Stack preview 9.3+ @21,23

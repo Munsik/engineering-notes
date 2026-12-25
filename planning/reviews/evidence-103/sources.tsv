@@ -1790,3 +1790,5 @@ id	url	resolved	response_sha256	extracted_characters
 1789	https://www.elastic.co/docs/solutions/security/detect-and-alert/threshold		1b16d0904d8a80309a6ccf49bb4f2f81b83fb077e8ddda1a1c7cf55936e53d81	26968
 1790	https://www.elastic.co/docs/solutions/security/detect-and-alert/indicator-match		c8f2443a43184eeba00e4cac634386f52309214b6b661f221a1159ad96a2e538	31065
 1791	https://www.elastic.co/docs/solutions/security/detect-and-alert/new-terms		eeedd675cbe6e838bd12541a4f8f7cbbb373d875807169ea315145042475dc8d	26792
+1792	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions		d1f2729c609d13bcc5291adeaeb19be435043ae2fa35b45dc0d3a1215b15e34e	157535
+1793	https://github.com/Munsik/engineering-notes/tree/9b143d4fa6f758202bb335376adcbd8c023dbebe/labs/editorial-103/alias-and-version	9b143d4fa6f758202bb335376adcbd8c023dbebe:labs/editorial-103/alias-and-version	0965dfbda78587f6b6b333c73eb7fcc5355811c314d342b3188d2e832bce5ccc	250
