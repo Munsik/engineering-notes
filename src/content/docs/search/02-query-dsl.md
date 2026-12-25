@@ -45,7 +45,7 @@ filter context라고 해서 모두 cache에 들어가지는 않습니다([Node q
 - `term` query는 cache 대상이 아닙니다. 반복 조회의 적중 여부는 다른 절과 구분해서 보세요.
 - Elasticsearch는 쿼리 사용 이력을 보고 저장할 대상을 고릅니다.
 - segment 단위로 cache합니다. 문서가 1만 건 이상이고 shard 문서의 3% 이상인 segment만 대상입니다. merge가 일어나면 cache가 무효가 될 수 있습니다.
-- 기본 설정으로 힙의 최대 10%를 쓰고 쿼리를 최대 10,000개 저장합니다.
+- 자체 관리형 노드 설정 문서의 기본값은 힙의 최대 10%, 쿼리 최대 10,000개입니다.
 
 [실험 A](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_a.json)에서는 결제 서비스(`term`), ERROR 또는 WARN(`terms`), 상태 코드 500 이상(`range`)을 함께 옮겼습니다. 두 회차 모두 `must`와 `filter`에서 각각 677건이 일치했습니다. 마지막 행은 서비스만 남긴 별도 비교입니다. 이때 두 회차 모두 응답이 `value: 10000`, `relation: gte`였습니다. 이 기록만으로는 정확한 건수를 알 수 없습니다.
 
@@ -65,7 +65,7 @@ filter context라고 해서 모두 cache에 들어가지는 않습니다([Node q
 
 준비 요청을 뺀 40회의 `took` 중앙값은 `must`와 `filter` 순으로 첫 회차에 7ms와 1ms, 다음 회차에는 둘 다 1ms였습니다. 동시 요청을 늘린 경우는 측정하지 않았습니다.
 
-어떤 조건과 함께 캐시 통계가 바뀌었을까요? [ECH 9.5.5 실험](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_i_ech-9.5.5.json)에서는 문서 200,001건을 segment 하나에 넣고 `must`의 조합마다 40회 조회했습니다.
+어떤 조건과 함께 캐시 통계가 바뀌었을까요? [ECH 9.5.5 실험](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_i_ech-9.5.5.json)에서는 문서 200,001건을 segment 하나에 넣고 `must`의 조합마다 한 회차에 40회 조회했습니다.
 
 | `must`에 둔 조건 | query cache에 새로 들어간 항목 |
 | --- | --- |
@@ -94,7 +94,7 @@ filter context라고 해서 모두 cache에 들어가지는 않습니다([Node q
 - `should`가 하나 이상 있고 `must`와 `filter`가 모두 없으면 `minimum_should_match` 기본값은 1입니다. `must_not`을 추가해도 그대로입니다.
 - `must`나 `filter`가 있으면 기본값은 0입니다. `should`가 하나도 맞지 않아도 통과할 수 있습니다.
 
-[실험 D](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_d.json)에서 전체 기간을 대상으로 `_count`를 실행했습니다. 서비스 제한 없이 ERROR 또는 503만 찾으면 69,434건입니다.
+[실험 D](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_d.json)에서 전체 기간을 대상으로 `_count`를 요청마다 한 번 실행했습니다. 서비스 제한 없이 ERROR 또는 503만 찾으면 69,434건입니다.
 
 | query | 건수 |
 | --- | --- |
@@ -271,7 +271,7 @@ PUT _index_template/lab-app-logs
 POST lab-app-logs-2026.11/_doc?refresh=true
 { "@timestamp": "2026-11-29T01:00:00Z", "message": "order failed: payment timeout", "host": { "name": "host-00001", "ip": "10.0.0.1" }, "order_id": "1000123", "user": "user0001" }
 
-# CIDR, 숫자 범위, mapping에 없던 문자열(user)의 term이 모두 맞음
+# 기대: CIDR, 숫자 범위, mapping에 없던 문자열(user)의 term이 모두 맞아 1건
 GET lab-app-logs-2026.11/_search
 {
   "query": {
@@ -452,7 +452,7 @@ A팀을 찾는 `should`만 두면 `a`, `b`가 나옵니다. 같은 `bool`에 pro
 
 이번에는 서비스에 관계없이 503이 한 번이라도 기록된 요청을 빼려 합니다. 시도 배열이 빈 d와 결제 시도에 상태 코드가 없는 e를 추가합니다. `must_not`을 어디에 두면 될까요?
 
-[별도 실험 두 번](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions) 모두 `nested` 안에서 503을 제외하자 a, b, c, e가 남았습니다. a와 b에는 200인 시도가 있고 e의 시도도 503과 일치하지 않습니다. 503을 찾는 `nested` 쿼리 전체를 바깥 `bool.must_not`에 넣자 c, d, e가 남았습니다. 시도가 없는 d와 상태가 빠진 e는 미확인으로 분리하세요. 바깥 `bool.filter`에서 상태가 색인된 시도를 하나 이상 요구하고, 503이 있거나 상태가 빠진 시도가 하나라도 있는 요청을 제외하니 c만 남았습니다. 이 결과로 결제 성공 여부까지 알 수는 없습니다.
+[자체 관리형 9.6.0 Trial의 별도 실험 두 번](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions) 모두 `nested` 안에서 503을 제외하자 a, b, c, e가 남았습니다. a와 b에는 200인 시도가 있고 e의 시도도 503과 일치하지 않습니다. 503을 찾는 `nested` 쿼리 전체를 바깥 `bool.must_not`에 넣자 c, d, e가 남았습니다. 시도가 없는 d와 상태가 빠진 e는 미확인으로 분리하세요. 바깥 `bool.filter`에서 상태가 색인된 시도를 하나 이상 요구하고, 503이 있거나 상태가 빠진 시도가 하나라도 있는 요청을 제외하니 c만 남았습니다. 이 결과로 결제 성공 여부까지 알 수는 없습니다.
 
 [핵심 판단](#key-takeaway)
 

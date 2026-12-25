@@ -40,7 +40,7 @@ sidebar:
 
 [운영자 권한 기능](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)이 켜져 있으면 운영자만 `node_concurrent_job_allocations`를 바꿀 수 있습니다. 시험한 Elastic Cloud Hosted(ECH) 9.5.5 배포에서는 이 권한이 없어 변경 요청이 거부됐습니다. `max_open_jobs`를 600으로 높이는 요청은 최대값 512를 넘어 거부됐습니다.
 
-당시 설정은 `use_auto_machine_memory_percent: true`, `max_lazy_ml_nodes: 1`, `max_ml_node_size: 65536Mb`였습니다. 이 값을 누가 설정했는지는 확인이 필요합니다. [`max_lazy_ml_nodes`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)의 기본값은 0입니다. 이미 ML 노드 한 대가 있어 설정값 1을 충족했습니다. 이 설정만으로 두 번째 노드를 요청하지는 않습니다.
+당시 설정은 `use_auto_machine_memory_percent: true`, `max_lazy_ml_nodes: 1`, `max_ml_node_size: 65536Mb`였습니다. 운영자 권한 기능이 켜져 있으면 이 세 설정도 운영자만 바꿀 수 있습니다. [Elastic Cloud에서는 이 기능이 켜져 있어](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/operator-privileges) 배포 관리자도 이런 설정에 접근할 수 없습니다. 이 배포에서 누가 언제 설정했는지는 확인이 필요합니다. [`max_lazy_ml_nodes`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)의 기본값은 0입니다. 이미 ML 노드 한 대가 있어 설정값 1을 충족했습니다. 이 설정만으로 두 번째 노드를 요청하지는 않습니다.
 
 ## 한 노드에 작업 600개를 요청한 결과
 
@@ -53,9 +53,9 @@ datafeed 없이 `count` detector 하나만 둔 작업 600개에 대해 네 차�
 | 3 | 301에서 500번 | 약 56초에 시험 작업 499개 할당, 1개 대기 | 22.35 GB |
 | 4 | 501에서 600번 | 추가 할당 0개, 누적 대기 101개 | 기록 없음 |
 
-![Stack Management의 Machine Learning Overview. Nodes 영역에 ML 노드 1대(32GB)의 메모리 사용 막대가, 아래 Anomaly Detection Jobs 영역에 전체 562개, 열린 작업 493개가 보입니다.](../../../../assets/ml-ad/many-jobs-ml-overview.jpg)
+![Machine Learning Overview. Nodes 영역에 ML 노드 1대(32GB)의 메모리 사용 막대가, 아래 Anomaly Detection Jobs 영역에 전체 562개, 열린 작업 493개가 보입니다.](../../../../assets/ml-ad/many-jobs-ml-overview.jpg)
 
-Stack Management의 **Machine Learning Overview**에서 노드별 메모리 사용과 열린 작업 수를 한 화면에 볼 수 있습니다. 위 화면은 시험용 작업 480개를 열어 둔 상태입니다(기존 작업 13개 포함 493개).
+**Machine Learning Overview**에서 노드별 메모리 사용과 열린 작업 수를 한 화면에 볼 수 있습니다. 위 화면에서 열린 작업은 493개입니다. 실험 전부터 열린 13개를 빼면 480개지만 촬영 시각은 기록하지 않았습니다.
 
 3단계에서 기존 13개와 시험 작업 499개를 합해 512개가 찼습니다. 600개 중 101개가 기다린 이유를 설명할 수 있습니다. 기록에는 개수만 남아 있어 어느 ID가 먼저 대기했는지는 모릅니다.
 
@@ -265,7 +265,7 @@ GET _ml/anomaly_detectors/mes-host-memory-pct/results/buckets/1767261600000?filt
 
 **실시간 이상 탐지 작업은 재배정 뒤 새 입력을 처리했는지 확인한 다음에 복구로 집계하세요.**
 
-작업이 대기하면 노드별로 세 가지를 따로 확인하세요. 이상 탐지와 데이터 프레임 분석 작업을 합쳐 빈자리를 계산하고, 새 작업에 쓸 메모리가 충분한지, 동시에 열 수 있는 작업 수에 도달했는지 확인합니다. 기존 13개가 계속 실행되면 한도 512개 중 499자리만 남습니다. 600개를 나눠 열어도 101개는 기다립니다. 빈자리와 메모리가 충분하고 동시 시작 한도에 걸렸다면 시작 시간을 나눠 시험하세요.
+작업이 대기하면 노드별로 세 가지를 따로 확인하세요. 이상 탐지와 데이터 프레임 분석 작업을 합쳐 빈자리를 계산하고, 새 작업에 쓸 메모리가 충분한지, 노드의 동시 시작 한도에 걸렸는지 확인합니다. 기존 13개가 계속 실행되면 한도 512개 중 499자리만 남습니다. 600개를 나눠 열어도 101개는 기다립니다. 빈자리와 메모리가 충분하고 동시 시작 한도에 걸렸다면 시작 시간을 나눠 시험하세요.
 
 업그레이드 시험에서 124초에 확인한 것은 494개 중 480개의 재할당입니다. 작업별로 datafeed가 실시간으로 전환됐는지, 변경 뒤 입력이 확정 버킷에 반영됐는지 확인하세요. 근거가 빠진 작업의 복구 여부는 미확인으로 남기세요.
 
