@@ -559,3 +559,6 @@ data/03-storage-footprint.md	C26	P	batch101-review.md · V11 data/03-storage-foo
 data/03-storage-footprint.md	C21	P	batch101-review.md · 데이터 03 · 두 배 보관의 분모와 객체 배열의 짝을 대조했다. 변경 문단의 공식 근거와 원응답을 연결했고 다른 절의 전수 대조는 남았다.
 ingest/06-flow-dashboard.md	C26	P	batch101-review.md · V11 ingest/06-flow-dashboard.md · 수신 시각 2·1·0·2건, 16분, 중복 ID 1,600개와 증설 보류·재검토 조건을 대조했다. 영어 제한 단답과 설명형 응답이 달라 C26·V09를 유지한다.
 ingest/06-flow-dashboard.md	C21	P	batch101-review.md · 수집 06 · 수신 시각 누락, 출력 중복과 저장 중복을 구별했다. 변경 문단의 공식 근거와 원응답을 연결했고 다른 절의 전수 대조는 남았다.
+ingest/04-syslog-udp.md	C43	E	batch102-review.md · Custom UDP Logs 2.5.1 한도·구독, Filebeat HTTP 기본 비활성·기술 미리보기, 시계열 조회 조건과 중계 제품별 제한을 재확인했다. 배포별 매핑과 System 변수는 단정하지 않는다.
+ml/anomaly-detection/04-reading-results.md	C21,C42	E	batch102-review.md · 결과 API와 UI, 구독, 경보 변수 및 08의 버전별 기록을 원고 순서대로 다시 대조했다. 동명 지표와 점수의 시각을 구분하고 양쪽에 직접 근거를 연결했다.
+ml/anomaly-detection/04-reading-results.md	C26	P	batch102-review.md · V11 ml/anomaly-detection/04-reading-results.md · 18시 구간의 3/12→2/12와 203ms, 통지 점수·수신 여부와 업무 영향에 따른 재판정 조건을 대조했다. 한국어 단답과 설명에서 결론이 갈려 C26·V09를 유지한다.

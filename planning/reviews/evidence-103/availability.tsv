@@ -566,3 +566,4 @@ source_id	page_sha256	badges	placement_in_article
 1770	c2c4810771dfc9e3c9a3114b508767215cb98d403a318a4a7390c3014e27d88c	1	Serverless Security ga @1
 1772	68712c2d811eb701e3712f952192d670fae36ce39666c5a40b3880afeeefaf1b	3	Stack ga @1 | Serverless ga @2 | Stack ga 9.4+ @3
 1776	f2e8de2b8685711ce8bb4e26aa820e76bacf1efdecc145ceb7d22f07d81d87f1	0	""
+1780	4fbc618e09ca6ca7661c816394fc6773b0a2d57dde76eac562bafb269f52e1d6	3	Serverless preview @1 | Stack preview @2 | Stack preview 9.5+ @3
