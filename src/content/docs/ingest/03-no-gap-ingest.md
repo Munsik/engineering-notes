@@ -36,8 +36,8 @@ sidebar:
 
 근거는 다음과 같습니다.
 
-- Beats와 Agent는 ack를 지원하는 출력(Elasticsearch, Logstash, Kafka 등)에 at-least-once로 보냅니다. 출력이 이벤트를 받았지만 ack를 돌려주지 못하면 같은 이벤트를 다시 보내 중복이 생길 수 있습니다([Deduplicate data](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication)).
-- Logstash의 [TCP·UDP 입력](https://www.elastic.co/docs/reference/logstash/persistent-queues)에는 이벤트별 수신 확인이 없습니다. [HTTP 입력](https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-http)은 429를 반환할 수 있습니다. 429에는 대기 시간을 점차 늘려 재시도하세요. 시간 초과 뒤에도 처리가 이어질 수 있으므로 같은 이벤트를 다시 보낼 때는 저장 여부를 대조하세요.
+- Beats는 ack를 지원하는 출력(Elasticsearch, Logstash, Kafka 등)에 at-least-once로 보냅니다. 출력이 이벤트를 받았지만 ack를 돌려주지 못하면 같은 이벤트를 다시 보내 중복이 생길 수 있습니다([Deduplicate data](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication)). Agent의 [Logstash 출력](https://www.elastic.co/docs/reference/fleet/logstash-output)은 확인 응답을 받을 때까지 이벤트를 메모리에 두지만, 같은 문서는 `max_retries`(기본 3)만큼 재시도한 뒤 이벤트가 대개 버려진다고 설명합니다. Agent 출력 전체에 같은 보장이 적용되는지는 문서에서 확인하지 못했습니다.
+- Logstash의 [TCP·UDP 입력](https://www.elastic.co/docs/reference/logstash/persistent-queues)에는 이벤트별 수신 확인이 없습니다. [HTTP 입력](https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-http)은 429를 반환할 수 있습니다. 429에는 대기 시간을 점차 늘리고 무작위 지연을 더해 재시도하세요. 시간 초과 뒤에도 처리가 이어질 수 있으므로 같은 이벤트를 다시 보낼 때는 저장 여부를 대조하세요.
 - Agent는 사용자가 disk queue를 설정할 수 없습니다([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)). Agent의 memory queue가 차면, 파일 입력은 읽기를 멈추고 기다리지만 UDP 입력은 받은 패킷을 둘 곳이 없습니다. 이 차이가 [04](../04-syslog-udp/)의 출발점입니다.
 
 ```mermaid
@@ -227,7 +227,7 @@ flowchart LR
 
 Kafka output에서 유실과 관련된 설정은 세 가지입니다.
 
-- ACK reliability는 기본값 Wait for local commit 대신 Wait for all replicas to commit으로 둡니다. 기본값은 leader가 기록하면 ack를 받으므로, replica에 복제되기 전에 leader가 죽으면 그 이벤트를 잃을 수 있습니다. Do not wait는 오류가 나도 조용히 잃습니다.
+- ACK reliability는 기본값 Wait for local commit 대신 Wait for all replicas to commit으로 둡니다. 기본값은 [Agent Kafka 출력](https://www.elastic.co/docs/reference/fleet/kafka-output)의 `required_acks: 1`입니다. [Kafka 문서](https://kafka.apache.org/41/configuration/producer-configs/)는 `acks=1`이면 follower가 복제하기 전에 leader가 실패할 때 레코드를 잃는다고 설명합니다. Do not wait는 오류가 나면 조용히 잃을 수 있습니다.
 - Default topic은 처음에는 하나로 둡니다. 소스별로 보존 기간이나 처리량이 크게 다르면 `data_stream.dataset` 기준으로 나눕니다. 토픽을 나누면 뒷단 integration의 Topics 목록도 같이 늘려야 합니다.
 - Kafka의 `log.message.timestamp.type`은 기본값 CreateTime 대신 LogAppendTime으로 둡니다. Agent는 Kafka 메시지 시각에 이벤트의 원래 시각을 넣습니다. 그래서 보존 기간보다 오래된 이벤트(예: 밀려 있던 파일 로그)는 Kafka에 들어오자마자 지워집니다. Kafka 3.6부터는 broker나 topic에 `log.message.timestamp.before.max.ms`, `after.max.ms`를 정해 두면 시각 차이가 큰 메시지가 거부될 수도 있습니다. 이 검사는 CreateTime일 때만 하고, LogAppendTime이면 하지 않습니다.
 
@@ -326,9 +326,9 @@ input {
 | 1024 byte보다 작은 파일 | 9.5 이전에는 파일이 그 크기가 될 때까지 읽지 않음. 9.5부터는 기본 설정에서 growing fingerprint로 작은 파일도 추적 | [Filebeat 9.5 이상에서 9.5 미만으로 되돌리면](https://www.elastic.co/docs/reference/beats/filebeat/file-identity) 이미 읽은 작은 파일이 나중에 기준 크기에 도달할 때 처음부터 다시 읽힐 수 있음 |
 | copytruncate 회전 | 9.5부터 fingerprint 기본 설정이면 따로 설정하지 않아도 감지 | 별도 옵션 `rotation.external.strategy.copytruncate`는 기술 미리 보기이며 현재 기본 `fingerprint`에서는 무시됨 |
 | fingerprint 설정(offset, length) 변경 | 경로에 맞는 모든 파일을 처음부터 다시 읽음 | 운영 중에 바꾸지 않음 |
-| filestream input의 `id` 변경 | 파일 상태를 잃고 처음부터 다시 읽음 | integration을 지우고 다시 추가하는 것도 같음. Fleet이 만드는 stream `id`에 integration policy ID가 들어가서(`filestream-filestream.filestream-<policy ID>`) 다시 추가하면 `id`가 바뀜(lab 확인). integration 설정만 고치는 것은 `id`가 그대로라 다시 읽지 않음 |
+| filestream input의 `id` 변경 | 파일 상태를 추적하지 못해 [중복이 생길 수 있음](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-filestream) | 위 Fleet 시험 1회에서 integration을 지우고 다시 추가하자 처음부터 다시 읽었음(6단계). 기록에는 stream `id`가 바뀌었다는 메모만 있고 바뀌기 전후의 값은 없음. integration 설정만 고친 5단계는 다시 읽지 않았음 |
 | `file_identity`를 다른 방식으로 변경 | `native`나 `path`에서 `fingerprint`로 바꾸는 것만 상태를 옮겨 줌. 그 밖의 변경은 중복을 만들 수 있음 | 같은 문서 |
-| Custom Logs(`log` input)에서 filestream으로 이전 | [Fleet의 Custom Logs 패키지 전환](https://www.elastic.co/docs/reference/integrations/filestream)은 읽기 위치를 넘기지 않음. 미수집분을 대조한 뒤 `Ignore Older`나 `Exclude Files`로 재수집 범위를 제한 | [Filebeat 입력을 직접 이전](https://www.elastic.co/docs/reference/beats/filebeat/migrate-to-filestream)할 때는 기존 입력을 멈추고 경로가 일치하는 파일에 베타 기능인 `take_over`를 적용. `log` 입력은 9.0부터 기본 비활성 |
+| Custom Logs(`log` input)에서 filestream으로 이전 | [Fleet의 Custom Logs 패키지 전환](https://www.elastic.co/docs/reference/integrations/filestream)은 읽기 위치를 넘기지 않음. 미수집분을 대조한 뒤 `Ignore Older`나 `Exclude Files`로 재수집 범위를 제한 | [Filebeat 입력을 직접 이전](https://www.elastic.co/docs/reference/beats/filebeat/migrate-to-filestream)할 때는 기존 입력을 멈추고 경로가 일치하는 파일에 `take_over`를 적용. [filestream 입력 참조](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-filestream)는 `take_over`를 베타로, 이전 안내의 구문 예시는 GA로 표시해 두 문서의 출시 단계가 다름. `log` 입력은 9.0부터 기본 비활성 |
 
 다시 읽힌 RFC 3164 syslog 파일은 연도가 없어서 현재 연도가 다시 붙습니다([02](../02-where-to-parse/#자주-깨지는-지점)). 과거 이벤트가 최근 이벤트처럼 저장되고, 탐지 rule이 다시 알림을 낼 수 있습니다.
 
@@ -376,19 +376,19 @@ PQ 크기 산정은 [07](../07-collector-sizing/#persistent-queue-디스크)에�
 
 ### Agent
 
-- 구독에서 자동 업그레이드를 지원하고 Fleet 정책으로 마이너 또는 패치 버전을 자동으로 올릴 때 대상이 10대 이상이면 rollout 기간이 자동으로 붙어 나눠서 진행됩니다. 기간은 10분과 `대수 x 0.03`초 중 큰 값입니다. 수동으로 여러 대를 업그레이드할 때도 작업 기간을 정할 수 있습니다. 시작 일시 예약은 별도 구독 조건을 확인하세요([Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)).
+- Stack 9.1 이상에서 구독이 자동 업그레이드를 지원하고 Fleet 정책으로 마이너 또는 패치 버전을 자동으로 올릴 때 대상이 10대 이상이면 rollout 기간이 자동으로 붙어 나눠서 진행됩니다. 기간은 10분과 `대수 x 0.03`초 중 큰 값입니다. 수동으로 여러 대를 업그레이드할 때도 작업 기간을 정할 수 있습니다. 시작 일시 예약은 별도 구독 조건을 확인하세요([Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)).
 - 업그레이드하는 동안 Agent는 다시 시작합니다. 파일 입력은 이어서 읽지만, 그 Agent가 받던 TCP, UDP 수신은 그동안 멈춥니다. 수신 전용 Agent는 두 대 이상을 두고 한 대씩 업그레이드합니다.
 - [Fleet에서 수동으로 되돌리려면](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) 직전 버전과 현재 버전이 모두 9.3.0 이상이어야 합니다. 지원 구독과 직전 설치 파일이 필요하며 업그레이드 후 7일 이내에만 가능합니다. DEB·RPM 설치는 제외됩니다. 복귀 후 재수집 여부도 대조하세요.
 
 ### Fleet Server
 
 [Elastic Cloud Serverless](https://www.elastic.co/docs/reference/fleet/fleet-server)의 Observability와 Security 프로젝트에는 호스팅형 Fleet Server가 자동 구성되며 온프레미스 Fleet Server를 연결할 수 없습니다. Fleet Server를 직접 운영한다면 여러 대를 부하 분산기 뒤에 두세요. 부하 분산기 timeout은 Agent의 long-polling 연결에 맞춰 늘리고, health check에는 `GET /api/status`를 씁니다([Deploy on-premises and self-managed Fleet Server](https://www.elastic.co/docs/reference/fleet/add-fleet-server-on-prem)).
-Fleet Server가 멈춰도 Agent의 데이터 전송은 계속됩니다. 정책 변경, 업그레이드 같은 관리 작업만 멈춥니다.
+[Fleet Server](https://www.elastic.co/docs/reference/fleet/fleet-server)는 정책 갱신, 상태 수집, Agent 작업 조정을 맡는 제어 계층이므로, 멈추면 정책 변경과 업그레이드 같은 관리 작업이 멈춥니다. 그동안 Agent가 데이터를 계속 보내는지는 이 글에서 시험하지 않았습니다.
 
 ## 운영
 
 - 수집 계층의 끊김은 대개 건수가 줄어드는 것으로 먼저 보입니다. 소스별 마지막 수신 시각과 단계별 처리량을 [06](../06-flow-dashboard/)의 dashboard로 봅니다.
-- [Elastic Agent 내장 알림](https://www.elastic.co/docs/reference/fleet/alert-templates)을 쓰려면 설치 또는 업그레이드 전에 지원 구독이나 평가판이 필요합니다. 기본적으로 꺼져 있으므로 활성화한 뒤 Agent ID와 component ID별로 확인하세요. High pipeline queue는 큐 사용률 최댓값이 90%를 초과할 때, Dropped events는 확인 응답을 받은 건수 대비 폐기 건수의 비율이 5% 이상일 때 경보를 냅니다. 분모가 0이면 비율로 정상 여부를 판단하지 마세요.
+- [Elastic Agent 내장 알림](https://www.elastic.co/docs/reference/fleet/alert-templates)(Stack 9.2 이상)을 쓰려면 설치 또는 업그레이드 전에 지원 구독이나 평가판이 필요합니다. 기본적으로 꺼져 있으므로 활성화한 뒤 Agent ID와 component ID별로 확인하세요. High pipeline queue는 큐 사용률 최댓값이 90%를 초과할 때, Dropped events는 확인 응답을 받은 건수 대비 폐기 건수의 비율이 5% 이상일 때 경보를 냅니다. 분모가 0이면 비율로 정상 여부를 판단하지 마세요.
 - [`queue_backpressure`](https://www.elastic.co/docs/reference/logstash/tuning-logstash)는 입력이 큐에 이벤트를 넣으려는 동안 걸린 시간을 반영합니다. 같은 pipeline의 이전 구간과 비교하세요. 값이 커지면 필터와 출력의 처리 지연을 각각 살펴보세요.
 
 ## 한 대를 멈췄을 때 누락과 중복
@@ -410,7 +410,7 @@ Fleet Server가 멈춰도 Agent의 데이터 전송은 계속됩니다. 정책 �
 
 [측정 코드](https://github.com/Munsik/engineering-notes/blob/3050eb70fd68a64714204843bab5cec3c2a54d2f/labs/editorial-103/delivery/capture.py#L48-L52)는 Filebeat와 Elasticsearch를 차례로 조회합니다. 이 표본만으로는 당시 색인이 진행 중이었는지, 이미 쓴 문서가 검색에 보이기까지 시간이 걸렸는지 구분할 수 없습니다. [실험의 최종 대조](https://github.com/Munsik/engineering-notes/blob/3050eb70fd68a64714204843bab5cec3c2a54d2f/labs/editorial-103/delivery/capture.py#L97-L123)에서는 수치가 안정된 뒤 새로 고침을 요청했습니다. 운영에서는 주기적인 새로 고침을 기다릴 수 있으면 그 뒤에 다시 조회하세요. 첫 조회의 차이만큼 바로 재전송하면 이미 저장된 문서를 중복으로 쓸 수 있습니다.
 
-그렇다면 언제 같은 순번이 두 문서로 남을까요? 별도 실험에서는 Logstash를 멈추지 않고 첫 130건의 확인 응답만 5초간 지연시켰습니다. Filebeat의 대기 시간은 3초입니다. 첫 연결은 A로 보내고 재연결은 B로 보냈습니다. 매 조건을 두 번씩, 두 번째에는 반대 순서로 실행했습니다.
+그렇다면 언제 같은 순번이 두 문서로 남을까요? 별도 실험에서는 Logstash를 멈추지 않고 첫 130건의 확인 응답만 5초간 지연시켰습니다. 이 시험에서는 Filebeat의 응답 대기 시간을 3초로 설정했습니다. 첫 연결은 A로 보내고 재연결은 B로 보냈습니다. 매 조건을 두 번씩, 두 번째에는 반대 순서로 실행했습니다.
 
 | 조건 | A / B가 처리한 건수 | 저장 문서 / 고유 순번 | 두 번 저장된 순번 |
 | --- | ---: | ---: | ---: |

@@ -14,7 +14,7 @@ sidebar:
 
 :::note[기준]
 - Kibana Classic Alerting 기준입니다. 2026년 12월 25일에 데이터 누락, 룰 실행 권한, 커넥터 조건을 공식 문서와 대조했습니다. [Universal Alerting](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)은 Stack 9.5에서 실험 기능이었고 9.6에서 정식 출시됐습니다. Universal Alerting으로 옮기는 절차는 [02](../02-universal-alerting/)에 있습니다.
-- Elastic Cloud Hosted 9.5.5에서 합성 입력으로 시험했습니다. 시작은 07:17:31 UTC입니다. T+는 시작 후 경과한 분을 나타내며, 캡처 화면은 KST입니다.
+- Elastic Cloud Hosted 9.5.5에서 2026년 11월 30일에 합성 입력으로 한 번 시험했습니다. 시작은 07:17:31 UTC입니다. T+는 시작 후 경과한 분을 나타내며, 캡처 화면은 KST입니다.
 - 실험 코드와 결과는 [`labs/detection/trustworthy-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/trustworthy-alerting)에 있습니다.
 - Elastic Security 탐지 룰은 검증 대상에서 제외했습니다. 운영 환경에서는 [룰 유형](https://www.elastic.co/docs/api/kibana/operation/operation-getruletypes)과 [커넥터 유형](https://www.elastic.co/docs/api/kibana/operation/operation-get-actions-connector-types)별로 `minimum_license_required`와 `enabled_in_license`를 확인하세요. [ECH 구독표](https://www.elastic.co/subscriptions/cloud)에서 Index는 Standard부터, Webhook은 Gold부터 표시됩니다. [자체 관리형 Basic](https://www.elastic.co/subscriptions)은 Index를 포함하지만 Webhook은 포함하지 않습니다. 라이선스가 허용해도 Kibana 설정에서 커넥터 유형을 끌 수 있으므로 `enabled_in_config`도 확인하세요.
 - 로컬 Kibana 9.6.0 환경에서 연속 조건에 따른 최초 경보 지연도 두 차례 확인했습니다.
@@ -34,7 +34,7 @@ flowchart LR
   A -. "① 데이터가 끊김" .-> X1(("조용함"))
   B -. "② 데이터가 늦게 들어옴" .-> X1
   C -. "③ rule 실행 실패" .-> X1
-  D -. "④ 설정이 알림을 누름<br/>delay, flapping, 정지" .-> X1
+  D -. "④ 설정이 알림을 누름<br/>delay, flapping, snooze" .-> X1
   E -. "⑤ 알림 경로 실패" .-> X1
 ```
 
@@ -168,7 +168,7 @@ T+20에서 32 동안 host-a는 1분마다 400ms와 정상을 오갔습니다. 12
 | `lab-ct-flapping` | 3번 | T+34.2에 recovered, T+35.2에 다시 active |
 | `lab-ct-delay3` | 0번 | 연속 3회 충족에 따른 active 기록 없음 |
 
-실험 공간의 flapping 감지 기준은 최근 20회 실행 중 상태 변경 4회였습니다. 경보가 짧은 간격으로 열리고 닫히기를 반복하면 회복 처리를 미뤄 통지량을 줄일 수 있습니다.
+실험 공간의 flapping 감지 기준은 최근 20회 실행 중 상태 변경 4회였습니다. 경보가 짧은 간격으로 열리고 닫히기를 반복하면 [회복 처리를 미뤄](https://www.elastic.co/docs/explore-analyze/alerting/alerts/view-alerts) 통지량을 줄일 수 있습니다.
 T+34에 높은 값이 이어지기 시작했을 때 `lab-ct-recover`와 `lab-ct-nodata`의 새 active 기록은 없었습니다. 직전 active 뒤 recovered가 없었다는 사실은 수신 기록으로 확인할 수 있습니다. 실행별 flapping 판정 이력은 남아 있지 않습니다.
 
 [Flapping 설정](https://www.elastic.co/docs/explore-analyze/alerting/alerts/create-manage-rules)에서 `lab-ct-flapping`은 확인 범위를 20회에서 10회로, 상태 변경 기준을 4회에서 3회로 함께 바꿨습니다. T+35.2에 새 active 기록이 있지만 어느 설정이 차이를 만들었는지는 이 비교만으로 알 수 없습니다.
@@ -181,7 +181,7 @@ T+34에 높은 값이 이어지기 시작했을 때 `lab-ct-recover`와 `lab-ct-
 | 반복 재시작처럼 상태 변화 자체가 중요한 경우 | 같은 실행 범위에서 변경 기준을 낮추면 flapping으로 분류되기 쉽습니다. 전환 횟수를 별도로 세고 설정을 하나씩 바꿔 누락과 통지량을 대조하세요 |
 | 대부분의 rule | space 기본 flapping 유지, 대신 알림 빈도는 "상태가 바뀔 때"와 일정 주기 요약을 같이 씀 |
 
-flapping 상태가 계속되는 alert는 그 자체로 확인할 대상입니다. Alerts 화면에서 flapping 필터로 주기적으로 봅니다.
+flapping 상태가 계속되는 alert는 그 자체로 확인할 대상입니다. Alerts 화면에서 flapping 상태인 alert를 주기적으로 확인합니다.
 
 ## rule 실행 실패
 
@@ -266,7 +266,7 @@ FROM .kibana-event-log-*
 
 ## 연속 두 번을 기다리는 실제 시간
 
-로컬 Kibana 9.6.0에서 서비스별 2분 p95가 2,000ms를 넘는지 1분마다 확인했습니다. 두 그룹에 각각 153초간 5,000ms, 이어 160초간 100ms 표본을 약 10초 간격으로 보냈습니다. 실행 지연으로 실제 고부하 표본은 16개와 14개, 정상 표본은 각각 16개였습니다. 최초 고부하 표본 시각부터 event log의 `new-instance`까지, 한 번만 요구한 룰은 58.69 / 37.38초, 연속 두 번은 115.83 / 119.65초였습니다. 네 경보 모두 복구됐습니다.
+로컬 Kibana 9.6.0에서 서비스별 2분 p95가 2,000ms를 넘는지 1분마다 확인했습니다. 두 그룹에 각각 153초간 5,000ms, 이어 160초간 100ms 표본을 약 10초 간격으로 보냈습니다. 생성기의 요청과 중간 조회에 걸린 시간 때문에 실제 고부하 표본은 16개와 14개, 정상 표본은 각각 16개였습니다. 최초 고부하 표본 시각부터 event log의 `new-instance`까지, 한 번만 요구한 룰은 58.69 / 37.38초, 연속 두 번은 115.83 / 119.65초였습니다. 네 경보 모두 복구됐습니다.
 
 두 룰의 관측 차이는 57.14 / 82.27초였습니다. 같은 클러스터에서 다른 작업도 돌았고 두 룰의 실행 시각도 달랐습니다. 지연 예산이 작으면 예약 실행 간격과 실제 실행 이력을 함께 보고 연속 횟수를 조정하세요. 짧은 스파이크의 오탐 감소나 외부 통지 지연까지 잰 값은 아닙니다.
 
