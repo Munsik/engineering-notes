@@ -1,7 +1,7 @@
 ---
 title: "Choosing a bucket span and datafeed delay for Elasticsearch ML"
 description: "Compare anomaly duration with the number of events per bucket. Measure arrival delays before setting the datafeed query delay."
-translatedFrom: 511bb9c73a00c7d07f29eaf129323ec6f8303647
+translatedFrom: 8dd0bd18bcd196b6e3bb016b51fb173651e424e0
 sidebar:
   label: 02. Bucket span and data
   order: 2
@@ -42,7 +42,7 @@ Jobs that look for the same kind of anomaly can use different spans. The [rare-p
 | Rare process on a Windows host | 2h | `v3_rare_process_by_host_windows_ea` |
 
 [Rare functions](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) track whether a value appears at least once in a bucket. A longer span makes an appearance more likely, so an unusual event can look less distinctive.
-The documentation suggests a span under an hour as a starting point. The two-hour Windows job illustrates why you should also check the data and the detection goal.
+The documentation recommends shorter spans, such as under an hour, for rare events and notes that the ideal span depends on the data. Some prebuilt jobs, such as the two-hour Windows job, use longer spans.
 
 To see whether a longer average hides a short spike, replay the same input at several spans and compare scores. Create a fresh job for each candidate because you cannot change `bucket_span` in `analysis_config` after job creation. Measure alert latency separately in real time.
 [Short spans and fields with many distinct values](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) can increase resource use. Monitor that cost as well.
@@ -80,7 +80,7 @@ A [separate aggregation test](https://github.com/Munsik/engineering-notes/tree/9
 | Sampled metrics such as `mean`, `min`, `max`, `median` | 8 non-empty buckets or 2 hours, whichever is longer |
 | Other metrics that exclude zeros or nulls and other count-based quantities | 4 non-empty buckets or 2 hours, whichever is longer |
 | `count`, `sum` (functions where empty buckets matter) | 8 buckets or 2 hours, whichever is longer |
-| `rare` | Plan for at least 20 buckets for typical data. Population models may learn faster depending on participation per bucket |
+| `rare` | Typically around 20 buckets. Population models may learn faster depending on participation per bucket |
 
 The [FAQ](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting) distinguishes minimum data requirements from practical guidance on how much history to use.
 For periodic data, start with more than three weeks of history. For nonperiodic data, try a few hundred buckets. Three weeks cannot guarantee that the model has learned a weekly pattern.
@@ -109,7 +109,7 @@ Fields that need calculation, such as converting a ratio (0 to 1) into an intege
 
 When a document becomes searchable after a real-time datafeed has read that interval, the initial analysis can miss it.
 
-The [datafeed’s `query_delay`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed) sets how far behind real time to query. The default is chosen at random between 60 and 120 seconds to spread the load across jobs.
+The [datafeed’s `query_delay`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed) sets how far behind real time to query. The default is chosen at random between 60 and 120 seconds, which improves query performance when several jobs run on the same node.
 
 If ingest delays recur on a regular basis, functions such as `low_count` can produce false positives, because a bucket that has not received all its data looks like a drop in volume.
 
@@ -135,7 +135,7 @@ Which interval gets a request that falls exactly on the boundary?
 
 `count` and `mean` look in both directions, up and down. If you only care about one direction, use directional functions such as `high_count`, `low_count` or `high_mean`. For instance, `high_count` alone will miss drops in volume.
 
-An [aggregation datafeed](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation) summarizes data on the data nodes. Check the following settings.
+An [aggregation datafeed](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation) lets Elasticsearch distribute the summary calculations across the cluster. Check the following settings.
 
 - Use `date_histogram` or a top-level `composite` with a `max` aggregation on the time field. A `composite` must have exactly one `date_histogram` source, sorted in ascending order. Month intervals are unsupported because months vary in length.
 - Include the job’s influencers and partition fields in the aggregation. Without `composite`, make sure the `size` of your `terms` aggregation accommodates all distinct values.
@@ -154,7 +154,7 @@ A real example of reading an APM metrics index with a `composite` aggregation is
 
 **If you missed a spike, first check whether the datafeed read the latency values for the slow requests.**
 
-If you operate a job with one input per document, compare source counts with the finalized bucket’s `event_count` under matching conditions. Even if counts match, leave completeness unverified without request IDs and latencies from query time. If missing documents became searchable after the query, hold the span fixed and test a longer `query_delay` without changing the query frequency. Reject the change if alerts miss their deadline.
+If you operate a job with one input per document, compare source counts with the finalized bucket’s `event_count` under matching conditions. Even if counts match, leave completeness unverified without request IDs and latencies from query time. If missing documents became searchable after the query, hold the span fixed and test a longer `query_delay` without changing the query frequency. Hold off on the change if alerts would miss their deadline.
 
 If the input was complete but averaging hid the spike, test a shorter span. For the synthetic 15-minute spike, all three initial peaks were below 93. Only the five- and 15-minute spans exceeded 93 at retrieval. If you lack the execution time, result type, score or threshold the rule used, leave the alert decision unresolved.
 

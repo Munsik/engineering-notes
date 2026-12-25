@@ -1,7 +1,7 @@
 ---
 title: "Sizing Elasticsearch shards and bulk requests"
 description: "Estimate the primary count from volume and target shard size. Benchmark increasing bulk sizes with real documents and check for uneven writes across shards."
-translatedFrom: ccc4bcd8d2142336e07efcb718616624e36e95ab
+translatedFrom: 8dd0bd18bcd196b6e3bb016b51fb173651e424e0
 sidebar:
   label: 04. Shards and bulk
   order: 4
@@ -10,9 +10,9 @@ sidebar:
 After you increase the bulk size, the write queue grows on just one node. Before changing the batch size again, compare how many documents each primary shard indexed over the same interval and group the results by node. The next step depends on whether one shard took most of the writes or several busy shards shared a node.
 
 :::note[Scope]
-- The tests used self-managed Elasticsearch 9.5.5 and 9.6.0 and Elastic Cloud Hosted (ECH) 9.6.0. I checked the guidance on shard placement, bulk sizing, and tenant access on December 24, 2026.
+- The tests used self-managed Elasticsearch 9.5.5 and 9.6.0 and Elastic Cloud Hosted (ECH) 9.6.0. I checked the guidance on shard placement, bulk sizing, and tenant access on December 25, 2026.
 - On Elastic Cloud Serverless, Elastic manages and adjusts sharding automatically, and data stream lifecycle manages retention. Serverless supports neither custom routing nor ILM ([Differences from other Elasticsearch offerings](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). The shard count decisions in this article do not apply to Serverless.
-- The [original experiment](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk) ran on one 9.5.5 node with one vCPU and a 1 GB JVM heap. I measured distributed performance separately on three hot nodes in Elastic Cloud Hosted 9.6.0 on December 20, 2026.
+- The [original experiment](https://github.com/Munsik/engineering-notes/tree/fb4d743f42290dba00b881de37f5b7c481f545d8/labs/data/shards-and-bulk) ran on one 9.5.5 node with one vCPU and a 1 GB JVM heap. I measured distributed performance separately on three hot nodes in Elastic Cloud Hosted 9.6.0 on December 20, 2026.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -44,7 +44,7 @@ Measure throughput and recovery time with your own data on hardware representati
 
 ### Default rollover conditions
 
-On self-managed clusters and ECH, check the last entry in the `indices` array returned by [`GET _data_stream/<name>`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-data-stream). Its `index_name` and `managed_by` identify the current write index and the system managing it. `next_generation_managed_by` applies to the next index. The original ILM policy response is unavailable.
+On self-managed clusters and ECH, check the last entry in the `indices` array returned by [`GET _data_stream/<name>`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-data-stream). Its `index_name` and `managed_by` identify the current write index and the system managing it. `next_generation_managed_by` applies to the next index. The response for the built-in `logs` ILM policy from the 9.5.5 test was not kept, so this article omits that policy's rollover values.
 
 | Current manager | What to check |
 | --- | --- |
@@ -76,7 +76,7 @@ The single-node test had no replicas or competing writes. I divided the increase
 ### Measured: bulk size x primary shard count
 
 One client sent synthetic documents sequentially to indices with 1, 5 and 20 primaries, zero replicas, `refresh_interval: 30s` and auto-generated IDs. The input seed changed between runs and was shared within each run. The single-document case indexed 5,000 documents in total, batches of ten indexed 30,000 and the rest indexed 100,000.
-Every column shows run 1 / run 2, including the second run after the node restart. The [measurement script](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/run.py) divides the length of the last request body in each case by 1,024. The ASCII payload includes action lines and newlines.
+Every column shows run 1 / run 2, including the second run after the node restart. The [measurement script](https://github.com/Munsik/engineering-notes/blob/fb4d743f42290dba00b881de37f5b7c481f545d8/labs/data/shards-and-bulk/run.py) divides the length of the last request body in each case by 1,024. The ASCII payload includes action lines and newlines.
 
 Documents indexed per second:
 
@@ -98,7 +98,7 @@ Elasticsearch CPU milliseconds per 1,000 documents. Parentheses show the increas
 | 1,000 | 25.4 (1.00) / 33.7 (1.00) | 31.3 (5.00) / 32.5 (5.00) | 40.2 (20.00) / 41.0 (20.00) |
 | 5,000 | 26.6 (1.00) / 30.7 (1.00) | 29.4 (5.00) / 29.9 (5.00) | 32.4 (20.00) / 33.1 (20.00) |
 
-The `write` pool recorded zero rejections in every condition. The test did not record rejections in `write_coordination`. Raw results are in [`results/A_bulk_shards.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/A_bulk_shards.csv).
+The `write` pool recorded zero rejections in every condition. The test did not record rejections in `write_coordination`. Raw results are in [`results/A_bulk_shards.csv`](https://github.com/Munsik/engineering-notes/blob/fb4d743f42290dba00b881de37f5b7c481f545d8/labs/data/shards-and-bulk/results/A_bulk_shards.csv).
 
 - **Batches of 1,000 delivered 36.7 to 105.4 times the throughput of single writes.** The ratios pair the same run and primary count. Different input totals and durations prevent isolating the fixed cost per request.
 - With 100 documents and 20 primaries, the two runs averaged 19.87 and 19.88 shard operations per request. That gives about five documents per operation on average. Individual shards can receive different counts.
@@ -148,7 +148,7 @@ In the [follow-up](https://github.com/Munsik/engineering-notes/blob/13c63002f80f
 | B | 1→3 | 812 | 947 |
 | C | 3→1 | 886 | 912 |
 
-The three primaries indexed 33,436, 33,183, and 33,381 documents. The node hosting each shard varied across runs. With the single primary on A, three primaries were faster both times. With the single primary on C, one primary was faster both times. On B, each configuration was faster once.
+The three primaries indexed 33,436, 33,183, and 33,381 documents. Three shard-to-node arrangements were each used twice. With the single primary on A, three primaries were faster both times. With the single primary on C, one primary was faster both times. On B, each configuration was faster once.
 
 Three primaries were faster in just three of the six pairs. Median throughput was 111,984 documents per second with one primary and 110,134 with three, reversing the ranking from the first test.
 
@@ -218,9 +218,9 @@ The test simulated 100 tenants, each sending app, access, and audit logs. Both l
 | Query for one tenant (log level aggregation) | 14.5 / 8.4ms | 14.3 / 7.3ms |
 | Aggregation across all tenants (`mt-*`, time range + tenant terms) | 245.4 / 187.0 ms | 15.6 / 9.8 ms |
 
-The field mapping heap estimate is `indices.mappings.total_estimated_overhead_in_bytes` from `GET _nodes/stats`. Raw results are in [`results/B_multitenant.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/B_multitenant.csv).
+The field mapping heap estimate is `indices.mappings.total_estimated_overhead_in_bytes` from `GET _nodes/stats`. Raw results are in [`results/B_multitenant.csv`](https://github.com/Munsik/engineering-notes/blob/fb4d743f42290dba00b881de37f5b7c481f545d8/labs/data/shards-and-bulk/results/B_multitenant.csv).
 
-The [test driver](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/run.py) reused the same input for both layouts within each run. It changed the seed between runs and always tested the per-tenant layout first. Indexing time includes request construction and the final refresh. Query times are client medians over 20 searches for one tenant and 10 aggregations across tenants.
+The [test driver](https://github.com/Munsik/engineering-notes/blob/fb4d743f42290dba00b881de37f5b7c481f545d8/labs/data/shards-and-bulk/run.py) reused the same input for both layouts within each run. It changed the seed between runs and always tested the per-tenant layout first. Indexing time includes request construction and the final refresh. Query times are client medians over 20 searches for one tenant and 10 aggregations across tenants.
 
 - Shared streams indexed **3.33 and 3.49 times** as many documents per second as separate streams. Spreading 5,000 documents across 300 shards left about 17 per shard. The test did not isolate the effects of index creation or execution order.
 - In both runs, separate streams used **1.66 times** as much primary storage as shared streams. Single-tenant medians differed by 0.2 ms and 1.1 ms. The all-tenant aggregation took 15.7 and 19.1 times as long. For one tenant the test compared selecting dedicated indices with filtering on `tenant.id` in shared indices.
@@ -243,7 +243,7 @@ In [two runs on self-managed Elasticsearch 9.6.0 with a Trial license](https://g
 
 ## When writes pile onto one shard or node
 
-Hot spotting is uneven resource usage across nodes. Typical causes are hardware differences, shard placement, and writes concentrated on particular indices ([Hot spotting](https://www.elastic.co/docs/troubleshoot/elasticsearch/hotspotting)).
+Hot spotting is uneven resource usage across nodes. Typical causes are hardware differences, shard placement, and task load ([Hot spotting](https://www.elastic.co/docs/troubleshoot/elasticsearch/hotspotting)).
 
 ### Measured: one shard grows because of routing skew
 
@@ -257,11 +257,11 @@ On one node, the test routed 200,000 synthetic documents across four primaries. 
 | 3 | 148,993 | 53.7MB | 5,299ms |
 
 Shard 3 accounted for 74.5% of documents (148,993/200,000) and 74.4% of cumulative indexing time (5,299/7,119 ms). A single node cannot show how CPU usage or write queues would differ across nodes. With default routing partitioning, adding primaries still sends all documents with the same routing value to one shard.
-`index.routing_partition_size` can spread one routing value over several shards, but it can only be set at index creation, cannot be combined with join fields, and increases the number of shards searched for a given routing value ([_routing field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)). The partition size must exceed one and be smaller than the primary count. Mark `_routing` as required in the mapping. Omitting an existing document’s routing value where the mapping permits it can put the same ID on a second shard. If one large tenant continues to dominate writes, test a separate index for that tenant. Raw results are in [`results/C_skew.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/C_skew.json).
+`index.routing_partition_size` can spread one routing value over several shards, but it can only be set at index creation, cannot be combined with join fields, and increases the number of shards searched for a given routing value ([_routing field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)). The partition size must exceed one and be smaller than the primary count. Mark `_routing` as required in the mapping. Omitting an existing document’s routing value where the mapping permits it can put the same ID on a second shard. If one large tenant continues to dominate writes, test a separate index for that tenant. Raw results are in [`results/C_skew.json`](https://github.com/Munsik/engineering-notes/blob/fb4d743f42290dba00b881de37f5b7c481f545d8/labs/data/shards-and-bulk/results/C_skew.json).
 
 ### Two documents share an ID after a retry
 
-On self-managed Elasticsearch 9.6.0 with a Trial license, we wrote ID 42 to a regular index with four primary shards using `routing=tenant-000`. In two independent runs the first write went to shard 3. With optional routing, writing the same content without a routing value created another copy on shard 2. Retrying with the original value left both copies in place.
+On [self-managed Elasticsearch 9.6.0 with a Trial license](https://github.com/Munsik/engineering-notes/tree/368e4b1be414ebf05c3e0bf93bbe98cba033243e/labs/editorial-103/routing-and-restore), we wrote ID 42 to a regular index with four primary shards using `routing=tenant-000`. In two independent runs the first write went to shard 3. With optional routing, writing the same content without a routing value created another copy on shard 2. Retrying with the original value left both copies in place.
 
 With `_routing.required` enabled, the request without routing returned HTTP 400. We saw one document after retrying with the correct value. The setting only checks that a value is present. Compare the routing values in the original request and the retry, then reconcile existing copies against the source records. If both values point to the same shard, this test won’t produce a duplicate.
 
