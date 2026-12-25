@@ -1,0 +1,153 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+search/05-synonyms.md	3	3	description: 검색 시점 동의어는 기존 토큰을 바꾸지 않고 표현 추가	search-with-synonyms(search-time: update rules without reindexing)	ok	-
+search/05-synonyms.md	13	10	도입: 토큰 대조 후 검색 분석기에 동의어 추가, 복구 질문	04 링크, 본문 흐름	n/a	사례 설정
+search/05-synonyms.md	16	13	자체 관리형 9.5.x·ECH 9.5.5, Nori; 2026-12-25 기준 최신 9.6.0	claims L01·L02	ok	확인 시점 2026-12-25는 de9c556(2026-12-25 05:42 KST)과 일치
+search/05-synonyms.md	17	14	동의어 관리·Kibana·synonym_graph Stack/Serverless GA; Serverless 파일·한도 변경·닫기/열기 미지원	claims L03–L05	ok	한도 변경 근거는 synonym_graph 페이지
+search/05-synonyms.md	18	15	로컬 9.5.7 단일 노드 Basic vCPU1 heap1GB 보안 끔; 코드·결과 위치; 실험 H는 ECH 9.5.5	labs/search/synonyms/README.md; exp_h _env	ok	"README 기재. ""A~H 각 1회"" 문장 추가(양 언어)"
+search/05-synonyms.md	19	16	console은 ECH 9.5.5에서 실행, lab-syn- 이름과 운영 세트 1개	console 파일; labs/search/README.md 35행	ok	실행 사실은 README 기재뿐(응답 원본 없음)
+search/05-synonyms.md	20	17	04 권장 구성을 그대로 쓰고 검색 분석기에만 동의어	04 KO346·EN345 구성 비교	ok	discard_punctuation 생략은 기본값(true)과 동일
+search/05-synonyms.md	21	18	9.6.0 20개 일괄 두 차례; 12-20 캐시 우회 두 번	syn1/2; synonym-cache README(2026-12-20 KST), 13c6300 2026-12-20 11:14 KST	ok	-
+search/05-synonyms.md	22	19	구독표: 두 기능 자체 관리형 Basic·Hosted Standard부터, 자체 관리형 Gold는 동적 갱신만	claims L09·L10	revise	판매가 중단된/discontinued → 신규 고객 대상 판매 중단으로 정정(양 언어)
+search/05-synonyms.md	29	26	사전 문제와 동의어 문제는 해결 방법이 다름	표 31–36	n/a	도입 문장
+search/05-synonyms.md	33	30	사전: 형태소 오분할; 동의어: 표기 차이·오타	search-with-synonyms(handle common misspellings); 04	ok	-
+search/05-synonyms.md	34	31	사전은 색인·검색 토크나이저, 동의어는 이 예에서 검색 분석기 토큰 필터	04 구성; 본문 catalog-v2	ok	-
+search/05-synonyms.md	35	32	사전 반영은 재색인, 동의어는 검색 분석기 갱신 후 확인	search-with-synonyms; reload API	ok	-
+search/05-synonyms.md	36	33	반영 주기 정기 배치 vs 수시	편집 권고	n/a	-
+search/05-synonyms.md	38	35	결과가 이상하면 현재 토큰과 색인 당시 비교부터	편집 권고(04)	n/a	-
+search/05-synonyms.md	40-50	37-47	Mermaid 1: 잘림→사전, 다른 표기→동의어, 오타 소수→단방향, 다수→fuzziness·의미 검색	search-with-synonyms(misspellings); match fuzziness	ok	문서와 모순 없음; 분기 판단은 편집 권고
+search/05-synonyms.md	52	49	사전 변경 시 동의어 규칙 토큰도 달라질 수 있음	synonym_graph Token filters ordering(앞 필터가 규칙 파싱에 적용)	ok	-
+search/05-synonyms.md	56	53	대개 검색 시점; 색인 시점은 저장·통계 변화; 재색인 필요	claims L11	ok	-
+search/05-synonyms.md	58	55	Kibana와 API는 같은 세트를 다룸	synonym_graph: You can create managed synonym sets from the Synonyms page in Kibana or by using the synonyms API	ok	-
+search/05-synonyms.md	62	59	Synonyms API: 기본 설정에서 규칙 변경 시 검색 분석기 자동 갱신	defaults 62	ok	-
+search/05-synonyms.md	63	60	Kibana UI: 같은 세트, 자동 갱신	defaults 63	ok	-
+search/05-synonyms.md	64	61	파일: 모든 노드 배포 후 갱신 가능한 검색 분석기 reload; 색인 시점 가능; 기존 토큰은 재색인	synonym_graph Synonym files; reload API; search-with-synonyms	ok	-
+search/05-synonyms.md	65	62	인라인: 색인 설정 변경; 시험용; 많으면 클러스터 상태 증가	search-with-synonyms Inline warning	ok	시험용은 검색 시점 운영엔 managed set 권장이라는 문서 취지의 편집 요약
+search/05-synonyms.md	67	64	그림 1 캡션: Kibana Synonyms 화면, API로 만든 set의 rule이 보이고 여기서 고치면 같은 set 변경	synonyms-ui-set.jpg(lab-syn-brand: 무선이어폰, 블루투스이어폰 / 갤럭시, galaxy)	revise	"조정자: ""API로 만든""을 빼고 set으로 좁힘"
+search/05-synonyms.md	69	66	API·Kibana 세트는 search time 전용; index-time은 파일·인라인을 synonym 필터에; 실측 오류 문구	claims L12; exp_g	ok	exp_g는 9.5.7 단일 실행
+search/05-synonyms.md	73-113	70-110	catalog-v2 설정 코드(synonyms_set 배열, updateable)	synonym_graph 문서; 9.5+ 배열 문법	ok	배열은 9.5 이상 필요(본문 117행에 명시)
+search/05-synonyms.md	115	112	다중 단어는 검색 분석기 전용 synonym_graph	claims L13	ok	-
+search/05-synonyms.md	116	113	updateable:true 필터는 검색 시점만; 규칙 변경 시 기본 재로딩	reload API; synonym_graph Additional settings; exp_g	ok	-
+search/05-synonyms.md	117	114	9.5부터 필터당 최대 100세트; 연쇄 금지; 9.4 이하 한 세트	defaults 117	ok	9.4 이하 권고는 편집 판단
+search/05-synonyms.md	118	115	9.5부터 기본 한도 10,000→100,000; synonyms.max_synonym_rules	claims L14	ok	-
+search/05-synonyms.md	119	116	세트 먼저 생성; 없는 세트 참조 시 부분 생성	synonym_graph Warning	ok	-
+search/05-synonyms.md	120	117	manage_search_synonyms; reload·캐시 삭제는 manage	claims L15	ok	-
+search/05-synonyms.md	121	118	ECH explain galaxy/겔럭시 결과; 영문 상품 확인 권고	exp_h	ok	단일 실행
+search/05-synonyms.md	123	120	그림 2 캡션: rule 적용 시 galaxy → Synonym(title:galaxy title:갤럭시)	validate-query-synonym.jpg	ok	그림의 색인명 lab-syn-multi, 출력 일치. 캡처 환경 메타데이터 없음(V07)
+search/05-synonyms.md	129	126	expand:true 기본에서 양방향 확장	synonym_graph expand (defaults to true)	ok	-
+search/05-synonyms.md	130	127	단방향: 왼쪽을 오른쪽으로 바꿈, 오타 교정	synonym_graph Explicit synonyms; search-with-synonyms(one-way replacements)	ok	-
+search/05-synonyms.md	131	128	여러 단어: synonym_graph가 graph로 처리	synonym_graph(creates a graph token stream)	ok	-
+search/05-synonyms.md	133	130	그림 3 캡션: Equivalent는 양방향, Explicit은 => 단방향	synonyms-ui-rule-type.jpg(Equivalent: Interchangeable words…, Explicit: Words that expand to include the terms on the right, jacket parka ⇒ coat)	ok	-
+search/05-synonyms.md	135	132	sofa/couch 문제 설정	ownership plan.md	n/a	-
+search/05-synonyms.md	137	134	9.6.0 Basic 두 번; standard·검색 시점 synonym_graph·캐시 우회; 결과 3단계; 권고	claims L16; records	ok	-
+search/05-synonyms.md	139	136	9.6.0 Trial 두 번; sofa는 두 규칙 모두 a,b; couch 단방향 b, 동등 a,b, 원복 b	claims L17; records	revise	단방향 규칙을 `sofa => sofa, couch`로 명시, 중복 핵심 판단 링크 제거(양 언어)
+search/05-synonyms.md	141	138	[핵심 판단] 링크	-	n/a	-
+search/05-synonyms.md	143	140	세트 PUT 전체 교체; GET 기본 10; 백업 시 편집 중지·전 페이지; 규칙 ID 지정; 9.5 append; 기본 false; 9.1 refresh=false	claims L18·L19; release notes	ok	-
+search/05-synonyms.md	145	142	count만으로 판단 불가; 9.6.0 Trial 11개 두 번; count 11·배열 10; r10 누락; 다음 페이지 포함 시 일치	claims L20; records	ok	-
+search/05-synonyms.md	147	144	r10 내용만 바뀐 예; append=true 복구는 새 ID 잔존; 전체 교체 후 ID·본문 대조	PUT append 정의(문서)	ok	가정 예시·문서 논리. 실행 주장 없음
+search/05-synonyms.md	150-165	147-162	console 예(세트 목록, 첫 페이지, 개별 규칙 PUT)	GET/PUT rule API	ok	-
+search/05-synonyms.md	167	164	규칙도 Nori·ko_pos·readingform·lowercase를 거침; match 다중 토큰 구문; fuzziness 미적용; term 미분석	synonym_graph Token filters ordering; claims L21·L22	ok	-
+search/05-synonyms.md	171	168	문서 세 건(랩탑, 갤럭시, 블루투스이어폰)에 규칙 하나 추가	run.py exp_b(가벼운 랩탑 추천 등 3건)	ok	-
+search/05-synonyms.md	178	175	실험 B ko_search 재로딩; galaxy _count 전후 0	exp_b	ok	단일 실행
+search/05-synonyms.md	184	181	실험 H ECH: _count 0, size 10 1, 적중 1→2, 미스 1, 삭제 후 1	exp_h	ok	단일 실행
+search/05-synonyms.md	186	183	9.6.0 두 번, 새 컨테이너, primary 1, laptop 1건, notebook 검색, 자동 refresh 끔, standard, laptop, notebook 규칙	synonym-cache trial.py·runs.ndjson	ok	-
+search/05-synonyms.md	188-194	185-191	캐시 표 5행	runs.ndjson	ok	두 회차 편차 0
+search/05-synonyms.md	196	193	적중 2→3→4; 우회 시 4 유지; 이전 결과 캐시 잔존; 지속 시간 미측정	runs.ndjson; README	ok	-
+search/05-synonyms.md	198	195	size 0 캐시 대상; now 대부분 미캐시; 캐시 없이 비교; reload 안내대로 캐시 삭제	claims L26·L27	ok	-
+search/05-synonyms.md	206	203	규칙도 토큰화; 한 위치 중첩 시 실패 가능; 중간 공백은 실험에서 실패	claims L28; exp_h	revise	문서는 중첩만 언급 → 공백을 실험 결과로 분리(양 언어)
+search/05-synonyms.md	210	207	mixed: lenient true 무오류 누락 / false 결과	exp_a	revise	"false 오류 원문 미보존 → ""색인 생성 직후 red(오류 원문은 보존하지 않음)"""
+search/05-synonyms.md	211	208	품사 필터가 단어 전체 제거: true 무오류 누락 / false 문구	exp_d; exp_c; exp_e; rule-check	ok	-
+search/05-synonyms.md	212	209	단어 가운데 제거: true 무오류 누락 / false 문구	exp_h(false만)	revise	"true 기록 없음 → ""시험하지 않음"""
+search/05-synonyms.md	214-220	211-217	decompound_mode별 토큰 표	exp_a	ok	단일 실행
+search/05-synonyms.md	222	219	mixed에서 복합명사 규칙 누락; 나뉘지 않는 단어는 검색됨	exp_a	ok	-
+search/05-synonyms.md	223	220	lenient 기본은 updateable; updateable:true; 실패 미표시; 일부만 지우면 남은 표현 연결 가능	synonym_graph lenient·stop filter 예; exp_a·exp_d	ok	-
+search/05-synonyms.md	225	222	9.4부터 GA 회로 차단기; parent 95%/70%; lenient별 동작	claims L29·L30	ok	-
+search/05-synonyms.md	231	228	lenient:false에서 저장 후에도 검색됨; 재오픈 시 문제	exp_c	ok	단일 실행
+search/05-synonyms.md	235-240	232-237	reopen 6단계 표	exp_c	ok	"3단계 ""캐시 영향 배제 불가""는 _count 사용에 따른 정확한 한정"
+search/05-synonyms.md	242	239	created와 failed 1, 세트에 잔존; 재시작·샤드 이동 미시험; 운영 권고	claims L31; synonym_graph Warning(node start·open·restart 시 reopen 불가)	ok	-
+search/05-synonyms.md	245-246	242-243	true: 누락돼도 열림; false: 재오픈 실패	exp_d(health green); exp_c	ok	-
+search/05-synonyms.md	248	245	가용성 우선 시 false 검증 후 true 운영; 필수 동의어 서비스는 보류	편집 권고	n/a	-
+search/05-synonyms.md	252	249	syn-validate 초기화; syn-validator 설정; 단일 노드 복제본 0이어야 green	rule-check index.json(number_of_replicas 0), 두 회차 health green	ok	복제본 0 필요성은 일반 동작(별도 링크 없음)
+search/05-synonyms.md	254	251	규칙 PUT 응답 필드 확인; 노드별 갱신; 공유 세트 대조	claims L32; reload API Note	ok	-
+search/05-synonyms.md	256-266	253-263	Mermaid 2: 격리 시험 → 갱신·검색 확인 → 운영 반영·캐시 삭제 → 기대·제외 ID → 복구	본문 절차; reload API Important	ok	문서·실험과 모순 없음
+search/05-synonyms.md	268	265	처음 만들 때 reload_details 빈 값 가능	keep-matches 첫 PUT details []	ok	-
+search/05-synonyms.md	270	267	cand ID 비어 있어야; 한 번에 한 후보	편집 권고	n/a	-
+search/05-synonyms.md	273-293	270-290	검증 console 예	rule-check check.py 동일 순서	ok	-
+search/05-synonyms.md	295	292	cand-1 탈락 이유; match 기본 or; and 고정; 기대; validate는 검색 미실행	exp_e; match 문서; claims L33	ok	-
+search/05-synonyms.md	297	294	9.6.0 Basic·Nori 두 번; cand-1 201·갱신 실패 1; 0/1/0; 운영 예 미실행	claims L34	ok	-
+search/05-synonyms.md	299	296	9.6.0 Trial 두 번 navy/red case; 기본 a,b; and는 규칙 있을 때만 a; standard	claims L35	ok	-
+search/05-synonyms.md	301	298	변경 전 GET 3개 기록; earphone 미사용 가정; 실패 시 복구	편집 권고	n/a	-
+search/05-synonyms.md	319	316	빈 catalog-v2 0건; 실험 E는 분석기 검증만	exp_e	ok	-
+search/05-synonyms.md	321-326	318-323	실험 E 표 4행	exp_e	ok	단일 실행
+search/05-synonyms.md	328	325	검증 세트에 잘못된 규칙 남으면 검증 색인도 재오픈 불가 가능	exp_c; synonym_graph Warning	ok	-
+search/05-synonyms.md	332	329	저장소 관리·CI 검증; 변경 이력 링크	편집 권고; 내부 링크 존재	n/a	-
+search/05-synonyms.md	333	330	용도 알아볼 수 있는 ID	편집 권고	n/a	-
+search/05-synonyms.md	334	331	refresh=false 후 마지막 reload; 실험에서 reload 뒤에야 분석 결과 변경	exp_f; syn1/2 mid/after	ok	-
+search/05-synonyms.md	346	343	model3 explain 전후 출력(ECH 9.5.5)	원본 없음	revise	9.6.0 두 회차 syn1/2 토큰 기록으로 교체(양 언어)
+search/05-synonyms.md	348-349	345-346	명사 원형·사전 표기; 사전 변경 시 세트 재검증	synonym_graph ordering	ok	-
+search/05-synonyms.md	355	352	9.6.0 같은 초기 세트·새 색인·20개; 순서 반전; 합·reload·합계·개별 수치	syn1/2 재계산	revise	"초기 사전→""초기 동의어 세트""(수치는 일치)"
+search/05-synonyms.md	357	354	일괄 방식 reload 전 model 없음; 권고; 두 번으로 절감률 예측 불가; 합계 범위	syn1/2; replay README	ok	-
+search/05-synonyms.md	363	360	laptop 상품 a, old/new 규칙 설정	keep-matches check.py	ok	-
+search/05-synonyms.md	365	362	9.6.0 Basic 두 회차, standard+lowercase, 검색 시점 synonym_graph, 캐시 끔, 검색어별 1회; 두 회차 일치 ID	claims L40	ok	-
+search/05-synonyms.md	367-373	364-370	5단계 표	keep-matches	ok	-
+search/05-synonyms.md	375	372	2단계 lookup 갱신·합계 1건; 빠진 규칙·놓친 상품 드러남	keep-matches reload_details; 표	ok	-
+search/05-synonyms.md	377	374	오탐 상품 없음·일반 검색 미실행; 판정 보류 조건; 다음 페이지	keep-matches(전부 request_cache=false); claims L41	ok	-
+search/05-synonyms.md	381	378	Nori 설정으로 재검증; 06 링크	편집 권고	n/a	-
+search/05-synonyms.md	383-392	380-389	핵심 판단 블록	keep-matches 표; 본문 절차	ok	수정하지 않음(C26은 조정자 담당). 사실 오류 없음
+search/05-synonyms.md	396-405	393-402	판단 표 10행	본문 각 절·문서	ok	403(KO)·400(EN) 힙·차단기, 9.5 여러 세트, 405·402 9.4 이하 권고 모두 위 근거와 일치
+search/05-synonyms.md	409-416	406-413	참고 문서 제목	claims L42–L49	revise	411·416(KO)/408·413(EN) 제목을 현행 페이지 제목으로
+search/08-model-dependency.md	3	3	질의 모델만 교체하면 차원이 같아도 순위가 달라질 수 있음; 재색인 후 필수 결과가 밀리면 보류	ech-9.5.5.json same_dims; rank1/2.json	ok	-
+search/08-model-dependency.md	13	10	예시 상황(배포 동결, 결과 세 건)	가정 시나리오	n/a	-
+search/08-model-dependency.md	18	15	2026-12-25 재확인	커밋 0fcee4e/7c9c272 2026-12-25 09:40 KST	ok	이번 GET(2026-12-26)에서도 같은 내용
+search/08-model-dependency.md	18	15	ECH 9.5.5 Jina, 로컬 9.6.0 모델 2개, 65절·36문항	ech-9.5.5.json _env; environment.json; models.json; corpus.json	ok	"EN ""Both tests used … 36 evaluation questions"": 로컬은 44개를 임베딩하고 36개를 채점(160줄). 문제없음"
+search/08-model-dependency.md	19	16	코드·결과는 기존 기록, proxy 200, ECH 반복 편차 미상	ech-9.5.5.json _env	ok	-
+search/08-model-dependency.md	20	17	EIS 조건·라이선스·계정·모델 제한·과금	L03, L04	ok	-
+search/08-model-dependency.md	25	22	길이·차원이 같아도 좌표 의미가 다르면 이웃이 달라짐	scope-and-ranking(합성)	ok	일반 설명
+search/08-model-dependency.md	27	24	inference_id/search_inference_id 역할; endpoint를 분리할 수 있음	L07, L08 dedicated endpoints	ok	-
+search/08-model-dependency.md	31	28	기본값은 매핑 때 결정, 기존 필드 유지	L08	ok	-
+search/08-model-dependency.md	33-38	30-35	기본 endpoint 표	L08 ECH 표	revise→수정함	9.0–9.2 행 추가
+search/08-model-dependency.md	40	37	Serverless·자체 구축 기본값(추가)	L08	ok(신규)	-
+search/08-model-dependency.md	42	39	ECH 9.5.5 기본 Jina v5 small 1,024 cosine	ech-9.5.5.json default_endpoint	ok	-
+search/08-model-dependency.md	42	39	업그레이드 뒤 alias에서 ELSER·Jina 혼합 가능	L08 mixing	ok	-
+search/08-model-dependency.md	44-58	41-55	index template 예시	L08 예시 형식	ok	필드 이름 type·inference_id는 9.x에 있음
+search/08-model-dependency.md	65	62	9.3+ 호환 조건, 값 없는 필드 예외, 9.0–9.2 수정 불가	L07	revise→수정함	버전 추가
+search/08-model-dependency.md	65	62	v3 65절 유지 후 inference_id를 v5 small로 변경, 06 실험 C에서 1,024차원	ech-9.5.5.json; 06 결과 C_models	ok	-
+search/08-model-dependency.md	65	62	search_inference_id가 없어 검색도 새 모델 사용; 새 문서도 새 모델; 실험 중 추가 없음	L07; run_in_kibana.js dimsSwap(추가 색인 없음)	ok	추가하지 않았다는 코드 기준 확인
+search/08-model-dependency.md	67-78	64-75	PUT lab-rl-c4/_mapping 요청	run_in_kibana.js 28행	ok	본문과 같음
+search/08-model-dependency.md	80	77	정답 절·정답 문서 1위 비율 정의, vpn-win#3 예	06 채점 방식(RL.evaluate)	ok	-
+search/08-model-dependency.md	82-86	79-83	비율 표	ech-9.5.5.json	ok	-
+search/08-model-dependency.md	88	85	32·0·31개, 문서 ID 2개	재계산	ok	-
+search/08-model-dependency.md	90	87	SL-2040 결과 세 절	ech-9.5.5.json example	ok	k8s-quota=자원 할당(EN resource quotas)
+search/08-model-dependency.md	90	87	768 nano→1024 small 거부	ech-9.5.5.json	ok	-
+search/08-model-dependency.md	90	87	세 번째 행은 별도 재색인, 직접·alias 비율 같음, 집계만으로 질문별 실패 미상	ech-9.5.5.json alias_switch	ok	-
+search/08-model-dependency.md	92	89	합성 a/b 교체·질의 맞춤·두 회차 복귀	scope-and-ranking run1/2	ok	-
+search/08-model-dependency.md	96	93	두 절 고정, 순위 변화·복원, 9.6.0 Basic 2회, 모델 미호출	verdict-and-rank run1/2	ok	-
+search/08-model-dependency.md	100	97	cosine 정규화·영벡터, dot_product 단위 길이	L12	ok	-
+search/08-model-dependency.md	102	99	9.6.0 Trial: 0.5×4, 2배 시 cosine만, 영벡터 양쪽 거부, 복원 시 양쪽 허용, 2회 동일	vector-and-deadline run1/2	ok	원본 링크를 추가함
+search/08-model-dependency.md	104	101	ECH dot_product 1·1.0001 허용, 1.001·1.01·1.05 거부	ech-9.5.5.json	ok	-
+search/08-model-dependency.md	108	105	쓰기 중단 가정	운영 권고	n/a	-
+search/08-model-dependency.md	110	107	reindex _source 필요, 설정 미복사; 실험은 절 단위	L13; run_in_kibana.js(analysis 복사, mapping 지정)	ok	-
+search/08-model-dependency.md	111	108	9.2+ exclude_vectors는 같은 inference_id만, 다르면 실패	L14	ok	-
+search/08-model-dependency.md	113-119	110-116	POST _reindex 요청	run_in_kibana.js 43행	ok	-
+search/08-model-dependency.md	121	118	65건, 실패 0, 540ms, 단일 기록	ech-9.5.5.json	ok	540ms를 만드는 코드가 없음(C13 보고)
+search/08-model-dependency.md	121	118	실패 목록 대조·직접 비교·순위 밖이면 유지	운영 권고	n/a	-
+search/08-model-dependency.md	123	120	4문항 중 3개 + 필수 문항 예시	가정	n/a	논리 일관성 확인: 3위 통과, 4위 보류
+search/08-model-dependency.md	125	122	alias 한 요청; must_exist를 추가한 운영 예시; 제거 실패 시 추가만 성공하는 상황을 막음	L15; run_in_kibana.js 46행(must_exist 없음)	ok	-
+search/08-model-dependency.md	127-135	124-132	_aliases 요청	L15	ok	-
+search/08-model-dependency.md	137	134	acknowledged·errors 확인; 두 index 검색 시 SL-2040 1·2위 vpn-win#3, 0.706/0.699	ech-9.5.5.json alias_pointing_both	ok	단일 회차, 생성 코드 없음(C13)
+search/08-model-dependency.md	139	136	ties-and-copies 결과	ties run1/2.log	ok	-
+search/08-model-dependency.md	143	140	Jina 3종 GA, Stack 9.3, 9.4와 다름, EOL 빈칸	L17; L08	ok	-
+search/08-model-dependency.md	144	141	모델 상세에서 리전 확인, 정책에서 제외되면 사용 불가, 복귀가 막힐 수 있음	L18, L19	ok	정책 저장 충돌 규칙 참조(미결 질문)
+search/08-model-dependency.md	145	142	v5 small 색인 한도, 먼저 닿는 한도, 429, 검색 한도 별도	L20	ok	동시 요청을 줄이고는 권고
+search/08-model-dependency.md	147	144	09로 안내	내부 링크	ok	-
+search/08-model-dependency.md	151	148	기록·재실행 권고	운영 권고	n/a	-
+search/08-model-dependency.md	153-156	150-153	GET 요청	API 형식	ok	-
+search/08-model-dependency.md	160	157	65절·44문항 임베딩, 36+8, 36개만 채점, Hit@3 정의, 모든 절 cosineSimilarity, 캐시 비우기 없음	retrieval.py	ok	-
+search/08-model-dependency.md	162-167	159-164	시간 표	rank1/2.json	ok	-
+search/08-model-dependency.md	169	166	준비 시간에 포함되는 단계, 전환·복귀 측정 구간	retrieval.py build()/swap()	ok	-
+search/08-model-dependency.md	171	168	BGE-M3→EmbeddingGemma 전환 뒤 65건, Hit@3 36→32, deploy-freeze#2 1→5위, 다섯 건이면 통과, oncall#3 1위·oncall#2 6위	rank1/2.json 재계산	revise→수정함	전환 방향(어느 모델에서 어느 모델로)이 없어 모델명을 추가
+search/08-model-dependency.md	173	170	복귀 후 건수만 확인, 복귀 후 순위·동시 요청 가용성 미측정	retrieval.py	ok	-
+search/08-model-dependency.md	175	172	링크 묶음	L21–L25	ok	-
+search/08-model-dependency.md	183-190	180-187	핵심 판단 블록	ech-9.5.5.json; rank1/2.json	ok	"수정하지 않음. ""36개 질문에서 정답 절이 한 번도 1위에 오르지 못했습니다""는 sec_hit1 0.0과 일치. ""두 번 모두 1위에서 5위""도 일치"
+search/08-model-dependency.md	-	-	이미지·mermaid	없음	n/a	두 원고 모두 그림과 도식이 없음
+search/08-model-dependency.md	137	134	두 index 검색 결과 0.706·0.699	ECH 결과 JSON, 생성 코드 없음	revise	조정자: 단일 기록·코드 없음 명시
+search/05-synonyms.md	67	64	그림 1 API로 만든 set	촬영 기록 없음, 실험 F 코드와 규칙 구성 불일치	revise	조정자: set으로 좁힘

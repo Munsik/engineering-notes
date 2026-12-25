@@ -617,3 +617,7 @@ ml/anomaly-detection/11-many-jobs.md	C12,C13	P	batch118-review.md · 9.5.5 할�
 ml/anomaly-detection/11-many-jobs.md	C26	P	batch118-review.md · 한영 요점은 같지만 기대 Y인 전이 질문에 31b 단답이 개정 전후 한국어 N이었다.
 search/02-query-dsl.md	C21,C26,C42,C43,C44	E	batch118-review.md · 링크 42개와 문장 149개를 대조했다. 캐시 기본값 범위, D·I 단일 실행, 템플릿 기대값, 라이선스 표기를 바로잡았다. 31b 단답·설명형이 기대 Y와 같다.
 search/02-query-dsl.md	C12,C13	P	batch118-review.md · D·I 단일 실행, F 한 묶음, J 일부 두 회차이고 ECH I·J 코드와 9.5.7 응답 원본이 없다.
+search/05-synonyms.md	C21,C26,C42,C43,C44	E	batch119-review.md · 외부 URL 38개와 전 문장, 기본값 35개를 대조했다. 단일 실행, 구독 표현, 원본 없는 오류 문구·셀·토큰 출력, 규칙 한도 출처, 그림 설명을 바로잡았다. 31b 단답·설명형이 기대 N과 같다.
+search/05-synonyms.md	C12,C13	P	batch119-review.md · 9.5.7·ECH 실험 A~H가 한 번씩이고 환경과 console 실행은 README에만 있다.
+search/08-model-dependency.md	C21,C26,C42,C43,C44	E	batch119-review.md · 링크 26개와 전 문장을 대조했다. ECH 9.0~9.2 기본 endpoint, Serverless 기본값, inference_id 조건, 시험 출처, 전환 방향, ECH 단일 기록 범위를 바로잡았다. 31b 단답·설명형이 기대 N과 같다.
+search/08-model-dependency.md	C12,C13	P	batch119-review.md · ECH 값이 단일 회차이고 reindex·atomic_swap·alias 값의 생성 코드가 없다.
