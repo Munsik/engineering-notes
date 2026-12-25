@@ -1,7 +1,7 @@
 ---
 title: "Five Elasticsearch upgrade checks from 9.5.7 to 9.6.0"
 description: "The six deprecation categories checked on 9.5.7 had no warnings. Check TSDS lifecycle settings, lookup indices, pipeline size and dense_vector retrieval before moving to 9.6.0."
-translatedFrom: 3f9335e627f5eb34269fc4a89f4dea857acb50bc
+translatedFrom: 86432059accfbf3e6a2ec591848f4182bc4b99fb
 sidebar:
   label: 11. 9.6 upgrade
   order: 11
@@ -12,7 +12,9 @@ Can you upgrade Elasticsearch to 9.6.0 and redeploy your ingest pipeline in the 
 :::note[Scope]
 - Tested on December 14, 2026 on a local self-managed single node. I started Elasticsearch 9.5.7, created test objects, stopped the node and started 9.6.0 on the same data path. Security and ML were disabled. The data was synthetic. Run the lab shell scripts only in isolation because they can delete indices.
 - I did not reproduce a rolling upgrade, multiple nodes, or a cluster with Kibana and integrations. What I checked on Elastic Cloud Hosted (ECH) 9.6.0 is in [03](../03-managed-assets/#when-upgrades-change-definitions) and [04](../04-data-definitions/#pipeline-size-and-count-limits).
-- The scope of each breaking change comes from [Breaking changes 9.6.0](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes) and the product references below. On December 23, 2026, I compared them with the two archived runs. The records do not establish the original cluster’s subscription tier.
+- On December 25, 2026, we compared the [9.6.0 breaking changes](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes) with the two archived runs. We tested 9.6.0. Check the known issues for the exact patch you plan to deploy.
+- The upgrade records do not identify the subscription tier. We verified Basic for the separate vector test below. Check your [self-managed](https://www.elastic.co/subscriptions) or [Hosted](https://www.elastic.co/subscriptions/cloud) subscription and verify the deployment account’s API privileges separately.
+- Use the ILM steps below only on the versioned Elastic Stack. Elasticsearch Serverless does not support [index lifecycle management (ILM)](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management). [Ingest pipeline limits](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/ingest-settings) also apply on Serverless, where increases require a support request.
 - The scripts that create the test objects, the pre-upgrade check and the raw results are in [`labs/change/upgrade-95-96/`](https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/change/upgrade-95-96).
 :::
 
@@ -82,6 +84,8 @@ We ran the script twice with simulated API responses. All six definitions exceed
 The script can underestimate or overestimate the size of a deployment request. Indentation adds bytes to the request. In the other direction, the script uses [Python’s default JSON encoding](https://docs.python.org/3/library/json.html), which escapes Korean characters. A deployment tool that sends those characters directly can produce a smaller request.
 
 For example, we encoded a synthetic JSON object with 180,000 copies of the Korean character `가` in `description` and an empty `processors` array. We used UTF-8 with no extra spaces or newlines. The default encoding produced 1,080,034 bytes. With `ensure_ascii=False`, the same content took 540,034 bytes. Only the first crossed the script’s threshold of 1,048,576 bytes. This calculation cannot tell us the stored size or whether Elasticsearch would accept the PUT.
+
+We [sent both forms to two fresh self-managed 9.6.0 Trial nodes](https://github.com/Munsik/engineering-notes/tree/767e85f7849a8f5fa49be314fc4d180be01ae642/labs/editorial-103/encoding-and-retries). On each node we sent the Korean text directly, then escaped it, then sent it directly again. Both sequences returned HTTP 200 → 400 → 200. The escaped request exceeded the body size limit. A GET after the rejection still showed the previously saved definition. Record the bytes your deployment tool sent and the response to that PUT. This example has no processors, so test processing separately.
 
 ## TSDS lifecycle
 
@@ -173,7 +177,7 @@ I indexed the same vector two ways into an index with `index.mapping.exclude_sou
 
 In the 9.6.0 rerun, `_source` preserved both input forms. For a client that decodes strings, request `format: binary` in `fields` or accept numeric arrays and test both documents. The comparison did not cover `exclude_source_vectors: true`, the [default for new indices](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector).
 
-In a [separate test](https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/editorial-103/vector-and-exclusions), we indexed the same two inputs on fresh self-managed 9.6.0 Basic nodes. A client expecting Base64 strings could read neither default response. With `binary`, it recovered (1, 2, 3) from both documents. Removing the format from the request left both unreadable again. Both runs agreed. If your client has this constraint, defer cutover until the formats match.
+In a [separate test](https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/editorial-103/vector-and-exclusions), we indexed the same two inputs on fresh self-managed 9.6.0 Basic nodes. A client expecting Base64 strings could read neither default response. With `binary`, it recovered (1, 2, 3) from both documents. Removing the format from the request left both unreadable again. Both runs agreed. If your client has this constraint, [defer cutover](#key-takeaway) until the formats match.
 
 ## Known issues to check as well
 
@@ -184,11 +188,13 @@ In a [separate test](https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Do not cut over to 9.6.0 if the existing client cannot read the vectors. Also defer cutover if you cannot verify pipeline redeployment or the processed output.**
+**Defer the 9.6.0 cutover if your existing client cannot read the vectors, even if all six deprecation checks on 9.5.7 show no warnings.**
 
-The six checks on 9.5.7 gave no deprecation warnings. On 9.6.0, a client expecting strings decoded neither document in the default response. With `format: binary` in `fields`, it recovered the original coordinates from both. Simulating `notes-big` returned the input `msg: ok`, yet a PUT with the same definition returned HTTP 400 in both runs.
+As the release engineer, first read the same two documents with the existing client in staging and record the coordinates it recovers. In the separate test, a client that required Base64 strings decoded neither document by default. With `format: binary` in `fields`, it recovered (1, 2, 3) from both.
 
-Have the release engineer record the decoded coordinates, the deployment PUT response and the processed fields in staging. Reconsider cutover once all three match expectations and each generation meets its retention and deletion requirements.
+Check the pipeline separately. The `msg: ok` returned by the `notes-big` simulation came from the input. Redeploying that definition with PUT returned HTTP 400 in both runs. Even if the coordinates match, keep the cutover on hold if redeployment fails or you cannot verify the output.
+
+Once the client recovers the expected coordinates, the PUT succeeds and the deployed pipeline writes the expected `tagged` value, check retention. Record what manages each generation before and after the first rollover. Reconsider cutover only when cleanup for each generation and any lookup indices meets your retention and deletion requirements.
 
 </aside>
 

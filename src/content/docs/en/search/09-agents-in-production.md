@@ -1,7 +1,7 @@
 ---
 title: "Elastic Agent Builder and Workflows permissions and missed runs"
 description: "Test agents and workflows with production user permissions. For scheduled workflows, monitor missing runs as well as runs that report an error."
-translatedFrom: 751688086b01866c400ebae5b0a13aa10985f6b5
+translatedFrom: 86432059accfbf3e6a2ec591848f4182bc4b99fb
 sidebar:
   label: 09. Agents and Workflows in production
   order: 9
@@ -10,11 +10,11 @@ sidebar:
 The latest heartbeat arrived at 09:03. Did the job due at 09:02 run? Before you replay it, match the schedule to the execution history and the destination record. An administrator’s manual test can use different privileges from the scheduled run.
 
 :::note[Scope]
-- On Elastic Stack, [Agent Builder](https://www.elastic.co/docs/explore-analyze/ai-features/elastic-agent-builder) is generally available from 9.3 and [Workflows](https://www.elastic.co/docs/explore-analyze/workflows) from 9.4. Documentation checked December 22, 2026.
+- On Elastic Stack, [Agent Builder](https://www.elastic.co/docs/explore-analyze/ai-features/elastic-agent-builder) is generally available from 9.3 and [Workflows](https://www.elastic.co/docs/explore-analyze/workflows) from 9.4. Documentation checked December 25, 2026.
 - The original measurements used the Kibana API on Elastic Cloud Hosted 9.5.5. We tested workflow `settings.run_as` (available since 9.6) separately on local 9.6.0.
 - Test definitions and results are in [`labs/search/agents-in-production/`](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/search/agents-in-production). The agent and index search tool tests are the same ones as in [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool).
 
-Elastic Workflows, used here to test scheduling and execution identity, appears under Enterprise. Check the execution identity’s privileges separately. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 22, 2026)
+Both subscription tables list Elastic Workflows and Elastic Inference Service (EIS) under Enterprise and document-level security (DLS) under Platinum and Enterprise. Self-managed Platinum is available only to existing customers. Check the execution identity’s privileges separately. The Basic tests below cover only queries on synthetic documents. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 25, 2026)
 :::
 
 [Key takeaway](#key-takeaway)
@@ -33,11 +33,11 @@ Check for `settings.run_as` first. The workflow rows below give the defaults whe
 | Workflow called by an alert or detection rule | The user who last saved the rule | Same page |
 | Event-based run | The user whose action produced the event | Same page |
 
-In [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool), the same index search tool returned evidence for the administrator. With an API key restricted by document-level security (DLS), the agent could not find that document. For this search, grant `feature_agentBuilder.read` in the intended space and `read` and `view_index_metadata` on the target indices. Calls to the Elasticsearch Inference API need `monitor_inference`. Agents that use Kibana connectors need `feature_actions.read`.
+In [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool), the same index search tool returned evidence for the administrator. With an API key restricted by DLS, the agent could not find that document. For this search, grant `feature_agentBuilder.read` in the intended space and `read` on the target indices. If the tool inspects index mappings, it also needs `view_index_metadata`. Calls to the Elasticsearch Inference API need `monitor_inference`. Agents that use Kibana connectors need `feature_actions.read`.
 
-**Without a service account**, save a scheduled workflow under a dedicated operations account. Disabling the user or changing a role does not automatically refresh the stored API key. To refresh the key for future runs, use the new account to save the workflow again or turn Enabled off and back on. For a rule trigger, check who last saved the rule itself.
+**If no service account is assigned**, save a scheduled workflow under a dedicated operations account. The **Created By** filter on the Workflows page identifies the last person to save it. The original author may be someone else. Disabling the user or changing a role does not automatically refresh the stored API key. To refresh the key for future runs, use the new account to save the workflow again or turn Enabled off and back on. For a rule trigger, check who last saved the rule itself.
 
-**With a [service account](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account)** on Stack 9.6+, assign `settings.run_as` to a principal such as `kibana/incident-response`. Use HTTPS for Elasticsearch and keep its token service enabled. Assignment requires Workflows Update and the `manage_security` cluster privilege. With `run_as`, you can test only the complete saved workflow. After the test, compare **Triggered by** with **Run as** in the execution details. A disabled account causes failure without fallback to the caller.
+**With a [service account](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account)** on Stack 9.6+, assign `settings.run_as` to a principal such as `kibana/incident-response`. Use HTTPS for Elasticsearch and keep its token service enabled. Assignment requires Workflows Update and the `manage_security` cluster privilege. Editing or deleting a workflow with a service account assigned also requires `manage_security` in addition to the corresponding Workflows privilege. With `run_as`, you can test only the complete saved workflow. After the test, compare **Triggered by** with **Run as** in the execution details. A disabled account causes failure without fallback to the caller.
 
 Elasticsearch and Kibana steps use the assigned identity, as do searches by `ai.agent` by default. External connectors authenticate with their own stored credentials. A child workflow does not automatically inherit the parent's service account. If only the parent has an assignment, the child uses the identity associated with the parent’s trigger.
 
@@ -85,7 +85,7 @@ The run times below are start times. The record gives no time zone or finish tim
 | 07:49:15 | Enabled turned off and on | |
 | 07:49:18 | | completed |
 
-The list still showed Enabled. Of five recorded runs, three completed and two failed. The next run completed after the toggle. Both failures left records. The test did not establish whether either missed output was later delivered.
+The list showed Enabled during both failures. Of five recorded runs, three completed and two failed. The next run completed after the toggle. Both failures left records. The test did not establish whether either missed output was later delivered.
 
 [Key takeaway](#key-takeaway)
 
@@ -96,6 +96,8 @@ For a job that must deliver one result per minute, list the due times in a singl
 Suppose spaces A and B each need to send a report with the same name at 09:02 UTC. [We grouped synthetic receipts twice per case on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/blob/baaa30ce954b06035dc1e0de2c60be06f0eaeab5/labs/editorial-103/receipts-and-buckets/check.py). Grouping by name and due time gave us two receipts whether each space sent one or A sent both. When we also grouped by space, the second case showed two receipts from A and no row for B. We ran no workflows and sent no reports in this test.
 
 If the reports are independent, include the space in the output ID. Investigate the duplicate from A. If you cannot check B’s destination, mark delivery as unconfirmed and hold the replay. If a late receipt confirms delivery, do not resend B. If the spaces are alternate routes for one report, use the same output ID on both routes.
+
+An existing receipt can refer to the wrong version. Suppose space A needs v2 of the 09:02 UTC report. In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/767e85f7849a8f5fa49be314fc4d180be01ae642/labs/editorial-103/encoding-and-retries) on self-managed Elasticsearch 9.6.0 Trial, we stored v2 in one index and v1 in another under the same slot ID. Retrying the [create request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-create) for v2 returned HTTP 409 in both indices. In each of two runs, only one record matched the required version. When you see a conflict, compare the stored content first. We kept v1 and recorded v2 under a separate ID. Follow the destination’s correction policy before sending a replacement. We did not test external delivery.
 
 | Example after the grace period | Decision |
 | --- | --- |
@@ -169,7 +171,7 @@ In [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool), the same q
 | Tool retries | Agent instructions. How many times it searches again when nothing is found |
 | Kibana | Track instance count and memory during concurrent requests |
 
-Load test with the real distribution of questions, because questions that find an answer and questions outside the user's access make different numbers of tool calls.
+Match your load test to the mix of questions you expect. Tool call counts can vary depending on whether the user can access the answer.
 
 ## Backing up and restoring definitions
 
@@ -227,19 +229,21 @@ We also repeated two setup failures twice. Creating the account only in Elastics
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**An administrator’s successful manual test cannot confirm that a scheduled run succeeded. If a history entry is missing, hold the retry until you check the due time, execution identity and destination records.**
+**Do not mark a scheduled run successful on the strength of an administrator’s manual test.** After the grace period, the operator should match each due time to the execution identity, history and destination record.
 
-In the 9.5.5 test, two of five scheduled runs failed while the workflow stayed enabled. The operator should skip the retry if the destination already has the result. Wait if a run is pending or receipt is uncertain. Once you confirm the output is missing and no run is active, fix the cause, check duplicate protection, rerun only that slot and verify one result.
+On Hosted 9.5.5, two of five recorded runs failed while the workflow showed Enabled. Both failures left a history entry. Even when history is missing, do not resend a result the destination has confirmed. Hold the retry if a run is queued or active, or if receipt is uncertain.
+
+Once you confirm the required output is missing and no run is queued or active, fix the cause and check duplicate protection. Replay only that slot and verify that the destination has exactly one result.
 
 </aside>
 
 | Decision | Guide |
 | --- | --- |
 | Agent user privileges | Run as the user. Hide documents with index privileges and DLS |
-| Account that runs workflows | On 9.6+, a service account set with `settings.run_as`. On earlier versions, use a dedicated workflow operations account |
+| Account that runs workflows | Save schedules under a dedicated operations account. On 9.6+, you can assign a service account with `settings.run_as` |
 | Owner changes | Without `run_as`, save again with the new account, or turn Enabled off and on |
 | Detecting missed runs | Match due times to history and receipts, including skipped runs |
-| Concurrency | `queue` when everything must be handled, `drop` when it is the same work, `cancel-in-progress` when only the latest matters |
+| Concurrency | Use `queue` to defer work and reconcile skipped runs. Use `drop` for redundant work and `cancel-in-progress` when only the latest matters |
 | Backing up definitions | Workflow YAML, and only the needed fields of agents and tools, in Git |
 | Deleting production workflows | Turn Enabled off to pause the workflow. The same ID returned 409 in the 9.5.5 test |
 | Switching LLMs | Compare evidence, retries and out-of-access questions with an agent question set |
