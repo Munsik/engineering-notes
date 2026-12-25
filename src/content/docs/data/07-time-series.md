@@ -14,7 +14,7 @@ sidebar:
 
 :::note[기준]
 - 자체 관리형 Elasticsearch 9.5.5와 9.6.0의 합성 메트릭을 다룹니다. 2026년 12월 25일에 시계열 식별, 쓰기 범위와 다운샘플링 문서를 다시 확인했습니다.
-- 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1개, JVM 힙 1GB)에서 쓰기 범위와 중복, 과거 인덱스 생성을 Basic으로 시험했습니다. 저장 크기는 Basic과 Trial에서 각각 측정했고, 다운샘플링은 Trial에서 실행했습니다. 실험 코드와 결과는 [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series)에 있습니다.
+- 실험 노트에 따르면 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1개, JVM 힙 1GB)에서 쓰기 범위와 중복, 과거 인덱스 생성을 Basic으로 시험했습니다. 저장 크기는 Basic과 Trial에서 각각 측정했고, 다운샘플링은 Trial에서 실행했습니다. 9.5.5 결과 파일에는 버전·노드 사양 응답이 없고 라이선스 기록은 저장 크기 결과에만 있습니다. 실험 코드와 결과는 [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series)에 있습니다.
 - 로컬 9.6.0에서 저장 모드별 크기와 5분 다운샘플링을 확인했습니다. 중복 쓰기는 Rancher Desktop에서 9.6.0 Basic 단일 노드를 두 번 새로 띄워 [항목별 응답과 저장 결과](https://github.com/Munsik/engineering-notes/tree/493efcdbad77984b37b2ceab10c8e56382122731/labs/editorial-103/tsds)를 대조했습니다.
 :::
 
@@ -66,7 +66,7 @@ Elasticsearch는 TSDS의 차원 값과 `@timestamp`로 문서 ID를 만듭니다
 
 ## 쓰기 허용 시간 범위
 
-`GET _data_stream/<이름>`으로 시간 범위를 조회하세요. 데이터 스트림을 구성하는 각 인덱스(backing index)는 **시작 시각 이상, 종료 시각 미만**인 `@timestamp`를 받습니다. 이전 인덱스가 남아 있고 쓰기가 가능하면 롤오버 뒤에도 지연 데이터를 받을 수 있습니다. 첫 인덱스의 범위는 생성 시각에서 `index.look_back_time`을 빼고 `index.look_ahead_time`을 더해 정합니다. 기본 `index.look_ahead_time`은 9.5에서 9분, 9.6에서 4분입니다. [시간 범위](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds)와 [인덱스 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/time-series)을 함께 확인하세요.
+`GET _data_stream/<이름>`으로 시간 범위를 조회하세요. 데이터 스트림을 구성하는 각 인덱스(backing index)는 **시작 시각 이상, 종료 시각 미만**인 `@timestamp`를 받습니다. 이전 인덱스가 남아 있고 쓰기가 가능하면 롤오버 뒤에도 지연 데이터를 받을 수 있습니다. 첫 인덱스의 범위는 생성 시각에서 `index.look_back_time`을 빼고 `index.look_ahead_time`을 더해 정합니다. 9.5.5 실험에서 기본 `index.look_ahead_time`은 9분이었습니다. 현재 [인덱스 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/time-series) 문서는 기본값을 9.6에서 9분, 출시 예정 버전에서 4분으로 적었지만 9.0~9.5는 30분으로 적어 이 실측과 다릅니다. 기본값을 가정하지 말고 위 조회 결과와 [시간 범위](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds)를 함께 확인하세요.
 
 [9.5.5 실험](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series/results/exp_a_time_range.json)에서 새 TSDS 두 개에 각각 네 건을 보냈습니다. 아래는 Bulk 항목별 응답입니다.
 
@@ -83,9 +83,9 @@ Elasticsearch는 TSDS의 차원 값과 `@timestamp`로 문서 ID를 만듭니다
 
 ### 늦게 온 데이터: 과거 backing index 자동 생성(9.5)
 
-[Stack 9.5부터](https://www.elastic.co/docs/manage-data/data-store/data-streams/set-up-tsds) 과거 인덱스 생성을 켜면 기존 TSDS에 빠진 인덱스를 만들 수 있습니다. 이 설정은 클러스터 전체의 TSDS에 적용되며 이미 읽기 전용인 인덱스를 다시 열어 주지는 않습니다. 보존 기한과 인덱스를 읽기 전용으로 바꾸는 첫 수명 주기 작업 중 먼저 도달하는 시점까지만 거슬러 올라갑니다. 미래 쪽 범위는 늘어나지 않습니다.
+[Stack 9.5부터](https://www.elastic.co/docs/manage-data/data-store/data-streams/set-up-tsds) 과거 인덱스 생성을 켜면 기존 TSDS에 빠진 인덱스를 만들 수 있습니다. 이 설정은 클러스터 전체의 TSDS에 적용되며 이미 읽기 전용인 인덱스를 다시 열어 주지는 않습니다. 보존 기한과 인덱스를 읽기 전용으로 바꾸는 첫 수명 주기 작업 중 먼저 도달하는 시점까지만 거슬러 올라갑니다. 미래 쪽 범위는 늘어나지 않습니다([시간 범위](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds)).
 
-9.5.5 실험에서는 `data_stream.past_tsdb_index_creation_enabled`를 썼습니다. 현재 [클러스터 설정 문서](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings)는 이 이름을 폐기 예정으로 표시하고 `data_streams.past_tsdb_index_creation_enabled`를 권장합니다. 적용 전에 대상 버전이 지원하는 이름과 기존 설정값을 확인하세요.
+9.5.5 실험에서는 `data_stream.past_tsdb_index_creation_enabled`를 썼습니다. 현재 [클러스터 설정 문서](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings)는 이 이름을 폐기 예정으로 표시하고 `data_streams.past_tsdb_index_creation_enabled`를 권장하지만, 복수형 이름은 Stack에서 출시 예정으로 표시합니다. 적용 전에 대상 버전이 지원하는 이름과 기존 설정값을 확인하세요.
 
 [9.6.0 Basic에서 설정 이름만 따로 확인했습니다](https://github.com/Munsik/engineering-notes/tree/1b86ece444d19c4e161db9d00eccbaa5e3c7daa2/labs/editorial-103/replay-and-precision/opt1). 두 클러스터 모두 복수형(`data_streams`)으로 설정하면 알 수 없는 설정이라며 400을 반환했습니다. 단수형(`data_stream`)으로 설정하니 200과 함께 조회값이 `true`가 됐고, `null`로 지우자 설정이 사라졌습니다. 이 시험에서는 과거 데이터를 쓰지 않았습니다.
 
@@ -97,7 +97,7 @@ Elasticsearch는 TSDS의 차원 값과 `@timestamp`로 문서 ID를 만듭니다
 | 켬 | 201. 하루 범위의 과거 backing index 생성 | 201. 하루 범위의 과거 backing index를 하나 더 생성 |
 
 - 실험에서 만든 과거 인덱스는 각각 하루를 담당했고 `index.lifecycle.indexing_complete`는 `true`였습니다. 이 데이터 스트림에는 보존 기간을 지정하지 않았고 30일 전 문서도 들어갔습니다.
-- Elasticsearch는 과거 인덱스의 `index.lifecycle.origination_date`를 `index.time_series.end_time`에 맞춥니다. 보존 기간과 인덱스 수명 주기 관리(ILM) 단계의 기준은 해당 구간의 종료 시각입니다(같은 문서).
+- Elasticsearch는 과거 인덱스의 `index.lifecycle.origination_date`를 `index.time_series.end_time`에 맞춥니다. 보존 기간과 인덱스 수명 주기 관리(ILM) 단계의 기준은 해당 구간의 종료 시각입니다([시간 범위](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds)).
 - 설정을 켠 뒤 같은 과거 구간에 한 번 더 쓴 문서는 측정 시각이 1분 뒤였습니다. 이 201로 같은 시각의 재전송 결과를 판단할 수 없습니다.
 - `data_streams.past_tsdb_index_interval`로 과거 인덱스의 시간 간격을 조정할 수 있습니다. 재처리 기간이 길면 생성된 인덱스와 [샤드 수](../04-shards-and-bulk/)를 확인하세요.
 
@@ -128,7 +128,7 @@ Elasticsearch는 TSDS의 차원 값과 `@timestamp`로 문서 ID를 만듭니다
 
 표본 수가 다르면 평균을 어떻게 합쳐야 할까요? [9.6.0 Basic 일반 인덱스에서 두 번 계산했습니다](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/editorial-103/means-and-scores). 5분 구간 두 개에 각각 10·20·30%와 100%·결측 하나를 넣었습니다. [`avg_bucket`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-pipeline-avg-bucket-aggregation)으로 구간 평균 20%와 100%를 똑같이 반영하면 60%입니다. 유효한 측정값마다 같은 비중을 주려면 [`stats`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-stats-aggregation)의 합계 160을 값 개수 4로 나눕니다. 이때는 40%라서 두 번 모두 50% 초과 조건에 걸리지 않았습니다. 이 비교는 합성 값의 계산식만 다룹니다.
 
-[다운샘플링 방식](https://www.elastic.co/docs/manage-data/data-store/data-streams/downsampling-concepts)에 따라 남는 정보가 달라집니다. `aggregate`는 gauge의 최솟값, 최댓값, 합계와 값 개수를 보관합니다. Stack 9.3부터 기술 미리 보기로 제공하는 `last_value`는 각 메트릭의 마지막 값만 남깁니다. [9.4부터](https://www.elastic.co/docs/release-notes/elasticsearch) `aggregate`는 누적 counter가 초기화되면 해당 필드에 대해 한 구간에 측정값을 두 개까지 남길 수 있습니다. 요약 문서 수만 보고 구간 수를 추정하지 마세요. 이 실험의 표본 한 건으로는 counter 초기화 처리까지 판단할 수 없습니다.
+[다운샘플링 방식](https://www.elastic.co/docs/manage-data/data-store/data-streams/downsampling-concepts)에 따라 남는 정보가 달라집니다. `aggregate`는 gauge의 최솟값, 최댓값, 합계와 값 개수를 보관합니다. Stack 9.3부터 기술 미리 보기로 제공하는 `last_value`는 각 메트릭의 마지막 값만 남깁니다. [9.4부터](https://www.elastic.co/docs/release-notes/elasticsearch) `aggregate`는 누적 counter가 초기화되면 한 구간에 측정값을 두 개까지 남길 수 있습니다. 요약 문서 수만 보고 구간 수를 추정하지 마세요. 이 실험의 표본 한 건으로는 counter 초기화 처리까지 판단할 수 없습니다.
 
 [ILM의 downsample 작업](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-downsample)은 원본을 요약 인덱스로 교체하고 원본을 삭제합니다. hot 단계에서 이 작업을 쓰려면 같은 단계에 rollover 작업도 있어야 합니다. [Serverless에서는 ILM을 사용할 수 없으므로](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management) 데이터 스트림 수명 주기 설정을 확인하세요. 10초 단위 조사에 필요한 기간을 정한 뒤 [보관 정책](../05-tiers-and-retention/)에 반영하세요.
 
@@ -140,7 +140,7 @@ Elasticsearch는 TSDS의 차원 값과 `@timestamp`로 문서 ID를 만듭니다
 
 ## 디스크 여유를 두고 다시 잰 저장량
 
-기존 9.5.5 실험은 디스크 사용률 96%에서 merge high watermark를 99%로 바꿨습니다. 로컬 9.6.0은 시작 시 약 78%가 비어 있었고 설정 변경 없이 호스트 200대 × 10초 주기 × 100분을 모드별로 두 번 적재했습니다. 아래 값은 한 segment로 병합하고 flush한 뒤 크기가 세 번 같을 때의 primary 바이트 ÷ 120,000입니다.
+실험 노트에 따르면 기존 9.5.5 실험은 디스크 사용률 96%에서 merge high watermark를 99%로 바꿨습니다. 로컬 9.6.0은 시작 시 약 78%가 비어 있었고 설정 변경 없이 호스트 200대 × 10초 주기 × 100분을 모드별로 두 번 적재했습니다. 아래 값은 한 segment로 병합하고 flush한 뒤 크기가 세 번 같을 때의 primary 바이트 ÷ 120,000입니다.
 
 | B/doc | standard | logsdb | time_series |
 | --- | ---: | ---: | ---: |

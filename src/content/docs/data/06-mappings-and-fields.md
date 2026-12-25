@@ -14,7 +14,7 @@ sidebar:
 
 :::note[기준]
 - Elasticsearch 9.5.5와 9.6.0 실험을 기준으로 2026년 12월 22일에 공식 문서를 대조하고 24일에 필드 한도 설정을 다시 확인했습니다.
-- 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1 GB)에서 Basic 라이선스로 했습니다. 실험 코드와 결과는 [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields)에 있습니다.
+- 실험 README에 따르면 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1 GB)에서 Basic 라이선스로 했습니다. 결과 파일에는 버전과 라이선스 응답이 남아 있지 않습니다. 실험 코드와 결과는 [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields)에 있습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 동적 mapping과 사전 정의한 mapping의 생성·쓰기 시간을 두 차례 비교했습니다. 아래 실험은 모두 합성 입력을 썼습니다.
 - [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 logsdb는 Basic에 포함되고 logsdb의 synthetic `_source`는 Enterprise에 표시됩니다. columnar 인덱스는 기술 미리 보기 단계입니다. 아래 columnar 예외는 문서로만 확인했습니다. 문서의 9.7 경계는 [9.6.0 릴리스 노트](https://www.elastic.co/docs/release-notes/elasticsearch)와 구분해 읽으세요. 이 글에서 다룬 배포에는 9.7 이후 동작을 적용하지 않습니다.
 :::
@@ -33,7 +33,7 @@ sidebar:
 | master | 새 필드가 추가되면 master가 변경된 mapping을 모든 노드에 전파함. 폭증하면 `put-mapping` 작업이 밀림 | [Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion) |
 | Kibana | data view가 필드 목록을 읽음. 필드가 많으면 Discover가 느려지거나 rule payload가 한도를 넘음 | 같은 문서 |
 
-기존 index의 mapping에서 이미 색인한 필드를 삭제할 수는 없습니다. 줄이려면 새 mapping으로 reindex하거나, 다음 rollover부터 새 template을 적용하고 옛 index가 보존 기간을 지나 지워지기를 기다려야 합니다.
+[mapping 갱신 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-mapping)는 필드를 추가하거나 지원되는 매개변수를 바꾸는 용도이고, [기존 필드의 mapping이나 타입은 바꿀 수 없습니다](https://www.elastic.co/docs/manage-data/data-store/mapping/explicit-mapping#update-mapping). 기존 index의 필드 수를 줄이려면 새 mapping으로 reindex하거나, 다음 rollover부터 새 template을 적용하고 옛 index가 보존 기간을 지나 지워지기를 기다려야 합니다.
 
 ### 실측: 필드 수에 따른 heap 추정치
 
@@ -143,7 +143,7 @@ sidebar:
 - 별도 테스트 환경에서 새 타입에 맞지 않는 값을 넣어 응답을 확인하세요. failure store가 켜져 있다면 그쪽도 조회하고, `ignore_malformed`가 적용됐다면 저장된 문서의 `_ignored`를 확인합니다.
 - 새 template 자체가 한도를 넘는 경우와 새 index에서 동적 필드가 다시 늘어나는 경우를 구분하세요. 기존 index의 동적 필드가 다음 세대에 자동으로 합산되지는 않습니다.
 
-업그레이드 전후의 확인 순서는 [수집 02](../../ingest/02-where-to-parse/#운영)에 정리했습니다. 타입이 충돌하면 먼저 세대별로 나눠 조회하세요. ES|QL의 [union type 처리](https://www.elastic.co/docs/reference/query-languages/esql/esql-multi-index)는 기술 미리 보기입니다. `keyword`와 `long`은 두 타입을 모두 받는 변환 함수로 시험하세요. `date`와 `date_nanos`가 섞이면 자동으로 `date_nanos`로 변환됩니다. 표현 범위를 벗어난 날짜는 기본적으로 `null`이 되므로 원문과 대조하세요.
+업그레이드 전후의 확인 순서는 [수집 02](../../ingest/02-where-to-parse/#운영)에 정리했습니다. 타입이 충돌하면 먼저 세대별로 나눠 조회하세요. ES|QL의 [union type 처리](https://www.elastic.co/docs/reference/query-languages/esql/esql-multi-index)는 기술 미리 보기입니다. `keyword`와 `long`은 두 타입을 모두 받는 변환 함수로 시험하세요. `date`와 `date_nanos`가 섞이면(Stack 9.2부터 정식 기능) 자동으로 `date_nanos`로 변환됩니다. 표현 범위를 벗어난 날짜는 기본적으로 `null`이 되므로 원문과 대조하세요.
 
 <span id="필드-5만-개를-언제-정의할까"></span>
 
