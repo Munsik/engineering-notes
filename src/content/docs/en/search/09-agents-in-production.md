@@ -1,7 +1,7 @@
 ---
 title: "Elastic Agent Builder and Workflows permissions and missed runs"
 description: "Test agents and workflows with production user permissions. For scheduled workflows, monitor missing runs as well as runs that report an error."
-translatedFrom: 86432059accfbf3e6a2ec591848f4182bc4b99fb
+translatedFrom: 447b38a4689093a9a72ed4730688216e4b90733c
 sidebar:
   label: 09. Agents and Workflows in production
   order: 9
@@ -73,7 +73,7 @@ steps:
         execution_id: "{{ execution.id }}"
 ```
 
-The run times below are start times. The record gives no time zone or finish times. Kibana created an API key named `TaskManager: workflow:scheduled - elastic` for this workflow, with no expiration. We did not test deleting a user or changing a role.
+The run times below are start times. The record gives no time zone or finish times. Kibana created an API key named `TaskManager: workflow:scheduled - elastic` for this workflow, with no expiration. We ran this invalidation once and did not test deleting a user or changing a role.
 
 | Time | Event | Run result |
 | --- | --- | --- |
@@ -149,7 +149,7 @@ Within a space, runs whose key evaluates to the same value share a group even ac
 
 ### Four runs with one active slot and two queue slots
 
-I ran a workflow that waits 20 seconds four times within one second.
+We ran a workflow that waits 20 seconds four times within one second. This batch ran once and was not repeated.
 
 | Run | Initial status | Started | Finished |
 | --- | --- | --- | --- |
@@ -194,8 +194,8 @@ POST   /api/workflows/workflow { "id": "lab-wf-concurrency", ... }
        → 409 Workflow with id 'lab-wf-concurrency' already exists
 ```
 
-A retry with the same ID five seconds later also returned 409. Creating the workflow without an ID produced `lab-wf-concurrency-1`. Any alert rule or workflow calling it by id would need every reference updated. This is the behavior on 9.5.5. The test did not establish when the deleted id becomes usable again.
-To pause a production workflow, turn Enabled off. Definition changes overwrite the same id (`PUT`), and earlier versions are restored from Git. Change management for definitions in general follows the same approach as [Change management 05](../../change/05-kibana-objects/).
+A retry with the same ID five seconds later also returned 409. Creating the workflow without an ID produced `lab-wf-concurrency-1`. Any alert rule or workflow calling it by id would need every reference updated. We observed this once on 9.5.5. The test did not establish when the deleted id becomes usable again.
+To pause a production workflow, turn Enabled off instead of deleting it. Definition changes overwrite the same id (`PUT`), and earlier versions are restored from Git. Change management for definitions in general follows the same approach as [Change management 05](../../change/05-kibana-objects/).
 
 ## Switching the connected LLM
 
@@ -205,7 +205,7 @@ Changing the LLM behind an agent can change how it picks tools, how often it ret
 - Tool call counts and response time
 - That it does not make up answers from other documents for questions outside the user's access
 
-In an air-gapped network you cannot use EIS, so you connect an internal LLM through an OpenAI-compatible connector or an inference endpoint. The first thing to check is whether that model supports the tool calling format (function calling) the agent uses. A model without it cannot pick tools.
+In an air-gapped network you cannot use EIS, so you connect an internal LLM through an inference endpoint that uses the `openai` service and an OpenAI-compatible API. The OpenAI connector used in earlier versions is deprecated since Stack 9.5 ([Agent Builder models](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/models)). The first thing to check is whether that model supports tool calling (function calling). The same page lists, as a requirement, that models select appropriate tools and construct valid parameters.
 
 ## A successful admin run can hide a failing run_as
 

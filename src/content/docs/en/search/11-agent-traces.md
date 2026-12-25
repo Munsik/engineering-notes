@@ -1,7 +1,7 @@
 ---
 title: "Detecting Agent Builder failures with tool and chat spans"
 description: "Two requests with a string argument in 9.6.0 produced chat span errors and no tool spans. Check the caller’s records when a trace is missing."
-translatedFrom: 88c1584030b90620eeafefe701bff9980eaaf12a
+translatedFrom: 447b38a4689093a9a72ed4730688216e4b90733c
 sidebar:
   label: 11. Agent traces and alerts
   order: 11
@@ -138,7 +138,7 @@ The table compares three example filters with the [original diagnostic queries](
 
 The documentation also explains what these filters miss. The agent error rate does not count errors the agent handled and returned as a normal response, and 256,000 is an example value. Agent Builder compacts long conversations, so going past it is not a failure.
 
-The [caveat in the official example](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts) limits Error on `execute_tool` to parameter and schema validation failures. Yet the 9.6.0 summary records `tool_error` for the two missing-index lookups and no tool span for either malformed argument. The original spans are unavailable, so the reason for the discrepancy remains unverified. Check which stage records the error in your deployment.
+The [caveat in the official example](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts) limits Error on `execute_tool` to parameter and schema validation failures, but the documentation marks that caveat as applying to Stack 9.5. The 9.6.0 summary records `tool_error` for the two missing-index lookups and no tool span for either malformed argument. I found no documentation of which errors set Error in 9.6, and the original spans are unavailable. Check which stage records the error in your deployment.
 
 The query counts errors per conversation, but its final filter tests **only the token total**. [Outside a rule](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts), match the rule’s time window with the Kibana time picker or an `@timestamp` filter.
 
@@ -198,7 +198,7 @@ Install the [overview dashboard](https://www.elastic.co/docs/explore-analyze/ai-
 
 The [dashboard summary](https://github.com/Munsik/engineering-notes/blob/cdaecbfdaf6ba485a8e9818e210b2f49bc356507/labs/search/agent-traces/results/ech-9.6.0.json) counted 487 model requests. Across 150 conversation rounds, it showed a mean latency of 6.40 seconds, p95 of 8.05 seconds and a maximum of 49.40 seconds. A single conversation can contribute multiple rounds. We lack the individual durations needed to recompute p95. Collect per-round durations for the same window before setting a production threshold. In a [synthetic counterexample](https://github.com/Munsik/engineering-notes/blob/0746ab75ba92f75aa474564830df88f046c0ea04/labs/editorial-103/observations/README.md), counting each conversation once gave a p95 of 9.5 seconds. Counting all 119 rows, including 20 copies of the slowest conversation’s duration, gave 10 seconds. Confirm the unit before interpreting a change in p95.
 
-The 462 chat spans above cover a different window. Only 20 log records across four trace IDs remain. Subtracting the totals cannot measure missing calls.
+The 462 chat spans above cover a different window. Only 20 log records remain, in four groups by trace ID. Subtracting the totals cannot measure missing calls.
 
 A [separate ES\|QL test](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/correlation) checked the counting method on seven synthetic records. Over the first three minutes both streams counted three events, yet A contained x, y, z and B contained x, x, z. Extending the window by one minute included B’s y at the earlier boundary, bringing B to four. Reversing the order gave the same result. These are synthetic events. For actual calls, align the start-inclusive, end-exclusive interval and compare the frequency of each corresponding call ID.
 
