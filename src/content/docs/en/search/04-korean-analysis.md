@@ -1,7 +1,7 @@
 ---
 title: "Korean search in Elasticsearch with Nori and user dictionaries"
 description: "Use _analyze to inspect compounds and prefixes. After an index-time dictionary change, reindex existing documents to replace their stored tokens."
-translatedFrom: f9b4535e562abe2c0374e207ee33fc3d36deeaeb
+translatedFrom: ff9eb396d97a599aecb2bc3fd8ef7efaa148b0c5
 sidebar:
   label: 04. Korean analyzer
   order: 4
@@ -14,7 +14,7 @@ You changed only how the search analyzer splits Korean queries. A search for 폰
 - Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off, Basic). The product catalog is 100,000 synthetic documents with made-up brands. Test code and results are in [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
 - The [Dev Tools examples](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console) in `04-korean-analysis.console` create and delete test indices. Use an isolated environment, check for name collisions and stop after creating `lab-catalog-v2`. Follow the [checks below](#rolling-out-a-change) before switching.
 - Morphological analysis follows the mecab-ko-dic dictionary that Nori uses. The tokens below come from this version, and some words may be analyzed differently in other versions.
-- Two local runs on Elasticsearch 9.6.0 covered tokens, index size and search results. We checked the reindex and alias APIs on December 23, 2026.
+- Two local runs on Elasticsearch 9.6.0 covered tokens, index size and search results. Reindexing was tested on 9.6.0 Basic and alias switching on a 9.6.0 trial; each section links its records.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -195,7 +195,7 @@ POST _analyze
 }
 ```
 
-The result is `오픈서치`, `비정상`, `종료`, `시작`. The two dictionary words stayed as single tokens, and the default part-of-speech filter removed "재", which is not in the dictionary.
+We did not keep the response to this request. In separate records, the dictionary words 오픈서치 (experiment D below) and 비정상 (experiment H) each stayed a single token, and the default part-of-speech filter removed "재", which is not in the dictionary. Run the request and check for `오픈서치`, `비정상`, `종료` and `시작`.
 
 Duplicate dictionary entries cause an error by default. Set `lenient: true` to ignore duplicates. If you need a dictionary file, check the [restrictions for your deployment](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files).
 
@@ -292,7 +292,7 @@ GET lab-catalog/_search?allow_partial_search_results=false
 { "size": 4, "query": { "match_phrase": { "title": "누리폰" } } }
 ```
 
-Suppose another job adds the alias to `v3` after your initial check. The alias still exists on `v1`, so the removal condition holds. If the request succeeds, the alias now points to both `v2` and `v3`. In two separate tests on Elasticsearch 9.6.0, we sent the requests in that order and saw both targets each time. Run only one change to the same alias at a time.
+Suppose another job adds the alias to `v3` after your initial check. The alias still exists on `v1`, so the removal condition holds. If the request succeeds, the alias now points to both `v2` and `v3`. In [two separate tests on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/9b143d4fa6f758202bb335376adcbd8c023dbebe/labs/editorial-103/alias-and-version), we sent the requests in that order and saw both targets each time. Run only one change to the same alias at a time.
 
 Even with HTTP 200, check `action_results` for failed actions if the [alias response](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-update-aliases) has `errors` set to `true`. Verify that the alias points only to `v2` and that phrase searches through the alias return the same IDs. If either check fails, keep the old index and review writes since the switch before deciding whether to roll back.
 
@@ -333,7 +333,7 @@ Whether a word goes into the dictionary or becomes a synonym is covered in [05](
 
 ## Nori fields in ES|QL
 
-ES|QL uses the field's analyzer only with search functions ([03](../03-esql/#how-text-fields-behave)). I checked on the `discard` catalog.
+ES|QL uses the field's analyzer only with search functions ([03](../03-esql/#how-text-fields-behave)). I checked on the `discard` catalog on 9.5.7 and did not rerun it on 9.6.0. According to the [search functions](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions) reference, `MATCH` and `MATCH_PHRASE` are GA in Stack since 9.1 and in Serverless.
 
 | Condition | Result |
 | --- | --- |
@@ -413,7 +413,7 @@ PUT catalog-v1
 
 ## Matching counts with different index sizes
 
-We indexed 100,000 products twice from seed 42 on 9.6.0 with analysis-nori. Token examples, dictionary results and match counts agreed across runs. A match for `이어폰` returned 7,204 documents in all three Nori modes and zero with standard. In a separate 100-document fixture `휴대폰` matched 100 using OR and 50 using AND.
+We indexed 100,000 products twice from seed 42 on 9.6.0 with analysis-nori. Token examples, the tokens for the user dictionary rules (비급여, 비정상) and match counts agreed across runs. Experiments D to G were not part of this replay. A match for `이어폰` returned 7,204 documents in all three Nori modes and zero with standard. In a separate 100-document fixture `휴대폰` matched 100 using OR and 50 using AND.
 
 [`_disk_usage`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage) reported 961,063 / 960,742 bytes for `discard`, 1,080,039 / 1,079,628 for `mixed` and 816,149 / 816,648 for `none`. The API has been experimental since 7.15. Those figures cover only the inverted index for `title`. The API may skip parts of a small index, making the figures less accurate. If space is tight, compare product IDs to see whether `mixed` finds more of the expected products for queries that need both whole compounds and their parts.
 
