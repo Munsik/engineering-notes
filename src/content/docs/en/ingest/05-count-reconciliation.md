@@ -1,7 +1,7 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 7d2dc1ac481dd8343c493014acd7dead4b07bbc6
+translatedFrom: 7549831b35d070ea68bc18630bda7cc3a8801484
 sidebar:
   label: 05. Count reconciliation
   order: 5
@@ -15,7 +15,7 @@ I removed loss rates and an explanation of where packets went missing because th
 
 :::note[Scope]
 - I checked the Elastic Stack 9.x documentation on December 24, 2026. The tests used local self-managed deployments and Elastic Cloud Hosted (ECH). Check the [subscription matrix](https://www.elastic.co/subscriptions) and your contract for available features and notification channels.
-- Stack 9.1 introduced the [failure store](https://www.elastic.co/docs/release-notes/elasticsearch). [Data Set Quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring) is in beta on both Stack and Serverless.
+- The [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store) is GA from Stack 9.1. [Data Set Quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring) is in beta on both Stack and Serverless.
 - The [reconciliation lab](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/reconciliation) includes ES|QL examples and fingerprint configurations.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
@@ -201,13 +201,13 @@ At-least-once setups can produce duplicates. Typical cases are events Agent rese
 
 Use a stable `_id` from the first write. For a regular log data stream, this assumes the same write index and routing. A fingerprint introduced at replay time cannot match an earlier auto-generated ID.
 
-- Use the [Filebeat deduplication guidance](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication) and [Agent fingerprint options](https://www.elastic.co/docs/reference/fleet/fingerprint-processor) to write the hash to `@metadata._id`. [Agent processors](https://www.elastic.co/docs/reference/fleet/agent-processors) run before Logstash and ingest pipelines. Check that all three fields already exist and remain stable on retries.
+- The [Filebeat deduplication guide](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication) shows a fingerprint written to `@metadata._id` and used as the document ID. The [Agent fingerprint processor](https://www.elastic.co/docs/reference/fleet/fingerprint-processor) page has no such example, and its default target field is `fingerprint`. Whether Agent uses `@metadata._id` as the document ID when you target it was not checked. [Agent processors](https://www.elastic.co/docs/reference/fleet/agent-processors) run before Logstash and ingest pipelines. Check that all three fields already exist and remain stable on retries.
 - If `beat.stats.libbeat.output.events.duplicates` rises, check the source IDs and output destination. Record duplicates reported by the collector separately from extra copies still in storage.
 - If Agent creates the fingerprint and sends through Logstash, put `document_id => "%{[@metadata][_id]}"` in the Logstash Elasticsearch output so that value becomes the document ID. The official Logstash output example also passes `document_id` only when `[@metadata][_id]` exists ([Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), [03](../03-no-gap-ingest/#pattern-1-agent-to-several-logstash-nodes)). In the [Kafka example in 03](../03-no-gap-ingest/#back-end-consuming-agents), the ingest pipeline [copies](https://www.elastic.co/docs/reference/ingest-processor/set-processor) `@metadata._id` to `_id` only if the message contains that value. Check the actual Kafka message first.
-- To generate the ID in Logstash, set `concatenate_sources => true` on the [fingerprint filter](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-fingerprint) to include all three fields. Choose one of the two configurations below. Do not assume they produce identical hashes. If a data stream [create operation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) conflicts, the [Logstash Elasticsearch output](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch) logs a warning and drops the item with status 409 without retrying.
+- To generate the ID in Logstash, set `concatenate_sources => true` on the [fingerprint filter](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-fingerprint) to include all three fields. Choose one of the two configurations below. Do not assume they produce identical hashes. If a data stream [create operation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) conflicts, the [Logstash Elasticsearch output](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch) logs a warning and drops the item with status 409 without retrying. On December 25, 2026, [two local runs](https://github.com/Munsik/engineering-notes/tree/f48e1853867dfe8d494be6361a6287fcd8bb970e/labs/editorial-103/ledger-and-migration) with Logstash 9.5.5 (output 12.1.6) and Elasticsearch 9.6.0 confirmed this. An event that matched another on the three fields and differed only in `seq` was not stored, and Logstash logged one 409 warning and exited with code 0. With `seq` included in the hash, the event was stored. Before relying on three fields, check whether the source legitimately repeats identical values.
 
 ```yaml
-# processors on an Agent integration (advanced settings)
+# processors on an Agent integration (advanced settings). Document ID link unverified
 - fingerprint:
     fields: ["message", "host.name", "@timestamp"]
     target_field: "@metadata._id"
@@ -236,7 +236,7 @@ Costs and caveats:
 - Setting `_id` yourself slows indexing, because Elasticsearch has to check whether the ID already exists. The official documentation also recommends auto-generated IDs where possible ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 - Different events with identical fingerprint inputs get the same ID. With the same write index and routing, a second `create` can fail with a conflict. For logs where the same message appears several times in the same second, include a distinguishing value such as the source's sequence number or file offset.
 - A [time series data stream (TSDS)](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds) rejects custom `_id` values. Matching dimensions and `@timestamp` produce a 409 conflict ([Data design 07](../../data/07-time-series/#duplicates-and-document-ids)).
-- A regular [data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams) sends new documents to the current write index. After rollover, a new backing index can accept the same `_id`. Search both generations if a retry crosses rollover. The replay test did not measure rollover behavior or throughput cost.
+- A regular [data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams) sends new documents to the current write index. After rollover, a new backing index can accept the same `_id`. Search both generations if a retry crosses rollover. Writes after rollover were checked only in the local fingerprint test above; the DLQ replay test did not cover rollover. No test measured throughput cost.
 
 If a fingerprint could collapse distinct events, store it in `fp` and count candidate duplicates first. Set aside documents without `fp` before using `STATS copies = COUNT(*) BY fp | WHERE copies > 1`.
 
@@ -326,9 +326,9 @@ output {
 Run these checks before and after replay.
 
 - **Use a separate `sincedb_path`.** That way the read position does not get mixed up with other DLQ-consuming pipelines.
-- **Keep `clean_consumed => false` through verification.** A committed offset does not confirm indexing. Events from the DLQ input cannot reenter the DLQ on failure. Check retention and capacity before reading the same data with a fresh cursor.
+- **Keep `clean_consumed => false` through verification.** A committed offset does not confirm indexing. Events from the DLQ input [cannot reenter the DLQ](https://www.elastic.co/docs/reference/logstash/dead-letter-queues) on failure. Check retention and capacity before reading the same data with a fresh cursor.
 - **Keep the document ID stable across retries.** On a 409, compare the existing document to the source to confirm it represents the expected event.
-- **Record the write index before and after replay.** If it rolls over, search both backing indices for the same IDs and count duplicates.
+- **Record the write index before and after replay.** If it rolls over, search both backing indices for the same IDs and count duplicates. In the local test above, an event resent after rollover was stored once more in the new backing index without a 409.
 - **This method cannot be used for metrics (TSDS) data streams.** A TSDS builds the document ID from dimensions and `@timestamp` itself and rejects user-defined `_id` values. It also rejects documents whose time falls outside the range of a writable backing index ([Data design 07](../../data/07-time-series/)).
 
 How to reprocess documents in the failure store is covered in [02](../02-where-to-parse/#reprocessing-failed-documents).
@@ -346,7 +346,7 @@ Here is one way to automate the daily comparison.
 
 On December 18, 2026, the local test used Elasticsearch 9.6.0 and Logstash 9.5.5. Two records were valid, four had units appended to integer `qty` and two had invalid `code` values. The test used a custom index template for `logs-ops.dlq-default` and enabled the Logstash DLQ. Both runs started each configuration with a fresh stream and empty DLQ, varying only [`ignore_malformed`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-malformed). This did not test failure handling under the built-in `logs` template.
 
-| Observed after sending eight records | Lab logsdb default (`true`) | `ignore_malformed: false` |
+| Observed after sending eight records | Setting read from the lab index (`true`) | `ignore_malformed: false` |
 | --- | ---: | ---: |
 | Initially indexed | 8 | 2 |
 | Documents with a malformed field in `_ignored` | 6 | Not queried separately |

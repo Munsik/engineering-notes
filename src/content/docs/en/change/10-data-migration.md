@@ -1,7 +1,7 @@
 ---
 title: "Migrating OpenSearch and older Elasticsearch data to Elasticsearch 9.x"
 description: "Choose a transfer method based on source version and access. Before cutover, compare mappings, document counts and the results of identical searches and aggregations."
-translatedFrom: ccc4bcd8d2142336e07efcb718616624e36e95ab
+translatedFrom: 7549831b35d070ea68bc18630bda7cc3a8801484
 sidebar:
   label: 10. Data migration
   order: 10
@@ -11,7 +11,7 @@ Document counts match after migration, but daily revenue differs. Pause the cuto
 
 :::note[Scope]
 - The examples target self-managed Elasticsearch 9.6.0. See the [9.x API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) and [release notes](https://www.elastic.co/docs/release-notes/elasticsearch), checked December 24, 2026. Serverless is outside this scope.
-- The [Elastic Cloud Hosted 9.5.5 test summary](https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md) covers a run without `remote`. The original responses were unavailable for review. The 9.6.0 tests covered a remote copy between two local clusters and retries within one Hosted cluster.
+- The 9.6.0 tests covered a remote copy between two local clusters and retries within one Hosted cluster. The figures in this article were [recomputed](https://github.com/Munsik/engineering-notes/tree/f48e1853867dfe8d494be6361a6287fcd8bb970e/labs/editorial-103/ledger-and-migration) from the stored responses of those tests and of the experiments linked below, with the same results. An earlier 9.5.5 check without individual responses was removed from the basis.
 - The requests below use October in Seoul. Their date filters differ from the [original Console commands](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-migration.console) and the recorded tests. The revised requests and the OpenSearch integration are unverified.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
