@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch cold and frozen tiers for long-term retention"
 description: "Choose a tier by access frequency and acceptable latency. Before using frozen storage, test uncached reads and check how far detection rules look back."
-translatedFrom: 6fe878eb56f899152b86a19dfa71869949e2b8a7
+translatedFrom: 143ec381e708e81fe0dca8c2254e879cd4d6d4a0
 sidebar:
   label: 05. Old data
   order: 5
@@ -41,7 +41,7 @@ Summarized from the [Data tiers](https://www.elastic.co/docs/manage-data/lifecyc
 
 ### ILM phases and searchable snapshots
 
-This ILM policy moves data straight from hot to frozen. ILM measures both minimum ages from rollover, 14 days for frozen and 365 days for delete. Moving to frozen does not restart the 365-day clock. Each phase can begin once its `min_age` has passed and the previous phase has finished.
+This ILM policy moves data straight from hot to frozen. ILM measures both minimum ages [from rollover](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management/index-lifecycle), 14 days for frozen and 365 days for delete. Moving to frozen does not restart the 365-day clock. Each phase can begin once its `min_age` has passed and the previous phase has finished.
 
 ```console
 PUT _ilm/policy/logs-1y
@@ -99,7 +99,7 @@ One million log documents went into a logsdb data stream. After a rollover, the 
 | Fully mounted | 110MB | `data_cold,data_warm,data_hot` | 0.5s |
 | Partially mounted | 0MB | `data_frozen` | 0.3s |
 
-The [setup record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/setup.jsonl) shows 3.2 seconds to create the snapshot in one run with a local `fs` repository. The mount times exclude the subsequent first search.
+The [setup record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/setup.jsonl) shows 3.2 seconds to create the snapshot. The snapshot time and the mount times in the table each come from one run with a local `fs` repository. The mount times exclude the subsequent first search.
 The partial mount reported 0 for `store.size` in MB. That column omits the shared cache on the node. Check the actual disk usage and the cache allocation separately.
 
 ### First query and repeated queries
@@ -151,7 +151,7 @@ With the ILM poll interval set to 5 seconds and the policy shortened to "roll ov
 | 72 | `.ds-ilm-lab-...-000001` | frozen / searchable_snapshot / wait-for-index-color |
 | 74 | `partial-.ds-ilm-lab-...-000001` | frozen / complete |
 
-The clock started just before ingestion of the 120,000 documents began. The table rounds each step’s first observation to the nearest second. A step may finish between polls 2 seconds apart. The record shows no clone step.
+The clock started just before ingestion of the 120,000 documents began. The table rounds each step’s first observation to the nearest second. A step may finish between polls 2 seconds apart. This is a single run, so it shows no variation in step timing. The record shows no clone step.
 In the data stream's backing index list, the original was replaced by the `partial-` index, and the snapshot name had the form `<date>-<index name>-<policy name>-<random string>`. Raw results are in [`results/ilm.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/ilm.jsonl).
 
 ### Turning it back into a regular index
@@ -195,9 +195,9 @@ GET .ds-tier-lab-*,full-lab,partial-lab/_search
 }
 ```
 
-In the [local response](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/tier.jsonl), the filter left `_shards.total` at 3 with 1 skipped. The index aggregation no longer included `partial-lab`. Each remaining index contained the same million source documents. Adding the counts would double-count the events. This record does not establish whether the search read the cache.
+In the single-run [local response](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/tier.jsonl), the filter left `_shards.total` at 3 with 1 skipped. The index aggregation no longer included `partial-lab`. Each remaining index contained the same million source documents. Adding the counts would double-count the events. This record does not establish whether the search read the cache.
 
-In the local 9.5.5 test, we passed the same condition directly to the ES|QL API in the `filter` field of the request body. The response showed `is_partial: false` even though the results omitted `partial-lab`. Elastic Security does not support per-rule Query DSL filters for ES|QL detection rules.
+In the same local 9.5.5 run, we passed the same condition directly to the ES|QL API in the `filter` field of the request body. The response showed `is_partial: false` even though the results omitted `partial-lab`. Elastic Security does not support per-rule Query DSL filters for ES|QL detection rules.
 
 ```console
 POST _query
@@ -213,7 +213,7 @@ The full mount, `full-lab`, listed `data_cold,data_warm,data_hot`. If there were
 
 #### When frozen shards are unavailable
 
-When a frozen node restarts or drops out, the partially mounted shards on it cannot be used. I reproduced this state in the ECH 9.5.5 lab (one frozen node) and compared requests. Instead of actually restarting the node, I added an allocation setting that excludes the frozen node to the partially mounted index, then closed and opened it so its shard stayed unassigned. The targets were the regular, fully mounted and partially mounted indices from the S3 experiment. The loader defaults to one million documents. The saved results do not establish the full count for each index.
+When a frozen node restarts or drops out, the partially mounted shards on it cannot be used. I reproduced this state once in the ECH 9.5.5 lab (one frozen node) and compared requests. Instead of actually restarting the node, I added an allocation setting that excludes the frozen node to the partially mounted index, then closed and opened it so its shard stayed unassigned. The targets were the regular, fully mounted and partially mounted indices from the S3 experiment. The loader defaults to one million documents. The saved results do not establish the full count for each index.
 
 | Request | Result |
 | --- | --- |
@@ -229,13 +229,13 @@ The last row of the [ECH record](https://github.com/Munsik/engineering-notes/blo
 
 Elastic Security documents two ways to keep cold and frozen data out of rule execution ([Set rule data sources](https://www.elastic.co/docs/solutions/security/detect-and-alert/set-rule-data-sources)).
 
-- Per space, set `securitySolution:excludedDataTiersForRuleExecution` to exclude `data_frozen`. This setting does not affect machine learning rules. `data_views:fields_excluded_data_tiers` controls field lists.
+- Per space on Elastic Stack, set `securitySolution:excludedDataTiersForRuleExecution` to exclude `data_frozen`. This setting does not affect machine learning rules. `data_views:fields_excluded_data_tiers` controls field lists.
 - Per rule: add the `_tier` `must_not` condition above to the rule's Query DSL filter. It cannot be used with ES|QL rules or ML rules.
 
 Recommendations from the same page:
 
 - Elastic recommends keeping data in hot for at least 24 hours. Allow at least 24 hours across hot and warm before moving to cold or frozen. Check the actual lookback and ingestion delay too.
-- [Searchable snapshot indices](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) have no replicas by default. Searches can fail or return partial results during shard reassignment, including during upgrades. Check the rule execution history and failed shards. After recovery, identify the gap and check for duplicate alerts before replaying that interval.
+- [Searchable snapshot indices](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) have no replicas by default. A missing shard can cause a partial rule run failure, and the same can happen during or after an upgrade. When the shards are healthy again, manually rerun the rules for the affected time window. Before that, use the rule execution history and failed shards to identify the gap.
 - Indicator match and event correlation rules can still fail when a targeted shard is unavailable despite the filter. Before narrowing the index pattern to hot data, check that it covers all required events.
 
 How a wide-pattern search and a tier-excluding search differ when frozen shards are unavailable is covered above in ["When frozen shards are unavailable"](#when-frozen-shards-are-unavailable).
@@ -251,7 +251,7 @@ The only complete copy of a searchable snapshot index is the snapshot in the rep
 | When several clusters share a repository, only one writes; register it as `readonly: true` on the rest | [Self-managed snapshot repositories](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/self-managed) |
 | If you mounted from a repository another cluster writes to, make sure that cluster does not delete the snapshot | Searchable snapshots |
 | Keep every cluster that uses a repository on the same version | Self-managed snapshot repositories |
-| Block writes for a storage-level backup. Keep repositories with active mounts registered and set them to read-only | Same document |
+| Block writes for a storage-level backup. Keep repositories with active mounts registered and set them to read-only | Same document, Searchable snapshots |
 | Keep the snapshot repository and the cluster in the same region | Searchable snapshots |
 | Verify S3-compatible storage (MinIO and others) with the repository analysis API | Searchable snapshots |
 

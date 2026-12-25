@@ -1,7 +1,7 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: 8a0b377afccdbf4d270c11cdf0d06d404d253028
+translatedFrom: 143ec381e708e81fe0dca8c2254e879cd4d6d4a0
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -10,7 +10,7 @@ sidebar:
 You took a snapshot before the upgrade. How would you recover the next two hours of orders on the previous version? Budget time for a separate cluster and identify a source for replaying writes after the snapshot.
 
 :::note[Scope]
-- This recovery plan covers self-managed Elasticsearch upgrades from 8.19.x to 9.5.x or 9.6.0. The upgrade paths, snapshot restore requirements and known issues were checked on December 21, 2026.
+- This recovery plan covers self-managed Elasticsearch upgrades from 8.19.x to 9.5.x or 9.6.0. The upgrade paths and snapshot restore requirements were checked on December 21, 2026, and the known issues again on December 26, 2026.
 - The [November 30, 2026 test summary](https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md) for Elastic Cloud Hosted 9.5.5 records a narrower snapshot than the one in the [preflight commands](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console). It included a lab data stream and feature states. The restore was skipped to protect the shared Kibana saved objects. Individual responses were unavailable for review.
 - The [Hosted 9.6.0 tokenizer check](#known-issues-in-9x) was separate from two local single-node runs. Each local run restored a snapshot on 8.19.10 and then upgraded to 9.6.0. Neither run tested recovery of orders received after the upgrade.
 :::
@@ -25,7 +25,7 @@ Check version and restore constraints before planning recovery ([Upgrade Elastic
 - Once even one node is on the target version, the cluster can make changes that cannot be undone, so an upgrade you start has to be finished through the last node.
 - If you have to stop partway, the existing cluster cannot go back to the old version. You have to build a new, empty cluster on the old version and restore from the pre-upgrade snapshot.
 - Snapshots cannot be restored to an older version of Elasticsearch ([Snapshot compatibility](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore#snapshot-restore-version-compatibility)). A snapshot taken on 9.x cannot be restored to an 8.x cluster.
-- Kibana converts saved objects to a new format during the upgrade. Going back to the earlier Kibana version needs the `kibana` feature state from the pre-upgrade snapshot.
+- Kibana converts saved objects to a new format during the upgrade. Going back to the earlier Kibana version needs the `kibana` feature state from the pre-upgrade snapshot ([Upgrade Kibana](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana)).
 
 ## Comparing rollback alternatives
 
@@ -48,7 +48,7 @@ With Kafka, record the [replay position and retention deadline for each partitio
 
 ### Which features will the recovery cluster have?
 
-The [self-managed subscription matrix, pages 3 and 5](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf) includes the snapshot and restore APIs and SLM starting at Basic. Platinum and Enterprise include CCR, but a 9.x leader still cannot replicate orders to an 8.19 follower. Keep the source orders and replay positions available for recovery on the earlier version.
+The [self-managed subscription matrix, page 3](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf) includes the snapshot and restore APIs and SLM starting at Basic. The [current subscription page](https://www.elastic.co/subscriptions) lists CCR for Platinum and Enterprise, but a 9.x leader still cannot replicate orders to an 8.19 follower. Keep the source orders and replay positions available for recovery on the earlier version.
 
 Check the [subscription requirements for remote searches](https://www.elastic.co/subscriptions) on self-managed clusters. Basic covers `_search` with the legacy certificate model. The advanced API key model and cross-cluster ES|QL require Enterprise. Only existing customers can renew or expand Platinum subscriptions.
 
@@ -140,7 +140,7 @@ Use the [known issues for the target patch](https://www.elastic.co/docs/release-
 
   In [two separate local runs](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis), each on a fresh Elasticsearch 9.6.0 node, both patterns returned the same tokens in standalone analysis and through their respective new indices. Both indices reached green. You still need to check whether the existing indices reopen after an upgrade.
 - **`term` filter with an expensive clause**: in a bool query, when the value of a `term` filter is missing from a segment but sorts between values that are present, 9.x no longer skips the other required clauses for that segment. With an expensive sibling such as a `wildcard` with a leading wildcard or a `query_string`, searches can be much slower than on 8.19. A `terms` query with a single value skips the segment as 8.19 did. This defect also came with the Lucene 10 upgrade. When you compare representative query latency in the rehearsal, include queries of this shape.
-- **Cluster state encryption password**: listed from 9.5.0. Once the encryption key exists, a node without the password (`cluster.state.encryption.active_password_id` and the matching `cluster.state.encryption.password.<id>`) cannot write cluster state to disk. Running `POST _nodes/reload_secure_settings` before every node's keystore has the password can cause it. The error message contains `cannot wrap PEK for disk`.
+- **Cluster state encryption password**: listed from 9.5.0 and fixed in 9.5.9 and 9.6.1. Once the encryption key exists, a node without the password (`cluster.state.encryption.active_password_id` and the matching `cluster.state.encryption.password.<id>`) cannot write cluster state to disk. Running `POST _nodes/reload_secure_settings` before every node's keystore has the password can cause it. The error message contains `cannot wrap PEK for disk`.
 
 ### Rehearsal
 
@@ -154,13 +154,12 @@ This sequence applies when you replace nodes yourself in a self-managed deployme
 flowchart TB
   M["Monitoring cluster<br/>remote clusters"] --> E["Elasticsearch<br/>frozen, cold, warm, hot, other data,<br/>nodes that are neither data nor master, then master-eligible"]
   E --> K["Kibana<br/>stop all instances, then start them together"]
-  K --> A["APM"]
-  A --> F["Agents running Fleet Server"]
+  K --> F["Agents running Fleet Server<br/>and APM, if used"]
   F --> G["Agent, Beats, Logstash"]
   G --> C["Application clients"]
 ```
 
-Upgrade Elasticsearch nodes one at a time. Assign a node with multiple roles to the first group that applies. Data nodes first, in tier order (frozen, cold, warm, hot, other data), then nodes that are neither data nor master (ml, ingest, coordinating, transform, remote_cluster_client), and master-eligible nodes last. Nodes on the new version can join a cluster with an old-version master, but old-version nodes may not be able to join a cluster with a new-version master. If you break the order, errors such as `cannot allocate replica shard to a node with version [x] since this is older than the primary version [y]` can continue until the upgrade is finished ([Nodes upgrade order](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch#upgrade-order)).
+Upgrade Elasticsearch nodes one at a time. Assign a node with multiple roles to the first group that applies. Data nodes first, in tier order (frozen, cold, warm, hot, other data), then nodes that are neither data nor master (ml, ingest, coordinating, transform, remote_cluster_client), and master-eligible nodes last. Nodes on the new version can join a cluster with an old-version master, but old-version nodes may not be able to join a cluster with a new-version master. If you break the order, various errors can continue until the upgrade is finished. Within a data tier, shard allocation errors such as `cannot allocate replica shard to a node with version [x] since this is older than the primary version [y]` can also appear until more nodes in that tier are upgraded ([Nodes upgrade order](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch#upgrade-order)).
 
 Upgrade Kibana after Elasticsearch, to the same version. It does not support rolling upgrades, so stop every old-version instance and then start the new version ([Upgrade Kibana](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana)).
 
@@ -209,7 +208,7 @@ Restoring an 8.x snapshot directly into a 9.x cluster is not a shortcut around t
 
 ## Choosing a patch version
 
-The default is the latest patch of the target minor. But if the latest patch has only just come out, check the known issues first. There have been real cases where a particular patch had a serious problem and the advice was to go straight to the next patch. The criteria for choosing a version are in [choosing a version in 09](../09-security-advisory/#choosing-which-version-to-go-to).
+The default is the latest patch of the target minor. But if the latest patch has only just come out, check the known issues first. For example, the [known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues) give a temporary workaround for `s3` repository errors with storage not fully compatible with Amazon S3 after upgrading to 9.5.5: upgrade to at least 9.5.6 and change a client setting. The criteria for choosing a version are in [choosing a version in 09](../09-security-advisory/#choosing-which-version-to-go-to).
 
 ## ECH, ECE and ECK
 
@@ -225,7 +224,7 @@ The [test script](https://github.com/Munsik/engineering-notes/blob/1bcd54f87ec8d
 
 On each of two fresh volume pairs we snapshotted 12 documents and Kibana feature state. We deleted the Data View, stopped Kibana and deleted the index. The restore request on 8.19.10 took 0.50 / 0.61 s with 11/11 successful shards each time. After upgrading on the same data volume, the cluster UUID, sequence 0–11 and `fixture*` Data View matched.
 
-We timed the 9.6.0 containers separately from startup. Elasticsearch passed its health check in 12.22 / 10.83 s. Kibana was available in 16.16 / 12.96 s. The [test notes](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/README.md) report a 45-second timeout while creating the index in a pilot. The pilot JSON contains only 8.19.10 startup data. We stopped competing experiments and raised the timeout to 120 seconds, so the cause remains uncertain. For gaps or delays inspect shard recovery and saved object migration logs. This single-node rehearsal with security disabled does not measure production downtime, rolling upgrades or a return to the old version after upgrading.
+Measured from the start of each 9.6.0 container, Elasticsearch passed its health check in 12.22 / 10.83 s. Kibana was available in 16.16 / 12.96 s. The [test notes](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/README.md) report a 45-second timeout while creating the index in a pilot. The pilot JSON contains only 8.19.10 startup data. We stopped competing experiments and raised the timeout to 120 seconds, so the cause remains uncertain. For gaps or delays inspect shard recovery and saved object migration logs. This single-node rehearsal with security disabled does not measure production downtime, rolling upgrades or a return to the old version after upgrading.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [major1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major1.json) · [major2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major2.json) · [major-timeout.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major-timeout.json)
 
