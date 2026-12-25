@@ -577,3 +577,5 @@ ingest/05-count-reconciliation.md	C13,C26,C42	E	batch106-review.md · 수치 34�
 ml/anomaly-detection/01-job-design.md	C21,C42,C44	E	batch106-review.md · 외부 27개 URL과 링크 59건을 대조해 두 문장의 근거를 고쳤다. 사실 문장 80묶음과 실습 수치를 재확인했다. 다른 장에 기대던 네 문장은 조정자가 대조했다.
 change/10-data-migration.md	C42	E	batch107-review.md · 링크 없는 문장을 포함한 72행을 공식 문서와 저장 원본으로 대조했다. 재색인 대상 생성 경위를 실험 코드에 맞추고 복원 뒤 mapping 유지는 restore-gate 원본으로 확인했다.
 ingest/01-choose-collector.md	C21,C26,C42,C44	E	batch107-review.md · 외부 33개 링크와 링크 43건, 사실 문장 64행을 대조해 구독 등급·Kafka 조건·예시 관계를 고쳤다. 요점이 한영 일치하고 31b 진단이 두 회차 N이며 gemma4:latest 한국어 제한 단답만 Y다. 모델 대리 결과이며 실제 독자 시험은 아니다.
+ml/anomaly-detection/02-bucket-span-and-data.md	C21,C26,C42,C43,C44	E	batch108-review.md · 외부 30개 링크와 링크 39곳, 기본값 27건, 사실 문장 46행을 대조해 공식 설명과 어긋난 네 곳을 고쳤다. 영어 요점의 보류 표현을 한국어에 맞췄고 설명형과 31b 진단이 두 회차 Y다. gemma4:latest 단답만 다르다. 모델 대리 결과이며 실제 독자 시험은 아니다.
+data/04-shards-and-bulk.md	C13,C21,C42,C43,C44	E	batch108-review.md · 수치 76건을 저장 원본에서 두 번 재집계하고 오프라인 검사 여덟 개를 두 번 통과했다. 없는 ILM 응답의 범위를 본문에 밝히고 샤드 배치 문장을 원본에 맞췄다. 외부 49개 링크와 기본값 23건, 사실 문장 89행을 대조했고 main 링크를 고정했다.
