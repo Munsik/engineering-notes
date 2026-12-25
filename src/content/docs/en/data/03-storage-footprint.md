@@ -1,7 +1,7 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: c5080169e21738b9735bdd805e24dc958e669c8d
+translatedFrom: bee220cbcc6b3c45278707923baa654f52d84158
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -36,7 +36,7 @@ Commonly quoted figures and what each one was compared with:
 | `index.codec` in the [General index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules) documentation | Up to about 28% | `best_compression` versus the `default` codec |
 
 So the same logsdb looks like a big saving against the `default` codec and a much smaller one against an index that already uses `best_compression`.
-The built-in `logs@settings` component template also sets `index.codec: best_compression` (checked with `GET _component_template/logs@settings` on local 9.5.5 and 9.6.0 nodes). For integration templates and your own templates, it depends on how they were set up, so check the actual `index.codec` of the backing indices first. If your standard index stores the original source with `best_compression`, use `std-bc` as the baseline in the size comparison.
+Check the [effective settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-settings) on the backing index receiving your logs with `include_defaults=true`. If a standard index stores the original source with `best_compression`, use `std-bc` as the baseline in the table below.
 
 ## Four structures that take up space
 
@@ -51,7 +51,7 @@ A log document is stored on disk in several forms.
 
 Each setting shrinks a different structure.
 
-- `best_compression`: switches stored fields compression from LZ4 to ZSTD. It moved from DEFLATE to ZSTD in 8.16 ([LogsDB storage evolution](https://www.elastic.co/observability-labs/blog/elasticsearch-logsdb-storage-evolution)). The other structures are unchanged.
+- The default [`index.codec`](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules) uses LZ4 for stored fields. `best_compression` uses ZSTD. If you switch codecs on an existing index, older segments use the new codec only after they merge.
 - synthetic `_source`: does not store the original JSON and rebuilds it from doc values and stored fields at read time ([_source field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field#synthetic-source)).
 - In this trial, `logsdb` used `best_compression`, synthetic `_source`, and sorting on `host.name` and `@timestamp`. Depending on the subscription, Elasticsearch may store the original source. If `host.name` is unavailable for sorting, only `@timestamp` remains in the default sort ([settings and exceptions](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure)).
 - With `logsdb_columnar`, the `keyword` fields in this test used doc values without an inverted index by default. Elasticsearch flattens ordinary objects ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)).
@@ -190,7 +190,7 @@ I indexed the same document with four settings and read it back with a search. T
 9.5.5 and 9.6.0 gave the same results. Raw results are in [`results/9.6.0/fidelity.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/fidelity.json).
 
 - With the `logsdb` default of `index.mapping.synthetic_source_keep: arrays`, this document retained the IP order, duplicates, and pairs in `links`. The dotted key `service.name` became an object. The [array setting](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#logsdb-synthetic-source) does not guarantee an exact copy of every object structure.
-- Enabling only synthetic `_source` on a standard index leaves the keep default at `none`, so the IP array was sorted and its duplicates removed. Fields where order and duplicates carry meaning, such as DNS answers, change this way.
+- In `std-syn`, a standard index with [default synthetic source settings](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field), the IP addresses came back sorted and deduplicated. Synthetic source follows the field names in the mapping. Dynamic mapping treats dots as object boundaries by default. Within an object with `subobjects` disabled, dots remain part of the field name.
 - `logsdb_columnar` cannot restore the pairing inside object arrays and drops unmapped content. It also rejects the options that keep the original for a single field (`synthetic_source_keep`, `store: true`). Object arrays where pairing matters must be mapped as `nested` ([What columnar `_source` preserves](https://www.elastic.co/docs/reference/elasticsearch/columnar#columnar-source-fidelity)).
 
 If anything reads `_source` verbatim, check these differences before switching. Typical examples are reindex jobs, scripts that read the original with dotted keys such as `params._source['a.b']`, and integrations that pass the original document to another system unchanged.
@@ -198,6 +198,8 @@ If anything reads `_source` verbatim, check these differences before switching. 
 In a [separate 9.6.0 trial test](https://github.com/Munsik/engineering-notes/tree/3b2e86b36a6b2c281aa28abbcb77e6cdf39aa63b/labs/editorial-103/ids-and-source), we wrote `["b","a","b"]` to two keyword fields, `route` and `tags`, in standard indices. In both runs, GET returned the original arrays with stored source and `["a","b"]` for both fields with synthetic source. Setting `synthetic_source_keep: all` on `route` restored only that field. Defer the switch if an application also relies on the order of `tags`. This test did not use the default array settings for logsdb.
 
 [When to switch storage modes](#key-takeaway)
+
+If you reconstruct a request path, check which duration belongs to each hop. In [two runs on self-managed 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/9c86b0f0067b5e6ea42123b8637f2a9cf3454768/labs/editorial-103/objects-and-receipts), we indexed two hops in a standard index, first `z` at 10 ms and then `a` at 90 ms. With the default synthetic source behavior, the names came back as `[a, z]` and the durations as `[10, 90]`. Joining by position would assign 10 ms to `a`. Storing the original source or setting [`synthetic_source_keep: all`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field) on the `hops` object with synthetic source preserved both pairs in order in both runs. Measure the extra storage separately.
 
 ## What changes with the license and the index template
 
@@ -321,13 +323,13 @@ Suppose a vacant first slot means no one is assigned. In [two tests on self-mana
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If a change in array order or key structure breaks an application, put the switch to LogsDB on hold even if it saves space.** In the `logsdb` search result, the DNS answers kept their order. A top-level lookup for `"service.name"` would miss the value inside the `service` object.
+**Put the LogsDB migration on hold and keep the original source if a change in array order or key structure breaks an application.**
 
-Index the same logs under your current and proposed settings. Record and compare each application’s output, such as the route it selects or the value it reads. If the results differ, keep stored `_source`. Reconsider the switch only when every application returns the expected results under both configurations.
+First, have app owners compare both configurations with the same logs. Record the values each app reads and the routes it selects. In a search test, `logsdb` preserved DNS answer order but moved `"checkout"` from the top-level key `"service.name"` into the `service` object. If the app handles both forms as expected, that change alone needn’t block migration.
 
-If you already store the original source with `best_compression`, don’t budget for a 64.8% reduction. In the second `base` run on a 9.6.0 trial license, `logsdb` used 117.90 bytes per document. That was 64.8% less than the default codec (334.79 bytes) and 44.8% less than `best_compression` (213.43 bytes).
+To check whether you can double retention, have the operations team record the effective `index.codec` and `_source` mode and measure primary bytes per document with identical input and merge conditions. If daily document counts and bytes per document for each configuration stay constant, the candidate must use at most half the current space per document.
 
-Before setting your budget, record the effective `index.codec` and `_source` mode for both configurations. Measure bytes per document under the same merge conditions. Use the current configuration’s bytes per document as the denominator when calculating savings. At a constant daily document count and fixed bytes per document for each configuration, saving 44.8% falls short of the 50% needed to double retention in the same primary storage space.
+In run 2 on a 9.6.0 trial license, `logsdb` saved 64.8% over the default codec on synthetic `base` logs. If you already store the original source with `best_compression`, use that baseline instead. Savings fell short on `base` (44.8%) and met the target on `fields200` (52.4%). Reconsider migration once every app returns the expected results and representative logs meet the storage target.
 
 </aside>
 

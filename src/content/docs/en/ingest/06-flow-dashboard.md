@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: c5080169e21738b9735bdd805e24dc958e669c8d
+translatedFrom: bee220cbcc6b3c45278707923baa654f52d84158
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -35,7 +35,7 @@ We withdrew the UDP loss estimate and the claim about where events went missing 
 | Elasticsearch | Document growth per data stream, indexing rate | Failure store count, `_ignored` rate | The data stream itself, Stack Monitoring |
 | Delay | `event.ingested` - `@timestamp` | | The data stream itself |
 
-The pipeline data stream of the Logstash integration collects flow metrics under `logstash.pipeline.total.flow` (`current` and `last_1_minute` of `input_throughput`, `worker_utilization`, `worker_concurrency` and `queue_backpressure`) (per the field definitions of the `logstash` package in elastic/integrations). The flow metrics themselves come from the Logstash node stats API ([Tuning and profiling Logstash performance](https://www.elastic.co/docs/reference/logstash/tuning-logstash)).
+Under `logstash.pipeline.total.flow` in the [Logstash integration’s pipeline fields](https://www.elastic.co/docs/reference/integrations/logstash), look for `input_throughput`, `worker_utilization`, `worker_concurrency` and `queue_backpressure`. Each has a current value (`current`) and a value for the last minute (`last_1_minute`).
 
 ## What the built-in screens can do
 
@@ -114,7 +114,7 @@ FROM logs-*
 | SORT silent_min DESC
 ```
 
-This query estimates how many events the Agent’s output destination acknowledged in each five-minute interval. When that destination is Logstash, an ACK confirms receipt by Logstash. Check Elasticsearch separately to verify storage.
+In this five-minute example, the Agent line in P1 estimates [how many events the output destination acknowledged](https://www.elastic.co/docs/reference/beats/filebeat/understand-filebeat-logs). If Logstash sent the acknowledgments (ACKs), check Elasticsearch separately to verify storage. For UDP receives, check the increase in `received_events_total` on the [Filebeat input](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp) over the same interval.
 
 ```sql
 TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
@@ -140,7 +140,9 @@ TS metrics-logstash.pipeline-*
 | SORT t
 ```
 
-Worker utilization and backpressure per Logstash node. Both are gauges, so use `FROM` and `AVG`.
+P4 averages worker utilization and the time inputs spend trying to push events into the queue (`queue_backpressure`) over five minutes per host. The chart shows only worker utilization.
+
+If a host runs several pipelines, the average blends their samples. To break the results down by pipeline, append `, logstash.pipeline.name` to the `BY` clause below. If `queue_backpressure` keeps climbing above [that pipeline’s usual level](https://www.elastic.co/docs/reference/logstash/tuning-logstash), check its filters and outputs first.
 
 ```sql
 FROM metrics-logstash.pipeline-*
@@ -176,6 +178,10 @@ We ran this query on the synthetic 9.6.0 data below. The fields were checked aga
 - When `duplicates` rises, trace repeated document IDs. Both retries and source replay can produce them. Compare output latency with retry records and the sender’s ledger for the same window before attributing a cause.
 - If `toomany` rises, look for HTTP 429 responses in the same interval. Check the [rejection reason](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests), write queue and indexing pressure before adding capacity.
 - `dropped` counts events the Agent gave up sending after a permanent error. One example is a mapping conflict when writing directly to a data stream without a failure store ([02](../02-where-to-parse/#where-failed-documents-go)). Beats also counts documents sent to the failure store as `output.events.failure_store`, but package 2.9.6 has no definition for this field. Count failure store documents with the `::failures` query in the panel definitions.
+
+A single missing timestamp can put a healthy source on P7’s list. In [two runs on self-managed 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/9c86b0f0067b5e6ea42123b8637f2a9cf3454768/labs/editorial-103/objects-and-receipts), we assigned two arrivals to each of hosts A and B in one dataset, at 08:44 and 08:59 UTC. We evaluated the query as of 09:00. Clearing only the timestamp on B’s 08:59 document made B appear silent for 16 minutes. Clearing both timestamps removed B from the table. The table was still empty after we restored both timestamps.
+
+If you can identify documents by sender ID for that interval, compare `COUNT(*)` with `COUNT(event.ingested)` by host before filtering on arrival time. B always had two documents. The count with timestamps went from 2 to 1 to 0 and back to 2. If the counts differ, leave the gap unconfirmed and check where the pipeline assigns timestamps.
 
 ## Alerting on gaps
 
@@ -248,7 +254,9 @@ With one Logstash node stopped, we sent 8,000 events per second in each run. Del
 | 1 | 38,520 | 40,120 | 38,520 | 60.19% |
 | 2 | 50,063 | 51,663 | 50,063 | 78.22% |
 
-Each run stored 1,600 extra copies. Calculating the gap from distinct counts gives `(50,063 − 38,520) ÷ 64,000 × 100`, or 18.04 percentage points. These totals cannot locate the missing events.
+Filebeat’s final `duplicates` count on its output to Logstash was zero in both runs. Yet in each run, 1,600 sender IDs appeared twice in the [stored ID list](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results). In the first run, subtracting stored documents from successful sends gives a gap of 23,880. At that point, 25,480 sent IDs were still missing.
+
+Calculating the delivery gap between runs from distinct counts gives `(50,063 − 38,520) ÷ 64,000 × 100`, or 18.04 percentage points. These totals cannot locate the missing events.
 
 The [Filebeat output](https://www.elastic.co/docs/reference/beats/filebeat/understand-filebeat-logs) counter `failed` reached 3,200 in both runs. On the same route at 500 events per second, it reached 130 and 260 even though every ID arrived in both runs. Failed sends can be retried, so keep them separate from missing IDs. Zero receives leave ACK coverage undefined. Check the output backlog when coverage is low. When coverage is high but delivery is low, compare sender, receiver and storage records.
 
@@ -263,11 +271,11 @@ In [two synthetic scenarios](https://github.com/Munsik/engineering-notes/tree/6d
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**When collector input and Elasticsearch indexing throughput both fall, check the source’s successful send count for the same interval before adding collectors.** Both numbers can fall simply because the source sent fewer events.
+**When collector input and Elasticsearch indexing throughput both fall, hold off on adding collectors and check the source’s successful send count for the same interval first.**
 
-If sends fell too, check the source’s job schedule. If sends held steady but the collector received fewer events, inspect the delivery path and collector input. If the receive count held steady while the queue kept filling, check how fast the output destination was processing events.
+If sends fell too, check the source’s job schedule. If sends held steady but receives fell, inspect the delivery path and collector input. If receives held steady while the queue kept filling, check the output destination first. Reconsider adding collectors if the input repeatedly hits capacity under the same load while the network and output still have headroom.
 
-In two high-load trials with one Logstash node stopped, ACKs covered 100% of received events, yet storage held only 60.19% and 78.22% of the IDs sent successfully. Even if the silence table is empty, check the last arrival for each registered source and match IDs from the original send window against stored IDs. Without sender records, leave completeness unverified. Name an owner and set a time to check again. At that point, separate IDs that arrived late from those still missing.
+In two high-load trials with one Logstash node stopped, ACKs covered 100% of received events, yet storage held only 60.19% and 78.22% of the IDs sent successfully. Even if the silence table is empty, the on-call engineer should check the last arrival for each registered source and match IDs from the original send window against stored IDs. Leave completeness unverified if sender records are unavailable or any IDs are still missing from storage. Name an owner and set a time to check again. At that check, separate late arrivals from IDs still missing.
 
 </aside>
 
