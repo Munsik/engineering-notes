@@ -612,3 +612,8 @@ ingest/08-fleet-at-scale.md	C12,C13	P	batch116-review.md · 이미지 교체가 
 ml/anomaly-detection/07-scenarios.md	C06,C21,C26,C42,C43,C44,C45	E	batch117-review.md · 배포별 GA와 Serverless 미시험, 원본 없는 ECH 관찰의 태그 근거 대체, detector별 예측값, 화면 환경, 요점의 두 회차 표현을 바로잡았다. 31b 단답·설명형이 기대 Y와 같다.
 ml/anomaly-detection/10-operating-loop.md	C21,C26,C42,C43,C44	E	batch117-review.md · 링크 28개와 전 문장을 대조했다. 9.5.5 요약 범위, 영어 두 차례, Run Workflow·정밀도 시험 출처, 실험 단계 범위, 삭제 기록 표현을 바로잡았다. 31b 단답·설명형이 기대 N과 같다.
 ml/anomaly-detection/10-operating-loop.md	C12,C13	P	batch117-review.md · ECH 9.5.5 측정이 요약 기록 하나이고 replay/verdict 두 회차는 같은 노드에서 실행했다.
+ml/anomaly-detection/11-many-jobs.md	C21,C42,C43,C44	E	batch118-review.md · 링크 32개와 전 문장을 대조했다. 운영자 권한 근거, 화면 위치와 480개 구성, 한국어 요점의 동시 시작 한도 용어를 바로잡았다.
+ml/anomaly-detection/11-many-jobs.md	C12,C13	P	batch118-review.md · 9.5.5 할당·재열기·설정 거부는 한 번의 요약이고 콘솔 요청별 원본이 없다.
+ml/anomaly-detection/11-many-jobs.md	C26	P	batch118-review.md · 한영 요점은 같지만 기대 Y인 전이 질문에 31b 단답이 개정 전후 한국어 N이었다.
+search/02-query-dsl.md	C21,C26,C42,C43,C44	E	batch118-review.md · 링크 42개와 문장 149개를 대조했다. 캐시 기본값 범위, D·I 단일 실행, 템플릿 기대값, 라이선스 표기를 바로잡았다. 31b 단답·설명형이 기대 Y와 같다.
+search/02-query-dsl.md	C12,C13	P	batch118-review.md · D·I 단일 실행, F 한 묶음, J 일부 두 회차이고 ECH I·J 코드와 9.5.7 응답 원본이 없다.
