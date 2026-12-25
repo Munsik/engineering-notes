@@ -582,3 +582,6 @@ data/04-shards-and-bulk.md	C13,C21,C42,C43,C44	E	batch108-review.md · 수치 76
 ml/anomaly-detection/03-memory-and-scale.md	C13,C21,C42,C43,C44	E	batch109-review.md · 수치 13개를 저장 원본에서 두 번 재집계하고 오프라인 검사를 두 번 통과했다. 구독표 근거 행을 바로잡고 집계 입력 문장에 공식 문서를 연결했다. 외부 21개 URL, 사실 문장 약 57개, 기본값 21건을 대조했다.
 ingest/02-where-to-parse.md	C21,C42,C43,C44	E	batch109-review.md · 외부 35개 링크와 링크 문장 36곳, 기본값 29건, 사실 문장을 대조해 재실행 방지 범위와 타입 충돌·필드 한도 문장을 좁혔다.
 ingest/02-where-to-parse.md	C13	P	batch109-review.md · 재처리 실험의 항목별 bulk 응답, 실패 ID, 문서별 변환 전후 값, 9.5.5 버전 응답, Streams 화면 원본이 없다. 저장된 9.6.0 실패 기록 두 회차가 바이트까지 같다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C21,C42,C43,C44	E	batch110-review.md · 외부 34개 URL, 기본값 31건, 사실 문장 75행, 수치 16건을 대조했다. 되돌리기의 job 닫기 조건을 API 경로로 좁혀 공식 문서를 연결하고 영어 exclude_frequent 표현을 문서에 맞췄다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C26	P	batch110-review.md · 한영 요점은 같지만 기대 Y인 전이 질문에 31b 진단이 한국어 U, gemma4:latest 설명형이 한영 U였다. 105회차 판정 조건을 충족하지 못했다.
+search/01-query-languages.md	C21,C26,C42,C43,C44	E	batch110-review.md · 외부 링크와 기능표 모든 셀, 기본값, 사실 문장, 수치 12건을 대조했다. 대시보드·SLO 범위를 좁히고 Security 규칙 문서 3개, Watcher Serverless 미지원, 시간대 설정 9.6 조건을 반영했다. 원 기록 없는 모의 시험은 코드 동작으로 좁혔다. 요점 편집 대조와 31b 진단이 한영 N이다.
