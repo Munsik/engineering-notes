@@ -1,7 +1,7 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: c1cbe1d7ba1cbf28896bec8296ba6890487d6449
+translatedFrom: e06b425f3c782668a79112337b603cac26532812
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
@@ -10,13 +10,13 @@ sidebar:
 Operators have stopped receiving Track-out logs from line 2, which record production completions. Before requesting an equipment interface restart, the night operator checks the manufacturing execution system (MES) ledger. Did it keep recording completions on line 2 during the gap?
 
 :::note[Scope]
-- Elasticsearch and Kibana 9.x. The Workflow examples target 9.5 and later. Differences in 9.4 are listed in [feature status](#feature-status).
-- The official documentation and API reference were rechecked in November 2026. The structure of Kibana's prebuilt jobs and alert documents comes from the main branch of [elastic/kibana](https://github.com/elastic/kibana), and workflow conventions follow the examples in [elastic/workflows](https://github.com/elastic/workflows).
+- The approval design targets Elasticsearch and Kibana 9.5–9.6. See [feature status](#feature-status) for version differences. Workflows is generally available, but the approval step used in the 9.6.0 test is in preview.
+- We reviewed the documentation and API reference in November 2026 and rechecked the APM detectors, workflow release stages and execution privileges on December 25. The structure of Kibana's prebuilt jobs and alert documents comes from the main branch of [elastic/kibana](https://github.com/elastic/kibana), and workflow conventions follow the examples in [elastic/workflows](https://github.com/elastic/workflows).
 - The design uses a fictional production network. Index names, field names and thresholds are illustrative. The measured subset is identified below.
 - The full Workflow YAML is in [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/anomaly-detection/manufacturing) in the repository.
 - Two jobs ran the four A2 detectors on Elastic Cloud Hosted (ECH) 9.6.0. Their results supplied the inputs for six runs of a shorter approval workflow.
 
-The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. [Elastic Workflows](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting) requires Enterprise on both deployments. (December 22, 2026)
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. [Elastic Workflows](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting) requires Enterprise on both deployments. Existing self-managed Platinum subscribers can renew or expand their subscriptions. New customers cannot buy that tier. (December 25, 2026)
 :::
 
 [Key takeaway](#key-takeaway)
@@ -101,10 +101,10 @@ For a stalled receiver with normal CPU usage, start with count drops. If mainten
 | 8 | How far to use AI | None / classification and summary (`ai.prompt`) / agent investigation (`ai.agent`) / automatic action | Classification and summary with `ai.prompt` | Operators can check the evidence collected by the workflow separately from the AI interpretation. [Step 4](#step-4-first-pass-ai-analysis) | Once classification is stable and deeper investigation is needed, `ai.agent` |
 | 9 | If AI fails | Fail the workflow / continue | Continue and hand it to a person as `needs_review` | An AI outage must not bury the detection itself. [Step 4](#step-4-first-pass-ai-analysis) | None |
 | 10 | Whom to call, and when | Always / based on AI classification / never | Only when AI classifies it as `service_degradation`, `line_stop_risk` or `needs_review` | Reduces alert fatigue but still hands anything unclear to a person. [Steps 6 to 9](#steps-6-to-9-branching-human-judgment-follow-up) | Call every time if AI classifications and human decisions often disagree |
-| 11 | How to get a decision | `waitForInput` / `waitForApproval` | `waitForInput` for the decision, `waitForApproval` only for high-impact actions | The decision has four options and needs a note and an end time. For actions that only need yes or no, approval is simpler. | On 9.4, use `waitForInput` for approvals too |
+| 11 | How to get a decision | `waitForInput` / `waitForApproval` | `waitForInput` for the decision, `waitForApproval` only for high-impact actions | The decision has four options and needs a note and an end time. For actions that only need yes or no, approval is simpler. | On 9.4, hold the restart until you verify the approver and device |
 | 12 | Send approval links outside Kibana? | Slack links / inside Kibana only | Decision requests go to Slack, approval responses happen only inside Kibana | External response links can be clicked without signing in, and the official documentation advises against using them for high-impact actions. | Steps that only need a notification |
 | 13 | If nobody responds | Wait forever / fail after a timeout | Decision 4h, approval 1h, whole run 8h | Keeps waiting runs from piling up. Failures are reported by a separate workflow. [When nobody responds](#when-nobody-responds) | Adjust to the shift schedule |
-| 14 | Whose privileges it runs with | A personal account / a service account | Save the rule with a service account | An alert workflow runs with the privileges of the user who last saved the rule. [Permissions](#permissions) | Save the rule again when the owner or privileges change |
+| 14 | Execution identity | Rule editor / assigned service account | Save the rule as an operations user in this example | Without an assigned service account, an alert run uses the privileges of the last user to save the rule. [Permissions](#permissions) | Verify the execution identity when ownership or roles change |
 | 15 | Concurrency limit | None / per job / global | None | With a concurrency limit on a workflow that waits for human responses, the next alert can be delayed or dropped depending on how waiting runs are counted. [Concurrency](#concurrency) | When the same job alerts repeatedly at short intervals |
 | 16 | Record downtime | Shared or dedicated calendar | Use the shared calendar only when all targets stop | A line name in the description does not narrow the scope. | Hold the shared update during partial maintenance |
 
@@ -779,7 +779,7 @@ PUT _ml/anomaly_detectors/mes-log-heartbeat-drop
 
 - In Kibana **Applications**, go to **Anomaly detection** → **Create Job** → choose the environment. One job is created per environment, and it starts training on the most recent four weeks of data ([APM and ML](https://www.elastic.co/docs/solutions/observability/apm/machine-learning)).
 - Service health indicators appear only for transaction types `request` and `page-load`.
-- The transaction count drop (low count) detector is included in APM jobs created from Elastic Stack 9.6 (GA). Jobs created earlier do not have it, and adding it means deleting and recreating the environment's APM job (existing results and models are lost). Closing it is not enough. After recreating it, select low transaction count under **Detector types** in each existing APM anomaly rule and save, or no alert fires. On 9.5 and earlier, or if recreating the job is hard, A2 fills the gap ([Detect low transaction counts](https://www.elastic.co/docs/solutions/observability/apm/machine-learning#apm-ml-low-transaction-count)).
+- New APM transaction jobs include the `low_count` detector as of Elastic Stack 9.6 (GA). Upgrading leaves existing jobs unchanged. Check `analysis_config.detectors` first. Keep the job if the detector is present. Adding it to an environment that lacks it requires deleting and recreating the job, which discards its history and model. In each existing APM anomaly rule that should alert on drops, select low transaction count under **Detector types** and save. On 9.5 or earlier, or if you need to preserve the model, investigate key transactions separately with A2 below ([Detect low transaction counts](https://www.elastic.co/docs/solutions/observability/apm/machine-learning#apm-ml-low-transaction-count)).
 
 ### A2. Key MES transactions `mes-apm-key-tx`
 
@@ -1186,25 +1186,27 @@ sequenceDiagram
 
 ### Feature status
 
+These release stages reflect the documentation checked on December 25, 2026. GA means generally available. We did not run this design on Serverless.
+
 | Feature | Elastic Stack | Elastic Cloud Serverless | Source |
 | --- | --- | --- | --- |
-| Workflows, alert trigger, workflow settings | Preview in 9.3, GA from 9.4 | GA | [Workflows](https://www.elastic.co/docs/explore-analyze/workflows), [Alert triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/alert-triggers) |
-| `ai.prompt`, `ai.agent` | Preview in 9.3, GA from 9.4 | GA | [AI steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) |
+| Workflows, alert trigger, workflow settings | GA from 9.4 | GA | [Workflows](https://www.elastic.co/docs/explore-analyze/workflows), [Alert triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/alert-triggers) |
+| `ai.prompt`, `ai.agent` | GA from 9.4 | GA | [AI steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) |
 | `ai.classify`, `ai.summarize` | GA from 9.4 | GA | [AI steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) |
 | `waitForInput` | GA from 9.4. The step's `timeout` and `channels` are preview from 9.5 | GA (`timeout` and `channels` are preview) | [waitForInput](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input) |
 | `waitForApproval` | Preview from 9.5 | Preview | [waitForApproval](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval) |
 | HITL external channels (Slack response links) | Preview from 9.5 | Preview | [Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop) |
 | Concurrency `queue` strategy | GA from 9.5 | GA | [Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings) |
-| `workflows.failed` trigger | Preview in 9.4, GA from 9.5 | GA | [Event-driven triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/event-driven-triggers) |
+| `workflows.failed` trigger | GA from 9.5 | GA | [Event-driven triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/event-driven-triggers) |
 
 | Item | 9.4 | 9.5 and later |
 | --- | --- | --- |
 | Default timeout of wait steps | `waitForInput` has no default timeout. Limit it with `settings.timeout`. | `waitForInput` 72 hours, `waitForApproval` 24 hours. Without a response, the step fails. |
 | `waitForInput` response path | `steps.review.output.decision` | `steps.review.output.response.decision`, responder in `output.respondedBy` |
 | Liquid in top-level fields of AI steps (`connector-id` and others) | Not evaluated, so write the value directly. | Evaluated. |
-| Model used when `connector-id` is omitted | The default AI connector | The model set per step in Feature Settings, otherwise the default AI connector |
+| Model used when `connector-id` is omitted | The default AI connector | The first available model assigned to the step in Feature Settings, otherwise the default AI connector |
 
-On 9.4, drop `.response` from the `waitForInput` response path and replace `waitForApproval` with `waitForInput` (a single approval boolean).
+On 9.4, `waitForInput` uses a different response path and timeout settings. Asking for a Boolean decision does not supply the responder field shown in this example. Leave the restart step disconnected unless you can independently verify the approver’s identity and the device.
 From 9.5, the Generative AI connector is marked as deprecated. Even so, `ai.prompt`, `ai.classify` and `ai.summarize` still take only `connector-id`. Only `ai.agent` takes an inference endpoint (`inference-id`) ([AI steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps)). What you can use of Workflows and ML depends on your subscription level ([Elastic subscriptions](https://www.elastic.co/subscriptions)).
 
 ### Step 1: Anomaly detection rule
@@ -1272,12 +1274,12 @@ steps:
 
 | Check | Details |
 | --- | --- |
-| Whose privileges it runs with | A workflow run by an alert runs with the privileges of **the user who last saved the rule** ([Workflow authorization](https://www.elastic.co/docs/explore-analyze/workflows/authorization)). |
+| Whose privileges it runs with | No service account is assigned in this example, so an alert run uses the privileges of **the user who last saved the rule** ([Workflow authorization](https://www.elastic.co/docs/explore-analyze/workflows/authorization)). |
 | Required privileges | Read on `.ml-anomalies-*` and `logs-mes-*`, ML calendar changes (`manage_ml`), Cases (Observability), Workflows, and the connectors used |
-| API key | `elasticsearch.*` and `kibana.*` steps share one stored API key. Connector steps reach external systems with the credentials stored in the connector. |
-| When privileges change | Disabling the user or changing roles does not update the stored key automatically. Save the rule or workflow again, or turn Enabled off and on, to refresh the key. |
+| Step credentials | The `elasticsearch.*` and `kibana.*` steps share an execution identity. Connectors use their own stored credentials to reach external systems. |
+| Changes in access | Disabling a user or changing roles does not automatically refresh a stored API key. In this example, save the rule again as the new operations user and test it. |
 
-That is why I recommend saving the rule and the workflow with a service account rather than a personal account. Then the automation does not quietly break when the owner changes.
+On Stack 9.6 and later, assigning a [service account](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account) through `settings.run_as` gives that account’s privileges to the run, even when an alert starts it. Compare **Triggered by** with **Run as** in the execution details. Deactivating the account causes the next run to fail. Role changes take effect when Kibana next obtains a credential.
 
 #### Execution unit and size
 
@@ -1745,7 +1747,7 @@ flowchart TD
 
 - For `planned_or_benign`, the workflow adds a Case comment. For `single_request`, it sends an informational Slack message. Neither branch waits for a reply. For the remaining categories, the workflow requests a decision in Slack and waits for a response in Kibana. `switch.cases` is an array, not a map ([cheat sheet](https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet)).
 - The decision is collected with `waitForInput`. There are four options plus a note and an end time, so a JSON Schema form fits ([waitForInput](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input)). It follows the official guidance: state what needs deciding in the first line of the message, put the evidence in the message, and keep the fields few ([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)).
-- Decide where responses come from. Responses can come from the workflow run screen in Kibana, the resume API (`POST /api/workflows/executions/{executionId}/resume`), and from 9.5, Slack response links (preview). Response tokens are single-use, so even if several people click in a shared channel, only the first response counts ([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)). Here, the decision request goes out as a regular `slack` step, and the response is collected on the run screen.
+- In this example, Slack sends a notification and the operator responds in Kibana. Calling the [resume API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume) requires `workflowsManagement:execute`. [Slack response links](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop) (preview from 9.5) work without signing in to Kibana. Only the first response counts. Verify separately that the responder has authority over the device.
 - When the operator escalates a `line_stop_risk` alert, [waitForApproval](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval) asks for restart approval. A rejection also completes the step. Both `restart_adapter` and `record_restart` run only if `response.approved` is `true`.
 - The HTTP request sets `requested_by` to the person who responded to the approval step (`respondedBy`). The only other field in the body is the Case ID. The condition still passes if the supervisor approves a device on line 2 and the API selects one on line 1. Before connecting a live operations API, have it verify the responder’s authority and match the target to the device approved for that run. Reject the request if either check is inconclusive. The example omits these checks.
 - If the HTTP response never arrives after approval, the API may already have processed the request. Check the API’s receipt log and the equipment log before retrying. A Case can cover several actions. Assign each approved action a unique request ID and have the API return the existing result for a repeated ID.
@@ -1944,7 +1946,7 @@ Custom rules, groups, custom URLs, model plot and results retention can be chang
 | Symptom | Cause | Check and fix |
 | --- | --- | --- |
 | Alerts are created but the workflow does not run | The workflow is not attached under the rule's Actions, or the workflow is disabled | Check Workflows under Actions in the rule edit screen. `type: alert` alone does not run it. |
-| A step fails with a permission error | The user who last saved the rule lacks the privileges | Check the error on the failed step in the run screen. Save the rule again with a service account that has the privileges |
+| A step fails with a permissions error | The execution identity lacks a privilege | Check whether the rule editor or an assigned service account authorized the failed step. For external access errors, also check the connector credentials. |
 | An `elasticsearch` step fails with an API key error | The stored API key is invalid (for example, a role it depended on was deleted). The list screen does not show this | Save the workflow again or turn Enabled off and on to refresh the key ([Workflow authorization](https://www.elastic.co/docs/explore-analyze/workflows/authorization)) |
 | Runs start several minutes late | Kibana Task Manager is saturated (on self-managed clusters with many rules and tasks) | Task Manager health API, [Task Manager troubleshooting](https://www.elastic.co/docs/troubleshoot/kibana/task-manager) |
 | The first step fails on the output size limit | Many alerts received at once, or the whole alert document copied | Run the action per alert, and extract only the needed fields in the first step. Adjust `settings.max-step-size` if needed |
@@ -1978,7 +1980,7 @@ For each job we manually ran the workflow twice with the incident response and o
 | Incident, reject | 1,615 / 1,549 | 2/2 | 0/2 |
 | Previous day, no anomaly records | 1,551 / 1,615 | 0/2 | 0/2 |
 
-Both rejected runs had a `completed` gate with `response.approved` set to `false` and no `marker`. Both approved runs had `marker.output.simulated` set to `true`. The lab README reports that all six executions completed. The published JSON contains step records, so it cannot independently verify the overall execution statuses.
+Both rejected runs had a `completed` gate with `response.approved` set to `false` and no `marker`. Both approved runs had `marker.output.simulated` set to `true`. The lab README reports that all six executions completed. The published JSON contains step records, so it cannot independently verify the overall execution statuses. None of the four published `gate.output` objects identifies the responder or device. These records cannot establish who approved a particular device.
 
 The simulation wrote a marker after 0 of 2 rejections. The denominator excludes two approvals and two previous-day runs that never reached the approval step. With no rejections, the rate is undefined. If even one rejection produces a marker, suspend automated actions and inspect the response path and the `approved : true` condition. The AI step’s `executionTimeMs` excludes time spent waiting for approval.
 
@@ -1989,6 +1991,8 @@ Repeating one incident with an explicit rule cannot establish classification acc
 [Key takeaway](#key-takeaway)
 
 A [separate audit of approval records](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/editorial-103/approval-and-grades) used five synthetic documents. Three had action markers. A recorded approval, C recorded rejection and D had no response field. Among marked documents, the ES|QL condition `approved == false` returned C alone. Adding `OR approved IS NULL` inside the parentheses returned C and D. Both runs on self-managed Elasticsearch 9.6.0 Basic agreed. Approval for D is unknown. Check the original request and response before rerunning the workflow.
+
+Do two approvals account for two requests? We [compared the approved device with the requested device for each run](https://github.com/Munsik/engineering-notes/tree/1aaa3fcef55c5059624b7f1fbbebec734dd389d3/labs/editorial-103/targets-and-routing). We kept the approvals for L1 and L2 and swapped the targets on the requests. Matches fell from two to zero. Correcting the first target and clearing the second left one match and one unknown. Restoring the second target brought the count back to two matches. Both trials with synthetic records on self-managed Elasticsearch 9.6.0 Trial gave the same results. We sent no requests to equipment. Hold the restart until you can verify the approver and device for that run.
 
 ## Validation and rollout order
 
@@ -2016,7 +2020,7 @@ A [separate audit of approval records](https://github.com/Munsik/engineering-not
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Never let this workflow stop the line automatically when Track-out reports disappear.** The plant supervisor decides in advance which actions the team may automate. In this design, hold any equipment interface restart until the supervisor explicitly approves it for the specific device.
+**The plant supervisor decides which actions may run automatically and which devices they cover.** In this design, an alert triggers automatic evidence collection. The workflow must never stop the line automatically when Track-out reports disappear. Hold an interface restart until the supervisor approves that request for the specific device.
 
 As the on-call operator, first check the manufacturing execution system (MES) ledger for new completions in the same 15 minutes. If production records continued, trace the gap through equipment receiver logs, APM data and host collection records. If the ledger is also empty, ask plant staff whether production continued. Once they confirm an interface fault, review the restart target and recovery procedure.
 

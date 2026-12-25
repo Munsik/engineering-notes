@@ -1,7 +1,7 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Choose a language the target API or UI supports. Compare matching IDs over the same time window to catch differences between word searches and whole-value comparisons."
-translatedFrom: 99b11599ccb82b23cb2199f5b5e3261e00e6dd23
+translatedFrom: e06b425f3c782668a79112337b603cac26532812
 sidebar:
   label: 01. Choosing a query language
   order: 1
@@ -32,9 +32,9 @@ The official documentation lists seven query languages ([Query languages](https:
 | EQL | `_eql/search` API | Events and sequences | Event order and missing events. The [timestamp field](https://www.elastic.co/docs/api/elasticsearch/operation/operation-eql-search) defaults to `@timestamp` | Aggregation and transformation |
 | Elasticsearch SQL | `_sql` API, JDBC/ODBC | Table | Connect BI tools and inspect the generated Query DSL with `_sql/translate` | Check driver licensing |
 | KQL | Kibana search bar, Query DSL `kql` query, ES\|QL `KQL()` | Filter | Writing field conditions briefly | Filters only. No aggregation, transformation or sorting ([KQL](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql)) |
-| Lucene query syntax | Kibana search bar, `query_string` query | Filter and score | Regular expressions, fuzzy, wildcards | Cannot search nested objects or scripted fields ([Lucene query syntax](https://www.elastic.co/docs/explore-analyze/query-filter/languages/lucene-query-syntax)). Syntax errors are easy to make |
+| Lucene query syntax | Kibana search bar, `query_string` query | Filter and score | Regular expressions, fuzzy, wildcards | [Lucene syntax in Kibana](https://www.elastic.co/docs/explore-analyze/query-filter/languages/lucene-query-syntax) cannot search `nested` objects or scripted fields |
 
-To reuse a KQL expression in `_search`, pass it to the Query DSL [`kql` query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query). In ES|QL, use [`KQL()`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/kql). Both features are generally available in Elastic Stack 9.1 and later. Start with the same indices, time range and additional filters you used in Discover.
+To reuse a KQL expression in `_search`, pass it to the Query DSL [`kql` query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query). In ES|QL, use [`KQL()`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/kql). Both features are generally available in Elastic Stack 9.1 and later. Passing options such as `case_insensitive` to the ES|QL `KQL()` function requires 9.3.0 or later. Start with the same indices, time range and additional filters you used in Discover.
 
 For example, a bare `payment` in the DSL `kql` query can match other fields depending on the default search fields. Specify `service.name: "payment"` to restrict the search to that service. Both interfaces default to `case_insensitive: false`. With the option enabled, the DSL reference describes case-insensitive matching for field names and for terms in `keyword` and `text` fields. The ES|QL function reference specifies this behavior for `keyword` fields. Compare IDs before assuming the same behavior for field names or analyzed text.
 
@@ -208,7 +208,7 @@ Both Agent Builder tools in the table are generally available as of Elastic Stac
   }
   ```
 
-- **KQL versus Lucene.** KQL has no regular expressions or fuzzy matching. Lucene cannot search nested objects. The operators are written differently too (`and` versus `AND`, range syntax), so do not paste one string into the other.
+- **KQL and Lucene syntax.** To match status codes of 500 or higher, write `http.response.status_code >= 500` in [KQL](https://www.elastic.co/docs/reference/query-languages/kql) and `http.response.status_code:>=500` in [Query DSL’s `query_string`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-query-string-query). When combining `AND` and `OR` in `query_string`, use parentheses as in the log level filter above. For nested documents, use a Query DSL `nested` query.
 
 <span id="do-equal-counts-mean-equal-documents"></span>
 
@@ -232,7 +232,9 @@ When you repeat the comparison, save the JSON responses alongside the IDs.
 - For the [ES|QL API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query), check `is_partial`. The [default behavior](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes) allows results even if some shards fail. Use `POST /_query?allow_partial_results=false` for the comparison.
 - If the [SQL response](https://www.elastic.co/docs/reference/query-languages/sql/sql-pagination) contains a `cursor`, use it to fetch the next page. Collect all rows until the response omits the cursor.
 
-Even when every shard responds, `size` or `LIMIT` can leave IDs out. Keep the existing query until you have the full lists.
+Even when every shard responds, `size` or `LIMIT` can leave IDs out. Hold off on switching until you have both full lists.
+
+A refresh between `_search` requests can reorder hits across pages. For [pagination](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results), open a point in time (PIT) to preserve the index state and use absolute timestamps for both ends of the window. On each subsequent request, keep `query` and `sort` unchanged and use the latest PIT ID. Pass the last hit’s entire `sort` array to `search_after`, including the `_shard_doc` tiebreaker. Close the PIT with the latest ID when you finish. Check separately whether an ES|QL or SQL query saw the same data.
 
 ### When two daily indices reuse an ID
 
@@ -259,6 +261,8 @@ In [two runs on self-managed Elasticsearch 9.6.0 with a Trial license](https://g
 
 With [custom routing](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field), different shards of the same index can contain the same `_id`. In that case, use an event identifier you have verified is unique in the source. If several logs describe one payment and you investigate each payment once, group by payment ID.
 
+We [stored two events on different shards of one index](https://github.com/Munsik/engineering-notes/tree/1aaa3fcef55c5059624b7f1fbbebec734dd389d3/labs/editorial-103/targets-and-routing). With `b` as the `_id` of both documents, Query DSL returned two hits, but ES|QL returned one row after `STATS BY _id`. A comparison index with IDs `b` and `c` yielded two rows. Grouping by the source event key preserved one row each for E1 and E2 in both indices. Both runs on self-managed Elasticsearch 9.6.0 Trial gave the same results.
+
 If you want to exclude only tickets confirmed closed, what should happen to tickets with no status? We mapped `status` as a single-valued `keyword` without a `null_value` setting. Ticket a was `open`, b was `closed`, c had an explicit `null`, and d had no status field.
 
 In [two runs on self-managed 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null), a Query DSL `must_not` clause excluding `closed` tickets kept a, c and d. In ES|QL, `WHERE status != "closed"` kept only a. Adding [`OR status IS NULL`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/operators) returned a, c and d in both runs. Include that condition if tickets with unknown status also need investigation. [Key takeaway](#key-takeaway)
@@ -280,7 +284,7 @@ The comparison returns null for b because its field has [multiple values](https:
 
 Now suppose both searches cover only documents with a single tag. If both return just a, the lists of IDs agree. Compare each list with the investigation targets, a and b, and you can see that both missed b. Using the old search as your answer key would hide that omission.
 
-What if two tags on one document match? In a [separate test](https://github.com/Munsik/engineering-notes/tree/a495ad4ba0ed833170e3c48f9845d7dab68f02e5/labs/editorial-103/scope-recheck), we replaced blue with rose on b and looked for tags starting with r. In both runs the Query DSL `prefix` query returned a and b once each. In ES|QL, `MV_EXPAND tag | WHERE tag LIKE "r*"` produced two rows for b. For one action per document in this single index, adding `STATS BY _id` after the filter left one row each for a and b. Keep both rows for b if each matching tag needs its own action.
+What if two tags on one document match? In a [separate test](https://github.com/Munsik/engineering-notes/tree/a495ad4ba0ed833170e3c48f9845d7dab68f02e5/labs/editorial-103/scope-recheck), we replaced blue with rose on b and looked for tags starting with r. In both runs the Query DSL `prefix` query returned a and b once each. In ES|QL, `MV_EXPAND tag | WHERE tag LIKE "r*"` produced two rows for b. Since document IDs were unique in this test, adding `STATS BY _id` after the filter left one row each for a and b. Keep both rows for b if each matching tag needs its own action.
 
 [Key takeaway](#key-takeaway)
 
@@ -291,11 +295,11 @@ On two documents with a `keyword` field, Query DSL with an explicit match requir
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If the counts match but a single target or its required number of actions differs, hold off on switching.**
+**Hold off on switching queries if all you have is a matching count. Both searches can return two errors even when one misses today’s payment failure.**
 
-Both queries can miss the same document. As the search owner, start with the source logs and list each target and how many actions it requires. For one investigation per document in a single cluster with default routing, compare `_index` and `_id` together. A query can miss today’s payment error `(logs-24, b)` and return yesterday’s order error `(logs-23, b)` instead. Both IDs read `b`.
+As the search owner, first list the targets and required actions per target from the source logs. For one investigation per document in a single cluster with default routing, record the index and document ID together. If yesterday’s order error `(logs-23, b)` replaces today’s payment error `(logs-24, b)`, one record is missing and another is out of scope. Both IDs read `b`. With custom routing, use an event ID you’ve verified is unique in the source.
 
-Keep the indices and time range fixed. Compare each full result with the source list. If a response is incomplete, rerun the query. Treat the queries as equivalent for this task only if both match the expected targets and action counts. If only the old query fails, review the change separately as a fix.
+Keep the data and time window fixed. Compare each query’s results against the source list. If either result is incomplete, defer the switch and retrieve the full results. Treat the queries as equivalent for this investigation only if both match the expected targets and action counts. If only the old query fails, review the change separately as a fix.
 
 </aside>
 
