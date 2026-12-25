@@ -18,10 +18,10 @@ sidebar:
 
 :::note[기준]
 - Elasticsearch와 Kibana 9.x 기준입니다. 2026년 12월 25일 공식 문서와 API를 대조했습니다.
-- 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. 데이터 생성기와 요청은 [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop)에 있습니다.
+- 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. 데이터 생성기와 요청은 [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop)에 있습니다. 9.5.5 결과 파일에는 요약값만 있고 응답 원문과 반복 실행 기록은 없습니다.
 - Kibana 9.5.5의 Stack Management **Alerts** 화면에는 **Technical preview** 표시가 있었습니다. [공식 문서](https://www.elastic.co/docs/explore-analyze/alerting/alerts/view-alerts)는 목록 필터에 이 표시를 붙입니다. 화면에서 본 동작은 아래에 따로 적었습니다.
 - 격리된 실습 환경을 사용하세요. 생성기는 기존 `lab-loop-metrics`를 삭제하고, 정리 요청은 접두어가 같은 다른 작업까지 중지할 수 있습니다.
-- Agent Builder의 이상 탐지 작업 생성은 Stack 9.6의 실험 기능입니다. 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 시험한 뒤 작업과 datafeed를 삭제했습니다. 당시 처리 건수는 다시 확인할 수 없습니다.
+- Agent Builder의 이상 탐지 작업 생성은 Stack 9.6의 실험 기능입니다. 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 시험했고, 12월 20일 재조회 때 시험 작업은 남아 있지 않았습니다. 당시 처리 건수는 다시 확인할 수 없습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 미판정 경보가 포함된 정탐 비율 계산도 두 차례 확인했습니다.
 
 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud)에서 이상 탐지 기반 경보 규칙을 쓰려면 Platinum 또는 Enterprise가 필요합니다. 자체 구축 Platinum은 기존 고객의 갱신과 확장만 가능합니다. 이 실습의 [사용자 정의 워크플로](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting)는 두 배포 형태 모두 Enterprise가 필요합니다. 판정 집계에 성공해도 ML 작업과 경보 규칙을 실행할 권한은 따로 확인하세요.
@@ -154,7 +154,7 @@ PUT lab-ad-verdicts
 | `cause` | 미리 정한 원인 코드 | 자유 입력으로 두면 같은 원인이 여러 이름으로 흩어집니다 |
 | `action` | `none`, `rule_added`, `calendar_added`, `job_redesign`, `incident` | 반영 단계에서 무엇을 했는지 남깁니다 |
 
-[09의 워크플로](../09-manufacturing-aiops/#69단계-분기-사람의-판단-후속-조치)는 후속 조치를 묻습니다. 여기서는 당직자에게 판정 네 가지 중 하나를 받습니다. `verdict-workflow.yaml`에 `type: alert`를 선언한 뒤 경보 규칙의 **Run Workflow** 동작에도 이 워크플로를 연결하세요. 아래 저장 단계는 `alerts[0]`만 읽으므로 한 번에 경보를 한 건씩 넘겨야 합니다.
+[09의 워크플로](../09-manufacturing-aiops/#69단계-분기-사람의-판단-후속-조치)는 후속 조치를 묻습니다. 여기서는 당직자에게 판정 네 가지 중 하나를 받습니다. `verdict-workflow.yaml`에 `type: alert`를 선언한 뒤 [경보 규칙의 **Run Workflow** 동작](https://www.elastic.co/docs/explore-analyze/workflows/triggers/alert-triggers)에도 이 워크플로를 연결하세요. 아래 저장 단계는 `alerts[0]`만 읽으므로 한 번에 경보를 한 건씩 넘겨야 합니다.
 
 [`waitForInput`의 출력 형식](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input)은 버전에 따라 다릅니다. 아래 예시는 Stack 9.5 이상과 Serverless에서 미리보기로 제공하는 형식을 씁니다. 판정은 `output.response.decision`에서, 응답자는 `output.respondedBy`에서 읽습니다. Stack 9.4에서는 판정이 `output.decision`에 있으므로 이 예시를 그대로 쓰지 마세요.
 
@@ -174,7 +174,7 @@ PUT lab-ad-verdicts
 
 이 예시의 `decided_at`은 응답 뒤 저장 단계를 실행할 때의 시각입니다. 초까지만 기록하고 뒤에 `.000Z`를 붙입니다. 예를 들어 초가 시작되는 순간부터 1,000ms까지 받은 응답을 센다고 가정해 보세요. 응답 직후 저장 단계가 실행돼도 1,000ms와 1,001ms는 같은 시각으로 기록될 수 있습니다. 반대로 기한 안에 응답해도 저장 단계에서 재시도 때 시각을 다시 계산하면 마감 뒤 시각이 찍힐 수 있습니다.
 
-저장 지연과 별개로, 시각의 정밀도만 바꿔 봤습니다. 자체 관리형 Elasticsearch 9.6.0 Trial에서 합성 경보 다섯 건의 응답 시각을 각각 999ms, 1,000ms, 1,001ms, 1,000ms, 미기록으로 두었습니다. 밀리초를 보존하면 세 건이 기한 안에 들었고, 초 아래를 버리면 네 건이었습니다. 두 번 모두 미기록 한 건은 따로 셌습니다. 이 시험에서는 Workflow를 실행하지 않았습니다.
+저장 지연과 별개로, 시각의 정밀도만 바꿔 봤습니다. [자체 관리형 Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/5ed47408e4e1d74cf407abd0744e7ad09005becb/labs/editorial-103/vector-and-deadline)에서 합성 경보 다섯 건의 응답 시각을 각각 999ms, 1,000ms, 1,001ms, 1,000ms, 미기록으로 두었습니다. 밀리초를 보존하면 세 건이 기한 안에 들었고, 초 아래를 버리면 네 건이었습니다. 두 번 모두 미기록 한 건은 따로 셌습니다. 이 시험에서는 Workflow를 실행하지 않았습니다.
 
 당직자의 응답 기한을 확인하려면 경보 UUID와 함께 원래 응답 시각을 필요한 정밀도로 보존하세요. 기록만으로 기한을 지켰는지 알 수 없는 건은 따로 세고, 해당 기간의 기한 준수율 비교는 보류하세요.
 
@@ -306,7 +306,7 @@ FROM .alerts-ml.anomaly-detection.alerts-default
 
 ### Agent Builder로 후보 job 만들기
 
-Stack 9.6에서 [Agent Builder로 이상 탐지 작업을 만드는 기능](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder)은 실험 단계입니다. Stack 9.5에서는 사용할 수 없습니다. Kibana 고급 설정에서 `agentBuilder:experimentalFeatures`를 켜고, 에이전트에 `anomaly-detection` 스킬이 있는지 확인하세요. 사용자에게도 Kibana와 Elasticsearch에서 작업을 만들고 실행할 권한이 필요합니다.
+Stack 9.6과 Serverless에서 [Agent Builder로 이상 탐지 작업을 만드는 기능](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder)은 실험 단계입니다. Stack 9.5에서는 사용할 수 없습니다. Kibana 고급 설정에서 `agentBuilder:experimentalFeatures`를 켜고, 에이전트에 `anomaly-detection` 스킬이 있는지 확인하세요. 사용자에게도 Kibana와 Elasticsearch에서 작업을 만들고 실행할 권한이 필요합니다.
 
 예를 들어 호스트별 CPU 급증을 찾고 싶다면 이렇게 요청할 수 있습니다.
 
@@ -318,7 +318,7 @@ Stack 9.6에서 [Agent Builder로 이상 탐지 작업을 만드는 기능](http
 2. **실시간 전환 전**에는 시험 구간의 원본 건수와 [작업 통계](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-job-stats)의 입력·처리 건수를 대조합니다. 필드 누락과 순서 오류가 0이어도 수집 전에 빠진 이벤트는 알 수 없습니다. 최근 데이터가 계속 들어오는지 확인하고, 입력이 끊겼다면 전환을 보류합니다.
 3. **정리 전**에는 이번에 만든 시험 작업과 datafeed ID를 실시간 작업 ID와 대조합니다. `ml-agent-scratch`는 시험 작업을 모으는 그룹입니다. 같은 그룹의 다른 시험을 지우지 않도록 이번에 승인한 ID만 정리합니다.
 
-2026년 12월 14일 ECH 9.6.0 시험 뒤 작업과 대화를 삭제했습니다. 12월 20일 작업 ID 두 개를 지정한 통계 요청은 HTTP 404였고, [접두어로 다시 조회한 결과](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/anomaly-detection/operating-loop/results/agent-recheck.json)는 HTTP 200에 작업 0건이었습니다. 당시 처리 건수와 점수는 현재 통계로 재확인할 수 없습니다. 다음 시험에서는 정리 전에 대상 기간, 승인한 ID, 작업 통계와 비교할 원본 건수를 함께 저장하세요.
+2026년 12월 14일 ECH 9.6.0 시험 뒤 시험 작업을 정리했습니다. datafeed와 대화의 삭제 기록은 남기지 않았습니다. 12월 20일 작업 ID 두 개를 지정한 통계 요청은 HTTP 404였고, [접두어로 다시 조회한 결과](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/anomaly-detection/operating-loop/results/agent-recheck.json)는 HTTP 200에 작업 0건이었습니다. 당시 처리 건수와 점수는 현재 통계로 재확인할 수 없습니다. 다음 시험에서는 정리 전에 대상 기간, 승인한 ID, 작업 통계와 비교할 원본 건수를 함께 저장하세요.
 
 <span id="미판정이-섞이면-어떤-비율을-봐야-할까"></span>
 

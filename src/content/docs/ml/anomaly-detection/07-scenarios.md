@@ -17,7 +17,7 @@ sidebar:
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9.6.0의 [작업 18개와 데이터 피드 18개](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)를 버전별로 대조했습니다. 아래 점수 비교에는 별도로 생성한 입력을 썼습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 로컬 Elasticsearch 9.6.0 Trial의 합성 입력 실측과 제공 작업의 설정을 구분합니다. 아래 수치는 저장된 두 회차를 재검산한 값입니다.
 
-2026년 12월 23일 [작업 생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)와 [결과 조회 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)를 확인했습니다. [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 이상 탐지와 사전 구성 작업은 모두 Platinum과 Enterprise에 표시됩니다. 자체 구축 Platinum은 기존 고객용입니다. Trial에서 작업을 실행한 결과만으로 운영 환경의 사용 권한을 판단할 수 없습니다.
+2026년 12월 23일 [작업 생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)와 [결과 조회 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)를 확인했습니다. [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 이상 탐지와 사전 구성 작업은 모두 Platinum과 Enterprise에 표시됩니다. 자체 구축 Platinum은 기존 고객용입니다. Trial에서 작업을 실행한 결과만으로 운영 환경의 사용 권한을 판단할 수 없습니다. [이상 탐지 문서](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection)는 이 기능을 Elastic Stack과 Serverless의 Elasticsearch·Observability·Security 프로젝트에서 정식 기능(GA)으로 표시합니다. Serverless에서 제공 작업을 실행하지는 않았습니다.
 
 [비교 실험 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/replay)
 :::
@@ -90,8 +90,8 @@ Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9
 | datafeed | composite aggregation(60초 date_histogram + `transaction.type`, `service.name` terms)으로 요약해서 읽음. `summary_count_field_name: doc_count`, chunking off |
 | bucket span 등 | 15m, memory 32mb, model plot 켬, 결과 index `custom-apm` |
 | 왜 이렇게 | 네 지표가 entity 키도, bucket span도, aggregation 입력도 같아서 한 job에 두는 게 자연스럽습니다. 처리량은 급증도 급감도 의미가 있어 양쪽을 보는 `mean`을 쓰고, 지연과 실패율은 높아지는 쪽만 봅니다. |
-| noise와 주의 | 서비스가 늘면 partition 수만큼 메모리가 늘어납니다. detector를 하나 더 넣고 싶어도 기존 job에는 못 넣어서 새 job을 만들어야 합니다. |
-| 참고한 제공 job | Elastic Cloud Hosted 9.6.0에서 확인한 `apm_transaction` 모듈의 `apm_tx_metrics` 정의에는 `low_count`를 포함해 detector가 4개였습니다. 업그레이드 전 만든 실습 작업에는 3개만 남았습니다. 실제 작업의 detector 목록과 경보 규칙의 **Detector types**를 대조하세요. |
+| noise와 주의 | 서비스가 늘면 partition 값도 늘어 메모리를 더 씁니다. detector를 하나 더 넣고 싶어도 기존 job에는 못 넣어서 새 job을 만들어야 합니다. |
+| 참고한 제공 job | Kibana 9.6.0 태그의 `apm_transaction` 모듈 `apm_tx_metrics` 정의에는 `low_count`를 포함해 detector가 4개이고 9.5.5 정의에는 3개입니다. [APM 이상 탐지 규칙](https://www.elastic.co/docs/solutions/observability/incident-management/create-an-apm-anomaly-rule)에서 이 탐지기를 선택해도 기존 작업은 바뀌지 않습니다. 실제 작업의 detector 목록과 경보 규칙의 **Detector types**를 대조하세요. |
 
 ```json
 "detectors": [
@@ -180,7 +180,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9
 | 조사에 쓰는 필드(influencer) | 두 작업 모두 `host.name`, `host.id`, `process.name`, `user.name`, `event.module`을 사용합니다. Windows에는 `user.id`도 있습니다. Linux는 9.5.5에서 쓰던 `user.id`를 9.6.0에서 `process.executable`과 `process.args`로 바꿨습니다. |
 | 분석 구간과 메모리 한도 | Linux는 45분, Windows는 2시간입니다. 두 작업의 메모리 한도는 각각 `256mb`입니다. |
 | 왜 이렇게 | `partition`으로 호스트마다 분석을 따로 하고, 그 안에서 `by`로 process별 출현 이력을 봅니다. 실행 경로와 인자를 확인하려면 Linux 작업의 버전과 필드 목록부터 보세요. |
-| [rare 계열 제약](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) | `exclude_frequent`와 함께 쓰지 않습니다. condition rule과 forecast는 지원하지 않습니다. 일반적인 데이터는 학습에 최소 20개 bucket이 필요합니다. 긴 구간에서는 드문 사건도 매 구간에 나타날 수 있어 짧은 구간부터 비교합니다. |
+| [rare 계열 제약](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) | `exclude_frequent`와 함께 쓰지 않습니다. condition rule과 forecast는 지원하지 않습니다. 일반적인 데이터는 학습에 최소 20개 bucket이 필요합니다. 구간이 길수록 드문 사건도 구간 안에 나타나기 쉬워 덜 드물게 보이므로 짧은 구간부터 비교합니다. |
 | noise와 주의 | 배포나 패치 시간은 calendar로 등록합니다. 승인된 관리 도구는 filter list를 `by` field(`process.name`) scope에 연결하세요. |
 | 참고한 제공 job | `v3_rare_process_by_host_linux_ea`, `v3_rare_process_by_host_windows_ea` |
 
@@ -217,7 +217,7 @@ DNS 질의 이름의 정보량이 높으면 원본 질의와 요청한 프로세
 | custom rule | `actual`이 350보다 작으면 `skip_result` |
 | influencer | `destination.ip`, `host.name`, `host.id`, `dns_question_etld`, `dns.question.type`, `dns.question.name`, `source.ip` |
 | bucket span 등 | 15m, memory 256mb |
-| 왜 이렇게 | population 분석으로 도메인끼리 비교하고, 정보량이 일정 수준이 안 되는 결과는 rule로 지웁니다. Elastic Security 문서도 결과를 줄이는 방법으로 DNS tunneling job에 `actual` 조건 rule을 거는 예를 듭니다(문서의 예는 이전 이름인 `packetbeat_dns_tunneling` job 기준). |
+| 왜 이렇게 | population 분석으로 도메인끼리 비교하고, 정보량이 일정 수준이 안 되는 결과는 rule로 지웁니다. Elastic Security 문서도 결과를 줄이는 방법으로 DNS tunneling job에 `actual` 조건 rule을 거는 예를 듭니다(문서의 예는 `packetbeat_dns_tunneling` job 이름을 씁니다). |
 | 참고한 제공 job | [`dns_tunneling_ea` · 9.6.0](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/security_network/ml/dns_tunneling_ea.json)(security_network) |
 
 ## 로그 메시지 패턴 급증
@@ -270,7 +270,7 @@ Kibana 샘플 웹 로그 module은 세 가지 관점을 job 3개로 나눠서 �
 | 구성 | `low_request_rate`(`low_count`), `response_code_rates`(`count` partition 응답코드), `url_scanning`(`high_distinct_count` over client IP). 모두 1h | 같은 detector 3개를 한 job에. bucket span 1h 공유 |
 | 결과 보기 | job마다 swim lane이 따로 나옵니다. | overall score 하나와, detector를 가로지르는 top influencer(client IP, 응답코드)를 봅니다. |
 | aggregation | `low_request_rate`만 aggregation 입력(`summary_count_field_name: doc_count`)을 씁니다. | `summary_count_field_name`은 모든 detector에 걸려서 그대로 옮길 수 없습니다. 원본 문서를 읽습니다. |
-| forecast | `low_request_rate`와 `response_code_rates`에서 예측합니다. `url_scanning`은 지원하지 않습니다. | 9.5.5 실습에서는 두 detector에만 예측값이 나왔습니다. 공식 API는 `over_field_name`이 있는 작업의 예측을 지원하지 않으므로 예측할 지표는 분리하세요. |
+| forecast | `low_request_rate`와 `response_code_rates`에서 예측합니다. `url_scanning`은 지원하지 않습니다. | 실습 기록에는 예측 결과가 남았지만 어느 detector의 값인지는 확인하지 않았습니다. 공식 API는 `over_field_name`이 있는 작업의 예측을 지원하지 않으므로 예측할 지표는 분리하세요. |
 | model plot | job마다 켜고 끌 수 있습니다. | job 단위로 한 번에 정합니다. |
 | alert | rule 3개, 또는 job group 하나로 관리합니다. | rule 하나로 전체를 봅니다. detector마다 다르게 보내고 싶다면 record 결과와 KQL filter를 씁니다. |
 | 변경 | 바꿀 job 하나만 다시 만들면 됩니다. | detector 하나만 바꿔도 job 전체를 다시 만들고 학습시켜야 합니다. |
@@ -333,7 +333,7 @@ Kibana 샘플 웹 로그 module은 세 가지 관점을 job 3개로 나눠서 �
 
 당직자가 호스트별 평균 iowait 16%도 조사한다면 25% 미만을 제외하는 기본 규칙은 보류하세요. 입력과 분석 완료가 불확실하면 판단을 미루세요. 같은 호스트와 구간의 원본 평균을 예외 조건과 대조하세요. 호스트와 시각, 예외 적용 전후의 확정 기록을 남기세요.
 
-두 합성 실험 모두 `app0`의 1시간 평균이 16%일 때 예외가 없으면 88.24점이었고, 예외를 적용하면 기록이 없었습니다. 조사 기준을 25점보다 낮춰도 생성되지 않은 기록은 볼 수 없습니다. 알림 수신 시간은 측정하지 않았습니다.
+합성 실험의 두 회차 모두 `app0`의 1시간 평균이 16%일 때 예외가 없으면 88.24점이었고, 예외를 적용하면 기록이 없었습니다. 조사 기준을 25점보다 낮춰도 생성되지 않은 기록은 볼 수 없습니다. 알림 수신 시간은 측정하지 않았습니다.
 
 25% 미만을 조사에서 빼기로 정하고 운영 환경과 같은 간격으로 재검사해 필수 사건이 모두 남을 때만 규칙을 재검토하세요. [08 실습](../08-hands-on-lab/)에서는 웹 로그 작업을 합칠 때 탐지기별 결과를 비교합니다.
 
