@@ -1,7 +1,7 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Decide whether to keep a nightly batch exception. Match analyst verdicts to incidents, count unresolved alerts at the deadline and test a daytime outage on the same host."
-translatedFrom: 0fcee4e7f9a7c858ec914b88991a569ca4c7c438
+translatedFrom: 05917bdd7f152fe6a7e879ce4c475234fc79d8a5
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -15,11 +15,11 @@ The completion rate assumes at most one matching verdict per alert. I added a ch
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Documentation and API references checked on December 25, 2026.
-- I measured on Elastic Cloud Hosted 9.5.5. The data generator and requests are in [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop).
+- I measured on Elastic Cloud Hosted 9.5.5. The data generator and requests are in [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop). The 9.5.5 results file holds summary values only, with no raw responses or repeat runs.
 - The Stack Management **Alerts** page in Kibana 9.5.5 displayed **Technical preview**. The [documentation](https://www.elastic.co/docs/explore-analyze/alerting/alerts/view-alerts) flags list filtering as a technical preview. The table below describes what worked in the lab.
 - Use an isolated lab. The generator deletes the existing `lab-loop-metrics` index, and cleanup can stop other jobs with the same prefix.
-- Creating anomaly detection jobs through Agent Builder is experimental in Stack 9.6. I deleted the jobs and datafeeds after testing on Elastic Cloud Hosted 9.6.0 on December 14, 2026. I can no longer verify the original processing counts.
-- Follow-up on Elasticsearch 9.6.0 (local) covered true-positive share with unresolved alerts.
+- Creating anomaly detection jobs through Agent Builder is experimental in Stack 9.6. I tested it on Elastic Cloud Hosted 9.6.0 on December 14, 2026, and no test jobs remained when I checked again on December 20. I can no longer verify the original processing counts.
+- Two follow-up runs on local Elasticsearch 9.6.0 checked the true-positive share with unresolved alerts.
 
 Anomaly detection rules require Platinum or Enterprise on [self-managed deployments](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud). Only existing customers can renew or expand a self-managed Platinum subscription. The [custom workflow](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting) in this lab requires Enterprise on both. Even if the verdict query succeeds, check permissions to run ML jobs and alerting rules separately.
 :::
@@ -149,7 +149,7 @@ PUT lab-ad-verdicts
 | `cause` | A predefined cause code | With free text, the same cause scatters under several names |
 | `action` | `none`, `rule_added`, `calendar_added`, `job_redesign`, `incident` | Records what you did at the feedback step |
 
-[The workflow in 09](../09-manufacturing-aiops/#steps-6-to-9-branching-human-judgment-follow-up) asks what to do next. Here the on-call engineer selects one of four verdicts. After declaring `type: alert` in `verdict-workflow.yaml`, attach the workflow to the rule using **Run Workflow**. Pass one alert at a time because the step below reads only `alerts[0]`.
+[The workflow in 09](../09-manufacturing-aiops/#steps-6-to-9-branching-human-judgment-follow-up) asks what to do next. Here the on-call engineer selects one of four verdicts. After declaring `type: alert` in `verdict-workflow.yaml`, attach the workflow to the rule using a [**Run Workflow** action](https://www.elastic.co/docs/explore-analyze/workflows/triggers/alert-triggers). Pass one alert at a time because the step below reads only `alerts[0]`.
 
 The [output of `waitForInput`](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input) varies by version. This example uses the preview format on Stack 9.5 and later and on Serverless. It reads the verdict from `output.response.decision` and the responder from `output.respondedBy`. On Stack 9.4 the verdict is in `output.decision`, so the example won’t work as written.
 
@@ -169,7 +169,7 @@ The [output of `waitForInput`](https://www.elastic.co/docs/explore-analyze/workf
 
 This example sets `decided_at` when the write step runs after the review. It formats the time to whole seconds and appends `.000Z`. Suppose the clock starts on a whole second and responses count through 1,000 ms, inclusive. Even if the write step runs immediately, responses at 1,000 ms and 1,001 ms can get the same timestamp. A retry that recalculates the timestamp can also put an on-time response past the deadline in the saved record.
 
-To isolate the effect of precision, we used five synthetic alerts on self-managed Elasticsearch 9.6.0 with a trial license. The response times were 999 ms, 1,000 ms, 1,001 ms, 1,000 ms, and one missing value. Three responses met the deadline with millisecond precision. Truncating to whole seconds made four appear on time. Both runs counted the missing value separately. We did not run a workflow in this test.
+To isolate the effect of precision, we used five synthetic alerts on [self-managed Elasticsearch 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/5ed47408e4e1d74cf407abd0744e7ad09005becb/labs/editorial-103/vector-and-deadline). The response times were 999 ms, 1,000 ms, 1,001 ms, 1,000 ms, and one missing value. Three responses met the deadline with millisecond precision. Truncating to whole seconds made four appear on time. Both runs counted the missing value separately. We did not run a workflow in this test.
 
 To check whether the reviewer met the deadline, keep the original response time at the precision you need alongside the alert UUID. Count cases with insufficient timing evidence separately. Hold off on comparing on-time rates for the affected period.
 
@@ -299,7 +299,7 @@ The last row matters most. Add the incidents that actually happened last quarter
 
 ### Creating candidate jobs with Agent Builder
 
-[Creating anomaly detection jobs through Agent Builder](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder) is experimental in Stack 9.6 and unavailable in Stack 9.5. Turn on `agentBuilder:experimentalFeatures` in Kibana advanced settings and check that your agent has the `anomaly-detection` skill. Your user also needs Kibana and Elasticsearch privileges to create and run the jobs.
+[Creating anomaly detection jobs through Agent Builder](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder) is experimental in Stack 9.6 and Serverless and unavailable in Stack 9.5. Turn on `agentBuilder:experimentalFeatures` in Kibana advanced settings and check that your agent has the `anomaly-detection` skill. Your user also needs Kibana and Elasticsearch privileges to create and run the jobs.
 
 For a host CPU investigation, try asking the agent a question like this.
 
@@ -311,7 +311,7 @@ A useful historical result can hide a silent feed. I make three decisions before
 2. **Before going live**, compare source counts for the test interval with input and processed counts in the [job statistics](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-job-stats). Zero missing fields and zero out-of-order timestamps cannot tell you whether events were lost upstream. Defer the switch if fresh data has stopped arriving.
 3. **Before cleanup**, compare the test job and datafeed IDs from this run with the real-time IDs. Other tests can share the `ml-agent-scratch` group. Remove only the IDs approved for this run.
 
-I deleted the jobs and conversation after the December 14, 2026 test on ECH 9.6.0. On December 20, requesting statistics for two specific job IDs returned HTTP 404. [Querying the test prefix](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/anomaly-detection/operating-loop/results/agent-recheck.json) returned HTTP 200 with zero jobs. Current statistics cannot confirm the original counts or scores. Before cleaning up the next test, save the time range, approved IDs, job statistics and corresponding source counts together.
+I removed the test jobs after the December 14, 2026 test on ECH 9.6.0. I kept no record of deleting the datafeeds or the conversation. On December 20, requesting statistics for two specific job IDs returned HTTP 404. [Querying the test prefix](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/anomaly-detection/operating-loop/results/agent-recheck.json) returned HTTP 200 with zero jobs. Current statistics cannot confirm the original counts or scores. Before cleaning up the next test, save the time range, approved IDs, job statistics and corresponding source counts together.
 
 <span id="which-denominator-handles-unresolved-alerts"></span>
 

@@ -1,7 +1,7 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Compare 12 Kibana anomaly detection configurations. Match source averages to final records before adopting a rule that can hide 16% iowait."
-translatedFrom: aaf1a602cdad6f14d05534ac6107ed60d5eb5cff
+translatedFrom: 05917bdd7f152fe6a7e879ce4c475234fc79d8a5
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -14,7 +14,7 @@ Use the [operations checklist in article 06](../06-operations/) to verify the in
 :::note[Scope]
 Elasticsearch and Kibana 9.x. We compared [18 job definitions and 18 datafeeds per release](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md) in Kibana 9.5.5 and 9.6.0 on December 20, 2026. The synthetic tests below use separate inputs. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. The measurements come from synthetic inputs on local Elasticsearch 9.6.0 Trial. We recalculated the results from two saved runs. These jobs differ from the prebuilt configurations.
 
-We checked the [create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) and [get records API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) on December 23, 2026. Check access to anomaly detection and prebuilt jobs separately in the [self-managed](https://www.elastic.co/subscriptions) or [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) subscription matrix. Both features are listed for Platinum and Enterprise in each table. Self-managed Platinum is limited to existing customers. Running a job on Trial does not establish production entitlement.
+We checked the [create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) and [get records API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) on December 23, 2026. Check access to anomaly detection and prebuilt jobs separately in the [self-managed](https://www.elastic.co/subscriptions) or [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) subscription matrix. Both features are listed for Platinum and Enterprise in each table. Self-managed Platinum is limited to existing customers. Running a job on Trial does not establish production entitlement. The [anomaly detection documentation](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection) lists the feature as generally available (GA) in Elastic Stack and in Serverless Elasticsearch, Observability and Security projects. We did not run the prebuilt jobs on Serverless.
 
 [Reproduction steps for the comparison](https://github.com/Munsik/engineering-notes/tree/main/labs/replay)
 :::
@@ -88,7 +88,7 @@ Compare latency, throughput, failure rate and transaction count for each service
 | Bucket span and more | 15m, memory 32mb, model plot on, results index `custom-apm` |
 | Why this setup | The four metrics share the same entity keys, bucket span and aggregated input, so one job is the natural fit. Throughput matters in both directions, so it uses `mean`, which looks both ways. Latency and failure rate only look upward. |
 | Noise and caveats | Memory grows with the number of partitions as services are added. You cannot add another detector to an existing job, so a new metric means a new job. |
-| Prebuilt job used as reference | On Elastic Cloud Hosted 9.6.0 the `apm_tx_metrics` definition in the `apm_transaction` module had four detectors including `low_count`. The lab job created before the upgrade still had three. Compare the deployed detector list with **Detector types** in the alert rule. |
+| Prebuilt job used as reference | In the Kibana 9.6.0 tag, the `apm_tx_metrics` definition in the `apm_transaction` module has four detectors including `low_count`. The 9.5.5 definition has three. Selecting that detector in an [APM anomaly rule](https://www.elastic.co/docs/solutions/observability/incident-management/create-an-apm-anomaly-rule) does not update an existing job. Compare the deployed detector list with **Detector types** in the alert rule. |
 
 ```json
 "detectors": [
@@ -177,7 +177,7 @@ Every server has its own list of processes that usually run. A process that is c
 | Influencers | Both jobs use `host.name`, `host.id`, `process.name`, `user.name` and `event.module`. Windows also uses `user.id`. Linux used `user.id` in 9.5.5 and replaced it with `process.executable` and `process.args` in 9.6.0. |
 | Bucket span and memory limit | Linux uses 45 minutes and Windows uses two hours. Each job has a `256mb` limit. |
 | Why this setup | `partition` runs a separate analysis per host, and within it `by` tracks each process's history. Check the Linux job revision before relying on executable paths or arguments. |
-| [Rare function constraints](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) | Avoid `exclude_frequent`. Conditions in rules and forecasts are unsupported. Typical data requires at least 20 training buckets. Compare shorter spans first because longer buckets can make rare events appear routine. |
+| [Rare function constraints](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) | Avoid `exclude_frequent`. Conditions in rules and forecasts are unsupported. Typical data requires at least 20 training buckets. Compare shorter spans first because rare events appear less rare in longer buckets. |
 | Noise and caveats | Register deployment and patch windows in a calendar. For approved admin tools, attach a filter list to the scope of the `by` field (`process.name`). |
 | Prebuilt jobs used as reference | `v3_rare_process_by_host_linux_ea`, `v3_rare_process_by_host_windows_ea` |
 
@@ -214,7 +214,7 @@ When DNS query names have high information content, check the original queries a
 | Custom rule | `skip_result` when `actual` is below 350 |
 | Influencers | `destination.ip`, `host.name`, `host.id`, `dns_question_etld`, `dns.question.type`, `dns.question.name`, `source.ip` |
 | Bucket span and more | 15m, memory 256mb |
-| Why this setup | Population analysis compares domains with each other, and a rule removes results below a certain level of information content. The Elastic Security documentation also gives an `actual` condition rule on the DNS tunneling job as a way to reduce results (the documentation's example uses the job's older name, `packetbeat_dns_tunneling`). |
+| Why this setup | Population analysis compares domains with each other, and a rule removes results below a certain level of information content. The Elastic Security documentation also gives an `actual` condition rule on the DNS tunneling job as a way to reduce results (the documentation's example uses a job named `packetbeat_dns_tunneling`). |
 | Prebuilt job used as reference | [`dns_tunneling_ea` · 9.6.0](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/security_network/ml/dns_tunneling_ea.json) (security_network) |
 
 ## Spikes in log message patterns
@@ -267,7 +267,7 @@ Which is right depends on what can be shared.
 | Setup | `low_request_rate` (`low_count`), `response_code_rates` (`count` partitioned by response code), `url_scanning` (`high_distinct_count` over client IP). All 1h | The same three detectors in one job, sharing a 1h bucket span |
 | Viewing results | Each job has its own swim lane. | One overall score, plus top influencers (client IP, response code) across detectors. |
 | Aggregation | Only `low_request_rate` uses aggregated input (`summary_count_field_name: doc_count`). | `summary_count_field_name` applies to every detector, so it cannot be carried over. The job reads source documents. |
-| Forecast | Forecast `low_request_rate` and `response_code_rates` separately. Forecasts are unsupported for `url_scanning`. | The 9.5.5 lab produced forecasts for only two detectors. The API does not support forecasts for jobs with `over_field_name`. Keep metrics that need forecasts separate. |
+| Forecast | Forecast `low_request_rate` and `response_code_rates` separately. Forecasts are unsupported for `url_scanning`. | The lab records contain forecast results, but we did not check which detectors produced them. The API does not support forecasts for jobs with `over_field_name`. Keep metrics that need forecasts separate. |
 | Model plot | Can be turned on or off per job. | Set once for the whole job. |
 | Alerting | Three rules, or one job group. | One rule covers everything. To route detectors differently, use record results and a KQL filter. |
 | Changes | Recreate only the job that changes. | Changing even one detector means recreating and retraining the whole job. |
