@@ -23,7 +23,7 @@ Elasticsearch와 Kibana 9.x의 자체 구축과 Elastic Cloud Hosted(ECH)를 다
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
-[자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud)의 구독표에서 Machine learning anomaly detection은 Platinum과 Enterprise에 표시됩니다. 자체 구축 Platinum은 기존 고객용입니다.
+[자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud)의 구독표에서 머신러닝 절의 Anomaly detection 항목(Single metric and multi-metric 등)은 Platinum과 Enterprise에 표시됩니다. 자체 구축 Platinum은 기존 고객용입니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -78,7 +78,7 @@ POST _ml/anomaly_detectors/_estimate_model_memory
 GET _ml/anomaly_detectors/<job_id>/_stats
 ```
 
-먼저 데이터 피드와 같은 기간과 조회 조건으로 입력 대상의 `host.name` 목록을 뽑아 예상 목록과 비교하세요. 같은 작업의 재생 전후 `jobs[0].data_counts.processed_record_count` 차이는 그동안 작업에 보낸 예상 레코드 수와 대조합니다. 데이터 피드에서 미리 집계했다면 집계 후 레코드를 기준으로 셉니다. 처리 건수가 모자라면 같은 기간의 날짜 오류(`invalid_date_count`)와 시간 순서 오류(`out_of_order_timestamp_count`) 증가분도 확인하세요.
+먼저 데이터 피드와 같은 기간과 조회 조건으로 입력 대상의 `host.name` 목록을 뽑아 예상 목록과 비교하세요. 같은 작업의 재생 전후 `jobs[0].data_counts.processed_record_count` 차이는 그동안 작업에 보낸 예상 레코드 수와 대조합니다. 데이터 피드에서 미리 집계했다면 [작업은 집계된 입력을 받으므로](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation) 예상 레코드 수도 집계 후 단위로 셉니다. 처리 건수가 모자라면 같은 기간의 날짜 오류(`invalid_date_count`)와 시간 순서 오류(`out_of_order_timestamp_count`) 증가분도 확인하세요.
 
 각 응답의 `jobs[0].model_size_stats`에서 서버가 통계를 기록한 시각(`log_time`), 사용량(`model_bytes`), 한도(`model_bytes_memory_limit`), 최고치(`peak_model_bytes`)와 [메모리 상태](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)를 함께 저장하세요. 응답에 한도나 최고치가 없으면 누락으로 기록하세요. 최고치는 모델이 지금까지 사용한 메모리의 최댓값입니다. 재생 전부터 같은 최고치였다면 이번 재생에서 그만큼 썼는지는 알 수 없습니다.
 
