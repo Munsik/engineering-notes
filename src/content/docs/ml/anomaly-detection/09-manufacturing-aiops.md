@@ -193,7 +193,7 @@ APM agent에서 log correlation을 켠 뒤 로그에 `trace.id`와 `transaction.
 | --- | --- | --- |
 | 범위 | 요청 하나가 여러 서비스를 거치는 전체 흐름([Traces](https://www.elastic.co/docs/solutions/observability/apm/traces)) | 한 서비스 안의 최상위 작업 단위. 요청 처리, 배치, 백그라운드 작업([Transactions](https://www.elastic.co/docs/solutions/observability/apm/transactions)) |
 | 서비스 간 연결 | MES AP, DB 연동 서비스, 설비 I/F 서비스로 이어지는 로그와 에러를 값 하나로 묶습니다. | 서비스마다 값이 달라서 같은 요청이라도 서비스별로 나뉩니다. |
-| 한 서비스 안에서 | 대부분 transaction.id와 1:1입니다. | 대부분 trace.id와 1:1입니다. |
+| 한 서비스 안에서 | 요청 하나를 트랜잭션 하나로 처리하면 transaction.id와 1:1입니다. | 요청 하나를 트랜잭션 하나로 처리하면 trace.id와 1:1입니다. |
 | 조사 화면 | APM에서 전체 호출 흐름(waterfall)을 바로 봅니다. | 해당 서비스의 트랜잭션 하나를 봅니다. |
 
 시나리오 2에서 재시도가 같은 trace에 속하면 L1 로그와 A3 에러를 `trace.id`로 연결합니다. 한 trace에 여러 트랜잭션이 있을 수 있으므로 어느 시도가 실패했는지는 `transaction.id`와 시각으로 구분하세요.
@@ -902,7 +902,7 @@ PUT _ml/anomaly_detectors/mes-apm-key-tx
 
 시나리오 2에서는 배포 전에도 같은 에러 그룹이 있었는지 확인합니다.
 
-APM은 에러를 `error.grouping_key`로 묶습니다([APM errors](https://www.elastic.co/docs/solutions/observability/apm/errors)). `high_count`로 급증을, `rare`로 드문 그룹을 찾습니다. L1과 A3에 같은 `trace.id`가 나오면 그 trace에서 실패한 호출과 재시도를 구분하세요.
+APM 에러 문서에는 `error.grouping_key`와 `error.grouping_name`이 들어 있습니다([APM errors](https://www.elastic.co/docs/solutions/observability/apm/errors)). 이 키별로 `high_count`로 급증을, `rare`로 드문 그룹을 찾습니다. L1과 A3에 같은 `trace.id`가 나오면 그 trace에서 실패한 호출과 재시도를 구분하세요.
 
 ```json
 PUT _ml/anomaly_detectors/mes-apm-error-groups
@@ -1237,7 +1237,7 @@ anomaly detection rule이 만드는 alert 문서에는 다음 field가 들어갑
 | `kibana.alert.top_influencers` | 상위 influencer. `influencer_field_name`, `influencer_field_value`, `influencer_score` |
 | `kibana.alert.reason`, `kibana.alert.url` | 사람이 읽는 설명, Anomaly Explorer 링크 |
 
-workflow에서는 이 값을 `event.alerts[0].kibana.alert.job_id`처럼 점으로 이어 읽습니다. Elastic의 observability 예제도 같은 방식입니다([RCA 예제](https://www.elastic.co/docs/explore-analyze/workflows/use-cases/observability/root-cause-analysis), [elastic/workflows](https://github.com/elastic/workflows)). workflow 편집기에서 alert trigger를 열면 실제 payload를 보고 field 경로를 복사할 수 있으니, 처음 붙일 때 경로를 거기서 가져오세요.
+workflow에서는 이 값을 `event.alerts[0].kibana.alert.job_id`처럼 점으로 이어 읽습니다. Elastic의 observability 예제도 같은 방식입니다([RCA 예제](https://www.elastic.co/docs/explore-analyze/workflows/use-cases/observability/root-cause-analysis), [elastic/workflows](https://github.com/elastic/workflows)). alert 문서의 구조는 rule 유형과 원본 데이터에 따라 다르므로([Alert triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/alert-triggers)), 처음 붙일 때는 테스트 alert로 받은 `event.alerts`에서 경로를 확인하세요.
 
 소스 코드를 보면 이 rule은 실행 한 번에 alert를 하나만 보고하고, 그 안에 상위 record와 influencer 목록을 담습니다. 그래서 "호스트마다 alert 하나"처럼 entity 단위로 따로 받으려는 설계와는 맞지 않습니다. 이 글의 workflow는 alert 하나를 출발점으로 삼고, 관련 이상은 결과 index에서 다시 찾는 구조로 짰습니다.
 
@@ -1290,11 +1290,11 @@ Stack 9.6 이상에서 [서비스 계정](https://www.elastic.co/docs/explore-an
 
 #### 동시 실행
 
-`settings.concurrency`로 같은 key의 동시 실행 수를 제한하고, 넘치면 `queue`(9.5부터), `drop`, `cancel-in-progress` 중 하나로 처리할 수 있습니다([Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings)). 이 workflow에는 걸지 않았습니다. 사람 응답을 기다리는 실행이 동시 실행 수에 어떻게 계산되는지 공식 문서에 명시되어 있지 않아서, 걸어 두면 대기 중인 판단 때문에 다음 alert가 밀리거나 버려질 수 있기 때문입니다. rule에서는 새 alert만 처리합니다. 같은 설비에 새 alert가 반복되면 재시작 요청도 중복될 수 있습니다. 같은 job에서 alert가 짧은 간격으로 반복된다면, 사람의 판단이 없는 짧은 workflow를 따로 두고 거기에만 동시 실행 제한을 거는 구성을 검토하세요.
+`settings.concurrency`로 같은 key의 동시 실행 수를 제한하고, 넘치면 `queue`(9.5부터), `drop`, `cancel-in-progress` 중 하나로 처리할 수 있습니다([Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings)). 이 workflow에는 걸지 않았습니다. 공식 문서는 앞선 실행이 종료 상태가 된 뒤에 대기열의 다음 실행을 시작한다고 설명합니다. 사람 응답을 기다리는 실행도 종료 전이므로, 걸어 두면 대기 중인 판단 때문에 다음 alert가 밀리거나 버려질 수 있습니다. rule에서는 새 alert만 처리합니다. 같은 설비에 새 alert가 반복되면 재시작 요청도 중복될 수 있습니다. 같은 job에서 alert가 짧은 간격으로 반복된다면, 사람의 판단이 없는 짧은 workflow를 따로 두고 거기에만 동시 실행 제한을 거는 구성을 검토하세요.
 
 #### Kibana Task Manager
 
-Workflow는 Kibana Task Manager에서 돕니다. 직접 구축한 환경에서 alert rule과 다른 task가 많아 Task Manager가 바쁘면, workflow가 시작되기까지 지연이 생길 수 있습니다. 실행 화면의 step 시간은 정상인데 시작이 늦다면 [Task Manager health API](https://www.elastic.co/docs/deploy-manage/monitor/kibana-task-manager-health-monitoring)(`GET api/task_manager/_health`)부터 확인하세요.
+Alert rule은 Kibana Task Manager에서 실행됩니다. 직접 구축한 환경에서 alert rule과 다른 task가 많아 Task Manager가 바쁘면, rule의 action으로 시작하는 workflow도 늦어질 수 있습니다. Workflow 실행 자체가 Task Manager를 거치는지는 공식 문서에서 확인하지 못했습니다. 실행 화면의 step 시간은 정상인데 시작이 늦다면 [Task Manager health API](https://www.elastic.co/docs/deploy-manage/monitor/kibana-task-manager-health-monitoring)(`GET api/task_manager/_health`)부터 확인하세요.
 
 ### 3단계: alert에서 필요한 값만 고르고 근거 수집
 
@@ -1883,7 +1883,7 @@ POST _ml/anomaly_detectors/_estimate_model_memory
 }
 ```
 
-9.5.5 실습 클러스터에서 위 요청으로 추정한 메모리는 H1이 `29mb`, L1이 `491mb`였습니다. H1은 설정값 128mb 이내입니다. L1은 15분 동안 서로 다른 `trace.id`가 3,000개라고 가정하면 설정값 256mb를 넘습니다. 실제 `max_trace_ids`로 다시 추정한 뒤 한도를 정하세요.
+이 글에는 위 두 요청의 응답 기록이 남아 있지 않아 추정값을 제시하지 않습니다. 각 환경에서 H1의 추정값이 설정값 128mb 안에 드는지, L1의 추정값이 설정값 256mb 안에 드는지 확인하세요. L1은 실제 `max_trace_ids`로 다시 추정한 뒤 한도를 정하세요.
 
 ### Job 시작
 
@@ -1963,7 +1963,7 @@ custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중�
 
 ## 실측한 구간은 A2 탐지부터 승인 뒤의 분기까지입니다
 
-2026년 12월 18일 ECH 9.6.0(데이터 노드 4대)에서 새 job 두 개에 같은 합성 입력을 넣었습니다. 각 job은 `mes / TrackIn`의 15분 집계 1,352개를 처리하고 종료했습니다. 처음 14일간 구간별 건수는 1,500~1,590건입니다. 15일째 첫 구간에 장애를 한 번 넣고 정상 구간 7개를 더 보냈습니다.
+2026년 12월 18일 ECH 9.6.0(데이터 노드 4대)에서 새 job 두 개에 같은 합성 입력을 넣었습니다. 각 job은 `mes / TrackIn`의 15분 집계 1,352개를 처리하고 종료했습니다. 처음 14일간 구간별 건수는 1,500~1,590건입니다. 15일째 첫 구간에 장애를 한 번 넣고 정상 구간 7개를 더 보냈습니다. 배포 버전과 데이터 노드 수는 실습 README의 기록이며, 공개한 ML 응답에는 들어 있지 않습니다.
 
 | A2 detector | 장애 구간의 모델 예상값 → 관측값 | 조회 시점 record score 1회 / 2회 |
 | --- | --- | --- |
@@ -1984,7 +1984,7 @@ Workflow에는 각 작업의 장애 구간 응답을 두 번씩, 전날 응답�
 | 장애, 거절 | 1,615 / 1,549 | 2/2 | 0/2 |
 | 전날, 이상 레코드 없음 | 1,551 / 1,615 | 0/2 | 0/2 |
 
-거절 두 건 모두 `gate` 단계는 `completed`였지만 `response.approved`는 `false`였고 `marker`가 없었습니다. 승인 두 건에는 `marker.output.simulated`가 `true`로 남았습니다. 실습 README에는 여섯 실행이 모두 완료됐다고 적혀 있습니다. 공개한 JSON은 단계별 기록이므로 전체 실행 상태를 독립적으로 확인할 수는 없습니다. 공개한 네 건의 `gate.output`에는 응답자와 설비 ID도 없습니다. 어느 설비에 대해 누가 승인했는지는 이 기록으로 확인할 수 없습니다.
+거절 두 건 모두 `gate` 단계는 `completed`였지만 `response.approved`는 `false`였고 `marker`가 없었습니다. 승인 두 건에는 `marker.output.simulated`가 `true`로 남았습니다. 실습 README에는 여섯 실행이 모두 완료됐다고 적혀 있습니다. 공개한 JSON은 단계별 기록이므로 전체 실행 상태를 독립적으로 확인할 수는 없습니다. 공개한 네 건은 `gate.output`에서 `response.approved`만 골라 저장해 응답자가 남지 않았고, 시험한 YAML의 승인 단계에는 설비 ID가 없습니다. 어느 설비에 대해 누가 승인했는지는 이 기록으로 확인할 수 없습니다.
 
 거절 뒤 모의 조치 표시가 남은 실행은 거절 두 건 중 0건입니다. 승인 두 건과 승인 대기 단계에 들어가지 않은 전날 두 건은 분모에서 제외했습니다. 거절이 없으면 이 비율을 계산할 수 없습니다. 거절 뒤 표시가 하나라도 남으면 자동 조치를 중지하고 응답 경로와 `approved : true` 조건을 확인하세요. 표의 시간은 AI 단계의 `executionTimeMs`로 승인 대기 시간을 제외합니다.
 

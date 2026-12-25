@@ -190,7 +190,7 @@ Kibana의 Stack Management → Rules에서 [두 가지 규칙](https://www.elast
 
 [Kibana 9.6.0](https://www.elastic.co/docs/release-notes/kibana)부터 이상 탐지 규칙은 결과에 `event.ingested`가 있으면 이 필드를 조회에 사용합니다. [규칙의 고급 설정](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)에 따르면 `timestamp`는 이상이 발생한 버킷의 시작 시각이고 `event.ingested`는 결과가 색인된 시각입니다. 후자가 있으면 지난 실행 이후 색인된 결과를 평가합니다. 이 필드가 없는 예전 결과에는 lookback interval을 적용합니다.
 
-[2026년 12월 14일 Elastic Cloud Hosted 9.6.0 기록 요약](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested/results/ech-9.6.0.json)은 모두 UTC입니다. 5분 버킷과 6시간 lookback을 쓰고 임시 결과를 제외했습니다. 먼저 1분 간격, severity 50인 규칙 두 개를 봅니다.
+[2026년 12월 14일 Elastic Cloud Hosted 9.6.0 기록 요약](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested/results/ech-9.6.0.json)은 모두 UTC입니다. 한 차례 실습에서 시각을 직접 적은 요약이며 규칙 실행 로그 원본은 저장하지 않았습니다. 5분 버킷과 6시간 lookback을 쓰고 임시 결과를 제외했습니다. 먼저 1분 간격, severity 50인 규칙 두 개를 봅니다.
 
 - rule2의 첫 실행은 11:24:08에 08:00 버킷(53.1점)으로 경보를 열었습니다. 11:25:08에는 이 경보가 `recovered`로 바뀌었습니다. 이 버킷은 여전히 6시간 조회 범위 안에 있었습니다.
 - 12:00 버킷(56.2점)은 12:05:30에 기록됐습니다. rule1은 13초 뒤인 12:05:43에 경보를 열었고 12:06:46에 `recovered`로 바뀌었습니다.
@@ -305,7 +305,7 @@ job이 `failed` 상태라면 job ID, 노드, 실패 시각과 메시지를 기�
 | split field 이름 | `by`, `count`, `over`라는 이름의 field는 `by_field_name`이나 `over_field_name`에 쓸 수 없습니다. |
 | 배열 field | 분석할 때 쉼표로 이은 문자열 하나로 바뀝니다. 정렬과 중복 제거는 aggregatable field에만 적용되고, `_source`에서 읽는 non-aggregatable 배열은 그대로 이어 붙입니다. 큰 배열은 자원을 많이 쓰니 datafeed query로 걸러 내세요. |
 | 시간 field | runtime field면 성능이 크게 떨어집니다. 색인된 field를 쓰세요. |
-| forecast | 열린 job마다 동시에 3개까지 실행합니다. 이력이 부족하거나 모델 메모리 상태가 좋지 않으면 예측을 시작하지 못할 수 있습니다. 공식 API는 `over_field_name`을 쓰는 작업의 예측을 지원하지 않습니다. `lat_long`, `rare`, `freq_rare`, `time_of_day`, `time_of_week`도 forecast를 만들 수 없습니다. population detector가 섞인 job은 [01장](../01-job-design/#판단-기준) 참고. |
+| forecast | 열린 job마다 동시에 3개까지 실행합니다. 닫힌 job에 요청하면 오류가 납니다. 공식 API는 `over_field_name`을 쓰는 작업의 예측을 지원하지 않습니다. `lat_long`, `rare`, `freq_rare`, `time_of_day`, `time_of_week`도 forecast를 만들 수 없습니다. population detector가 섞인 job은 [01장](../01-job-design/#판단-기준) 참고. |
 | Kibana 차트 | `freq_rare`, `time_of_day`, `time_of_week`는 Single Metric Viewer와 Anomaly Explorer에 차트가 안 나와서 목록과 표로 봅니다. `lat_long`은 차트 대신 Anomaly Explorer에 지도가 나옵니다. `info_content` 계열과 `varp` 계열은 model plot을 켜야 차트가 나옵니다. |
 | frozen tier, rollup | frozen tier 데이터로는 Kibana wizard에서 job을 만들 수 없어 API를 써야 합니다. rollup index와 rollup index를 포함한 data view는 Kibana의 job과 datafeed에 쓸 수 없습니다. |
 | categorization | 기본 tokenizer(`ml_standard`)와 사전은 영어 로그를 기준으로 만들어졌습니다. 한국어 로그라면 `categorization_analyzer`를 따로 정의하고 결과를 확인해 보세요. |
