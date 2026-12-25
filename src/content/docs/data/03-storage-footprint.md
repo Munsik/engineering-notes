@@ -66,9 +66,9 @@ sidebar:
 - 데이터: 공통 생성기 [`labs/_datagen/loggen.py`](https://github.com/Munsik/engineering-notes/blob/main/labs/_datagen/loggen.py)로 만든 ECS 형태 synthetic 로그입니다. 기본 데이터셋은 필드 20개 안팎, message 평균 67바이트, JSON 기준 문서당 약 760바이트입니다.
 - 데이터셋 4종:
   - `base`: host 50개, 30만 건
-  - `hicard`: host 5만 개, 30만 건
+  - `hicard`: host 후보 5만 개(실제로 나온 host 49,884개), 30만 건
   - `fields200`: `attr.*` 필드 180개 추가, 10만 건
-  - `longmsg`: message가 1.5KB에서 2.5KB인 stack trace, 10만 건
+  - `longmsg`: message가 약 1.5KB에서 2.5KB인 stack trace, 10만 건
 - mapping: 다섯 설정 모두 같은 명시 mapping을 씁니다. 문자열은 `keyword`, `message`는 `match_only_text`입니다. ECS 로그 template이 `message`를 `match_only_text`로 매핑하는 것과 맞췄습니다.
 - 설정 5종: 모두 index template으로 만든 data stream, primary 1개, replica 0개입니다.
 
@@ -100,7 +100,7 @@ sidebar:
 `base` 2회차의 반올림 전 값으로 계산하면 `logsdb`로 두 배의 기간을 보관할 때 `std`로 쓰던 용량의 70.4%, `std-bc`로 쓰던 용량의 110.5%가 필요합니다. 이미 `std-bc`라면 약 10.5%가 더 필요합니다. 보관 기간을 실제로 늘려 측정한 값은 아닙니다. 복제본과 병합 중 임시 공간은 따로 계산하세요.
 
 - **기준 설정에 따라 같은 결과의 의미가 달라집니다.** `base`에서 `std-bc`를 쓰고 있다면 logsdb의 감소율은 44.8%, columnar는 69.6%입니다. 계산의 분모는 334.79가 아니라 213.43바이트에 해당하는 원래 크기입니다.
-- host가 50개인 `base`와 5만 개인 `hicard`에서 logsdb의 절감률은 각각 64.8%와 59.1%였습니다. `std-syn`은 54.2%와 53.8%였습니다. host의 종류가 늘면서 정렬 효과가 줄었을 수 있지만 이 비교만으로 정렬의 기여분을 분리할 수 없습니다.
+- host가 50개인 `base`와 후보가 5만 개인 `hicard`에서 logsdb의 절감률은 각각 64.8%와 59.1%였습니다. `std-syn`은 54.2%와 53.8%였습니다. host의 종류가 늘면서 정렬 효과가 줄었을 수 있지만 이 비교만으로 정렬의 기여분을 분리할 수 없습니다.
 - `fields200`의 `std-syn`은 68.6% 작았습니다. 필드 수가 같은 다른 데이터도 이만큼 줄어드는지는 원문이 차지하는 비중을 봐야 합니다.
 - `longmsg`에서 `std-syn`의 절감률은 37.2%, `std-bc`는 41.5%였습니다. 이 데이터에서는 `message` 원문을 따로 저장하는 비용이 큽니다. 아래의 필드별 추정치를 함께 봅니다.
 - force merge 전후 크기 차이는 5% 안쪽이었습니다. 가장 큰 차이는 `hicard`의 logsdb(46.4MB에서 44.3MB)였습니다. 이 규모에서는 적재 직후 크기로 sizing해도 크게 틀리지 않았습니다.
@@ -118,7 +118,7 @@ sidebar:
 
 `base`의 `columnar`에서 `_disk_usage`가 추정한 doc values 크기는 16.89 MB에서 13.35 MB로 줄었습니다. 필드별 전체 추정치는 `user.name`이 0.86 MB에서 0.44 MB로, `trace.id`가 5.03 MB에서 4.80 MB로 줄었습니다. 수치는 1 MB를 1,000,000바이트로 계산했습니다. 두 버전에 모두 남아 있는 상위 필드만 비교했습니다.
 
-9.6.0 release notes에는 "Use the columnar doc values format by default in columnar index modes"([#161944](https://github.com/elastic/elasticsearch/pull/161944))가 있습니다. 9.5.0의 columnar는 cardinality에 따라 dictionary와 블록 압축을 고르는 기능이 아직 없어 keyword를 블록 압축으로만 저장했습니다([One field, one copy](https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes)).
+[9.6.0 release notes](https://www.elastic.co/docs/release-notes/elasticsearch#elasticsearch-9.6.0-features-enhancements)에는 "Use the columnar doc values format by default in columnar index modes"([#161944](https://github.com/elastic/elasticsearch/pull/161944))가 있습니다. 9.5.0의 columnar는 cardinality에 따라 dictionary와 블록 압축을 고르는 기능이 아직 없어 keyword를 블록 압축으로만 저장했습니다([One field, one copy](https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes)).
 
 9.6.0의 [기본 설정](https://github.com/elastic/elasticsearch/blob/v9.6.0/libs/columnar/src/main/java/org/elasticsearch/columnar/string/StringColumnOptions.java#L112)에서 사전에 담을 문자열 바이트의 상한은 512 KiB입니다. [채택 조건](https://github.com/elastic/elasticsearch/blob/v9.6.0/libs/columnar/src/main/java/org/elasticsearch/columnar/string/DictionaryPolicy.java#L61-L87)은 두 가지입니다. 사전이 값의 90% 이상을 설명해야 하고, 사전의 문자열 바이트가 열의 값 바이트 합계의 20% 이하여야 합니다. 값의 종류가 적은 필드에서 절감 폭이 컸다는 관측과 일치하지만, 필드별로 어떤 인코딩을 골랐는지 직접 추적하지는 않았습니다.
 
@@ -138,8 +138,8 @@ sidebar:
 
 - `best_compression`은 stored fields만 줄였습니다(63.4MB에서 27.0MB).
 - synthetic `_source`를 켜면 stored fields가 거의 사라지고, 남은 8.6MB 대부분은 `message._original`(6.4MB)입니다. `match_only_text`의 원문 보관용 필드입니다.
-- `_source`가 빠지고 나면 가장 큰 필드는 32자리 hex인 `trace.id`였습니다(17.4MB, inverted index와 doc values 합). 값이 거의 모두 다른 ID 필드는 정렬과 codec이 줄여 줄 수 있는 것이 적습니다. logsdb 전환 뒤에도 크기가 기대만큼 줄지 않으면, 이런 고 cardinality keyword 필드가 색인과 doc values를 모두 갖고 있는지부터 봅니다.
-- `columnar`는 keyword 필드를 색인하지 않아서 inverted index가 `message`의 5.8MB만 남았고, points도 0이 됐습니다. `trace.id`는 4.8MB로 줄었습니다.
+- `_source`가 빠지고 나면 가장 큰 필드는 32자리 hex인 `trace.id`였습니다(필드 합계 17.4MB). 값이 거의 모두 다른 ID 필드는 정렬과 codec이 줄여 줄 수 있는 것이 적습니다. logsdb 전환 뒤에도 크기가 기대만큼 줄지 않으면, 이런 고 cardinality keyword 필드가 색인과 doc values를 모두 갖고 있는지부터 봅니다.
+- `columnar`는 keyword 필드를 색인하지 않아서 inverted index가 5.8MB로 줄었고, points도 0이 됐습니다. `trace.id`는 4.8MB로 줄었습니다.
 
 `longmsg`에서는 `std-syn`의 `message._original`이 24.5MB로 `std-bc`의 `_source` 전체(22.0MB)보다 컸습니다. logsdb는 같은 원문을 11.1MB로 저장했습니다. 원본 표는 [`results/9.6.0/disk_usage_run2.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/disk_usage_run2.csv)에 있습니다.
 
@@ -161,8 +161,8 @@ sidebar:
 | `_source` 100건 가져오기 (`base`) | 4.6 | 15.9 | 4.8 | 9.1 | 4.6 |
 
 - `base`에서 `log.level: ERROR`를 검색해 최대 100건을 가져올 때 `std`와 `std-bc`는 1회차 6.7/18.7 ms, 2회차 4.6/15.9 ms였습니다. [공식 문서](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules)의 10~33%는 ID로 조회한 지연입니다. 두 요청은 조회 방식과 건수가 다릅니다.
-- 로컬 9.5.5 `hicard`의 집계에서 `std`와 `logsdb`는 1회차 13.1/11.1 ms, 2회차 5.5/10.5 ms로 순서가 뒤집혔습니다. [Elastic Cloud Hosted 9.5.5](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.5.5/logsdb_hicard_ech-9.5.5.json)의 30만 건, host 후보 5만 개 실험에서는 `range40`의 서버 `took` 중앙값이 모두 6 ms였습니다. 클라우드 문서는 세 필드뿐이고 측정 구간도 달라 vCPU 수나 버전의 영향은 분리할 수 없습니다.
-- `columnar`는 keyword에 inverted index가 없어서 term 조건과 집계를 doc values로 처리합니다. 9.6.0에서 term 건수 조회는 `std`와 거의 같았습니다(1.6ms 대 1.9ms). 9.5.5에서는 두 배 넘게 느렸지만 머신이 달라 버전 차이인지는 가리지 않았습니다. `host.name` 집계는 9.6.0에서도 `base`에서 2.6배, `hicard`에서 4배 넘게 느렸습니다. columnar는 9.6에서도 preview이고, 조회 성능은 GA까지 바뀔 수 있는 부분입니다.
+- 로컬 9.5.5 `hicard`의 집계에서 `std`와 `logsdb`는 1회차 13.1/11.1 ms, 2회차 5.5/10.5 ms로 순서가 뒤집혔습니다. [Elastic Cloud Hosted 9.5.5](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.5.5/logsdb_hicard_ech-9.5.5.json)의 30만 건, host 후보 5만 개 실험에서는 `range40`의 서버 `took` 중앙값이 모두 6 ms였습니다. 개별 표본은 남지 않고 중앙값 요약만 있습니다. 클라우드 문서는 세 필드뿐이고 측정 구간도 달라 vCPU 수나 버전의 영향은 분리할 수 없습니다.
+- `columnar`는 keyword에 inverted index가 없어서 term 조건과 집계를 doc values로 처리합니다. 9.6.0에서 term 건수 조회는 `std`와 거의 같았습니다(1.6ms 대 1.9ms). 9.5.5에서는 2회차에 두 배 넘게 느렸지만 머신이 달라 버전 차이인지는 가리지 않았습니다. `host.name` 집계는 9.6.0 2회차에서도 `base`에서 2.6배, `hicard`에서 4배 넘게 느렸습니다(1회차 약 2.0배, 3.1배). columnar는 9.6에서도 preview이고, 조회 성능은 GA까지 바뀔 수 있는 부분입니다.
 - `base`에서 `std`와 `std-syn`의 조회 시간은 1회차 6.7/9.8 ms, 2회차 4.6/4.8 ms였습니다. 2회차 차이만으로 원문 재구성 비용을 추정하기는 어렵습니다.
 
 ### 돌아오는 `_source`가 다르다
@@ -238,7 +238,7 @@ GET logs-*/_settings/index.mode,index.codec,index.mapping.source.mode,index.sort
 
 ### 템플릿별 `host.name` 기본 정렬
 
-[공식 정렬 기준](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#logsdb-sort-settings)은 logsdb의 기본 정렬을 설명합니다. 아래는 수동으로 정렬 필드를 지정하지 않은 로컬 9.5.5와 9.6.0의 기록입니다. 개별 생성 요청과 응답은 모두 보존되지 않아 data stream 이외의 결과는 재확인이 필요합니다.
+[공식 정렬 기준](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#logsdb-sort-settings)은 logsdb의 기본 정렬을 설명합니다. 아래는 수동으로 정렬 필드를 지정하지 않은 로컬 9.5.5와 9.6.0의 기록입니다. 개별 생성 요청과 응답은 모두 보존되지 않았습니다. 크기 실험 원본의 실제 설정으로 확인되는 것은 `data_stream: {}` template 행뿐이고 나머지 세 행은 재확인이 필요합니다.
 
 | 만드는 방법 | 결과 `index.sort.field` |
 | --- | --- |
@@ -283,7 +283,7 @@ PUT _index_template/app-logs
 
 - 9.6.0 Dev Tools 기록에서 `message`의 `index_options`는 columnar에서 `docs`, standard에서 `positions`였습니다. columnar에서는 `norms`도 꺼졌습니다. “disk full on node a”와 “full disk on node b” 중 `match_phrase`와 ES|QL `MATCH_PHRASE`로 “disk full”을 찾았을 때 첫 문서만 일치했다고 기록돼 있습니다. 이 두 문서로 운영 부하에서의 비용은 판단할 수 없습니다.
 - 9.6에서 만든 columnar 인덱스는 `ignore_above`를 받아도 적용하지 않습니다. 시험 노트에 따르면 26자 값은 standard에서 `_ignored`에 기록됐고, columnar에서는 `term` 쿼리와 ES|QL로 조회됐습니다. [공식 문서](https://www.elastic.co/docs/reference/elasticsearch/columnar)는 32,766바이트를 넘으면 색인이 실패한다고 설명합니다. 노트에는 33,000바이트를 넣은 `keyword`가 `"index": true`일 때 400, `index`를 생략했을 때 201로 기록돼 있습니다. 후자의 응답 원본이 없어 문서와 다른 이유는 미확인입니다. 이 기록만으로 긴 값을 허용하지 마세요.
-- `ignore_malformed`로 걸러진 값은 `<필드>._on_failure` 열로 갑니다. lab에서 `n`에 숫자가 아닌 값을 넣으면 두 index 모두 `n`이 비었습니다. 다만 columnar index의 `n._on_failure`는 mapping, `docvalue_fields`, ES|QL(`Unknown column`) 어디에서도 보이지 않았습니다. 9.6.0 소스(`OnFailureStoredValues`)에도 이 열은 synthetic `_source`를 다시 만들 때만 읽고, block loader, ES|QL, aggregation에는 보이지 않는다고 적혀 있습니다. 원래 값(`not-a-number`)은 `_source`에는 그대로 나왔으므로, 걸러진 값을 찾으려면 `_source`를 봐야 합니다. 문서도 mapped field가 받아들였지만 정상으로 색인하지 못한 값은 `_source`로 돌려준다고 적습니다.
+- `ignore_malformed`로 걸러진 값은 `<필드>._on_failure` 열로 갑니다. lab에서 `n`에 숫자가 아닌 값을 넣으면 두 index 모두 `n`이 비었습니다. 다만 columnar index의 `n._on_failure`는 mapping, `docvalue_fields`, ES|QL(`Unknown column`) 어디에서도 보이지 않았습니다. 9.6.0 소스(`OnFailureStoredValues`)에도 이 열은 synthetic `_source`를 다시 만들 때만 읽고, block loader, ES|QL, aggregation에는 보이지 않는다고 적혀 있습니다. 원래 값(`not-a-number`)은 `_source`에는 그대로 나왔으므로, 걸러진 값을 찾으려면 `_source`를 봐야 합니다. [doc values 문서](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/doc-values)도 `_on_failure`로 옮긴 값은 `_source`에서만 보인다고 적습니다.
 - `ignore_above`와 `ignore_malformed`는 9.6 이전에 만든 index에서는 이전 동작을 유지합니다.
 - 9.6에서 `index: false`인 `text`와 `match_only_text`도 검색할 수 있습니다([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). 전체 값을 읽어 분석하므로 `search.allow_expensive_queries`가 `false`라면 거부됩니다. Dev Tools 기록에서 `raw`에 `match_phrase`로 `disk full`을 찾으면 첫 문서만 일치하고 점수는 1이었습니다. `term`으로 `disk`를 찾으면 두 문서가 일치했습니다. 이 요청은 일치 건수만 반환하도록 지정해 점수는 확인할 수 없습니다.
 - 9.6에서 `vectordb_columnar` mode가 preview로 추가됐습니다. vector search와 hybrid search용이고, 다른 columnar mode와 달리 `dense_vector`를 색인하고 `text`를 `index_options: positions`, `norms: true`로 둡니다. 동적 mapping에서 문자열은 `.keyword` multi-field 없이 색인된 `text`가 됩니다. lab에서는 만들어 보지 않았습니다.
@@ -311,7 +311,7 @@ POST logs-nginx.access-default/_rollover
 
 전환 전에 확인할 항목입니다.
 
-- `host.name`이 keyword가 아닌 다른 타입으로 이미 매핑돼 있으면 mapping 오류가 날 수 있습니다. 이때는 `host.name`을 정렬 목록에서 빼고 `@timestamp`만으로 정렬할 수 있습니다. [`index.sort.field`](https://www.elastic.co/docs/reference/elasticsearch/index-settings/sorting)를 직접 지정하면 `@timestamp`가 매핑에 있어도 정렬 목록에 자동으로 추가되지 않습니다. 세그먼트 안에서 그룹별로 최신 로그부터 정렬하려면 마지막 필드에 `@timestamp`를 넣고 `index.sort.order`에서 해당 필드에 `desc`를 지정하세요.
+- `host.name`이 keyword가 아닌 다른 타입으로 이미 매핑돼 있으면 mapping 오류가 날 수 있습니다. 이때는 `host.name`을 정렬 목록에서 빼고 `@timestamp`만으로 정렬할 수 있습니다. [`index.sort.field`](https://www.elastic.co/docs/reference/elasticsearch/index-settings/sorting)를 직접 지정하면 `@timestamp`가 매핑에 있어도 [정렬 목록에 자동으로 추가되지 않습니다](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#logsdb-sort-settings). 세그먼트 안에서 그룹별로 최신 로그부터 정렬하려면 마지막 필드에 `@timestamp`를 넣고 `index.sort.order`에서 해당 필드에 `desc`를 지정하세요.
 - [9.6.0 trial 두 회차](https://github.com/Munsik/engineering-notes/tree/acd6b036fee784d923cd377ab7210b1ece3028dd/labs/editorial-103/defaults)에서 logsdb의 기본값은 `ignore_malformed: true`, `ignore_above: 8191`, `ignore_dynamic_beyond_limit: true`였습니다. 정수 필드에 문자열 `unknown`을 넣으면 standard는 400, logsdb는 201이었고 후자는 해당 필드를 `_ignored`에 남겼습니다. 모든 매핑 오류가 허용된다는 뜻은 아닙니다.
 - `_source`를 그대로 읽는 소비자가 있는지 위의 표로 점검합니다.
 

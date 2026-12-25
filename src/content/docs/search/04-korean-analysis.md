@@ -17,7 +17,7 @@ sidebar:
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔, Basic)에서 했습니다. 상품 카탈로그는 지어낸 브랜드로 만든 synthetic 데이터 10만 건입니다. 실험 코드와 결과는 [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
 - [Dev Tools 예시](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)의 `04-korean-analysis.console`에는 실습용 index를 만들고 삭제하는 요청도 있습니다. 격리된 환경에서 이름을 확인하고 `lab-catalog-v2`를 만든 뒤 멈추세요. 전환 전 [적용 절차](#적용-절차)를 따르세요.
 - 형태소 분석 결과는 Nori가 쓰는 mecab-ko-dic 사전에 따라 정해집니다. 아래 token은 이 버전의 결과이고, 버전이 바뀌면 일부 단어의 분석이 달라질 수 있습니다.
-- 로컬 Elasticsearch 9.6.0 환경에서 분석 토큰과 색인 크기, 검색 결과도 두 차례 확인했습니다. 2026년 12월 23일에는 재색인과 별칭 API를 확인했습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 분석 토큰과 색인 크기, 검색 결과도 두 차례 확인했습니다. 재색인은 9.6.0 Basic, 별칭 전환은 9.6.0 Trial에서 따로 시험했고 근거는 각 절의 실험 링크에 있습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -196,7 +196,7 @@ POST _analyze
 }
 ```
 
-결과는 `오픈서치`, `비정상`, `종료`, `시작`입니다. 사전에 넣은 두 단어는 한 token으로 남았고, 사전에 없는 "재"는 기본 품사 필터가 지웠습니다.
+이 요청의 응답은 보관하지 않았습니다. 따로 기록한 결과에서는 사전에 넣은 ‘오픈서치’(아래 실험 D)와 ‘비정상’(실험 H)이 각각 한 token으로 남았고, 사전에 없는 "재"는 기본 품사 필터가 지웠습니다. 직접 실행해 `오픈서치`, `비정상`, `종료`, `시작`이 나오는지 확인하세요.
 
 사전에 같은 단어가 두 번 있으면 기본 설정에서는 오류가 납니다. `lenient: true`는 중복을 무시합니다. 사전 파일이 필요한 경우 다음 [배포 형태별 제약](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files)을 확인하세요.
 
@@ -293,7 +293,7 @@ GET lab-catalog/_search?allow_partial_search_results=false
 { "size": 4, "query": { "match_phrase": { "title": "누리폰" } } }
 ```
 
-처음 확인한 뒤 다른 작업이 같은 별칭을 `v3`에도 붙였다고 가정해 보세요. `v1`에는 여전히 별칭이 있어 제거 조건을 충족합니다. 위 요청이 성공하면 별칭은 `v2`와 `v3`를 함께 가리킵니다. 격리한 Elasticsearch 9.6.0에서 이 순서대로 요청을 보냈더니 두 번 모두 두 대상이 남았습니다. 같은 별칭을 바꾸는 작업은 한 번에 하나씩 진행하세요.
+처음 확인한 뒤 다른 작업이 같은 별칭을 `v3`에도 붙였다고 가정해 보세요. `v1`에는 여전히 별칭이 있어 제거 조건을 충족합니다. 위 요청이 성공하면 별칭은 `v2`와 `v3`를 함께 가리킵니다. [격리한 Elasticsearch 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/9b143d4fa6f758202bb335376adcbd8c023dbebe/labs/editorial-103/alias-and-version) 이 순서대로 요청을 보냈더니 두 번 모두 두 대상이 남았습니다. 같은 별칭을 바꾸는 작업은 한 번에 하나씩 진행하세요.
 
 [변경 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-update-aliases)이 HTTP 200이어도 `errors`가 `true`이면 `action_results`에서 실패한 작업을 확인하세요. 별칭이 `v2`만 가리키고 별칭으로 실행한 구문 검색도 같은 ID를 반환하는지 확인하세요. 다르면 기존 index를 보존하고 전환 뒤 바뀐 문서를 확인한 다음 복귀 여부를 결정하세요.
 
@@ -334,7 +334,7 @@ GET _tasks/<task_id>
 
 ## ES|QL에서 Nori 필드
 
-ES|QL은 검색 함수를 쓸 때만 필드의 analyzer를 씁니다([03](../03-esql/#text-필드에서-생기는-차이)). `discard` 카탈로그에서 확인했습니다.
+ES|QL은 검색 함수를 쓸 때만 필드의 analyzer를 씁니다([03](../03-esql/#text-필드에서-생기는-차이)). 9.5.7의 `discard` 카탈로그에서 확인했고, 9.6.0에서는 다시 실행하지 않았습니다. [검색 함수](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions) 문서 기준으로 `MATCH`와 `MATCH_PHRASE`는 Stack 9.1부터, Serverless에서도 GA입니다.
 
 | 조건 | 결과 |
 | --- | --- |
@@ -414,7 +414,7 @@ PUT catalog-v1
 
 ## 같은 검색 결과에도 색인 크기는 달랐습니다
 
-9.6.0과 analysis-nori에서 seed 42로 상품 10만 건을 두 번 새로 색인했습니다. 분석 예시와 사전 실험의 토큰, 검색 건수는 회차 간 동일했습니다. `이어폰` match는 Nori 세 모드 모두 7,204건, standard는 0건입니다. 별도 100건에서 `휴대폰`은 OR 100건, AND 50건이었습니다.
+9.6.0과 analysis-nori에서 seed 42로 상품 10만 건을 두 번 새로 색인했습니다. 분석 예시와 사용자 사전 규칙(‘비급여’, ‘비정상’)의 토큰, 검색 건수는 회차 간 동일했습니다. 실험 D~G는 이 재실행에 포함하지 않았습니다. `이어폰` match는 Nori 세 모드 모두 7,204건, standard는 0건입니다. 별도 100건에서 `휴대폰`은 OR 100건, AND 50건이었습니다.
 
 [`_disk_usage`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage)에서 `title` 역색인 크기는 `discard` 961,063 / 960,742바이트, `mixed` 1,080,039 / 1,079,628바이트, `none` 816,149 / 816,648바이트였습니다. 이 API는 7.15부터 실험 단계입니다. 위 수치는 인덱스 전체 저장량을 나타내지 않습니다. 작은 인덱스에서는 일부를 분석하지 못해 값이 부정확할 수 있습니다. 공간이 빠듯하다면 복합어와 부분어가 모두 필요한 검색에서 `mixed`로 기대한 상품을 더 찾는지 ID로 비교하세요.
 
