@@ -57,7 +57,7 @@ sidebar:
 - **도구 이름**은 기본 제공 도구에만 그대로 남습니다. 직접 만든 도구는 모두 `execute_tool custom`으로 묶입니다. `agentBuilder:tracing:includeRealNames`를 켜면 도구별로 구분할 수 있지만 도구 정의와 설명, 에이전트와 워크플로 이름, 대화 제목까지 기록될 수 있습니다.
 - **대화 ID**는 기본적으로 16자리 해시입니다. 실제 UUID를 기록하는 설정은 `agentBuilder:tracing:includeRealIds`입니다. 이 설정은 에이전트와 워크플로의 ID에도 영향을 줍니다. 사용자 ID와 이름은 `agentBuilder:tracing:includeUserData`로 따로 관리합니다.
 
-[9.5.5부터](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/collect-traces) space별로 설정합니다. 변경 사항은 다음 대화 차례부터 적용되므로 이미 저장한 해시에서 실제 ID를 알아낼 수는 없습니다. 기록한 내용은 해당 data stream을 읽을 수 있는 사용자에게 보입니다. 해당 data stream에 대한 역할의 `read`와 `view_index_metadata` 권한을 먼저 확인하세요.
+[9.5.5부터](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/collect-traces) space별로 설정합니다. 변경 사항은 다음 대화 차례부터 적용되므로 이미 기록된 trace는 다시 쓰이지 않아 저장된 해시가 실제 ID로 바뀌지 않습니다. 기록한 내용은 해당 data stream을 읽을 수 있는 사용자에게 보입니다. 해당 data stream에 대한 역할의 `read`와 `view_index_metadata` 권한을 먼저 확인하세요.
 
 이 시험에서 Workflows의 `ai.prompt` 채점 호출은 해당 data stream에 나타나지 않았습니다. `ai.agent` 호출은 확인할 수 있었습니다. 두 단계의 사용량을 합치려면 [workflow 실행 기록](../10-rag-evaluation/#비용)을 먼저 확인하고 같은 호출을 두 번 세지 마세요.
 
@@ -141,7 +141,7 @@ POST kbn:/s/notes-96/api/agent_builder/tools
 
 문서에도 한계가 적혀 있습니다. agent 오류율은 agent가 처리하고 정상 응답으로 돌려준 오류를 세지 않고, 256,000은 예시 값이며 Agent Builder가 긴 대화를 압축하므로 넘어도 실패는 아닙니다.
 
-[공식 예제의 주의사항](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts)은 `execute_tool`의 Error를 매개변수·스키마 검증 오류로 한정합니다. 그런데 9.6.0 실험 요약에는 없는 index를 조회한 두 건에 `tool_error`가 기록됐고, 문자열 인자 두 건에는 tool span이 없었습니다. 당시 개별 span을 다시 열 수 없어 차이의 원인은 미확인입니다. 같은 오류가 항상 같은 단계에 남는다고 가정하지 마세요.
+[공식 예제의 주의사항](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts)은 `execute_tool`의 Error를 매개변수·스키마 검증 오류로 한정하지만, 문서는 이 주의사항을 Stack 9.5에 적용되는 내용으로 표시합니다. 9.6.0 실험 요약에는 없는 index를 조회한 두 건에 `tool_error`가 기록됐고, 문자열 인자 두 건에는 tool span이 없었습니다. 9.6에서 어떤 오류에 Error가 기록되는지는 문서에서 확인하지 못했고, 당시 개별 span도 다시 열 수 없습니다. 같은 오류가 항상 같은 단계에 남는다고 가정하지 마세요.
 
 다음 쿼리는 대화별 오류 수도 계산하지만 마지막 줄에서 **토큰 합계만** 비교합니다. [규칙 밖에서 실행할 때](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts)는 Kibana 시간 선택기나 `@timestamp` 조건으로 조회 기간을 맞추세요.
 
@@ -205,7 +205,7 @@ POST kbn:/s/notes-96/api/alerting/rule/notes-96-tool-fail
 
 [dashboard 집계](https://github.com/Munsik/engineering-notes/blob/cdaecbfdaf6ba485a8e9818e210b2f49bc356507/labs/search/agent-traces/results/ech-9.6.0.json)에서 모델 요청은 487건이었습니다. 대화 150차례의 처리 시간은 평균 6.40초, p95 8.05초, 최대 49.40초로 표시됐습니다. 한 대화에서 여러 번 주고받으면 차례마다 한 건씩 셉니다. 각 차례의 처리 시간이 남아 있지 않아 p95를 다시 계산할 수 없습니다. 운영 임계값을 정하려면 같은 구간에서 차례별 시간을 확보하세요. [가상 대화 100건을 집계한 반례](https://github.com/Munsik/engineering-notes/blob/0746ab75ba92f75aa474564830df88f046c0ea04/labs/editorial-103/observations/README.md)에서는 대화마다 한 번씩 세면 p95가 9.5초였습니다. 가장 느린 대화의 처리 시간이 20행에 반복된 상태로 119행을 모두 세면 10초였습니다. p95가 달라졌다면 먼저 한 건을 어떤 단위로 셌는지 확인하세요.
 
-앞의 chat span 462건은 조회 기간이 다릅니다. 남은 로그 20건의 trace ID는 4개뿐이라 두 수를 빼서 누락 건수를 구할 수 없습니다.
+앞의 chat span 462건은 조회 기간이 다릅니다. 남은 로그 20건은 trace ID로 묶으면 4개 그룹뿐이라 두 수를 빼서 누락 건수를 구할 수 없습니다.
 
 [별도의 ES\|QL 실험](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/correlation)에서 합성 기록 7건으로 집계 방법을 확인했습니다. 처음 3분간 양쪽 기록은 모두 3건이었지만 A에는 x·y·z, B에는 x·x·z가 있었습니다. 끝 시각을 1분 늘리면 경계에 있던 B의 y가 포함돼 4건이 됩니다. 순서를 바꿔도 같았습니다. 실제 대화의 호출 누락을 측정한 값은 아닙니다. 조사할 때는 시작 시각은 포함하고 끝 시각은 제외한 같은 구간을 정하고, 호출마다 대응하는 ID와 발생 횟수를 비교하세요.
 
@@ -228,7 +228,7 @@ dashboard에 도구 오류가 보이지 않으면 [핵심 판단](#key-takeaway)
 
 **도구 실패 경보가 없으면 해당 질문의 trace에서 도구 호출 전 오류부터 확인하세요.**
 
-도구 오류 두 건은 공식 예제의 5건 초과 조건에 못 미쳤습니다. 문자열을 보낸 두 요청에는 chat span 오류가 있고 tool span이 없어 임계값을 낮춰도 찾을 수 없습니다. 당직자는 해당 차례의 `trace_id`로 chat span과 tool span을 모으세요. 같은 대화라도 다른 차례의 오류는 제외하세요. trace가 없으면 호출 측 요청과 응답부터 대조하세요. 차례를 특정할 수 없으면 원인 판정을 보류하세요. 필요한 절을 도구가 반환했다면 그 절이 모델에 전달됐는지 확인하세요.
+도구 오류 두 건은 공식 예제의 5건 초과 조건에 못 미쳤습니다. 인자로 문자열을 보낸 두 요청에는 chat span 오류가 있고 tool span이 없어 임계값을 낮춰도 찾을 수 없습니다. 당직자는 해당 차례의 `trace_id`로 chat span과 tool span을 모으세요. 같은 대화라도 다른 차례의 오류는 제외하세요. trace가 없으면 호출 측 요청과 응답부터 대조하세요. 차례를 특정할 수 없으면 원인 판정을 보류하세요. 필요한 절을 도구가 반환했다면 그 절이 모델에 전달됐는지 확인하세요.
 
 </aside>
 

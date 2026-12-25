@@ -38,7 +38,7 @@ sidebar:
 
 [07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)에서 같은 검색 도구를 관리자로 호출하면 근거 문서를 찾았지만 DLS를 적용한 API 키로는 찾지 못했습니다. 이 검색에는 대상 스페이스의 `feature_agentBuilder.read`와 대상 인덱스의 `read`를 부여합니다. 검색 도구가 인덱스 매핑을 조회하면 `view_index_metadata`도 필요합니다. Elasticsearch Inference API를 호출하면 `monitor_inference`, Kibana 커넥터를 쓰면 `feature_actions.read`도 필요합니다.
 
-**서비스 계정을 지정하지 않았다면** 전용 운영 계정으로 예약 워크플로를 저장하세요. Workflows 화면의 **Created By** 필터는 마지막으로 저장한 사용자를 가리킵니다. 최초 작성자와 다를 수 있습니다. 사용자를 비활성화하거나 역할을 변경해도 저장된 API 키는 자동 갱신되지 않습니다. 인수할 계정으로 다시 저장하거나 그 계정으로 Enabled를 껐다 켜면 이후 실행에 쓸 키를 갱신할 수 있습니다. 규칙이 호출하는 작업이라면 규칙 자체를 마지막으로 저장한 사람을 확인하세요.
+**서비스 계정을 지정하지 않았다면** 전용 운영 계정으로 예약 워크플로를 저장하세요. Workflows 화면의 **Created By** 필터는 마지막으로 저장한 사용자를 가리킵니다. 최초 작성자와 다를 수 있습니다. 사용자를 비활성화하거나 역할을 변경해도 저장된 API 키는 자동 갱신되지 않습니다. 인수할 계정으로 다시 저장하거나 Enabled를 껐다 켜면 이후 실행에 쓸 키를 갱신할 수 있습니다. 규칙이 호출하는 작업이라면 규칙 자체를 마지막으로 저장한 사람을 확인하세요.
 
 **[서비스 계정](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account)을 쓰면** Stack 9.6 이상에서 `settings.run_as`에 `kibana/incident-response` 같은 계정 식별자를 지정합니다. Elasticsearch에 HTTPS를 적용하고 토큰 서비스를 켜 두세요. 지정하려면 Workflows의 Update와 클러스터의 `manage_security` 권한이 필요합니다. 서비스 계정이 지정된 워크플로를 편집하거나 삭제할 때도 해당 Workflows 권한에 더해 `manage_security`가 필요합니다. `run_as`가 있으면 저장 전 정의나 개별 단계는 시험할 수 없습니다. 저장한 워크플로 전체를 시험한 뒤 실행 상세에서 시작한 사람(**Triggered by**)과 실행 계정(**Run as**)을 대조하세요. 계정을 비활성화하면 호출자 권한으로 넘어가지 않고 실패합니다.
 
@@ -76,7 +76,7 @@ steps:
         execution_id: "{{ execution.id }}"
 ```
 
-아래 표의 실행 시각은 시작 시각입니다. 원본에는 시간대와 종료 시각이 없습니다. Kibana는 이 workflow를 위해 `TaskManager: workflow:scheduled - elastic`이라는 API key를 만들었습니다. 이 키에는 만료일이 없었습니다. 사용자 삭제나 역할 변경은 시험하지 않았습니다.
+아래 표의 실행 시각은 시작 시각입니다. 원본에는 시간대와 종료 시각이 없습니다. Kibana는 이 workflow를 위해 `TaskManager: workflow:scheduled - elastic`이라는 API key를 만들었습니다. 이 키에는 만료일이 없었습니다. 이 무효화 시험은 한 번만 진행했고 사용자 삭제나 역할 변경은 시험하지 않았습니다.
 
 | 시각 | 일 | 실행 결과 |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ key는 space 안에서 workflow가 달라도 같은 값이면 같은 그룹입�
 
 ### 한 건 실행, 두 건 대기 조건에서 네 번 호출한 결과
 
-20초 기다리는 workflow를 1초 안에 네 번 실행했습니다.
+20초 기다리는 workflow를 1초 안에 네 번 실행했습니다. 이 묶음은 한 번만 실행했고 반복하지 않았습니다.
 
 | 실행 | 처음 상태 | 시작 | 끝 |
 | --- | --- | --- | --- |
@@ -197,7 +197,7 @@ POST   /api/workflows/workflow { "id": "lab-wf-concurrency", ... }
        → 409 Workflow with id 'lab-wf-concurrency' already exists
 ```
 
-5초 뒤 같은 ID로 다시 요청해도 409였습니다. ID 없이 다시 만들자 `lab-wf-concurrency-1`이 됐습니다. alert rule이나 다른 workflow가 id로 이 workflow를 부르고 있었다면 그 참조를 모두 고쳐야 합니다. 9.5.5에서 확인한 동작이고, 지운 뒤 같은 id를 다시 쓸 수 있게 되는 시점은 확인하지 못했습니다.
+5초 뒤 같은 ID로 다시 요청해도 409였습니다. ID 없이 다시 만들자 `lab-wf-concurrency-1`이 됐습니다. alert rule이나 다른 workflow가 id로 이 workflow를 부르고 있었다면 그 참조를 모두 고쳐야 합니다. 9.5.5에서 한 번 확인한 동작이고, 지운 뒤 같은 id를 다시 쓸 수 있게 되는 시점은 확인하지 못했습니다.
 그래서 운영 workflow는 지우지 않고 Enabled를 끕니다. 정의 변경은 같은 id에 덮어쓰고(`PUT`), 이전 버전은 Git에서 되돌립니다. 정의 변경 관리 전반은 [변경 관리 05](../../change/05-kibana-objects/)의 방식과 같습니다.
 
 ## 연결 LLM을 바꿀 때
@@ -208,7 +208,7 @@ agent가 쓰는 LLM을 바꾸면 같은 instructions와 tool에서도 tool을 �
 - tool 호출 횟수와 응답 시간
 - 권한 밖 질문에서 다른 문서로 답을 지어내지 않는지
 
-폐쇄망에서는 EIS를 쓸 수 없으므로 내부에 둔 LLM을 OpenAI 호환 connector나 inference endpoint로 연결합니다. 이때 agent가 쓰는 tool 호출 형식(function calling)을 그 모델이 지원하는지가 먼저입니다. 지원하지 않는 모델은 tool을 고르지 못합니다.
+폐쇄망에서는 EIS를 쓸 수 없으므로 내부에 둔 LLM을 OpenAI API 형식과 호환되는 inference endpoint(`openai` 서비스)로 연결합니다. 이전 버전에서 쓰던 OpenAI connector는 Stack 9.5부터 사용 중단(deprecated) 상태입니다([Agent Builder models](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/models)). 이때 그 모델이 tool 호출 형식(function calling)을 지원하는지가 먼저입니다. 같은 문서는 모델이 알맞은 tool을 고르고 올바른 인수를 만들어야 한다고 요구 사항을 적고 있습니다.
 
 ## 관리자 실행이 성공해도 run_as는 실패할 수 있습니다
 
