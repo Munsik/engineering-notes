@@ -181,7 +181,7 @@ DST calendar는 데이터가 생성된 지역의 일광 절약 시간 전환에 
 | --- | --- | --- |
 | custom rule | 특정 조건의 결과나 모델 갱신 건너뛰기 | 앞으로 나올 결과에만 적용. 과거 anomaly는 남음 |
 | calendar event | 미리 아는 이벤트 구간 빼기 | 분석 전에 등록해야 함 |
-| model snapshot revert | 일회성 사건의 영향을 받은 모델을 이전 상태로 되돌리기 | job을 닫고 실행. 이후 결과 삭제 옵션 `delete_intervening_results`의 기본값은 false. 그 기간을 다시 입력하려면 삭제가 필요함 |
+| model snapshot revert | 일회성 사건의 영향을 받은 모델을 이전 상태로 되돌리기 | [API로 실행하려면 job을 먼저 닫아야 함](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-reverting-model-snapshot). 이후 결과 삭제 옵션 `delete_intervening_results`의 기본값은 false. 그 기간을 다시 입력하려면 삭제가 필요함 |
 | job reset | 설정은 그대로 두고 처음부터 다시 학습 | 닫힌 작업에서 실행. 결과와 모델 상태가 지워짐 |
 | clone 후 재실행 | 설정을 바꿔서 새로 학습(detector 추가, bucket span 변경 포함) | 학습 기간이 다시 필요함. rule을 다 정한 다음에 돌리기 |
 

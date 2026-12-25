@@ -170,18 +170,18 @@ POST _sql/translate
 
 | 기능 | 받는 언어 | 근거 |
 | --- | --- | --- |
-| Discover | KQL, Lucene, ES\|QL | [ES\|QL in Kibana](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana) |
-| Dashboard | 검색창은 KQL, Lucene. 패널은 data view 기반 또는 ES\|QL | 같은 문서 |
+| Discover | KQL, Lucene, ES\|QL | [KQL](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql), [ES\|QL in Kibana](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana) |
+| Dashboard | 검색창 기본값은 KQL. 패널은 data view 기반 또는 ES\|QL | [KQL](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql), [ES\|QL in Kibana](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana) |
 | Elasticsearch query rule | Query DSL, ES\|QL, KQL, Lucene. DSL은 `query`, `fields`, `_source`, `runtime_mappings`만 씀 | [Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query) |
-| Security detection rule | custom query, threshold, indicator match, new terms는 KQL 또는 Lucene. 순서는 EQL rule, 집계와 변환은 ES\|QL rule | [Choose the right rule type](https://www.elastic.co/docs/solutions/security/detect-and-alert/choose-the-right-rule-type) |
+| Security detection rule | custom query, threshold, indicator match, new terms는 KQL 또는 Lucene. 순서는 EQL rule, 집계와 변환은 ES\|QL rule | [Choose the right rule type](https://www.elastic.co/docs/solutions/security/detect-and-alert/choose-the-right-rule-type), [Threshold](https://www.elastic.co/docs/solutions/security/detect-and-alert/threshold), [Indicator match](https://www.elastic.co/docs/solutions/security/detect-and-alert/indicator-match), [New terms](https://www.elastic.co/docs/solutions/security/detect-and-alert/new-terms) |
 | Maps | ES\|QL layer | [ES\|QL in Kibana](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana) |
 | Agent Builder | ES\|QL tool(parameter를 받는 query), index search tool(검색 방식을 agent가 정함) | [ES\|QL tools](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/tools/esql-tools), [Index search tools](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/tools/index-search-tools) |
 | Security Timeline | 기본 query 창은 KQL, Correlation 탭은 EQL, ES\|QL 탭은 ES\|QL | [Timeline](https://www.elastic.co/docs/solutions/security/investigate/timeline) |
-| SLO(custom query 등) | good, total 이벤트와 대상 문서를 KQL filter로 지정 | [Create an SLO](https://www.elastic.co/docs/solutions/observability/incident-management/create-an-slo) |
+| SLO(custom query 등) | 대상 문서를 고르는 query filter는 KQL. custom query의 good, total query 예시도 KQL 문법 | [Create an SLO](https://www.elastic.co/docs/solutions/observability/incident-management/create-an-slo) |
 | Workflows | `elasticsearch.search`(Query DSL), `elasticsearch.esql.query`(ES\|QL) | [Elasticsearch steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/elasticsearch), [Step types](https://www.elastic.co/docs/explore-analyze/workflows/reference/step-types) |
 | Transform | `source.query`에 Query DSL | [Create transform API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-transform-put-transform) |
 | ML anomaly detection datafeed | Query DSL | [Create datafeed API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed) |
-| Watcher | search input에 Query DSL | [Watcher](https://www.elastic.co/docs/explore-analyze/alerting/watcher) |
+| Watcher | search input에 Query DSL. Serverless에서는 쓸 수 없음 | [Watcher](https://www.elastic.co/docs/explore-analyze/alerting/watcher) |
 
 대시보드 패널과 규칙에 저장된 쿼리를 각각 확인하세요. 예를 들어 Elasticsearch 쿼리 규칙에 `_search` 요청을 통째로 붙여도 위 표의 네 필드 외에 `size`나 `sort`는 적용되지 않습니다. 아래 화면에서 쿼리 유형을 고른 뒤 규칙의 시간 범위와 발송할 문서 수를 확인하세요.
 
@@ -195,7 +195,7 @@ POST _sql/translate
 
 - **행 수 한도.** 일반 `FROM` 질의는 [기본 설정](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit)에서 `LIMIT`을 생략하면 최대 1,000행을 반환하고, 직접 지정해도 10,000행을 넘지 않습니다. 두 설정은 따로 바꿀 수 있습니다. [Discover](https://www.elastic.co/docs/explore-analyze/discover/esql-results)에서 결과를 내보낼 때와 시계열 집계를 할 때는 별도 한도가 적용됩니다. [Elasticsearch 9.6.0 API에서 두 번](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/esql-limits/README.md) 확인한 결과, `STATS total = COUNT(*) | LIMIT 5`는 입력 10,003건을 모두 셌습니다. `LIMIT 5`를 `STATS` 앞으로 옮기자 5건만 셌습니다. 둘 다 반환한 결과는 한 행입니다.
 - **점수.** ES|QL은 `METADATA _score`를 요청하지 않으면 `MATCH`도 필터로만 동작합니다. 관련도 순서가 필요하면 `METADATA _score`와 `SORT _score DESC`를 같이 씁니다([ES|QL for search](https://www.elastic.co/docs/solutions/search/esql-for-search)).
-- **시간대.** Discover, 대시보드, Maps에서 ES|QL을 실행할 때는 [Kibana의 `dateFormat:tz`](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone)를 확인하세요. [Elasticsearch 쿼리 규칙](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone)에는 이 설정이 적용되지 않습니다. 규칙에서는 `SET time_zone`을 우선합니다. 생략하면 `esql.query.settings.time_zone`을 지원하고 설정한 클러스터에서는 그 값을 쓰고, 그 외에는 UTC를 씁니다. 아래 예시는 서울 시각 09시 이상 18시 미만인 오류를 셉니다. 시작은 현재 시각 15분 전이고 상한 조건이 없어 미래 시각이 찍힌 오류도 들어올 수 있습니다.
+- **시간대.** Discover, 대시보드, Maps에서 ES|QL을 실행할 때는 [Kibana의 `dateFormat:tz`](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone)를 확인하세요. [Elasticsearch 쿼리 규칙](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone)에는 이 설정이 적용되지 않습니다. 규칙에서는 `SET time_zone`을 우선합니다. 생략하면 Elastic Stack 9.6 이상에서 `esql.query.settings.time_zone`을 설정한 클러스터는 그 값을, 그 외에는 UTC를 씁니다. 아래 예시는 서울 시각 09시 이상 18시 미만인 오류를 셉니다. 시작은 현재 시각 15분 전이고 상한 조건이 없어 미래 시각이 찍힌 오류도 들어올 수 있습니다.
 
   ```console
   POST _query?format=txt
@@ -227,7 +227,7 @@ POST _sql/translate
 
 목록의 마지막 순번 `998609`를 첫 순번 `689`로 바꾼 사본도 677행입니다. 이대로 한 행에 한 번씩 조치하면 한 건을 건너뛰고 다른 한 건은 두 번 처리합니다. 빠진 순번과 중복된 순번을 따로 확인하세요.
 
-순번만 남기면 어떤 정보가 사라질까요? 비교 함수에 같은 순번 두 개를 담은 모의 응답을 넣고 시간 초과, 샤드 실패, ES|QL 부분 응답을 하나씩 표시했습니다. 두 차례 모두 정상 응답과 똑같은 목록이 저장됐습니다. SQL 커서를 넣었을 때만 저장 전에 멈췄습니다. 당시 검색에서 이런 문제가 발생했는지는 알 수 없습니다.
+순번만 남기면 어떤 정보가 사라질까요? [비교 함수](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/replay/language.py)는 응답에서 순번만 꺼내 저장합니다. 시간 초과, 샤드 실패, ES|QL 부분 응답 표시는 확인하지 않고, SQL 응답에 커서가 있을 때만 저장 전에 멈춥니다. 당시 검색에서 이런 문제가 발생했는지는 알 수 없습니다.
 
 재시험할 때는 ID 목록과 함께 JSON 응답을 보관하세요.
 
