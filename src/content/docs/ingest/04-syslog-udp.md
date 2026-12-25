@@ -170,7 +170,7 @@ input(type="imudp" port="514" ruleset="forward_udp514")
 
 - 위 예는 평문 TCP입니다. 6514번 포트를 지정해도 암호화되지 않습니다. TLS를 요구하는 수신기에는 [omfwd의 TLS 설정](https://docs.rsyslog.com/doc/configuration/modules/omfwd.html)을 적용하고 인증서 검증과 연결을 확인하세요. 출력이 끊기면 relay가 대기열 용량 안에서 재전송을 시도합니다.
 - [디스크 보조 대기열](https://docs.rsyslog.com/doc/concepts/queues.html)은 대기 건수가 `queue.highWatermark`에 이르면 디스크에 쓰기 시작합니다. `queue.saveOnShutdown`은 정상 종료 때 메모리에 남은 메시지를 저장합니다. 강제 종료나 정전 때 메모리에 남은 메시지까지 보존하지는 못합니다.
-- TCP 연결 상태만으로는 상대가 메시지를 처리했는지 알 수 없습니다. 양쪽에서 [RELP](https://docs.rsyslog.com/doc/configuration/modules/omrelp.html)를 지원한다면 메시지별 확인 응답을 검토하세요. 그 응답도 최종 저장 여부와는 별개입니다.
+- TCP 연결 상태만으로는 상대가 메시지를 처리했는지 알 수 없습니다. [omfwd 문서](https://docs.rsyslog.com/doc/configuration/modules/omfwd.html)는 확인 응답이 필요하면 [RELP](https://docs.rsyslog.com/doc/configuration/modules/omrelp.html)를 쓰라고 안내합니다. 양쪽이 RELP를 지원하는지 확인하세요. 그 응답도 최종 저장 여부와는 별개입니다.
 - 파싱과 변환은 다음 계층에 두면 규칙을 바꿀 때마다 relay를 재시작할 필요가 줄어듭니다.
 
 ### B. UDP 부하 분산
@@ -286,7 +286,7 @@ stream {
 | --- | --- |
 | 장비가 TCP를 지원 | TCP로 바꾸고 03의 L4 부하 분산 |
 | UDP만 되고 수집 계층을 자주 바꿈 | 장비 가까이 rsyslog relay(disk-assisted queue) → TCP → 수집 계층 |
-| UDP만 되고 relay를 둘 수 없음 | UDP 부하 분산 + 수신 Agent 2대 이상 + 버퍼 조정 |
+| UDP만 되고 relay를 둘 수 없음 | UDP 부하 분산 + 수신 Agent 2대 이상. 버퍼는 같은 부하에서 변경 전후 드롭을 반복 비교해 개선이 재현될 때만 바꿈 |
 | 감사 요구가 강함 | 송신 원장과 최종 저장 ID 대사, 미확인 구간 기록, 중복 제거로 서로 다른 이벤트가 합쳐지지 않는지 점검 |
 | 피크 때만 건수가 줄어듦 | 같은 구간의 송신 순번과 소켓 drop, 입력·출력 대기열을 대조한 뒤 한 조건씩 바꿔 다시 측정 |
 | 한 장비 때문에 다른 장비 수집까지 늦어짐 | 별도 Agent를 썼을 때 지연이 줄어드는지 확인한 뒤 분리 결정 |
