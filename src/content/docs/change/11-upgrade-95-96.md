@@ -15,7 +15,9 @@ sidebar:
 :::note[기준]
 - 2026년 12월 14일 로컬 self-managed 단일 노드에서 확인했습니다. Elasticsearch 9.5.7을 띄워 테스트 객체를 만들고, 노드를 멈춘 뒤 같은 data path로 9.6.0을 띄웠습니다. security와 ML은 껐습니다. 합성 데이터를 사용했습니다. 인덱스를 삭제하는 실습 셸 스크립트는 격리 환경에서만 실행하세요.
 - rolling upgrade, 여러 노드, Kibana와 integration이 있는 클러스터는 재현하지 않았습니다. Elastic Cloud Hosted(ECH) 9.6.0에서 확인한 내용은 [03](../03-managed-assets/#업그레이드로-정의가-바뀌는-경우)과 [04](../04-data-definitions/#pipeline-크기와-개수-제한)에 있습니다.
-- breaking change의 범위는 [Breaking changes 9.6.0](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes)에서 확인했습니다. 2026년 12월 23일에 문서와 기존 두 회차의 기록을 다시 대조했습니다. 당시 클러스터의 구독 등급은 기록에서 확인하지 못했습니다.
+- [9.6.0의 변경 목록](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes)과 기존 두 회차의 기록을 2026년 12월 25일에 대조했습니다. 9.6.0은 시험한 버전입니다. 실제 배포할 패치 버전의 알려진 문제도 확인하세요.
+- 원래 업그레이드 기록에는 구독 등급이 없습니다. 아래의 별도 벡터 시험에서는 Basic을 확인했습니다. 대상 환경의 [자체 관리형](https://www.elastic.co/subscriptions) 또는 [Hosted](https://www.elastic.co/subscriptions/cloud) 구독과 배포 계정의 API 권한을 각각 확인하세요.
+- Elasticsearch Serverless에서는 [인덱스 수명주기 관리(ILM)](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management)를 지원하지 않습니다. 아래의 ILM 전환 절차는 버전을 직접 선택하는 Elastic Stack에만 적용하세요. Serverless에도 [수집 파이프라인 한도](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/ingest-settings)는 적용되지만 한도를 높이려면 지원팀에 요청해야 합니다.
 - 테스트 객체를 만드는 스크립트, 점검 스크립트, 실행 결과는 [`labs/change/upgrade-95-96/`](https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/change/upgrade-95-96)에 있습니다.
 :::
 
@@ -85,6 +87,8 @@ version 9.5.7
 스크립트의 크기 추정값은 실제 배포 요청보다 작을 수도, 클 수도 있습니다. 배포 도구가 들여쓰기를 넣으면 요청이 더 커집니다. 반대로 스크립트는 [Python의 기본 설정](https://docs.python.org/3/library/json.html)으로 한글을 이스케이프하므로 한글을 그대로 보내는 도구보다 크게 계산할 수 있습니다.
 
 예를 들어 `description`에 ‘가’를 180,000번 넣고 `processors`를 빈 배열로 둔 합성 JSON을 공백과 개행 없이 UTF-8로 인코딩했습니다. 기본 설정은 1,080,034바이트, `ensure_ascii=False`는 540,034바이트였습니다. 같은 내용인데도 스크립트의 비교 기준인 1,048,576바이트를 한쪽만 넘습니다. 이 계산으로는 서버가 저장할 크기나 PUT 성공 여부를 알 수 없습니다.
+
+[자체 관리형 9.6.0 Trial에서 같은 정의를 실제로 등록해 봤습니다](https://github.com/Munsik/engineering-notes/tree/767e85f7849a8f5fa49be314fc4d180be01ae642/labs/editorial-103/encoding-and-retries). 새 노드 두 곳에서 각각 한글 그대로, 이스케이프한 형태, 다시 한글 그대로 PUT했습니다. 두 번 모두 HTTP 200 → 400 → 200이었습니다. 가운데 요청은 본문 크기 한도를 넘었습니다. 거절 직후에도 GET으로는 앞서 저장한 정의가 보였습니다. 배포 도구가 보낸 바이트 수와 그 요청의 응답을 함께 남기세요. 이 예제에는 실행할 프로세서가 없어 처리 결과는 따로 확인해야 합니다.
 
 ## TSDS의 lifecycle
 
@@ -177,7 +181,7 @@ could not create pipeline [notes-new] because the maximum number of pipelines [2
 
 9.6.0 재실행의 `_source`에는 두 입력 형식이 그대로 남았습니다. 문자열을 디코딩하는 클라이언트는 `fields`에 `format: binary`를 지정하거나 숫자 배열을 처리하도록 바꾸고 두 문서로 시험하세요. 새 인덱스의 [기본 설정](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector)인 `exclude_source_vectors: true`는 이 비교에서 시험하지 않았습니다.
 
-같은 두 입력을 [별도 시험](https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/editorial-103/vector-and-exclusions)에서 새 9.6.0 노드에 넣었습니다. 자체 관리형 Basic에서 Base64 문자열만 처리하는 코드는 기본 형식으로 두 건 모두 읽지 못했습니다. `binary`를 지정하면 두 건 모두 원래 좌표 (1, 2, 3)으로 복원했고, 설정을 요청에서 빼면 다시 두 건 모두 읽지 못했습니다. 두 회차의 결과가 같았습니다. 이 클라이언트라면 응답 형식을 맞출 때까지 전환을 미루세요.
+같은 두 입력을 [별도 시험](https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/editorial-103/vector-and-exclusions)에서 새 9.6.0 노드에 넣었습니다. 자체 관리형 Basic에서 Base64 문자열만 처리하는 코드는 기본 형식으로 두 건 모두 읽지 못했습니다. `binary`를 지정하면 두 건 모두 원래 좌표 (1, 2, 3)으로 복원했고, 설정을 요청에서 빼면 다시 두 건 모두 읽지 못했습니다. 두 회차의 결과가 같았습니다. 이 클라이언트라면 응답 형식을 맞출 때까지 [전환을 미루세요](#key-takeaway).
 
 ## 함께 볼 known issues
 
@@ -188,11 +192,13 @@ could not create pipeline [notes-new] because the maximum number of pipelines [2
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**기존 클라이언트가 벡터를 읽지 못하면 9.6.0으로 전환하지 마세요. 파이프라인 재배포나 처리 결과를 확인하지 못해도 전환을 보류하세요.**
+**9.5.7에서 확인한 여섯 항목에 경고가 없어도 기존 클라이언트가 벡터를 읽지 못하면 9.6.0 전환을 보류하세요.**
 
-9.5.7에서 확인한 여섯 항목에는 지원 중단 경고가 없었습니다. 그런데 9.6.0에서 문자열만 읽는 클라이언트는 기본 응답 두 건 중 한 건도 읽지 못했습니다. `fields`에 `format: binary`를 지정하자 두 건 모두 원래 좌표를 복원했습니다. `notes-big`은 시뮬레이션에서 입력값 `msg: ok`가 보였지만 같은 정의를 다시 PUT하면 두 회차 모두 400이었습니다.
+배포 담당자는 먼저 검증 환경에서 같은 두 문서를 기존 클라이언트로 읽고 복원한 좌표를 기록하세요. 별도 시험에서 Base64 문자열만 받는 클라이언트는 기본 응답 두 건을 모두 읽지 못했습니다. `fields`에 `format: binary`를 지정하자 두 건 모두 (1, 2, 3)으로 복원했습니다.
 
-배포 담당자는 검증 환경에서 클라이언트가 복원한 좌표와 배포 요청의 PUT 응답, 처리 후 필드를 기록하세요. 세 결과가 기대값과 일치하고 세대별 보관·삭제 요건도 충족하면 전환을 다시 검토하세요.
+파이프라인도 따로 확인하세요. `notes-big` 시뮬레이션에 보인 `msg: ok`는 입력값입니다. 같은 정의를 다시 PUT하자 두 회차 모두 HTTP 400이었습니다. 좌표가 맞더라도 재배포에 실패하거나 처리 결과를 확인할 수 없으면 계속 보류하세요.
+
+클라이언트가 기대한 좌표를 복원하고, 배포 요청이 승인되고, 등록한 파이프라인이 기대한 `tagged` 값을 쓰면 보관 요건을 확인하세요. 첫 rollover 전후에 세대별 관리 주체를 기록하세요. 각 세대와 조회용 인덱스의 정리 절차가 보관·삭제 요건을 충족할 때 전환을 다시 검토하세요.
 
 </aside>
 
