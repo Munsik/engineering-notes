@@ -1,7 +1,7 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
-description: "Record triage decisions in a form you can aggregate. Apply the same criteria before and after tuning to measure the change in alerts requiring review."
-translatedFrom: ae759788d115c62acf664208619cec02d2a9f359
+description: "Decide whether to keep a nightly batch exception. Match analyst verdicts to incidents, count unresolved alerts at the deadline and test a daytime outage on the same host."
+translatedFrom: 0fcee4e7f9a7c858ec914b88991a569ca4c7c438
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -14,14 +14,14 @@ The completion rate assumes at most one matching verdict per alert. I added a ch
 :::
 
 :::note[Scope]
-- Elasticsearch and Kibana 9.x. Documentation and API references checked on December 22, 2026.
+- Elasticsearch and Kibana 9.x. Documentation and API references checked on December 25, 2026.
 - I measured on Elastic Cloud Hosted 9.5.5. The data generator and requests are in [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop).
 - The Stack Management **Alerts** page in Kibana 9.5.5 displayed **Technical preview**. The [documentation](https://www.elastic.co/docs/explore-analyze/alerting/alerts/view-alerts) flags list filtering as a technical preview. The table below describes what worked in the lab.
 - Use an isolated lab. The generator deletes the existing `lab-loop-metrics` index, and cleanup can stop other jobs with the same prefix.
-- Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I ran job creation with Agent Builder myself on Elastic Cloud Hosted 9.6.0 on December 14, 2026, and deleted the jobs and datafeeds it created after checking them.
+- Creating anomaly detection jobs through Agent Builder is experimental in Stack 9.6. I deleted the jobs and datafeeds after testing on Elastic Cloud Hosted 9.6.0 on December 14, 2026. I can no longer verify the original processing counts.
 - Follow-up on Elasticsearch 9.6.0 (local) covered true-positive share with unresolved alerts.
 
-Anomaly-based alerting rules require Platinum or Enterprise on [self-managed deployments](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud). The [custom workflow](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting) in this lab requires Enterprise. Running the verdict query alone does not establish permission to run ML jobs and rules. (December 22, 2026)
+Anomaly detection rules require Platinum or Enterprise on [self-managed deployments](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud). Only existing customers can renew or expand a self-managed Platinum subscription. The [custom workflow](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting) in this lab requires Enterprise on both. Even if the verdict query succeeds, check permissions to run ML jobs and alerting rules separately.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -149,7 +149,9 @@ PUT lab-ad-verdicts
 | `cause` | A predefined cause code | With free text, the same cause scatters under several names |
 | `action` | `none`, `rule_added`, `calendar_added`, `job_redesign`, `incident` | Records what you did at the feedback step |
 
-[The workflow in 09](../09-manufacturing-aiops/#steps-6-to-9-branching-human-judgment-follow-up) uses `waitForInput` to ask what to do next. This excerpt from the lab’s `verdict-workflow.yaml` stores one of the four verdicts above. Pass one alert at a time. For a batch, `alerts[0]` selects only the first alert.
+[The workflow in 09](../09-manufacturing-aiops/#steps-6-to-9-branching-human-judgment-follow-up) asks what to do next. Here the on-call engineer selects one of four verdicts. After declaring `type: alert` in `verdict-workflow.yaml`, attach the workflow to the rule using **Run Workflow**. Pass one alert at a time because the step below reads only `alerts[0]`.
+
+The [output of `waitForInput`](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input) varies by version. This example uses the preview format on Stack 9.5 and later and on Serverless. It reads the verdict from `output.response.decision` and the responder from `output.respondedBy`. On Stack 9.4 the verdict is in `output.decision`, so the example won’t work as written.
 
 ```yaml
       - name: record_verdict
@@ -278,6 +280,8 @@ Check for late reviews, too. In a [separate synthetic test](https://github.com/M
 
 In both runs on local Elasticsearch 9.6.0 Basic, the latest verdicts counted A and B. Only A qualified at the deadline. The join returned three rows either way. This test allowed at most one verdict per alert. A time filter cannot recover an overwritten verdict.
 
+Even a complete history can leave a tie. In a [9.6.0 Trial test with two verdicts for one alert](https://github.com/Munsik/engineering-notes/tree/b597961440bf76c03b82abb9248b81ac1a9d956e/labs/editorial-103/ties-and-copies), the true positive arrived at the inclusive deadline of 1,000 ms. A false positive at 999 ms was earlier, and one at 1,001 ms missed the cutoff. At 1,000 ms, both verdicts shared the latest timestamp in both runs. Leave the alert unresolved until the on-call lead confirms which verdict stands. Result order alone cannot settle the tie.
+
 ## Quarterly review
 
 Every quarter I check the items below. Most come from APIs you already have.
@@ -295,7 +299,7 @@ The last row matters most. Add the incidents that actually happened last quarter
 
 ### Creating candidate jobs with Agent Builder
 
-From Elastic Stack 9.6, Agent Builder can create anomaly detection jobs from a conversation. The feature is experimental in 9.6.0, and the anomaly-detection skill only appears after you turn on the `agentBuilder:experimentalFeatures` Kibana advanced setting ([Create anomaly detection jobs with AI in chat](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder)). It is not available in 9.5. It is useful for trying out candidate jobs quickly when the quarterly review calls for a redesign.
+[Creating anomaly detection jobs through Agent Builder](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder) is experimental in Stack 9.6 and unavailable in Stack 9.5. Turn on `agentBuilder:experimentalFeatures` in Kibana advanced settings and check that your agent has the `anomaly-detection` skill. Your user also needs Kibana and Elasticsearch privileges to create and run the jobs.
 
 For a host CPU investigation, try asking the agent a question like this.
 
@@ -332,11 +336,11 @@ In the earlier example with five synthetic alerts, the true-positive share acros
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Defer the decision to keep a nightly batch exception until you compare analyst verdicts with the incident ledger.**
+**A drop in alert volume alone doesn’t justify keeping a nightly batch exception or concluding that false positives fell.**
 
-Fewer alerts alone cannot establish that false positives fell. After the change, the lab showed no 2 a.m. record for `h07`, but the injected incident was on `h12`.
+After the change, the lab showed no 2 a.m. anomaly record for `h07`. The incident alert came from `h12`. We still don’t know whether a daytime outage on `h07` would trigger an alert.
 
-As the on-call lead, test the same input inside and outside the approved window. Only batch alerts should decline. If any required incident alert disappears, restore the prior settings and verify that the alert fires again.
+As the on-call lead, match verdicts by alert ID to the incident ledger before and after the change. Count alerts still awaiting a verdict at the deadline separately. Replay the same input to test another host during the batch and the affected host outside the window. Keep the exception only if batch alerts decline and every required alert still fires. If any are missing, restore the previous settings and verify that the alerts return.
 
 </aside>
 

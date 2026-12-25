@@ -1,7 +1,7 @@
 ---
 title: "Checking search quality when switching embedding models in Elasticsearch"
 description: "A new query model can change rankings even when dimensions match. Re-embed the documents and defer cutover if key results drop on the same queries."
-translatedFrom: ae759788d115c62acf664208619cec02d2a9f359
+translatedFrom: 0fcee4e7f9a7c858ec914b88991a569ca4c7c438
 sidebar:
   label: 08. Model dependency
   order: 8
@@ -12,9 +12,9 @@ An employee needs approval to ship an emergency patch during the year-end releas
 [Key takeaway](#key-takeaway)
 
 :::note[Scope]
-- On December 24, 2026, we rechecked the Elasticsearch 9.x documentation on mappings, reindexing and EIS requirements. The Elastic Cloud Hosted (ECH) 9.5.5 test used Jina models on Elastic Inference Service (EIS). Two other models ran locally on 9.6.0. Both tests used 65 synthetic manual sections and 36 evaluation questions from [06](../06-retrieval-layer/).
+- On December 25, 2026, we rechecked the Elasticsearch 9.x documentation on mappings, reindexing and EIS requirements. The Elastic Cloud Hosted (ECH) 9.5.5 test used Jina models on Elastic Inference Service (EIS). Two other models ran locally on 9.6.0. Both tests used 65 synthetic manual sections and 36 evaluation questions from [06](../06-retrieval-layer/).
 - The [test code](https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency) and [ECH results](https://github.com/Munsik/engineering-notes/blob/main/labs/search/model-dependency/results/ech-9.5.5.json) are existing records. The Kibana console proxy returned HTTP 200 even for errors, so the test checked response bodies. We have no repeat measurements of ECH variability.
-- ECH Enterprise enables EIS automatically. Self-managed clusters need Elasticsearch 9.3 or later, [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect) and an Enterprise or trial license for EIS. Check usage charges and each model’s release status before deployment. [Self-managed subscriptions](https://www.elastic.co/subscriptions) · [ECH subscriptions](https://www.elastic.co/subscriptions/cloud)
+- ECH Enterprise enables EIS automatically. To use EIS through [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect), self-managed clusters need Elasticsearch 9.3 or later and an Enterprise or active trial license. Your [Elastic Cloud account](https://www.elastic.co/docs/explore-analyze/elastic-inference/connect-self-managed-cluster-to-eis) must also have an active trial or billing information on file. Model access may be limited, and EIS charges depend on usage. [Self-managed subscriptions](https://www.elastic.co/subscriptions) · [ECH subscriptions](https://www.elastic.co/subscriptions/cloud)
 :::
 
 ## Where search depends on the model
@@ -101,7 +101,7 @@ Scaling `[0.5, 0.5, 0.5, 0.5]` on ECH, the `dot_product` test accepted magnitude
 
 This example assumes the alias points only to the old index and you can pause writes. If writes continue, first plan how to apply and verify inserts, updates and deletions on both indices.
 
-1. The [reindex API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) does not copy source settings. Create the destination with the analysis settings and mappings first. Configure `content` with v5 small as above and `chunking_settings.strategy: none` because the lab already split the sections.
+1. The [reindex API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) requires `_source` on the original documents and does not copy source settings. Create the destination with the analysis settings and mappings first. Configure `content` with v5 small as above and `chunking_settings.strategy: none` because the lab already split the sections.
 2. Re-embed the source text with the request below. On 9.2 and later, [`_source.exclude_vectors: false`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-search-retrieval) lets you reuse embeddings only when the `inference_id` stays the same. If you include existing embeddings and the destination uses a different `inference_id`, reindexing fails for those documents.
 
 ```json
@@ -130,9 +130,12 @@ POST _aliases
 
 Check `acknowledged` and `errors`, then verify the alias target and rankings again. When the test searched both indices together, `vpn-win#3` took both first and second place for `SL-2040` with scores of 0.706 and 0.699.
 
+How much space can two copies of a section take up? In a [synthetic 9.6.0 Trial test](https://github.com/Munsik/engineering-notes/tree/b597961440bf76c03b82abb9248b81ac1a9d956e/labs/editorial-103/ties-and-copies), each index contained sections 1, 2 and 3. We sorted by section number, then version. With the read alias pointing to the old index, the first three results were 1, 2 and 3. With both indices, we got 1, 1 and 2 in both runs. Required section 3 returned when we switched to the new index alone. This test used no relevance scores. At cutover, check both the alias targets and the distinct section IDs on screen.
+
 ## What to prepare for with EIS
 
-- Check the old model’s end-of-life date in the [model catalog](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis) and confirm [allowed regions](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-region-and-hosting). The rollback model must remain available in those regions.
+- The [EIS model catalog](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-supported-models) lists Jina Embeddings v3, v5 Text Small and v5 Text Nano as generally available (GA) with Stack version 9.3. ECH changed its default later, in 9.4. All three end-of-life dates were blank when we checked. Check again before cutover.
+- Open both the new model and the rollback model in the [model list](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis). Make sure you can use each in a [region your organization allows](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-region-and-hosting). A policy that excludes every region supporting the old model can prevent rollback even if you keep the original index.
 - The [per-organization model limits](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits) for Jina v5 small ingest are 30,000 requests and 30,000,000 tokens per minute. Whichever limit you reach first applies. On a 429, reduce concurrency and estimate remaining time from measured throughput. Search has separate limits.
 
 See [09](../09-agents-in-production/) for switching the LLM connected to Agent Builder.
@@ -172,10 +175,12 @@ If the emergency patch section must stay in the top three, defer cutover. If you
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Matching dimensions alone do not justify switching only the query model.**
+**Defer cutover if a required section falls outside the visible results or you can’t verify its rank.**
 
-Check the indexing and query models and their settings for compatibility first. With Jina v3 documents and v5 small queries, no correct section ranked first across 36 questions. In a separate local test, the emergency patch section dropped from first to fifth even after re-embedding the documents.
+Before deployment, have the search team record the expected section ID and acceptable rank for each critical question. Switching only the query model can change the results even when dimensions match. With Jina v3 documents and v5 small queries, no correct section ranked first across 36 questions.
 
-Record the required section ID and acceptable rank for each critical question. Move the alias once the new index passes every test. If a required section falls out of range after cutover, restore the old index and matching query model after confirming that the index is current.
+In a separate local test, the emergency patch section dropped from first to fifth in both runs even after we re-embedded the documents. Anyone who sees only three results would miss it.
+
+Reconcile document IDs and reindex failures, then run the same questions against the candidate index directly. Move the alias once every required section meets its cutoff and you’ve confirmed you can return to the old model. If a required section falls out of range after cutover, confirm that the old index is current, restore both the alias and the query model, and rerun the questions to verify recovery.
 
 </aside>
