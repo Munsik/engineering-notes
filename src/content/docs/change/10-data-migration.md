@@ -14,7 +14,7 @@ sidebar:
 
 :::note[기준]
 - 대상은 자체 관리형 Elasticsearch 9.6.0입니다. 2026년 12월 24일에 [9.x API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)와 [릴리스 노트](https://www.elastic.co/docs/release-notes/elasticsearch)를 대조했습니다. Serverless는 범위에서 뺐습니다.
-- [Elastic Cloud Hosted 9.5.5의 과거 점검](https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md)은 `remote`를 뺀 실행 요약으로 확인했고 개별 응답은 확인하지 못했습니다. 9.6.0에서는 로컬 두 클러스터 사이의 원격 복사와 Hosted 한 클러스터 안의 재시도를 따로 측정했습니다.
+- 9.6.0에서 로컬 두 클러스터 사이의 원격 복사와 Hosted 한 클러스터 안의 재시도를 따로 측정했습니다. 이 글의 수치는 이 측정과 아래 링크한 실험의 저장 응답에서 [다시 계산해](https://github.com/Munsik/engineering-notes/tree/f48e1853867dfe8d494be6361a6287fcd8bb970e/labs/editorial-103/ledger-and-migration) 같은 값을 확인했습니다. 개별 응답이 남지 않은 과거 9.5.5 점검은 근거에서 뺐습니다.
 - 아래 요청은 서울 기준 10월을 이관하는 예시입니다. [기존 Console 명령](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-migration.console)과 과거 실험의 날짜 조건은 다릅니다. 예시 요청의 실행 결과와 OpenSearch 연동은 확인이 필요합니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)

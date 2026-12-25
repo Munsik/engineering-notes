@@ -18,7 +18,7 @@ sidebar:
 
 :::note[기준]
 - Elastic Stack 9.x 기준으로 2026년 12월 24일에 공식 문서를 확인했습니다. 실측은 로컬 self-managed와 Elastic Cloud Hosted(ECH)에서 했습니다. 배포별 기능·알림 채널은 [구독표](https://www.elastic.co/subscriptions)와 계약을 확인하세요.
-- [failure store](https://www.elastic.co/docs/release-notes/elasticsearch)는 Stack 9.1에 도입됐습니다. [Data Set Quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring)는 Stack과 Serverless에서 beta입니다.
+- [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)는 Stack 9.1부터 GA입니다. [Data Set Quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring)는 Stack과 Serverless에서 beta입니다.
 - [ES|QL 예제와 fingerprint 설정](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/reconciliation)은 수집 대조 실습에 있습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
@@ -204,13 +204,13 @@ at-least-once 구성에서는 중복이 생길 수 있습니다. Agent가 ack를
 
 재전송 때 같은 이벤트에 같은 `_id`를 쓰려면 최초 색인부터 적용하세요. 일반 로그 data stream에서는 같은 write index와 같은 routing을 전제로 합니다. 기존 문서가 자동 생성 ID로 저장됐다면 재처리 때 새로 만든 fingerprint로는 중복을 막지 못합니다.
 
-- [Filebeat](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication)와 [Agent의 fingerprint 예제](https://www.elastic.co/docs/reference/fleet/fingerprint-processor)를 참고해 `@metadata._id`에 결과를 넣습니다. [Agent processor](https://www.elastic.co/docs/reference/fleet/agent-processors)는 Logstash와 ingest pipeline보다 먼저 실행됩니다. 그 시점에 세 필드가 있고 재전송해도 값이 같은지 확인하세요.
+- [Filebeat 중복 제거 문서](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication)는 fingerprint 결과를 `@metadata._id`에 넣어 문서 ID로 쓰는 예를 보여 줍니다. [Agent의 fingerprint processor](https://www.elastic.co/docs/reference/fleet/fingerprint-processor) 문서에는 이 예가 없고 기본 대상 필드는 `fingerprint`입니다. Agent에서 `@metadata._id`로 지정했을 때 그 값이 문서 ID로 쓰이는지는 확인하지 않았습니다. [Agent processor](https://www.elastic.co/docs/reference/fleet/agent-processors)는 Logstash와 ingest pipeline보다 먼저 실행됩니다. 그 시점에 세 필드가 있고 재전송해도 값이 같은지 확인하세요.
 - `beat.stats.libbeat.output.events.duplicates`가 늘면 원본 ID와 실제 출력 대상을 대조합니다. 수집기가 중복으로 본 건수와 저장소에 남은 초과 복사본 수는 따로 기록합니다.
 - Agent에서 fingerprint를 만들고 Logstash를 거쳐 보낸다면, Logstash Elasticsearch output에 `document_id => "%{[@metadata][_id]}"`를 넣어야 그 값이 문서 ID가 됩니다. 공식 Logstash output 예시도 `[@metadata][_id]`가 있을 때만 `document_id`를 넘기는 분기를 둡니다([Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), [03](../03-no-gap-ingest/#패턴-1-agent에서-logstash-여러-대로)). [03의 Kafka 예제](../03-no-gap-ingest/#뒷단-소비-agent)에서는 메시지에 `@metadata._id`가 있을 때만 수신 쪽 ingest pipeline이 그 값을 `_id`로 [복사합니다](https://www.elastic.co/docs/reference/ingest-processor/set-processor). 실제 메시지에 그 값이 남아 있는지 먼저 확인하세요.
-- Logstash에서 직접 ID를 만들 때는 [fingerprint filter](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-fingerprint)의 `concatenate_sources => true`로 세 필드를 모두 씁니다. 아래 두 설정은 대안입니다. 두 방식의 해시가 같다고 가정하지 마세요. data stream의 [create 요청](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)이 충돌하면 [Logstash Elasticsearch output](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch)은 문서별 409를 경고로 남기고 재시도하지 않습니다.
+- Logstash에서 직접 ID를 만들 때는 [fingerprint filter](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-fingerprint)의 `concatenate_sources => true`로 세 필드를 모두 씁니다. 아래 두 설정은 대안입니다. 두 방식의 해시가 같다고 가정하지 마세요. data stream의 [create 요청](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)이 충돌하면 [Logstash Elasticsearch output](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch)은 문서별 409를 경고로 남기고 재시도하지 않습니다. 2026년 12월 25일 로컬 Logstash 9.5.5(output 12.1.6)와 Elasticsearch 9.6.0에서 [두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/f48e1853867dfe8d494be6361a6287fcd8bb970e/labs/editorial-103/ledger-and-migration), 세 필드가 같고 `seq`만 다른 이벤트는 저장되지 않았고 Logstash는 409 경고 한 줄을 남긴 채 종료 코드 0으로 끝났습니다. `seq`를 해시에 넣은 경우에는 저장됐습니다. 세 필드로 충분한지는 원본에서 같은 값이 정상적으로 반복되는지 먼저 확인하세요.
 
 ```yaml
-# Agent integration의 processors(고급 설정)
+# Agent integration의 processors(고급 설정). 문서 ID 연결은 확인 필요
 - fingerprint:
     fields: ["message", "host.name", "@timestamp"]
     target_field: "@metadata._id"
@@ -239,7 +239,7 @@ output {
 - `_id`를 직접 정하면 Elasticsearch가 같은 ID가 이미 있는지 확인해야 해서 indexing이 느려집니다. 공식 문서도 가능하면 자동 생성 ID를 쓰라고 권합니다([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 - 서로 다른 이벤트라도 fingerprint 대상 필드의 값이 같으면 같은 ID가 나옵니다. 같은 write index와 routing으로 `create`하면 두 번째 이벤트가 충돌로 거부될 수 있습니다. 같은 초에 같은 메시지가 여러 번 찍히는 로그는 소스의 순번, 파일 offset 같은 구분 값을 대상에 넣습니다.
 - [시계열 data stream(TSDS)](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds)은 사용자 지정 `_id`를 받지 않습니다. dimension과 `@timestamp`가 같으면 409로 거부합니다([데이터 설계 07](../../data/07-time-series/#중복과-문서-id)).
-- 일반 [data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams)은 새 문서를 현재 write index에 씁니다. rollover 뒤에는 같은 `_id`도 새 backing index에 들어갈 수 있습니다. 재전송이 rollover와 겹치면 두 세대를 함께 조회하세요. 이 글의 재처리 실험에서는 rollover나 처리량 비용을 측정하지 않았습니다.
+- 일반 [data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams)은 새 문서를 현재 write index에 씁니다. rollover 뒤에는 같은 `_id`도 새 backing index에 들어갈 수 있습니다. 재전송이 rollover와 겹치면 두 세대를 함께 조회하세요. rollover 뒤 재기록은 위 로컬 fingerprint 시험에서만 확인했고, DLQ 재처리 실험은 rollover를 다루지 않았습니다. 처리량 비용은 어느 시험에서도 측정하지 않았습니다.
 
 정상 이벤트까지 합칠 위험이 크면 fingerprint를 `fp` 필드에 저장하고 중복 후보를 먼저 셉니다. `STATS copies = COUNT(*) BY fp | WHERE copies > 1`을 적용하기 전에 `fp`가 없는 문서는 따로 분리하세요.
 
@@ -329,9 +329,9 @@ output {
 재처리 전후에 다음 항목을 확인합니다.
 
 - **`sincedb_path`를 따로 둡니다.** 다른 DLQ 소비 pipeline과 읽은 위치가 섞이지 않습니다.
-- **검증할 때까지 `clean_consumed => false`로 둡니다.** 읽기 위치 저장과 색인 성공을 구분하세요. DLQ input에서 읽은 이벤트는 다시 실패해도 DLQ에 재등록되지 않습니다. 같은 자료를 다시 읽으려면 보존 기간과 용량을 확인하고 새 읽기 위치를 씁니다.
+- **검증할 때까지 `clean_consumed => false`로 둡니다.** 읽기 위치 저장과 색인 성공을 구분하세요. DLQ input에서 읽은 이벤트는 다시 실패해도 [DLQ에 재등록되지 않습니다](https://www.elastic.co/docs/reference/logstash/dead-letter-queues). 같은 자료를 다시 읽으려면 보존 기간과 용량을 확인하고 새 읽기 위치를 씁니다.
 - **재시도해도 같은 문서 ID를 씁니다.** ID가 같아 409를 받았다면 기존 문서가 기대한 이벤트인지 원본과 대조하세요.
-- **재처리 전후의 write index를 기록합니다.** rollover가 끼면 두 backing index에서 같은 ID를 찾아 중복을 따로 셉니다.
+- **재처리 전후의 write index를 기록합니다.** rollover가 끼면 두 backing index에서 같은 ID를 찾아 중복을 따로 셉니다. 위 로컬 시험에서도 rollover 뒤 다시 보낸 이벤트는 409 없이 새 backing index에 한 건 더 저장됐습니다.
 - **metrics(TSDS) data stream에는 이 방법을 쓸 수 없습니다.** TSDS는 문서 ID를 dimension과 `@timestamp`로 직접 만들고 사용자가 정한 `_id`를 거부합니다. 시각이 쓰기 가능한 backing index의 범위를 벗어난 문서도 거부합니다([데이터 설계 07](../../data/07-time-series/)).
 
 failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-parse/#실패한-문서-재처리)에 있습니다.
@@ -349,7 +349,7 @@ failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-
 
 2026년 12월 18일 로컬 Elasticsearch 9.6.0과 Logstash 9.5.5에 정상 2건, 정수 `qty`에 단위가 붙은 4건, `code`가 잘못된 2건을 넣었습니다. 실험용 `logs-ops.dlq-default`에 별도 index template을 적용하고 Logstash DLQ를 켰습니다. 매번 새 data stream과 빈 DLQ에서 시작해 [`ignore_malformed`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-malformed) 설정만 바꿔 두 회차를 비교했습니다. 기본 `logs` template의 failure store 동작을 검증한 실험은 아닙니다.
 
-| 8건을 보낸 뒤 실측 | 실험 환경의 logsdb 기본값(`true`) | `ignore_malformed: false` |
+| 8건을 보낸 뒤 실측 | 실험 index에서 조회한 설정값(`true`) | `ignore_malformed: false` |
 | --- | ---: | ---: |
 | 최초 저장 문서 | 8 | 2 |
 | `_ignored`에 잘못된 필드가 남은 문서 | 6 | 별도 조회 안 함 |
