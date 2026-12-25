@@ -42,7 +42,7 @@ The earlier Elastic Cloud Hosted 9.5.5 check has no individual responses. No fig
 
 ## Source audit
 
-All 61 external links in the Korean and English texts of both articles were fetched with GET at 18:45 KST on December 25, 2026. Every one returned HTTP 200 without redirects. The claim-by-claim comparison and page hashes are in [batch104-sources.tsv](../../../planning/reviews/evidence-103/batch104-sources.tsv). Page bodies are third-party content and are not stored in the repository.
+All 61 external links in the Korean and English texts of both articles (39 in ingest 05, 24 in change 10, 2 shared) were fetched with GET at 18:45 KST on December 25, 2026. Every one returned HTTP 200 without redirects. The claim-by-claim comparison and page hashes are in [batch104-sources.tsv](../../../planning/reviews/evidence-103/batch104-sources.tsv). Page bodies are third-party content and are not stored in the repository.
 
 ## Reading
 

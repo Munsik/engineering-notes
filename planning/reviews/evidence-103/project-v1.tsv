@@ -2,13 +2,13 @@ slug	ko_sha256	en_sha256	evidence	V01	V02	V03	V04	V05	V06	V07	V08	V09	V10	V11
 change/06-dashboards-as-code.md	fa8947978f57c0450f44a0cd9ed43e00dcbe9bc37168a08de59b16ae3dcd4151	faea742dd15cbfa3b84d65fab7370e60ff546166363d082e97529523161937cb	project-v1-sample.md	P	P	P	P	P	P	P	P	P	P	P
 change/07-cluster-config.md	e2986dc3fdb9aa64d455ad1ccc77c2752ae594849b18a8feac51036879fc7a35	ed7415c2af0f61520e74181df1e03921afd79e36c0ccc86570271c367bb81715	project-v1-sample.md	P	P	P	P	P	P	P	P	P	P	P
 change/09-security-advisory.md	a3e7e41e6f3ad872b7b716ece0410192d68b90fde740dd86f512311aff8afc84	61eded1f8dcd0c961f4edfeef176c3dd35b0f4049d8bf33a79b966be36de63d2	project-v1-sample.md	P	P	P	P	P	E	P	P	P	P	P
-ingest/05-count-reconciliation.md	04cd53eaba1bcdaae3543959da6fbf94926b4c8a738efebfaa2b803440ffc9a7	6b50870e39a35f32686df9aa58ba200d2dc44cbc71204f5b61d29eff6eca80bb	batch-ledger-review.md	E	E	E	P	P	E	P	E	P	E	E
+ingest/05-count-reconciliation.md	8daee27299da5d1b20b344a8d0420984549faab11fcb1e361e3b25bbe1f33115	52a53cb8824d95e07104eea1743a57511e1f789fb0ce66038b5c40fa86795ebb	batch-ledger-review.md	E	E	E	P	P	E	P	E	P	E	E
 detection/03-silencing.md	d0d54915bf649db3adf6e7796699e588a929d31ca78fd4db45a1a6804f0b24b8	ad1751b13e808baddc98c7104ae1936e55cfc7138b0f285c51da0e8e4a25ff9f	batch-detection-review.md	E	E	E	P	P	E	P	E	P	E	P
 data/04-shards-and-bulk.md	f45dc548ce4f796df97cd6d7b5b39fdb29556e132f48cf3ce10b3b3197f897e4	a676f2a59884815ba611ddeb9c5487f2e65471703eeee0329fa368f45201ae0d	batch-bulk-review.md	E	E	E	P	P	E	P	E	E	E	E
 ingest/03-no-gap-ingest.md	9960723c8c696565ee35b3e0789af71433bc47999de5770211ecfd14b995b75b	8c7ca22562d1c494f67ddecee34ba797c6f5b5439b415d75dc9ee1ac5d7bc34a	batch-delivery-review.md	E	E	E	P	P	E	P	E	P	E	E
 change/08-major-upgrade.md	cb7dacfae6ac8c5b1cfd32ce9a5e01011ebbb2f86d2d2b80d2e6a8cb30a7410c	806f280e55ca44595333ffdf856f406a3cb5629a4404ab591f29f8a13e41252b	batch-upgrade-review.md	E	E	E	P	P	E	P	E	E	E	E
 ingest/04-syslog-udp.md	8c8470d1d14e6032447c5584fc50a93f7a4542c6bdf07d44f88cf908c6f2bf3e	bfad4c86f7fdd533e6bcd832b36c3dcc45f0e7c8b78a097e8cd39535dfc2f145	batch-packet-review.md	E	E	E	P	P	E	P	E	P	E	E
-change/10-data-migration.md	662ea4058b691085caf7383de21b220f69a144fccc4498c6efc8621d2ded75cf	75f8079837e40ddd81b9f1ee5962106d74fff390e5b931fe4837a436af970338	batch-move-review.md	E	E	E	P	P	E	P	E	P	E	E
+change/10-data-migration.md	afd96cb681df8146b874be7791e452c33156bbcabf7ed99fc05e66ae0de31792	ce80c2235727e4a766a11be0257789167fe78e8d463cac9428388b688d0814f8	batch-move-review.md	E	E	E	P	P	E	P	E	P	E	E
 data/03-storage-footprint.md	660c5380b22df2d0f075fd333da3c9fd080a4339286c53b29d1c4cc3bc88d1a8	73c3a5fb300debfaeb4d53c0a77ae56e10bfc5c6e2d46a4dcd7f7123b2e92604	batch-footprint-review.md	E	E	E	P	P	E	P	E	P	E	E
 detection/01-trustworthy-alerting.md	45fef4115031330938aa49b69230bd4b72d819609537b23f16464b7c122faf14	04514d98ace9a349267f13344284c96f5e53e05ef3e3bccdd75f1c8a872c111c	batch-trigger-review.md	E	E	E	P	P	E	P	E	P	E	E
 search/11-agent-traces.md	05807ad545745e1957d39960cfa368123f460e96739a7f99da125d2dea4454a5	53e0ad48a43cab715d92693c2c1e244d4cc5048000a4f65142c255e425af2244	batch-trace-review.md	E	E	E	P	P	E	P	E	P	E	E

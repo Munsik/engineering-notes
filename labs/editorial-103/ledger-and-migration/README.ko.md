@@ -42,7 +42,7 @@ python3 -B <repo>/labs/editorial-103/ledger-and-migration/fingerprint/run.py run
 
 ## 출처 대조
 
-두 글의 한영 본문에 있는 외부 링크 61개를 2026-12-25 18:45 KST에 GET했습니다. 모두 HTTP 200이었고 리디렉션은 없었습니다. 페이지 제목과 인용한 주장을 대조한 결과와 본문 해시는 [batch104-sources.tsv](../../../planning/reviews/evidence-103/batch104-sources.tsv)에 있습니다. 페이지 본문은 제3자 저작물이라 저장소에 넣지 않았습니다.
+두 글의 한영 본문에 있는 외부 링크 61개(수집 05 39개, 변경 10 24개, 공통 2개)를 2026-12-25 18:45 KST에 GET했습니다. 모두 HTTP 200이었고 리디렉션은 없었습니다. 페이지 제목과 인용한 주장을 대조한 결과와 본문 해시는 [batch104-sources.tsv](../../../planning/reviews/evidence-103/batch104-sources.tsv)에 있습니다. 페이지 본문은 제3자 저작물이라 저장소에 넣지 않았습니다.
 
 ## 독해
 
