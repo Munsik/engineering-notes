@@ -13,7 +13,7 @@ sidebar:
 `checkout` 장애로 Classic과 Universal의 `keep_last` 룰에서 모두 07:14에 경보가 활성화됐습니다. 그런데 Universal Alerting의 수신 기록은 07:25의 `recovering`부터 시작합니다. Classic 룰은 알림을 보내도록 설정하지 않아 경보 시각만 비교했습니다. 기존 룰을 꺼도 될지 판단하려면 새 룰의 알림 정책(action policy)과 수신 기록을 함께 봐야 합니다.
 
 :::note[기준]
-- Elastic Cloud Hosted(ECH) 9.6.0에서 2026년 12월 14일에 서로 다른 두 실험을 했습니다. 첫 실험은 Classic과 나란히 돌린 비교이고, [두 번째 실험](#두-번째-실험)은 08:29부터 frequency, severity 조건, `resolve`, 감시 rule을 본 것입니다. 본문과 캡처의 시각은 UTC입니다. 2026년 12월 24일에 설정 요건, 정책 적용 범위와 실행 이력, 데이터가 끊겼을 때의 동작을 공식 문서와 대조했습니다.
+- Elastic Cloud Hosted(ECH) 9.6.0에서 2026년 12월 14일에 서로 다른 두 실험을 했습니다. 첫 실험은 Classic과 나란히 돌린 비교이고, [두 번째 실험](#두-번째-실험)은 08:29부터 frequency, severity 조건, `resolve`, 감시 rule을 본 것입니다. 두 실험은 각각 한 번씩 실행했고 요청·응답 원본 없이 요약 결과만 남아 있습니다. 본문과 캡처의 시각은 UTC입니다. 2026년 12월 24일에 설정 요건, 정책 적용 범위와 실행 이력, 데이터가 끊겼을 때의 동작을 공식 문서와 대조했습니다.
 - [Kibana 9.6.0 릴리스 노트](https://www.elastic.co/docs/release-notes/kibana)에 따르면 Universal Alerting은 이 버전에서 정식 출시됐고 기본으로 켜집니다. 9.5 실험판을 썼다면 [9.6 이상으로 업그레이드](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)한 뒤 같은 입력으로 경보 상태와 알림 경로를 다시 시험하세요. 기존 설정이 그대로 작동하는지는 확인이 필요합니다.
 - Elastic Stack에서 Universal Alerting으로 알림을 보내려면 Enterprise 구독이 필요합니다([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)). Serverless에서는 Observability 프로젝트에서만 Universal Alerting을 쓸 수 있습니다.
 - Classic Alerting 쪽 설계는 [01. 조용한 실패 막기](../01-trustworthy-alerting/)에 있습니다. 첫 실험의 코드와 결과는 [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting)에, 두 번째 실험은 [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing)에 있습니다.
@@ -113,11 +113,11 @@ PUT kbn:/api/alerting/v2/action_policies/notes-96-ua-policy
 
 ## 상태 전이: pending과 recovering
 
-ECH의 `checkout` 상태는 Universal Alerting의 `.rule-events`와 Classic의 경보 문서에서 대조했습니다. ECH 집계에 사용한 필드는 `episode.status`입니다. 뒤에서 다루는 로컬 원본에는 `alert.status`로 저장돼 있어 재집계 전에 필드명을 확인해야 합니다.
+ECH의 `checkout` 상태는 Universal Alerting의 `.rule-events`와 Classic의 경보 문서에서 대조했습니다. ECH 집계에 사용한 필드는 `episode.status`입니다. 뒤에서 다루는 로컬 원본에는 `alert.status`로 저장돼 있어 재집계 전에 필드명을 확인해야 합니다. Kibana v9.6.0 [매핑](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/alerting_v2/server/resources/datastreams/alert_events.ts#L37-L55)은 새 문서를 `alert.*`에 쓰고 `episode.*`를 조회 시 `alert.*`로 해석되는 별칭으로 둡니다.
 
 | 시각 | `notes-96-ua-keep`(pending 1, recovering 1) | `notes-96-ua-ignore`(0, 0) | Classic(`alert_delay.active: 2`) |
 | --- | --- | --- | --- |
-| 07:13 | pending | active | 조건 만족, alert 없음 |
+| 07:13 | pending | active | alert 없음(요약에 07:13 기록 없음) |
 | 07:14 | active | active | alert 시작(07:14:27) |
 | 07:15에서 07:24 | active | active | active |
 | 07:25 | recovering | inactive | recovered(07:25:27) |
@@ -131,7 +131,7 @@ ECH의 `checkout` 상태는 Universal Alerting의 `.rule-events`와 Classic의 �
 
 severity는 같은 alert 안에서 바뀝니다. `checkout` alert는 high 6번, critical 6번 기록됐고 episode는 하나였습니다. alert 화면의 Alert series에서 Lifecycle과 Severity 막대로 그 변화를 볼 수 있습니다.
 
-![Universal Alerting alert 상세의 Overview 탭. Trend에 checkout의 p95가 2,000 ms 기준선 위에 있다가 07:25에 끝나고, Alert series의 Lifecycle 막대가 pending, active, recovering 순으로, Severity 막대가 high에서 critical로 갔다가 다시 high로 바뀝니다.](../../../assets/detection/ua-alert-overview.jpg)
+![Universal Alerting alert 상세의 Overview 탭. Trend에 checkout의 p95가 2,000 ms 기준선 위에서 07:24까지 이어지고, Alert series의 Lifecycle 막대가 pending, active, recovering 순으로, Severity 막대가 high에서 critical로 갔다가 다시 high로 바뀝니다.](../../../assets/detection/ua-alert-overview.jpg)
 
 ## 데이터가 끊긴 서비스
 
@@ -233,7 +233,7 @@ workflow가 받은 알림의 시각(분)입니다. `i`가 붙은 것은 inactive
 
 - `pst3`의 반복 간격은 3분으로 설정했습니다. `beta`의 active 알림은 08:43과 08:46에 이어 08:50과 08:54에 기록됐습니다. 분 단위로 보면 간격이 3분, 4분, 4분입니다. 초 단위 실행 시각이 없어 간격이 달라진 원인을 이 표에서 읽을 수는 없습니다.
 - `delta`는 `pst3`에서 08:39에 active, 08:40에 inactive로 기록됐습니다. 상태가 바뀌자 3분이 지나기 전에 알림이 왔습니다. `rep1`에서는 active가 기록된 분이 9개, inactive가 기록된 분이 1개였습니다.
-- [공식 문서](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference)는 Alert에도 `At most once every…`를 제시합니다. ECH 9.6.0 실험 요약에는 `int3`를 `per_alert`로 만들 때 HTTP 400이 기록됐습니다. 요청과 응답 원본이 없어 실패 원인은 확인하지 못했습니다. 서비스별 제한은 Group으로 설정했습니다. 개별 alert를 주기적으로 다시 알릴 때는 `On status change + repeat at interval`로 시험하세요.
+- [공식 문서](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference)는 Alert에도 `At most once every…`를 제시합니다. ECH 9.6.0 실험 요약에는 `int3`를 `per_alert`로 만들 때 HTTP 400이 기록됐습니다. Kibana v9.6.0 [정책 스키마](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/packages/shared/response-ops/alerting-v2-schemas/src/action_policy_data_schema.ts#L169-L246)는 `per_alert`에 `on_status_change`, `per_status_interval`, `every_time`만 허용하고 `time_interval`은 거부합니다. 요청과 응답 원본이 없어 이 검증이 400의 원인이었는지는 확인이 필요합니다. 서비스별 제한은 Group으로 설정했습니다. 개별 alert를 주기적으로 다시 알릴 때는 `On status change + repeat at interval`로 시험하세요.
 
 **같은 분에 같은 알림이 두 번 왔을까요?** [수신 요약](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json)에서 `rep1`의 서비스별 수신 분을 세면 19 + 22 + 19 + 10 + 20 = 90입니다. `notified`는 97건입니다. [수집 query](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/08-results.console)는 수신 시각을 [`VALUES`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/values)로 모아 같은 값을 하나로 합칩니다. 저장한 표에는 분까지만 남았고 발송 집계에는 종료 시각이 없습니다. 차이 7건을 중복으로 셀 수 없습니다.
 
@@ -325,7 +325,7 @@ Universal Alerting을 켜면 Observability의 Alerts 화면이 두 시스템의 
 
 ## 상태 변화와 수신 건수가 달랐습니다
 
-로컬 9.6.0에서 두 서비스를 차례로 시험했습니다. 첫 서비스의 입력은 5,000 ms 16건과 100 ms 16건, 두 번째는 각각 14건과 16건입니다. 룰은 1분마다 최근 2분을 조회했습니다. 그룹별 `breached / recovered` 이벤트는 두 번 모두 keep_last 4/2, ignore 4/1, signal 4/0이었습니다. keep_last에만 라우팅 태그를 붙였습니다.
+로컬 9.6.0에서 두 서비스를 차례로 시험했습니다. 첫 서비스의 입력은 5,000 ms 16건과 100 ms 16건, 두 번째는 각각 14건과 16건입니다. 룰은 1분마다 최근 2분을 조회했습니다. 그룹별 `breached / recovered` 이벤트는 두 그룹 모두 keep_last 4/2, ignore 4/1, signal 4/0이었습니다. keep_last에만 라우팅 태그를 붙였습니다.
 
 해당 정책의 그룹별 집계에서 `fire` 4건과 `notified` 4건, 억제 2건을 확인했습니다. `fire`는 경보별 발송, `notified`는 Workflow 호출을 셉니다. 수신 기록 8건에는 시각과 정책 ID만 남아 있어 개별 발송과 연결할 수 없습니다.
 

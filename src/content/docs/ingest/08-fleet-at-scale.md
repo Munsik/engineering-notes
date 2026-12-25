@@ -10,7 +10,7 @@ sidebar:
   order: 8
 ---
 
-컨테이너를 교체한 뒤 Fleet에 같은 호스트가 두 번 보입니다. 두 항목 모두 `online`이고 새 로그도 빠짐없이 검색됩니다. 다음 그룹을 배포하기 전에 전환 후 로그를 어느 Agent가 수집했는지 확인하세요.
+컨테이너를 교체한 뒤 Fleet에 같은 호스트가 두 번 보입니다. 두 항목 모두 `online`이고 새 로그도 검색됩니다. 다음 그룹을 배포하기 전에 전환 후 로그를 어느 Agent가 수집했는지 확인하세요.
 
 :::note[기준]
 - Elastic Stack 9.6과 직접 운영하는 Fleet Server를 기준으로 2026년 12월 25일에 공식 문서를 확인했습니다. 실습에서는 Fleet Server와 Agent에 9.5.x를 사용했습니다.
@@ -23,7 +23,7 @@ sidebar:
 
 ## Fleet 구조: 정책, revision, check-in
 
-- Agent는 Fleet Server에 HTTP long-polling으로 check-in합니다. 기본 설정에서는 전달할 변경이나 작업이 없으면 5분 뒤 다시 요청합니다. 이 간격은 조정할 수 있습니다([Agent health status](https://www.elastic.co/docs/reference/fleet/agent-health-status)).
+- Agent는 Fleet Server에 HTTP long-polling으로 check-in합니다. 기본 설정에서는 전달할 변경이나 작업이 없으면 5분 뒤 다시 요청합니다([Agent health status](https://www.elastic.co/docs/reference/fleet/agent-health-status)). 이 시간은 Fleet Server의 `server.timeouts.checkin_long_poll` 설정으로 조정할 수 있습니다([Fleet Server scalability](https://www.elastic.co/docs/reference/fleet/fleet-server-scalability)).
 - 정책을 바꾸면 새 revision이 만들어지고, 그 정책의 Agent는 다음 check-in 응답으로 새 revision을 받습니다. 연결이 끊긴 Agent까지 동시에 반영됐다고 볼 수 없습니다.
 - [Fleet의 상태 표시](https://www.elastic.co/docs/reference/fleet/monitor-elastic-agent)에서 `Healthy`는 등록과 check-in을 마쳤고 정책 업데이트나 바이너리 자동 업그레이드를 진행 중이지 않다는 뜻입니다. 설치된 버전이 오래됐어도 이 상태가 표시될 수 있습니다. `Unhealthy`이면 입력에 필요한 권한이 빠졌는지 등 오류나 기능 저하의 원인을 확인하세요. [Fleet Server](https://www.elastic.co/docs/reference/fleet/fleet-server-scalability)는 check-in이 5분간 없으면 `Offline`으로 판정합니다. long-poll 대기 시간을 늘려도 이 기준은 그대로입니다. inactivity timeout은 `Offline`에서 `Inactive`로 바뀌는 시간을 정합니다.
 
@@ -49,11 +49,11 @@ Agent 하나에 정책 하나를 할당합니다. [같은 component를 쓰는 �
 3. 카나리와 변경하지 않을 대조군의 Agent ID, 정책 ID, revision, 버전을 기록합니다. 재등록한다면 이전 ID와 새 ID를 연결해 둡니다. 변경 후 카나리가 목표 정책과 버전을 받았는지, 대조군이 그대로인지 확인합니다.
 4. 전환 후 새 로그를 쓰고, 쓰기가 끝난 구간의 [송신·저장 순번](../05-count-reconciliation/)과 수집한 Agent를 대조합니다. 송신 목록이 없다면 배포를 보류하고 발신 측에 요청하세요. 새 로그가 없다면 [흐름 dashboard](../06-flow-dashboard/)에서 입력과 출력이 갈라진 시점을 찾습니다.
 
-[정책 유형](https://www.elastic.co/docs/reference/fleet/agent-policy)도 확인하세요. 자물쇠가 표시된 hosted 정책이라면 Kubernetes나 Elastic Cloud처럼 해당 Agent를 관리하는 플랫폼에서 업그레이드하세요. 통합에 최소 Agent 버전 요건이 있으면 업그레이드 뒤 Fleet이 [버전에 맞는 정책으로 재할당](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)할 수 있습니다. 이때는 재할당 후 예상하는 정책 ID와 revision을 기준으로 대조하세요.
+[정책 유형](https://www.elastic.co/docs/reference/fleet/agent-policy)도 확인하세요. 자물쇠가 표시된 hosted 정책이라면 Kubernetes나 Elastic Cloud처럼 해당 Agent를 관리하는 플랫폼에서 업그레이드하세요. Stack 9.4부터는 통합에 최소 Agent 버전 요건이 있으면 업그레이드 뒤 Fleet이 [버전에 맞는 정책으로 재할당](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)할 수 있습니다. 이때는 재할당 후 예상하는 정책 ID와 revision을 기준으로 대조하세요.
 
 Agent 바이너리의 자동 업그레이드 비율은 일반 정책 수정의 적용 범위를 제한하지 않습니다.
 
-출력 변경은 따로 조심합니다. 정책에 할당된 출력의 설정(host, 부하 분산기 주소, TLS)을 수정하는 것은 다시 수집을 일으키지 않습니다. 새 출력을 등록해 정책에 할당하면 Agent가 integration을 다시 만들고 registry가 새로 생겨, 소스에 남아 있는 로그를 다시 보낼 가능성이 높습니다([Considerations when changing outputs](https://www.elastic.co/docs/reference/fleet/fleet-settings-changing-outputs)). 목적지 클러스터가 같다면 기존 출력을 수정하고, 목적지가 실제로 바뀔 때만 새 출력을 할당합니다. 절차는 [03](../03-no-gap-ingest/#출력을-바꿀-때-수정과-교체는-다르다)에 있습니다.
+출력 변경은 따로 조심합니다. 정책에 할당된 기존 출력을 수정하는 것, 예를 들어 같은 클러스터를 가리키는 고정 IP를 부하 분산기 주소로 바꾸는 것은 다시 수집을 일으키지 않습니다. 새 출력을 등록해 정책에 할당하면 Agent가 integration을 다시 만들고 registry가 새로 생겨, 소스에 남아 있는 로그를 다시 보낼 가능성이 높습니다([Considerations when changing outputs](https://www.elastic.co/docs/reference/fleet/fleet-settings-changing-outputs)). 목적지 클러스터가 같다면 기존 출력을 수정하고, 목적지가 실제로 바뀔 때만 새 출력을 할당합니다. 절차는 [03](../03-no-gap-ingest/#출력을-바꿀-때-수정과-교체는-다르다)에 있습니다.
 
 두 Agent가 같은 순번을 쓰면 순번만으로는 누락을 찾지 못할 수 있습니다. [저장 내역 비교](https://github.com/Munsik/engineering-notes/tree/d673d29a720619e2f18c82f976c717a6f15f03cb/labs/editorial-103/identity-check)에서는 A와 B가 1번을 한 건씩 보내기로 했습니다. 두 번째 문서의 송신자를 B에서 A로 바꿔도 순번은 여전히 1, 1입니다. 송신자와 순번을 짝지으면 A의 중복과 B의 누락이 드러납니다. B로 되돌리자 두 쌍이 예상과 일치했습니다. 자체 구축 Elasticsearch 9.6.0 Basic에서 합성 문서를 직접 넣은 두 회차의 결과입니다. 실제 Agent가 중복 전송한 원인은 이 시험으로 알 수 없습니다.
 
@@ -136,7 +136,7 @@ Stack 9.6에서 정식 출시된 [Include agent tags in events](https://www.elas
 
 인계 기록에는 정책과 Agent ID, 버전, 비교 구간, 누락·중복, 재집계 시각과 담당자를 남기세요. 이 시험은 보존한 파일을 뒤늦게 읽을 수 있었습니다. 재생할 수 없는 UDP, Fleet 명령을 통한 업그레이드와 롤백, CA 교체, 네트워크 단절은 시험하지 않았습니다.
 
-[별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/9c2371efd8a4815b28734f917ca57d20c341f087/labs/editorial-103/receipt-windows)에서는 a와 b에서 한 건씩 와야 한다고 정했습니다. 두 번째 기록을 b의 첫 이벤트에서 a의 두 번째 이벤트로 바꿔도 검색 결과는 두 건입니다. 두 회차 모두 호스트별로 나눠야 b의 누락을 찾을 수 있었습니다. 수신 내역만 바꾼 시험이므로 b가 왜 빠졌는지는 알 수 없습니다.
+[별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/9c2371efd8a4815b28734f917ca57d20c341f087/labs/editorial-103/receipt-windows)에서는 a와 b에서 한 건씩 와야 한다고 정했습니다. 두 번째 기록을 b의 첫 이벤트에서 a의 두 번째 이벤트로 바꿔도 검색 결과는 두 건입니다. 두 회차 모두 호스트별로 나눠야 b의 누락을 찾을 수 있었습니다. 조회할 기록만 바꾼 시험이므로 b가 왜 빠졌는지는 알 수 없습니다.
 
 호스트가 모두 보여도 순번을 확인해야 합니다. [Elasticsearch 9.6.0 Basic 합성 시험](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/editorial-103/query-and-rollout)에서는 a와 b가 각각 1번과 2번을 한 번씩 보내기로 했습니다. 수신 시각이 0ms 이상 1,000ms 미만인 네 건을 조회하니 b의 1번은 두 번, 2번은 한 번도 없었습니다. 1,000ms에 도착한 2번까지 포함해도 중복은 남았습니다. 두 회차 모두 같은 결과여서 확대를 보류합니다. 수신 기록을 검색한 시험으로 실제 Agent를 교체하지는 않았습니다.
 
