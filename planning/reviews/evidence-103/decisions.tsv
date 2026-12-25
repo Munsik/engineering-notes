@@ -588,3 +588,7 @@ search/01-query-languages.md	C21,C26,C42,C43,C44	E	batch110-review.md · 외부 
 data/03-storage-footprint.md	C21,C26,C42,C43,C44	E	batch111-review.md · 외부 44개 URL, 사실 문장 115건, 기본값 23건을 대조해 host 수, 회차별 배수, 정렬 표 범위, 구조별 크기를 원본에 맞추고 근거 링크 세 곳을 바로잡았다. 요점 편집 대조와 31b 진단이 한영 Y다.
 data/03-storage-footprint.md	C13	P	batch111-review.md · 수치 47건은 원본과 일치하지만 9.5.5 Basic 응답, 정렬 표 1·2·4행 원본, Hosted 9.6.0 원응답, 지연 개별 표본, fidelity 반복 회차가 없다.
 search/04-korean-analysis.md	C13,C21,C26,C42,C43,C44	E	batch111-review.md · 113건을 원본에서 재계산하고 응답이 없는 미리보기와 재실행 범위, 근거 없는 날짜를 좁혔다. 외부 48개 링크, 사실 문장 280건, 기본값 26건을 대조했다. 요점 편집 대조와 31b 진단이 한영 Y다.
+data/06-mappings-and-fields.md	C21,C26,C42,C43,C44	E	batch112-review.md · 외부 44개 링크와 고정 SHA 17개, 기본값 23건, 사실 문장을 대조했다. 필드 삭제 불가 문장을 문서 범위로 좁히고 실험 환경을 README 기준으로 한정했다. 요점 편집 대조와 31b 진단이 한영 Y다.
+data/06-mappings-and-fields.md	C13	P	batch112-review.md · 수치 72건은 원본과 일치하지만 9.5.5 환경 응답, 실험 C의 항목별 bulk 응답과 _ignored, 996과 추가 매퍼 17개의 구성 원본이 없다.
+data/07-time-series.md	C21,C26,C42,C43,C44	E	batch112-review.md · 외부 39개 링크, 사실 문장 226건, 기본값 19건을 대조했다. 기본 look-ahead 시간을 실측과 문서 값으로 나누고 설정 이름 단계, 시간 범위 근거, counter 초기화 범위를 바로잡았다. 요점 편집 대조와 31b 진단이 한영 Y다.
+data/07-time-series.md	C13	P	batch112-review.md · 수치 34묶음은 원본과 일치하지만 9.5.5 버전·노드 사양 응답, 실험 A·B·C·E의 라이선스 응답, 디스크 사용률과 watermark 설정 응답이 없다.

@@ -1,0 +1,107 @@
+slug	ko_line	en_line	figure	raw_file	code	recomputed_value	match	note
+data/06-mappings-and-fields.md	44	41	n=100 mapping JSON KiB	labs/data/mappings-and-fields/results/exp_a_field_count.json	round(mapping_json_bytes/1024,1)	2.8	Y	-
+data/06-mappings-and-fields.md	44	41	n=100 heap estimate KiB	labs/data/mappings-and-fields/results/exp_a_field_count.json	estimated_overhead_delta_bytes/1024	117	Y	-
+data/06-mappings-and-fields.md	44	41	n=100 first ms	labs/data/mappings-and-fields/results/exp_a_field_count.json	first_doc_ms	50	Y	single client measurement
+data/06-mappings-and-fields.md	44	41	n=100 second ms	labs/data/mappings-and-fields/results/exp_a_field_count.json	second_doc_ms	23	Y	single client measurement
+data/06-mappings-and-fields.md	45	42	n=1000 mapping JSON KiB	labs/data/mappings-and-fields/results/exp_a_field_count.json	round(mapping_json_bytes/1024,1)	27.4	Y	-
+data/06-mappings-and-fields.md	45	42	n=1000 heap estimate KiB	labs/data/mappings-and-fields/results/exp_a_field_count.json	estimated_overhead_delta_bytes/1024	1017	Y	-
+data/06-mappings-and-fields.md	45	42	n=1000 first ms	labs/data/mappings-and-fields/results/exp_a_field_count.json	first_doc_ms	130	Y	single client measurement
+data/06-mappings-and-fields.md	45	42	n=1000 second ms	labs/data/mappings-and-fields/results/exp_a_field_count.json	second_doc_ms	51	Y	single client measurement
+data/06-mappings-and-fields.md	46	43	n=5000 mapping JSON KiB	labs/data/mappings-and-fields/results/exp_a_field_count.json	round(mapping_json_bytes/1024,1)	136.8	Y	-
+data/06-mappings-and-fields.md	46	43	n=5000 heap estimate KiB	labs/data/mappings-and-fields/results/exp_a_field_count.json	estimated_overhead_delta_bytes/1024	5017	Y	-
+data/06-mappings-and-fields.md	46	43	n=5000 first ms	labs/data/mappings-and-fields/results/exp_a_field_count.json	first_doc_ms	363	Y	single client measurement
+data/06-mappings-and-fields.md	46	43	n=5000 second ms	labs/data/mappings-and-fields/results/exp_a_field_count.json	second_doc_ms	171	Y	single client measurement
+data/06-mappings-and-fields.md	47	44	n=20000 mapping JSON KiB	labs/data/mappings-and-fields/results/exp_a_field_count.json	round(mapping_json_bytes/1024,1)	547.0	Y	-
+data/06-mappings-and-fields.md	47	44	n=20000 heap estimate KiB	labs/data/mappings-and-fields/results/exp_a_field_count.json	estimated_overhead_delta_bytes/1024	20017	Y	-
+data/06-mappings-and-fields.md	47	44	n=20000 first ms	labs/data/mappings-and-fields/results/exp_a_field_count.json	first_doc_ms	1202	Y	single client measurement
+data/06-mappings-and-fields.md	47	44	n=20000 second ms	labs/data/mappings-and-fields/results/exp_a_field_count.json	second_doc_ms	640	Y	single client measurement
+data/06-mappings-and-fields.md	48	45	n=50000 mapping JSON KiB	labs/data/mappings-and-fields/results/exp_a_field_count.json	round(mapping_json_bytes/1024,1)	1367.3	Y	-
+data/06-mappings-and-fields.md	48	45	n=50000 heap estimate KiB	labs/data/mappings-and-fields/results/exp_a_field_count.json	estimated_overhead_delta_bytes/1024	50017	Y	-
+data/06-mappings-and-fields.md	48	45	n=50000 first ms	labs/data/mappings-and-fields/results/exp_a_field_count.json	first_doc_ms	2764	Y	single client measurement
+data/06-mappings-and-fields.md	48	45	n=50000 second ms	labs/data/mappings-and-fields/results/exp_a_field_count.json	second_doc_ms	1932	Y	single client measurement
+data/06-mappings-and-fields.md	50	47	KiB increase = fields + 17 (all five)	labs/data/mappings-and-fields/results/exp_a_field_count.json	set(delta/1024 - fields)	[17.0]	Y	-
+data/06-mappings-and-fields.md	51	48	300 x 50,017 KiB in GiB	labs/data/mappings-and-fields/results/exp_a_field_count.json	round(51217408/1024*300/1048576,2)	14.31	Y	calculation example; not run
+data/06-mappings-and-fields.md	68	65	standard status / message	labs/data/mappings-and-fields/results/exp_b_field_limit.json	standard.status; 'Limit of total fields [1000] has been exceeded' in error	(400, True)	Y	-
+data/06-mappings-and-fields.md	69	66	logsdb 201 / mapped 498 / _ignored 702 / exists attr.k1199 0	labs/data/mappings-and-fields/results/exp_b_field_limit.json	logsdb fields; run.py L90 queries attr.k1199	(201, 498, 702, 0)	Y	-
+data/06-mappings-and-fields.md	69	66	498+702=1200 sent	labs/data/mappings-and-fields/results/exp_b_field_limit.json	attr_keys_mapped+_ignored_count	1200	Y	-
+data/06-mappings-and-fields.md	70	67	failure store 201 / used / document_parsing_exception	labs/data/mappings-and-fields/results/exp_b_field_limit.json	fields	(201, 'used', 'document_parsing_exception')	Y	-
+data/06-mappings-and-fields.md	74	71	logsdb ignore_dynamic_beyond_limit default true (observed 9.5.5)	labs/data/mappings-and-fields/results/exp_b_field_limit.json	total_fields_settings defaults	true	Y	-
+data/06-mappings-and-fields.md	77	74	1000-(1+2+1)=996; 996/2=498	-	arithmetic	(996, 498)	Y	assumption: 4 mappers pre-used; breakdown not in raw record (mapping not saved)
+data/06-mappings-and-fields.md	79	76	_ignored ratio 1 of 1	labs/data/mappings-and-fields/results/exp_b_field_limit.json	one logsdb doc with _ignored_count>0	1/1	Y	one document written (run.py exp_b)
+data/06-mappings-and-fields.md	89	86	object_default_limit ok/mapped/first/last	labs/data/mappings-and-fields/results/exp_c_uuid_keys.json	docs_indexed,mapped_fields,term first,term last	(123, 997, 1, 0)	Y	-
+data/06-mappings-and-fields.md	90	87	object_logsdb ok/mapped/first/last	labs/data/mappings-and-fields/results/exp_c_uuid_keys.json	docs_indexed,mapped_fields,term first,term last	(2000, 999, 1, 0)	Y	-
+data/06-mappings-and-fields.md	91	88	flattened ok/mapped/first/last	labs/data/mappings-and-fields/results/exp_c_uuid_keys.json	docs_indexed,mapped_fields,term first,term last	(2000, 4, 1, 1)	Y	-
+data/06-mappings-and-fields.md	60	57	logsdb 2,000 success, last 0	labs/data/mappings-and-fields/results/exp_c_uuid_keys.json	object_logsdb	(2000, 0)	Y	-
+data/06-mappings-and-fields.md	93	90	standard first error = field limit	labs/data/mappings-and-fields/results/exp_c_uuid_keys.json	first_error[0]	True	Y	-
+data/06-mappings-and-fields.md	110	107	objects 7->0, leaf 30, host.os.name 1/1	labs/data/mappings-and-fields/results/exp_d_subobjects.json	fields	(7, 0, 30, 30, 1, 1)	Y	-
+data/06-mappings-and-fields.md	114	111	totals 37 / 30	labs/data/mappings-and-fields/results/exp_d_subobjects.json	object+leaf	(37, 30)	Y	-
+data/06-mappings-and-fields.md	18	15	9.6.0 env, 2 runs	labs/replay/results/pilot-dataenv.json + mapping.json	version.number; sorted runs	('9.6.0', [1, 2])	Y	two rounds in one container (storage.py mapping(), r in (1,2)); not independent nodes
+data/06-mappings-and-fields.md	152	147	order: run1 dynamic first, run2 explicit first	labs/replay/results/mapping.json	order of dynamic per (run,n)	[(1, (True, False)), (2, (False, True))]	Y	-
+data/06-mappings-and-fields.md	152	147	field counts 100..50,000 (+@timestamp)	labs/replay/results/mapping.json	sorted n; fields==n+1	([100, 1000, 5000, 20000, 50000], True)	Y	-
+data/06-mappings-and-fields.md	156	151	n=50000 dynamic create	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	39.32 / 66.76	Y	-
+data/06-mappings-and-fields.md	156	151	n=50000 dynamic first	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	1,092.14 / 971.10	Y	-
+data/06-mappings-and-fields.md	156	151	n=50000 dynamic second	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	463.49 / 400.96	Y	-
+data/06-mappings-and-fields.md	156	151	n=50000 dynamic create+first	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	1,131.46 / 1,037.86	Y	-
+data/06-mappings-and-fields.md	157	152	n=50000 explicit create	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	620.06 / 511.95	Y	-
+data/06-mappings-and-fields.md	157	152	n=50000 explicit first	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	468.48 / 381.71	Y	-
+data/06-mappings-and-fields.md	157	152	n=50000 explicit second	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	433.32 / 365.78	Y	-
+data/06-mappings-and-fields.md	157	152	n=50000 explicit create+first	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	1,088.54 / 893.66	Y	-
+data/06-mappings-and-fields.md	158	153	n=1000 dynamic create	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	48.67 / 47.53	Y	-
+data/06-mappings-and-fields.md	158	153	n=1000 dynamic first	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	103.19 / 37.98	Y	-
+data/06-mappings-and-fields.md	158	153	n=1000 dynamic second	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	34.60 / 15.57	Y	-
+data/06-mappings-and-fields.md	158	153	n=1000 dynamic create+first	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	151.86 / 85.51	Y	-
+data/06-mappings-and-fields.md	159	154	n=1000 explicit create	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	61.05 / 91.48	Y	-
+data/06-mappings-and-fields.md	159	154	n=1000 explicit first	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	34.61 / 24.00	Y	-
+data/06-mappings-and-fields.md	159	154	n=1000 explicit second	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	26.94 / 14.06	Y	-
+data/06-mappings-and-fields.md	159	154	n=1000 explicit create+first	labs/replay/results/mapping.json	create_first_second_ms[run1/run2]	95.66 / 115.48	Y	-
+data/06-mappings-and-fields.md	161	156	50k first write explicit faster both runs	labs/replay/results/mapping.json	first(explicit)<first(dynamic) per run	[True, True]	Y	-
+data/06-mappings-and-fields.md	161	156	50k gap narrows incl. creation	labs/replay/results/mapping.json	gap first vs gap total per run	[(623.66, 42.92), (589.39, 144.2)]	Y	-
+data/06-mappings-and-fields.md	161	156	1k faster-by-total differs per run	labs/replay/results/mapping.json	argmin total per run	['explicit', 'dynamic']	Y	-
+data/06-mappings-and-fields.md	187	182	run1: 400 / 201 / source x,y / exists y 0	labs/editorial-103/run1.ndjson@13c6300	status, _source, hits.total	('9.6.0', 400, 201, ['x', 'y'], 0)	Y	license trial in record; article does not state license
+data/06-mappings-and-fields.md	187	182	run2: 400 / 201 / source x,y / exists y 0	labs/editorial-103/run2.ndjson@13c6300	status, _source, hits.total	('9.6.0', 400, 201, ['x', 'y'], 0)	Y	license trial in record; article does not state license
+data/06-mappings-and-fields.md	189	184	run1: exists=[abc doc] / _ignored=[abcd doc]	labs/editorial-103/boundaries/run1.ndjson	presence ids	('9.6.0', ['1'], ['2'])	Y	doc1=abc, doc2=abcd, doc3=null, doc4={}
+data/06-mappings-and-fields.md	189	184	run2: exists=[abc doc] / _ignored=[abcd doc]	labs/editorial-103/boundaries/run2.ndjson	presence ids	('9.6.0', ['1'], ['2'])	Y	doc1=abc, doc2=abcd, doc3=null, doc4={}
+data/06-mappings-and-fields.md	191	186	run1: exists/_ignored include both; abc=[both,short]; abcd=[]	labs/editorial-103/clock-and-arrays/run1.json	ids by tag	('trial', ['both', 'short'], ['both', 'long'], ['both', 'short'], [])	Y	-
+data/06-mappings-and-fields.md	191	186	run2: exists/_ignored include both; abc=[both,short]; abcd=[]	labs/editorial-103/clock-and-arrays/run2.json	ids by tag	('trial', ['both', 'short'], ['both', 'long'], ['both', 'short'], [])	Y	-
+data/06-mappings-and-fields.md	169	164	run1: term extra=7 after raise/new/rewrite; _ignored after new	labs/editorial-103/keep-matches/run1.json	[match_all, term extra, _ignored] x 4 steps	('basic', '', 'new', 'old', 'new old')	Y	-
+data/06-mappings-and-fields.md	169	164	run2: term extra=7 after raise/new/rewrite; _ignored after new	labs/editorial-103/keep-matches/run2.json	[match_all, term extra, _ignored] x 4 steps	('basic', '', 'new', 'old', 'new old')	Y	-
+data/06-mappings-and-fields.md	118	115	run1: ordinary slots4 sources3 exists0 term0; exact exists1 term1	labs/editorial-103/review-denominators/run1.json	mapping slot count, hit counts	('basic', [4, 3, 0, 0, 3, 3, 1, 1])	Y	-
+data/06-mappings-and-fields.md	118	115	run2: ordinary slots4 sources3 exists0 term0; exact exists1 term1	labs/editorial-103/review-denominators/run2.json	mapping slot count, hit counts	('basic', [4, 3, 0, 0, 3, 3, 1, 1])	Y	-
+data/06-mappings-and-fields.md	181	176	run1: full-copy all=[a,b] abc=[a] abcd=[b]; pruned-copy all=[a,b] abc=[] abcd=[]	labs/editorial-103/source-and-retry/run1.json	ids per (index, query)	('trial', [['a', 'b'], ['a'], [], ['a', 'b'], ['a'], ['b'], ['a', 'b'], ['a'], [], ['a', 'b'], [], []])	Y	-
+data/06-mappings-and-fields.md	181	176	run2: full-copy all=[a,b] abc=[a] abcd=[b]; pruned-copy all=[a,b] abc=[] abcd=[]	labs/editorial-103/source-and-retry/run2.json	ids per (index, query)	('trial', [['a', 'b'], ['a'], [], ['a', 'b'], ['a'], ['b'], ['a', 'b'], ['a'], [], ['a', 'b'], [], []])	Y	-
+data/06-mappings-and-fields.md	173	168	run1: before all/_ignored/raw; after; ubq updated/conflicts	labs/editorial-103/sequence-and-subfields/run1/responses.jsonl	ids per query	('trial', [['new', 'old'], [], ['new'], ['new', 'old'], [], ['new', 'old']], 1, 0)	Y	-
+data/06-mappings-and-fields.md	173	168	run2: before all/_ignored/raw; after; ubq updated/conflicts	labs/editorial-103/sequence-and-subfields/run2/responses.jsonl	ids per query	('trial', [['new', 'old'], [], ['new'], ['new', 'old'], [], ['new', 'old']], 1, 0)	Y	-
+data/07-time-series.md	16	13	문서 재확인일 2026-12-25	planning/reviews/evidence-103/batch89-review.md(5abb81c, 2026-12-25 00:44 KST) + log/data07/fetch.tsv(2026-12-25 재GET)	-	2026-12-25	일치	날짜 기록은 리뷰 커밋·이번 GET으로 추적
+data/07-time-series.md	17	14	9.5.5 단일 노드 vCPU 1·힙 1GB, A–C Basic, D Basic/Trial, E Trial	labs/data/time-series/README.md	-	README 서술; exp_d license=basic/trial만 원시값	부분	버전·vCPU·힙·A/B/C/E 라이선스는 원시 응답에 없음 → c13-missing
+data/07-time-series.md	18	15	9.6.0 Basic 두 번 새 노드(Rancher Desktop)	labs/editorial-103/tsds/run1.json, run2.json, README.md	tsds/check.py(offline) ×2	version=9.6.0 license=basic ×2; platform arm64	일치	Rancher Desktop은 README 서술
+data/07-time-series.md	43-46	40-43	9.5.5 중복: 201/409/201/400, _id 오류문	labs/data/time-series/results/exp_b_duplicates.json	recompute.py B-955; recount.py	[201,409,201,400], '_id must be unset' True	일치	-
+data/07-time-series.md	52-57	49-54	9.6.0 여섯 항목 201/409/409/201/201/400 ×2	labs/editorial-103/tsds/run1.json, run2.json	tsds/check.py ×2; recompute.py TSDS-run1/2	statuses 동일 ×2	일치	-
+data/07-time-series.md	59	56	HTTP 200·errors true·6건 중 3건 저장·a 0초=10	tsds/run1.json, run2.json	recompute.py TSDS	http=200 errors=True stored=[(a,0,10),(a,1000,25),(b,0,25)]	일치	-
+data/07-time-series.md	63	60	date: 201·409·409, 10만 남음; 시각 .000100Z/.000200Z	labs/editorial-103/replay-and-precision/run1|run2/responses.jsonl	recompute.py PREC-*-millis	[201,409,409] [(..15:29:00.000Z,10)] ×2	일치	입력 시각은 compare.py 코드
+data/07-time-series.md	65	62	date_nanos: 201·201·409, 10·25	replay-and-precision/run1|run2/responses.jsonl	recompute.py PREC-*-nanos	[201,201,409] 0.0001Z=10, 0.0002Z=25 ×2	일치	-
+data/07-time-series.md	69	66	9.5.5 기본 look_ahead 9분(개정 문장)	labs/data/time-series/results/exp_a_time_range.json	recompute.py A-ref	end−ref=9.0분, ref−start=2.0시간	일치	개정 전 '9.6에서 4분'은 원시 기록 없음·문서와 불일치 → 개정
+data/07-time-series.md	75-78	72-75	범위 실험 표 201/201/400/400 · 201×4(used)	exp_a_time_range.json	recompute.py A-*	[201,201,400,400] / [201,201,201,201] used,used	일치	단일 실행
+data/07-time-series.md	80	77	기준 2026-11-27 03:59:15 UTC, 01:59:15–04:08:15	exp_a_time_range.json	recompute.py A-ref	ref=03:59:15(3시간 전 문서 시각+3h)	일치	기준 시각은 오류문 시각으로 역산
+data/07-time-series.md	82	79	failure store 사용 시 201+failure_store: used	exp_a_time_range.json	recompute.py A-with	used, used	일치	-
+data/07-time-series.md	90	87	복수형 400 not recognized ×2, 단수형 200→true→null 해제	replay-and-precision/opt1|opt2/responses.jsonl	recompute.py OPT1/2	400,400,200(true),200({}) ×2	일치	과거 데이터 쓰기 없음
+data/07-time-series.md	96-97	93-94	끔 400 / 켬 201·하루 인덱스 / 30일 201·하루 인덱스	exp_c_past_index.json	recompute.py C-*	[400,201,201,201], span 24h ×2	일치	단일 실행
+data/07-time-series.md	99	96	indexing_complete true, 하루, 보존 미지정	exp_c_past_index.json, run.py	recompute.py C-*	indexing_complete=true ×2	일치	보존 미지정은 run.py 템플릿에서 확인
+data/07-time-series.md	100	97	origination_date = end_time	exp_c_past_index.json	recompute.py C-*	origination_eq_end True ×2	일치	공식 문서 문장과 실측 모두
+data/07-time-series.md	101	98	같은 구간 재기록은 1분 뒤	labs/data/time-series/run.py exp_c	코드 확인	timedelta(hours=5, minutes=-1)	일치	원시 결과에 시각 없음, 코드로만 확인
+data/07-time-series.md	106	103	200대×10초×100분=120,000, 차원 2·gauge·counter	run.py exp_d/gen_metrics, exp_d_size_*.json	recompute.py D-*	docs=120000	일치	-
+data/07-time-series.md	110-112	107-109	7.2/4.9/4.2MB, 60.2/41.2/35.2B; 7.2/3.1/2.0MB, 59.6/25.8/16.7B	exp_d_size_basic.json, exp_d_size_trial.json	recompute.py D-*	동일	일치	모드별 1회
+data/07-time-series.md	114	111	standard 대비 58%/28%	exp_d_size_*.json	recompute.py D-*	58%, 28%	일치	-
+data/07-time-series.md	120	117	200대·10초·1시간, write block, fixed_interval 5m	run.py exp_e, exp_e_downsample.json	코드 확인	72000건	일치	Trial 라이선스는 README만
+data/07-time-series.md	124-125	121-122	72,000→2,600; 990,344→175,144	exp_e_downsample.json	recompute.py E-955	동일	일치	단일 실행
+data/07-time-series.md	127	124	host-0001 20건, max 0.997, sum 9.632, 0.4816	exp_e_downsample.json	recompute.py E-955; means historical.py	동일	일치	-
+data/07-time-series.md	129	126	60%·160/4=40% ×2	labs/editorial-103/means-and-scores/run1|run2.json	means check.py ×2; recompute.py MEANS	all=4,160,40; mean_of_means=60	일치	50% 임계는 plan.ko.md
+data/07-time-series.md	139	136	a 90,10/b 10,90, 요약 1분 조회 모두 0분 90, 원본은 b가 1분 늦음 ×2	labs/editorial-103/sample-boundaries/run1|run2.json	sample-boundaries check.py ×2	summary a,b [(0,90)]; raw b [(60000,90)]	일치	Trial ×2
+data/07-time-series.md	143	140	9.5.5 디스크 96%·watermark 99%; 9.6.0 약 78% 여유	labs/data/time-series/README.md; labs/replay/results/dataenv.json	recompute.py ENV-960	free 77.8%, overrides {}	부분	9.5.5 디스크 사용률·watermark 조정은 README 서술만 → c13-missing
+data/07-time-series.md	147-148	144-145	Basic 59.5/45.4 41.1/40.9 39.5/48.3; Trial 59.0/59.1 25.7/25.7 25.4/16.7	labs/replay/results/storage.json	recompute.py storage-*	동일	일치	-
+data/07-time-series.md	150	147	Trial 예비 standard 59.4/6.9	labs/replay/results/pilot-storage.json	recompute.py pilot-*	59.4, 6.9	일치	-
+data/07-time-series.md	152	149	2,400 ×2; 1,776,768/2,825,290→158,376; 0.4/0.2초; 12·13구간	storage.json; exp_e_downsample.json	recompute.py storage-ds-*, E-955	per_host 12.0 / 13.0	일치	9.5.5 원본 첫 시각 미기록(본문에 명시)
+data/07-time-series.md	158	155	208,549 / 3,053,053 / 3,052,989 ×2	labs/controlled/results/settle.json	recompute.py SETTLE-*	동일	일치	settle 실행의 라이선스는 sizes.json(trial)·README로 추정
+data/07-time-series.md	160	157	standard 2회 6,558,133 vs 7,116,209	settle.json	recompute.py SETTLE-store2standard0	동일	일치	-
+data/07-time-series.md	166-171	163-168	58.73/59.29 … 25.44/25.44	labs/controlled/results/modes.json	replay-and-precision/recount.py ×2(보관본 일치); recompute.py MODES-*	동일, last3_agree True	일치	-
+data/07-time-series.md	179-183	176-180	호스트만 차원 201/409/409(a10), device 추가 201/201/409(a10,b25) ×2, host 라우팅	labs/editorial-103/series-and-filters/run1|run2.json, check.py	series check.py ×2	동일	일치	routing_path ['host'] 코드 확인
+data/07-time-series.md	196	193	요점: 409 두 번, 누락 하나	series-and-filters run1|run2.json	series check.py ×2	동일	일치	C26은 조정자 검토
