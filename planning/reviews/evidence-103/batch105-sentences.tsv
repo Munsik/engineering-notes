@@ -1,0 +1,84 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+ingest/04-syslog-udp.md	3	3	UDP에는 수신 확인이 없어 수신기만으로 무손실 보장 불가	Logstash deploying-scaling: UDP no application-level acknowledgements	ok	description
+ingest/04-syslog-udp.md	13	10	도입 시나리오(피크 감소, 드롭 지표 0)	가상 상황 질문	n/a	사실 주장 아님
+ingest/04-syslog-udp.md	16	13	12/19 과거 UDP 원본 부재로 손실률·지점 추정 삭제	batch-packet-review·이전 정정 이력	ok	편집 이력
+ingest/04-syslog-udp.md	18	15	18.03→18.04%p 정정, 원본 누락 수로 계산	replay udp-1/2-stop-8000 재계산 (25480-13937)/64000=18.0359375	ok	-
+ingest/04-syslog-udp.md	22	19	Custom UDP Logs 2.5.1 Basic, Kibana 9.4.0+, 2026-12-25 확인	elastic.co integrations/udp (claims#1)	ok	-
+ingest/04-syslog-udp.md	22	19	아래 실험은 패키지 성능 미측정	labs/replay·controlled는 독립형 Filebeat	ok	-
+ingest/04-syslog-udp.md	23	20	수신 설정 예시와 실측 범위 다름, relay/LB 미검증	labs/ingest/syslog-udp/README	ok	-
+ingest/04-syslog-udp.md	24	21	ES 9.6.0 + Filebeat/Logstash 9.5.5에서 두 차례	labs/replay/README, udp.py 이미지 태그	ok	-
+ingest/04-syslog-udp.md	31	28	UDP 송신 성공해도 수신 여부 모름	claims#3	ok	-
+ingest/04-syslog-udp.md	31	28	첫 수신기 정지·버퍼 포화 시 TCP 중계 앞단에서 유실 가능	Logstash 페이지(TCP·UDP 무 ACK)와 socket 버퍼 원리	ok	추론이나 근거 문서와 일치
+ingest/04-syslog-udp.md	33	30	Filebeat syslog 입력 8.14.0 deprecated	claims#4	ok	-
+ingest/04-syslog-udp.md	33	30	UDP 입력 메시지를 syslog 프로세서로 파싱	claims#5	ok	-
+ingest/04-syslog-udp.md	49	46	① 네트워크 경로 장비 버퍼·대역폭은 수신 서버에서 안 보임	일반 원리	ok	공식 출처 없음, 정의적 서술
+ingest/04-syslog-udp.md	50	47	② /proc/net/snmp, snmp6 RcvbufErrors	claims#6,7	ok	-
+ingest/04-syslog-udp.md	51	48	③ 입력 지표 receive_queue_length, system_packet_drops	Filebeat UDP Metrics	ok	-
+ingest/04-syslog-udp.md	52	49	④ 메모리 큐 포화 시 새 이벤트 대기, 읽기 저하 시 ② 포화 가능	claims#8	ok	후반은 조건부 추론
+ingest/04-syslog-udp.md	54	51	9.2.0부터 읽기·발행 분리	claims#9	ok	-
+ingest/04-syslog-udp.md	54	51	두 현상이 겹쳐도 원인 모름, 추가 처리만 빼고 재비교	방법론 권고	n/a	-
+ingest/04-syslog-udp.md	66	63	같은 네트워크 네임스페이스에서 확인	proc.c: struct net *net = seq->private; net->mib.udp_statistics	ok	카운터가 네임스페이스 단위
+ingest/04-syslog-udp.md	66	63	IPv4 RcvbufErrors 불변이어도 IPv6 유실 가능	proc.c snmp4 vs snmp6 별도 목록	ok	-
+ingest/04-syslog-udp.md	66	63	카운터는 IP 버전별 UDP 소켓 전체 집계	proc.c net->mib 합계	ok	-
+ingest/04-syslog-udp.md	70	67	HTTP 엔드포인트 기술 미리보기, 기본 꺼짐	claims#11	ok	-
+ingest/04-syslog-udp.md	70	67	/inputs device로 주소·포트	claims#12	ok	-
+ingest/04-syslog-udp.md	74-76	71-73	지표 3종 정의(바이트, 합계, Linux 전용)	Filebeat UDP Metrics 표	ok	-
+ingest/04-syslog-udp.md	78	75	system_packet_drops는 gauge 집계값, 0이어도 소켓 드롭 0 단정 불가	Filebeat UDP Metrics (gauge) + controlled 결과(표본 0, 소켓 드롭 >0)	ok	-
+ingest/04-syslog-udp.md	80	77	Fleet 모니터링 시 데이터 스트림 확인, _mapping	claims#14,15	ok	데이터 스트림 이름은 '예시와 같다면'으로 조건부
+ingest/04-syslog-udp.md	82	79	TS·INCREASE Stack 9.4 GA	claims#17,18 배지	ok	-
+ingest/04-syslog-udp.md	82	79	time_series_metric counter일 때만, gauge·없음이면 건너뜀	TSDS 페이지 + INCREASE 지원 형식 counter_*	ok	-
+ingest/04-syslog-udp.md	82	79	TS는 비시계열 인덱스 건너뜀	claims#17	ok	-
+ingest/04-syslog-udp.md	82	79	빈 결과를 0으로 집계 말 것	TS silently skip → 빈 결과가 데이터 부재일 수 있음	ok	권고
+ingest/04-syslog-udp.md	91	88	9.6.0 Trial에서 3·5·9 → 8, 경계 이동 시 약 6.00002, 두 번씩 일치	counters-and-partitions README	ok	-
+ingest/04-syslog-udp.md	93	90	gauge 매핑 시 네 번 HTTP 400, 합성 인덱스	같은 README	ok	-
+ingest/04-syslog-udp.md	97	94	그림: 11/26 23:26 무렵 수신량 급증	src/assets/ingest/ingest-udp-input-metrics.jpg 육안 확인	ok	원본 질의 결과 파일은 없음
+ingest/04-syslog-udp.md	99	96	2026-11-26 별도 관측, 송신 원본 없어 누락률 계산 불가	git log d5de90e9 (2026-11-26) / 송신 원본 없음	ok	원본 화면 데이터는 확인 필요(이전 blocker 유지)
+ingest/04-syslog-udp.md	105	102	같은 component.id 집계는 장비별 지연을 가릴 수 있고 같은 대기열 단정 불가	06 글·일반 원리	ok	공식 출처 없음, 단정 회피형
+ingest/04-syslog-udp.md	107-109	104-106	공유/분리 재생 시험 절차	방법론 권고	n/a	실행 기록 없음(본문도 결과 주장 안 함)
+ingest/04-syslog-udp.md	109	106	한 Agent는 정책 하나	claims#20	ok	-
+ingest/04-syslog-udp.md	113	110	read_buffer_size·read_buffer는 요청값	claims#21,22	ok	-
+ingest/04-syslog-udp.md	115	112	Filebeat·Custom UDP Logs max_message_size 기본 10 KiB, 초과 시 잘림	claims#23,24	ok	-
+ingest/04-syslog-udp.md	115	112	경계 위·아래 메시지 시험 절차	방법론	n/a	-
+ingest/04-syslog-udp.md	117	114	루프백 두 번, 10,240 한도에서 10,241바이트 마지막 1바이트 손실, 10,241 한도에서 모두 일치	payload-and-expiry udp1/udp2.json	ok	-
+ingest/04-syslog-udp.md	119	116	rmem_max·rmem_default·netdev_max_backlog 의미	claims#26	ok	-
+ingest/04-syslog-udp.md	122-125	118-123	sysctl 예시값	labs/ingest/syslog-udp/90-udp-syslog.conf와 동일	ok	예시이며 효과 미검증(본문 명시)
+ingest/04-syslog-udp.md	129-131	125-128	패키지 변수 예시 read_buffer_size 32MiB, max_message_size 64KiB	udp-advanced.yml 동일; 변수명은 이전 manifest 기록	ok	이번 재조회 없음
+ingest/04-syslog-udp.md	134	131	System 통합 같은 변수 사용 여부 확인 필요	표시됨	ok	확인 필요 유지
+ingest/04-syslog-udp.md	136	133	SO_RCVBUF 두 배 반환, 전부 페이로드 아님	claims#27	ok	-
+ingest/04-syslog-udp.md	142-144	139-141	패턴 표 A·B·C와 남는 위험	rsyslog 큐·nginx 수동 점검 문서; 위험 칸은 미검증 위험 열거	ok	VIP 전환 유실·relay 재시작은 측정 없음(위험으로만 제시)
+ingest/04-syslog-udp.md	148	145	기본 규칙 집합은 로컬 로그도 전달, imudp ruleset으로 분리, 기본 규칙 미적용	claims#28,29	ok	-
+ingest/04-syslog-udp.md	150	147	작업 디렉터리 생성, queue.filename 고유	claims#30	ok	-
+ingest/04-syslog-udp.md	153-166	149-164	rsyslog 예시 설정	reliable_forwarding 예시 + queues(maxDiskSpace 예)	ok	실행 안 함(README 명시)
+ingest/04-syslog-udp.md	169	166	rcvbufSize 생략 시 OS 값 유지, 지정 시 전후 비교	claims#31	ok	-
+ingest/04-syslog-udp.md	171	168	평문 TCP, 6514만으로 암호화 안 됨, 대기열 안에서 재전송	claims#32	ok	-
+ingest/04-syslog-udp.md	172	169	highWatermark, saveOnShutdown 정상 종료만	claims#33	ok	-
+ingest/04-syslog-udp.md	173	170	(수정) omfwd 문서가 확인 응답 필요 시 RELP 권고	claims#34	ok	수정 전 '메시지별 확인 응답'은 omrelp 페이지에 없어 revise
+ingest/04-syslog-udp.md	174	171	파싱·변환을 하류에 두면 relay 재시작 감소	설계 권고	n/a	공식 출처 없음
+ingest/04-syslog-udp.md	178	175	nginx stream UDP 부하 분산	claims#36	ok	-
+ingest/04-syslog-udp.md	181-192	177-189	nginx 예시	labs nginx-udp.conf와 동일	ok	실행 안 함
+ingest/04-syslog-udp.md	194	191	수동 점검은 전달 중 오류, 능동은 Plus	claims#37	ok	-
+ingest/04-syslog-udp.md	195	192	proxy_responses 0, 조용함으로 정상/중단 구분 불가, 중지 시험 권고	claims#38	ok	중지 시험은 실행 기록 없음(권고)
+ingest/04-syslog-udp.md	197	194	HAProxy 2.3/2.9/별도 점검/Enterprise 2.8r1	claims#39-41	ok	-
+ingest/04-syslog-udp.md	198	195	proxy_bind transparent 권한·라우팅	claims#42	ok	-
+ingest/04-syslog-udp.md	202	199	이중 송신 중복, fingerprint 한계	05 글 참조, 논리	ok	-
+ingest/04-syslog-udp.md	206-210	203-207	측정 절차 1–5	방법론	n/a	-
+ingest/04-syslog-udp.md	212-217	209-214	루프백 표 4 KiB/128 KiB	udp/README, counts.json	ok	-
+ingest/04-syslog-udp.md	221	218	55 누락과 RcvbufErrors 55, 네임스페이스 다른 트래픽 영향	udp/README	ok	-
+ingest/04-syslog-udp.md	223	220	짧은 버스트, 같은 버퍼도 회차별 손실률 다름	controlled 결과(pair 256: 1,144 vs 8,734)	ok	-
+ingest/04-syslog-udp.md	229-231	226-228	1,2,2,3 예시와 늦은 도착, 두 번 일치, ES 9.6.0+Python	receipt-and-silence README	ok	-
+ingest/04-syslog-udp.md	235	232	재시작 실행 ID 예시	window-and-restart run1/run2.log	ok	-
+ingest/04-syslog-udp.md	239	236	256바이트 10건 묶음 8초, Filebeat 9.5.5 256 KiB, 큐 3,200, LS 9.5.5, ES 9.6.0	replay/udp.py (read_buffer 256KiB, queue.mem.events 3200, 이미지 태그)	ok	-
+ingest/04-syslog-udp.md	239	236	순번당 1회 송신, 송신 오류 없음, 저장 ID 모두 송신 목록에 있음	replay results sent.errors=[]; 모든 ID 0..N-1 범위(재계산)	ok	-
+ingest/04-syslog-udp.md	239	236	500 EPS 6회 모두 4,000; 중지 2회차 4,130건, 130 중복; 501·8,001 EPS	replay results 재계산	ok	-
+ingest/04-syslog-udp.md	241-245	238-242	8,000 EPS 표 0/0, 24.53/16.45, 39.81/21.78	재계산 15702, 10525, 25480, 13937 / 64000	ok	-
+ingest/04-syslog-udp.md	247	244	25,480·13,937, 18.0359375%p, 송신 오류·표본 drops 0, 소켓 드롭 미기록	재계산; replay 표본 system_packet_drops 최대 0; 결과에 socketDrops 없음	ok	-
+ingest/04-syslog-udp.md	247	244	공유 VM 짧은 측정, 처리 한계 모름	replay README 환경(2 CPU 공유 VM)	ok	-
+ingest/04-syslog-udp.md	253	250	8,000 EPS 8초 64,000건, 5514 소켓·UDP 통계 전후, 약 2초 뒤 중지, 2회차 역순	controlled README, kernel.py	ok	-
+ingest/04-syslog-udp.md	257-262	254-259	경로·버퍼 표 8칸	controlled results 재계산 일치	ok	-
+ingest/04-syslog-udp.md	264	261	8조건 소켓 드롭=RcvbufErrors=누락, 표본 0, 읽은 수=ACK 수, 51,706+1,600=53,306	재계산(received==acked 8/8, maxdrops 0)	ok	-
+ingest/04-syslog-udp.md	266	263	64 KiB 차이 27,128, 256 KiB에서 1회 감소·2회 증가, 하류·VM 분리 못함	30,483−3,355; 1회 30,483→1,144, 2회 3,355→8,734	ok	-
+ingest/04-syslog-udp.md	268	265	512바이트 64개, 8,192→7, 425,984→64, 두 번	udp-and-cutover udp1/udp2.json	ok	-
+ingest/04-syslog-udp.md	277	274	요점: 수신 건수만으로 전체 유실률 계산 불가 등	정의(분모 필요) + 실험 결과	ok	변경 없음
+ingest/04-syslog-udp.md	279	276	유실률 정의	정의	ok	-
+ingest/04-syslog-udp.md	281	278	두 번째 중지 12,294/64,000, 표본 0, 소켓 드롭 12,294	path-2-stop-256.json	ok	-
+ingest/04-syslog-udp.md	287-292	284-289	판단 표	권고	n/a	'버퍼 조정' 권고는 효과 미확정(V04 참조)
