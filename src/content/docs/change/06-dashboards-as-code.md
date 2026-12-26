@@ -10,10 +10,10 @@ sidebar:
   order: 6
 ---
 
-운영 대시보드에서 방금 들어온 주문이 빠졌습니다. 배포한 파일을 다시 올릴까요, 조회 시간을 바꿔 볼까요? 먼저 운영에 남은 정의를 **직전에 배포한 커밋**과 비교하세요. 이번에 승인한 파일부터 대조하면 아직 배포하지 않은 수정도 운영에서 누군가 바꾼 것처럼 보입니다.
+운영 dashboard에서 방금 들어온 주문이 빠졌습니다. 배포한 파일을 다시 올릴까요, 조회 시간을 바꿔 볼까요? 먼저 운영에 남은 정의를 **직전에 배포한 커밋**과 비교하세요. 이번에 승인한 파일부터 대조하면 아직 배포하지 않은 수정도 운영에서 누군가 바꾼 것처럼 보입니다.
 
 :::note[기준]
-- 2026-12-21에 자체 관리형 Elasticsearch와 Kibana 9.6.0 Basic에서 [저장된 시간 범위](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/README.md)를 두 번 확인했습니다. [Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards)는 Stack 9.5부터 정식 지원합니다. [Terraform의 대시보드 리소스](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)는 기술 미리 보기 단계입니다. 이 글은 API로 기존 대시보드를 갱신합니다.
+- 2026-12-21에 자체 관리형 Elasticsearch와 Kibana 9.6.0 Basic에서 [저장된 시간 범위](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/README.md)를 두 번 확인했습니다. [Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards)는 Stack 9.5부터 정식 지원합니다. [Terraform의 dashboard 리소스](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)는 기술 미리 보기 단계입니다. 이 글은 API로 기존 dashboard를 갱신합니다.
 - [자체 관리형 Basic](https://www.elastic.co/subscriptions)과 [Hosted Standard](https://www.elastic.co/subscriptions/cloud)에는 Dashboards와 Kibana Spaces가 포함됩니다. 대상 공간에서의 [기능 권한](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/kibana-privileges)과 문서를 읽을 권한은 별도로 확인하세요. [예제 워크플로](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/github-actions.yml)는 별도 저장소에서 쓰는 설계 예시입니다. GitHub에서 운영 배포를 실행하지 않았습니다.
 :::
 
@@ -23,21 +23,21 @@ sidebar:
 
 ## 내보낸 파일에 빠진 내용부터 확인하기
 
-운영 대시보드를 [GET](https://www.elastic.co/docs/api/kibana/operation/operation-get-dashboard)으로 읽었는데 응답에 `warnings`가 있습니다. 이 상태에서 제목만 고쳐 [PUT](https://www.elastic.co/docs/api/kibana/operation/operation-upsert-dashboard)으로 보내면 어떻게 될까요? PUT은 지정한 ID가 없으면 새로 만들고, 있으면 전체 정의를 교체합니다. **읽을 때 빠진 패널이 쓰는 순간 삭제될 수 있습니다.**
+운영 dashboard를 [GET](https://www.elastic.co/docs/api/kibana/operation/operation-get-dashboard)으로 읽었는데 응답에 `warnings`가 있습니다. 이 상태에서 제목만 고쳐 [PUT](https://www.elastic.co/docs/api/kibana/operation/operation-upsert-dashboard)으로 보내면 어떻게 될까요? PUT은 지정한 ID가 없으면 새로 만들고, 있으면 전체 정의를 교체합니다. **읽을 때 빠진 패널이 쓰는 순간 삭제될 수 있습니다.**
 
 | 경로 | 파일을 채택하기 전 확인할 사항 |
 | --- | --- |
-| [Export JSON](https://www.elastic.co/docs/explore-analyze/dashboards/sharing) | Stack 9.6의 대시보드 메뉴에서 내보냅니다. 지원하지 않는 속성을 제거했다는 메시지가 있으면 Show details에서 누락 항목을 확인합니다. 개별 패널 내보내기에는 대시보드 전체의 필터와 시간 범위가 빠집니다. |
+| [Export JSON](https://www.elastic.co/docs/explore-analyze/dashboards/sharing) | Stack 9.6의 dashboard 메뉴에서 내보냅니다. 지원하지 않는 속성을 제거했다는 메시지가 있으면 Show details에서 누락 항목을 확인합니다. 개별 패널 내보내기에는 dashboard 전체의 필터와 시간 범위가 빠집니다. |
 | [Dashboards API](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically) | Maps처럼 스키마가 없는 패널이나 검증을 통과하지 못한 설정이 누락될 수 있습니다. [예제](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/scripts/read-dashboard.sh)는 경고가 있거나 응답이 비어 있으면 파일을 교체하지 않습니다. 정상 응답의 `data`를 키 순으로 정렬해 저장합니다. |
 | [저장된 객체](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects) | 지원되지 않는 패널까지 옮겨야 하면 [이전 글](../05-kibana-objects/)의 이관 절차를 검토하세요. [NDJSON 내보내기](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export) 파일은 그대로 보관합니다. |
 
-![대시보드 JSON 내보내기 화면에서 패널 설정을 읽고 복사하거나 내려받을 수 있습니다.](../../../assets/change/dashboard-export-json.jpg)
+![dashboard JSON 내보내기 화면에서 패널 설정을 읽고 복사하거나 내려받을 수 있습니다.](../../../assets/change/dashboard-export-json.jpg)
 
-Stack 9.6에서 [Dashboards 앱으로 JSON을 가져올 때](https://www.elastic.co/docs/explore-analyze/dashboards/import-dashboards)는 Dashboard의 All 권한과 1 MB 이하 파일이 필요합니다. 이 경로는 참조하는 데이터 뷰, 태그와 라이브러리 시각화를 함께 설치하지 않습니다. 예를 들어 `config.ref_id`로 연결한 [라이브러리 시각화](https://www.elastic.co/docs/api/kibana/group/endpoint-visualizations)는 대상에서 해당 ID를 먼저 확인하세요.
+Stack 9.6에서 [Dashboards 앱으로 JSON을 가져올 때](https://www.elastic.co/docs/explore-analyze/dashboards/import-dashboards)는 Dashboard의 All 권한과 1 MB 이하 파일이 필요합니다. 이 경로는 참조하는 data view, 태그와 라이브러리 시각화를 함께 설치하지 않습니다. 예를 들어 `config.ref_id`로 연결한 [라이브러리 시각화](https://www.elastic.co/docs/api/kibana/group/endpoint-visualizations)는 대상에서 해당 ID를 먼저 확인하세요.
 
 ## 배포 전후에 비교 기준 바꾸기
 
-[예제 저장소](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/README.md)에서는 파일 이름에서 `.json`을 뺀 값이 대시보드 ID입니다. 예를 들어 `web-logs-overview.json`을 배포하기 전에 다음 경로로 대상 공간을 확인합니다. [새 ID를 발급하는 POST](https://www.elastic.co/docs/api/kibana/operation/operation-create-dashboard)는 기존 대시보드를 갱신할 때 쓰지 않습니다.
+[예제 저장소](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/README.md)에서는 파일 이름에서 `.json`을 뺀 값이 dashboard ID입니다. 예를 들어 `web-logs-overview.json`을 배포하기 전에 다음 경로로 대상 공간을 확인합니다. [새 ID를 발급하는 POST](https://www.elastic.co/docs/api/kibana/operation/operation-create-dashboard)는 기존 dashboard를 갱신할 때 쓰지 않습니다.
 
 ```console
 GET kbn:/s/staging/api/dashboards/web-logs-overview
@@ -67,7 +67,7 @@ flowchart TD
 
 ### 시간 범위를 빼고 다시 보내면
 
-이번에는 [새 환경 두 곳](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/run.py)에 2026-12-01 10:30 UTC의 주문 `receipt`를 한 건씩 넣었습니다. 같은 대시보드 ID와 패널을 유지하고 `time_range`만 바꿨습니다. 각 단계에서 GET으로 정의를 읽고 저장된 객체를 내보내 시간 복원 여부를 나타내는 `timeRestore`를 [대조했습니다](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/check.py).
+이번에는 [새 환경 두 곳](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/run.py)에 2026-12-01 10:30 UTC의 주문 `receipt`를 한 건씩 넣었습니다. 같은 dashboard ID와 패널을 유지하고 `time_range`만 바꿨습니다. 각 단계에서 GET으로 정의를 읽고 저장된 객체를 내보내 시간 복원 여부를 나타내는 `timeRestore`를 [대조했습니다](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/check.py).
 
 | 보낸 정의 | GET에서 읽은 시간 범위(UTC) | [1회차](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/raw/run1.jsonl) timeRestore | [2회차](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/raw/run2.jsonl) timeRestore |
 | --- | --- | --- | --- |
@@ -81,11 +81,11 @@ flowchart TD
 
 ## 정의가 같은데 주문이 보이지 않는다면
 
-[대시보드 시간 필터와 패널별 시간 범위](https://www.elastic.co/docs/explore-analyze/dashboards/using)를 함께 확인하세요. 운영 문서의 시각이 범위 안에 있으면 패널의 실제 요청에서 인덱스와 필터를 확인합니다. 라이브러리 패널이라면 참조한 시각화의 정의도 비교하세요.
+[dashboard 시간 필터와 패널별 시간 범위](https://www.elastic.co/docs/explore-analyze/dashboards/using)를 함께 확인하세요. 운영 문서의 시각이 범위 안에 있으면 패널의 실제 요청에서 인덱스와 필터를 확인합니다. 라이브러리 패널이라면 참조한 시각화의 정의도 비교하세요.
 
-[웹 로그 예제](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/dashboards/web-logs-overview.json)는 저장된 데이터 뷰 ID 대신 패널 안의 `data_view_spec`으로 `kibana_sample_data_logs`와 `timestamp`를 지정합니다. 이 경우에는 [Web logs 설치 기록](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)과 대상 인덱스의 읽기 권한부터 살펴보세요. 아래는 기존 예시 화면입니다. 주문 실험과는 데이터가 다릅니다.
+[웹 로그 예제](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/dashboards/web-logs-overview.json)는 저장된 data view ID 대신 패널 안의 `data_view_spec`으로 `kibana_sample_data_logs`와 `timestamp`를 지정합니다. 이 경우에는 [Web logs 설치 기록](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)과 대상 인덱스의 읽기 권한부터 살펴보세요. 아래는 기존 예시 화면입니다. 주문 실험과는 데이터가 다릅니다.
 
-![Web logs overview 대시보드에서 응답 크기 중앙값과 순 방문자 수를 보여 주는 두 패널입니다.](../../../assets/change/dashboard-deployed.jpg)
+![Web logs overview dashboard에서 응답 크기 중앙값과 순 방문자 수를 보여 주는 두 패널입니다.](../../../assets/change/dashboard-deployed.jpg)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
