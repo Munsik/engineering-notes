@@ -56,3 +56,10 @@
 ## 2026-12-26 · 127회차 정정
 
 - V07 change/09-security-advisory.md 정정 · 126회차의 V07 확인을 철회한다. 촬영 환경(ECH 9.5.5, 2026-11-28)은 캡처 결과 기록으로 확인했지만 Fleet Agents 화면은 Elastic 제품 화면이고 제3자 공개 권한 허가 기록이 없다. 다른 글의 Kibana 화면과 같은 기준으로 미확인에 둔다. [127회차](batch127-review.md)
+
+## 2026-12-26 · 134회차 용어 재심
+
+[134회차](batch134-review.md)
+
+- V08 change/06-dashboards-as-code.md · 문체 기준 1절(dashboard 영어 그대로, 한 글 안 혼용 금지)에 맞춰 한국어 본문의 대시보드 12곳과 데이터 뷰 2곳을 dashboard·data view로 바꿨다. 코드·링크 주소는 바꾸지 않았고 요점은 이미 영어 표기라 그대로다. 영어 본문은 바뀌지 않았다. 다른 V 항목은 125회차 판정을 유지한다.
+- V08 change/07-cluster-config.md · 문체 기준 1절(shard·rolling restart 영어 그대로, 한 글 안 혼용 금지)에 맞춰 한국어 본문의 샤드 15곳, 마스터 8곳, 플러그인 3곳, 순차 재시작 2곳을 영어 표기로 바꿨다. master·plugin은 표에 없어 같은 원칙을 적용했고 변경 08이 링크하는 #plugin 앵커와도 맞다. 기본 shard·복제본·사본은 글 안에서 한국어로 일관돼 바꾸지 않았다(사본은 primary와 replica를 함께 가리켜 replica로 바꾸면 뜻이 달라진다). 요점은 바뀌지 않았다.
