@@ -1,7 +1,7 @@
 ---
 title: "Where to parse logs with Logstash and Elasticsearch ingest pipelines"
 description: "Check what the integration already parses. Trace failures at the stage where they occur, distinguishing a failure store, a dead letter queue and ignored fields."
-translatedFrom: 91e2e3cd22713d54622ddffc4350f6a0dc96e57e
+translatedFrom: d86dc3d379262faac8146840bbe41aeb072f9a0a
 sidebar:
   label: 02. Where to parse
   order: 2
@@ -36,7 +36,7 @@ There is also the `elastic_integration` filter, which runs an integration's inge
 - The connecting account needs the `monitor`, `read_pipeline` and `manage_index_templates` privileges.
 - Elasticsearch 9.2 added `created_date_millis` and `modified_date_millis` to pipeline definitions. A plugin built for an earlier Elasticsearch version may fail to build a pipeline that includes these fields. Upgrade Logstash or the plugin before Kibana.
 - Only some processors are supported. Pipelines with processors not on the list, such as `inference`, cannot run. `geoip` needs a GeoIP database on the Logstash side.
-- Put it as the first filter. The more you change the event before it, the more the result differs from what Elasticsearch would have produced.
+- Put it as the first filter. The more you change the event before it, the higher the risk that the result differs from what Elasticsearch would have produced.
 
 ## Filling gaps with a `@custom` pipeline
 
