@@ -1,7 +1,7 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: ff9eb396d97a599aecb2bc3fd8ef7efaa148b0c5
+translatedFrom: a75ec7826f5fdc51c1bdd3141f5a973aa4932a5f
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -135,7 +135,7 @@ After force merge on `base` in run 2 of 9.6.0, I ran `POST <index>/_disk_usage?r
 
 - `best_compression` only shrank stored fields (63.4MB to 27.0MB).
 - With synthetic `_source`, stored fields almost disappear. Most of the remaining 8.6MB is `message._original` (6.4MB), the field `match_only_text` uses to keep the original text.
-- Once `_source` is gone, the largest field was `trace.id`, a 32-character hex value (17.4MB across all its structures). An ID field where almost every value is unique leaves little for sorting and codecs to compress. If size does not drop as expected after moving to logsdb, first check whether high-cardinality keyword fields like this have both an index and doc values.
+- Once `_source` is gone, the largest field was `trace.id`, a 32-character hex value (17.4MB across all its structures). Almost every value in this field is unique, and it stayed at 17.4MB under `std`, `std-bc`, `std-syn` and `logsdb` on both `base` and `hicard`, so changing the sort and codec did not shrink it in these runs. If size does not drop as expected after moving to logsdb, first check whether high-cardinality keyword fields like this have both an index and doc values.
 - `columnar` does not index keyword fields, so the inverted index shrank to 5.8MB, and points went to zero. `trace.id` dropped to 4.8MB.
 
 On `longmsg`, `message._original` in `std-syn` was 24.5MB, larger than the entire `_source` of `std-bc` (22.0MB). logsdb stored the same text in 11.1MB. The raw table is in [`results/9.6.0/disk_usage_run2.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/disk_usage_run2.csv).
