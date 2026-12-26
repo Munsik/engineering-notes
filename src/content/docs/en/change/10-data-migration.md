@@ -1,7 +1,7 @@
 ---
 title: "Migrating OpenSearch and older Elasticsearch data to Elasticsearch 9.x"
 description: "Choose a transfer method based on source version and access. Before cutover, compare mappings, document counts and the results of identical searches and aggregations."
-translatedFrom: a1b5efeedf9037c576b9c698a0ed4bd6f8a3f8ea
+translatedFrom: 3c98d16d2c990ce040f8de94cc7fc96d90616a85
 sidebar:
   label: 10. Data migration
   order: 10
