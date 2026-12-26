@@ -61,3 +61,7 @@ receipt-windows의 구간 변경 전후 최고 평균 70과 100, pairs-and-value
 
 - V07 ml/anomaly-detection/02-bucket-span-and-data.md 입력은 합성 데이터와 저자 실험(labs, MIT)이고 그림이 없다. 기본 제공 작업은 이름과 설정값만 출처와 함께 인용한다. [108회차 검토](batch108-review.md)
 - V09 ml/anomaly-detection/02-bucket-span-and-data.md 한영 추가 응답이 요청 ID·응답 시간과 데이터 피드 지연값을 첫 확인으로 꼽았고 설명형과 31b 단답이 한영 Y다. 320·1280px 일반 진입과 직접 진입을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다. [108회차 검토](batch108-review.md)
+
+## 2026-12-26 · V04 보류 재시도
+
+- V04 ml/anomaly-detection/02-bucket-span-and-data.md · 미확인 · 집계 단위 불일치를 다룬 DMKD 2026 논문의 초록을 OpenAlex(초록 없음)와 저장소 사본(응답 없음)으로 다시 찾았지만 읽지 못해 보류를 유지한다. [136회차](batch136-review.md)

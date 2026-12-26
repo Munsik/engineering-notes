@@ -671,3 +671,5 @@ change/06-dashboards-as-code.md	V08	E	batch134-review.md · 대시보드·데이
 change/07-cluster-config.md	V08	E	batch134-review.md · 샤드·마스터·플러그인·순차 재시작을 문체 기준대로 영어 표기로 맞춰 글 안 혼용을 없앴다.
 search/03-esql.md	V04	E	batch135-review.md · 출처 41개와 기능 단계 배지 22개, 실험 원본을 대조했고 한국어 설명문의 처리량 단정을 좁혔다(일반 웹 검색 기준).
 ml/anomaly-detection/09-manufacturing-aiops.md	V04	E	batch135-review.md · 출처 13쪽과 field-validation 원값을 대조했고 측정하지 않은 알림 피로 효과를 한영 모두 좁혔다(일반 웹 검색 기준).
+ml/anomaly-detection/08-hands-on-lab.md	V04	E	batch136-review.md · 효과 주장 7개가 합성 2회 범위에 한정되고 web1·web2 원값을 재집계했으며 샘플 작업 설정의 판 간 동일성을 확인했다(일반 웹 검색 기준).
+ml/anomaly-detection/02-bucket-span-and-data.md	V04	P	batch136-review.md · DMKD 2026 논문 초록을 OpenAlex와 저장소 사본으로 다시 찾았지만 읽지 못했다.
