@@ -113,3 +113,7 @@ Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, �
 ## 2026-12-26 · 확인 필요 표시와 요점 판정 재심
 
 - V09 ingest/06-flow-dashboard.md · 한영 요점의 결정·첫 기록·사례·전환 조건이 같다. 기대 Y인 전이 질문에 31b 진단·설명형과 gemma4:latest 자유 단답이 한영 Y로 두 회차 같다. gemma4:latest 제한 응답의 영어 N은 불일치로 기록한다. 320·1280px 일반 진입과 직행을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다. [113회차](batch113-review.md)
+
+## 2026-12-26 · 효과 주장과 출처 계보 재심
+
+- V04 ingest/06-flow-dashboard.md · 2026-12-26 Elastic 원문 24개를 다시 받아(모두 200) 정의·의무(input_throughput의 큐 대기 포함, failure store 9.1 GA와 backpressure·버전 충돌 제외, Agent 내장 알림 9.2 GA·구독 선행·90%/5%/6건 기본 꺼짐, Dashboards API 9.4 실험→9.5 GA, TS/INCREASE 9.3 Preview→9.4 GA, Streams 9.2 GA, Data Set Quality 베타, Streams Map Serverless 미리보기, elastic_agent 2.9.8·logstash 2.11.3 Basic)와 lab·합성 관측을 나눴다. 효과 주장 E1–E10 가운데 측정 결과(ACK 100%와 도착률 60.19·78.22%)는 Logstash 한 대 중지 2회로 범위를 밝혔고 backpressure 권고는 Logstash Tuning 문서와 일치한다. 2023–2026 동료 심사 문헌으로 ContTune(PVLDB 2023)과 SOC 경보 우선순위 서베이(ACM CSUR 2024)를 확인했고 DS2(OSDI 2018)까지 계보를 따라갔다. hop ACK와 종단 도착률을 직접 다룬 동료 심사 연구와 반대 결과는 찾지 못했다(일반 웹 검색 한계). 129회차에 설명문의 단정("구분합니다")을 본문의 조건에 맞춰 소스 송신 기록과 대조하는 문장으로 한영 모두 고쳤다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [129회차](batch129-review.md)

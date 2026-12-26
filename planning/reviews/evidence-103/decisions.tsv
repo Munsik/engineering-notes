@@ -657,3 +657,5 @@ ingest/05-count-reconciliation.md	V04	E	batch127-review.md · 정의·구현·�
 data/04-shards-and-bulk.md	V04	E	batch127-review.md · 효과 주장 11개를 공식 지침이나 회차별 실측에 한정했고 구판 기준의 개정을 확인했다(일반 웹 검색 기준).
 change/10-data-migration.md	V04	E	batch128-review.md · 효과 주장 9개를 공식 문구·조건부 권고·회차별 실측에 한정했고 9.5 PIT 경로 등 판 차이를 대조했다(일반 웹 검색 기준).
 ingest/01-choose-collector.md	V04	E	batch128-review.md · 효과 주장 9개를 공식 원문·자체 관측·정의로 나눴고 구판 지침과 fingerprint 기본값 변경을 대조했다(일반 웹 검색 기준).
+ingest/06-flow-dashboard.md	V04	E	batch129-review.md · 효과 주장 10개를 공식 문서·lab 범위·정의로 나눴고 설명문의 과잉 단정을 한영 모두 고쳤다(일반 웹 검색 기준).
+ml/anomaly-detection/02-bucket-span-and-data.md	V04	P	batch129-review.md · 집계 단위 불일치를 다룬 2026년 동료 심사 논문(DMKD, doi 10.1007/s10618-026-01296-7)의 초록·본문을 읽지 못했다(Crossref 초록 없음, Springer 503). 공식 원문 17개, 구판 계보, 효과 주장 11개 범위는 확인했다.
