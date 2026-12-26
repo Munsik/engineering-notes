@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
-description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: 5217636eb81d67139ba356861489b731e9909853
+description: "Plot throughput, backlog and latency on one timeline. Check the first divergence against the source's send records to tell a drop at the source from a downstream bottleneck."
+translatedFrom: 52d4cec901d3336c3c416a20b43922df7520277d
 sidebar:
   label: 06. Flow dashboard
   order: 6
