@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG and AI agent answers with three LLM judges"
-description: "A reviewer and GPT-5.2 each accepted 30 of 36 answers. GPT-5.2 missed a critical error. Compare verdicts on saved answers before switching judges."
-translatedFrom: 77630bc002520362ab3c5d879f7f37c04af406b5
+description: "With the cited passages, a reviewer and GPT-5.2 each accepted 30 of 36 answers. GPT-5.2 missed a critical error. Compare verdicts on saved answers before switching judges."
+translatedFrom: 7e9227151e5910da27ba5a70d9a3dff338b45630
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10
@@ -280,7 +280,7 @@ Removing the reranker reduced the pass count from 31 to 30 for Sonnet 5 and rais
 
 In the first reference-only run, all three judges ranked flash (Gemini 3.1 Flash-Lite) above base (Claude Haiku 4.5). The gap was 1 for Sonnet 5, 5 for GPT-5.2 and 9 for Gemini 3.0 Flash.
 
-The human labels marked 35/36 correct for both configurations. Citations supported 34 flash answers and 30 base answers. These counts cannot separate a preference for shorter answers from a preference for a model family. Inspect the questions where judges disagree before switching models.
+The human labels marked 35/36 correct for both configurations. Citations supported 34 flash answers and 30 base answers. These counts cannot separate the effect of answer length from a preference for a model family. Inspect the questions where judges disagree before switching models.
 
 ## Cost
 
@@ -404,7 +404,7 @@ A run can have a score even when some answers have no grade. In a [separate aggr
 
 **Before switching judges, rescore the same saved answers with both judges and compare each verdict with the human label for that question.**
 
-GPT-5.2 and the reviewer each accepted 30 of 36 answers. GPT-5.2 missed an error in emergency change registration (q17) and rejected an answer about office Wi-Fi (u02) that the reviewer accepted. If the emergency procedure must pass, do not rely on this judge alone to approve a release.
+With the cited passages, GPT-5.2 and the reviewer each accepted 30 of 36 answers. GPT-5.2 missed an error in emergency change registration (q17) and rejected an answer about office Wi-Fi (u02) that the reviewer accepted. If the emergency procedure must pass, do not rely on this judge alone to approve a release.
 
 As release owner, use the answer run ID and question ID to check the cited text, scoring instructions and actual connector. If the score drop is the only warning, do the comparison before rolling back. Defer assigning a cause if records are missing. Halt the rollout if a critical procedural error recurs only in the new configuration, even if the score recovers.
 
