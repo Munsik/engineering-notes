@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG and AI agent answers with three LLM judges"
 description: "A reviewer and GPT-5.2 each accepted 30 of 36 answers. GPT-5.2 missed a critical error. Compare verdicts on saved answers before switching judges."
-translatedFrom: 9286d9fb6960b4d68f14642dcd3708365eba2cf7
+translatedFrom: 77630bc002520362ab3c5d879f7f37c04af406b5
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10
@@ -145,7 +145,7 @@ The prompts in this article are translated. The runs used the Korean prompts in 
 Structured output from `ai.agent` lands in `steps.<name>.output.structured_output.*`, and the schema result from `ai.prompt` lands in `steps.<name>.output.content.*`. The notes in `run.console` report 6 to 12 minutes for a batch of 36 questions. The archive lacks the start and end times for each batch, so we cannot reconstruct that range.
 
 :::caution[Changing judges]
-The [AI steps reference](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) specifies a top-level `connector-id` for `ai.prompt`. The `ai.agent` step can also use an inference endpoint via `inference-id`. In this 9.6.0 deployment, setting only `inference-id` on `ai.prompt` selected the default Claude Sonnet 5 connector throughout. Other deployments can have different model assignments for the AI Prompt step or a different default connector. Elastic lists Generative AI connectors as deprecated. For `ai.agent`, the two fields are mutually exclusive. Elastic recommends `inference-id` for new `ai.agent` steps.
+The [AI steps reference](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) specifies a top-level `connector-id` for `ai.prompt`. The `ai.agent` step can also use an inference endpoint via `inference-id`. In this 9.6.0 deployment, every run that set only `inference-id` on `ai.prompt` was graded by Claude Sonnet 5, which the lab record lists as the default AI connector. The current reference says that without `connector-id` the step first uses the model assigned to the AI Prompt step in Feature Settings and falls back to the default AI connector (9.3–9.4 use the default AI connector). Other deployments can have different assignments or a different default connector. Elastic lists Generative AI connectors as deprecated. For `ai.agent`, the two fields are mutually exclusive. Elastic recommends `inference-id` for new `ai.agent` steps.
 Earlier [rescoring workflows](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval) saved the requested connector in `judge_model`. The updated templates store the request in `requested_connector_id` and the step’s `output.metadata.usage.connectorId` in `judge_model`. Check older results against their step records. A connector ID alone cannot establish the exact model revision.
 :::
 
@@ -185,7 +185,7 @@ According to the archived summary, the base answer called Orbit the change manag
 
 ### Changing the judge model
 
-I had GPT-5.2 and Gemini 3.0 Flash score the same answers with the same rubric.
+I had GPT-5.2 and Gemini 3.0 Flash score the same answers with the same rubric. Each of these two judges ran only once per configuration, for both the reference-only and the passage-based checks, so their run-to-run variation is unknown.
 
 | Configuration | Sonnet 5 | GPT-5.2 | Gemini 3.0 Flash |
 | --- | --- | --- | --- |
@@ -235,7 +235,7 @@ The [search request’s `size` parameter](https://www.elastic.co/docs/api/elasti
 
 Compare each answer’s `citations` with the `sid` values sent to the judge. If a section is missing, include it and run both judges again. **Even matching section IDs can hide a change in the text.** The workflow fetches the sections afresh on each run. The judgment document stores a match count but omits the passages. An edit between runs can put new instructions under the same ID.
 
-In a two-question example, we kept the first answer fixed at “One approval.” We changed the text of `rule-1` from “Two approvals required” to “One approval required.” The records still showed one pass out of two, but the evidence for the first answer had changed. In a separate check, we kept all inputs fixed and swapped the verdicts. The total stayed at one pass, and both questions now needed review. We ran the comparison twice with identical results, using preset verdicts throughout.
+In a [two-question example](https://github.com/Munsik/engineering-notes/blob/a0e4978968b962c597ac4a8ae0bf5e3cc7749e0f/labs/editorial-103/latest-and-cap/rag-check.py), we kept the first answer fixed at “One approval.” We changed the text of `rule-1` from “Two approvals required” to “One approval required.” The records still showed one pass out of two, but the evidence for the first answer had changed. In a separate check, we kept all inputs fixed and swapped the verdicts. The total stayed at one pass, and both questions now needed review. We ran the comparison twice with identical results, using preset verdicts throughout.
 
 For each answer run ID and question ID, keep the question, reference answer, actual answer, passages in the order shown and scoring instructions. If the inputs differ, run both judges on one saved copy. If the old text is gone, establish a fresh baseline. The experiment used the following criteria.
 
@@ -304,9 +304,9 @@ POST _sql?format=txt
 
 The [token summary](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/results/ech-9.6.0.json) lists 146 answer calls separately. The SQL above cannot reproduce that count. The separate connector summary lists 148 Haiku and 36 Flash-Lite calls, or 184 in total. The missing execution IDs prevent us from explaining the gap of 38. The rescoring table excludes 184 inline Sonnet 5 judgments made during answer generation.
 
-The Sonnet 5 reference rechecks (216 calls) and grounded checks (291 calls) averaged 1,038.3 and 1,496.8 input tokens, respectively. Relative to 20,899 mean input tokens for the 146 answer calls, that gives `(1,038.3 + 1,496.8) / 20,899 ≈ 12.1%`. This compares means across three groups with different call counts. It cannot establish a per-question billing ratio or total savings.
+The Sonnet 5 reference rechecks (216 calls) and grounded checks (291 calls) averaged 1,038.3 and 1,496.8 input tokens, respectively. Relative to 20,899 mean input tokens for the 146 answer calls, that gives `(1,038.3 + 1,496.8) / 20,899 ≈ 12.1%`. This compares means across three groups with different call counts. It cannot establish a per-question billing ratio or total savings. Each provider counts tokens with its own tokenizer, so the counts are not directly comparable across models, and the answer-call mean also includes Gemini 3.1 Flash-Lite calls.
 
-For inference costs, total cached input, uncached input and output by model and apply the relevant rates. Check the `Inference` line items in [Billing → Usage in the Elastic Cloud Console](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis).
+To budget inference, apply each model's rates to its input and output tokens. The [EIS page](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis) says chat models are billed for input and output tokens. I found no separate rate for cached input there. Check the estimate against the `Inference` line items in Billing → Usage in the Elastic Cloud Console.
 
 Also check [execution charges on Hosted 9.5 and later](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/monitor-workflows). The first 10,000 workflow runs each month are included across the organization’s Hosted deployments. Failed, canceled and timed-out runs count. Runs skipped by concurrency controls do not. Agent Builder executions invoked by workflows are metered separately. This billing model excludes FedRAMP-authorized Hosted offerings. The organization’s total usage and actual charges for the test period remain unverified.
 
