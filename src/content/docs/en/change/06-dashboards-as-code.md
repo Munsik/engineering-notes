@@ -1,7 +1,7 @@
 ---
 title: "Deploying Kibana dashboards from Git with CI/CD"
 description: "Deploy the reviewed definition to a test space and then to production. Check data view references in each environment and compare the deployed dashboard with Git."
-translatedFrom: 5ff32e293558ec41be1d4f939ada8189316366ee
+translatedFrom: a0426fb42b4219593f3ab85671ca9c67e4728b52
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
@@ -89,6 +89,6 @@ The [web log example](https://github.com/Munsik/engineering-notes/blob/67357004b
 
 **Verify the deployed dashboard with a record unique to production.**
 
-Look up the document by ID and timestamp. If the dashboard opens but the record is missing, compare the referenced data view ID with the change in Git.
+Look up the document by ID and timestamp. If the dashboard opens but the record is missing, first check that the dashboard time filter and any panel time ranges include the document’s timestamp. In the test, resending the definition without `time_range` dropped the saved time range. If the time range is correct, compare the data view each panel references (its ID or the inline `data_view_spec`) with the change in Git.
 
 </aside>

@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch node changes and rolling restart checks"
 description: "Before removing a node, check that the remaining nodes can elect a master and take the shards. Verify cluster health between steps."
-translatedFrom: cdd0a8dbe170c1e89986078de0adfe66ac2f64be
+translatedFrom: a0426fb42b4219593f3ab85671ca9c67e4728b52
 sidebar:
   label: 07. Cluster configuration
   order: 7
@@ -39,7 +39,7 @@ GET _nodes/settings?filter_path=nodes.*.name,nodes.*.settings.cluster.routing.al
 2. Following the [restart procedure](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures), use `primaries` for `cluster.routing.allocation.enable` to limit unnecessary replica allocation during a brief data node outage. It affects [future allocations](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings) and leaves existing replicas in place. Consider pausing nonessential writes and flushing.
 3. Restart one node, confirm it has joined and restore the previous setting. Check [cluster health](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health) for timeouts and unassigned, initializing or relocating shards. After recovery, repeat the application query and reassess votes and shard copies for the next node.
 
-## Does clearing the setting restore the previous value?
+## Clearing a setting and restoring the previous value
 
 [Dynamic settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings) take precedence in this order, from highest to lowest. Transient settings override persistent settings, which override `elasticsearch.yml`, which overrides the product default. Prefer persistent settings for new changes. Sending `null` clears the entry at that level. It does not recover its previous value.
 
