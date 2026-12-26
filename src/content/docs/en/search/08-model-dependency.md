@@ -1,7 +1,7 @@
 ---
 title: "Checking search quality when switching embedding models in Elasticsearch"
 description: "A new query model can change rankings even when dimensions match. Re-embed the documents and defer cutover if key results drop on the same queries."
-translatedFrom: 4d1eb948a57f5e91e5143ba4ce0ad13934bdf5c1
+translatedFrom: 92d927849f4a560e2fa2501043188a1f9c4c2ad1
 sidebar:
   label: 08. Model dependency
   order: 8
@@ -154,7 +154,7 @@ GET lab-md-search/_mapping/field/content
 
 ## Timing a model switch and rollback
 
-Each local model on 9.6.0 embedded 65 sections and 44 questions. The [test script](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/retrieval.py) appended eight questions from 07 to the 36 from 06. It assigned no section IDs to the extra eight, so only the first 36 counted. Hit@3 measures the share of questions with at least one correct section among the first three vector results. The test computed `cosineSimilarity` over every section and included no step to clear model caches between runs.
+Each local model on 9.6.0 embedded 65 sections and 44 questions. The [test script](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/retrieval.py) appended eight questions from 07 to the 36 from 06. It assigned no section IDs to the extra eight, so only the first 36 counted. Hit@3 measures the share of questions with at least one correct section among the first three vector results. The test computed `cosineSimilarity` over every section and included no step to clear model caches between runs. Neither model received task prefixes on the questions or sections. The [EmbeddingGemma 2 model card](https://ai.google.dev/gemma/docs/embeddinggemma/model_card_2) says omitting them still works but reduces precision, so these results don't compare the two models' quality.
 
 | Measurement | Run 1 | Run 2 |
 | --- | --- | --- |
