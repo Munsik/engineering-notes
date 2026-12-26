@@ -665,3 +665,5 @@ data/06-mappings-and-fields.md	V04	E	batch131-review.md · 출처 42개와 실�
 ingest/02-where-to-parse.md	V04	E	batch131-review.md · 출처 21개와 실측 원본을 확인했고 첫 filter 효과 문장을 공식 문서 강도로 낮췄다(일반 웹 검색 기준).
 search/02-query-dsl.md	V04	E	batch132-review.md · 효과 주장 12개가 공식 문장 강도 이하이거나 자체 측정에 한정되고 구판 기준 변경을 대조했다(일반 웹 검색 기준).
 change/11-upgrade-95-96.md	V04	E	batch132-review.md · 출처 16개와 v9.6.0 PR 5건을 대조했고 효과 주장은 측정 조건에 한정된 보류 규칙뿐이다(일반 웹 검색 기준).
+search/10-rag-evaluation.md	V04	E	batch133-review.md · 효과 주장 16개와 2023~2026 동료 심사 논문 7편을 초록으로 대조했고 설명문·요점의 채점 조건 누락과 영어의 측정하지 않은 방향을 고쳤다. TREC 2024 RAG 출판본은 403이라 arXiv 판으로 대조했다.
+search/08-model-dependency.md	V04	E	batch133-review.md · 효과 주장 9개와 동료 심사 연구 4편을 대조했고 작업 접두어 미사용 조건을 본문에 넣었다.

@@ -38,3 +38,7 @@ Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, �
 ## 2026-12-26 · 배포별 기본값과 요점 재심
 
 - V09 search/08-model-dependency.md · 한영 요점의 결정·사례·첫 기록·전환 조건이 같다. 기대 N인 전이 질문에 31b 단답·설명형이 한영 N으로 두 회차 같았다. 320·1280px 한영 화면을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다. [119회차](batch119-review.md)
+
+## 2026-12-26 · 효과 주장과 출처 계보 재심
+
+- V04 search/08-model-dependency.md · 2026-12-26 Elastic 원문 13개(sha batch119와 동일)와 ECH 9.5.5·replay rank1/2·models.json 원본을 다시 받아 정의·의무(EIS 9.3+·라이선스·구독, 매핑 시점 기본값, 호환 endpoint 변경, 재색인·alias 조건, GA·Stack 9.3·EOL 빈칸, 속도 한도)와 구현 관측을 효과 주장과 나눴다. 효과 주장(질의 모델만 바꾸면 순위 변화, 점수 혼합, v3/v5 0/36, 재임베딩 후 Hit@3 36→32·1→5위)은 원본 재계산과 같고 1회·2회·합성 조건으로 한정된다. Drift-Adapter(EMNLP 2025)·Embedding-Converter(ACL 2025)·vec2vec(NeurIPS 2025)·MMTEB(ICLR 2025)와 재사용 반론 프리프린트를 대조해 모델 간 공간 비호환 전제와 일치하고 어댑터 대안은 범위 밖임을 확인했다. 모델 계보(BGE-M3 Findings ACL 2024, Jina v3·v5·EmbeddingGemma 2 프리프린트)를 남겼다(일반 웹 검색 기준). 133회차에 retrieval.py가 작업 접두어 없이 임베딩한 조건과 EmbeddingGemma 2 모델 카드의 정밀도 저하 설명을 본문에 한영 모두 넣어, 두 모델의 품질 비교로 읽지 않게 했다. 문헌은 일반 웹 검색과 초록 기준이며 학술 데이터베이스와 전문을 직접 확인하지 않았다. [133회차](batch133-review.md)
