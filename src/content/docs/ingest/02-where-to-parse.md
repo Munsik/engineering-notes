@@ -39,7 +39,7 @@ Logstash에서 integration의 ingest pipeline을 그대로 실행하는 `elastic
 - 연결 계정에 `monitor`, `read_pipeline`, `manage_index_templates` 권한이 필요합니다.
 - Elasticsearch 9.2에서 추가된 `created_date_millis`와 `modified_date_millis`가 pipeline 정의에 들어 있으면 9.2 이전 Elasticsearch용 plugin이 이를 해석하지 못해 pipeline 생성에 실패할 수 있습니다. Stack을 올리기 전에는 Logstash나 이 plugin을 Kibana보다 먼저 업그레이드하세요.
 - 지원하는 processor는 일부입니다. `inference`처럼 목록에 없는 processor가 든 pipeline은 실행하지 못합니다. `geoip`는 Logstash 쪽에 GeoIP 데이터베이스가 있어야 합니다.
-- 첫 번째 filter로 둡니다. 그 앞에서 이벤트를 바꿀수록 Elasticsearch에서 처리한 결과와 달라집니다.
+- 첫 번째 filter로 둡니다. 그 앞에서 이벤트를 많이 바꿀수록 Elasticsearch에서 처리한 결과와 달라질 위험이 커집니다.
 
 ## `@custom` pipeline으로 보완하기
 
@@ -163,7 +163,7 @@ FROM logs-*::failures
 | SORT failed DESC
 ```
 
-[배열을 넣어 확인한 두 회차](https://github.com/Munsik/engineering-notes/tree/8a613d0c803ce6225110dd9a980a1715031deb5e/labs/editorial-103/field-visibility)에서 `keyword` 필드의 `ignore_above`를 4로 정했습니다. 문서 a에는 `ABCD`, b에는 `ABCDE`, c에는 두 값을 모두 넣었고 d에는 필드를 생략했습니다. `exists`로 찾을 수 없는 문서는 b와 d였습니다. 반면 `_ignored`에 이 필드가 남은 문서는 b와 c였습니다. c에서는 짧은 값만 검색됐습니다. 한도를 5로 바꾼 새 인덱스에 같은 입력을 넣자 `ABCDE`로 b와 c가 모두 검색됐습니다. 두 목록의 건수만 보고 재처리 대상을 고르면 c를 놓칠 수 있습니다.
+[배열을 넣어 확인한 두 회차](https://github.com/Munsik/engineering-notes/tree/8a613d0c803ce6225110dd9a980a1715031deb5e/labs/editorial-103/field-visibility)에서 `keyword` 필드의 `ignore_above`를 4로 정했습니다. 문서 a에는 `ABCD`, b에는 `ABCDE`, c에는 두 값을 모두 넣었고 d에는 필드를 생략했습니다. `exists`로 찾을 수 없는 문서는 b와 d였습니다. 반면 `_ignored`에 이 필드가 남은 문서는 b와 c였습니다. c에서는 짧은 값만 검색됐습니다. 한도를 5로 바꾼 새 인덱스에 같은 입력을 넣자 `ABCDE`로 b와 c가 모두 검색됐습니다. 필드가 없는 문서 목록만으로 재처리 대상을 고르면 c를 놓칩니다.
 
 재처리할 ID를 정했다면 [핵심 판단](#key-takeaway)에서 복구를 확인할 조건을 보세요.
 
