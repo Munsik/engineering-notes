@@ -1,6 +1,6 @@
 ---
 title: "ES|QL 검색 성능 개선과 Lucene에 조건을 넘기는 기준"
-description: "같은 결과를 내는 조건이라도 Lucene에서 먼저 걸러낼 수 있는지에 따라 처리량이 달라집니다. 필드 타입과 검색 함수를 확인하고 같은 데이터에서 실행 시간을 비교합니다."
+description: "같은 결과를 내는 조건이라도 Lucene에서 먼저 걸러낼 수 있는지에 따라 ES|QL이 처리할 문서 수가 달라질 수 있습니다. 필드 타입과 검색 함수를 확인하고 같은 데이터에서 실행 시간을 비교합니다."
 related:
   - search/01-query-languages
   - operations/05-slow-cluster
