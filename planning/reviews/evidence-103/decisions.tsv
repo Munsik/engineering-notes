@@ -644,3 +644,8 @@ ml/anomaly-detection/08-hands-on-lab.md	C42,C45	P	batch124-review.md · 9.5.5 La
 ml/anomaly-detection/08-hands-on-lab.md	C12,C13	P	batch124-review.md · 9.5.5 값에 원본이 없고 Web logs 두 회차가 한 클러스터에서 연달아 실행됐다.
 ml/anomaly-detection/08-hands-on-lab.md	C26	P	batch124-review.md · 한영 요점은 같지만 기대 N인 질문에 31b 영어 단답이 개정 전후 두 회차 U였다.
 ingest/06-flow-dashboard.md	C45	E	batch124-review.md · 본문 수치를 UDP 12회·counter 기록으로 두 번씩 재계산했다. 그림 2 시각, 지표 위치, acked·TO_LONG 관찰을 기록 범위로 한정했다.
+change/06-dashboards-as-code.md	C26	P	batch125-review.md · 요점에 시간 범위 확인을 더한 뒤 기대 N인 질문에 31b 영어 단답이 두 회차 U가 됐다. 내용 수정이라 되돌리지 않고 다시 연다.
+change/06-dashboards-as-code.md	V01,V02,V03,V04,V06,V10,V11	E	batch125-review.md · project-v1-sample.md 근거 줄. 요점의 시간 범위·data_view_spec 반론을 고쳐 해소했다.
+change/06-dashboards-as-code.md	V05,V07,V08,V09	P	batch125-review.md · 사전 계획 부재, 그림 배포·버전 기록 부재, 한국어 용어 혼용, C26 재개.
+change/07-cluster-config.md	V01,V02,V03,V04,V06,V09,V10,V11	E	batch125-review.md · project-v1-sample.md 근거 줄. 질문형 절 제목을 고쳤다.
+change/07-cluster-config.md	V05,V07,V08	P	batch125-review.md · 사전 계획·예비 원본 부재와 경계 조건 미시험, 그림 기록 부재, 용어 혼용.
