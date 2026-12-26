@@ -100,3 +100,7 @@ Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, �
 ## 2026-12-26 · 기능 조건과 화면 재심
 
 - V11 search/03-esql.md · 시간 경계(종료 미만·시작만), 부정, 보류, 단위·수치, 사례 ID를 대조했고 대응 C 기준(C25, C33~38, C44~50)이 모두 E 또는 N이다. 320·1280px 한영 일반 진입, 요점 직행, 언어 전환, 표를 확인했다. 실제 독자, 편집 승인과 공개는 미확인이다. [114회차](batch114-review.md)
+
+## 2026-12-26 · 효과 주장과 출처 계보 재심
+
+- V04 search/03-esql.md · 2026-12-26 Elastic 원문 41개를 다시 GET했다(동적 구독표 외 40개는 sha가 batch114와 같음). 명령·함수·runtime search·SCORE·근사 STATS·Query activity·Query logging 배지 22개, 자체 운영·ECH의 ES|QL 구독 행, CHANGE_POINT·CATEGORIZE Platinum과 근사 STATS Enterprise 조건을 정의·의무로 분류했다. labs/search/esql exp_a–h(버전 폴더 없는 단일 세트, README가 회차별 중앙값 출처 명시)와 repeat-96 ech-runtime.json을 GitHub raw로 받아 사본과 같음을 확인하고 수치를 재계산해 본문과 대조했다. 사전 필터 735→153ms, LIKE·MATCH, 계산 열 FilterOperator, KEEP, 집계별 WHERE, DISSECT 효과 주장이 실측 범위로 한정되고 ES|QL 대 Query DSL 우열은 보류됐음을 확인했다. MagicPush(SIGMOD 2023), PLAQUE(PACMMOD 2024), Pusharoo(PLDI 2026 채택), REI(arXiv, SIGMOD 2025 표기), 파이프 SQL(PVLDB 2024)과 ES|QL이 느렸다는 벤더 대조 결과를 대조했다(일반 웹 검색·초록 기준, ES|QL 동료 심사 연구는 없음). 135회차에 한국어 설명문의 '처리량이 달라집니다'를 성능 가이드 문구와 영어 설명문 강도에 맞춰 'ES|QL이 처리할 문서 수가 달라질 수 있습니다'로 좁혔다. 문헌은 일반 웹 검색과 초록 기준이며 학술 데이터베이스와 전문을 직접 확인하지 않았다. [135회차](batch135-review.md)

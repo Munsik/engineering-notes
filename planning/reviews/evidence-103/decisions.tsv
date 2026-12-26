@@ -669,3 +669,5 @@ search/10-rag-evaluation.md	V04	E	batch133-review.md · 효과 주장 16개와 2
 search/08-model-dependency.md	V04	E	batch133-review.md · 효과 주장 9개와 동료 심사 연구 4편을 대조했고 작업 접두어 미사용 조건을 본문에 넣었다.
 change/06-dashboards-as-code.md	V08	E	batch134-review.md · 대시보드·데이터 뷰를 문체 기준대로 영어 표기로 맞춰 글 안 혼용을 없앴다.
 change/07-cluster-config.md	V08	E	batch134-review.md · 샤드·마스터·플러그인·순차 재시작을 문체 기준대로 영어 표기로 맞춰 글 안 혼용을 없앴다.
+search/03-esql.md	V04	E	batch135-review.md · 출처 41개와 기능 단계 배지 22개, 실험 원본을 대조했고 한국어 설명문의 처리량 단정을 좁혔다(일반 웹 검색 기준).
+ml/anomaly-detection/09-manufacturing-aiops.md	V04	E	batch135-review.md · 출처 13쪽과 field-validation 원값을 대조했고 측정하지 않은 알림 피로 효과를 한영 모두 좁혔다(일반 웹 검색 기준).

@@ -66,3 +66,7 @@ Chrome 320px·1280px에서 한영 일반 진입, 표 마지막 셀, 요점 링�
 ## 2026-12-25 · 승인 대상과 문서 식별 재심
 
 - V11 ml/anomaly-detection/09-manufacturing-aiops.md · 양쪽의 15분 원장, 4건 중 2건 거절, 승인 대상 불일치·누락과 재시도 보류를 대조했다. 영어 설명과 마지막 답이 달라 C26·V09를 남긴다. 320·1280px 일반 진입·언어 전환·요점 링크와 직행·표를 확인했다. 별도 조작형 웹 실습은 없다. V04·05·07 및 실제 독자와 최종 승인은 미확인이다. [공식 근거·실험과 반론](batch100-review.md).
+
+## 2026-12-26 · 효과 주장과 출처 계보 재심
+
+- V04 ml/anomaly-detection/09-manufacturing-aiops.md · 원고 해시가 matrix와 같아 기존 대조표를 재사용했다. 효과 주장 15개를 KO/EN 행별로 분류하고 Elastic 공식 문서 13쪽(12쪽은 해시 같음, 구독표는 동적 변경)과 field-validation @89735c4의 mes.json·steps.json 원값(1352, 94.89, 승인 2/2·거절 0/2)을 대조했다. 2023~2026 동료 심사 문헌(OpenRCA ICLR 2025 11.34%, ITBench ICML 2025 11.4%(arXiv v1 13.8% 개정), RCACopilot EuroSys 2024, FSE 2024, Sarfraz ICML 2024, TSB-AD NeurIPS 2024, Tariq CSUR 2025, Romeo·Conti AI & Society 2025)을 초록 수준에서 보았다. 본문이 합성·1장애 범위로 한정됨을 확인했다. 결정 10의 알림 피로 감소는 측정 근거가 없어 양 언어 축소를 제안했다. 135회차에 결정 10의 '알림 피로를 줄이되'를 측정하지 않은 효과라 한영 모두 '사람을 부르는 횟수를 줄이되'로 좁혔다. 조정자가 J Intell Manuf 2024 초록(Crossref)을 읽어 본문과 충돌하지 않음을 확인했고 구독표 행의 등급 열을 HTML로 다시 확인했다. 문헌은 일반 웹 검색과 초록 기준이며 학술 데이터베이스와 전문을 직접 확인하지 않았다. [135회차](batch135-review.md)
