@@ -1,6 +1,6 @@
 ---
 title: "Elastic Agent에서 Elasticsearch까지 수집 지연을 보는 dashboard"
-description: "수집 단계별 처리량과 적체, 지연을 같은 시간축에 놓습니다. 처음 차이가 생긴 구간을 찾아 소스의 전송 감소와 하위 단계 병목을 구분합니다."
+description: "수집 단계별 처리량과 적체, 지연을 같은 시간축에 놓습니다. 처음 차이가 생긴 구간을 소스 송신 기록과 대조해 소스의 전송 감소와 하위 단계 병목을 가려냅니다."
 related:
   - ingest/05-count-reconciliation
   - detection/01-trustworthy-alerting
