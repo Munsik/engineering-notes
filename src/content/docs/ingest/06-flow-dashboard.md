@@ -58,10 +58,10 @@ sidebar:
 
 ![Elastic Agent의 Agent metrics dashboard 일부. 메모리 사용량, 최대 queue 사용률, 초당 ack 이벤트(성공, 실패), 문제 이벤트 패널이 보입니다.](../../../assets/ingest/ingest-agent-dashboard.jpg)
 
-위 화면은 lab의 Agent 한 대(9.5.3)로 본 `[Elastic Agent] Agent metrics` dashboard입니다. Fleet의 Agent 상세에서 View more agent metrics로 열립니다. dashboard 안내 문구대로 Agent 한 대를 골라서 봐야 의미가 있습니다. 같은 패키지에는 `[Elastic Agent] UDP Input Metrics`, `TCP Input Metrics`처럼 입력 종류별 dashboard도 들어 있습니다(lab의 설치된 dashboard 목록으로 확인).
+위 화면은 lab의 Agent 한 대(9.5.3)로 본 `[Elastic Agent] Agent metrics` dashboard입니다. Fleet의 Agent 상세에서 View more agent metrics로 열립니다. dashboard 안내 문구대로 Agent 한 대를 골라서 봐야 의미가 있습니다. 같은 패키지에는 `[Elastic Agent] UDP Input Metrics`, `TCP Input Metrics`처럼 입력 종류별 dashboard도 들어 있습니다(elastic_agent 패키지 2.9.6의 dashboard 목록으로 확인).
 ![Logstash의 Pipelines Overview에서 worker 사용률과 초당 수신 건수를 같은 시간축으로 비교한 화면](../../../assets/ingest/ingest-logstash-pipeline.jpg)
 
-`[Metrics Logstash] Pipelines Overview` 화면에서 23:16 무렵 Worker Utilization이 오르고 23:25 무렵 다시 봉우리가 보입니다. [Logstash 한 대가 멈췄을 때](../03-no-gap-ingest/#패턴-1-agent에서-logstash-여러-대로) 남은 노드의 부하가 얼마나 늘었는지 알려면 같은 시간의 노드별 입력을 비교하세요.
+`[Metrics Logstash] Pipelines Overview` 화면에서 Worker Utilization은 23:11 무렵 오르기 시작해 23:16 무렵 한 단계 더 오르고, 23:25 무렵 봉우리가 보입니다. 두 시각은 그림의 시간축에서 읽은 값이며 원 시계열은 보관하지 않았습니다. [Logstash 한 대가 멈췄을 때](../03-no-gap-ingest/#패턴-1-agent에서-logstash-여러-대로) 남은 노드의 부하가 얼마나 늘었는지 알려면 같은 시간의 노드별 입력을 비교하세요.
 
 ## 직접 만드는 흐름 dashboard
 
@@ -91,7 +91,7 @@ sidebar:
 
 먼저 지표가 들어오는 위치와 쿼리가 읽는 범위를 확인하세요.
 
-- [Agent 9.2부터](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector) 자체 모니터링은 기본적으로 내장 OpenTelemetry Collector에서 실행됩니다. 실습의 Agent 9.5.3에서는 `beat.stats.*`가 `metrics-elastic_agent.elastic_agent-*`에 `component.id`별로 들어왔고 `metrics-elastic_agent.filebeat-*`는 생기지 않았습니다. 여러 버전을 함께 쓰면 두 패턴의 실제 지표를 확인하세요.
+- [Agent 9.2부터](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector) 자체 모니터링은 기본적으로 내장 OpenTelemetry Collector에서 실행됩니다. [elastic_agent 패키지](https://www.elastic.co/docs/reference/integrations/elastic_agent) 2.9.6은 `beat.stats.*` 필드를 `elastic_agent.elastic_agent`와 `elastic_agent.filebeat` 두 데이터셋에 모두 정의합니다. 실습의 Agent 9.5.3에서는 이 지표가 `metrics-elastic_agent.elastic_agent-*`에 `component.id`별로 들어왔고 `metrics-elastic_agent.filebeat-*`는 생기지 않았습니다. 이 관찰은 패널 정의 주석과 작업 메모에만 남아 있고 당시 인덱스 목록은 보관하지 않았습니다. 그래서 예시 쿼리는 두 패턴을 함께 읽습니다. 여러 버전을 함께 쓰면 두 패턴의 실제 지표를 확인하세요.
 - [`TS`](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts)와 [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)는 Stack 9.4에서 정식 출시됐습니다. `TS`에서 와일드카드를 쓰면 이름이 맞아도 `time_series` 모드가 아닌 인덱스는 결과에서 빠집니다. 대상 인덱스가 모두 포함됐는지 확인한 뒤 누적 카운터 `acked`의 구간별 증가량을 추정하세요. 재시작 전후에 표본이 빠졌다면 송신 원장과 대조하세요.
 
 P2는 이벤트 발생 시각(`@timestamp`)으로 묶어 지연 분포를 구합니다. 뒤늦게 저장된 문서는 P1의 저장 선에는 수집 시각(`event.ingested`)에, P2에는 원래 발생 시각에 반영됩니다. 아직 도착하지 않은 이벤트는 지연 계산에서 빠지므로 p95가 낮아도 무수신 여부는 P7에서 따로 확인하세요.
@@ -130,9 +130,9 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 조건 두 개는 lab에서 숫자를 맞춰 보고 넣었습니다.
 
 - `*monitoring*` component는 Agent 자체 지표와 로그를 보내는 몫이라 뺍니다.
-- Elasticsearch 출력을 쓰는 Agent(9.5.4)는 같은 이벤트를 입력 component(`udp-default`)와 출력 component(`elasticsearch-default`) 양쪽에 같은 `acked` 값으로 보고했습니다. 둘 다 더하면 두 배가 됩니다. Logstash 출력으로 바꾸자 `elasticsearch-*` component는 나오지 않았습니다. lab 메모의 관찰이며 원 응답은 보관하지 않아 확인 필요입니다.
+- Elasticsearch 출력을 쓰는 Agent(9.5.4)는 같은 이벤트를 입력 component(`udp-default`)와 출력 component(`elasticsearch-default`) 양쪽에 같은 `acked` 값으로 보고했습니다. 둘 다 더하면 두 배가 됩니다. Logstash 출력으로 바꾸자 `elasticsearch-*` component는 나오지 않았습니다. 두 관찰은 lab 메모로만 남아 있고 당시 응답은 보관하지 않았습니다. 사용하는 버전에서 component별 `acked` 값을 한 번 비교한 뒤 이 조건을 적용하세요.
 
-`INCREASE`의 결과 타입은 double이라 소수로 나올 수 있습니다. 초당 값이 필요하면 `RATE`를 씁니다. lab에서 같은 구간을 `TO_LONG`으로 바꿔 최댓값과 최솟값의 차이로 세 본 값이 `INCREASE`보다 작았다고 lab 메모에 적었습니다. 원 결과를 보관하지 않아 차이의 크기와 원인은 확인 필요입니다.
+`INCREASE`의 결과 타입은 double이라 소수로 나올 수 있습니다. 초당 값이 필요하면 `RATE`를 씁니다. lab 메모에는 같은 구간을 `TO_LONG`으로 바꿔 최댓값과 최솟값의 차이로 센 값이 `INCREASE`보다 작았다고 적혀 있습니다. 그 결과는 보관하지 않아 이 글에서는 차이의 크기와 원인을 판단하지 않습니다.
 
 Logstash 입력 건수입니다. `logstash.pipeline.total.events.in`은 counter이고, `in`이 ES|QL 예약어라 필드 이름을 backtick으로 감쌉니다. flow metrics는 `logstash.pipeline.total.flow` 아래에 있습니다(lab 9.5.5, `logstash` 패키지 2.11.3 확인).
 

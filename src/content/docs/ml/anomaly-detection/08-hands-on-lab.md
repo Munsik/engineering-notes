@@ -16,7 +16,7 @@ Kibana 샘플 웹 로그에서 특정 구간의 이상을 제외하려고 합니
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 원래 실습 결과와 화면은 Elastic Cloud Hosted 9.5.5에서 얻었습니다. 아래에서 수정한 종료 시각과 예외별 비교 절차는 당시 환경에서 다시 실행하지 않았습니다. 샘플 데이터는 추가한 날짜를 기준으로 시각이 정해지기 때문에, 설치 시점에 따라 날짜가 다를 수 있습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. [ES|QL `.ml-anomalies` view](../04-reading-results/#esql로-결과-조회하기)는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 이 실습의 작업 결과로 확인했습니다.
 
 2026년 12월 23일에 데이터 피드의 시간 경계와 예외 설정, 예측 제약을 공식 문서와 다시 대조했습니다.
-- 로컬 Elasticsearch 9.6.0 환경에서 Web logs 예측과 스냅샷 복원도 두 차례 확인했습니다.
+- 그보다 앞선 2026년 12월 18일에는 로컬 Elasticsearch 9.6.0 체험판 환경에서 Web logs 예측과 스냅샷 복원을 두 차례 확인했습니다.
 
 샘플 데이터를 볼 수 있어도 ML 작업을 실행할 수 있는지는 따로 확인해야 합니다. 자체 구축과 Elastic Cloud Hosted에서 이상 탐지 작업과 Lab 6의 이상 탐지 알림 규칙에는 Platinum 또는 Enterprise가 필요합니다. Lab 5의 별도 합성 실험은 활성 체험판에서 실행했습니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-24)
 
@@ -28,7 +28,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다
 ## 준비
 
 - 격리된 실습 환경의 Kibana Dev Tools Console에서 실행하세요. [데이터 피드 생성](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)에는 클러스터의 `manage_ml`과 샘플 인덱스의 `read` 권한이 필요합니다.
-- 데이터는 [Kibana 샘플 Web logs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)(`kibana_sample_data_logs`)입니다. Kibana 홈의 샘플 데이터 화면에서 추가하세요. 아래 필드 이름(`timestamp`, `clientip`, `url.keyword`, `response.keyword`, `event.dataset`)은 Kibana가 제공하는 샘플 작업 설정과 같습니다. 비교를 마칠 때까지 [한 번 설치한 Web logs](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)를 그대로 사용하세요. 9.6.0 재실험에서는 각 작업이 매회 14,074건을 처리했습니다. 다시 설치하면 건수가 같아도 시각이 달라질 수 있습니다.
+- 데이터는 [Kibana 샘플 Web logs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)(`kibana_sample_data_logs`)입니다. Kibana 홈의 샘플 데이터 화면에서 추가하세요. 아래 필드 이름(`timestamp`, `clientip`, `url.keyword`, `response.keyword`, `event.dataset`)은 Kibana가 제공하는 샘플 작업 설정과 같습니다. 비교를 마칠 때까지 [한 번 설치한 Web logs](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)를 그대로 사용하세요. 9.6.0 재실험에서는 각 작업이 매회 14,074건을 처리했습니다. 이 재실험의 데이터 피드는 `min_t.value`보다 1밀리초 앞에서 시작했고 종료 시각은 `max_t.value`보다 1시간 뒤였습니다. Lab 2의 종료 시각 절차와는 다릅니다. 다시 설치하면 건수가 같아도 시각이 달라질 수 있습니다.
 - 샘플에는 미래 시각의 로그도 있습니다. 데이터 피드를 시작할 때 No end time 대신 `end`로 종료 시각을 지정하세요.
 - 먼저 Kibana 샘플 작업 3개를 만드세요(Lab 1). 같은 항목을 작업 하나로 분석한 뒤(Lab 2) 결과를 비교하세요(Lab 3).
 - 이 페이지의 Dev Tools 요청은 저장소의 [`labs/anomaly-detection/hands-on-lab.console`](https://github.com/Munsik/engineering-notes/blob/7e891b7f7c49af5a90a7c1d4f83722a606544981/labs/anomaly-detection/hands-on-lab.console)에 순서대로 모아 두었습니다. 요청을 하나씩 실행하세요. Lab 2의 종료 시각과 Lab 5의 점검 일정은 아래 설명에 맞춰 바꾸세요.
@@ -54,11 +54,11 @@ GET kibana_sample_data_logs/_search
 ```
 
 이 집계의 `min_t`와 `max_t`는 인덱스 전체에서 구합니다. Lab 2의 데이터 피드는 `event.dataset`이 `sample_web_logs`인 문서만 읽습니다. 처리 건수를 비교할 때는 원본에도 같은 필터와 시간 범위를 적용하세요. cardinality 값은 Lab 2에서 메모리를 가늠할 때 씁니다.
-기존 실습에서 약 두 달간의 문서 14,074건을 집계했습니다. 응답 코드는 3종, 클라이언트 IP는 1,001개, URL은 448개였습니다.
+9.6.0 재실험에서 이 집계는 약 두 달간의 로그에서 응답 코드 3종, 클라이언트 IP 1,001개, URL 448개를 반환했습니다.
 
 ## Lab 1. Kibana 샘플 job 3개 만들기
 
-1. Machine Learning → Anomaly Detection → Jobs에서 Create job을 누르고, 데이터 뷰에서 Kibana Sample Data Logs를 고르세요.
+1. Stack Management → Anomaly Detection Jobs에서 Create job을 누르고, 데이터 뷰에서 Kibana Sample Data Logs를 고르세요.
 2. Use preconfigured jobs에서 Kibana sample data web logs를 고르세요. 기본값 그대로 Create Jobs를 누르면 작업 3개와 데이터 피드 3개가 만들어집니다.
    - `low_request_rate`: `low_count`
    - `response_code_rates`: `count`, partition `response.keyword`
@@ -136,7 +136,7 @@ POST _ml/datafeeds/datafeed-lab-weblogs-advanced/_start
 데이터 피드가 멈추고 작업이 닫히면 세 샘플 작업과 같은 시간대의 결과를 비교하세요. `low_request_rate`는 집계값을 받으므로 처리한 입력 행 수를 원본 로그 수와 바로 대조할 수 없습니다.
 
 :::tip[추정값과 실제 사용량]
-9.6.0 재시험에서 통합 작업이 닫힌 뒤 [작업 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats)의 `model_bytes`는 1회차 25,690,112바이트, 2회차 25,165,824바이트였습니다. 당시 응답에는 `peak_model_bytes`가 없습니다. 한도를 정할 때는 추정 요청과 응답, 실행 중 최고치와 메모리 상태를 같은 작업에서 기록하세요.
+9.6.0 재시험에서 통합 작업이 닫힌 뒤 [작업 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats)의 `model_bytes`는 1회차 25,690,112바이트, 2회차 25,165,824바이트였습니다. 수집 코드가 `model_bytes`만 저장해서 `peak_model_bytes`는 알 수 없습니다. 한도를 정할 때는 추정 요청과 응답, 실행 중 최고치와 메모리 상태를 같은 작업에서 기록하세요.
 :::
 
 `groups:(lab)`으로 검색하면 `lab` 그룹의 작업이 보입니다. 샘플 작업이 이 그룹에 없다면 각각의 ID로 찾으세요.
@@ -174,7 +174,7 @@ GET _ml/anomaly_detectors/low_request_rate,response_code_rates,url_scanning/resu
 
 Lab 4와 5에서 레코드가 사라졌는지 확인하려면 [레코드 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)를 한 번 더 하세요. 위 레코드 요청은 50점 이상 중 최대 10건만 보여 줍니다. 각 작업이 닫히면 같은 분석 구간에서 `exclude_interim: true`를 유지하고 `record_score`를 빼세요. `page.from`을 0부터 10씩 늘려 모든 페이지를 저장하세요. 수집한 건수가 응답의 `count`와 맞는지 확인하고, 점수가 50점 아래로 내려간 사례와 레코드 자체가 없어진 사례를 구분하세요.
 
-기존 실습에서 두 탐지기가 같은 1시간 버킷에 높은 점수를 매겼습니다.
+기존 실습(Elastic Cloud Hosted 9.5.5)에서 두 탐지기가 같은 1시간 버킷에 높은 점수를 매겼습니다. 이 절의 9.5.5 값(아래 표, 기여도, 탐지기 2, overall buckets 구간 수)은 원 응답이 저장소에 없습니다. 9.6.0 재실험에서도 탐지기 1과 0이 2027-01-16 12:00(UTC) 버킷에서 99.62점과 98.81점을 받았지만 actual과 typical은 저장하지 않았습니다.
 
 | detector | entity | actual | typical | record score |
 | --- | --- | --- | --- | --- |
@@ -291,13 +291,13 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_forecast
 { "duration": "7d" }
 ```
 
-9.5.5 실습 기록에는 다음 결과가 남아 있습니다.
+9.5.5 실습의 결과입니다. 원 응답은 저장소에 없습니다. [9.6.0 재실험](#고정한-web-logs로-예측과-복원-반복하기)은 샘플 작업 대신 Lab 2 설정과 그 설정에서 탐지기 하나만 남긴 작업을 썼고, 두 회차 모두 같은 건수와 오류가 나왔습니다.
 
 | job | 결과 |
 | --- | --- |
 | `low_request_rate` | 정상. 7일 × 24시간 = 168개 forecast |
 | `url_scanning` | `Forecast is not supported for population analysis` 에러 |
-| `lab-weblogs-advanced` | 당시 기록에는 예측 672건. 탐지기별 내역은 미확인 |
+| `lab-weblogs-advanced` | 예측 672건. 탐지기별 내역은 미확인 |
 
 [예측 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast)는 `over_field_name`이 있는 작업의 예측을 지원하지 않는다고 명시합니다. 혼합 작업에서 결과를 받았어도 어떤 탐지기가 포함됐는지 총건수로 판정할 수 없습니다. 예측할 시계열은 별도 작업으로 분리하세요.
 Single Metric Viewer에서 Forecast 버튼을 눌러 예측 결과를 확인하세요.
