@@ -42,7 +42,7 @@ GET _nodes/settings?filter_path=nodes.*.name,nodes.*.settings.cluster.routing.al
 2. [공식 재시작 절차](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures)에 따라 데이터 노드가 잠시 빠지는 동안 불필요한 복제본 할당을 줄이려면 `cluster.routing.allocation.enable`을 `primaries`로 제한합니다. 이 설정은 [이후의 할당](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings)에 적용됩니다. 이미 배치된 복제본을 제거하지 않습니다. 쓰기를 잠시 줄이고 플러시할 수 있는지도 검토합니다.
 3. 한 대를 재시작한 뒤 합류를 확인하고 작업 전 설정을 복원합니다. [클러스터 상태](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health)에서 시간 초과, 미할당, 초기화와 이동 중인 샤드를 확인합니다. 복구가 끝났을 때 업무 조회와 다음 노드의 투표·사본 조건을 다시 확인합니다.
 
-## 설정을 지우면 이전 값으로 돌아갈까
+## 설정 해제와 이전 값 복원
 
 [동적 설정의 우선순위](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings)는 `transient`, `persistent`, `elasticsearch.yml`, 제품 기본값 순입니다. 새 변경에는 `persistent`를 권장합니다. `null`은 지정한 계층의 값을 지웁니다. 그 자리에 과거 값이 자동으로 다시 들어오지는 않습니다.
 
