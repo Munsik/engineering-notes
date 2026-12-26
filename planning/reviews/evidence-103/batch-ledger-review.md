@@ -80,3 +80,7 @@ Chrome 한영 320px·1280px에서 각각 표 8개의 마지막 열과 도식 한
 
 - V07 ingest/05-count-reconciliation.md 입력은 합성 순번과 저자 실험이고 코드는 labs(MIT), 그림은 본문 Mermaid 하나다. 외부 화면·데이터를 쓰지 않았다. ECH 기록은 응답만 보관한다고 본문에 밝혔다. [106회차 검토](batch106-review.md)
 - V09 ingest/05-count-reconciliation.md 한영 추가 응답이 성공 순번별 저장 건수 확인을 첫 확인으로 꼽았고 31b 단답·설명이 한영 Y다. 320·1280px 일반 진입과 직접 진입을 확인했다. gemma4:latest 한국어 제한 단답만 N이다. 모델 대리 독해이며 실제 독자는 미확인이다. [106회차 검토](batch106-review.md)
+
+## 2026-12-26 · 효과 주장과 출처 계보 재심
+
+- V04 ingest/05-count-reconciliation.md · 2026-12-26 Elastic 원문을 다시 받아 정의·의무(failure store 9.1 GA·9.2 logs-*-* 기본 활성, Data Set Quality beta, COUNT_DISTINCT 근삿값, Logstash output v12.1.6의 409 경고·미재시도, DLQ flush_interval 5000ms, 구독표 두 개)를 구현 관측(9.6.0 Trial·ECH 9.6.0·Logstash 9.5.5 회차별 고정 커밋)과 나눴다. 효과 주장은 사용자 지정 _id의 색인 비용 하나로 Tune for indexing speed에 귀속되고 자체 미측정이 명시됐다(5.4판부터 같은 취지). 2023–2026 동료 심사 연구와 반대 결과는 찾지 못했고 arXiv 2608.01564 등 preprint는 근거로 쓰지 않았다. 손실률 일반화를 본문이 부정한다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [127회차](batch127-review.md)

@@ -1,10 +1,10 @@
 slug	ko_sha256	en_sha256	evidence	V01	V02	V03	V04	V05	V06	V07	V08	V09	V10	V11
 change/06-dashboards-as-code.md	c0696ea8143df48369ce3ba2dad3c0a2bb78d2ace80a3b66c1a2934d19171ebd	41f9fda6a597ed505a3c08f859398c8a3ffcace1ba124cb7e554405cd3d2066f	project-v1-sample.md	E	E	E	E	P	E	P	P	P	E	E
 change/07-cluster-config.md	70e5c2f12b5aa89a5244478d1a267f41b31900e08fdc5d7cfeb79166766b26d7	5b01068b8c612bf04cdb65d5aa4d7eb1028420e1b0978f294570fb3fe861cc34	project-v1-sample.md	E	E	E	E	P	E	P	P	E	E	E
-change/09-security-advisory.md	9762f0fa11d9cbebdaef12def37f75b87623c647859be70fde26fa48dc23082b	75665a893c471d558db174af725b0a2c8107a9b8ec1916eaba15fee5bec82888	project-v1-sample.md	E	E	E	E	P	E	E	E	E	E	E
-ingest/05-count-reconciliation.md	5a8575b045946b0631c012e7196c7af5cb3a8a7dca8c69f53baa070223743742	b83b773b706d27414a62df6a77e8be60f55098b1a7f0d97056fc6f06139678d4	batch-ledger-review.md	E	E	E	P	P	E	E	E	E	E	E
+change/09-security-advisory.md	9762f0fa11d9cbebdaef12def37f75b87623c647859be70fde26fa48dc23082b	75665a893c471d558db174af725b0a2c8107a9b8ec1916eaba15fee5bec82888	project-v1-sample.md	E	E	E	E	P	E	P	E	E	E	E
+ingest/05-count-reconciliation.md	6fdb5d226065ed0e474c21520f7808339930b1166f2fcefe93e05eead9d41b07	b5ca0894333f10b5ccdf304704cdfda91bf22b6bba26cea6a2123e96a05007fc	batch-ledger-review.md	E	E	E	E	P	E	E	E	E	E	E
 detection/03-silencing.md	662bb337b4a7ddc0dbbd95867f5b096b3566f9f33f24128f0393031d57ec408f	830011e1e4bf9f6663ca43abc670b92f91ae2ac6dea33a8acc71d864e96a2863	batch-detection-review.md	E	E	E	E	P	E	P	E	E	E	E
-data/04-shards-and-bulk.md	f3d1c74c7b899e8b6773f61fcb2e576c9c914e316c73be87276ee30c0f743293	65616c5adc80a05fc389602104dc60184162e1a55cba84781758371531ddf077	batch-bulk-review.md	E	E	E	P	P	E	E	E	E	E	E
+data/04-shards-and-bulk.md	f3d1c74c7b899e8b6773f61fcb2e576c9c914e316c73be87276ee30c0f743293	65616c5adc80a05fc389602104dc60184162e1a55cba84781758371531ddf077	batch-bulk-review.md	E	E	E	E	P	E	E	E	E	E	E
 ingest/03-no-gap-ingest.md	abbc00fa410df6301c1324069a5adb23f4396ffef90aef032519b4e845f18210	66de0a1f4576165a0908419947b5419590906da22f34763f3789d6584a894045	batch-delivery-review.md	E	E	E	E	P	E	P	E	E	E	E
 change/08-major-upgrade.md	87ee418deb3ff89213a0d6b008527cc17b53f91d781fdc43dab7db719dbc7adb	cc667a05b07ea5e02bf7941b4c254acfb4daaf3691811c22a0f2731f7cb7165d	batch-upgrade-review.md	E	E	E	E	P	E	E	E	E	E	E
 ingest/04-syslog-udp.md	3bedf3e9f8fae2118bb0f207073f48459dbbfe477ddbb03b9a4495571b6372df	6590ce51950ed3c0ab8bb74a9779ceb528c02a9eb81ae4757afe473c06d4135a	batch-packet-review.md	E	E	E	E	P	E	P	E	E	E	E

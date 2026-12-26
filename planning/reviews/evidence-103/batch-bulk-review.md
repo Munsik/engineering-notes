@@ -79,3 +79,7 @@ C47 · 한영 도입에서 한 샤드의 쏠림과 여러 샤드의 노드 집�
 ## 108회차 후속
 
 - V07 data/04-shards-and-bulk.md 입력은 합성 데이터와 저자 실험(labs, MIT)이고 그림은 본문 Mermaid 두 개다. 외부 화면·데이터를 쓰지 않았다. [108회차 검토](batch108-review.md)
+
+## 2026-12-26 · 효과 주장과 출처 계보 재심
+
+- V04 data/04-shards-and-bulk.md · 2026-12-26 Elastic 원문을 다시 받아 정의·의무(Serverless의 sharding 관리와 custom routing·ILM 미지원, DSL 기본 rollover, write queue 식과 9.1 이전 10,000, write_coordination 9.1 GA, indexing_pressure 10%, DLS 구독)를 9.5.5·9.6.0·ECH 9.6.0 관측과 나눴다. 효과 주장(primary 분산, 10–50GB·2억 건, bulk 두 배 증가·수십 MB, replica 효과의 'not always', 한도 상향은 임시)은 Size your shards·Indexing speed·Search speed에 귀속되고 실측 수치(36.7~105.4배, 3.33·3.49배, 1.66배, 74.5%)는 회차·설정에 한정된다. 2023–2026 동료 심사 연구는 찾지 못했다. Stairwell 블로그의 고객별 index 지연 개선(GET 403)은 반대 사례로만 기록했다. 20 shards/GB 폐기(8.3)와 구판 5–15MB 기준의 개정을 확인했다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [127회차](batch127-review.md)
