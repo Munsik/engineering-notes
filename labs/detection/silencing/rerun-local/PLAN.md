@@ -40,3 +40,16 @@ ECH의 eps와 snz snooze는 Alerts 화면에서 했다. 로컬은 화면이 부�
 
 - 기대값: scope 생략 구간은 suppress 0, V2 명시 구간은 구간 안 평가가 모두 suppress(fire 0).
 - 철회 기준: 생략 구간에서 suppress가 나오거나 V2 명시 구간에서 fire가 나오면 본문의 범위 설명을 다시 심사한다.
+
+## 실험 5 · group_hash 조건만 바꾼 회복 통지 비교 (2026-12-27 추가, 실행 전 작성)
+
+실험 4는 `notes96-mw1`(서비스 이름 조건)과 `notes96-mw2`(이름 + `group_hash` 조건)가 서비스와 조건을 함께 바꿨다. 두 로컬 회차가 ECH와 같았지만 차이를 `group_hash` 조건만의 효과로 볼 수 없다. 같은 서비스에 조건 하나만 바꿔 다시 잰다(`exp5.py`).
+
+- 같은 규칙(실험 4와 같은 ES|QL, 1분 주기, lookback 2분)과 매회 발송 정책. 서비스 `notes96-gh`(대상)와 `notes96-ref`(window 밖 대조). 데이터는 10초마다 실시간으로 넣는다.
+- 15분 주기 네 번. 각 주기 C에서 window는 C+1분부터 10분, 두 서비스 모두 C+3분부터 3분 동안 5,000 ms(그 밖은 300~500 ms). 경보는 window 안에서 열리고 닫힌다.
+- window의 `scope.alerting_v2.query.kql`만 번갈아 바꾼다. 이름: `data.service.name: "notes96-gh"`. 이름+해시: `data.service.name: "notes96-gh" or group_hash: "<notes96-gh의 group_hash>"`. 순서는 이름 → 이름+해시 → 이름 → 이름+해시. 독립 로컬 환경 두 곳에서 한 번씩.
+- 측정(주기마다, `.alert-actions`): `notes96-gh`의 window 안 active 통지, 회복(inactive) 통지, window 종료부터 주기 끝까지의 통지, `maintenance_window` suppress. `notes96-ref`는 active와 회복 통지가 나가야 한다(대조).
+
+기대값: 두 조건 모두 window 안 active 통지 없음. 이름 조건은 회복 통지가 나가고, 이름+해시 조건은 회복 통지가 없고 종료 뒤에도 통지가 없다. `.rule-events`에서 회복 이벤트의 `data.service.name` 유무를 함께 적는다.
+
+철회 기준: 두 조건의 회복 통지가 같거나(둘 다 나감/둘 다 없음), 같은 조건의 주기·회차끼리 엇갈리면 본문의 "`group_hash`를 더하면 회복 통지도 건너뛴다"는 취지를 관측 범위로 좁히고 C12를 P로 둔다. `notes96-ref`의 통지가 빠지면 그 주기는 무효로 적는다.
