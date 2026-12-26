@@ -20,7 +20,7 @@ sidebar:
 
 :::note[기준과 전제 · 2026년 12월 23일]
 - [Agent Builder 시작하기](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/get-started)와 [Workflows의 AI 단계](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps)는 실행 방법을 설명합니다. 아래 수치는 합성 질문에 대한 실행 기록에서 계산했습니다.
-- Elastic Stack에서 Agent Builder는 9.3, [Workflows](https://www.elastic.co/docs/explore-analyze/workflows/steps)는 9.4부터 정식 지원합니다. 2026년 12월 14~15일(UTC)에 Elastic Cloud Hosted 9.6.0에서 Kibana Dev Tools로 실행했습니다. 자체 구축과 Serverless에서의 커넥터 설정은 확인이 필요합니다.
+- Elastic Stack에서 Agent Builder는 9.3, [Workflows](https://www.elastic.co/docs/explore-analyze/workflows/steps)는 9.4부터 정식 지원합니다. 2026년 12월 14~15일(UTC)에 Elastic Cloud Hosted 9.6.0에서 Kibana Dev Tools로 실행했습니다. 자체 구축과 Serverless의 커넥터 설정은 이 글에서 확인하지 않았습니다.
 - 배포에 미리 설정된 Elastic Inference Service(EIS) 엔드포인트와 커넥터를 사용했습니다. 새 커넥터나 API 키는 만들지 않았습니다. Claude Haiku 4.5와 Gemini 3.1 Flash-Lite가 답하고, Claude Sonnet 5(이 배포의 기본 AI 커넥터), GPT-5.2와 Gemini 3.0 Flash가 채점했습니다.
 - [06편](../06-retrieval-layer/)에서 쓴 가상의 한국어 사내 IT 운영 매뉴얼은 문서 18개, 절 65개로 구성됩니다.
 - [실험 자료](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval)에는 합성 질문 36개, 실행 설정, 집계와 일부 문항별 판정이 남아 있습니다. 과거 답변 전문과 모든 채점 사유는 남아 있지 않아, 당시 답을 독립적으로 다시 채점하거나 모든 회차의 문항별 변화를 복원할 수는 없습니다.
@@ -144,7 +144,7 @@ flowchart TD
 `ai.agent`의 structured output은 `steps.<name>.output.structured_output.*`에, `ai.prompt`의 schema 결과는 `steps.<name>.output.content.*`에 들어옵니다. `run.console` 주석에는 36개 질문을 한 번 처리하는 데 6~12분이 걸렸다고 적혀 있습니다. 회차별 시작·종료 시각이 없어 이 범위를 다시 산출할 수는 없습니다.
 
 :::caution[채점 모델을 바꿀 때]
-[AI 단계의 모델 설정](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps)에서 `ai.prompt`는 단계 최상위에 `connector-id`를 받습니다. `ai.agent`에는 `inference-id`로 추론 엔드포인트를 지정할 수도 있습니다. 9.6.0 실험에서 `ai.prompt`에 `inference-id`만 지정한 실행은 모두 기본 커넥터인 Claude Sonnet 5로 채점됐습니다. 다른 환경에서는 AI Prompt 단계의 모델 배정이나 기본 커넥터가 다를 수 있습니다. 공식 문서에서 Generative AI 커넥터는 사용 중단 예정으로 표시됩니다. `ai.agent`에서는 `connector-id`와 `inference-id` 중 하나만 지정하세요. 공식 문서는 신규 `ai.agent` 단계에 `inference-id`를 권장합니다.
+[AI 단계의 모델 설정](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps)에서 `ai.prompt`는 단계 최상위에 `connector-id`를 받습니다. `ai.agent`에는 `inference-id`로 추론 엔드포인트를 지정할 수도 있습니다. 9.6.0 실험에서 `ai.prompt`에 `inference-id`만 지정한 실행은 모두 Claude Sonnet 5로 채점됐고, 실험 기록은 이를 배포의 기본 AI 커넥터로 적었습니다. 현재 문서는 `connector-id`가 없으면 Feature Settings의 AI Prompt 단계에 배정된 모델을 먼저 쓰고, 쓸 수 있는 모델이 없을 때 기본 AI 커넥터를 쓴다고 설명합니다(9.3~9.4는 기본 AI 커넥터). 다른 환경에서는 이 배정이나 기본 커넥터가 다를 수 있습니다. 공식 문서에서 Generative AI 커넥터는 사용 중단 예정으로 표시됩니다. `ai.agent`에서는 `connector-id`와 `inference-id` 중 하나만 지정하세요. 공식 문서는 신규 `ai.agent` 단계에 `inference-id`를 권장합니다.
 기존 [재채점 워크플로](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval)는 요청한 커넥터를 `judge_model`에 저장했습니다. 현재 파일은 요청값을 `requested_connector_id`에, 실행 단계의 `output.metadata.usage.connectorId`를 `judge_model`에 저장합니다. 이전 결과는 별도로 보관한 단계 기록과 대조해야 합니다. 커넥터 ID만으로 모델의 세부 버전까지 확인할 수는 없습니다.
 :::
 
@@ -184,7 +184,7 @@ base와 flash의 답 72개를 매뉴얼 원문과 대조해 직접 라벨을 붙
 
 ### judge 모델을 바꾸면
 
-같은 기준으로 GPT-5.2와 Gemini 3.0 Flash도 저장한 답을 채점했습니다.
+같은 기준으로 GPT-5.2와 Gemini 3.0 Flash도 저장한 답을 채점했습니다. 두 모델은 기준 답 채점과 근거 채점 모두 구성마다 한 번씩만 실행해 같은 모델의 반복 편차는 알 수 없습니다.
 
 | 구성 | Sonnet 5 | GPT-5.2 | Gemini 3.0 Flash |
 | --- | --- | --- | --- |
@@ -234,7 +234,7 @@ q17에 관한 [기록](https://github.com/Munsik/engineering-notes/blob/89735c40
 
 먼저 답의 `citations`와 채점기에 보낸 `sid`를 문항별로 대조하세요. 빠진 절이 있으면 해당 절을 포함해 두 모델로 다시 채점합니다. **절 ID가 모두 같아도 채점기가 읽은 문장은 다를 수 있습니다.** 위 워크플로는 실행할 때마다 절을 다시 검색하고, 판정 문서에 검색 건수는 남겨도 원문은 저장하지 않습니다. 그 사이에 매뉴얼을 고치면 같은 ID로 새 문장을 읽게 됩니다.
 
-합성 문항 두 개로 이 차이를 확인했습니다. 첫 문항의 답은 “한 명이 승인하면 됩니다”로 고정했습니다. 절 ID `rule-1`은 그대로 두고 원문만 “두 명의 승인이 필요합니다”에서 “한 명의 승인이 필요합니다”로 바꿨습니다. 두 문항 중 한 건이 통과했다는 기록은 같았지만 첫 답의 근거가 바뀌었습니다. 반대로 입력을 고정하고 두 판정만 맞바꾸면 통과 수는 여전히 한 건이고 두 문항 모두 검토 대상입니다. 두 번 실행한 결과는 같았습니다. 판정은 미리 정해 두고 비교 절차만 시험했습니다.
+[합성 문항 두 개](https://github.com/Munsik/engineering-notes/blob/a0e4978968b962c597ac4a8ae0bf5e3cc7749e0f/labs/editorial-103/latest-and-cap/rag-check.py)로 이 차이를 확인했습니다. 첫 문항의 답은 “한 명이 승인하면 됩니다”로 고정했습니다. 절 ID `rule-1`은 그대로 두고 원문만 “두 명의 승인이 필요합니다”에서 “한 명의 승인이 필요합니다”로 바꿨습니다. 두 문항 중 한 건이 통과했다는 기록은 같았지만 첫 답의 근거가 바뀌었습니다. 반대로 입력을 고정하고 두 판정만 맞바꾸면 통과 수는 여전히 한 건이고 두 문항 모두 검토 대상입니다. 두 번 실행한 결과는 같았습니다. 판정은 미리 정해 두고 비교 절차만 시험했습니다.
 
 채점기 교체를 검토할 때는 답변 실행 ID와 문항 ID별로 질문, 기준 답, 실제 답, 인용 순서와 원문, 채점 지시를 함께 보관하세요. 입력이 다르면 같은 사본으로 두 모델을 다시 실행하세요. 예전 원문을 복원할 수 없다면 새 기준으로 따로 기록합니다. 실험에 쓴 채점 기준은 다음과 같습니다.
 
@@ -256,7 +256,7 @@ q17에 관한 [기록](https://github.com/Munsik/engineering-notes/blob/89735c40
 
 위 표는 채점 모델이 통과시킨 답의 수입니다. 아래 표는 [문항별 기록](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/results/ech-9.6.0.json)의 `grounded_incorrect_sets`를 두 종류의 `hand_labels`와 대조해 일치한 수를 셉니다. 36개에서 한쪽만 탈락시킨 문항을 뺍니다.
 
-flash에서도 GPT-5.2와 사람이 각각 34개를 통과시켰습니다. 사람이 근거가 부족하다고 본 답은 계정 잠금(q07)과 DBGate 오류(q19)였습니다. GPT-5.2는 q07과 월말 배포 동결 해제 시각(q15)을 탈락시켰습니다. 양쪽이 함께 통과시킨 답은 33개, 함께 탈락시킨 답은 q07 하나여서 34건이 일치했습니다. q19에서 어떤 문장이 문제였는지는 답변 전문이 없어 확인이 필요합니다.
+flash에서도 GPT-5.2와 사람이 각각 34개를 통과시켰습니다. 사람이 근거가 부족하다고 본 답은 계정 잠금(q07)과 DBGate 오류(q19)였습니다. GPT-5.2는 q07과 월말 배포 동결 해제 시각(q15)을 탈락시켰습니다. 양쪽이 함께 통과시킨 답은 33개, 함께 탈락시킨 답은 q07 하나여서 34건이 일치했습니다. q19에서 어떤 문장이 문제였는지는 답변 전문이 없어 확인할 수 없습니다.
 
 | 구성과 수동 비교 기준 | Sonnet 5 | GPT-5.2 | Gemini 3.0 Flash |
 | --- | --- | --- | --- |
@@ -301,13 +301,13 @@ POST _sql?format=txt
 | 근거 채점, GPT-5.2 | 144 | 507.3 | 136.9 |
 | 근거 채점, Gemini 3.0 Flash | 144 | 488.3 | 822.4 |
 
-[토큰 집계](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/results/ech-9.6.0.json)에서 답변 생성 단계는 별도 항목에 146건으로 기록됐습니다. 위 SQL로는 이 수치를 확인할 수 없습니다. 별도 커넥터 집계의 답변 생성은 Haiku 148건과 Flash-Lite 36건으로 총 184건입니다. 개별 실행 ID를 대조할 수 없어 차이 38건의 원인은 확인이 필요합니다. 답변을 생성할 때 함께 실행한 Sonnet 5 채점 184건은 재채점 표에서 제외했습니다.
+[토큰 집계](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/results/ech-9.6.0.json)에서 답변 생성 단계는 별도 항목에 146건으로 기록됐습니다. 위 SQL로는 이 수치를 확인할 수 없습니다. 별도 커넥터 집계의 답변 생성은 Haiku 148건과 Flash-Lite 36건으로 총 184건입니다. 개별 실행 ID를 대조할 수 없어 차이 38건의 원인은 확인하지 못했습니다. 답변을 생성할 때 함께 실행한 Sonnet 5 채점 184건은 재채점 표에서 제외했습니다.
 
-Sonnet 5의 기준 답 재채점 216회와 근거 채점 291회의 평균 입력은 각각 1,038.3토큰과 1,496.8토큰입니다. 답변 생성 146회의 평균 입력 20,899토큰에 견주면 `(1,038.3 + 1,496.8) / 20,899 ≈ 12.1%`입니다. 호출 수가 다른 세 집단의 평균을 비교한 값입니다. 같은 질문 한 건에 청구된 비율이나 총비용 절감률로 읽을 수 없습니다.
+Sonnet 5의 기준 답 재채점 216회와 근거 채점 291회의 평균 입력은 각각 1,038.3토큰과 1,496.8토큰입니다. 답변 생성 146회의 평균 입력 20,899토큰에 견주면 `(1,038.3 + 1,496.8) / 20,899 ≈ 12.1%`입니다. 호출 수가 다른 세 집단의 평균을 비교한 값입니다. 같은 질문 한 건에 청구된 비율이나 총비용 절감률로 읽을 수 없습니다. 토큰 수는 제공자마다 다른 토크나이저로 센 값이라 모델 사이에 직접 비교할 수 없고, 답변 생성 평균에는 Gemini 3.1 Flash-Lite 호출도 섞여 있습니다.
 
-추론 예산은 모델별로 캐시 적용 입력, 나머지 입력과 출력을 합산해 해당 단가를 적용하세요. [Elastic Cloud Console의 Billing → Usage](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis)에서 `Inference` 항목과 대조합니다.
+추론 예산은 모델별 입력과 출력 토큰에 해당 단가를 적용해 추정하세요. [EIS 문서](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis)는 채팅 모델의 입력과 출력 토큰에 과금한다고 설명하며, 캐시 적용 입력의 별도 단가는 이 문서에서 찾지 못했습니다. 추정치는 Elastic Cloud Console의 Billing → Usage에서 `Inference` 항목과 대조합니다.
 
-[Hosted 9.5 이상 실행 요금](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/monitor-workflows)도 확인하세요. 조직 내 Hosted 배포를 합쳐 월 첫 10,000회 워크플로 실행이 포함됩니다. 실패·취소·시간 초과도 세며 동시 실행 제한으로 건너뛴 실행은 제외합니다. 워크플로가 호출한 Agent Builder 실행은 별도로 집계합니다. 이 과금 방식은 Hosted의 FedRAMP 승인 서비스에 적용되지 않습니다. 실험 당시 조직 전체 사용량과 실제 청구액은 확인이 필요합니다.
+[Hosted 9.5 이상 실행 요금](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/monitor-workflows)도 확인하세요. 조직 내 Hosted 배포를 합쳐 월 첫 10,000회 워크플로 실행이 포함됩니다. 실패·취소·시간 초과도 세며 동시 실행 제한으로 건너뛴 실행은 제외합니다. 워크플로가 호출한 Agent Builder 실행은 별도로 집계합니다. 이 과금 방식은 Hosted의 FedRAMP 승인 서비스에 적용되지 않습니다. 실험 당시 조직 전체 사용량과 실제 청구액은 확인하지 않았습니다.
 
 ## 점수를 쌓고 하락에 알림 걸기
 
@@ -388,7 +388,7 @@ steps:
 - 연속 하락으로 판단하는 방식은 운영 제안입니다. 같은 구성·채점 조건의 서로 다른 완료 실행 두 건을 골라 각각 기준 미만인지 확인하세요. 같은 점수를 다시 쓴 문서 두 건은 한 번으로 셉니다.
 - 질문 수를 늘리면 한 문항의 비중은 줄어듭니다. 추가 호출과 토큰 사용량도 측정하세요.
 
-이 배포에서는 비활성 워크플로를 수동 실행해도 `400 Workflow is disabled. Enable it to run it.`이 반환됐습니다. 수동 시험은 예약 트리거를 제거하고 활성화한 복사본에서 진행하세요. 일일 예약 실행 여부는 확인이 필요합니다.
+이 배포에서는 비활성 워크플로를 수동 실행해도 `400 Workflow is disabled. Enable it to run it.`이 반환됐습니다. 수동 시험은 예약 트리거를 제거하고 활성화한 복사본에서 진행하세요. 일일 예약 실행은 이 실험에서 확인하지 않았습니다.
 
 [점수 누락 시험](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/editorial-103/approval-and-grades)에서는 합성 문서를 1분 간격의 시각으로 한 건씩 추가하며 매번 최신 한 건에 위 ES|QL 조건을 적용했습니다. 두 점수가 각각 0.9와 0.8이면 결과가 없었습니다. 정확도가 빠지고 근거 점수가 0.8인 경우에도 결과가 없었습니다. 하락 조건에 `OR correctness IS NULL OR attribution IS NULL`을 더하자 누락 건이 조회됐습니다. 자체 구축 Elasticsearch 9.6.0 Basic 두 회차에서 같았습니다. 이 경우에는 채점 기록을 점검하세요. 점수 문서 자체가 없으면 별도로 예정 회차와 대조해야 합니다. Kibana 규칙은 이 시험에서 실행하지 않았습니다.
 
