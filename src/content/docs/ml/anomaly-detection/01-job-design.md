@@ -1,6 +1,6 @@
 ---
 title: "Elasticsearch ML 이상 탐지 job의 detector와 partition 설계"
-description: "같은 기준선으로 비교할 대상과 각자 학습할 대상을 먼저 나눕니다. job을 만든 뒤 detector 구성과 bucket span을 바꾸려면 새 job이 필요합니다."
+description: "같은 기준선으로 비교할 대상과 각자 학습할 대상을 먼저 나눕니다. job을 만든 뒤 분석 함수, 분할 필드, bucket span을 바꾸려면 새 job이 필요합니다."
 related:
   - ml/anomaly-detection/02-bucket-span-and-data
   - ml/anomaly-detection/03-memory-and-scale
@@ -19,7 +19,7 @@ sidebar:
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
-구독표에서 이상 탐지와 시계열 예측은 Platinum과 Enterprise 항목입니다. 작업 생성 권한과 ML 용량도 따로 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-25)
+구독표에서 이상 탐지와 시계열 예측은 Platinum과 Enterprise 항목입니다. 자체 구축 Platinum은 신규 고객에게 판매하지 않습니다. 작업 생성 권한과 ML 용량도 따로 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-26)
 :::
 
 [핵심 판단](#key-takeaway)
@@ -165,7 +165,7 @@ record 수가 많을 때는 같은 시각에 어떤 지표가 함께 반응했�
 
 | 설정 | 역할 | 예 | 주의할 점 |
 | --- | --- | --- | --- |
-| `partition_field_name` | 분석 자체를 나눕니다. 값마다 완전히 독립된 baseline을 가집니다. | 응답코드별 건수, host별 CPU iowait. 값마다 규모가 크게 다를 때 | [고유 값이 많으면](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) 필요한 메모리가 늘어납니다. |
+| `partition_field_name` | 분석 자체를 나눕니다. 값마다 완전히 독립된 baseline을 가집니다. | 응답코드별 건수, host별 CPU iowait | [고유 값이 많으면](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) 필요한 메모리가 늘어납니다. |
 | `by_field_name` | 분석할 값을 구분합니다. `over` 없이 `high_count`에 쓰면 값별로 과거 건수와 비교합니다. | 사용자별로 나눈 뒤 `file.extension`을 지정하면 민수가 받은 PDF 건수를 민수의 평소 PDF 다운로드 건수와 비교합니다. | 함수에 따라 `over`도 필요합니다. |
 | `over_field_name` | 집단의 과거 행동에서 학습한 기준선과 각 대상을 비교합니다. | 다른 client보다 URL을 유독 많이 훑는 IP, 다른 고객보다 구매액이 큰 고객 | 집단 분석은 예측을 지원하지 않습니다. cardinality가 10보다 작으면 잘 맞지 않을 수 있습니다. |
 
