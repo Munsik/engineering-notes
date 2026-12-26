@@ -210,7 +210,7 @@ at-least-once 구성에서는 중복이 생길 수 있습니다. Agent가 ack를
 - Logstash에서 직접 ID를 만들 때는 [fingerprint filter](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-fingerprint)의 `concatenate_sources => true`로 세 필드를 모두 씁니다. 아래 두 설정은 대안입니다. 두 방식의 해시가 같다고 가정하지 마세요. data stream의 [create 요청](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)이 충돌하면 [Logstash Elasticsearch output](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch)은 문서별 409를 경고로 남기고 재시도하지 않습니다. 2026년 12월 25일 로컬 Logstash 9.5.5(output 12.1.6)와 Elasticsearch 9.6.0에서 [두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/f48e1853867dfe8d494be6361a6287fcd8bb970e/labs/editorial-103/ledger-and-migration), 세 필드가 같고 `seq`만 다른 이벤트는 저장되지 않았고 Logstash는 409 경고 한 줄을 남긴 채 종료 코드 0으로 끝났습니다. `seq`를 해시에 넣은 경우에는 저장됐습니다. 세 필드로 충분한지는 원본에서 같은 값이 정상적으로 반복되는지 먼저 확인하세요.
 
 ```yaml
-# Agent integration의 processors(고급 설정). 문서 ID 연결은 확인 필요
+# Agent integration의 processors(고급 설정). 문서 ID 연결은 이 글에서 시험하지 않음
 - fingerprint:
     fields: ["message", "host.name", "@timestamp"]
     target_field: "@metadata._id"
