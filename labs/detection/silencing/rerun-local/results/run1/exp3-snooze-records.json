@@ -1,0 +1,59 @@
+[
+ {
+  "actor": {
+   "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0",
+   "type": "user"
+  },
+  "rule_id": "notes-96-ua3-main",
+  "@timestamp": "2026-12-26T16:51:21.505937717Z",
+  "action_type": "snooze",
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "last_series_event_timestamp": "2026-12-26T16:51:01.485Z",
+  "alert_id": null,
+  "source": "internal",
+  "expiry": "2026-12-26T17:51:23.000Z",
+  "space_id": "default"
+ },
+ {
+  "actor": {
+   "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0",
+   "type": "user"
+  },
+  "rule_id": "notes-96-ua3-main",
+  "@timestamp": "2026-12-26T17:14:13.156001913Z",
+  "action_type": "snooze",
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "last_series_event_timestamp": "2026-12-26T17:07:01.803Z",
+  "alert_id": null,
+  "source": "internal",
+  "space_id": "default"
+ },
+ {
+  "actor": {
+   "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0",
+   "type": "user"
+  },
+  "rule_id": "notes-96-ua3-main",
+  "@timestamp": "2026-12-26T17:18:01.282834189Z",
+  "action_type": "unsnooze",
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "last_series_event_timestamp": "2026-12-26T17:07:01.803Z",
+  "alert_id": null,
+  "source": "internal",
+  "space_id": "default"
+ },
+ {
+  "actor": {
+   "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0",
+   "type": "user"
+  },
+  "rule_id": "notes-96-ua3-main",
+  "@timestamp": "2026-12-26T17:20:31.047127218Z",
+  "action_type": "unsnooze",
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "last_series_event_timestamp": "2026-12-26T17:07:01.803Z",
+  "alert_id": null,
+  "source": "internal",
+  "space_id": "default"
+ }
+]

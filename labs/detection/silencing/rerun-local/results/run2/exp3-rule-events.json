@@ -1,0 +1,578 @@
+[
+ {
+  "@timestamp": "2026-12-26T19:15:05.884915663Z",
+  "data": {
+   "service.name": "notes96-ctl",
+   "p95_latency_ms": 3057.25
+  },
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "alert": {
+   "id": "d3218a3e-016c-5a76-9091-e7b242a2ce12",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:15:05.849Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:15:05.885046246Z",
+  "data": {
+   "service.name": "notes96-snz",
+   "p95_latency_ms": 3163.45
+  },
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "alert": {
+   "id": "a8f3c936-fbd1-59ac-82e0-790724554168",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:15:05.849Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:16:05.920509108Z",
+  "data": {
+   "service.name": "notes96-ctl",
+   "p95_latency_ms": 3286.9
+  },
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "alert": {
+   "id": "d3218a3e-016c-5a76-9091-e7b242a2ce12",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:16:05.868Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:16:05.920638608Z",
+  "data": {
+   "service.name": "notes96-snz",
+   "p95_latency_ms": 3348.45
+  },
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "alert": {
+   "id": "a8f3c936-fbd1-59ac-82e0-790724554168",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:16:05.868Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:17:05.917072054Z",
+  "data": {
+   "service.name": "notes96-ctl",
+   "p95_latency_ms": 3340.8
+  },
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "alert": {
+   "id": "d3218a3e-016c-5a76-9091-e7b242a2ce12",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:17:05.875Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:17:05.917182220Z",
+  "data": {
+   "service.name": "notes96-snz",
+   "p95_latency_ms": 3348.45
+  },
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "alert": {
+   "id": "a8f3c936-fbd1-59ac-82e0-790724554168",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:17:05.875Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:18:05.941419041Z",
+  "data": {
+   "service.name": "notes96-ctl",
+   "p95_latency_ms": 3358.95
+  },
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "alert": {
+   "id": "d3218a3e-016c-5a76-9091-e7b242a2ce12",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:18:05.892Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:18:05.941547082Z",
+  "data": {
+   "service.name": "notes96-snz",
+   "p95_latency_ms": 3336.8
+  },
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "alert": {
+   "id": "a8f3c936-fbd1-59ac-82e0-790724554168",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:18:05.892Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:19:05.963896861Z",
+  "data": {
+   "service.name": "notes96-ctl",
+   "p95_latency_ms": 3370.65
+  },
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "alert": {
+   "id": "d3218a3e-016c-5a76-9091-e7b242a2ce12",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:19:05.907Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:19:05.964018611Z",
+  "data": {
+   "service.name": "notes96-snz",
+   "p95_latency_ms": 3239.6
+  },
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "alert": {
+   "id": "a8f3c936-fbd1-59ac-82e0-790724554168",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:19:05.907Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:20:05.975392015Z",
+  "data": {
+   "service.name": "notes96-ctl",
+   "p95_latency_ms": 3343.7
+  },
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "alert": {
+   "id": "d3218a3e-016c-5a76-9091-e7b242a2ce12",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:20:05.924Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:20:05.975537265Z",
+  "data": {
+   "service.name": "notes96-snz",
+   "p95_latency_ms": 2846.6
+  },
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "alert": {
+   "id": "a8f3c936-fbd1-59ac-82e0-790724554168",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:20:05.924Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:21:05.996893960Z",
+  "data": {},
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "alert": {
+   "id": "d3218a3e-016c-5a76-9091-e7b242a2ce12",
+   "status": "inactive"
+  },
+  "scheduled_timestamp": "2026-12-26T19:21:05.940Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "recovered"
+ },
+ {
+  "@timestamp": "2026-12-26T19:21:05.996987710Z",
+  "data": {},
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "alert": {
+   "id": "a8f3c936-fbd1-59ac-82e0-790724554168",
+   "status": "inactive"
+  },
+  "scheduled_timestamp": "2026-12-26T19:21:05.940Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "recovered"
+ },
+ {
+  "@timestamp": "2026-12-26T19:25:06.060939116Z",
+  "data": {
+   "service.name": "notes96-ctl",
+   "p95_latency_ms": 3190.4
+  },
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "alert": {
+   "id": "d3604e64-e5c7-5bf5-855c-a92d88ab79a5",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:25:06.009Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:25:06.061091283Z",
+  "data": {
+   "service.name": "notes96-snz",
+   "p95_latency_ms": 3372.65
+  },
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "alert": {
+   "id": "8938d90d-6b3c-58f6-b683-3ee132559c9a",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:25:06.009Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:26:06.070463936Z",
+  "data": {
+   "service.name": "notes96-ctl",
+   "p95_latency_ms": 3327.95
+  },
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "alert": {
+   "id": "d3604e64-e5c7-5bf5-855c-a92d88ab79a5",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:26:06.021Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:26:06.070566395Z",
+  "data": {
+   "service.name": "notes96-snz",
+   "p95_latency_ms": 3372.65
+  },
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "alert": {
+   "id": "8938d90d-6b3c-58f6-b683-3ee132559c9a",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:26:06.021Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:27:06.086332090Z",
+  "data": {
+   "service.name": "notes96-ctl",
+   "p95_latency_ms": 3327.95
+  },
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "alert": {
+   "id": "d3604e64-e5c7-5bf5-855c-a92d88ab79a5",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:27:06.039Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:27:06.086440340Z",
+  "data": {
+   "service.name": "notes96-snz",
+   "p95_latency_ms": 3291.7
+  },
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "alert": {
+   "id": "8938d90d-6b3c-58f6-b683-3ee132559c9a",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:27:06.039Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:28:06.124167785Z",
+  "data": {
+   "service.name": "notes96-ctl",
+   "p95_latency_ms": 3314.9
+  },
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "alert": {
+   "id": "d3604e64-e5c7-5bf5-855c-a92d88ab79a5",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:28:06.071Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:28:06.124299285Z",
+  "data": {
+   "service.name": "notes96-snz",
+   "p95_latency_ms": 3324.9
+  },
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "alert": {
+   "id": "8938d90d-6b3c-58f6-b683-3ee132559c9a",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:28:06.071Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:29:06.147153439Z",
+  "data": {
+   "service.name": "notes96-ctl",
+   "p95_latency_ms": 3369.35
+  },
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "alert": {
+   "id": "d3604e64-e5c7-5bf5-855c-a92d88ab79a5",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:29:06.088Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:29:06.147252897Z",
+  "data": {
+   "service.name": "notes96-snz",
+   "p95_latency_ms": 3229.2
+  },
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "alert": {
+   "id": "8938d90d-6b3c-58f6-b683-3ee132559c9a",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:29:06.088Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:30:06.155910176Z",
+  "data": {
+   "service.name": "notes96-ctl",
+   "p95_latency_ms": 3271.2
+  },
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "alert": {
+   "id": "d3604e64-e5c7-5bf5-855c-a92d88ab79a5",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:30:06.108Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:30:06.156012676Z",
+  "data": {
+   "service.name": "notes96-snz",
+   "p95_latency_ms": 2841.0499999999997
+  },
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "alert": {
+   "id": "8938d90d-6b3c-58f6-b683-3ee132559c9a",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:30:06.108Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:31:06.176940121Z",
+  "data": {},
+  "group_hash": "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+  "alert": {
+   "id": "d3604e64-e5c7-5bf5-855c-a92d88ab79a5",
+   "status": "inactive"
+  },
+  "scheduled_timestamp": "2026-12-26T19:31:06.119Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "recovered"
+ },
+ {
+  "@timestamp": "2026-12-26T19:31:06.177038788Z",
+  "data": {},
+  "group_hash": "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+  "alert": {
+   "id": "8938d90d-6b3c-58f6-b683-3ee132559c9a",
+   "status": "inactive"
+  },
+  "scheduled_timestamp": "2026-12-26T19:31:06.119Z",
+  "rule": {
+   "id": "notes-96-ua3-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "recovered"
+ }
+]

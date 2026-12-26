@@ -1,0 +1,62 @@
+{
+ "id": "notes-96-ua2-classic",
+ "enabled": true,
+ "name": "notes-96 ua2 classic esql latency",
+ "tags": [
+  "notes-96"
+ ],
+ "rule_type_id": ".es-query",
+ "consumer": "stackAlerts",
+ "schedule": {
+  "interval": "1m"
+ },
+ "actions": [],
+ "params": {
+  "searchType": "esqlQuery",
+  "esqlQuery": {
+   "esql": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+  },
+  "timeField": "@timestamp",
+  "timeWindowSize": 2,
+  "timeWindowUnit": "m",
+  "threshold": [
+   0
+  ],
+  "thresholdComparator": ">",
+  "size": 100,
+  "groupBy": "row",
+  "excludeHitsFromPreviousRun": true,
+  "aggType": "count"
+ },
+ "scheduled_task_id": "notes-96-ua2-classic",
+ "created_by": "elastic",
+ "updated_by": "elastic",
+ "created_at": "2026-12-26T18:10:29.303Z",
+ "updated_at": "2026-12-26T18:25:09.971Z",
+ "api_key_owner": "elastic",
+ "api_key_created_by_user": false,
+ "throttle": null,
+ "mute_all": false,
+ "notify_when": null,
+ "muted_alert_ids": [],
+ "execution_status": {
+  "status": "ok",
+  "last_execution_date": "2026-12-26T18:47:32.301Z",
+  "last_duration": 591
+ },
+ "last_run": {
+  "outcome": "succeeded",
+  "outcome_order": 0,
+  "warning": null,
+  "outcome_msg": null,
+  "alerts_count": {
+   "new": 0,
+   "ignored": 0,
+   "recovered": 0,
+   "active": 0
+  }
+ },
+ "next_run": "2026-12-26T18:48:32.295Z",
+ "revision": 0,
+ "running": false
+}

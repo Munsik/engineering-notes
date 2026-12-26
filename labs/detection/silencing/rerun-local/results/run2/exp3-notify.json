@@ -1,0 +1,92 @@
+[
+ {
+  "executed_at": "Sat Dec 26 2026 19:15:14 GMT+0000 (Coordinated Universal Time)",
+  "policy_id": "notes-96-ua3-rep1",
+  "group_key": "[object Object]",
+  "payload_json": "{\"id\":\"f518ad58cdd39ff80cfb927997d21f9c117b064f\",\"policyId\":\"notes-96-ua3-rep1\",\"groupKey\":{\"groupHash\":\"e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6\",\"alertId\":\"a8f3c936-fbd1-59ac-82e0-790724554168\"},\"alerts\":[{\"last_event_timestamp\":\"2026-12-26T19:15:05.885Z\",\"rule_id\":\"notes-96-ua3-main\",\"source\":\"internal\",\"space_id\":\"default\",\"group_hash\":\"e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6\",\"alert_id\":\"a8f3c936-fbd1-59ac-82e0-790724554168\",\"alert_status\":\"active\",\"alert_url\":\"http://0.0.0.0:5601/app/observability/alerting/alerts/a8f3c936-fbd1-59ac-82e0-790724554168\",\"data\":{\"service\":{\"name\":\"notes96-snz\"},\"p95_latency_ms\":3163.45}}],\"rules\":{\"notes-96-ua3-main\":{\"name\":\"notes-96 ua3 latency\"}}}"
+ },
+ {
+  "executed_at": "Sat Dec 26 2026 19:15:14 GMT+0000 (Coordinated Universal Time)",
+  "policy_id": "notes-96-ua3-rep1",
+  "group_key": "[object Object]",
+  "payload_json": "{\"id\":\"3350129ffc87861a88d3e5d42d06080ed4765fec\",\"policyId\":\"notes-96-ua3-rep1\",\"groupKey\":{\"groupHash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alertId\":\"d3218a3e-016c-5a76-9091-e7b242a2ce12\"},\"alerts\":[{\"last_event_timestamp\":\"2026-12-26T19:15:05.884Z\",\"rule_id\":\"notes-96-ua3-main\",\"source\":\"internal\",\"space_id\":\"default\",\"group_hash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alert_id\":\"d3218a3e-016c-5a76-9091-e7b242a2ce12\",\"alert_status\":\"active\",\"alert_url\":\"http://0.0.0.0:5601/app/observability/alerting/alerts/d3218a3e-016c-5a76-9091-e7b242a2ce12\",\"data\":{\"service\":{\"name\":\"notes96-ctl\"},\"p95_latency_ms\":3057.25}}],\"rules\":{\"notes-96-ua3-main\":{\"name\":\"notes-96 ua3 latency\"}}}"
+ },
+ {
+  "executed_at": "Sat Dec 26 2026 19:16:14 GMT+0000 (Coordinated Universal Time)",
+  "policy_id": "notes-96-ua3-rep1",
+  "group_key": "[object Object]",
+  "payload_json": "{\"id\":\"3350129ffc87861a88d3e5d42d06080ed4765fec\",\"policyId\":\"notes-96-ua3-rep1\",\"groupKey\":{\"groupHash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alertId\":\"d3218a3e-016c-5a76-9091-e7b242a2ce12\"},\"alerts\":[{\"last_event_timestamp\":\"2026-12-26T19:16:05.920Z\",\"rule_id\":\"notes-96-ua3-main\",\"source\":\"internal\",\"space_id\":\"default\",\"group_hash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alert_id\":\"d3218a3e-016c-5a76-9091-e7b242a2ce12\",\"alert_status\":\"active\",\"alert_url\":\"http://0.0.0.0:5601/app/observability/alerting/alerts/d3218a3e-016c-5a76-9091-e7b242a2ce12\",\"data\":{\"service\":{\"name\":\"notes96-ctl\"},\"p95_latency_ms\":3286.9}}],\"rules\":{\"notes-96-ua3-main\":{\"name\":\"notes-96 ua3 latency\"}}}"
+ },
+ {
+  "executed_at": "Sat Dec 26 2026 19:17:14 GMT+0000 (Coordinated Universal Time)",
+  "policy_id": "notes-96-ua3-rep1",
+  "group_key": "[object Object]",
+  "payload_json": "{\"id\":\"3350129ffc87861a88d3e5d42d06080ed4765fec\",\"policyId\":\"notes-96-ua3-rep1\",\"groupKey\":{\"groupHash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alertId\":\"d3218a3e-016c-5a76-9091-e7b242a2ce12\"},\"alerts\":[{\"last_event_timestamp\":\"2026-12-26T19:17:05.917Z\",\"rule_id\":\"notes-96-ua3-main\",\"source\":\"internal\",\"space_id\":\"default\",\"group_hash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alert_id\":\"d3218a3e-016c-5a76-9091-e7b242a2ce12\",\"alert_status\":\"active\",\"alert_url\":\"http://0.0.0.0:5601/app/observability/alerting/alerts/d3218a3e-016c-5a76-9091-e7b242a2ce12\",\"data\":{\"service\":{\"name\":\"notes96-ctl\"},\"p95_latency_ms\":3340.8}}],\"rules\":{\"notes-96-ua3-main\":{\"name\":\"notes-96 ua3 latency\"}}}"
+ },
+ {
+  "executed_at": "Sat Dec 26 2026 19:18:14 GMT+0000 (Coordinated Universal Time)",
+  "policy_id": "notes-96-ua3-rep1",
+  "group_key": "[object Object]",
+  "payload_json": "{\"id\":\"3350129ffc87861a88d3e5d42d06080ed4765fec\",\"policyId\":\"notes-96-ua3-rep1\",\"groupKey\":{\"groupHash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alertId\":\"d3218a3e-016c-5a76-9091-e7b242a2ce12\"},\"alerts\":[{\"last_event_timestamp\":\"2026-12-26T19:18:05.941Z\",\"rule_id\":\"notes-96-ua3-main\",\"source\":\"internal\",\"space_id\":\"default\",\"group_hash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alert_id\":\"d3218a3e-016c-5a76-9091-e7b242a2ce12\",\"alert_status\":\"active\",\"alert_url\":\"http://0.0.0.0:5601/app/observability/alerting/alerts/d3218a3e-016c-5a76-9091-e7b242a2ce12\",\"data\":{\"service\":{\"name\":\"notes96-ctl\"},\"p95_latency_ms\":3358.95}}],\"rules\":{\"notes-96-ua3-main\":{\"name\":\"notes-96 ua3 latency\"}}}"
+ },
+ {
+  "executed_at": "Sat Dec 26 2026 19:19:17 GMT+0000 (Coordinated Universal Time)",
+  "policy_id": "notes-96-ua3-rep1",
+  "group_key": "[object Object]",
+  "payload_json": "{\"id\":\"3350129ffc87861a88d3e5d42d06080ed4765fec\",\"policyId\":\"notes-96-ua3-rep1\",\"groupKey\":{\"groupHash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alertId\":\"d3218a3e-016c-5a76-9091-e7b242a2ce12\"},\"alerts\":[{\"last_event_timestamp\":\"2026-12-26T19:19:05.963Z\",\"rule_id\":\"notes-96-ua3-main\",\"source\":\"internal\",\"space_id\":\"default\",\"group_hash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alert_id\":\"d3218a3e-016c-5a76-9091-e7b242a2ce12\",\"alert_status\":\"active\",\"alert_url\":\"http://0.0.0.0:5601/app/observability/alerting/alerts/d3218a3e-016c-5a76-9091-e7b242a2ce12\",\"data\":{\"service\":{\"name\":\"notes96-ctl\"},\"p95_latency_ms\":3370.65}}],\"rules\":{\"notes-96-ua3-main\":{\"name\":\"notes-96 ua3 latency\"}}}"
+ },
+ {
+  "executed_at": "Sat Dec 26 2026 19:20:14 GMT+0000 (Coordinated Universal Time)",
+  "policy_id": "notes-96-ua3-rep1",
+  "group_key": "[object Object]",
+  "payload_json": "{\"id\":\"3350129ffc87861a88d3e5d42d06080ed4765fec\",\"policyId\":\"notes-96-ua3-rep1\",\"groupKey\":{\"groupHash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alertId\":\"d3218a3e-016c-5a76-9091-e7b242a2ce12\"},\"alerts\":[{\"last_event_timestamp\":\"2026-12-26T19:20:05.975Z\",\"rule_id\":\"notes-96-ua3-main\",\"source\":\"internal\",\"space_id\":\"default\",\"group_hash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alert_id\":\"d3218a3e-016c-5a76-9091-e7b242a2ce12\",\"alert_status\":\"active\",\"alert_url\":\"http://0.0.0.0:5601/app/observability/alerting/alerts/d3218a3e-016c-5a76-9091-e7b242a2ce12\",\"data\":{\"service\":{\"name\":\"notes96-ctl\"},\"p95_latency_ms\":3343.7}}],\"rules\":{\"notes-96-ua3-main\":{\"name\":\"notes-96 ua3 latency\"}}}"
+ },
+ {
+  "executed_at": "Sat Dec 26 2026 19:21:14 GMT+0000 (Coordinated Universal Time)",
+  "policy_id": "notes-96-ua3-rep1",
+  "group_key": "[object Object]",
+  "payload_json": "{\"id\":\"3350129ffc87861a88d3e5d42d06080ed4765fec\",\"policyId\":\"notes-96-ua3-rep1\",\"groupKey\":{\"groupHash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alertId\":\"d3218a3e-016c-5a76-9091-e7b242a2ce12\"},\"alerts\":[{\"last_event_timestamp\":\"2026-12-26T19:21:05.996Z\",\"rule_id\":\"notes-96-ua3-main\",\"source\":\"internal\",\"space_id\":\"default\",\"group_hash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alert_id\":\"d3218a3e-016c-5a76-9091-e7b242a2ce12\",\"alert_status\":\"inactive\",\"alert_url\":\"http://0.0.0.0:5601/app/observability/alerting/alerts/d3218a3e-016c-5a76-9091-e7b242a2ce12\",\"data\":{}}],\"rules\":{\"notes-96-ua3-main\":{\"name\":\"notes-96 ua3 latency\"}}}"
+ },
+ {
+  "executed_at": "Sat Dec 26 2026 19:25:15 GMT+0000 (Coordinated Universal Time)",
+  "policy_id": "notes-96-ua3-rep1",
+  "group_key": "[object Object]",
+  "payload_json": "{\"id\":\"e8509427e5d342c43181641b74533d7ca7b14513\",\"policyId\":\"notes-96-ua3-rep1\",\"groupKey\":{\"groupHash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alertId\":\"d3604e64-e5c7-5bf5-855c-a92d88ab79a5\"},\"alerts\":[{\"last_event_timestamp\":\"2026-12-26T19:25:06.060Z\",\"rule_id\":\"notes-96-ua3-main\",\"source\":\"internal\",\"space_id\":\"default\",\"group_hash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alert_id\":\"d3604e64-e5c7-5bf5-855c-a92d88ab79a5\",\"alert_status\":\"active\",\"alert_url\":\"http://0.0.0.0:5601/app/observability/alerting/alerts/d3604e64-e5c7-5bf5-855c-a92d88ab79a5\",\"data\":{\"service\":{\"name\":\"notes96-ctl\"},\"p95_latency_ms\":3190.4}}],\"rules\":{\"notes-96-ua3-main\":{\"name\":\"notes-96 ua3 latency\"}}}"
+ },
+ {
+  "executed_at": "Sat Dec 26 2026 19:26:15 GMT+0000 (Coordinated Universal Time)",
+  "policy_id": "notes-96-ua3-rep1",
+  "group_key": "[object Object]",
+  "payload_json": "{\"id\":\"e8509427e5d342c43181641b74533d7ca7b14513\",\"policyId\":\"notes-96-ua3-rep1\",\"groupKey\":{\"groupHash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alertId\":\"d3604e64-e5c7-5bf5-855c-a92d88ab79a5\"},\"alerts\":[{\"last_event_timestamp\":\"2026-12-26T19:26:06.070Z\",\"rule_id\":\"notes-96-ua3-main\",\"source\":\"internal\",\"space_id\":\"default\",\"group_hash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alert_id\":\"d3604e64-e5c7-5bf5-855c-a92d88ab79a5\",\"alert_status\":\"active\",\"alert_url\":\"http://0.0.0.0:5601/app/observability/alerting/alerts/d3604e64-e5c7-5bf5-855c-a92d88ab79a5\",\"data\":{\"service\":{\"name\":\"notes96-ctl\"},\"p95_latency_ms\":3327.95}}],\"rules\":{\"notes-96-ua3-main\":{\"name\":\"notes-96 ua3 latency\"}}}"
+ },
+ {
+  "executed_at": "Sat Dec 26 2026 19:27:15 GMT+0000 (Coordinated Universal Time)",
+  "policy_id": "notes-96-ua3-rep1",
+  "group_key": "[object Object]",
+  "payload_json": "{\"id\":\"e8509427e5d342c43181641b74533d7ca7b14513\",\"policyId\":\"notes-96-ua3-rep1\",\"groupKey\":{\"groupHash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alertId\":\"d3604e64-e5c7-5bf5-855c-a92d88ab79a5\"},\"alerts\":[{\"last_event_timestamp\":\"2026-12-26T19:27:06.086Z\",\"rule_id\":\"notes-96-ua3-main\",\"source\":\"internal\",\"space_id\":\"default\",\"group_hash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alert_id\":\"d3604e64-e5c7-5bf5-855c-a92d88ab79a5\",\"alert_status\":\"active\",\"alert_url\":\"http://0.0.0.0:5601/app/observability/alerting/alerts/d3604e64-e5c7-5bf5-855c-a92d88ab79a5\",\"data\":{\"service\":{\"name\":\"notes96-ctl\"},\"p95_latency_ms\":3327.95}}],\"rules\":{\"notes-96-ua3-main\":{\"name\":\"notes-96 ua3 latency\"}}}"
+ },
+ {
+  "executed_at": "Sat Dec 26 2026 19:28:15 GMT+0000 (Coordinated Universal Time)",
+  "policy_id": "notes-96-ua3-rep1",
+  "group_key": "[object Object]",
+  "payload_json": "{\"id\":\"e8509427e5d342c43181641b74533d7ca7b14513\",\"policyId\":\"notes-96-ua3-rep1\",\"groupKey\":{\"groupHash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alertId\":\"d3604e64-e5c7-5bf5-855c-a92d88ab79a5\"},\"alerts\":[{\"last_event_timestamp\":\"2026-12-26T19:28:06.124Z\",\"rule_id\":\"notes-96-ua3-main\",\"source\":\"internal\",\"space_id\":\"default\",\"group_hash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alert_id\":\"d3604e64-e5c7-5bf5-855c-a92d88ab79a5\",\"alert_status\":\"active\",\"alert_url\":\"http://0.0.0.0:5601/app/observability/alerting/alerts/d3604e64-e5c7-5bf5-855c-a92d88ab79a5\",\"data\":{\"service\":{\"name\":\"notes96-ctl\"},\"p95_latency_ms\":3314.9}}],\"rules\":{\"notes-96-ua3-main\":{\"name\":\"notes-96 ua3 latency\"}}}"
+ },
+ {
+  "executed_at": "Sat Dec 26 2026 19:29:15 GMT+0000 (Coordinated Universal Time)",
+  "policy_id": "notes-96-ua3-rep1",
+  "group_key": "[object Object]",
+  "payload_json": "{\"id\":\"e8509427e5d342c43181641b74533d7ca7b14513\",\"policyId\":\"notes-96-ua3-rep1\",\"groupKey\":{\"groupHash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alertId\":\"d3604e64-e5c7-5bf5-855c-a92d88ab79a5\"},\"alerts\":[{\"last_event_timestamp\":\"2026-12-26T19:29:06.147Z\",\"rule_id\":\"notes-96-ua3-main\",\"source\":\"internal\",\"space_id\":\"default\",\"group_hash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alert_id\":\"d3604e64-e5c7-5bf5-855c-a92d88ab79a5\",\"alert_status\":\"active\",\"alert_url\":\"http://0.0.0.0:5601/app/observability/alerting/alerts/d3604e64-e5c7-5bf5-855c-a92d88ab79a5\",\"data\":{\"service\":{\"name\":\"notes96-ctl\"},\"p95_latency_ms\":3369.35}}],\"rules\":{\"notes-96-ua3-main\":{\"name\":\"notes-96 ua3 latency\"}}}"
+ },
+ {
+  "executed_at": "Sat Dec 26 2026 19:30:15 GMT+0000 (Coordinated Universal Time)",
+  "policy_id": "notes-96-ua3-rep1",
+  "group_key": "[object Object]",
+  "payload_json": "{\"id\":\"e8509427e5d342c43181641b74533d7ca7b14513\",\"policyId\":\"notes-96-ua3-rep1\",\"groupKey\":{\"groupHash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alertId\":\"d3604e64-e5c7-5bf5-855c-a92d88ab79a5\"},\"alerts\":[{\"last_event_timestamp\":\"2026-12-26T19:30:06.155Z\",\"rule_id\":\"notes-96-ua3-main\",\"source\":\"internal\",\"space_id\":\"default\",\"group_hash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alert_id\":\"d3604e64-e5c7-5bf5-855c-a92d88ab79a5\",\"alert_status\":\"active\",\"alert_url\":\"http://0.0.0.0:5601/app/observability/alerting/alerts/d3604e64-e5c7-5bf5-855c-a92d88ab79a5\",\"data\":{\"service\":{\"name\":\"notes96-ctl\"},\"p95_latency_ms\":3271.2}}],\"rules\":{\"notes-96-ua3-main\":{\"name\":\"notes-96 ua3 latency\"}}}"
+ },
+ {
+  "executed_at": "Sat Dec 26 2026 19:31:15 GMT+0000 (Coordinated Universal Time)",
+  "policy_id": "notes-96-ua3-rep1",
+  "group_key": "[object Object]",
+  "payload_json": "{\"id\":\"e8509427e5d342c43181641b74533d7ca7b14513\",\"policyId\":\"notes-96-ua3-rep1\",\"groupKey\":{\"groupHash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alertId\":\"d3604e64-e5c7-5bf5-855c-a92d88ab79a5\"},\"alerts\":[{\"last_event_timestamp\":\"2026-12-26T19:31:06.176Z\",\"rule_id\":\"notes-96-ua3-main\",\"source\":\"internal\",\"space_id\":\"default\",\"group_hash\":\"2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816\",\"alert_id\":\"d3604e64-e5c7-5bf5-855c-a92d88ab79a5\",\"alert_status\":\"inactive\",\"alert_url\":\"http://0.0.0.0:5601/app/observability/alerting/alerts/d3604e64-e5c7-5bf5-855c-a92d88ab79a5\",\"data\":{}}],\"rules\":{\"notes-96-ua3-main\":{\"name\":\"notes-96 ua3 latency\"}}}"
+ }
+]

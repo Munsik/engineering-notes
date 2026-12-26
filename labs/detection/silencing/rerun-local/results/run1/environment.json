@@ -1,0 +1,8 @@
+{
+ "elasticsearch": "9.6.0",
+ "lucene": "10.5.2",
+ "kibana": "9.6.0",
+ "kibana_build": "7cd2c77d4e30b20bab895da66b523614d1df4931",
+ "license": "trial",
+ "started": "2026-12-26T15:46:45+00:00"
+}

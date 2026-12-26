@@ -1,0 +1,337 @@
+[
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-26T18:55:29.626725519Z",
+  "data": {
+   "severity": "high",
+   "service.name": "notes96-zeta",
+   "p95_latency_ms": 3296.7
+  },
+  "group_hash": "93a9b2800b684908d80dd3b995e3ad883f705351714030bea43d7ba46613fa75",
+  "alert": {
+   "id": "0573993f-cebf-5021-8534-7923d910c1e3",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T18:55:29.552Z",
+  "rule": {
+   "id": "notes-96-ua2-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-26T18:56:29.641942714Z",
+  "data": {
+   "severity": "high",
+   "service.name": "notes96-theta",
+   "p95_latency_ms": 3233.75
+  },
+  "group_hash": "2ac18a840597ec3f3389253be9f185ff745c3cad57c421b2689ac3dac7cc7965",
+  "alert": {
+   "id": "70a90fb2-4163-579c-8ccf-3f3af4dddbbb",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T18:56:29.564Z",
+  "rule": {
+   "id": "notes-96-ua2-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-26T18:56:29.642045089Z",
+  "data": {
+   "severity": "high",
+   "service.name": "notes96-zeta",
+   "p95_latency_ms": 3296.7
+  },
+  "group_hash": "93a9b2800b684908d80dd3b995e3ad883f705351714030bea43d7ba46613fa75",
+  "alert": {
+   "id": "0573993f-cebf-5021-8534-7923d910c1e3",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T18:56:29.564Z",
+  "rule": {
+   "id": "notes-96-ua2-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-26T18:57:29.667331660Z",
+  "data": {
+   "severity": "high",
+   "service.name": "notes96-theta",
+   "p95_latency_ms": 3345.4
+  },
+  "group_hash": "2ac18a840597ec3f3389253be9f185ff745c3cad57c421b2689ac3dac7cc7965",
+  "alert": {
+   "id": "70a90fb2-4163-579c-8ccf-3f3af4dddbbb",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T18:57:29.586Z",
+  "rule": {
+   "id": "notes-96-ua2-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-26T18:57:29.667426868Z",
+  "data": {
+   "severity": "high",
+   "service.name": "notes96-zeta",
+   "p95_latency_ms": 3216.45
+  },
+  "group_hash": "93a9b2800b684908d80dd3b995e3ad883f705351714030bea43d7ba46613fa75",
+  "alert": {
+   "id": "0573993f-cebf-5021-8534-7923d910c1e3",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T18:57:29.586Z",
+  "rule": {
+   "id": "notes-96-ua2-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-26T18:58:29.694521605Z",
+  "data": {
+   "severity": "high",
+   "service.name": "notes96-theta",
+   "p95_latency_ms": 3241.9
+  },
+  "group_hash": "2ac18a840597ec3f3389253be9f185ff745c3cad57c421b2689ac3dac7cc7965",
+  "alert": {
+   "id": "70a90fb2-4163-579c-8ccf-3f3af4dddbbb",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T18:58:29.610Z",
+  "rule": {
+   "id": "notes-96-ua2-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-26T18:58:29.694659688Z",
+  "data": {
+   "severity": "high",
+   "service.name": "notes96-zeta",
+   "p95_latency_ms": 3072.3499999999995
+  },
+  "group_hash": "93a9b2800b684908d80dd3b995e3ad883f705351714030bea43d7ba46613fa75",
+  "alert": {
+   "id": "0573993f-cebf-5021-8534-7923d910c1e3",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T18:58:29.610Z",
+  "rule": {
+   "id": "notes-96-ua2-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-26T18:59:29.698133967Z",
+  "data": {
+   "severity": "high",
+   "service.name": "notes96-theta",
+   "p95_latency_ms": 3174.4
+  },
+  "group_hash": "2ac18a840597ec3f3389253be9f185ff745c3cad57c421b2689ac3dac7cc7965",
+  "alert": {
+   "id": "70a90fb2-4163-579c-8ccf-3f3af4dddbbb",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T18:59:29.626Z",
+  "rule": {
+   "id": "notes-96-ua2-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T18:59:29.717547842Z",
+  "data": {},
+  "group_hash": "93a9b2800b684908d80dd3b995e3ad883f705351714030bea43d7ba46613fa75",
+  "alert": {
+   "id": "0573993f-cebf-5021-8534-7923d910c1e3",
+   "status": "inactive"
+  },
+  "scheduled_timestamp": "2026-12-26T18:59:29.626Z",
+  "rule": {
+   "id": "notes-96-ua2-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "recovered"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-26T19:00:29.749627995Z",
+  "data": {
+   "severity": "high",
+   "service.name": "notes96-theta",
+   "p95_latency_ms": 3208
+  },
+  "group_hash": "2ac18a840597ec3f3389253be9f185ff745c3cad57c421b2689ac3dac7cc7965",
+  "alert": {
+   "id": "70a90fb2-4163-579c-8ccf-3f3af4dddbbb",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:00:29.645Z",
+  "rule": {
+   "id": "notes-96-ua2-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-26T19:01:29.738342482Z",
+  "data": {
+   "severity": "high",
+   "service.name": "notes96-theta",
+   "p95_latency_ms": 3113.3999999999996
+  },
+  "group_hash": "2ac18a840597ec3f3389253be9f185ff745c3cad57c421b2689ac3dac7cc7965",
+  "alert": {
+   "id": "70a90fb2-4163-579c-8ccf-3f3af4dddbbb",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:01:29.661Z",
+  "rule": {
+   "id": "notes-96-ua2-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-26T19:02:29.758175844Z",
+  "data": {
+   "severity": "high",
+   "service.name": "notes96-theta",
+   "p95_latency_ms": 3176.75
+  },
+  "group_hash": "2ac18a840597ec3f3389253be9f185ff745c3cad57c421b2689ac3dac7cc7965",
+  "alert": {
+   "id": "70a90fb2-4163-579c-8ccf-3f3af4dddbbb",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:02:29.676Z",
+  "rule": {
+   "id": "notes-96-ua2-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-26T19:03:29.786643831Z",
+  "data": {
+   "severity": "high",
+   "service.name": "notes96-theta",
+   "p95_latency_ms": 3176.75
+  },
+  "group_hash": "2ac18a840597ec3f3389253be9f185ff745c3cad57c421b2689ac3dac7cc7965",
+  "alert": {
+   "id": "70a90fb2-4163-579c-8ccf-3f3af4dddbbb",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:03:29.690Z",
+  "rule": {
+   "id": "notes-96-ua2-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-26T19:04:29.787717318Z",
+  "data": {
+   "severity": "high",
+   "service.name": "notes96-theta",
+   "p95_latency_ms": 2758.0499999999997
+  },
+  "group_hash": "2ac18a840597ec3f3389253be9f185ff745c3cad57c421b2689ac3dac7cc7965",
+  "alert": {
+   "id": "70a90fb2-4163-579c-8ccf-3f3af4dddbbb",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-26T19:04:29.700Z",
+  "rule": {
+   "id": "notes-96-ua2-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "@timestamp": "2026-12-26T19:05:29.804785013Z",
+  "data": {},
+  "group_hash": "2ac18a840597ec3f3389253be9f185ff745c3cad57c421b2689ac3dac7cc7965",
+  "alert": {
+   "id": "70a90fb2-4163-579c-8ccf-3f3af4dddbbb",
+   "status": "inactive"
+  },
+  "scheduled_timestamp": "2026-12-26T19:05:29.714Z",
+  "rule": {
+   "id": "notes-96-ua2-main",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "recovered"
+ }
+]

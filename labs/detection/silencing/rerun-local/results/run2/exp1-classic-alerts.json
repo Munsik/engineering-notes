@@ -1,0 +1,512 @@
+[
+ {
+  "kibana.alert.url": "/app/r?l=DISCOVER_APP_LOCATOR&v=9.6.0&lz=N4IgLglgtgpgSgQwHYHMYgFygGYCcD2UmIATAAwkBsAtAIwnVUAqtAHBgCy0YDMJAdFQCcALRAAacPmLkqdBszacevAcLEBfSQEcArjFwBPTKBgBnbQBtiAMTgB5ALIACJPjDnqQmroQNLCGDOAD7OAMpMAIJMYc4ADkIArAD6AR5IAMaGyVBmzgC8zgAKAKJwAMIlAHJMAJIAMiUAFGkwmdm54s5JAJTOAEIAms5mBgBuEBkw%2FEgIsCHOAOoAEmUl8UmpgW1ZOXkAfM7kZGQgWiAQZpGWBmBw5rqWYGaYYLj6GkA%3D%3D%3D",
+  "kibana.alert.reason": "Document count is 0 in the last 2m for notes96-alpha. Alert when greater than 0.",
+  "kibana.alert.title": "rule 'notes-96 ua2 classic esql latency' recovered",
+  "kibana.alert.evaluation.conditions": "Query did NOT match documents for group \"notes96-alpha\"",
+  "kibana.alert.evaluation.value": "0",
+  "kibana.alert.evaluation.threshold": 0,
+  "kibana.alert.grouping": {
+   "service": {
+    "name": "notes96-alpha"
+   }
+  },
+  "service.name": [
+   "notes96-alpha"
+  ],
+  "kibana.alert.rule.category": "Elasticsearch query",
+  "kibana.alert.rule.consumer": "stackAlerts",
+  "kibana.alert.rule.execution.uuid": "d0fbc8a7-f482-4bde-a320-9f02778d6647",
+  "kibana.alert.rule.name": "notes-96 ua2 classic esql latency",
+  "kibana.alert.rule.parameters": {
+   "searchType": "esqlQuery",
+   "esqlQuery": {
+    "esql": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+   },
+   "timeField": "@timestamp",
+   "timeWindowSize": 2,
+   "timeWindowUnit": "m",
+   "threshold": [
+    0
+   ],
+   "thresholdComparator": ">",
+   "size": 100,
+   "groupBy": "row",
+   "excludeHitsFromPreviousRun": true,
+   "aggType": "count"
+  },
+  "kibana.alert.rule.producer": "stackAlerts",
+  "kibana.alert.rule.revision": 0,
+  "kibana.alert.rule.rule_type_id": ".es-query",
+  "kibana.alert.rule.tags": [
+   "notes-96"
+  ],
+  "kibana.alert.rule.uuid": "notes-96-ua2-classic",
+  "kibana.space_ids": [
+   "default"
+  ],
+  "@timestamp": "2026-12-26T18:47:32.295Z",
+  "event.action": "close",
+  "event.kind": "signal",
+  "kibana.alert.rule.execution.timestamp": "2026-12-26T18:47:32.295Z",
+  "kibana.alert.action_group": "recovered",
+  "kibana.alert.flapping": false,
+  "kibana.alert.flapping_history": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "kibana.alert.instance.id": "notes96-alpha",
+  "kibana.alert.maintenance_window_ids": [],
+  "kibana.alert.maintenance_window_names": [],
+  "kibana.alert.consecutive_matches": 0,
+  "kibana.alert.pending_recovered_count": 0,
+  "kibana.alert.muted": false,
+  "kibana.alert.snoozed": false,
+  "kibana.alert.status": "recovered",
+  "kibana.alert.uuid": "3e70fc21-e063-48fc-bf28-6fbe82121222",
+  "kibana.alert.tracked": true,
+  "kibana.alert.workflow_status": "open",
+  "kibana.alert.duration.us": 1560428000,
+  "kibana.alert.start": "2026-12-26T18:17:31.816Z",
+  "kibana.alert.time_range": {
+   "gte": "2026-12-26T18:17:31.816Z",
+   "lte": "2026-12-26T18:43:32.244Z"
+  },
+  "kibana.version": "9.6.0",
+  "tags": [
+   "notes-96"
+  ],
+  "kibana.alert.state": {
+   "dateStart": "2026-12-26T18:40:32.271Z",
+   "dateEnd": "2026-12-26T18:42:32.271Z"
+  },
+  "kibana.alert.previous_action_group": "recovered",
+  "kibana.alert.end": "2026-12-26T18:43:32.244Z"
+ },
+ {
+  "kibana.alert.url": "/app/r?l=DISCOVER_APP_LOCATOR&v=9.6.0&lz=N4IgLglgtgpgSgQwHYHMYgFygGYCcD2UmIATAAwkBsAtAIwnVUAqtAHBgCy0YDMJAdFQCcALRAAacPmLkqdBszacevAcLEBfSQEcArjFwBPTKBgBnbQBtiAMTgB5ALIACJPjDnqQmroQNLCGDOAD7OAMpMAIJMYc4ADkIArAD6AR5IAMaGyVBmzgC8zgAKAKJwAMIlAHJMAJIAMiUAFGkwmdm54s5JAJTOAEIAms5mBgBuEBkw%2FEgIsCHOAOoAEmUl8UmpgW1ZOXkAfM7kZGQgWiAQZpGWBmBw5rqWYGaYYLj6GkA%3D%3D%3D",
+  "kibana.alert.reason": "Document count is 0 in the last 2m for notes96-beta. Alert when greater than 0.",
+  "kibana.alert.title": "rule 'notes-96 ua2 classic esql latency' recovered",
+  "kibana.alert.evaluation.conditions": "Query did NOT match documents for group \"notes96-beta\"",
+  "kibana.alert.evaluation.value": "0",
+  "kibana.alert.evaluation.threshold": 0,
+  "kibana.alert.grouping": {
+   "service": {
+    "name": "notes96-beta"
+   }
+  },
+  "service.name": [
+   "notes96-beta"
+  ],
+  "kibana.alert.rule.category": "Elasticsearch query",
+  "kibana.alert.rule.consumer": "stackAlerts",
+  "kibana.alert.rule.execution.uuid": "d0fbc8a7-f482-4bde-a320-9f02778d6647",
+  "kibana.alert.rule.name": "notes-96 ua2 classic esql latency",
+  "kibana.alert.rule.parameters": {
+   "searchType": "esqlQuery",
+   "esqlQuery": {
+    "esql": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+   },
+   "timeField": "@timestamp",
+   "timeWindowSize": 2,
+   "timeWindowUnit": "m",
+   "threshold": [
+    0
+   ],
+   "thresholdComparator": ">",
+   "size": 100,
+   "groupBy": "row",
+   "excludeHitsFromPreviousRun": true,
+   "aggType": "count"
+  },
+  "kibana.alert.rule.producer": "stackAlerts",
+  "kibana.alert.rule.revision": 0,
+  "kibana.alert.rule.rule_type_id": ".es-query",
+  "kibana.alert.rule.tags": [
+   "notes-96"
+  ],
+  "kibana.alert.rule.uuid": "notes-96-ua2-classic",
+  "kibana.space_ids": [
+   "default"
+  ],
+  "@timestamp": "2026-12-26T18:47:32.295Z",
+  "event.action": "close",
+  "event.kind": "signal",
+  "kibana.alert.rule.execution.timestamp": "2026-12-26T18:47:32.295Z",
+  "kibana.alert.action_group": "recovered",
+  "kibana.alert.flapping": false,
+  "kibana.alert.flapping_history": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "kibana.alert.instance.id": "notes96-beta",
+  "kibana.alert.maintenance_window_ids": [],
+  "kibana.alert.maintenance_window_names": [],
+  "kibana.alert.consecutive_matches": 0,
+  "kibana.alert.pending_recovered_count": 0,
+  "kibana.alert.muted": false,
+  "kibana.alert.snoozed": false,
+  "kibana.alert.status": "recovered",
+  "kibana.alert.uuid": "0b2be2a4-157a-4fab-8883-79712d9562af",
+  "kibana.alert.tracked": true,
+  "kibana.alert.workflow_status": "open",
+  "kibana.alert.duration.us": 1560428000,
+  "kibana.alert.start": "2026-12-26T18:17:31.816Z",
+  "kibana.alert.time_range": {
+   "gte": "2026-12-26T18:17:31.816Z",
+   "lte": "2026-12-26T18:43:32.244Z"
+  },
+  "kibana.version": "9.6.0",
+  "tags": [
+   "notes-96"
+  ],
+  "kibana.alert.state": {
+   "dateStart": "2026-12-26T18:40:32.271Z",
+   "dateEnd": "2026-12-26T18:42:32.271Z"
+  },
+  "kibana.alert.previous_action_group": "recovered",
+  "kibana.alert.end": "2026-12-26T18:43:32.244Z"
+ },
+ {
+  "kibana.alert.url": "/app/r?l=DISCOVER_APP_LOCATOR&v=9.6.0&lz=N4IgLglgtgpgSgQwHYHMYgFygGYCcD2UmIATAAwkBsAtAIwnVUAqtAHBgCy0YDMJAdFQCcALRAAacPmLkqdBszacevAcLEBfSQEcArjFwBPTKBgBnbQBtiAMTgB5ALIACJPjDnqQmroQNLCGDOAD7OAMpMAIJMYc4ADkIArAD6AR5IAMaGyVBmzgC8zgAKAKJwAMIlAHJMAJIAMiUAFGkwmdm54s5JAJTOAEIAms5mBgBuEBkw%2FEgIsCHOAOoAEmUl8UmpgW1ZOXkAfM7kZGQgWiAQZpGWBmBw5rqWYGaYYLj6GkA%3D%3D%3D",
+  "kibana.alert.reason": "Document count is 0 in the last 2m for notes96-eps. Alert when greater than 0.",
+  "kibana.alert.title": "rule 'notes-96 ua2 classic esql latency' recovered",
+  "kibana.alert.evaluation.conditions": "Query did NOT match documents for group \"notes96-eps\"",
+  "kibana.alert.evaluation.value": "0",
+  "kibana.alert.evaluation.threshold": 0,
+  "kibana.alert.grouping": {
+   "service": {
+    "name": "notes96-eps"
+   }
+  },
+  "service.name": [
+   "notes96-eps"
+  ],
+  "kibana.alert.rule.category": "Elasticsearch query",
+  "kibana.alert.rule.consumer": "stackAlerts",
+  "kibana.alert.rule.execution.uuid": "d0fbc8a7-f482-4bde-a320-9f02778d6647",
+  "kibana.alert.rule.name": "notes-96 ua2 classic esql latency",
+  "kibana.alert.rule.parameters": {
+   "searchType": "esqlQuery",
+   "esqlQuery": {
+    "esql": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+   },
+   "timeField": "@timestamp",
+   "timeWindowSize": 2,
+   "timeWindowUnit": "m",
+   "threshold": [
+    0
+   ],
+   "thresholdComparator": ">",
+   "size": 100,
+   "groupBy": "row",
+   "excludeHitsFromPreviousRun": true,
+   "aggType": "count"
+  },
+  "kibana.alert.rule.producer": "stackAlerts",
+  "kibana.alert.rule.revision": 0,
+  "kibana.alert.rule.rule_type_id": ".es-query",
+  "kibana.alert.rule.tags": [
+   "notes-96"
+  ],
+  "kibana.alert.rule.uuid": "notes-96-ua2-classic",
+  "kibana.space_ids": [
+   "default"
+  ],
+  "@timestamp": "2026-12-26T18:47:32.295Z",
+  "event.action": "close",
+  "event.kind": "signal",
+  "kibana.alert.rule.execution.timestamp": "2026-12-26T18:47:32.295Z",
+  "kibana.alert.action_group": "recovered",
+  "kibana.alert.flapping": false,
+  "kibana.alert.flapping_history": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "kibana.alert.instance.id": "notes96-eps",
+  "kibana.alert.maintenance_window_ids": [],
+  "kibana.alert.maintenance_window_names": [],
+  "kibana.alert.consecutive_matches": 0,
+  "kibana.alert.pending_recovered_count": 0,
+  "kibana.alert.muted": false,
+  "kibana.alert.snoozed": false,
+  "kibana.alert.status": "recovered",
+  "kibana.alert.uuid": "e0d2fe0d-58c4-40f4-acce-9e550e0333f5",
+  "kibana.alert.tracked": true,
+  "kibana.alert.workflow_status": "open",
+  "kibana.alert.duration.us": 1560428000,
+  "kibana.alert.start": "2026-12-26T18:17:31.816Z",
+  "kibana.alert.time_range": {
+   "gte": "2026-12-26T18:17:31.816Z",
+   "lte": "2026-12-26T18:43:32.244Z"
+  },
+  "kibana.version": "9.6.0",
+  "tags": [
+   "notes-96"
+  ],
+  "kibana.alert.state": {
+   "dateStart": "2026-12-26T18:40:32.271Z",
+   "dateEnd": "2026-12-26T18:42:32.271Z"
+  },
+  "kibana.alert.previous_action_group": "recovered",
+  "kibana.alert.end": "2026-12-26T18:43:32.244Z"
+ },
+ {
+  "kibana.alert.url": "/app/r?l=DISCOVER_APP_LOCATOR&v=9.6.0&lz=N4IgLglgtgpgSgQwHYHMYgFygGYCcD2UmIATAAwkBsAtAIwnVUAqtAHBgCy0YDMJAdFQCcALRAAacPmLkqdBszacevAcLEBfSQEcArjFwBPTKBgBnbQBtiAMTgB5ALIACJPjDnqQmroQNLCGDOAD7OAMpMAIJMYc4ADkIArAD6AR5IAMaGyVBmzgC8zgAKAKJwAMIlAHJMAJIAMiUAFGkwmdm54s5JAJTOAEIAms5mBgBuEBkw%2FEgIsCHOAOoAEmUl8UmpgW1ZOXkAfM7kZGQgWiAQZpGWBmBw5rqWYGaYYLj6GkA%3D%3D%3D",
+  "kibana.alert.reason": "Document count is 0 in the last 2m for notes96-gamma. Alert when greater than 0.",
+  "kibana.alert.title": "rule 'notes-96 ua2 classic esql latency' recovered",
+  "kibana.alert.evaluation.conditions": "Query did NOT match documents for group \"notes96-gamma\"",
+  "kibana.alert.evaluation.value": "0",
+  "kibana.alert.evaluation.threshold": 0,
+  "kibana.alert.grouping": {
+   "service": {
+    "name": "notes96-gamma"
+   }
+  },
+  "service.name": [
+   "notes96-gamma"
+  ],
+  "kibana.alert.rule.category": "Elasticsearch query",
+  "kibana.alert.rule.consumer": "stackAlerts",
+  "kibana.alert.rule.execution.uuid": "d0fbc8a7-f482-4bde-a320-9f02778d6647",
+  "kibana.alert.rule.name": "notes-96 ua2 classic esql latency",
+  "kibana.alert.rule.parameters": {
+   "searchType": "esqlQuery",
+   "esqlQuery": {
+    "esql": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+   },
+   "timeField": "@timestamp",
+   "timeWindowSize": 2,
+   "timeWindowUnit": "m",
+   "threshold": [
+    0
+   ],
+   "thresholdComparator": ">",
+   "size": 100,
+   "groupBy": "row",
+   "excludeHitsFromPreviousRun": true,
+   "aggType": "count"
+  },
+  "kibana.alert.rule.producer": "stackAlerts",
+  "kibana.alert.rule.revision": 0,
+  "kibana.alert.rule.rule_type_id": ".es-query",
+  "kibana.alert.rule.tags": [
+   "notes-96"
+  ],
+  "kibana.alert.rule.uuid": "notes-96-ua2-classic",
+  "kibana.space_ids": [
+   "default"
+  ],
+  "@timestamp": "2026-12-26T18:47:32.295Z",
+  "event.action": "close",
+  "event.kind": "signal",
+  "kibana.alert.rule.execution.timestamp": "2026-12-26T18:47:32.295Z",
+  "kibana.alert.action_group": "recovered",
+  "kibana.alert.flapping": false,
+  "kibana.alert.flapping_history": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "kibana.alert.instance.id": "notes96-gamma",
+  "kibana.alert.maintenance_window_ids": [],
+  "kibana.alert.maintenance_window_names": [],
+  "kibana.alert.consecutive_matches": 0,
+  "kibana.alert.pending_recovered_count": 0,
+  "kibana.alert.muted": false,
+  "kibana.alert.snoozed": false,
+  "kibana.alert.status": "recovered",
+  "kibana.alert.uuid": "e3994fe1-696b-40bb-a04e-cb25c5a1d618",
+  "kibana.alert.tracked": true,
+  "kibana.alert.workflow_status": "open",
+  "kibana.alert.duration.us": 1560428000,
+  "kibana.alert.start": "2026-12-26T18:17:31.816Z",
+  "kibana.alert.time_range": {
+   "gte": "2026-12-26T18:17:31.816Z",
+   "lte": "2026-12-26T18:43:32.244Z"
+  },
+  "kibana.version": "9.6.0",
+  "tags": [
+   "notes-96"
+  ],
+  "kibana.alert.state": {
+   "dateStart": "2026-12-26T18:40:32.271Z",
+   "dateEnd": "2026-12-26T18:42:32.271Z"
+  },
+  "kibana.alert.previous_action_group": "recovered",
+  "kibana.alert.end": "2026-12-26T18:43:32.244Z"
+ },
+ {
+  "kibana.alert.url": "/app/r?l=DISCOVER_APP_LOCATOR&v=9.6.0&lz=N4IgLglgtgpgSgQwHYHMYgFygGYCcD2UmIATAAwkBsAtAIwnVUAqtAHBiQCwYDMJAdGTKcAWiAA04fMXJU6DZmw6VeAoaJABfSQEcArjFwBPTKBgBnHQBtiAMTgB5ALIACJPjAXqAThp6EDFYIYC4APi4AykwAgkwRLgAO3gCsAPpBnkgAxkapUOYuALwuAAoAonAAwmUAckwAkgAyZQAUGTDZufniLikAlC4AQgCaLuaGAG4QWTD8SAiwYS4A6gASFWWJKenBHTl5BQB8LuRCWpIQ5tFWhmBwFnpWYOaYYLgGmkA%3D%3D%3D",
+  "kibana.alert.reason": "Document count is 0 in the last 2m for notes96-delta. Alert when greater than 0.",
+  "kibana.alert.title": "rule 'notes-96 ua2 classic esql latency' recovered",
+  "kibana.alert.evaluation.conditions": "Query did NOT match documents for group \"notes96-delta\"",
+  "kibana.alert.evaluation.value": "0",
+  "kibana.alert.evaluation.threshold": 0,
+  "kibana.alert.grouping": {
+   "service": {
+    "name": "notes96-delta"
+   }
+  },
+  "service.name": [
+   "notes96-delta"
+  ],
+  "kibana.alert.rule.category": "Elasticsearch query",
+  "kibana.alert.rule.consumer": "stackAlerts",
+  "kibana.alert.rule.execution.uuid": "9e4b4437-16db-4370-8300-ddb72541581f",
+  "kibana.alert.rule.name": "notes-96 ua2 classic esql latency",
+  "kibana.alert.rule.parameters": {
+   "searchType": "esqlQuery",
+   "esqlQuery": {
+    "esql": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+   },
+   "timeField": "@timestamp",
+   "timeWindowSize": 2,
+   "timeWindowUnit": "m",
+   "threshold": [
+    0
+   ],
+   "thresholdComparator": ">",
+   "size": 100,
+   "groupBy": "row",
+   "excludeHitsFromPreviousRun": true,
+   "aggType": "count"
+  },
+  "kibana.alert.rule.producer": "stackAlerts",
+  "kibana.alert.rule.revision": 0,
+  "kibana.alert.rule.rule_type_id": ".es-query",
+  "kibana.alert.rule.tags": [
+   "notes-96"
+  ],
+  "kibana.alert.rule.uuid": "notes-96-ua2-classic",
+  "kibana.space_ids": [
+   "default"
+  ],
+  "@timestamp": "2026-12-26T18:46:32.285Z",
+  "event.action": "close",
+  "event.kind": "signal",
+  "kibana.alert.rule.execution.timestamp": "2026-12-26T18:46:32.285Z",
+  "kibana.alert.action_group": "recovered",
+  "kibana.alert.flapping": false,
+  "kibana.alert.flapping_history": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "kibana.alert.instance.id": "notes96-delta",
+  "kibana.alert.maintenance_window_ids": [],
+  "kibana.alert.maintenance_window_names": [],
+  "kibana.alert.consecutive_matches": 0,
+  "kibana.alert.pending_recovered_count": 0,
+  "kibana.alert.muted": false,
+  "kibana.alert.snoozed": false,
+  "kibana.alert.status": "recovered",
+  "kibana.alert.uuid": "21942cd1-d03e-45bd-8ae3-61142e1a09d2",
+  "kibana.alert.tracked": false,
+  "kibana.alert.workflow_status": "open",
+  "kibana.alert.duration.us": 540144000,
+  "kibana.alert.start": "2026-12-26T18:17:31.816Z",
+  "kibana.alert.time_range": {
+   "gte": "2026-12-26T18:17:31.816Z",
+   "lte": "2026-12-26T18:26:31.960Z"
+  },
+  "kibana.version": "9.6.0",
+  "tags": [
+   "notes-96"
+  ],
+  "kibana.alert.state": {
+   "dateStart": "2026-12-26T18:23:31.987Z",
+   "dateEnd": "2026-12-26T18:25:31.987Z"
+  },
+  "kibana.alert.previous_action_group": "recovered",
+  "kibana.alert.end": "2026-12-26T18:26:31.960Z"
+ }
+]

@@ -1,0 +1,3084 @@
+[
+ {
+  "@timestamp": "2026-12-26T17:23:56.068Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:23:56.068Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "6d760687-93e1-435c-aee2-1abf8bcca462"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:23:54.387Z",
+    "schedule_delay": 1681000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:23:56.099Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:23:56.068Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:23:56.099Z",
+   "duration": "31000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "6d760687-93e1-435c-aee2-1abf8bcca462",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 5,
+       "claim_to_start_duration_ms": 20,
+       "total_run_duration_ms": 51,
+       "prepare_rule_duration_ms": 17,
+       "rule_type_run_duration_ms": 5,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 4,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:23:54.387Z",
+    "schedule_delay": 1681000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:24:56.107Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:24:56.107Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "893141d0-1e23-4e1d-bd13-6267ae957f6b"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:24:54.387Z",
+    "schedule_delay": 1720000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:24:56.149Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:24:56.107Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:24:56.148Z",
+   "duration": "41000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "893141d0-1e23-4e1d-bd13-6267ae957f6b",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 4,
+       "claim_to_start_duration_ms": 33,
+       "total_run_duration_ms": 74,
+       "prepare_rule_duration_ms": 21,
+       "rule_type_run_duration_ms": 4,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 1,
+       "process_rule_duration_ms": 9,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:24:54.387Z",
+    "schedule_delay": 1720000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:25:56.107Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:25:56.107Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "f6f66609-e672-421d-9111-84351719fb59"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:25:54.387Z",
+    "schedule_delay": 1720000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:25:56.158Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:25:56.107Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:25:56.158Z",
+   "duration": "51000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "f6f66609-e672-421d-9111-84351719fb59",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 2,
+       "claim_to_start_duration_ms": 19,
+       "total_run_duration_ms": 70,
+       "prepare_rule_duration_ms": 21,
+       "rule_type_run_duration_ms": 4,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 1,
+       "process_rule_duration_ms": 4,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:25:54.387Z",
+    "schedule_delay": 1720000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:26:56.133Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:26:56.133Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "9c60b660-1c27-4a0f-abf6-1e7d9eec4cb8"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:26:54.387Z",
+    "schedule_delay": 1746000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:26:56.175Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:26:56.133Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:26:56.175Z",
+   "duration": "42000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "9c60b660-1c27-4a0f-abf6-1e7d9eec4cb8",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 3,
+       "claim_to_start_duration_ms": 27,
+       "total_run_duration_ms": 68,
+       "prepare_rule_duration_ms": 16,
+       "rule_type_run_duration_ms": 5,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 3,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:26:54.387Z",
+    "schedule_delay": 1746000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:27:56.143Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:27:56.143Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "5b19adfe-9500-4817-b8e0-a5129bef36c3"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:27:54.387Z",
+    "schedule_delay": 1756000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:27:56.182Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:27:56.143Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:27:56.182Z",
+   "duration": "39000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "5b19adfe-9500-4817-b8e0-a5129bef36c3",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 8,
+       "claim_to_start_duration_ms": 23,
+       "total_run_duration_ms": 62,
+       "prepare_rule_duration_ms": 14,
+       "rule_type_run_duration_ms": 8,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 1,
+       "process_rule_duration_ms": 3,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:27:54.387Z",
+    "schedule_delay": 1756000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:28:56.159Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:28:56.159Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "ce15eeaf-7dea-4351-8cfb-864631bf9095"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:28:54.387Z",
+    "schedule_delay": 1772000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:28:56.189Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:28:56.159Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:28:56.189Z",
+   "duration": "30000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "ce15eeaf-7dea-4351-8cfb-864631bf9095",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 3,
+       "claim_to_start_duration_ms": 26,
+       "total_run_duration_ms": 56,
+       "prepare_rule_duration_ms": 15,
+       "rule_type_run_duration_ms": 3,
+       "process_alerts_duration_ms": 1,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 3,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:28:54.387Z",
+    "schedule_delay": 1772000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:29:56.187Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:29:56.187Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "be83777d-e2b9-476a-a717-e892d5a6fdfa"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:29:54.387Z",
+    "schedule_delay": 1800000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:29:56.238Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:29:56.187Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:29:56.238Z",
+   "duration": "51000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "be83777d-e2b9-476a-a717-e892d5a6fdfa",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 9,
+       "claim_to_start_duration_ms": 27,
+       "total_run_duration_ms": 77,
+       "prepare_rule_duration_ms": 20,
+       "rule_type_run_duration_ms": 10,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 6,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:29:54.387Z",
+    "schedule_delay": 1800000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:30:56.206Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:30:56.206Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "4e44e057-b34a-4980-9761-77e4896926fa"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:30:54.387Z",
+    "schedule_delay": 1819000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:30:56.240Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:30:56.206Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:30:56.240Z",
+   "duration": "34000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "4e44e057-b34a-4980-9761-77e4896926fa",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 2,
+       "claim_to_start_duration_ms": 25,
+       "total_run_duration_ms": 59,
+       "prepare_rule_duration_ms": 20,
+       "rule_type_run_duration_ms": 3,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 3,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:30:54.387Z",
+    "schedule_delay": 1819000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:31:56.218Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:31:56.218Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "94e84740-d045-412e-a3b1-fbc99643abfa"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:31:54.387Z",
+    "schedule_delay": 1831000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:31:56.265Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:31:56.218Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:31:56.265Z",
+   "duration": "47000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "94e84740-d045-412e-a3b1-fbc99643abfa",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 3,
+       "claim_to_start_duration_ms": 25,
+       "total_run_duration_ms": 72,
+       "prepare_rule_duration_ms": 24,
+       "rule_type_run_duration_ms": 4,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 8,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:31:54.387Z",
+    "schedule_delay": 1831000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:32:56.233Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:32:56.233Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "d593e903-2e0b-4384-a158-3cd406d696c7"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:32:54.387Z",
+    "schedule_delay": 1846000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:32:56.302Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:32:56.233Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:32:56.302Z",
+   "duration": "69000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "d593e903-2e0b-4384-a158-3cd406d696c7",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 9,
+       "claim_to_start_duration_ms": 26,
+       "total_run_duration_ms": 95,
+       "prepare_rule_duration_ms": 16,
+       "rule_type_run_duration_ms": 9,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 1,
+       "process_rule_duration_ms": 25,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:32:54.387Z",
+    "schedule_delay": 1846000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:33:56.221Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:33:56.221Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "7052b25e-9e16-4354-a8d0-e5cb9dba61c7"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:33:54.387Z",
+    "schedule_delay": 1834000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:33:56.258Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:33:56.221Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:33:56.258Z",
+   "duration": "37000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "7052b25e-9e16-4354-a8d0-e5cb9dba61c7",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 7,
+       "claim_to_start_duration_ms": 17,
+       "total_run_duration_ms": 53,
+       "prepare_rule_duration_ms": 22,
+       "rule_type_run_duration_ms": 9,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 3,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:33:54.387Z",
+    "schedule_delay": 1834000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:34:56.263Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:34:56.263Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "b707e515-5cfc-48be-884b-e0ecc7ab7fbd"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:34:54.387Z",
+    "schedule_delay": 1876000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:34:56.303Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:34:56.263Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:34:56.303Z",
+   "duration": "40000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "b707e515-5cfc-48be-884b-e0ecc7ab7fbd",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 4,
+       "claim_to_start_duration_ms": 27,
+       "total_run_duration_ms": 67,
+       "prepare_rule_duration_ms": 13,
+       "rule_type_run_duration_ms": 4,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 4,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:34:54.387Z",
+    "schedule_delay": 1876000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:35:56.271Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:35:56.271Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "0d80e287-05b4-40a5-a11b-0f6ed7595619"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:35:54.387Z",
+    "schedule_delay": 1884000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:35:56.305Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:35:56.271Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:35:56.305Z",
+   "duration": "34000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "0d80e287-05b4-40a5-a11b-0f6ed7595619",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 2,
+       "claim_to_start_duration_ms": 25,
+       "total_run_duration_ms": 58,
+       "prepare_rule_duration_ms": 22,
+       "rule_type_run_duration_ms": 3,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 3,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:35:54.387Z",
+    "schedule_delay": 1884000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:36:56.285Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:36:56.285Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "d5c20ef7-4743-4a9f-8a3c-be860bb77180"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:36:54.387Z",
+    "schedule_delay": 1898000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:36:56.322Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:36:56.285Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:36:56.322Z",
+   "duration": "37000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "d5c20ef7-4743-4a9f-8a3c-be860bb77180",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 4,
+       "claim_to_start_duration_ms": 25,
+       "total_run_duration_ms": 62,
+       "prepare_rule_duration_ms": 15,
+       "rule_type_run_duration_ms": 5,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 4,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:36:54.387Z",
+    "schedule_delay": 1898000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:37:56.295Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:37:56.295Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "82381acd-d212-4433-92df-aec837f71945"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:37:54.387Z",
+    "schedule_delay": 1908000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:37:56.334Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:37:56.295Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:37:56.334Z",
+   "duration": "39000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "82381acd-d212-4433-92df-aec837f71945",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 2,
+       "claim_to_start_duration_ms": 23,
+       "total_run_duration_ms": 62,
+       "prepare_rule_duration_ms": 20,
+       "rule_type_run_duration_ms": 3,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 4,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:37:54.387Z",
+    "schedule_delay": 1908000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:38:56.315Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:38:56.315Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "2015ed6b-3ec3-4e50-b9a3-cac5e257ff06"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:38:54.387Z",
+    "schedule_delay": 1928000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:38:56.347Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:38:56.315Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:38:56.347Z",
+   "duration": "32000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "2015ed6b-3ec3-4e50-b9a3-cac5e257ff06",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 3,
+       "claim_to_start_duration_ms": 26,
+       "total_run_duration_ms": 58,
+       "prepare_rule_duration_ms": 15,
+       "rule_type_run_duration_ms": 4,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 5,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:38:54.387Z",
+    "schedule_delay": 1928000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:39:56.321Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:39:56.320Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "d55097b4-de7d-490c-95eb-5168f2686975"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:39:54.387Z",
+    "schedule_delay": 1933000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:39:56.355Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:39:56.320Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:39:56.355Z",
+   "duration": "35000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "d55097b4-de7d-490c-95eb-5168f2686975",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 3,
+       "claim_to_start_duration_ms": 22,
+       "total_run_duration_ms": 56,
+       "prepare_rule_duration_ms": 12,
+       "rule_type_run_duration_ms": 3,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 3,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:39:54.387Z",
+    "schedule_delay": 1933000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:40:56.349Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:40:56.349Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "a30a060f-69b0-4d3e-8592-b7f6d61feaa2"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:40:54.387Z",
+    "schedule_delay": 1962000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:40:56.385Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:40:56.349Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:40:56.385Z",
+   "duration": "36000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "a30a060f-69b0-4d3e-8592-b7f6d61feaa2",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 3,
+       "claim_to_start_duration_ms": 26,
+       "total_run_duration_ms": 62,
+       "prepare_rule_duration_ms": 21,
+       "rule_type_run_duration_ms": 3,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 1,
+       "process_rule_duration_ms": 3,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:40:54.387Z",
+    "schedule_delay": 1962000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:41:56.360Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:41:56.360Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "5be5a458-40b1-424c-b0af-57ade828e367"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:41:54.387Z",
+    "schedule_delay": 1973000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:41:56.412Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:41:56.360Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:41:56.412Z",
+   "duration": "52000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "5be5a458-40b1-424c-b0af-57ade828e367",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 8,
+       "claim_to_start_duration_ms": 21,
+       "total_run_duration_ms": 73,
+       "prepare_rule_duration_ms": 20,
+       "rule_type_run_duration_ms": 10,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 7,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:41:54.387Z",
+    "schedule_delay": 1973000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:42:56.389Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:42:56.389Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "e543da76-b7a9-4830-85cb-a1be493d2be4"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:42:54.387Z",
+    "schedule_delay": 2002000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:42:56.424Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:42:56.389Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:42:56.424Z",
+   "duration": "35000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "e543da76-b7a9-4830-85cb-a1be493d2be4",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 3,
+       "claim_to_start_duration_ms": 25,
+       "total_run_duration_ms": 60,
+       "prepare_rule_duration_ms": 15,
+       "rule_type_run_duration_ms": 3,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 4,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:42:54.387Z",
+    "schedule_delay": 2002000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:43:56.394Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:43:56.394Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "213d1133-0cb5-4c3f-8538-fe2e4e01f9dc"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:43:54.387Z",
+    "schedule_delay": 2007000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:43:56.434Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:43:56.394Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:43:56.434Z",
+   "duration": "40000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "213d1133-0cb5-4c3f-8538-fe2e4e01f9dc",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 2,
+       "claim_to_start_duration_ms": 23,
+       "total_run_duration_ms": 62,
+       "prepare_rule_duration_ms": 25,
+       "rule_type_run_duration_ms": 3,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 3,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:43:54.387Z",
+    "schedule_delay": 2007000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:44:56.418Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:44:56.418Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "eb5e26da-a4b5-44be-afc6-1481e57a7e80"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:44:54.387Z",
+    "schedule_delay": 2031000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:44:56.452Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:44:56.418Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:44:56.452Z",
+   "duration": "34000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "eb5e26da-a4b5-44be-afc6-1481e57a7e80",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 4,
+       "claim_to_start_duration_ms": 23,
+       "total_run_duration_ms": 57,
+       "prepare_rule_duration_ms": 15,
+       "rule_type_run_duration_ms": 6,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 3,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:44:54.387Z",
+    "schedule_delay": 2031000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:45:56.431Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:45:56.431Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "e78fda32-b4f4-414c-8771-a7bfdf5a96c1"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:45:54.387Z",
+    "schedule_delay": 2044000000
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts"
+  },
+  "message": "rule execution start: \"notes-96-ua2-classic\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T17:45:56.460Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "stackAlerts"
+   ],
+   "start": "2026-12-26T17:45:56.431Z",
+   "outcome": "success",
+   "end": "2026-12-26T17:45:56.459Z",
+   "duration": "28000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": ".es-query",
+     "consumer": "stackAlerts",
+     "execution": {
+      "uuid": "e78fda32-b4f4-414c-8771-a7bfdf5a96c1",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 1,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 2,
+       "claim_to_start_duration_ms": 25,
+       "total_run_duration_ms": 53,
+       "prepare_rule_duration_ms": 15,
+       "rule_type_run_duration_ms": 2,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 3,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "notes-96-ua2-classic",
+     "type_id": ".es-query"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T17:45:54.387Z",
+    "schedule_delay": 2044000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "b9cd4a1e-6643-43b2-bdcc-ba46390a8a06",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "notes-96-ua2-classic",
+   "license": "basic",
+   "category": ".es-query",
+   "ruleset": "stackAlerts",
+   "name": "notes-96 ua2 classic esql latency"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: .es-query:notes-96-ua2-classic: 'notes-96 ua2 classic esql latency'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ }
+]

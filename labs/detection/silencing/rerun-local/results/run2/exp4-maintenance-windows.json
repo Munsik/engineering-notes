@@ -1,0 +1,97 @@
+{
+ "page": 1,
+ "per_page": 10,
+ "total": 3,
+ "maintenanceWindows": [
+  {
+   "id": "2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+   "title": "notes-96 ua4 recovery scope",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T19:52:00.000Z",
+     "duration": "14m"
+    }
+   },
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T19:46:04.395Z",
+   "updated_at": "2026-12-26T19:46:04.395Z",
+   "status": "archived",
+   "scope": {
+    "alerting": {
+     "enabled": true,
+     "query": {
+      "kql": "kibana.alert.rule.tags: \"notes-96\" and (kibana.alert.instance.id: \"notes96-mw1\" or kibana.alert.instance.id: \"notes96-mw2\")"
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-mw1\" or data.service.name: \"notes96-mw2\" or group_hash: \"f33f15518e3c173ea6fafe17983b66f9869bcb5fac7a556971003c1aa2c5169f\""
+     }
+    }
+   }
+  },
+  {
+   "id": "0a4a910e-4952-4fb5-bc10-8d29fed7052e",
+   "title": "notes-96 zeta theta maintenance",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T18:54:00.000Z",
+     "duration": "8m"
+    }
+   },
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T18:48:00.189Z",
+   "updated_at": "2026-12-26T18:48:00.189Z",
+   "status": "archived",
+   "scope": {
+    "alerting": {
+     "enabled": true,
+     "query": {
+      "kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: (\"notes96-zeta\" or \"notes96-theta\")"
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: (\"notes96-zeta\" or \"notes96-theta\")"
+     }
+    }
+   }
+  },
+  {
+   "id": "57c5ccfe-7ef0-45f8-9362-88e64e33f5e0",
+   "title": "notes-96 gamma maintenance",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T18:27:00.000Z",
+     "duration": "4m"
+    }
+   },
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T18:24:49.955Z",
+   "updated_at": "2026-12-26T18:24:49.955Z",
+   "status": "archived",
+   "scope": {
+    "alerting": {
+     "enabled": true,
+     "query": {
+      "kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: \"notes96-gamma\""
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-gamma\""
+     }
+    }
+   }
+  }
+ ]
+}

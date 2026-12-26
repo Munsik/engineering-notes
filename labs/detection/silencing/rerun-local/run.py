@@ -61,13 +61,13 @@ def call(method, path, body=None, ndjson=None, expect_ok=True):
     except ValueError:
         resp = r.text
     big = path.endswith("_bulk?refresh=true")
-    if "_search" in path and isinstance(resp, dict):
-        resp = {"hits": len(resp.get("hits", {}).get("hits", [])), "status": r.status_code} if "ignore_unavailable" in path else resp
+    logged = resp
+    if big and isinstance(resp, dict):
+        logged = {"errors": resp.get("errors"), "items": len(resp.get("items", []))}
+    elif "ignore_unavailable" in path and isinstance(resp, dict):
+        logged = {"hits": len(resp.get("hits", {}).get("hits", []))}
     LOG.append({"at": now().isoformat(timespec="milliseconds"), "method": method, "path": path,
-                "status": r.status_code,
-                "body": None if big else body,
-                "response": {"errors": resp.get("errors"), "items": len(resp.get("items", []))}
-                if big and isinstance(resp, dict) else resp})
+                "status": r.status_code, "body": None if big else body, "response": logged})
     if expect_ok and not r.ok:
         save_log()
         raise RuntimeError(method, path, r.status_code, str(resp)[:400])
@@ -153,9 +153,14 @@ def latest_alert_id(rule, svc):
 
 
 def dump(index, query, name, sort="@timestamp"):
-    _, res = call("POST", index + "/_search?ignore_unavailable=true", {
-        "size": 10000, "query": query, "sort": [{sort: "asc"}]}, expect_ok=False)
-    hits = res.get("hits", {}).get("hits", []) if isinstance(res, dict) else []
+    req = {"size": 10000, "query": query}
+    if sort:
+        req["sort"] = [{sort: "asc"}]
+    _, res = call("POST", index + "/_search?ignore_unavailable=true", req, expect_ok=False)
+    if not (isinstance(res, dict) and "hits" in res):
+        save(name, {"error": res})
+        return 0
+    hits = res["hits"]["hits"]
     save(name, [h["_source"] for h in hits])
     return len(hits)
 
@@ -233,7 +238,7 @@ def collect(name, t, notify_prefix, rules, meta):
     save(name + "-meta", meta)
     dump(".rule-events", {"bool": {"filter": [{"terms": {"rule.id": rules}}, since(t)]}}, name + "-rule-events")
     dump(".alert-actions", since(t), name + "-alert-actions")
-    dump(notify_prefix + "-notify", {"match_all": {}}, name + "-notify", sort="executed_at")
+    dump(notify_prefix + "-notify", {"match_all": {}}, name + "-notify", sort=None)
     dump(".kibana-event-log-*", {"bool": {"filter": [{"term": {"event.provider": "alerting"}}, since(t)]}},
          name + "-classic-event-log")
     dump(".alerts-stack.alerts-default", {"match_all": {}}, name + "-classic-alerts", sort="kibana.alert.start")
@@ -375,7 +380,7 @@ def scope_compare():
     save("scope-windows", windows)
     dump(".rule-events", {"bool": {"filter": [{"term": {"rule.id": rule}}, since(t_start)]}}, "scope-rule-events")
     dump(".alert-actions", since(t_start), "scope-alert-actions")
-    dump("notes-96-sc-notify", {"match_all": {}}, "scope-notify", sort="executed_at")
+    dump("notes-96-sc-notify", {"match_all": {}}, "scope-notify", sort=None)
     save_log()
 
 

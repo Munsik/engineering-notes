@@ -1,0 +1,364 @@
+[
+ {
+  "at": "2026-12-26T19:38:46+00:00",
+  "after": "ctl indefinite",
+  "old": {
+   "took": 28,
+   "is_partial": false,
+   "completion_time_in_millis": 1798313926265,
+   "documents_found": 5,
+   "values_loaded": 22,
+   "rows_emitted": 28,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 1413168,
+   "driver_nanos": 1471542,
+   "start_time_in_millis": 1798313926237,
+   "expiration_time_in_millis": 1798745926249,
+   "columns": [
+    {
+     "name": "last_at",
+     "type": "date"
+    },
+    {
+     "name": "acks",
+     "type": "long"
+    },
+    {
+     "name": "unacks",
+     "type": "long"
+    },
+    {
+     "name": "snooze_until",
+     "type": "date"
+    },
+    {
+     "name": "group_hash",
+     "type": "keyword"
+    },
+    {
+     "name": "rule_id",
+     "type": "keyword"
+    }
+   ],
+   "values": [
+    [
+     "2026-12-26T19:15:21.816Z",
+     0,
+     0,
+     "2026-12-26T20:15:23.000Z",
+     "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+     "notes-96-ua3-main"
+    ]
+   ]
+  },
+  "new": {
+   "took": 29,
+   "is_partial": false,
+   "completion_time_in_millis": 1798313926304,
+   "documents_found": 5,
+   "values_loaded": 22,
+   "rows_emitted": 44,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 789459,
+   "driver_nanos": 774209,
+   "start_time_in_millis": 1798313926275,
+   "expiration_time_in_millis": 1798745926249,
+   "columns": [
+    {
+     "name": "acks",
+     "type": "long"
+    },
+    {
+     "name": "unacks",
+     "type": "long"
+    },
+    {
+     "name": "snooze_until",
+     "type": "date"
+    },
+    {
+     "name": "last_snooze",
+     "type": "date"
+    },
+    {
+     "name": "last_unsnooze",
+     "type": "date"
+    },
+    {
+     "name": "last_indef",
+     "type": "date"
+    },
+    {
+     "name": "group_hash",
+     "type": "keyword"
+    },
+    {
+     "name": "rule_id",
+     "type": "keyword"
+    },
+    {
+     "name": "snoozed",
+     "type": "boolean"
+    }
+   ],
+   "values": [
+    [
+     0,
+     0,
+     null,
+     "2026-12-26T19:38:15.211Z",
+     null,
+     "2026-12-26T19:38:15.211Z",
+     "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+     "notes-96-ua3-main",
+     true
+    ],
+    [
+     0,
+     0,
+     "2026-12-26T20:15:23.000Z",
+     "2026-12-26T19:15:21.816Z",
+     null,
+     null,
+     "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+     "notes-96-ua3-main",
+     true
+    ]
+   ]
+  }
+ },
+ {
+  "at": "2026-12-26T19:42:34+00:00",
+  "after": "ctl unsnooze",
+  "old": {
+   "took": 9,
+   "is_partial": false,
+   "completion_time_in_millis": 1798314154281,
+   "documents_found": 6,
+   "values_loaded": 26,
+   "rows_emitted": 30,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 1141042,
+   "driver_nanos": 1148042,
+   "start_time_in_millis": 1798314154272,
+   "expiration_time_in_millis": 1798746154096,
+   "columns": [
+    {
+     "name": "last_at",
+     "type": "date"
+    },
+    {
+     "name": "acks",
+     "type": "long"
+    },
+    {
+     "name": "unacks",
+     "type": "long"
+    },
+    {
+     "name": "snooze_until",
+     "type": "date"
+    },
+    {
+     "name": "group_hash",
+     "type": "keyword"
+    },
+    {
+     "name": "rule_id",
+     "type": "keyword"
+    }
+   ],
+   "values": [
+    [
+     "2026-12-26T19:15:21.816Z",
+     0,
+     0,
+     "2026-12-26T20:15:23.000Z",
+     "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+     "notes-96-ua3-main"
+    ]
+   ]
+  },
+  "new": {
+   "took": 10,
+   "is_partial": false,
+   "completion_time_in_millis": 1798314154300,
+   "documents_found": 6,
+   "values_loaded": 26,
+   "rows_emitted": 46,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 1269250,
+   "driver_nanos": 1223748,
+   "start_time_in_millis": 1798314154290,
+   "expiration_time_in_millis": 1798746154296,
+   "columns": [
+    {
+     "name": "acks",
+     "type": "long"
+    },
+    {
+     "name": "unacks",
+     "type": "long"
+    },
+    {
+     "name": "snooze_until",
+     "type": "date"
+    },
+    {
+     "name": "last_snooze",
+     "type": "date"
+    },
+    {
+     "name": "last_unsnooze",
+     "type": "date"
+    },
+    {
+     "name": "last_indef",
+     "type": "date"
+    },
+    {
+     "name": "group_hash",
+     "type": "keyword"
+    },
+    {
+     "name": "rule_id",
+     "type": "keyword"
+    },
+    {
+     "name": "snoozed",
+     "type": "boolean"
+    }
+   ],
+   "values": [
+    [
+     0,
+     0,
+     "2026-12-26T20:15:23.000Z",
+     "2026-12-26T19:15:21.816Z",
+     null,
+     null,
+     "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+     "notes-96-ua3-main",
+     true
+    ]
+   ]
+  }
+ },
+ {
+  "at": "2026-12-26T19:46:00+00:00",
+  "after": "snz unsnooze",
+  "old": {
+   "took": 9,
+   "is_partial": false,
+   "completion_time_in_millis": 1798314359934,
+   "documents_found": 7,
+   "values_loaded": 30,
+   "rows_emitted": 32,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 1229625,
+   "driver_nanos": 1268207,
+   "start_time_in_millis": 1798314359925,
+   "expiration_time_in_millis": 1798746359890,
+   "columns": [
+    {
+     "name": "last_at",
+     "type": "date"
+    },
+    {
+     "name": "acks",
+     "type": "long"
+    },
+    {
+     "name": "unacks",
+     "type": "long"
+    },
+    {
+     "name": "snooze_until",
+     "type": "date"
+    },
+    {
+     "name": "group_hash",
+     "type": "keyword"
+    },
+    {
+     "name": "rule_id",
+     "type": "keyword"
+    }
+   ],
+   "values": [
+    [
+     "2026-12-26T19:44:33.944Z",
+     0,
+     0,
+     "2026-12-26T20:15:23.000Z",
+     "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+     "notes-96-ua3-main"
+    ]
+   ]
+  },
+  "new": {
+   "took": 7,
+   "is_partial": false,
+   "completion_time_in_millis": 1798314359949,
+   "documents_found": 7,
+   "values_loaded": 30,
+   "rows_emitted": 48,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 1122167,
+   "driver_nanos": 1065166,
+   "start_time_in_millis": 1798314359942,
+   "expiration_time_in_millis": 1798746359890,
+   "columns": [
+    {
+     "name": "acks",
+     "type": "long"
+    },
+    {
+     "name": "unacks",
+     "type": "long"
+    },
+    {
+     "name": "snooze_until",
+     "type": "date"
+    },
+    {
+     "name": "last_snooze",
+     "type": "date"
+    },
+    {
+     "name": "last_unsnooze",
+     "type": "date"
+    },
+    {
+     "name": "last_indef",
+     "type": "date"
+    },
+    {
+     "name": "group_hash",
+     "type": "keyword"
+    },
+    {
+     "name": "rule_id",
+     "type": "keyword"
+    },
+    {
+     "name": "snoozed",
+     "type": "boolean"
+    }
+   ],
+   "values": []
+  }
+ }
+]
