@@ -663,3 +663,5 @@ ml/anomaly-detection/01-job-design.md	V04	E	batch130-review.md · 효과 주장 
 data/03-storage-footprint.md	V04	E	batch130-review.md · 공급사 절감률의 계보와 자체 측정 범위를 확인했고 trace.id 일반화를 9.6.0 두 회차 측정 범위로 좁혔다(일반 웹 검색 기준).
 data/06-mappings-and-fields.md	V04	E	batch131-review.md · 출처 42개와 실측 원값을 확인했고 출처 없는 빈도·적용 한계·업그레이드 주장 세 곳에 공식 문서 근거를 한영 모두 붙였다(일반 웹 검색 기준).
 ingest/02-where-to-parse.md	V04	E	batch131-review.md · 출처 21개와 실측 원본을 확인했고 첫 filter 효과 문장을 공식 문서 강도로 낮췄다(일반 웹 검색 기준).
+search/02-query-dsl.md	V04	E	batch132-review.md · 효과 주장 12개가 공식 문장 강도 이하이거나 자체 측정에 한정되고 구판 기준 변경을 대조했다(일반 웹 검색 기준).
+change/11-upgrade-95-96.md	V04	E	batch132-review.md · 출처 16개와 v9.6.0 PR 5건을 대조했고 효과 주장은 측정 조건에 한정된 보류 규칙뿐이다(일반 웹 검색 기준).

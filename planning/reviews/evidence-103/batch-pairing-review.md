@@ -58,3 +58,7 @@ C08 · [6-2](../../collections/06-search.md)와 [출처 목록](batch-pairing-so
 ## 2026-12-26 · 단일 실행 범위와 요점 재심
 
 - V09 search/02-query-dsl.md · 한영 요점의 결정·사례·첫 기록·전환 조건이 같다. 기대 Y인 전이 질문에 31b 단답·설명형이 한영 Y로 두 회차 같았다. 320·1280px 한영 화면을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다. [118회차](batch118-review.md)
+
+## 2026-12-26 · 효과 주장과 출처 계보 재심
+
+- V04 search/02-query-dsl.md · 2026-12-26 Elastic 원문 24개와 v9.6.0 QueryCacheStats, 구판(7.17 query cache·search speed·number, 2.x filter caching) 4개를 다시 받아(모두 200) 정의·의무(bool 기본 최소 일치 0·1, 비율 내림, took, track_total_hits 10,000, manage·monitor 권한, 구독표 자체 관리형 Basic, KQL 9.1 GA)와 구현 동작(term 제외·사용 이력·1만 건과 3% segment·힙 10%·10,000개, 요청 캐시 size=0·now, 동적 매핑 text+.keyword)을 효과 주장과 나눴다. 효과 주장(bool 중첩, now 반올림, match_only_text 구 검색, 숫자 ID keyword, track_total_hits, copy_to 등 튜닝, preference, Profile 오버헤드)은 Boolean query Note·Search speed·match_only_text·Numeric·The search API·Profile API 문장 강도 이하이고, 측정값(A·B·C·E·F·G·I·J)은 원본 results와 일치하며 회차·설정에 한정된다. 자체 C·J의 역전 결과를 본문이 공개한다. 2.x의 3% 기준(whichever is larger)이 현행 AND로 바뀐 개정과 keyword often faster 문장의 7.17 이후 유지를 확인했다. 관련도 효과 주장은 없다. 2023–2026 동료 심사 연구 중 Block-Max Pruning(SIGIR 2024)은 점수 기반 가지치기로 시각 정렬 실험과 범위가 다르고, 기능별 독립 평가와 반대 결과는 찾지 못했다. 프리프린트(arXiv 2611.28555)는 근거로 쓰지 않았다. 조정자가 Hosted 구독표 HTML에서 Query DSL 행이 Standard·Gold·Platinum·Enterprise 네 열 모두 체크임을 확인했다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [132회차](batch132-review.md)

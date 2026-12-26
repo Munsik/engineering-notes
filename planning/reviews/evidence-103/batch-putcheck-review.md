@@ -63,3 +63,7 @@ Chrome 320px·1280px에서 한영 일반 진입, 표 마지막 셀, 요점 링�
 
 - V07 change/11-upgrade-95-96.md · 입력은 합성 데이터이고 스크립트(`labs/change/upgrade-95-96`)와 결과가 저장소에 있다. 그림·스크린샷·제3자 화면이 없다. [113회차](batch113-review.md)
 - V09 change/11-upgrade-95-96.md · 한영 요점의 결정·사례·첫 기록·전환 조건이 같다. 기대 N인 전이 질문에 31b 단답·설명형과 gemma4:latest 자유 단답·제한 응답이 한영 N으로 두 회차 같았다. 320·1280px 일반 진입과 직행을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다.
+
+## 2026-12-26 · 효과 주장과 출처 계보 재심
+
+- V04 change/11-upgrade-95-96.md · 2026-12-26 Elastic 원문 16개와 elastic/elasticsearch PR 5건을 다시 받아(113회차 대비 페이지 해시 동일) 정의·의무(9.6.0 breaking change 5건과 9.5.7 없음, 기본값 7개의 Stack 9.6+ GA·ingest ECH·Self-managed GA, ILM Serverless 미지원과 ingest 한도 Serverless 적용, 필요 권한, 최소 수명주기의 삭제·다운샘플 없음, 9.5.7·9.6.0 s3와 9.5.7 azure 알려진 문제)와 구현 관측(results/·results/rerun/의 PUT 400·fields 배열·deprecations 빈 응답·9.5.7 not recognized, vector-and-exclusions run1·run2의 Basic과 0/2·2/2·0/2, 1,080,034·540,034바이트 재계산)을 나눴다. 효과 주장은 측정한 클라이언트·파이프라인 조건에 한정한 조건부 보류 규칙뿐이며 제목·설명의 강도가 한영 본문과 같다. 최신 패치는 9.5.9·9.6.0(v9.6.1 태그 없음)이다. 2023–2026 동료 심사 문헌(NSDI 2026 UpFuzz, FSE 2024 동작 변경 2.30%, EMSE 2024 구문 변경 11.58%·ISSTA 2023 구판 동일 수치, JSS 2024 인터뷰)과 대다수 업데이트가 무영향이라는 반대 방향 수치를 초록으로 확인했고 본문은 이를 일반화하지 않는다. 전문 독해와 ACM·IEEE 직접 검색은 하지 않았다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [132회차](batch132-review.md)
