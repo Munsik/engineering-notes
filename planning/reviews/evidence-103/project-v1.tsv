@@ -8,7 +8,7 @@ data/04-shards-and-bulk.md	f3d1c74c7b899e8b6773f61fcb2e576c9c914e316c73be87276ee
 ingest/03-no-gap-ingest.md	abbc00fa410df6301c1324069a5adb23f4396ffef90aef032519b4e845f18210	66de0a1f4576165a0908419947b5419590906da22f34763f3789d6584a894045	batch-delivery-review.md	E	E	E	E	P	E	P	E	E	E	E
 change/08-major-upgrade.md	87ee418deb3ff89213a0d6b008527cc17b53f91d781fdc43dab7db719dbc7adb	cc667a05b07ea5e02bf7941b4c254acfb4daaf3691811c22a0f2731f7cb7165d	batch-upgrade-review.md	E	E	E	E	P	E	E	E	E	E	E
 ingest/04-syslog-udp.md	3bedf3e9f8fae2118bb0f207073f48459dbbfe477ddbb03b9a4495571b6372df	6590ce51950ed3c0ab8bb74a9779ceb528c02a9eb81ae4757afe473c06d4135a	batch-packet-review.md	E	E	E	E	P	E	P	E	E	E	E
-change/10-data-migration.md	f8b615ec26dffc3b1282642c422e0abbc042e6c27dc818d3fb93f41f64fe4973	951b8acd4b775fe48612d4ddc293f0f8e41f38d2759bb4afa87aa3eb14a41706	batch-move-review.md	E	E	E	P	P	E	E	E	E	E	E
+change/10-data-migration.md	0f6c54802b94425f0ea8e212e52ae3fbbaa3ccc04692a14c9e9209a0366db698	f6b48fd815654c04c592733a3442bfdf58a850c912307a61351425cbdaf7194a	batch-move-review.md	E	E	E	E	P	E	E	E	E	E	E
 data/03-storage-footprint.md	f95a26886a5ca6b3d00e8eee358be14f7ddfa234f3cb01054d3772c80da40bb1	3c69c08e89e2aa2e2675083a66c1bb89607aec135862a9b4bcf84c215b2328e2	batch-footprint-review.md	E	E	E	P	P	E	E	E	E	E	E
 detection/01-trustworthy-alerting.md	bdba2a3074541a7dbf276c1326718118a05837bd29818b317bd9258a1c26858a	84be5377222c21f352412b4c9188969a53a0af9decbe7f55a56c41623a639644	batch-trigger-review.md	E	E	E	E	P	E	P	E	E	E	E
 search/11-agent-traces.md	d1678f46f87adbd20ca834e2c084d6ba0dabeb8af06d0c61b63e65e0a271dab4	8ff65d2385e542a8bc904355fcaa0411db2e5d7941be8594d17ddfea1e3bd813	batch-trace-review.md	E	E	E	E	P	E	P	E	E	E	E
@@ -21,7 +21,7 @@ ml/anomaly-detection/04-reading-results.md	976f5b1b5688962f513cf49e241d29a37e84f
 search/05-synonyms.md	ffd2bc46ff1b197a8751599f74eab1ac8826e07a96bb9750d1250ac741745eee	6b8e806f5a8b7eff29a72fa88bc18dabd646328c31aa3db176911ab704e4752d	batch-syn05-review.md	E	E	E	E	P	E	P	E	E	E	E
 ml/anomaly-detection/05-noise-and-exceptions.md	4fc0b208da95bcc6dd31bfcb4998a20bc194a826dee7771aa53a8c8ce74873f0	1920834ce1ef9ddd1f5f5ec904602facb9afc776b879a8a461925a505c7b58c2	batch-scoped-review.md	E	E	E	E	P	E	P	E	P	E	E
 data/06-mappings-and-fields.md	6e50848c64e8a4cf00cf10cff41aaf1b9d094d023861979853d74c611ec6a766	f36bda3503dcb7d005a15cc4e0579e1077ce4b04921420e0ad86a85f7ea4539a	batch-fieldcopy-review.md	E	E	E	P	P	E	E	E	E	E	E
-ingest/01-choose-collector.md	bbbfce2d976c3e683db47190ec5e1988864d4d1d718b779f9d89681c74f4f1e7	1d3e373f5088ee8bb196e3a09b43a1ed22c24f7a2c7b64edfb71630b87dbaaa8	batch-retryitem-review.md	E	E	E	P	P	E	E	E	E	E	E
+ingest/01-choose-collector.md	bbbfce2d976c3e683db47190ec5e1988864d4d1d718b779f9d89681c74f4f1e7	1d3e373f5088ee8bb196e3a09b43a1ed22c24f7a2c7b64edfb71630b87dbaaa8	batch-retryitem-review.md	E	E	E	E	P	E	E	E	E	E	E
 search/02-query-dsl.md	5e1245afeb1363720af20ad2f8f5921fae035ebaa61b2b4ec16d0700a7186a44	293accf8e97b85cb43798da95446db4ecbf66d37ccaa17a9f4fb218c025bd3f8	batch-pairing-review.md	E	E	E	P	P	E	P	E	E	E	E
 ml/anomaly-detection/02-bucket-span-and-data.md	58329ec377ee4b54d29279b40bb27ad18767f93d1aadb09afaccc6b32b3c640f	3b495cdce495d72d6b47c50d88beb89e779c26b0b0075806acd62a551c1adf85	batch-valuegap-review.md	E	E	E	P	P	E	E	E	E	E	E
 change/11-upgrade-95-96.md	b967803b8a7079c914906ec3768d568cb04ec8e8b8b059d3a9adb54ee72617d3	4b440e047598b96bdbb7cb1abf9ff5502a813a034e5783ae1127b8c80571b43e	batch-putcheck-review.md	E	E	E	P	P	E	E	E	E	E	E

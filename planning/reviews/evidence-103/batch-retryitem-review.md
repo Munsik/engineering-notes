@@ -90,3 +90,7 @@ C08 · [2-1](../../collections/02-ingest.md)과 [출처 목록](batch-retryitem-
 
 - V07 ingest/01-choose-collector.md 입력은 합성 로그와 저자 실험(labs, MIT)이고 그림은 본문 Mermaid 하나다. 이미지와 외부 데이터가 없다. [107회차 검토](batch107-review.md)
 - V09 ingest/01-choose-collector.md 한국어 단답 불일치를 31b 진단으로 소형 모델 문제로 판단했다. 추가 응답은 한영 모두 송신 쪽 보관·재전송 가능 여부를 첫 확인으로 꼽았다. 320·1280px 일반 진입과 직접 진입을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다. [107회차 검토](batch107-review.md)
+
+## 2026-12-26 · 효과 주장과 출처 계보 재심
+
+- V04 ingest/01-choose-collector.md · 2026-12-26에 Elastic 원문 17개를 다시 받아(16개 해시 동일, 구독표 행 동일) 정의·의무(Agent 메모리 큐만 설정 가능, PQ 기본 memory·GA·비복제·checkpoint 1024, Collector 9.2 GA·input package 9.2 Preview·Fleet 등록 불가·syslog receiver 9.6.0, integration-level outputs GA·구독 Enterprise, 패키지 4종 Basic·최소 Kibana)와 구현 관측(Filebeat·Agent·Logstash 9.5.5, ES 9.6.0 Basic·Trial, Kafka 3.9.1, 고정 SHA)을 나눴다. 효과 주장(디스크 큐 성능 비용, checkpoint.writes 1의 처리량 저하, 최소 2대, 조건부 직접 전송 우선)은 Elastic 문서에 귀속되고, 경로별 전량 확인 시간·누락 0건·재전송 중복은 회차와 설정에 한정해 순서를 일반화하지 않는다. 2023–2026 동료 심사 비교 연구와 반대 결과는 찾지 못했다(MIOT'22는 범위 밖, arXiv 2512.16146은 프리프린트). 7.17 PQ·배포 문서와 Fleet 8.17에서 지침이 같음을 확인했고, Filebeat 9.0.0에서 기본 식별이 fingerprint로 바뀐 것(1024바이트 기준의 시작)을 확인했다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. 구판 수집 아키텍처 문서는 대조하지 못했다. [128회차](batch128-review.md). 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [128회차](batch128-review.md)

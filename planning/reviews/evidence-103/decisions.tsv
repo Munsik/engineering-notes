@@ -655,3 +655,5 @@ ingest/04-syslog-udp.md	V09	E	batch126-review.md · 31b 단답·설명형이 기
 change/09-security-advisory.md	V07	P	batch127-review.md · 126회차에 E로 적었으나 Fleet Agents 화면(Elastic 제품 화면)의 제3자 공개 권한 허가 기록이 없다. 다른 글의 Kibana 화면과 같은 기준으로 되돌린다.
 ingest/05-count-reconciliation.md	V04	E	batch127-review.md · 정의·구현·효과를 나누고 효과 주장 하나를 공식 지침에 귀속했다. 동료 심사 연구는 찾지 못했다(일반 웹 검색 기준).
 data/04-shards-and-bulk.md	V04	E	batch127-review.md · 효과 주장 11개를 공식 지침이나 회차별 실측에 한정했고 구판 기준의 개정을 확인했다(일반 웹 검색 기준).
+change/10-data-migration.md	V04	E	batch128-review.md · 효과 주장 9개를 공식 문구·조건부 권고·회차별 실측에 한정했고 9.5 PIT 경로 등 판 차이를 대조했다(일반 웹 검색 기준).
+ingest/01-choose-collector.md	V04	E	batch128-review.md · 효과 주장 9개를 공식 원문·자체 관측·정의로 나눴고 구판 지침과 fingerprint 기본값 변경을 대조했다(일반 웹 검색 기준).

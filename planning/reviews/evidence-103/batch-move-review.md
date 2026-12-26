@@ -94,3 +94,7 @@ C26 · 매출이 다를 때 문서 수를 믿고 전환해도 되는지 묻는 �
 
 - V07 change/10-data-migration.md 입력과 코드는 저자 실험(labs, MIT)이고 그림은 본문 Mermaid 두 개다. 외부 화면·데이터를 쓰지 않았다. [107회차 검토](batch107-review.md)
 - V09 change/10-data-migration.md 네 형식과 31b 진단이 한영 모두 기대 N이고 추가 응답이 원장 대조를 첫 확인으로 꼽았다. 320·1280px 일반 진입과 직접 진입을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다. [107회차 검토](batch107-review.md)
+
+## 2026-12-26 · 효과 주장과 출처 계보 재심
+
+- V04 change/10-data-migration.md · 2026-12-26 Elastic·OpenSearch 원문 18개를 다시 받아(모두 200, 12-25 기록 10개 해시 동일) 정의·의무(_source 필수, data stream의 op_type create, 설정 미복사, archive의 Get·쓰기 미지원, archive·searchable snapshot Enterprise, Hosted whitelist 기본값과 지정 시 대체, 조회 권한 3종)와 구현 동작(원격 7.10 이상 PIT·scroll 무시·keep_alive 15분은 Stack 9.5+ 경로, 원격 slicing 미지원·100mb 버퍼, get-reindex 9.5+ GA, 호환성 표 9.0.0–9.6.0 행, date_histogram 기본 범위)을 9.6.0 자체 관리형·Hosted·Trial 합성 실측과 나눴다. 효과 주장(archive의 가끔 조회 적합, pipeline 재변환, 대용량 분리·표본 시간 추정, 루프백 처리량 일반화 부정)은 공식 문구 귀속 또는 조건부 권고이고 실측 수치는 회차에 한정된다. 2023–2026 동료 심사 연구는 Elasticsearch 이관 대사와 직접 맞는 것을 찾지 못했고(IJACSA 2026 NoSQL 검증 이관은 같은 방향, Aion 2025는 무관) 반대 결과도 없었다. preprint는 근거로 쓰지 않았다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [128회차](batch128-review.md)
