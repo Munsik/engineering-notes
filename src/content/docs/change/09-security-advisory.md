@@ -19,7 +19,7 @@ sidebar:
 
 [핵심 판단](#key-takeaway)
 
-## 버전이 일치하면 모두 영향을 받을까
+## 버전 범위와 적용 조건
 
 [Elastic 보안 공지(ESA)](https://www.elastic.co/product-security)에서 공지 번호와 CVE, 해당 제품과 버전 범위, 심각도, 해결 방법과 완화책을 읽습니다. 외부 의존성 문제라면 원래 공급자가 부여한 CVE를 참조할 수 있습니다. [공지 포럼](https://discuss.elastic.co/c/announcements/security-announcements/31)이나 [RSS](https://discuss.elastic.co/c/announcements/security-announcements.rss)를 구독하고 누가 새 공지를 검토할지 정하세요.
 
@@ -43,9 +43,9 @@ GET _nodes/jvm,plugins?filter_path=_nodes,nodes.*.name,nodes.*.version,nodes.*.j
 
 ## 버전 인벤토리의 범위
 
-[버전 수집 스크립트](https://github.com/Munsik/engineering-notes/blob/main/labs/change/version-inventory.sh)는 노드별 JVM과 [플러그인 목록](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-plugins), [Kibana 상태](https://www.elastic.co/docs/api/kibana/operation/operation-get-status), Fleet의 버전별 대수를 파일에 씁니다. 플러그인 표는 사람이 읽는 용도입니다. 자동 판정에는 위의 노드 정보 API를 사용하세요. Kibana가 여러 대라면 로드 밸런서 뒤의 한 응답에 의존하지 말고 인스턴스마다 버전을 확인합니다.
+[버전 수집 스크립트](https://github.com/Munsik/engineering-notes/blob/main/labs/change/version-inventory.sh)는 노드별 JVM과 [플러그인 목록](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-plugins), [Kibana 상태](https://www.elastic.co/docs/api/kibana/operation/operation-get-status), Fleet의 버전별 대수를 파일에 씁니다. 플러그인 표는 사람이 읽는 용도입니다. 자동 판정에는 위의 노드 정보 API를 사용하세요. 스크립트는 `filter_path`로 `nodes` 아래 값만 남겨 응답하지 않은 노드가 노드 표에 나타나지 않습니다. 실패 수는 위 요청의 `_nodes` 값으로 확인하세요. Kibana가 여러 대라면 로드 밸런서 뒤의 한 응답에 의존하지 말고 인스턴스마다 버전을 확인합니다.
 
-[Fleet 목록 API](https://www.elastic.co/docs/api/kibana/operation/operation-get-fleet-agents)에는 `fleet-agents-read` 권한이 필요합니다. 스크립트는 기본 공간을 조회합니다. 기본적으로 비활성 Agent는 빠지고 에이전트리스 항목은 포함됩니다. 아래는 비활성 항목까지 포함하고 에이전트리스 항목을 뺀 첫 페이지의 예입니다. 보고서를 비교하기 전에 공간, 필터, 수집 시점과 페이지 범위를 맞추세요.
+[Fleet 목록 API](https://www.elastic.co/docs/api/kibana/operation/operation-get-fleet-agents)에는 `fleet-agents-read` 권한이 필요합니다. 스크립트는 기본 공간을 조회합니다. 기본적으로 비활성 Agent는 빠지고 agentless 항목은 포함됩니다. 아래는 비활성 항목까지 포함하고 agentless 항목을 뺀 첫 페이지의 예입니다. 보고서를 비교하기 전에 공간, 필터, 수집 시점과 페이지 범위를 맞추세요.
 
 ```console
 GET kbn:/api/fleet/agents?page=1&perPage=100&showInactive=true&showAgentless=false
@@ -53,7 +53,7 @@ GET kbn:/api/fleet/agents?page=1&perPage=100&showInactive=true&showAgentless=fal
 
 ![Fleet에서 9.5.4로 필터링한 별도 화면에 오프라인 Agent 세 대가 보입니다.](../../../assets/change/fleet-agent-versions.jpg)
 
-이 화면은 필터 사용 예입니다. 아래 실험에서 수집한 목록과 다릅니다.
+이 화면은 2026년 11월 28일 Elastic Cloud Hosted 9.5.5에서 캡처한 필터 사용 예입니다. 아래 실험에서 수집한 목록과 다릅니다.
 
 ## 보고서와 원본 대조
 
@@ -95,6 +95,6 @@ GET kbn:/api/fleet/agents?page=1&perPage=100&showInactive=true&showAgentless=fal
 
 **공지의 적용 여부는 실제 실행 중인 구성 요소별로 판단하세요.**
 
-번들 JDK 관련 공지는 제품 버전만으로 영향 범위를 확정하기 어렵습니다. 노드별 런타임과 공지 조건을 대조하고 확인하지 못한 노드는 조사 대상에 남겨 두세요.
+번들 JDK 관련 공지는 제품 버전만으로 영향 범위를 확정하기 어렵습니다. 노드별 런타임과 공지 조건을 대조하고 확인하지 못한 노드는 조사 대상에 남겨 두세요. 버전별 대수가 같아도 대상은 바뀔 수 있으니 작업 직전에 Agent ID와 버전을 다시 대조하세요. 꺼져 있던 기능을 켜거나 공지 조건이 바뀌면 다시 판단하세요.
 
 </aside>
