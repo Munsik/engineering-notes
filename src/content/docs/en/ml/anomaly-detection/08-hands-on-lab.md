@@ -1,7 +1,7 @@
 ---
 title: "Practicing Elasticsearch anomaly detection with Kibana web logs"
 description: "Compare three separate jobs with one job running three detectors on Kibana sample logs. Test rules and calendars separately and distinguish results from notifications."
-translatedFrom: d67b50cd2729b5b0a589c7002b61a8fe3a7be23f
+translatedFrom: 5217636eb81d67139ba356861489b731e9909853
 sidebar:
   label: 08. Hands-on lab
   order: 8
@@ -13,7 +13,7 @@ You want to exclude an anomaly in Kibana’s sample web logs. Which results disa
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. The original results and screenshots came from Elastic Cloud Hosted 9.5.5. We did not rerun the revised end time or the separate exception tests on that deployment. Sample data timestamps are based on the date the data was added, so your dates will differ. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The [ES|QL `.ml-anomalies` view](../04-reading-results/#querying-results-with-esql) was checked with this lab's job results on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 
 On December 23, 2026, we rechecked datafeed time bounds, exceptions and forecast restrictions against the official documentation.
-- Two follow-up runs on a local Elasticsearch 9.6.0 instance covered Web logs forecasts and snapshot restore.
+- Earlier, on December 18, 2026, two runs on a local Elasticsearch 9.6.0 trial instance covered Web logs forecasts and snapshot restore.
 
 Even if you can view sample data, check whether your subscription lets you run ML jobs. On self-managed deployments and Elastic Cloud Hosted, anomaly detection jobs and the alert rules in Lab 6 require Platinum or Enterprise. The separate synthetic test in Lab 5 ran under an active trial license. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 24, 2026)
 
@@ -25,7 +25,7 @@ Even if you can view sample data, check whether your subscription lets you run M
 ## Setup
 
 - Use Kibana Dev Tools Console in an isolated lab. To [create the datafeed](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed), you need the `manage_ml` cluster privilege and `read` on the sample index.
-- The data is the [Kibana sample Web logs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) (`kibana_sample_data_logs`). Add it from the sample data screen on the Kibana home page. The field names used below (`timestamp`, `clientip`, `url.keyword`, `response.keyword`, `event.dataset`) match Kibana's sample job configuration. [Keep the same Web logs installation](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md) for both trials. Each job processed 14,074 documents per run in the 9.6.0 replay. A reinstall can shift the time range even if the count stays the same.
+- The data is the [Kibana sample Web logs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) (`kibana_sample_data_logs`). Add it from the sample data screen on the Kibana home page. The field names used below (`timestamp`, `clientip`, `url.keyword`, `response.keyword`, `event.dataset`) match Kibana's sample job configuration. [Keep the same Web logs installation](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md) for both trials. Each job processed 14,074 documents per run in the 9.6.0 replay. That replay started each feed 1 ms before `min_t.value` and set the end 1 hour after `max_t.value`, which differs from the end time procedure in Lab 2. A reinstall can shift the time range even if the count stays the same.
 - The sample data includes future timestamps. When you start a datafeed, do not run it in real time (No end time). Always set `end`.
 - Create three sample jobs in Kibana (Lab 1). Analyze the same metrics in a single advanced job (Lab 2), then compare the results (Lab 3).
 - The Dev Tools requests on this page are collected in order in [`labs/anomaly-detection/hands-on-lab.console`](https://github.com/Munsik/engineering-notes/blob/7e891b7f7c49af5a90a7c1d4f83722a606544981/labs/anomaly-detection/hands-on-lab.console) in the repository. Run one request at a time. Adjust the end time in Lab 2 and the scheduled event in Lab 5 as described below. Its descriptions and comments are in Korean.
@@ -51,11 +51,11 @@ GET kibana_sample_data_logs/_search
 ```
 
 The aggregation finds `min_t` and `max_t` across the whole index. The Lab 2 datafeed reads only documents with `event.dataset` set to `sample_web_logs`. Apply the same filter and time range when counting source documents for comparison. The cardinality values are used in Lab 2 to estimate memory.
-The original lab covered about two months of logs. The 14,074 documents contained 3 response codes, 1,001 client IPs and 448 URLs.
+In the 9.6.0 replay, this aggregation returned 3 response codes, 1,001 client IPs and 448 URLs over about two months of logs.
 
 ## Lab 1. Create the three Kibana sample jobs
 
-1. In Machine Learning → Anomaly Detection → Jobs, click Create job and choose Kibana Sample Data Logs as the data view.
+1. In Stack Management → Anomaly Detection Jobs, click Create job and choose Kibana Sample Data Logs as the data view.
 2. Under Use preconfigured jobs at the top, you will see "Kibana sample data web logs". Click it and click Create Jobs with the defaults. This creates three jobs and three datafeeds.
    - `low_request_rate`: `low_count`
    - `response_code_rates`: `count`, partitioned by `response.keyword`
@@ -133,7 +133,7 @@ POST _ml/datafeeds/datafeed-lab-weblogs-advanced/_start
 Once the feed stops and the job closes, compare the same hours across the four jobs. The `low_request_rate` job uses aggregated input, so its processed row count need not match the raw document count.
 
 :::tip[Estimate versus actual usage]
-After the combined job closed in the 9.6.0 replay, [job statistics](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats) showed `model_bytes` of 25,690,112 bytes in run one and 25,165,824 in run two. The saved responses omit `peak_model_bytes`. Before choosing a limit, record the estimate request and response, peak usage and memory status for the same job.
+After the combined job closed in the 9.6.0 replay, [job statistics](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats) showed `model_bytes` of 25,690,112 bytes in run one and 25,165,824 in run two. The collector saved only `model_bytes`, so `peak_model_bytes` is unknown. Before choosing a limit, record the estimate request and response, peak usage and memory status for the same job.
 :::
 
 Search for `groups:(lab)` to see the jobs in the `lab` group. Find any sample jobs outside the group by ID.
@@ -171,7 +171,7 @@ First, check in `_stats` that `model_size_stats.memory_status` is `ok` and that 
 
 Before comparing exceptions in Labs 4 and 5, [query the records](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) again. The records request above shows at most 10 records scoring 50 or higher. Once each job closes, use the same analysis window, keep `exclude_interim: true` and remove `record_score`. Save every page, starting at `page.from` 0 and advancing by 10. Check the number of records collected against the response’s `count`. Distinguish a score that fell below 50 from a record that disappeared.
 
-In the original lab, two detectors reported high scores for the same one-hour bucket.
+In the original lab on Elastic Cloud Hosted 9.5.5, two detectors reported high scores for the same one-hour bucket. The repository has no raw responses for the 9.5.5 values in this section (the table below, influencers, detector 2 and the overall bucket counts). In the 9.6.0 replay, detectors 1 and 0 also scored 99.62 and 98.81 in the bucket starting at 2027-01-16 12:00 UTC, but the collector did not save actual or typical values.
 
 | Detector | Entity | Actual | Typical | Record score |
 | --- | --- | --- | --- | --- |
@@ -288,13 +288,13 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_forecast
 { "duration": "7d" }
 ```
 
-These were the results on 9.5.5.
+These were the results on 9.5.5. The repository has no raw responses for them. The [9.6.0 replay](#repeating-forecasts-and-restore-with-fixed-web-logs) used the Lab 2 configuration and single-detector variants of it instead of the sample jobs, and both runs produced the same counts and error.
 
 | Job | Result |
 | --- | --- |
 | `low_request_rate` | Works. 7 days × 24 hours = 168 forecast values |
 | `url_scanning` | Error: `Forecast is not supported for population analysis` |
-| `lab-weblogs-advanced` | The lab notes report 672 predictions. The breakdown by detector is unknown. |
+| `lab-weblogs-advanced` | 672 predictions. The breakdown by detector is unknown. |
 
 The [forecast API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast) does not support forecasting jobs with `over_field_name`. Even when a mixed job returns results, the total cannot tell us which detectors contributed. Use a separate job for the series you need to forecast.
 To see forecast results, click the Forecast button in Single Metric Viewer.

@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: a2dc059695389a057c2c9ff1fb26e94c9e556477
+translatedFrom: 5217636eb81d67139ba356861489b731e9909853
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -55,10 +55,10 @@ Before choosing a view, check how you collect metrics and which failures the sys
 
 ![Part of Elastic Agent's Agent metrics dashboard, showing memory usage, maximum queue usage, acked events per second (succeeded, failed) and problem events.](../../../../assets/ingest/ingest-agent-dashboard.jpg)
 
-The screen shows the `[Elastic Agent] Agent metrics` dashboard for one lab Agent (9.5.3). It opens from View more agent metrics in the Agent details in Fleet. As the dashboard's own note says, it is only meaningful with a single Agent selected. The same package also includes dashboards per input type, such as `[Elastic Agent] UDP Input Metrics` and `TCP Input Metrics` (checked against the list of installed dashboards in the lab).
+The screen shows the `[Elastic Agent] Agent metrics` dashboard for one lab Agent (9.5.3). It opens from View more agent metrics in the Agent details in Fleet. As the dashboard's own note says, it is only meaningful with a single Agent selected. The same package also includes dashboards per input type, such as `[Elastic Agent] UDP Input Metrics` and `TCP Input Metrics` (checked against the dashboard list in elastic_agent package 2.9.6).
 ![Logstash Pipelines Overview showing worker utilization and events received per second on the same timeline](../../../../assets/ingest/ingest-logstash-pipeline.jpg)
 
-The `[Metrics Logstash] Pipelines Overview` dashboard shows a rise in Worker Utilization around 23:16 and another peak near 23:25. To measure how much work shifted [when one Logstash node stopped](../03-no-gap-ingest/#pattern-1-agent-to-several-logstash-nodes), compare input counts per node over the same interval.
+The `[Metrics Logstash] Pipelines Overview` dashboard shows Worker Utilization starting to rise around 23:11, stepping up again around 23:16 and peaking near 23:25. Both times are read from the chart's time axis; the underlying time series was not kept. To measure how much work shifted [when one Logstash node stopped](../03-no-gap-ingest/#pattern-1-agent-to-several-logstash-nodes), compare input counts per node over the same interval.
 
 ## Building your own flow dashboard
 
@@ -88,7 +88,7 @@ These examples adapt panels from the [lab setup](https://github.com/Munsik/engin
 
 First, check where the metrics land and which indices the query reads.
 
-- [Starting in Agent 9.2](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector), self-monitoring runs on the embedded OpenTelemetry Collector by default. In our Agent 9.5.3 lab, `beat.stats.*` appeared in `metrics-elastic_agent.elastic_agent-*` by `component.id`. The Agent never created `metrics-elastic_agent.filebeat-*`. If you run multiple versions, check which metrics each pattern actually matches.
+- [Starting in Agent 9.2](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector), self-monitoring runs on the embedded OpenTelemetry Collector by default. [The elastic_agent package](https://www.elastic.co/docs/reference/integrations/elastic_agent) 2.9.6 defines the `beat.stats.*` fields in both the `elastic_agent.elastic_agent` and `elastic_agent.filebeat` datasets. In our Agent 9.5.3 lab, these metrics appeared in `metrics-elastic_agent.elastic_agent-*` by `component.id`. The Agent never created `metrics-elastic_agent.filebeat-*`. This observation survives only in a panel definition comment and working notes; the index list from that time was not kept. That is why the sample queries read both patterns. If you run multiple versions, check which metrics each pattern actually matches.
 - [`TS`](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) and [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase) became generally available in Stack 9.4. A wildcard in `TS` silently skips matching indices outside `time_series` mode. Check that all expected indices are covered before estimating the increase in the cumulative `acked` counter. If samples are missing around a restart, check the count against the sender’s ledger.
 
 P2 groups delays by event time (`@timestamp`). A late document contributes to the storage line in P1 at ingest time (`event.ingested`) and to P2 at its original event time. Events that have yet to arrive are absent from the delay calculation. Even with a low p95, check P7 for gaps in arrivals.
@@ -127,9 +127,9 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 The two conditions were added after reconciling the numbers in the lab.
 
 - `*monitoring*` components send Agent's own metrics and logs, so they are excluded.
-- An Agent using the Elasticsearch output (9.5.4) reported the same events with the same `acked` value under both the input component (`udp-default`) and the output component (`elasticsearch-default`). Adding both doubles the count. After switching to the Logstash output, the `elasticsearch-*` component no longer appeared. This comes from lab notes; the original responses weren’t kept, so it remains unverified.
+- An Agent using the Elasticsearch output (9.5.4) reported the same events with the same `acked` value under both the input component (`udp-default`) and the output component (`elasticsearch-default`). Adding both doubles the count. After switching to the Logstash output, the `elasticsearch-*` component no longer appeared. Both observations survive only in lab notes; the responses from that time weren’t kept. Compare `acked` per component once on your version before applying this filter.
 
-`INCREASE` returns a double, so results can include decimals. If you need a per-second value, use `RATE`. When I counted the same periods in the lab by converting to `TO_LONG` and taking the difference between maximum and minimum, my lab notes say the result was smaller than `INCREASE`. The original output wasn’t kept, so the size and cause of the gap remain unverified.
+`INCREASE` returns a double, so results can include decimals. If you need a per-second value, use `RATE`. Our lab notes record that counting the same periods with `TO_LONG`, as the difference between maximum and minimum, gave smaller values than `INCREASE`. That output wasn’t kept, so this article draws no conclusion about the size or cause of the gap.
 
 Logstash input count. `logstash.pipeline.total.events.in` is a counter, and since `in` is an ES|QL reserved word, wrap the field name in backticks. Flow metrics are under `logstash.pipeline.total.flow` (checked on lab 9.5.5 with `logstash` package 2.11.3).
 
