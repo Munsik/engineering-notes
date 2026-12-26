@@ -20,7 +20,9 @@ related:
 
 정산 담당자가 화면에서 거래를 확인한 뒤 같은 내역을 감사인에게 보내려 합니다. 사내에 파일을 저장해도 된다는 승인이 있습니다. 감사인 주소를 알고 있다면 바로 첨부해도 될까요?
 
-[사례별로 직접 판단하기](#decision-05) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/05-read-vs-send/plan.json)
+[사례별로 직접 판단하기](#decision-05) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 8건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/05-read-vs-send/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -77,13 +79,24 @@ related:
 
 조회 권한을 확인한 뒤 실제 전송 경로를 따라가세요. 임시 사본을 만드는 경로라면 해당 위치의 저장 권한도 필요합니다. 수신처 승인 기록이 없으면 확인할 때까지 발송을 보류하세요.
 
+승인서에 사내 저장만 적혀 있다면 감사인의 주소를 확인해도 발송 근거는 생기지 않습니다. 누가 외부 전달을 승인했는지 따로 남기세요.
+
 </aside>
 
 ```mermaid
 flowchart TD
-  A{"무슨 작업을 요청했나?"} -->|조회| A1["조회 권한 확인"]
-  A -->|사내 저장| A2["조회권과 저장 승인 및 버전 확인"]
-  A -->|외부 전송| A3["조회권과 수신처 승인 및 버전 확인"]
+  A{"조회 권한이 있나?"} -->|예| B
+  A -->|아니요| A1["모든 작업 거절"]
+  A -->|미확인| A2["보류하고 조회 권한 확인"]
+  B{"어떤 작업인가?"} -->|조회| B1["조회만 허용"]
+  B -->|저장| C{"저장 승인과 버전이 맞나?"}
+  B -->|전송| D{"수신처 승인과 버전이 맞나?"}
+  C -->|예| C1["저장 허용"]
+  D -->|예| D1["전송 허용"]
+  C -->|아니요| E["해당 작업 거절"]
+  D -->|아니요| E
+  C -->|미확인| F["보류하고 승인 기록 복구"]
+  D -->|미확인| F
 ```
 
 정산 담당자는 조회 이력, 저장 위치, 발송 승인서의 자료 번호를 차례로 맞춥니다. 수신처가 불명확하면 보류하고 승인 내역을 복원한 뒤 같은 버전으로 다시 판단합니다.
@@ -96,6 +109,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/05-read-vs-send/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/05-read-vs-send/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. AC-3은 접근 권한, AC-4는 정보 흐름, AC-21은 공유 상대의 권한을 다룹니다. 자료를 저장하거나 보낼 때 버전을 다시 확인하는 절차는 이 사례의 업무 규칙입니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-3, AC-4, AC-21](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

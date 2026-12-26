@@ -1,7 +1,7 @@
 ---
 title: "Does a successful backup mean you can recover?"
 description: "Restore a backup and test for missing transactions, incorrect balances and failed new writes."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 head:
   - tag: script
     attrs:
@@ -25,7 +25,9 @@ related:
 
 Last night’s backup succeeded. The restored database opens. Can the business reopen if the last transaction is missing or a new order cannot be recorded?
 
-[Try the cases](#decision-35) · [Follow-up exercise](#recheck-35) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/plan.json)
+[Try the cases](#decision-35) · [Follow-up exercise](#recheck-35) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 6 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/plan.json).
 
 ## Conditions for the exercise
 
@@ -103,13 +105,17 @@ These trials are separate from the six earlier attempts. C repeats the correct i
 <aside id="key-takeaway" data-next="Reconcile individual amounts with the closing statement, post a test transaction and reopen the ledger." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Reconcile each restored transaction ID and amount with the closing statement before reopening writes.**
+**Keep writes on hold if transaction amounts differ, even when the balances match.**
 
 The original entries (+100, −20) and the altered entries (+90, −10) both yielded 80. After a test debit of 5, both ledgers reopened at 75. The balance check missed the error.
 
 If an entry is missing or an amount differs, keep writes on hold. Verify that the backup covers the close, restore it and repeat the test transaction. If the entries match and only writes are unavailable, assess read-only access separately.
 
+The two amount errors cancel in the total. Give the person authorizing reopening the affected transaction IDs and both amounts for each entry.
+
 </aside>
+
+The ledger in case E of the first exercise would not open. That alone rules out reopening even though the entries are unknown. Now suppose the ledger opens but the closing statement is missing. Defer the decision until you recover it. This hypothetical loss is outside the measured cases.
 
 ```mermaid
 flowchart TD
@@ -134,7 +140,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. CP-9.1 covers backup reliability and integrity testing. CP-10.2 covers transaction recovery. We test the restore check with offsetting errors that preserve the closing balance.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CP-9.1, CP-10.2](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

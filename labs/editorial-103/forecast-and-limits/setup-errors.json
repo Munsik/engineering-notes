@@ -1,0 +1,36 @@
+[
+  {
+    "path": "_ml/datafeeds/feed-single/_start",
+    "status": 400,
+    "response": {
+      "error": {
+        "root_cause": [
+          {
+            "type": "x_content_parse_exception",
+            "reason": "[1:11] [xpack/ml/datafeed] start doesn't support values of type: VALUE_NUMBER"
+          }
+        ],
+        "type": "x_content_parse_exception",
+        "reason": "[1:11] [xpack/ml/datafeed] start doesn't support values of type: VALUE_NUMBER"
+      },
+      "status": 400
+    }
+  },
+  {
+    "path": "_ml/anomaly_detectors/_stats?from=0&size=100&filter_path=count,jobs.job_id,jobs.state,jobs.node.id,jobs.assignment_explanation,jobs.model_size_stats,jobs.data_counts.processed_record_count,jobs.forecasts_stats",
+    "status": 400,
+    "response": {
+      "error": {
+        "root_cause": [
+          {
+            "type": "illegal_argument_exception",
+            "reason": "request [/_ml/anomaly_detectors/_stats] contains unrecognized parameters: [from], [size]"
+          }
+        ],
+        "type": "illegal_argument_exception",
+        "reason": "request [/_ml/anomaly_detectors/_stats] contains unrecognized parameters: [from], [size]"
+      },
+      "status": 400
+    }
+  }
+]

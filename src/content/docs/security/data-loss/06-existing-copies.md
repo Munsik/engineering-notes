@@ -20,7 +20,9 @@ related:
 
 외부에 잘못 전달한 공유 링크를 비활성화했습니다. 상대방은 어제 파일을 저장했고 팀원 한 명에게 전달했습니다. 지금 링크가 열리지 않는다는 화면만으로 회수 작업을 끝내도 될까요?
 
-[사례별로 직접 판단하기](#decision-33) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/33-existing-copies/plan.json)
+[사례별로 직접 판단하기](#decision-33) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/33-existing-copies/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -76,6 +78,8 @@ B에서는 첫 수신자의 저장본이 남았습니다. C처럼 첫 수신자�
 
 파일 버전별로 수신자와 사본 처리 결과를 기록하세요. 새 수신자가 확인되면 조사를 다시 여세요. 처리 여부를 모르는 사본은 미확인으로 남기고 사건을 종결하기 전에 업무 책임자가 남은 위험을 어떻게 처리하기로 했는지 기록하세요.
 
+원래 수신자가 삭제를 확인해도 다시 전달받은 사람의 사본은 별도 항목으로 남기세요. 두 사본의 처리 책임자가 다를 수 있습니다.
+
 </aside>
 
 ```mermaid
@@ -98,6 +102,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/33-existing-copies/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/33-existing-copies/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. AC-3.8은 접근 권한 회수, AC-21은 공유 권한, IR-4는 사고 대응을 다룹니다. 이 사례에서는 링크를 닫은 뒤에도 사본과 재전달 이력을 계속 추적합니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-3.8, AC-21, IR-4](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

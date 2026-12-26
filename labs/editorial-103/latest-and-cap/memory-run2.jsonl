@@ -1,0 +1,7 @@
+{"actual": {"maximum": 2, "overall": 2, "records": 4}, "case": "same", "expected": {"maximum": 2, "overall": 2, "records": 4}, "inputs": {"00:00": ["a", "b"], "00:15": ["a", "b"]}, "match": true}
+{"actual": {"maximum": 2, "overall": 3, "records": 4}, "case": "partial", "expected": {"maximum": 2, "overall": 3, "records": 4}, "inputs": {"00:00": ["a", "b"], "00:15": ["a", "c"]}, "match": true}
+{"actual": {"maximum": 2, "overall": 4, "records": 4}, "case": "all", "expected": {"maximum": 2, "overall": 4, "records": 4}, "inputs": {"00:00": ["a", "b"], "00:15": ["c", "d"]}, "match": true}
+{"actual": {"maximum": 2, "overall": 2, "records": 4}, "case": "restored", "expected": {"maximum": 2, "overall": 2, "records": 4}, "inputs": {"00:00": ["a", "b"], "00:15": ["a", "b"]}, "match": true}
+{"actual": null, "case": "absent", "expected": null, "inputs": [["before", 10, null], ["closed", 40, 32]], "match": true}
+{"actual": [40, 21], "case": "observed", "expected": [40, 21], "inputs": [["before", 10, null], ["first", 40, 21], ["closed", 40, 32]], "match": true}
+{"actual": null, "case": "removed", "expected": null, "inputs": [["before", 10, null], ["closed", 40, 32]], "match": true}

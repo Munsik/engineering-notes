@@ -1,0 +1,42 @@
+{
+  "pair-1": {
+    "both_paths": 0,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 0,
+    "same_timestamp": 0,
+    "send_sha256": "3bbdbce05f5201520e2220cb5a3828829256d3ffcc32ce009081c914055482ed",
+    "store_sha256": "cc097ee4842207b565a7fadbb64c6eeef9e469e9be2baf1da94233bb6d61bbec",
+    "stored_rows": 4000
+  },
+  "pair-2": {
+    "both_paths": 0,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 0,
+    "same_timestamp": 0,
+    "send_sha256": "f916334e52d72c1e5046409b2d438c01e205e9c2fbc2d0ac43d2e1c9602bca45",
+    "store_sha256": "ffb340216aa7263302acb570a33a8938517d6d26c7a0679f7469b30d83a93972",
+    "stored_rows": 4000
+  },
+  "stop-1": {
+    "both_paths": 0,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 0,
+    "same_timestamp": 0,
+    "send_sha256": "7609a2aff094eeb08d67aaad69d097522f151641053d8259958e5d87135aa75d",
+    "store_sha256": "221414b546672da3d687831a17c1a05231706a7deb92453135aca859a775377d",
+    "stored_rows": 4000
+  },
+  "stop-2": {
+    "both_paths": 0,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 0,
+    "same_timestamp": 0,
+    "send_sha256": "4802919ccafef1c7ebea3a1297234feb35a84ef0be8d0c10dca7bb09d5859c7f",
+    "store_sha256": "9afcc872087dd8ccebbec403952a729bfe96234c0c23ab45b697c7d6839dbb7e",
+    "stored_rows": 4000
+  }
+}

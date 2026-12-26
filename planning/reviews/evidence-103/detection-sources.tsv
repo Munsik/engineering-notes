@@ -1,0 +1,44 @@
+source_id	method	digest	detail	url
+2	sha256	d869595babf3c39bc0960f46dc6eb13e786e87b5889d5fbf0b6a7552e480202b	3636 characters	https://attack.mitre.org/detectionstrategies/DET0546/
+3	sha256	5a25f0c20579e14824668be37a20f970b8796e3c2f54b3a77f69d4a368098060	4667 characters	https://attack.mitre.org/detectionstrategies/DET0570/
+4	sha256	d0fcfdc26cc9370b18a874554d9670c5cee7cab51c48362fa9c20f8f32ec2f05	3066 characters	https://attack.mitre.org/detectionstrategies/DET0942/
+6	sha256	882edbc984bf7365267afef766a27f4e75900e58bcc731a730188c0cf43148ca	136867 characters	https://attack.mitre.org/resources/updates/updates-october-2025/
+7	sha256	7263664378b2e7bf08604d99f0c8c32c3b64dfe33d3af68ea40c14433b99889e	3071 characters	https://attack.mitre.org/resources/versions/
+8	sha256	dd53d1b43a7addeeef139feab7daefbb4c41feec4c93b2a2e35d6f03d73c2d15	16879 characters	https://attack.mitre.org/techniques/T1078/004/
+9	sha256	1f6b28d67d2fd4adcd79405d18a58627cc76926c799d87dcf210cc8f32ea9bbe	15656 characters	https://attack.mitre.org/techniques/T1567/002/
+10	sha256	115e9a9bc160cf3e5d10920d98805b3928ed3ff8efaca36c6463916e79348ddf	4933 characters	https://attack.mitre.org/techniques/T1698/
+11	sha256	190da872bacc80a80b7d22cda7b30eb4576a4410b8159488a5d8e44737086546	4261 characters	https://attack.mitre.org/techniques/T1700/
+13	sha256	502efc688e99161985daa8f4ca50e651f296fee07227f7003aaa4c50ca37e0b3	14679 characters	https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion
+28	web		Prevention and Mitigation Guidelines	https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/
+97	sha256	f88b572096984113925ed50f06f1fc7cce777f7534cb0aeb4ebece78c0e50b77	81256 characters	https://hxnguyen.github.io/files/Rethinking_Attack_Path_Management_A_New_Metric_for_Choke_Points_in_Attack_Graphs_CSF_2025.pdf
+98	web		p. 2	https://insiderthreat.mitre.org/wp-content/uploads/2024/06/MITREInTResearchSolutions-CyberUAM2023Analyses-24-1647_2024-05-24.pdf
+100	web		chapter 3	https://nostarch.com/download/PracticalPurpleTeaming_chapter3.pdf
+101	sha256	3c31f46fee98cac0c4323453e5109291a213b4de7fef8c058af9bf67f717433c	68315 characters	https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+102	sha256	e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d	104725 characters	https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf
+104	sha256	e57883890589551f6fb7d900f2b88c9bb992de8acfaddf27fdcf912a0c3cec7f	15014 characters	https://openai.com/index/hardening-atlas-against-prompt-injection/
+105	sha256	26a3f0426ee1d533e4dd9f62d1343a7a1d231fe718cfaf3a362cc7de829ae913	77437 characters	https://papers.neurips.cc/paper_files/paper/2024/file/97091a5177d8dc64b1da8bf3e1f6fb54-Paper-Datasets_and_Benchmarks_Track.pdf
+106	sha256	21624b372db025d1ce5aad589516048725561921448da32fce36fbbf98af729c	6267 characters	https://proceedings.mlr.press/v306/hermon26a.html
+110	web		Introduction	https://www.cyber.gov.au/publication/priority-logs-for-siem-ingestion-practitioner-guidance
+488	sha256	15a8591ed60c93e760bccdcfd8e4fd1abf6562816c58beeacd8987eec2affeb0	9804 characters	https://www.elastic.co/docs/reference/query-languages/kql
+519	sha256	da665604fc6f27a6068103eeaab99e1d3204af0b759613a0c1881ee413297a45	5012 characters	https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/asset-criticality
+520	sha256	a9ed4d31056a0a81391b8d8b2c18d7886434e7a3e25ec0edb3642955d22f00da	9310 characters	https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/entity-risk-scoring
+522	sha256	00e90a5ec7774de0cc434902b539381a5ad1a4703f6a991b542b265bf1325b1b	8245 characters	https://www.elastic.co/docs/solutions/security/detect-and-alert/alert-suppression
+524	sha256	14be30b5c34fd71a0d9e1d01d357427d317e97601c2bce6d0365a1ef789b8ecd	16038 characters	https://www.elastic.co/docs/solutions/security/detect-and-alert/common-rule-settings
+525	sha256	85dc22c3039b207e9455d3d56ba6b4c96b80f41aa93fc58f76db4f2b2d9c70cc	7076 characters	https://www.elastic.co/docs/solutions/security/detect-and-alert/custom-query
+527	sha256	71e0c22e1b36c0ad3e725b146bad2044751fbc33335cdc6d08cffa2029f3438b	6704 characters	https://www.elastic.co/docs/solutions/security/detect-and-alert/eql
+528	sha256	e8cad09236d9c2545952f573cb9e4875ca5341c5b05ac4c28424bffcb6f1dc13	11934 characters	https://www.elastic.co/docs/solutions/security/detect-and-alert/monitor-rule-executions
+531	sha256	f55ba5dd7652a097e26242c4e11fc14fdfd052f7b720bb9075ef8c7c042eb7bf	4524 characters	https://www.elastic.co/docs/solutions/security/detect-and-alert/validate-and-test-rules
+532	sha256	784d9f0b1dbe430d60b843e9b875682b8cf2823e212d2f764e6086fa486856ba	8801 characters	https://www.elastic.co/docs/solutions/security/detect-and-alert/write-investigation-guides
+566	sha256	14518387c4f3c187121d0e7320047625e05af79058e2878c65233fcab1c801dc	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	7e06628c1d8b5cc2b875a9c3228fbf6be734f23a13d6b783f82ce748d5ca2409	34237 characters	https://www.elastic.co/subscriptions/cloud
+575	web		Evidence presented at trial	https://www.justice.gov/usao-ndca/pr/former-google-engineer-found-guilty-economic-espionage-and-theft-confidential-ai
+579	web		Highlights and Abstract	https://www.sciencedirect.com/science/article/abs/pii/S0167404826003561
+581	sha256	282c9ef098e088f136b7104a81f008e2eb64fe3c786123e89e15b1df96d83cc1	2782 characters	https://www.usenix.org/conference/usenixsecurity24/presentation/virkud
+582	sha256	5370116654815a819ab35bff01573234087733b07b0c2d7b75c2ee35dfab797d	100492 characters	https://www.usenix.org/system/files/usenixsecurity24-yang-limin.pdf
+602	github-blob	d756ac1e1d34e248e9eeb7d998169fbed5d5dadf	1385ae12791d482b78b8d7897335cc45baf6816e	https://github.com/Munsik/engineering-notes/blob/1385ae12791d482b78b8d7897335cc45baf6816e/labs/field-validation/lab.py
+900	github-blob	cadd6b3205e6002ca8026b5a1cbd90ab53503d93	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/kql1.json
+901	github-blob	d80a5025682d8907222028d8cb547872593d3b56	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/kql2.json
+922	github-blob	2e75435020260a0045585dd3102c6207d86a4286	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/siem.json
+1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
+1031	github-tree	232dc7abf1611c475e3438ac8906e7f309b04950	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/security-detection
+1034	github-blob	514bc7b5ebe2d57260f04b3180ddbb0f9875cff3	87edbea41ecb69450b1eea71859c01b004297e97	https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/trials.md

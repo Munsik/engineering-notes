@@ -24,7 +24,9 @@ related:
 
 에이전트 실행 창에는 중지됐다고 표시됩니다. 예약 발송은 10분 뒤이고, 그 전에 제출한 변경 한 건은 외부 시스템이 이미 처리했습니다. 대응 담당자는 어떤 상태까지 확인하고 사건을 닫아야 할까요?
 
-[사례별로 직접 판단하기](#decision-34) · [추가 실습](#recheck-34) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/plan.json)
+[사례별로 직접 판단하기](#decision-34) · [추가 실습](#recheck-34) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -106,11 +108,13 @@ B에서는 작업자가 요청을 가져간 다음 실행을 잠시 멈췄습니
 <aside id="key-takeaway" data-next="실행 번호로 진행 중인 작업과 예약, 재시도, 외부 반영 및 정정 내역을 확인하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**에이전트를 중지한 뒤에는 대기열에서 이미 꺼내 간 작업부터 추적하세요.**
+**대기열이 비어 있어도 이미 꺼내 간 작업은 계속 실행될 수 있습니다.**
 
 로컬 시험에서 대기열이 비었을 때 작업자는 이미 요청을 가지고 있었습니다. 멈춰 있던 작업자가 처리를 재개한 뒤에야 원장에 변경이 남았습니다.
 
 대응 담당자는 새 요청을 막고 실행 번호별로 예약 작업, 재시도와 외부 처리 결과를 확인하세요. 되돌릴 수 있다면 정정 결과까지 대조하고, 되돌릴 수 없다면 남은 영향과 책임자의 결정을 기록하세요.
+
+예약 시각이 지난 뒤 외부 시스템에서 뒤늦은 처리가 확인되면 같은 사건을 다시 여세요. 중지 화면을 확인한 시각도 남겨야 그 사이의 영향을 계산할 수 있습니다.
 
 </aside>
 
@@ -137,7 +141,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. IR-4와 AU-6은 사고 대응과 기록 검토를, AC-3.8은 권한 회수를 다룹니다. 예약 작업과 외부 처리 결과까지 확인하는 종결 조건은 이 실습의 업무 절차입니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · IR-4, AC-3.8, AU-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [OWASP LLM06:2025](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) · 과도한 권한과 자율성, 예방 조치
 

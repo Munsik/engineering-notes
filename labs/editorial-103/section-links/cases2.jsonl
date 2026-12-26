@@ -1,0 +1,12 @@
+{"answer":"신청 기한은 7일입니다. [guide#2]","documentHit":true,"citation":"guide#2","supported":true}
+{"answer":"신청 기한은 7일입니다. [guide#1]","documentHit":true,"citation":"guide#1","supported":false}
+{"answer":"신청 기한은 7일입니다.","documentHit":false,"citation":null,"supported":false}
+{"answer":"신청 기한은 7일입니다. [guide#2]","documentHit":true,"citation":"guide#2","supported":true}
+{"lang":"ko","approved":true,"target":"L2","gate":true,"allowed":true,"body":["case_id","requested_by"]}
+{"lang":"ko","approved":true,"target":"L1","gate":true,"allowed":false,"body":["case_id","requested_by"]}
+{"lang":"ko","approved":false,"target":"L2","gate":false,"allowed":false,"body":["case_id","requested_by"]}
+{"lang":"ko","approved":true,"target":"L2","gate":true,"allowed":true,"body":["case_id","requested_by"]}
+{"lang":"en","approved":true,"target":"L2","gate":true,"allowed":true,"body":["case_id","requested_by"]}
+{"lang":"en","approved":true,"target":"L1","gate":true,"allowed":false,"body":["case_id","requested_by"]}
+{"lang":"en","approved":false,"target":"L2","gate":false,"allowed":false,"body":["case_id","requested_by"]}
+{"lang":"en","approved":true,"target":"L2","gate":true,"allowed":true,"body":["case_id","requested_by"]}

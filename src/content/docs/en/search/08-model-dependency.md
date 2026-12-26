@@ -1,61 +1,42 @@
 ---
-title: "Switching embedding models in Elasticsearch without losing relevance"
-description: "Vectors of equal length from different models can silently change rankings. Test compatible query and document embeddings in a new index before switching the alias."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+title: "Checking search quality when switching embedding models in Elasticsearch"
+description: "A new query model can change rankings even when dimensions match. Re-embed the documents and defer cutover if key results drop on the same queries."
+translatedFrom: 92d927849f4a560e2fa2501043188a1f9c4c2ad1
 sidebar:
   label: 08. Model dependency
   order: 8
 ---
 
-Vector search only works when the model that embedded the documents is the model that embeds the query. When they differ, nothing errors. You get scores and results; only the ranking is wrong.
-So you cannot catch a model change through errors. You have to prevent it with design and procedure.
-Models change more often than you might expect: when you move to a better model, when you move to a smaller one for cost, and when you changed nothing but an upgrade changed the default.
+An employee needs approval to ship an emergency patch during the year-end release freeze. Your search page shows three results. You’ve reindexed every document with the new embedding model, and searches succeed. Before switching, how do you check that the approval procedure still appears in those three results?
+
+[Key takeaway](#key-takeaway)
 
 :::note[Scope]
-- Elasticsearch 9.x. Official documentation rechecked in November 2026.
-- As in [06](../06-retrieval-layer/), the models are the Jina models on EIS. The same principles apply to other embedding providers.
-- Measured on Elastic Cloud Hosted 9.5.5 through the Kibana console proxy, with the documents and 36 queries from 06.
-- Test code and results are in [`labs/search/model-dependency/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency).
-- Follow-up on Elasticsearch 9.6.0 (local) covered model switching, rollback and search quality.
+- On December 25, 2026, we rechecked the Elasticsearch 9.x documentation on mappings, reindexing and EIS requirements. The Elastic Cloud Hosted (ECH) 9.5.5 test used Jina models on Elastic Inference Service (EIS). Two other models ran locally on 9.6.0. Both tests used 65 synthetic manual sections and 36 evaluation questions from [06](../06-retrieval-layer/).
+- The [test code](https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency) and [ECH results](https://github.com/Munsik/engineering-notes/blob/main/labs/search/model-dependency/results/ech-9.5.5.json) are existing records. The Kibana console proxy returned HTTP 200 even for errors, so the test checked response bodies. We have no repeat measurements of ECH variability.
+- ECH Enterprise enables EIS automatically. To use EIS through [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect), self-managed clusters need Elasticsearch 9.3 or later and an Enterprise or active trial license. Your [Elastic Cloud account](https://www.elastic.co/docs/explore-analyze/elastic-inference/connect-self-managed-cluster-to-eis) must also have an active trial or billing information on file. Model access may be limited, and EIS charges depend on usage. [Self-managed subscriptions](https://www.elastic.co/subscriptions) · [ECH subscriptions](https://www.elastic.co/subscriptions/cloud)
 :::
 
 ## Where search depends on the model
 
-```mermaid
-flowchart LR
-  subgraph Indexing
-    D["Document"] --> M1["Embed with model A"] --> V[("Stored vectors")]
-  end
-  subgraph Search
-    Q["Query"] --> M2["Embed with model ?"] --> S["Find nearest vectors"]
-  end
-  V --> S
-  M2 -.->|"if not A<br/>no error, ranking breaks"| S
-```
+Search compares vectors representing documents and queries. Even when their dimensions and magnitudes match, the nearest results can change if the coordinates mean different things.
 
-There are four ways the two drift apart.
-
-| Case | When it happens | Error? |
-| --- | --- | --- |
-| The default endpoint changes | An index created without `inference_id` is created again after an upgrade | No |
-| `inference_id` updated to a different model with the same dimensions | Trying to switch models by editing the mapping | No |
-| Switching to a model with different dimensions | Moving to nano (768) or a reduced `dimensions` endpoint | Yes |
-| Searching several indices at once | An alias or wildcard covers indices built with different models | No |
+For [`semantic_text`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-reference), `inference_id` selects the endpoint for documents. Queries use `search_inference_id` when set and `inference_id` otherwise. Separate endpoints can serve indexing and search if they use the same model with compatible settings.
 
 ## The default endpoint differs by version
 
-A `semantic_text` field without `inference_id` uses the default endpoint, which depends on deployment type and version ([Default endpoints](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-setup-configuration#default-endpoints)).
+[ECH defaults](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-setup-configuration#default-endpoints) apply when you map a `semantic_text` field. An existing field keeps its endpoint when you upgrade the cluster. The table assumes you omit `inference_id` and leave the index default unchanged.
 
-| ECH version | Default `inference_id` | Model |
-| --- | --- | --- |
-| 9.0 to 9.2 | `.elser-2-elasticsearch` | ELSER on ML nodes |
-| 9.3 | `.elser-2-elastic` | ELSER on EIS |
-| 9.4 and later | `.jina-embeddings-v5-text-small` | Jina v5 text small on EIS |
+| When you map the field | Default endpoint |
+| --- | --- |
+| ECH 9.0–9.2 | `.elser-2-elasticsearch` (ML node) |
+| ECH 9.3 | `.elser-2-elastic` |
+| ECH 9.4 or later, index created before 9.4 | `.elser-2-elastic` |
+| ECH 9.4 or later, index created on 9.4 or later | `.jina-embeddings-v5-text-small` |
 
-In the lab (ECH 9.5.5), a field created without `inference_id` had `.jina-embeddings-v5-text-small`, 1024 dimensions and `cosine` in its mapping.
+Serverless defaults to `.jina-embeddings-v5-text-small`. On self-managed clusters, the default depends on whether the cluster is connected to EIS through Cloud Connect when you map the field.
 
-The trouble is setups that create a new index per date or version. An index created on 9.3 is embedded with ELSER, and one created after upgrading to 9.4 with Jina. Searching both through one alias mixes sparse and dense scores. The official documentation warns about this case too.
-Always set `inference_id` on production indices, including in index templates.
+A new index on ECH 9.5.5 defaulted to Jina v5 small with 1,024 dimensions and `cosine`. Adding a new index to an existing alias after an upgrade can mix ELSER and Jina scores. Specify the endpoint on production indices and index templates.
 
 ```json
 PUT _index_template/it-manual
@@ -74,12 +55,11 @@ PUT _index_template/it-manual
 }
 ```
 
-## A different model with the same dimensions breaks quietly
+<span id="a-different-model-with-the-same-dimensions-breaks-quietly"></span>
 
-From Stack 9.3 you can change the `inference_id` of `semantic_text` with the update mapping API. The documentation says you can do so when the new endpoint is compatible, and that it must be compatible with the embeddings already indexed, which usually means the same model.
-What Elasticsearch checks for compatibility is the model settings, such as dimensions and similarity. It does not check that the model is the same.
+## Ranking changes at the same dimensions
 
-I took an index of 65 sections embedded with `jina-embeddings-v3` and changed its `inference_id` to `jina-embeddings-v5-text-small`. Both are 1024 dimensions and `cosine`.
+On 9.3 and later, a replacement endpoint must be compatible with existing embeddings. That restriction does not apply to a field with no indexed values. On 9.0–9.2, you can’t update `inference_id`. The test kept 65 sections embedded with Jina v3 and changed `inference_id` to v5 small. [Experiment C in 06](https://github.com/Munsik/engineering-notes/blob/main/labs/search/retrieval-layer/results/ech-9.5.5.json) recorded 1,024 dimensions for both models. With no separate `search_inference_id`, queries use the new model. So would any newly indexed documents. The test added none. This request modifies an existing lab index. Keep it out of production.
 
 ```json
 PUT lab-rl-c4/_mapping
@@ -94,124 +74,116 @@ PUT lab-rl-c4/_mapping
 }
 ```
 
-The request succeeded. Search results afterwards:
+For each of 36 questions, the test checked whether the first result matched a labeled section ID. It also scored a match on the document ID alone. For example, `vpn-win#3` belongs to `vpn-win`. Use the section metric when readers need the exact passage.
 
-| | Correct section first | Correct document first |
+| Document / query model | Correct section first | Correct document first |
 | --- | --- | --- |
-| Before (indexed with v3, searched with v3) | 0.889 | 0.944 |
-| After (indexed with v3, searched with v5 small) | 0.000 | 0.056 |
+| v3 / v3 | 0.889 | 0.944 |
+| v3 / v5 small | 0.000 | 0.056 |
+| v5 small / v5 small on a new index | 0.861 | 0.917 |
 
-The top 3 for "SL-2040" were documents on Kubernetes resource quotas, alert rules and on-call. No error, no warning. Same dimensions, different model, different vector space.
+With 36 questions, the rounded rates correspond to 32, 0 and 31 correct sections in first place. Even in the second row, two questions scored a hit by document ID alone.
 
-Changing to a model with different dimensions (an index on nano at 768 dimensions to v5 small at 1024) is rejected.
+The mapping update succeeded, yet `SL-2040` returned sections on resource quotas, alert rules and on-call duty. The update from 768-dimensional nano to 1,024-dimensional small failed. The third row comes from a separate reindex. The candidate returned the same rates directly and through the alias after cutover. Those aggregates cannot identify which questions missed their targets.
 
-```text
-Cannot update [semantic_text] field [content] because inference endpoint [.jina-embeddings-v5-text-nano] with model settings [service=elastic, task_type=text_embedding, dimensions=768, similarity=cosine, element_type=float, ...
-```
+A [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/f54bac790a988fcc17c0334b377f6047e3cd8370/labs/editorial-103/scope-and-ranking) used a as the correct document. We assigned (1, 0) to a and (0, 1) to b and queried with (1, 0). Moving the read alias to an index with the vectors swapped put b first. Changing the query to (0, 1) restored a to first place. Both runs also returned a first after rolling back the index and query together. We chose the coordinates by hand, so this test tells us nothing about the quality of a particular model.
 
-Use an `inference_id` change only to point at a different endpoint for the same model, for example separate endpoints for indexing and search with `search_inference_id`. To change models, follow the new-index procedure below.
+### The same candidates can change places
+
+Suppose only the first section goes into the answer prompt. In a [two-section test](https://github.com/Munsik/engineering-notes/tree/2a406dcb2b5a21a7234d29dc59284c7180a54fdc/labs/editorial-103/verdict-and-rank), we assigned (1, 0) to required section a and (0, 1) to section b. Ranking by cosine similarity put a first for query vector (1, 0). Switching to (0, 1) put b first. Restoring the original vector put a back on top. Passing both sections would keep a in the prompt either way. Both runs on self-managed Elasticsearch 9.6.0 Basic returned the same order at each step. We set the coordinates by hand without calling a model.
 
 ## Similarity and normalization
 
-`semantic_text` takes similarity from the model settings, so you do not set it. When you put vectors from an external model into `dense_vector` yourself, you do.
+For external float vectors in [`dense_vector`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector), check which similarity the model recommends. With `cosine`, Elasticsearch normalizes vectors at index time and rejects zero vectors. With `dot_product`, both document and query vectors must have unit length.
 
-| similarity | Requirement | Use when |
-| --- | --- | --- |
-| `cosine` (default) | None. Vectors are normalized to unit length at index time | You do not know whether the model output is normalized |
-| `dot_product` | Float vectors must be unit length, for both documents and queries | The model output is guaranteed to be normalized |
+In a [separate test](https://github.com/Munsik/engineering-notes/tree/5ed47408e4e1d74cf407abd0744e7ad09005becb/labs/editorial-103/vector-and-deadline) on self-managed Elasticsearch 9.6.0 with a trial license, we indexed a vector with four coordinates of 0.5 each. After we doubled each value, `cosine` accepted the vector and `dot_product` rejected it. Both rejected the zero vector and accepted the original vector again. We saw the same behavior in two runs. Successful indexing alone tells you little about model compatibility.
 
-The tolerance for `dot_product` is not in the documentation, so I tried it. I made a 4-dimension vector slightly longer step by step.
+Scaling `[0.5, 0.5, 0.5, 0.5]` on ECH, the `dot_product` test accepted magnitudes of 1 and 1.0001 and rejected 1.001, 1.01 and 1.05. These observations establish no guaranteed tolerance. Inspect the failed items’ vector magnitudes and the model’s normalization settings.
 
-| Vector length | Result |
-| --- | --- |
-| 1.0 | Indexed |
-| 1.0001 | Indexed |
-| 1.001 | Rejected: `The [dot_product] similarity can only be used with unit-length vectors.` |
-| 1.01, 1.05 | Rejected |
+## Switching models
 
-If an external model drops normalization in a new version, or switches to a different float precision and the length drifts slightly from 1, indexing starts failing that day. This case does raise an error, but the whole ingest pipeline stops. If I cannot control the output normalization of the model, I use `cosine`.
+This example assumes the alias points only to the old index and you can pause writes. If writes continue, first plan how to apply and verify inserts, updates and deletions on both indices.
 
-## Switching: new index, validate, move the alias
-
-To change models, create a new index, validate it, and move the alias in one step.
-
-```mermaid
-flowchart TD
-  A["Services search only through the alias<br/>it-manual → it-manual-v3-2026-11"] --> B["Create a new index<br/>it-manual-v5s-2026-11 with explicit inference_id"]
-  B --> C["Reindex<br/>embeddings recreated with the new model"]
-  C --> D["Validate the new index directly with the same query set"]
-  D --> E{"Meets the bar?"}
-  E -->|"Yes"| F["One _aliases request<br/>remove + add"]
-  E -->|"No"| G["Delete the new index, keep the alias"]
-  F --> H["Delete the old index after a retention period<br/>to roll back, move the alias back"]
-```
+1. The [reindex API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) requires `_source` on the original documents and does not copy source settings. Create the destination with the analysis settings and mappings first. Configure `content` with v5 small as above and `chunking_settings.strategy: none` because the lab already split the sections.
+2. Re-embed the source text with the request below. On 9.2 and later, [`_source.exclude_vectors: false`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-search-retrieval) lets you reuse embeddings only when the `inference_id` stays the same. If you include existing embeddings and the destination uses a different `inference_id`, reindexing fails for those documents.
 
 ```json
-POST _reindex?wait_for_completion=true
+POST _reindex?wait_for_completion=true&refresh=true
 {
   "source": { "index": "lab-md-v3-2026-11" },
   "dest": { "index": "lab-md-v5s-2026-11" }
 }
+```
 
+The ECH reindex summary recorded 65 documents, zero failures and 540 ms. One observation cannot tell you how long to reserve for cutover. Check the failures list and reconcile IDs. Run the same questions against the old alias and the candidate index directly. Keep the existing alias if any required section falls outside its agreed rank.
+
+Suppose at least three of four questions must return the correct section in the top three, and the emergency patch question must be one of them. If three questions pass and the patch procedure ranks third, you can proceed. If another question passes instead and the patch procedure ranks fourth, hold off. If that query returns no response, record the rank as unknown and rerun it before switching.
+
+If the candidate passes, switch in one [aliases API](https://www.elastic.co/docs/manage-data/data-store/aliases) request. This operational example adds `must_exist` to the lab request so a missing alias on removal prevents the add from succeeding alone.
+
+```json
 POST _aliases
 {
   "actions": [
-    { "remove": { "index": "lab-md-v3-2026-11", "alias": "lab-md-search" } },
+    { "remove": { "index": "lab-md-v3-2026-11", "alias": "lab-md-search", "must_exist": true } },
     { "add": { "index": "lab-md-v5s-2026-11", "alias": "lab-md-search", "is_write_index": true } }
   ]
 }
 ```
 
-Reindexing the 65 sections in the lab took 0.5 seconds with no failures. The target index had a different `inference_id`, so the embeddings were recreated. With the same `inference_id`, `_source.exclude_vectors: false` copies the embeddings as they are without running inference again (Stack 9.2+). At production scale, estimate the time first from the document count and the EIS ingest rate limit (v5 small: 30,000 requests and 30,000,000 tokens per minute).
+Check `acknowledged` and `errors`, then verify the alias target and rankings again. When the test searched both indices together, `vpn-win#3` took both first and second place for `SL-2040` with scores of 0.706 and 0.699. This is a single ECH record, and the request code that produced it is not in the repository.
 
-An easy mistake during the switch is an alias pointing at both indices. Searching both returned results without error. The `semantic` query embeds the query with each index's own model, so each index produces scores. But the same section appeared twice, and scores from different models were mixed into one ranking.
-
-| Rank | Index | Section | Score |
-| --- | --- | --- | --- |
-| 1 | v5 small | vpn-win#3 | 0.706 |
-| 2 | v3 | vpn-win#3 | 0.699 |
-| 3 | v3 | vpn-mac#3 | 0.680 |
-| 4 | v5 small | vpn-mac#3 | 0.651 |
-
-Put remove and add in one `_aliases` request so the switch is atomic. Splitting them into two requests creates the state above in between.
+How much space can two copies of a section take up? In a [synthetic 9.6.0 Trial test](https://github.com/Munsik/engineering-notes/tree/b597961440bf76c03b82abb9248b81ac1a9d956e/labs/editorial-103/ties-and-copies), each index contained sections 1, 2 and 3. We sorted by section number, then version. With the read alias pointing to the old index, the first three results were 1, 2 and 3. With both indices, we got 1, 1 and 2 in both runs. Required section 3 returned when we switched to the new index alone. This test used no relevance scores. At cutover, check both the alias targets and the distinct section IDs on screen.
 
 ## What to prepare for with EIS
 
-| Change | Impact | Preparation |
-| --- | --- | --- |
-| Model EOL | The endpoint stops working after a set date | Put the EOL dates from the EIS model list on your operations calendar and switch with the procedure above before then |
-| Region preference change | If the allowed region does not offer the model, requests fail and are not sent elsewhere | Check that the models you use exist in that region before changing it |
-| Rate limits | 429 above the limit. Reindexing and bulk loads hit it first | Tune bulk size and concurrency, and estimate full reindex time in advance |
-| Latency | Every search includes a round trip for the query embedding. About 60 ms from ECH Seoul to EIS Tokyo (measured in 06) | Include it in the search response time target |
+- The [EIS model catalog](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-supported-models) lists Jina Embeddings v3, v5 Text Small and v5 Text Nano as generally available (GA) with Stack version 9.3. ECH changed its default later, in 9.4. All three end-of-life dates were blank when we checked. Check again before cutover.
+- Open both the new model and the rollback model in the [model list](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis). Make sure you can use each in a [region your organization allows](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-region-and-hosting). A policy that excludes every region supporting the old model can prevent rollback even if you keep the original index.
+- The [per-organization model limits](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits) for Jina v5 small ingest are 30,000 requests and 30,000,000 tokens per minute. Whichever limit you reach first applies. On a 429, reduce concurrency and estimate remaining time from measured throughput. Search has separate limits.
 
-Changes of external LLM provider (switching the LLM connected to Agent Builder) are covered in [09](../09-agents-in-production/).
+See [09](../09-agents-in-production/) for switching the LLM connected to Agent Builder.
 
 ## What to watch
 
-Model drift does not raise errors, so watch result quality.
-
-- Run the query set on a schedule. Record the share of correct-section-first results every day with the query set from [06](../06-retrieval-layer/#how-to-proceed), and alert on a big drop. Always run it right after an upgrade, a mapping change or an alias change.
-- Check the mappings. Use the request below to see whether the `semantic_text` fields of every index behind an alias use the same `inference_id`. If more than one `inference_id` appears, different models are mixed behind one alias. To run it on a schedule, make it an Elasticsearch request step in a Workflow.
+Record the target index and both endpoint settings after upgrades or mapping changes, and before and after cutover. Rerun [the questions from 06](../06-retrieval-layer/#how-to-proceed) and record the rank of each expected section.
 
 ```json
+GET _alias/lab-md-search
 GET lab-md-search/_mapping/field/content
 ```
 
 ## Timing a model switch and rollback
 
-On Elasticsearch 9.6.0 we built separate indices for 1,024-dimensional BGE-M3 and 768-dimensional EmbeddingGemma-2 270M. Embedding 65 sections and 44 questions plus creating, loading and refreshing the index took 3.51 / 2.05 s and 4.47 / 1.56 s respectively. Model caches were left warm when present.
+Each local model on 9.6.0 embedded 65 sections and 44 questions. The [test script](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/retrieval.py) appended eight questions from 07 to the 36 from 06. It assigned no section IDs to the extra eight, so only the first 36 counted. Hit@3 measures the share of questions with at least one correct section among the first three vector results. The test computed `cosineSimilarity` over every section and included no step to clear model caches between runs. Neither model received task prefixes on the questions or sections. The [EmbeddingGemma 2 model card](https://ai.google.dev/gemma/docs/embeddinggemma/model_card_2) says omitting them still works but reduces precision, so these results don't compare the two models' quality.
 
-One remove-and-add request for the read alias took 35.09 / 25.76 ms to acknowledge forward and 30.12 / 27.09 ms back. Counts stayed at 65, yet vector Hit@3 fell from 36 to 32 of 36 evaluated questions. Gate on relevance alongside counts and roll back both the query model and the alias if quality slips. We did not probe availability under concurrent traffic or a remote outage.
+| Measurement | Run 1 | Run 2 |
+| --- | --- | --- |
+| Prepare BGE-M3, 1,024 dimensions | 3.51 s | 2.05 s |
+| Prepare EmbeddingGemma-2 270M, 768 dimensions | 4.47 s | 1.56 s |
+| Read alias switch acknowledgment | 35.09 ms | 25.76 ms |
+| Rollback acknowledgment | 30.12 ms | 27.09 ms |
+
+Preparation included embedding the sections and questions, creating the index, loading the data and refreshing the index. The switch and rollback timers covered only the alias change request and response. They excluded subsequent count and ranking checks.
+
+Both runs still counted 65 documents after the cutover from BGE-M3 to EmbeddingGemma-2 270M, yet Hit@3 fell from 36/36 to 32/36. For the Korean query “급한 보안 패치를 연말에 내보내야 해요” (“I need to ship an emergency security patch at year-end”), `deploy-freeze#2` dropped from first to fifth in both runs. Showing five results would cover that question. But for the question about missing an overnight page, the wrong section of the right manual, `oncall#3`, came first. The required section, `oncall#2`, ranked sixth both times.
+
+If the emergency patch section must stay in the top three, defer cutover. If you have already switched, confirm that the old index is current, restore both the alias and the external query model, then rerun the question. The lab checked only the count after rollback. The emergency patch section’s rank after rollback is unknown. The test did not measure availability under concurrent traffic.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
+[Key takeaway](#key-takeaway)
+
 ## Decision guide
 
-| Decision | Guide |
-| --- | --- |
-| `inference_id` | Always explicit on production indices and templates |
-| Changing models | New index, reindex, validate with the query set, switch with one `_aliases` request |
-| Updating `inference_id` | Only to point at another endpoint for the same model |
-| similarity | `cosine` if you cannot control output normalization |
-| Searching several indices | Only indices built with the same model behind one alias |
-| Watching | Run the query set on a schedule, check `inference_id` in the mappings |
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Defer cutover if a required section falls outside the visible results or you can’t verify its rank.**
+
+Before deployment, have the search team record the expected section ID and acceptable rank for each critical question. Switching only the query model can change the results even when dimensions match. With Jina v3 documents and v5 small queries, no correct section ranked first across 36 questions.
+
+In a separate local test, the emergency patch section dropped from first to fifth in both runs even after we re-embedded the documents. Anyone who sees only three results would miss it.
+
+Reconcile document IDs and reindex failures, then run the same questions against the candidate index directly. Move the alias once every required section meets its cutoff and you’ve confirmed you can return to the old model. If a required section falls out of range after cutover, confirm that the old index is current, restore both the alias and the query model, and rerun the questions to verify recovery.
+
+</aside>

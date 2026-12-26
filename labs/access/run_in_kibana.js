@@ -51,12 +51,24 @@ window.ACC = (() => {
       for (const k of ['none', 'd5', 'd50', 'bool', 'fls']) {
         const call = asKey(keys[k].encoded); out[k] = {};
         for (const [name, body] of Object.entries(Q)) {
-          await es('POST', 'lab-acl/_cache/clear?query=true&request=true');
-          const first = (await call('POST', 'lab-acl/_search?request_cache=false', body)).body.took;
-          const tooks = [];
-          for (let i = 0; i < 12; i++) tooks.push((await call('POST', 'lab-acl/_search?request_cache=false', body)).body.took);
-          tooks.sort((a, b) => a - b);
-          out[k][name] = { first, median: tooks[6], p90: tooks[10] };
+          const reset = await es('POST', 'lab-acl/_cache/clear?query=true&request=true');
+          if (reset.status !== 200 || reset.body?._shards?.failed !== 0) throw new Error('Cache reset failed');
+          const samples = [];
+          for (let i = 0; i < 13; i++) {
+            const result = await call('POST', 'lab-acl/_search?request_cache=false', body);
+            const { took, timed_out, _shards } = result.body ?? {};
+            if (result.status !== 200 || timed_out !== false || _shards?.failed !== 0 ||
+                !Number.isSafeInteger(took) || took < 0) {
+              throw new Error(`Incomplete measurement: ${k}/${name}/${i}`);
+            }
+            samples.push(took);
+          }
+          const [first, ...repeats] = samples;
+          const ordered = [...repeats].sort((a, b) => a - b);
+          out[k][name] = {
+            first, repeats, median: (ordered[5] + ordered[6]) / 2,
+            upperMiddle: ordered[6], p90: ordered[10],
+          };
         }
       }
       return out;

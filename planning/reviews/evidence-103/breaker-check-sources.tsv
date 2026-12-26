@@ -1,0 +1,35 @@
+source_id	method	digest	detail	url
+127	sha256	22e79a1c04531ba79b2295a9cba2356e3ea98feec9342767bd70762bc2dde503	11607 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report
+1136	github-blob	f968dcb0c944fb07ece75c8440c2ee6080c67da4	a2da21094b0cb4f5aaeb6ee903213b47c854cd11	https://github.com/Munsik/engineering-notes/blob/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/daily-checks.console
+1137	github-tree	66fe1f00080844271a349fc04420fe02634d071b	a2da21094b0cb4f5aaeb6ee903213b47c854cd11	https://github.com/Munsik/engineering-notes/tree/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/breaker-check
+1066	sha256	8ef3eae59b8ccc8580e3332b4475d35c4ddd028d8517fab42a914bac693aac91	12120 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health
+967	github-tree	6c6ffda0b3a186fbec000ff24f5cfa7ea0f10283	416d56e5286b02e3967a332feec99033248845e5	https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness
+154	sha256	17d92f7fac9fd4ab17c443b8170ede4ed70019730bc0254e019c887503c973f6	67092 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-search
+1080	sha256	ac42ec9aac70b26822b6e57a1130edc05fedb177174d6ea04132b3f1e53bfa94	58462 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-stats
+546	sha256	79b9281981f1a5c46304b85afb6edd6ae60398114d7e63852b85fe2dc60a353e	11291 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/high-jvm-memory-pressure
+364	sha256	27ec39b58dbc87f536806188e7fc6abef6f8cd3bd3fd3ce5ff5f12423c521377	10716 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings
+1079	sha256	a2bfd35a94b82986645b783e8df595a40340dda118039b72b82aefcd64e783c5	5873 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-thread-pool
+534	sha256	dd79cb52654104482cf185789e667bbbf3f1e2c5c7352f1a5dbdf5e987ec9cae	5228 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/circuit-breaker-errors
+1138	github-blob	a8b66572489448f69137f440e04536370ba9a251	a2da21094b0cb4f5aaeb6ee903213b47c854cd11	https://github.com/Munsik/engineering-notes/blob/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/breaker-check/raw/run1.jsonl
+1139	github-blob	da43af49d72d1cc4f78ca8dba20cc18ad886a78f	a2da21094b0cb4f5aaeb6ee903213b47c854cd11	https://github.com/Munsik/engineering-notes/blob/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/breaker-check/raw/run2.jsonl
+1081	sha256	e65805ca0bad206c7dc1355c5ae1c5a04f8bdf919d79567552a620077926e298	20315 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes
+552	sha256	0516cb04114ff5892cb2c6142ec5b127309322f2c0673da6f7361fecedcf77a4	6242 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests
+378	sha256	5c458918d8e8cca232e7a700bfb1e50cbd17023f8d737006f4636f1c2a70092e	8087 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings
+1093	sha256	0398e1c40d61d666e4a322137049a4bac96aa3b0946a0aff93becdcb6139d4b6	5999 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-allocation
+544	sha256	31333b429c0c0e2e4f48e184b34c4cea161cb35e7b4aaabe96ca896c9626f6ed	8218 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors
+365	sha256	6eeafd08989e155d282c17d1a62b55064e4c2fc5655fb873012cd09afbf9e19d	26171 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings
+1118	sha256	925eaa45bc3447e1715659966bbeffb8523bb4d791c0b77f68d1a8641dab50e3	38901 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-stats
+122	sha256	65bdf8c5eb42f319816050098f90f2bee88bc2aa9dc08bba0ba4b5d934accc2c	20232 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-shards
+211	sha256	59e5df6dcd8eea091a150fa265200187c9fc9f4e4043bd4d3ffee483c030874a	21055 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards
+373	sha256	5ec0cc6b773f4bf92846b97ca127e142416eae9ec0b34ec4ade3737cd2ee3a92	10004 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings
+1098	sha256	2641167b1e065ecd5f91de47725de5c25031a6f3b2c9566e5c70495615ebf800	6156 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ilm-explain-lifecycle
+1140	sha256	a5fcffc1123153f9263dcb0b38b24bddc5af435e89fcec47e652fbb088d0c655	1307 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-slm-get-stats
+499	sha256	613444c4e14408433e38dc9960af835cdcca9d42e9fa3375f55ec200b0592cb8	88537 characters	https://www.elastic.co/docs/release-notes/elasticsearch/known-issues
+158	sha256	e1b0868d299953b072daccfe32156c8d44b4db92989d9ad157cb1cfc0dfadc77	2350 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ssl-certificates
+217	sha256	a6d0cc6aa4e27b15d0770c1dfdec0c2a22ef1319a3a6ccd892346bc9750b38ba	3521 characters	https://www.elastic.co/docs/deploy-manage/security/updating-certificates
+1035	sha256	d7ae31e90fcc1b8aee213d33d92904cf0c9818a4835e5eecb024d65a791e07b9	2570 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get
+187	sha256	4d4d15eb11df009e8ec9dffeb42cf7b267a5e147571e617686190c4b6e76d6ad	3462 characters	https://www.elastic.co/docs/deploy-manage/monitor/autoops/ec-autoops-regions
+186	sha256	777f04bdbd8624bcca6f04f2916a119e11c981b86ea54e61d7faa118146f9721	820 characters	https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-metrics-storage-locations
+185	sha256	36e90e62b32fcd8843456da54646becf44aa089b5fc8f55259268cea204eda23	2359 characters	https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-as-cloud-connected
+193	sha256	a911e5687cb9b9d0d29dff551915f8c0d5eac3a68382459d63b079c37763a650	5246 characters	https://www.elastic.co/docs/deploy-manage/monitor/stack-monitoring
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions

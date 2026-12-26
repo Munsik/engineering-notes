@@ -24,7 +24,9 @@ related:
 
 감사인이 승인 한도를 넘은 주문 한 건을 골랐습니다. 관리 화면에서는 차단 규칙이 켜져 있고 정책 서버도 거절을 기록했습니다. 주문 번호가 발급됐다면 어느 기록까지 확인해야 할까요?
 
-[사례별로 직접 판단하기](#decision-06) · [추가 실습](#recheck-06) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/06-enforcement-proof/plan.json)
+[사례별로 직접 판단하기](#decision-06) · [추가 실습](#recheck-06) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 8건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/06-enforcement-proof/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -115,6 +117,8 @@ related:
 
 주문 담당자는 같은 주문과 시도, 정책 버전에 대해 당시 한도, 실제 판정, 저장 결과를 대조하세요. 잘못 저장된 주문은 후속 처리를 멈추고, 원장을 열 수 없는 건은 차단 실적에서 빼고 재확인하세요.
 
+거절한 뒤에도 주문이 남은 건은 주문 번호와 버전을 정정 담당자에게 넘기세요. 다음 처리 단계에서 그 주문을 사용했는지도 확인할 수 있어야 합니다.
+
 </aside>
 
 ```mermaid
@@ -137,7 +141,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/06-enforcement-proof/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/06-enforcement-proof/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. CA-2는 통제 평가를, AU-3과 AU-6은 기록할 항목과 검토를 다룹니다. 주문별로 판정과 저장 결과를 묶고 한도를 다시 계산하는 방법은 이 실습에서 선택했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CA-2, AU-3, AU-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

@@ -24,7 +24,9 @@ related:
 
 한 시스템은 시험 사건 네 건을 잡았고 다른 시스템도 네 건을 잡았습니다. 관제팀은 두 곳에서 모두 경보가 온 사건만 조사하자고 합니다. 한쪽에만 기록이 남는 사건은 어떻게 될까요?
 
-[사례별로 직접 판단하기](#decision-28) · [추가 실습](#recheck-28) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/28-joint-misses/plan.json)
+[사례별로 직접 판단하기](#decision-28) · [추가 실습](#recheck-28) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 8건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/28-joint-misses/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -70,7 +72,9 @@ related:
 
 두 곳 모두 울린 사건만 조사하면 오탐은 사라지지만 위반도 두 건만 남습니다. 공통 수집 중단(E)과 복구 뒤 미탐(F)은 어느 쪽에서도 경보가 없었습니다. 수집원 공유 여부만으로 두 미탐의 원인이 같다고 할 수 없습니다.
 
-## 추가 실습 · 경보가 없었던 걸까, 기록을 잃은 걸까
+<span id="추가-실습--경보가-없었던-걸까-기록을-잃은-걸까"></span>
+
+## 추가 실습 · 경보가 없는 경우와 기록이 누락된 경우
 
 <section id="recheck-28" data-recheck="{&quot;methods&quot;:[&quot;두 곳 모두&quot;,&quot;한 곳 이상&quot;],&quot;outcomes&quot;:[&quot;경보&quot;,&quot;경보 없음&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;시험 원장&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;두 경보&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 있음 · 둘째 경보 있음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;첫 경보만&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 있음 · 둘째 경보 없음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;둘째 경보만&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 없음 · 둘째 경보 있음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;두 곳 모두 무경보&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 없음 · 둘째 경보 없음&quot;,&quot;target&quot;:&quot;0&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;첫 경보와 누락&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 있음 · 둘째 경보 미확인&quot;,&quot;target&quot;:&quot;1&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;첫 무경보와 누락&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한쪽에서라도 경보가 울렸는지 확인하려면 누락된 기록이 필요합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 없음 · 둘째 경보 미확인&quot;,&quot;target&quot;:&quot;0&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;누락과 둘째 경보&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 1&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 미확인 · 둘째 경보 있음&quot;,&quot;target&quot;:&quot;0&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;누락과 둘째 무경보&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한쪽에서라도 경보가 울렸는지 확인하려면 누락된 기록이 필요합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 미확인 · 둘째 경보 없음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;I&quot;:{&quot;name&quot;:&quot;모두 미확인&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한쪽에서라도 경보가 울렸는지 확인하려면 누락된 기록이 필요합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 미확인 · 둘째 경보 미확인&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
@@ -105,16 +109,20 @@ related:
 
 앞 실습에서 첫 시스템에 둘째를 더해 새로 찾은 위반 D와 새 오탐 H의 비용을 따져 봅니다. 이번 아홉 조합은 누락 처리 방식을 비교하기 위한 입력입니다. 관제팀은 증거 복구 작업도 별도로 배정합니다.
 
+**같은 입력으로 다른 판단을 할 수 있을까요?** C와 G의 세 입력은 서로 같고 D와 H도 마찬가지입니다. 각 쌍에서 한 건만 위반입니다. 따라서 세 입력만으로 매번 같은 답을 내는 이진 규칙은 여덟 건 중 적어도 두 건을 틀립니다. [두 회차를 다시 계산해](https://github.com/Munsik/engineering-notes/blob/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/labels.py) G만 위반이라고 가정하면 한쪽 경보라도 받는 방식의 적중은 4건에서 5건으로 늘지만, 두 시스템이 함께 놓친 E와 F는 그대로입니다. 이 한계는 합성 사례에만 적용됩니다. 판정을 보류한 사건은 별도로 세세요.
+
 ## 업무에 적용할 때
 
 <aside id="key-takeaway" data-next="사건 번호로 두 경보 목록을 맞추고 수집 장애가 있었다면 원본부터 확인하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**두 시스템 중 한쪽에서만 경보가 온 사건도 조사 목록에 남기세요.**
+**양쪽 경보를 모두 요구했더니 한쪽에서만 잡은 실제 위반 두 건이 조사에서 빠졌습니다.**
 
-첫 실습에서 한쪽만 울려도 조사하면 위반 6건 중 4건을 찾고 오탐 2건을 검토해야 했습니다. 양쪽 경보를 요구하면 오탐은 사라졌지만 위반도 2건만 찾았습니다.
+위반 6건 중 한쪽이라도 경보를 낸 건은 4건, 양쪽 모두 경보를 낸 건은 2건이었습니다. 오탐은 2건에서 0건으로 줄었습니다.
 
 관제팀은 한쪽에서만 잡힌 사건을 추려 놓치면 어떤 피해가 생길지 확인하세요. 한쪽에서 경보가 없었다는 사실과 그쪽 기록을 열 수 없는 상황을 구분하세요. 수집 장애가 의심되면 원본과 수신 기록을 대조하세요.
+
+추가 실습에서 G는 두 번째 경보로 조사를 시작할 수 있지만 원장과 대조하면 오탐입니다. 반대로 H는 확인한 쪽에 경보가 없고 다른 기록이 빠졌지만 실제 위반입니다.
 
 </aside>
 
@@ -136,7 +144,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/28-joint-misses/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/28-joint-misses/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. SI-4와 CA-2는 감시와 평가를 다룹니다. 이 실습은 사건 원장을 별도로 두고 두 시스템 모두 경보를 내지 않은 사건까지 평가합니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · SI-4, CA-2](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

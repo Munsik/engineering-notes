@@ -4,7 +4,7 @@
 
 | 파일 | 실행 버전 | 하는 일 |
 | --- | --- | --- |
-| [`precheck-96.py`](precheck-96.py) | 9.5.x | 업그레이드 전에 영향받는 TSDS, lookup index, pipeline, `dense_vector` index를 찾습니다. GET만 보냅니다. `ES_URL`, `ES_AUTH`(예: `ApiKey <base64>`), `ES_INSECURE=1` 환경 변수를 읽습니다 |
+| [`precheck-96.py`](precheck-96.py) | 9.5.x | 업그레이드 전에 영향받는 TSDS, lookup index, pipeline, `dense_vector` index를 찾습니다. GET 외에 조건에 따라 [템플릿 시뮬레이션](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-template)을 POST로 요청합니다. 이때 `manage_index_templates` 권한이 필요합니다. 요청이 실패하면 이후 항목을 확인하지 못할 수 있습니다. 출력은 점검 후보로 사용하세요. `ES_URL`, `ES_AUTH`(예: `ApiKey <base64>`), `ES_INSECURE=1` 환경 변수를 읽습니다 |
 | [`fixtures.sh`](fixtures.sh) | 9.5.7 | TSDS 세 개와 일반 data stream, 1.1MB pipeline, ILM policy를 붙인 lookup index, `exclude_source_vectors: false`인 `dense_vector` index를 만듭니다 |
 | [`ttl-fixtures.sh`](ttl-fixtures.sh) | 9.5.7 | delete `min_age: 12m` policy를 붙인 lookup index와 일반 index. ILM poll 간격을 `10s`로 줄입니다 |
 | [`state.sh`](state.sh) | 9.5.7 | 업그레이드 전 상태. lookup index를 ILM `move`로 delete phase에 보냅니다(9.5.7에서는 index가 지워짐) |
@@ -16,7 +16,7 @@
 
 ## 결과
 
-`results/`의 파일은 2026년 12월 14일 실행 결과입니다. 처음에는 요청을 손으로 보냈고, 같은 요청을 위 스크립트로 묶어 새 data path에서 처음부터 다시 돌렸습니다(`results/rerun/`). 결과는 같았고, 다른 점은 두 가지였습니다. 다시 돌릴 때는 9.6.0을 띄운 직후 pipeline을 세서 built-in pipeline이 덜 설치된 18개가 나왔습니다. 또 9.5.7에서 `move`한 `notes-lookup`이 지워지기 전에 노드를 멈춰서, 9.6.0에서는 lookup index로 건너뛰어져 delete phase에 남았습니다.
+`results/`의 파일은 2026년 12월 14일 실행 결과입니다. 처음에는 요청을 손으로 보냈고, 같은 요청을 위 스크립트로 묶어 새 data path에서 처음부터 다시 돌렸습니다(`results/rerun/`). 결과는 같았고, 다른 점은 두 가지였습니다. 첫 기록은 23개, 재실행은 18개였습니다. `after-96.sh`는 `filter_path=*.description`으로 응답을 줄여 설명이 없는 정의가 빠질 수 있습니다. 이 차이를 설치 시점만으로 설명하거나 전체 개수로 쓰지 않습니다. 또 9.5.7에서 `move`한 `notes-lookup`이 지워지기 전에 노드를 멈춰서, 9.6.0에서는 lookup index로 건너뛰어져 delete phase에 남았습니다.
 
 | 파일 | 내용 |
 | --- | --- |

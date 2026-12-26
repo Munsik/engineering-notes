@@ -1,6 +1,6 @@
 ---
 title: "공격 경로가 길수록 더 위험할까?"
-description: "경유지 네 곳을 거친 정기 보고서와 한 번에 열린 급여 원장 중 무엇부터 조사할지 정합니다."
+description: "급여 정보가 노출됐다면 경유지 수보다 누가 원장을 읽었고 그 계정에 어떤 업무가 허용됐는지 먼저 확인합니다."
 head:
   - tag: script
     attrs:
@@ -20,7 +20,9 @@ related:
 
 회계팀의 정기 보고서는 네 곳을 거쳤고 지원 계정은 급여 원장을 곧바로 읽었습니다. 두 경보 중 어느 건부터 원장 담당자에게 확인하시겠습니까?
 
-[사례별로 직접 판단하기](#decision-03) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/plan.json)
+[사례별로 직접 판단하기](#decision-03) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 8건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -77,6 +79,8 @@ related:
 
 작업 번호를 원장 조회 기록과 맞춰 누가 어떤 항목을 읽었는지 확인하세요. 첫 열람을 막는 게 목적이라면 아직 쓰지 않은 추가 권한도 회수 검토 대상입니다.
 
+분석 기록에는 거쳐 간 시스템 수와 실제로 읽힌 급여 항목을 구분해 적으세요. 열람한 항목을 확인하지 못했다면 피해 규모는 아직 모릅니다.
+
 </aside>
 
 ```mermaid
@@ -96,6 +100,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. RA-3은 위협과 영향을 평가하고 AU-6은 감사 기록에서 이상 활동을 살피는 근거입니다. 이 실습은 급여 원문을 권한 밖에서 읽은 경우를 먼저 조사합니다. 경로 길이에 대한 표준 임계값은 없습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · RA-3, AU-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

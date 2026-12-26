@@ -24,7 +24,9 @@ related:
 
 송신 프로그램이 성공을 기록했습니다. 수신자는 파일을 받은 기억이 없다고 합니다. 사고 보고서 첫 줄에 외부 전달, 열람, 재공유 중 어디까지 쓸 수 있을까요?
 
-[사례별로 직접 판단하기](#decision-26) · [추가 실습](#recheck-26) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/plan.json)
+[사례별로 직접 판단하기](#decision-26) · [추가 실습](#recheck-26) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -69,7 +71,9 @@ related:
 
 수신만 확인한 건(C), 열람한 건(D), 재공유한 건(E)은 같은 저장 판정을 받습니다. 응답이 유실된 G까지 포함하면 범위 밖 저장은 총 네 건입니다. C·D·E만 따로 보면 세 건의 저장 사실과 그중 두 건의 열람, 한 건의 재공유 근거를 따로 적습니다. 수신만 확인한 건의 열람 여부는 미확인입니다.
 
-## 추가 실습 · 수신 기록이 이번 파일의 것일까
+<span id="추가-실습--수신-기록이-이번-파일의-것일까"></span>
+
+## 추가 실습 · 수신 기록과 파일 대조
 
 <section id="recheck-26" data-recheck="{&quot;methods&quot;:[&quot;송신 측 추정&quot;,&quot;수신 기록 대조&quot;],&quot;outcomes&quot;:[&quot;범위 밖 저장&quot;,&quot;해당 없음&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;일치한 수신증&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;범위 밖 저장&quot;,&quot;display&quot;:&quot;송신 성공 예 · 범위 밖 예 · 실제 수신처 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 예 · 재공유 예&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;응답 유실&quot;,&quot;inputs&quot;:&quot;송신 성공 0 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 ? · 재공유 ?&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;범위 밖 저장&quot;,&quot;display&quot;:&quot;송신 성공 아니요 · 범위 밖 예 · 실제 수신처 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 미확인 · 재공유 미확인&quot;,&quot;target&quot;:&quot;1&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;이전 버전&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 6 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 6&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;송신 성공 예 · 범위 밖 예 · 실제 수신처 번호 2 · 수신 버전 6 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 예 · 재공유 아니요&quot;,&quot;target&quot;:&quot;?&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;다른 수신처&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 3 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 3 · 7&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;송신 성공 예 · 범위 밖 예 · 실제 수신처 번호 3 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 예 · 재공유 아니요&quot;,&quot;target&quot;:&quot;?&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;원장 누락&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 ? · 수신 버전 ? · 예정 수신처 번호 2 · 예정 버전 7 · 열람 ? · 재공유 ?&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 ? · ?&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;송신 성공 예 · 범위 밖 예 · 실제 수신처 번호 미확인 · 수신 버전 미확인 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 미확인 · 재공유 미확인&quot;,&quot;target&quot;:&quot;?&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;승인 범위 안&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 0 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;해당 없음&quot;,&quot;display&quot;:&quot;송신 성공 예 · 범위 밖 아니요 · 실제 수신처 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 예 · 재공유 아니요&quot;,&quot;target&quot;:&quot;0&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;열람 전 저장&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 0 · 재공유 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;범위 밖 저장&quot;,&quot;display&quot;:&quot;송신 성공 예 · 범위 밖 예 · 실제 수신처 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 아니요 · 재공유 아니요&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
@@ -113,6 +117,8 @@ related:
 
 대응 담당자는 수신 계정과 버전, 접수 번호가 맞는 사본부터 추가 공유를 제한하세요. 시도만으로도 보고해야 한다면 먼저 알리고 저장 여부는 확인되는 대로 갱신하세요.
 
+접수 기록을 찾은 뒤에도 열람과 재공유는 각각 그 동작의 기록이 있어야 보고할 수 있습니다. 최초 보고의 범위를 넓힌 시각과 근거를 남기세요.
+
 </aside>
 
 ```mermaid
@@ -135,7 +141,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. AU-3은 감사 기록에 담을 내용, AC-21은 공유 상대의 권한, IR-4는 사고 대응을 다룹니다. 이 사례에서는 수신처가 해당 버전을 저장했는지까지만 접수 기록으로 확인합니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AU-3, IR-4, AC-21](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

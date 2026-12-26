@@ -1,0 +1,43 @@
+source_id	method	digest	detail	url
+1298	github-blob	97cc96876107efc149f5f2098401ac7f3942fe87	f917294a2260b665ca21bc7ca0129013ee0f20cf	https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/allocation-reset/README.md
+1299	github-blob	9fee6490c378b3fbf65d836e36150a7276a44eab	f917294a2260b665ca21bc7ca0129013ee0f20cf	https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/cluster-config.console
+179	sha256	a311cfc6f6d5404af7247388181beabbae2332a3f839a6744f5dcb86d6905eb2	19920 characters	https://www.elastic.co/docs/deploy-manage/distributed-architecture/clusters-nodes-shards/node-roles
+1116	sha256	d83c5f0b625f5fa9c7641710945e2d3c90cba6bd801be7807ccc0d437b3d9a10	4122 characters	https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/modules-discovery-quorums
+122	sha256	65bdf8c5eb42f319816050098f90f2bee88bc2aa9dc08bba0ba4b5d934accc2c	20232 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-shards
+1068	sha256	26c25897b609e9dbbb6fbe96dc099d8f80c24623da37b2d71f3dd7c98f994f43	6062 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain
+1066	sha256	8ef3eae59b8ccc8580e3332b4475d35c4ddd028d8517fab42a914bac693aac91	12120 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health
+1072	sha256	81fd46224106d3245c51726aa3f193212a34b403282f327795bb1bd20adc53c5	1692 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings
+1076	sha256	f6f5d7c4820a511b796e7c3512a6516fa184f4610c5719014dc68761f274147e	13489 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-info
+184	sha256	105f06eabf0c4862b2a1c2ae5b75b1940e881a02aa3a0957743ee38ff45914c1	8635 characters	https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures
+365	sha256	6eeafd08989e155d282c17d1a62b55064e4c2fc5655fb873012cd09afbf9e19d	26171 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings
+125	sha256	328b29567cd00dbf184e89a12cf84919dd59283679d6aeccc03344e9439d9a73	2327 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings
+1015	github-tree	7b2bc245f1745d5dadaff9d871fdc0db81e59fc9	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96
+889	github-blob	5b4c067c978c88b4de3754170da48868fd16f1d4	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json
+1300	github-blob	3a9c5de1b6b75b0c476f3bcfb1dd90676b5f0259	f917294a2260b665ca21bc7ca0129013ee0f20cf	https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/allocation-reset/run.py
+1301	sha256	52b7905ab6fc27fcbe24c1e4ecedac373d2371d8d65fb087d8a8e39bd73dc674	4081 characters	https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/delaying-allocation-when-node-leaves
+1302	sha256	e88f44830b1ed29198bfe5c8750258da1bc4b1cf865f1ea1355a53ff84a41009	5738 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-count
+1303	github-blob	1553474fb3f54cefc5a6d563fc222a41178b21ad	f917294a2260b665ca21bc7ca0129013ee0f20cf	https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/allocation-reset/raw/run1.jsonl
+1304	github-blob	1bd6076e964e12b03e7f6d8190f50d389ea0db81	f917294a2260b665ca21bc7ca0129013ee0f20cf	https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/allocation-reset/raw/run2.jsonl
+1305	github-blob	0ae08f0291d12ddcaedcdf8b07595766895c697d	f917294a2260b665ca21bc7ca0129013ee0f20cf	https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/allocation-reset/check.py
+183	sha256	1809d64c1b17bf41ba3873eee906cec44eef5ca09249d6a2070c7292f11cf0a3	13541 characters	https://www.elastic.co/docs/deploy-manage/maintenance/add-and-remove-elasticsearch-nodes
+1306	sha256	7d345c2a48ca45c8b9fc5630e8400e62392a84a8e3416669e6b73bac960e42d7	8339 characters	https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/modules-discovery-voting
+1307	sha256	e8d63a77f9eb3447bbf1b561e84d5f995fe25ec07dbf3250093b4a2163ecbe3e	4913 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-state
+123	sha256	a9a3f658e0ec5d97d5044130f4a9218964e5ef78a424b25bca41c37d1faf4b96	3142 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-post-voting-config-exclusions
+1308	sha256	2a24ba79ad73907b44f51af11c5d86d6f0d2ac591218074c9ea047db09b26a90	894 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-delete-voting-config-exclusions
+158	sha256	e1b0868d299953b072daccfe32156c8d44b4db92989d9ad157cb1cfc0dfadc77	2350 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ssl-certificates
+215	sha256	99c575ece84b40724eaa394b90fd7cc15178eb5f687114aca7bde712dfc48bad	9760 characters	https://www.elastic.co/docs/deploy-manage/security/same-ca
+217	sha256	a6d0cc6aa4e27b15d0770c1dfdec0c2a22ef1319a3a6ccd892346bc9750b38ba	3521 characters	https://www.elastic.co/docs/deploy-manage/security/updating-certificates
+212	sha256	9e01245227d74d89214a277ed5a24cb3fa04615d97d7a3cc06c1db8b96bc73fa	13316 characters	https://www.elastic.co/docs/deploy-manage/security/different-ca
+1309	sha256	f62ae55621bda152111b4fc6144b894098fc8582a9bcac8630759f92a531a988	6720 characters	https://www.elastic.co/docs/reference/elasticsearch/plugins/listing-removing-updating
+176	sha256	681ae31e0645ecb9af876074786cdee37dd749edd5054d0609525c53a49f2d58	9385 characters	https://www.elastic.co/docs/deploy-manage/deploy/self-managed/installing-elasticsearch
+1166	sha256	e16442ad25d5866e5f322c4c19d35b89f8fc16114c21c94a432e7e8be3becd29	17483 characters	https://www.elastic.co/docs/deploy-manage/deploy/self-managed/bootstrap-checks
+1035	sha256	d7ae31e90fcc1b8aee213d33d92904cf0c9818a4835e5eecb024d65a791e07b9	2570 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get
+1310	sha256	9e0f049084bd835d0a27bd9c92c5ac6010c1b3004235c06605e4cd4e6efde51d	1660 characters	https://www.elastic.co/docs/deploy-manage/license/manage-your-license-in-self-managed-cluster
+1036	sha256	4082e55271dfb26b3c0ca12b8ed79fa1e8c1cf0bb2fc2fff080d910647ae292a	2076 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-post
+566	sha256	14518387c4f3c187121d0e7320047625e05af79058e2878c65233fcab1c801dc	34525 characters	https://www.elastic.co/subscriptions
+155	sha256	b7b4c166814c5ffe41325e1ded9b5e1101e0e215e480ef02b04f09915b9bfd5e	14335 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key
+1049	sha256	d7afe6e28179aa688fb107018e966f0010d56806f2ad2e18a562add795b16f2c	18418 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-get-api-key
+1311	sha256	448a914166295d5745c1c2a14ccd1c4ffee4c1b66a755e5d318a9fdc69d69f21	14215 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-update-api-key
+224	sha256	2c836188b0ddf7e17155abe747e558cf8c772930beb79dd24106fbd46f5bfceb	10975 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/self-managed
+157	sha256	517e2e6fa47bf625093d9d464597636e568d5219bef7fa71c979a86dc9600d4e	22122 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-repository-analyze
+1312	github-blob	c8a4a08803dff95eb39bc53b09c7b0742c489dbb	f917294a2260b665ca21bc7ca0129013ee0f20cf	https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/README.md

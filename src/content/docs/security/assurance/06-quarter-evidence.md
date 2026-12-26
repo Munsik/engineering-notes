@@ -24,7 +24,9 @@ related:
 
 분기 마지막 날에는 모든 승인 규칙이 켜져 있습니다. 그런데 5월에 한 번 배포가 실패했고 6월에는 예외를 연장했습니다. 감사인이 4월부터 6월까지 계속 작동했는지 묻는다면 어떤 자료를 내시겠습니까?
 
-[사례별로 직접 판단하기](#decision-36) · [추가 실습](#recheck-36) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/36-quarter-evidence/plan.json)
+[사례별로 직접 판단하기](#decision-36) · [추가 실습](#recheck-36) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 6건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/36-quarter-evidence/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -109,11 +111,13 @@ related:
 <aside id="key-takeaway" data-next="배포와 예외 적용 시각으로 기간을 나누고 주문별 한도와 판정, 저장 결과를 대조하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**분기 감사에서는 주문마다 처리 당시의 한도와 실제 승인 판정, 저장 결과를 대조하세요.**
+**분기 말 설정 화면만으로는 분기 내내 통제가 작동했음을 입증할 수 없습니다. 주문마다 당시 한도와 승인 판정, 저장 결과를 대조하세요.**
 
 추가 실습에서 금액이 120인 두 주문을 모두 승인하고 저장했습니다. 기본 한도 100을 적용한 주문(B)은 거절해야 했고, 예외 한도 150을 승인받은 주문(G)은 허용할 수 있었습니다.
 
 감사 담당자는 잘못 처리된 주문과 판정 기록이 없는 주문을 구분하세요. 기록이 빠진 구간은 판단을 보류하고, 복구한 뒤 해당 기간의 주문 목록과 다시 대조하세요.
+
+5월 배포 실패 구간과 6월 예외 연장 구간을 보고서에서 나누세요. 한 구간의 증거를 복원해도 다른 구간의 판단 근거는 그대로 비어 있을 수 있습니다.
 
 </aside>
 
@@ -140,7 +144,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/36-quarter-evidence/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/36-quarter-evidence/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. CA-7의 지속적인 감시, AU-6의 감사 기록 검토, CA-2의 통제 평가를 분기 단위 사례에 적용했습니다. 기간을 나누고 당시 한도로 주문을 재계산하는 절차는 이 실습에서 정했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CA-7, AU-6, CA-2](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

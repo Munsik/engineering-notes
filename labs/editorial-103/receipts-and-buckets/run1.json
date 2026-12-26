@@ -1,0 +1,590 @@
+{
+  "input": {
+    "receipts": [
+      "ab",
+      "aa"
+    ],
+    "counts": [
+      4,
+      1,
+      2,
+      3,
+      1,
+      2
+    ]
+  },
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "?filter_path=version.number",
+      null,
+      null,
+      200,
+      {
+        "version": {
+          "number": "9.6.0"
+        }
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "ab",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "space": {
+              "type": "keyword"
+            },
+            "task": {
+              "type": "keyword"
+            },
+            "slot": {
+              "type": "keyword"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "ab"
+      }
+    ],
+    [
+      "PUT",
+      "ab/_doc/0?refresh=true",
+      {
+        "space": "a",
+        "task": "report",
+        "slot": "09:02Z"
+      },
+      null,
+      201,
+      {
+        "_index": "ab",
+        "_id": "0",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "ab/_doc/1?refresh=true",
+      {
+        "space": "b",
+        "task": "report",
+        "slot": "09:02Z"
+      },
+      null,
+      201,
+      {
+        "_index": "ab",
+        "_id": "1",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_query?filter_path=columns,values",
+      {
+        "query": "FROM ab | STATS receipts = COUNT(*) BY task, slot | SORT task, slot"
+      },
+      "ab",
+      200,
+      {
+        "columns": [
+          {
+            "name": "receipts",
+            "type": "long"
+          },
+          {
+            "name": "task",
+            "type": "keyword"
+          },
+          {
+            "name": "slot",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            2,
+            "report",
+            "09:02Z"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query?filter_path=columns,values",
+      {
+        "query": "FROM ab | STATS receipts = COUNT(*) BY space, task, slot | SORT space, task, slot"
+      },
+      "ab",
+      200,
+      {
+        "columns": [
+          {
+            "name": "receipts",
+            "type": "long"
+          },
+          {
+            "name": "space",
+            "type": "keyword"
+          },
+          {
+            "name": "task",
+            "type": "keyword"
+          },
+          {
+            "name": "slot",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            1,
+            "a",
+            "report",
+            "09:02Z"
+          ],
+          [
+            1,
+            "b",
+            "report",
+            "09:02Z"
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "aa",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "space": {
+              "type": "keyword"
+            },
+            "task": {
+              "type": "keyword"
+            },
+            "slot": {
+              "type": "keyword"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "aa"
+      }
+    ],
+    [
+      "PUT",
+      "aa/_doc/0?refresh=true",
+      {
+        "space": "a",
+        "task": "report",
+        "slot": "09:02Z"
+      },
+      null,
+      201,
+      {
+        "_index": "aa",
+        "_id": "0",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "aa/_doc/1?refresh=true",
+      {
+        "space": "a",
+        "task": "report",
+        "slot": "09:02Z"
+      },
+      null,
+      201,
+      {
+        "_index": "aa",
+        "_id": "1",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_query?filter_path=columns,values",
+      {
+        "query": "FROM aa | STATS receipts = COUNT(*) BY task, slot | SORT task, slot"
+      },
+      "aa",
+      200,
+      {
+        "columns": [
+          {
+            "name": "receipts",
+            "type": "long"
+          },
+          {
+            "name": "task",
+            "type": "keyword"
+          },
+          {
+            "name": "slot",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            2,
+            "report",
+            "09:02Z"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query?filter_path=columns,values",
+      {
+        "query": "FROM aa | STATS receipts = COUNT(*) BY space, task, slot | SORT space, task, slot"
+      },
+      "aa",
+      200,
+      {
+        "columns": [
+          {
+            "name": "receipts",
+            "type": "long"
+          },
+          {
+            "name": "space",
+            "type": "keyword"
+          },
+          {
+            "name": "task",
+            "type": "keyword"
+          },
+          {
+            "name": "slot",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            2,
+            "a",
+            "report",
+            "09:02Z"
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "samples",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "ts": {
+              "type": "date"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "samples"
+      }
+    ],
+    [
+      "POST",
+      "samples/_bulk?refresh=true&filter_path=errors",
+      "{\"index\":{}}\n{\"ts\": 1767261600000}\n{\"index\":{}}\n{\"ts\": 1767261601000}\n{\"index\":{}}\n{\"ts\": 1767261602000}\n{\"index\":{}}\n{\"ts\": 1767261603000}\n{\"index\":{}}\n{\"ts\": 1767262500000}\n{\"index\":{}}\n{\"ts\": 1767263400000}\n{\"index\":{}}\n{\"ts\": 1767263401000}\n{\"index\":{}}\n{\"ts\": 1767264300000}\n{\"index\":{}}\n{\"ts\": 1767264301000}\n{\"index\":{}}\n{\"ts\": 1767264302000}\n{\"index\":{}}\n{\"ts\": 1767265200000}\n{\"index\":{}}\n{\"ts\": 1767266100000}\n{\"index\":{}}\n{\"ts\": 1767266101000}\n",
+      null,
+      200,
+      {
+        "errors": false
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/window",
+      {
+        "analysis_config": {
+          "bucket_span": "15m",
+          "detectors": [
+            {
+              "function": "count"
+            }
+          ]
+        },
+        "analysis_limits": {
+          "model_memory_limit": "16mb"
+        },
+        "data_description": {
+          "time_field": "ts"
+        }
+      },
+      null,
+      200,
+      {
+        "job_id": "window",
+        "job_type": "anomaly_detector",
+        "job_version": "12.0.0",
+        "create_time": 1798083362881,
+        "analysis_config": {
+          "bucket_span": "15m",
+          "detectors": [
+            {
+              "detector_description": "count",
+              "function": "count",
+              "detector_index": 0
+            }
+          ],
+          "influencers": [],
+          "model_prune_window": "30d"
+        },
+        "analysis_limits": {
+          "model_memory_limit": "16mb",
+          "categorization_examples_limit": 4
+        },
+        "data_description": {
+          "time_field": "ts",
+          "time_format": "epoch_ms"
+        },
+        "model_snapshot_retention_days": 10,
+        "daily_model_snapshot_retention_after_days": 1,
+        "results_index_name": "shared",
+        "allow_lazy_open": false
+      }
+    ],
+    [
+      "PUT",
+      "_ml/datafeeds/datafeed-window",
+      {
+        "job_id": "window",
+        "indices": [
+          "samples"
+        ]
+      },
+      null,
+      200,
+      {
+        "datafeed_id": "datafeed-window",
+        "job_id": "window",
+        "authorization": {
+          "roles": [
+            "superuser"
+          ]
+        },
+        "query_delay": "101895ms",
+        "chunking_config": {
+          "mode": "auto"
+        },
+        "indices_options": {
+          "ignore_unavailable": false,
+          "expand_wildcards": [
+            "open"
+          ],
+          "allow_no_indices": true,
+          "ignore_throttled": true
+        },
+        "query": {
+          "match_all": {}
+        },
+        "indices": [
+          "samples"
+        ],
+        "scroll_size": 1000,
+        "delayed_data_check_config": {
+          "enabled": true
+        }
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/window/_open",
+      null,
+      null,
+      200,
+      {
+        "opened": true,
+        "node": "s8M0GhcRTkuiP5qt2lhoKw"
+      }
+    ],
+    [
+      "POST",
+      "_ml/datafeeds/datafeed-window/_start",
+      {
+        "start": "1767261600000",
+        "end": "1767267000000"
+      },
+      null,
+      200,
+      {
+        "started": true,
+        "node": "s8M0GhcRTkuiP5qt2lhoKw"
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/window/_stats?filter_path=jobs.state,jobs.data_counts.processed_record_count",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "data_counts": {
+              "processed_record_count": 13
+            },
+            "state": "opened"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/window/_stats?filter_path=jobs.state,jobs.data_counts.processed_record_count",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "data_counts": {
+              "processed_record_count": 13
+            },
+            "state": "closed"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/window/results/buckets?exclude_interim=true&sort=timestamp&desc=true&size=5&filter_path=count,buckets.timestamp,buckets.event_count,buckets.is_interim",
+      null,
+      "latest",
+      200,
+      {
+        "count": 5,
+        "buckets": [
+          {
+            "timestamp": 1767265200000,
+            "event_count": 1,
+            "is_interim": false
+          },
+          {
+            "timestamp": 1767264300000,
+            "event_count": 3,
+            "is_interim": false
+          },
+          {
+            "timestamp": 1767263400000,
+            "event_count": 2,
+            "is_interim": false
+          },
+          {
+            "timestamp": 1767262500000,
+            "event_count": 1,
+            "is_interim": false
+          },
+          {
+            "timestamp": 1767261600000,
+            "event_count": 4,
+            "is_interim": false
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/window/results/buckets/1767261600000?filter_path=count,buckets.timestamp,buckets.event_count,buckets.is_interim",
+      null,
+      "target",
+      200,
+      {
+        "count": 1,
+        "buckets": [
+          {
+            "timestamp": 1767261600000,
+            "event_count": 4,
+            "is_interim": false
+          }
+        ]
+      }
+    ]
+  ]
+}

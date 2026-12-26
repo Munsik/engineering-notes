@@ -1,0 +1,636 @@
+{
+  "input": {
+    "changes": [
+      {
+        "revision": 2,
+        "state": "paid"
+      },
+      {
+        "revision": 3,
+        "state": "canceled"
+      }
+    ],
+    "slots": [
+      null,
+      "b",
+      "c"
+    ]
+  },
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "40644e6e2651",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "Bsl5crHvSSC2fdINq0iaCQ",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_snapshot/local",
+      {
+        "type": "fs",
+        "settings": {
+          "location": "test"
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true
+      }
+    ],
+    [
+      "PUT",
+      "orders",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "orders"
+      }
+    ],
+    [
+      "PUT",
+      "orders/_doc/A?refresh=true",
+      {
+        "revision": 1,
+        "state": "open"
+      },
+      null,
+      201,
+      {
+        "_index": "orders",
+        "_id": "A",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "_snapshot/local/start?wait_for_completion=true",
+      {
+        "indices": "orders",
+        "include_global_state": false
+      },
+      null,
+      200,
+      {
+        "snapshot": {
+          "snapshot": "start",
+          "uuid": "H4JkZvOiShqPNcB_5YIuFg",
+          "repository": "local",
+          "version_id": 9127000,
+          "version": "9.6.0",
+          "indices": [
+            "orders"
+          ],
+          "data_streams": [],
+          "include_global_state": false,
+          "state": "SUCCESS",
+          "start_time": "2026-12-22T19:31:05.302Z",
+          "start_time_in_millis": 1797967865302,
+          "end_time": "2026-12-22T19:31:05.302Z",
+          "end_time_in_millis": 1797967865302,
+          "duration_in_millis": 0,
+          "failures": [],
+          "shards": {
+            "total": 1,
+            "failed": 0,
+            "successful": 1
+          },
+          "feature_states": []
+        }
+      }
+    ],
+    [
+      "POST",
+      "_snapshot/local/start/_restore?wait_for_completion=true",
+      {
+        "indices": "orders",
+        "include_global_state": false,
+        "rename_pattern": "orders",
+        "rename_replacement": "ordered"
+      },
+      null,
+      200,
+      {
+        "snapshot": {
+          "snapshot": "start",
+          "indices": [
+            "ordered"
+          ],
+          "shards": {
+            "total": 1,
+            "failed": 0,
+            "successful": 1
+          }
+        }
+      }
+    ],
+    [
+      "GET",
+      "ordered/_doc/A",
+      null,
+      "ordered-start",
+      200,
+      {
+        "_index": "ordered",
+        "_id": "A",
+        "_version": 1,
+        "_seq_no": 0,
+        "_primary_term": 1,
+        "found": true,
+        "_source": {
+          "revision": 1,
+          "state": "open"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "ordered/_doc/A",
+      {
+        "revision": 2,
+        "state": "paid"
+      },
+      null,
+      200,
+      {
+        "_index": "ordered",
+        "_id": "A",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 2
+      }
+    ],
+    [
+      "PUT",
+      "ordered/_doc/A",
+      {
+        "revision": 3,
+        "state": "canceled"
+      },
+      null,
+      200,
+      {
+        "_index": "ordered",
+        "_id": "A",
+        "_version": 3,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 2
+      }
+    ],
+    [
+      "GET",
+      "ordered/_doc/A",
+      null,
+      "ordered",
+      200,
+      {
+        "_index": "ordered",
+        "_id": "A",
+        "_version": 3,
+        "_seq_no": 2,
+        "_primary_term": 2,
+        "found": true,
+        "_source": {
+          "revision": 3,
+          "state": "canceled"
+        }
+      }
+    ],
+    [
+      "POST",
+      "_snapshot/local/start/_restore?wait_for_completion=true",
+      {
+        "indices": "orders",
+        "include_global_state": false,
+        "rename_pattern": "orders",
+        "rename_replacement": "late"
+      },
+      null,
+      200,
+      {
+        "snapshot": {
+          "snapshot": "start",
+          "indices": [
+            "late"
+          ],
+          "shards": {
+            "total": 1,
+            "failed": 0,
+            "successful": 1
+          }
+        }
+      }
+    ],
+    [
+      "GET",
+      "late/_doc/A",
+      null,
+      "late-start",
+      200,
+      {
+        "_index": "late",
+        "_id": "A",
+        "_version": 1,
+        "_seq_no": 0,
+        "_primary_term": 1,
+        "found": true,
+        "_source": {
+          "revision": 1,
+          "state": "open"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "late/_doc/A",
+      {
+        "revision": 3,
+        "state": "canceled"
+      },
+      null,
+      200,
+      {
+        "_index": "late",
+        "_id": "A",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 2
+      }
+    ],
+    [
+      "PUT",
+      "late/_doc/A",
+      {
+        "revision": 2,
+        "state": "paid"
+      },
+      null,
+      200,
+      {
+        "_index": "late",
+        "_id": "A",
+        "_version": 3,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 2
+      }
+    ],
+    [
+      "GET",
+      "late/_doc/A",
+      null,
+      "late",
+      200,
+      {
+        "_index": "late",
+        "_id": "A",
+        "_version": 3,
+        "_seq_no": 2,
+        "_primary_term": 2,
+        "found": true,
+        "_source": {
+          "revision": 2,
+          "state": "paid"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "late/_doc/A",
+      {
+        "revision": 3,
+        "state": "canceled"
+      },
+      null,
+      200,
+      {
+        "_index": "late",
+        "_id": "A",
+        "_version": 4,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 2
+      }
+    ],
+    [
+      "GET",
+      "late/_doc/A",
+      null,
+      "repair",
+      200,
+      {
+        "_index": "late",
+        "_id": "A",
+        "_version": 4,
+        "_seq_no": 3,
+        "_primary_term": 2,
+        "found": true,
+        "_source": {
+          "revision": 3,
+          "state": "canceled"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "stored",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "slots": {
+              "type": "keyword"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "stored"
+      }
+    ],
+    [
+      "PUT",
+      "stored/_doc/A?refresh=true",
+      {
+        "slots": [
+          null,
+          "b",
+          "c"
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "stored",
+        "_id": "A",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "GET",
+      "stored/_doc/A",
+      null,
+      "stored",
+      200,
+      {
+        "_index": "stored",
+        "_id": "A",
+        "_version": 1,
+        "_seq_no": 0,
+        "_primary_term": 1,
+        "found": true,
+        "_source": {
+          "slots": [
+            null,
+            "b",
+            "c"
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "synthetic",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0,
+          "index.mapping.source.mode": "synthetic"
+        },
+        "mappings": {
+          "properties": {
+            "slots": {
+              "type": "keyword"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "synthetic"
+      }
+    ],
+    [
+      "PUT",
+      "synthetic/_doc/A?refresh=true",
+      {
+        "slots": [
+          null,
+          "b",
+          "c"
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "synthetic",
+        "_id": "A",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "GET",
+      "synthetic/_doc/A",
+      null,
+      "synthetic",
+      200,
+      {
+        "_index": "synthetic",
+        "_id": "A",
+        "_version": 1,
+        "_seq_no": 0,
+        "_primary_term": 1,
+        "found": true,
+        "_source": {
+          "slots": [
+            "b",
+            "c"
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "kept",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0,
+          "index.mapping.source.mode": "synthetic"
+        },
+        "mappings": {
+          "properties": {
+            "slots": {
+              "type": "keyword",
+              "synthetic_source_keep": "all"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "kept"
+      }
+    ],
+    [
+      "PUT",
+      "kept/_doc/A?refresh=true",
+      {
+        "slots": [
+          null,
+          "b",
+          "c"
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "kept",
+        "_id": "A",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "GET",
+      "kept/_doc/A",
+      null,
+      "kept",
+      200,
+      {
+        "_index": "kept",
+        "_id": "A",
+        "_version": 1,
+        "_seq_no": 0,
+        "_primary_term": 1,
+        "found": true,
+        "_source": {
+          "slots": [
+            null,
+            "b",
+            "c"
+          ]
+        }
+      }
+    ]
+  ]
+}

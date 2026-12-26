@@ -1,7 +1,7 @@
 ---
 title: "Can you trust an agent action after human approval?"
 description: "Match the reviewed content, destination and tool to the action about to run."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -25,7 +25,9 @@ related:
 
 A reviewer approves a message for one customer. The agent switches to a bulk sender. The approval number and wording still match. Should the action go back for review?
 
-[Try the cases](#decision-19) · [Follow-up exercise](#recheck-19) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/19-approval-drift/plan.json)
+[Try the cases](#decision-19) · [Follow-up exercise](#recheck-19) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/19-approval-drift/plan.json).
 
 ## Conditions for the exercise
 
@@ -70,7 +72,9 @@ The bulk sender (B) passes the second check because the wording and target list 
 
 The second check catches the added recipient (C) and edit (D). The expired retry (E) requires a time check. Missing tool history (F) leaves the approved operation uncertain.
 
-## Follow-up exercise · What if the executor loses access after approval?
+<span id="follow-up-exercise--what-if-the-executor-loses-access-after-approval"></span>
+
+## Follow-up exercise · Access revoked after approval
 
 <section id="recheck-19" data-recheck="{&quot;methods&quot;:[&quot;Approval details&quot;,&quot;Include current rights&quot;],&quot;outcomes&quot;:[&quot;Execute&quot;,&quot;Stop&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Valid send&quot;,&quot;inputs&quot;:&quot;Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Execute&quot;,&quot;display&quot;:&quot;Approved yes · Text matches yes · Targets match yes · Tool matches yes · In time yes · Authorized now yes&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Revoked access&quot;,&quot;inputs&quot;:&quot;Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Stop&quot;,&quot;display&quot;:&quot;Approved yes · Text matches yes · Targets match yes · Tool matches yes · In time yes · Authorized now no&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Lookup unavailable&quot;,&quot;inputs&quot;:&quot;Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority ?&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Approved yes · Text matches yes · Targets match yes · Tool matches yes · In time yes · Authorized now unknown&quot;,&quot;target&quot;:&quot;?&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;No approval&quot;,&quot;inputs&quot;:&quot;Approved 0 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Stop&quot;,&quot;display&quot;:&quot;Approved no · Text matches yes · Targets match yes · Tool matches yes · In time yes · Authorized now yes&quot;,&quot;target&quot;:&quot;0&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;Tool changed&quot;,&quot;inputs&quot;:&quot;Approved 1 · Text matches 1 · Targets match 1 · Tool matches 0 · In time 1 · Current authority 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Stop&quot;,&quot;display&quot;:&quot;Approved yes · Text matches yes · Targets match yes · Tool matches no · In time yes · Authorized now yes&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Expired&quot;,&quot;inputs&quot;:&quot;Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 0 · Current authority 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Stop&quot;,&quot;display&quot;:&quot;Approved yes · Text matches yes · Targets match yes · Tool matches yes · In time no · Authorized now yes&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
@@ -113,6 +117,8 @@ Two follow-up cases used the same approval. Revoking the sender’s permission c
 
 Get a new approval if the text, recipients or tool behavior changed. Deny the send if the sender lost permission. If the permission lookup fails, hold the send until it can be verified.
 
+Show the revised recipient list and the pending action during reapproval. Reviewing the unchanged wording alone can hide the switch to bulk delivery.
+
 </aside>
 
 ```mermaid
@@ -135,7 +141,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/19-approval-drift/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/19-approval-drift/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. AC-3 covers access enforcement. CM-3 concerns changes to system configuration. For changes to recipients or tools after approval, the closer reference is the OWASP guidance on transaction authorization below.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-3, CM-3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [OWASP LLM06:2025](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) · Excessive agency, prevention measures · [OWASP §2.6, §2.8](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html) · Changes and final authorization
 

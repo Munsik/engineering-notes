@@ -1,0 +1,6 @@
+{"accept": true, "case": "reverse", "complete": true, "count_ok": true, "excess": [], "ids_ok": true, "missing": [], "pairs_ok": true, "rows": [["logs-24", "b"], ["logs-23", "a"]]}
+{"accept": false, "case": "substitution", "complete": true, "count_ok": true, "excess": [["logs-24", "c"]], "ids_ok": false, "missing": [["logs-24", "b"]], "pairs_ok": false, "rows": [["logs-23", "a"], ["logs-24", "c"]]}
+{"accept": false, "case": "wrong_index", "complete": true, "count_ok": true, "excess": [["logs-23", "b"]], "ids_ok": true, "missing": [["logs-24", "b"]], "pairs_ok": false, "rows": [["logs-23", "a"], ["logs-23", "b"]]}
+{"accept": false, "case": "duplicate", "complete": true, "count_ok": true, "excess": [["logs-23", "a"]], "ids_ok": false, "missing": [["logs-24", "b"]], "pairs_ok": false, "rows": [["logs-23", "a"], ["logs-23", "a"]]}
+{"accept": false, "case": "partial", "complete": false, "count_ok": true, "excess": [], "ids_ok": true, "missing": [], "pairs_ok": true, "rows": [["logs-23", "a"], ["logs-24", "b"]]}
+{"accept": true, "case": "retry", "complete": true, "count_ok": true, "excess": [], "ids_ok": true, "missing": [], "pairs_ok": true, "rows": [["logs-23", "a"], ["logs-24", "b"]]}

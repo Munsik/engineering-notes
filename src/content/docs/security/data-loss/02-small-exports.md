@@ -1,6 +1,6 @@
 ---
 title: "대량 다운로드만 감시하면 충분할까?"
-description: "한 번에 내려받은 양과 하루 동안 같은 수신처로 나간 고유 자료 수를 비교합니다."
+description: "같은 수신처에 적은 양을 반복 전송하면 하루 동안 보낸 자료를 ID별로 세고 중복을 제거해 반출 규모를 확인합니다."
 head:
   - tag: script
     attrs:
@@ -20,7 +20,9 @@ related:
 
 감사팀은 한 번에 500건을 받았습니다. 같은 날 개인 보관함에는 30건씩 네 번 전달됐습니다. 네 번 모두 같은 30건이었다면 조사 순서를 바꾸시겠습니까?
 
-[사례별로 직접 판단하기](#decision-11) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/plan.json)
+[사례별로 직접 판단하기](#decision-11) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -76,6 +78,8 @@ related:
 
 분석가는 같은 날 같은 사용자가 보낸 자료 번호와 버전을 대조해 중복을 빼세요. 한 건만으로도 피해가 큰 자료라면 건수 기준에 못 미쳐도 조사하세요.
 
+중복을 뺀 자료 수는 노출 범위를 추정할 때 쓰고, 전송 횟수는 반복 시도를 조사할 때 남겨 두세요.
+
 </aside>
 
 ```mermaid
@@ -98,6 +102,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. SI-4와 AU-6.3은 감시와 기록 간 연관 분석을 다룹니다. 같은 발신자와 수신자를 하루 단위로 묶고 고유 기록 100건부터 먼저 조사하는 기준은 이 실습에서 정했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · SI-4, AU-6.3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

@@ -1,0 +1,17 @@
+# 직전 PR 검토 기록
+
+## 최신 검토 · [f03d82d](https://github.com/Munsik/engineering-notes/commit/f03d82df1247dc39274c8ac1b5631e05cca555bc) · Draft 유지
+
+2026년 12월 23일 · [공통 표](https://github.com/Munsik/engineering-notes/blob/f03d82df1247dc39274c8ac1b5631e05cca555bc/planning/reviews/evidence-103/matrix.tsv) · [추가 표](https://github.com/Munsik/engineering-notes/blob/f03d82df1247dc39274c8ac1b5631e05cca555bc/planning/reviews/evidence-103/project-v1.tsv) · [편별 판정](https://github.com/Munsik/engineering-notes/blob/f03d82df1247dc39274c8ac1b5631e05cca555bc/planning/reviews/evidence-103/decisions.tsv) · [직전 이력](https://github.com/Munsik/engineering-notes/blob/f03d82df1247dc39274c8ac1b5631e05cca555bc/planning/reviews/evidence-103/pr100-history-c59c137.md)
+
+**103편 중 41편에 공통 미결 341건이 남았다.** 이상 탐지 04의 기획과 참조 근거(C08·44)를 확인하고 검색 03의 독해(C26)를 다시 열어 342→341건이 됐다. 확인 4,067건, 비해당 1,154건이다. 추가 표는 두 편의 V08을 확인해 등록 41편에서 확인 186→188건, 미확인 265→263건이다. 39편은 일부 확인, 2편은 전부 미확인이다. 보안 36편 포함 62편은 추가 표 미기록이다. 최종 승인 0편이며 `check_matrix.py --require-complete`는 미결로 종료 코드 1을 반환했다.
+
+- [검색 03](https://github.com/Munsik/engineering-notes/blob/f03d82df1247dc39274c8ac1b5631e05cca555bc/planning/reviews/evidence-103/batch-search-review.md)에서 메시지로 찾은 B·C가 서비스명으로 찾으면 A·C로 바뀌었다. 두 건이라는 합계만 같으면 성능 비교를 보류하고 누락·추가 ID부터 확인한다.
+- [이상 탐지 04](https://github.com/Munsik/engineering-notes/blob/f03d82df1247dc39274c8ac1b5631e05cca555bc/planning/reviews/evidence-103/batch-rescore-review.md)는 최초 90.65점과 종료 뒤 85.03점을 당시 규칙 평가값과 구분했다. 실행 기록이 없으면 오탐 판정을 보류한다. 수신 증거가 없을 때는 미확인으로 남긴다.
+- [한국어 및 번역 기준](https://github.com/Munsik/engineering-notes/commit/fa6ea8a949da84246240c3ec049fcd88f856c24c) · [영어](https://github.com/Munsik/engineering-notes/commit/f143fda882d51a3a537047b881cea7408d80a09b) · [격리 비교와 원본](https://github.com/Munsik/engineering-notes/blob/f03d82df1247dc39274c8ac1b5631e05cca555bc/labs/editorial-103/membership-and-score/README.ko.md). Elasticsearch 9.6.0 Trial 두 회차의 문서 구성과 합성 평가값 90·89·누락의 판정이 일치했다. 과거 ECH 자료는 재집계했다. 성능·ML 생성·통지 전달을 새로 측정하지 않았다.
+- [발췌 문항](https://github.com/Munsik/engineering-notes/blob/f03d82df1247dc39274c8ac1b5631e05cca555bc/planning/reviews/evidence-103/section-questions.tsv) 추가 12개와 이상 탐지 기존 6개에서 모델 답이 기대 기호와 일치했다. [출력 형식 대조](https://github.com/Munsik/engineering-notes/blob/f03d82df1247dc39274c8ac1b5631e05cca555bc/labs/editorial-103/reader/transfer/format40.md)에서는 두 회차 모두 검색 한국어가 Y→N, 이상 탐지 한국어가 N→Y로 바뀌었다. 두 C26은 미결이다. 실제 독자와 실사이트는 미확인이다.
+- [인계 14편과 편별 커밋](https://github.com/Munsik/engineering-notes/blob/f03d82df1247dc39274c8ac1b5631e05cca555bc/planning/reviews/evidence-103/handoff-7f1a678.md)은 [012bf2b](https://github.com/Munsik/engineering-notes/commit/012bf2b1761afc34d4d40409b60f9861138fd448)까지 반영 14편, 부분 반영·보류·대기 각 0편이다. 기준본 28개와 교체 구간·해시를 대조했다. 기존 미결 중 남은 111건은 전체에 포함했다.
+
+한국 시각 00:29:01 공유 트리 확인, 00:29:55 예약, 두 초안 작업이 겹친 구간은 00:30:33~00:32:11이다. [비교·독해·화면별 시간](https://github.com/Munsik/engineering-notes/blob/f03d82df1247dc39274c8ac1b5631e05cca555bc/planning/reviews/evidence-103/README.md)을 따로 기록했다. 빌드, 링크 251쪽, SEO 250쪽, 번역 125건, 원본 재검산과 한영 320·1280px 일반 진입·요점 직행·언어 전환·표·그림, 390px 요점을 확인했다. 검색 03의 보조 모델 입력 해시 불일치를 발견해 00:44:04~00:44:24 두 문항을 재시험하고 00:44:30 저장 응답 검사를 마쳤다. 공통 표 206개와 추가 표 82개 원고 해시가 일치했다.
+
+00:45:12 정상 푸시 확인, 00:45:35 원격 한영 원고 4개와 두 표·편별 근거·인계·새 실험 경로 확인, 00:45:36 변경 파일 38개 전체의 원격 Git 객체 대조 완료. [GitHub 검사](https://github.com/Munsik/engineering-notes/actions/runs/51099856780)는 00:45:17~00:49:51에 성공했다. 빌드는 00:45:24~00:49:50으로 4분 26초였다. 00:50:29 최신 SHA의 검사를 재확인했다. 병합·배포하지 않았다.

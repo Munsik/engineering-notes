@@ -20,7 +20,9 @@ related:
 
 외부 감사용 파일에서 오탈자를 고친 뒤 같은 이름으로 저장했습니다. 담당자는 원래 승인 번호로 전송을 다시 요청합니다. 파일 이름이 같으면 승인도 그대로 유효할까요?
 
-[사례별로 직접 판단하기](#decision-14) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/plan.json)
+[사례별로 직접 판단하기](#decision-14) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -70,11 +72,13 @@ related:
 <aside id="key-takeaway" data-next="발송할 사본의 내용과 수신처, 전송 시각을 승인서와 맞춰 보세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**반출 승인서에 검토한 파일의 버전을 남기세요.**
+**파일 이름만 같다면 발송을 보류하고 대기 중인 사본과 승인한 버전을 대조하세요.**
 
 실습에서 이름을 그대로 둔 수정본은 이름 검사를 통과했고, 이름만 바꾼 원본은 거절됐습니다.
 
 전송 직전에 실제 사본의 버전, 수신처, 승인 기한을 대조하세요. 수신처와 기한이 맞고 파일 이름에 제한이 없다면 이름만 바꾼 원본은 보낼 수 있습니다. 내용이 바뀌었다면 다시 승인받으세요.
+
+재승인을 받았다면 전송 대기열에 남은 사본도 대조하세요. 승인한 버전과 실제 발송할 버전이 다르면 대기 항목부터 교체해야 합니다.
 
 </aside>
 
@@ -98,6 +102,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. AC-4와 SI-10은 정보 흐름과 입력값 검증의 근거입니다. 이 사례는 승인한 내용과 수신처를 대조합니다. 파일 이름까지 고정해야 하는지는 승인서의 범위를 확인하세요.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-4, SI-10](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [OWASP §2.6, §2.8](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html) · 거래 내용 변경과 실행 전 확인

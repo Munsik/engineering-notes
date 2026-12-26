@@ -1,7 +1,7 @@
 ---
 title: Data design
 description: Guidelines for how much data to keep, where to keep it and in what structure, in order from shard internals to storage footprint, shards and bulk, data tiers, mappings and field count, and metrics (TSDS).
-translatedFrom: 5cb0bd40052b9b79fe36dbfbb5cdde8a64c91420
+translatedFrom: ca61b19737dfafb659e95aac2a48ab8a8516450c
 sidebar:
   label: Overview
   order: 0
@@ -28,29 +28,29 @@ So this series starts with shard internals.
 | 03 | [Storage footprint](03-storage-footprint/) | What `best_compression`, synthetic `_source`, logsdb and `logsdb_columnar` shrink and give up, the baseline behind savings figures, behavior that depends on license and template |
 | 04 | [Shards and bulk](04-shards-and-bulk/) | Shard size guidelines and limits, how bulk is split per shard, bulk size, multi-tenant design, diagnosing hot spots |
 | 05 | [Old data](05-tiers-and-retention/) | Data tiers, fully and partially mounted searchable snapshots, frozen query latency, `_tier` and detection rules, repository rules |
-| 06 | [Mappings and field count](06-mappings-and-fields/) | Heap cost per field, how standard, logsdb and failure store behave past the field limit, field names that contain values and `flattened`, `subobjects`, template layers and `@custom`, type conflicts from integration upgrades |
-| 07 | [Metrics and TSDS](07-time-series/) | Dimensions and metrics, automatic document IDs and 409s, the writable time range and late data, past backing index creation in 9.5, storage size, downsampling |
+| 06 | [Mappings and field count](06-mappings-and-fields/) | Estimate mapping overhead and verify that required values still find the right documents after reindexing |
+| 07 | [Metrics and TSDS](07-time-series/) | Match 409s to stored readings by device and time to decide what to replay. Check late data, storage and downsampling. |
 
 ## FAQ
 
 | Question | Short answer | Details |
 | --- | --- | --- |
-| Why is an indexed document not searchable right away? | A new segment becomes visible to search after a refresh. The default is one second, but indices with no search in the last 30 seconds skip the periodic refresh. | [01](01-segments/#refresh-and-search-idle) |
+| Why is an indexed document not searchable right away? | Elastic Stack defaults to one second. With the interval unset, a shard skips background refreshes after 30 seconds without a search or GET. Serverless defaults to five seconds. | [01](01-segments/#refresh-and-search-idle) |
 | Why does disk usage grow when I only update documents? | An update marks the old document as deleted and adds a new one. The old document stays until a merge rewrites its segment. | [01](01-segments/#deletes-and-updates) |
-| Should refresh be disabled during bulk loads? | The official documentation recommends `-1` during bulk loads. If nobody searches during the load, the default behaves about the same because of search idle. | [01](01-segments/#measured-how-refresh_interval-shapes-segments) |
-| Is it OK to run force merge on a schedule? | Only on indices that are no longer written to. On an index still being written to, it creates large segments that normal merges skip, and every snapshot uploads the full size. | [02](02-merge-and-force-merge/#when-not-to) |
-| How much extra disk does force merge need? | With `max_num_segments=1`, up to three times the shard size. In measurements it reached 2.5 to 3 times. | [02](02-merge-and-force-merge/#measured-before-and-after-a-force-merge) |
-| Do log and catalog indices merge differently? | Indices with `@timestamp` use LogByteSizeMergePolicy, which merges only adjacent segments. Indices without it use TieredMergePolicy. | [02](02-merge-and-force-merge/#there-are-two-merge-policies) |
-| How much disk does logsdb save? | It depends on the baseline. Measured: 65% against the `default` codec and 45% against `best_compression`. Less with many hosts. | [03](03-storage-footprint/#size) |
-| What happens if I enable logsdb on a basic license? | The index mode becomes logsdb, but `_source` is stored as before. There is no error or warning. | [03](03-storage-footprint/#without-a-license-synthetic-_source-silently-becomes-stored) |
-| How many documents per bulk? | Find the size where throughput flattens. In measurements it was around 750KB (1,000 documents). With many shards, bulks are split per shard, so send larger bulks. | [04](04-shards-and-bulk/#measured-bulk-size-x-primary-shard-count) |
-| Can I split data streams per customer? | Splitting into 300 made indexing 3.5 times slower and storage 1.7 times larger. Shared data streams with `tenant.id` are the recommended default. | [04](04-shards-and-bulk/#measured-300-per-tenant-data-streams-versus-shared-data-streams) |
-| How slow is frozen data? | Only the first query is slow. Once in the cache it was close to a regular index. On object storage the first query is slower. | [05](05-tiers-and-retention/#first-query-and-repeated-queries) |
-| Should I raise the limit when I hit the field limit error? | Elasticsearch estimates each field at 1KB of heap per index. If the cause is values in field names, a higher limit fills up again. Change the structure or use `flattened`. | [06](06-mappings-and-fields/#field-names-that-contain-values) |
-| logsdb never shows field limit errors. Is that fine? | Fields past the limit are not mapped and go to `_ignored`. They cannot be searched, so watch the `_ignored` rate. | [06](06-mappings-and-fields/#what-happens-when-the-limit-is-exceeded) |
-| Do metrics need fingerprint deduplication too? | A TSDS rejects user-supplied `_id`. The same series at the same time automatically returns 409. | [07](07-time-series/#duplicates-and-document-ids) |
-| What if a collector stops and then sends its backlog of metrics? | By default, documents outside the writable time range are rejected. From 9.5, automatic past backing index creation can be enabled. | [07](07-time-series/#the-time-range-a-tsds-accepts-for-writes) |
-| How do I keep detection rules from querying frozen data? | Exclude frozen with a `_tier` condition or `securitySolution:excludedDataTiersForRuleExecution`. | [05](05-tiers-and-retention/#queries-and-rules-that-touch-frozen-data) |
+| Should refresh be disabled during bulk loads? | Test `-1` when searches can wait. Restore the original setting after loading. Measure visibility lag if reads must follow writes closely. | [01](01-segments/#measured-how-refresh_interval-shapes-segments) |
+| Is it OK to run force merge on a schedule? | Consider it only after writes stop. Rewritten segments can add to the next snapshot. Check the actual incremental bytes. | [02](02-merge-and-force-merge/#when-not-to) |
+| How much extra disk does force merge need? | For `max_num_segments=1`, the API warns that free space up to three times the shard size may be needed. The observed 2.46× and 2.96× were peak total primary sizes relative to their starting sizes. | [02](02-merge-and-force-merge/#measured-before-and-after-a-force-merge) |
+| Do log and catalog indices merge differently? | On 9.5.5, check whether a date mapping for `@timestamp` existed when the shard opened. Adding it dynamically did not immediately switch the policy on an open shard. | [02](02-merge-and-force-merge/#there-are-two-merge-policies) |
+| How much disk does logsdb save? | For 50 hosts on 9.6.0, bytes per document fell by about 65% against `default` and 45% against `best_compression`. Match the host count and license when comparing. | [03](03-storage-footprint/#size) |
+| What happens if I enable logsdb on a basic license? | The 9.5.5 and 9.6.0 Basic tests retained the original `_source` in logsdb. Inspect the effective source mode as well as the response code. | [03](03-storage-footprint/#without-a-license-synthetic-_source-silently-becomes-stored) |
+| How many documents per bulk? | Increase batch size on the same input and track throughput and rejections. The last 1,000-document requests were 758.1 and 756.5 KiB. Check how many reached each shard. | [04](04-shards-and-bulk/#measured-bulk-size-x-primary-shard-count) |
+| Can I split data streams per customer? | With 300,000 documents, three shared streams sustained 3.33 and 3.49 times the throughput of 300 separate streams. Share only if access and retention requirements permit. | [04](04-shards-and-bulk/#measured-300-per-tenant-data-streams-versus-shared-data-streams) |
+| How slow is frozen data? | On the ECH partial mount, the first 100-document fetch took 1,832 / 1,789 ms of server time. Repeat medians were 64.5 / 53 ms. Test the deadline on cache misses too. | [05](05-tiers-and-retention/#first-query-and-repeated-queries) |
+| Should I raise the limit when I hit the field limit error? | The 9.5.5 calculation uses an estimate of 1,024 bytes per mapper. Check for values in field names and consider restructuring or `flattened`. | [06](06-mappings-and-fields/#field-names-that-contain-values) |
+| logsdb never shows field limit errors. Is that fine? | With `ignore_dynamic_beyond_limit` enabled, new fields beyond the limit can remain unmapped. Check `_ignored` and compare the IDs found by a required value with the original input. | [06](06-mappings-and-fields/#what-happens-when-the-limit-is-exceeded) |
+| Do metrics need fingerprint deduplication too? | On 9.6.0, both retries and changed values returned 409 for the same series and time. Check device IDs and stored values. An arbitrary `_id` returned 400. | [07](07-time-series/#duplicates-and-document-ids) |
+| What if a collector stops and then sends its backlog of metrics? | Check the writable time range and `failure_store`. A 201 can indicate storage in the failure store. From 9.5, automatic creation of past indices is an option subject to retention and other limits. | [07](07-time-series/#the-time-range-a-tsds-accepts-for-writes) |
+| How do I keep detection rules from querying frozen data? | Check the required lookback first. The space setting `securitySolution:excludedDataTiersForRuleExecution` does not apply to machine learning rules. | [05](05-tiers-and-retention/#queries-and-rules-that-touch-frozen-data) |
 
 ## Reading order
 

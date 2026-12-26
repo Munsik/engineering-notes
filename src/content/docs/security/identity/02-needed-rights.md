@@ -20,7 +20,9 @@ related:
 
 분기마다 한 번 쓰는 결산 권한은 한 달 동안 사용 기록이 없습니다. 예전 부서의 자료 조회 권한은 자동 보고서 때문에 매일 쓰입니다. 어느 권한부터 회수하시겠습니까?
 
-[사례별로 직접 판단하기](#decision-15) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/15-needed-rights/plan.json)
+[사례별로 직접 판단하기](#decision-15) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/15-needed-rights/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -70,11 +72,13 @@ related:
 <aside id="key-takeaway" data-next="시험 계정에서 권한 하나만 뺀 뒤 결산과 비상 복구를 포함한 필수 업무를 다시 실행하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**권한을 회수할 때는 사용 빈도보다 그 권한이 없으면 중단될 업무를 먼저 확인하세요.**
+**사용 빈도로 회수 대상을 정하지 마세요. 현재 업무 목록을 먼저 확인해 분기 결산에 필요한 권한은 남기고, 매일 쓰더라도 인계가 끝난 업무의 권한은 회수하세요.**
 
 분기 결산 권한을 빼자 시험에 실패했습니다. 매일 열던 보고서는 이전 부서의 업무였습니다.
 
 부서 책임자와 필수 업무 목록을 만들고 시험 계정에서 권한 하나만 빼 보세요. 승인된 업무가 실패하면 그 권한만 복원해 원인을 확인하고, 인수인계가 끝난 업무의 권한은 회수하세요.
+
+분기 결산 권한은 다음 결산일을 검토 기한에 넣으세요. 한 달치 로그에 없는 업무를 회수 시험에서도 빼면 중단 위험을 확인할 수 없습니다.
 
 </aside>
 
@@ -98,6 +102,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/15-needed-rights/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/15-needed-rights/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. AC-6.7은 부여한 권한이 여전히 필요한지 검토하도록 합니다. 드물게 쓰는 권한을 빼고 업무와 복구 훈련을 반복하는 방식은 이 실습에서 선택한 검토 방법입니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-6, AC-6.7](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

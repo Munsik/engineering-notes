@@ -1,7 +1,7 @@
 ---
 title: "Does disabling an account cut off access immediately?"
 description: "Check existing sessions and queued work at the same cutoff as new sign-ins."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -25,7 +25,9 @@ related:
 
 A contract ends at 09:00. The operator shows a denied sign-in. What about a new statement request at 09:01 from a tab opened at 08:55? Or a queued job due at 09:04?
 
-[Try the cases](#decision-04) · [Follow-up exercise](#recheck-04) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/plan.json)
+[Try the cases](#decision-04) · [Follow-up exercise](#recheck-04) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 8 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/plan.json).
 
 ## Conditions for the exercise
 
@@ -109,22 +111,29 @@ This assumes an authoritative HR cutoff. If the job identity conflicts with that
 <aside id="key-takeaway" data-next="Check which account used each session, token or scheduled job around the cutoff." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before closing a deactivation ticket, check who can still act through open sessions and scheduled jobs.**
+**Deny the former operator’s session even after handover approval. Test that the successor can run the close.**
 
 The same handover approval covered two test runs. The former operator’s run was denied and the successor’s was allowed.
 
 For sign-ins, sessions, tokens and scheduled jobs, record the last success and first denial around cutoff. If no denial was observed, leave the time access actually ended unverified. Let the transferred job continue only after matching the actual operator to the approved successor.
 
+Give new sign-ins, existing sessions and scheduled work separate entries in the handover. Copying the sign-in denial time into all three entries hides any remaining access window.
+
 </aside>
+
+The chart uses the follow-up policy. In the first exercise, G lacks a current access decision. In the follow-up, G is a personal request that the HR cutoff alone rules out.
 
 ```mermaid
 flowchart TD
-  A{"Is personal access still valid?"} -->|Yes| A1["Allow only authorized work"]
+  A{"Was this task formally transferred?"} -->|Yes| B
   A -->|No| D
-  A -->|Unknown| A3["Check access at execution time"]
-  D{"Did the approved successor run the transferred job?"} -->|Yes| D1["Allow only the transferred task"]
-  D -->|No| D2["Deny personal requests"]
-  D -->|Unknown| D3["Hold and verify the operator"]
+  A -->|Unknown| C["Hold and recover the transfer approval"]
+  B{"Is the approved successor running it?"} -->|Yes| B1["Allow only the transferred task"]
+  B -->|No| B2["Deny execution"]
+  B -->|Unknown| B3["Hold and verify the operator"]
+  D{"Before cutoff with valid personal access?"} -->|Yes| D1["Allow only authorized personal work"]
+  D -->|No| D2["Deny the personal request"]
+  D -->|Unknown| D3["Hold and verify HR and access records"]
 ```
 
 Have the identity team record cutoff, last allowance and first denial per route. The scheduler owner should inspect queued identities, stop personal jobs and retest the transferred close.
@@ -137,7 +146,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. Check account disabling (AC-2.3), session termination (AC-12) and access revocation (AC-3.8) separately. The contract in this exercise ends at 09:00. A successful token revocation request alone cannot establish when every service stopped accepting the token.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-2.3, AC-12, AC-3.8](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [RFC 7009 §2.1](https://www.rfc-editor.org/rfc/rfc7009.html#section-2.1) · Token revocation propagation
 

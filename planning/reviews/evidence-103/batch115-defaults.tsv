@@ -1,0 +1,74 @@
+slug	ko_line	en_line	item	article_value	doc_value	url	verdict	note
+change/08-major-upgrade.md	16	13	적용 범위	자체 관리형 8.19.x→9.5.x/9.6.0	upgrade 문서: 9.1 이상은 8.19.x	https://www.elastic.co/docs/deploy-manage/upgrade	ok	9.6.1 출시가 known-issues에 보임. 글 범위는 9.5.x·9.6.0으로 유지
+change/08-major-upgrade.md	27	24	downgrade	지원 안 함	does not support downgrading	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch	ok	모든 배포
+change/08-major-upgrade.md	30	27	snapshot 버전 호환	이전 버전 복원 불가	can’t restore a snapshot to an earlier version	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore	ok	-
+change/08-major-upgrade.md	43	40	CCR follower 버전	패치 포함 같거나 새 버전	including the patch version	https://www.elastic.co/docs/deploy-manage/tools/cross-cluster-replication	ok	-
+change/08-major-upgrade.md	54	51	snapshot/restore·SLM 구독	자체 관리형 Basic부터	PDF 3쪽·웹 표 Basic 체크	https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf	ok	-
+change/08-major-upgrade.md	54	51	CCR 구독	Platinum·Enterprise	웹 표 Platinum·Enterprise 체크, Gold·Basic 없음	https://www.elastic.co/subscriptions	ok(근거 이동)	PDF 5쪽 행은 헤더에 가려 판독 불가
+change/08-major-upgrade.md	56	53	원격 검색 구독	인증서 _search Basic, API 키·원격 ES|QL Enterprise, Platinum 기존 고객	웹 표와 각주18 일치	https://www.elastic.co/subscriptions	ok	각주19: 관련 클러스터 모두 같은 구독 등급 필요(본문 미기재, 선택 보완)
+change/08-major-upgrade.md	58	55	라이선스 적용 단위	자체 관리형 클러스터별, Hosted 조직	license 문서 일치	https://www.elastic.co/docs/deploy-manage/license	ok	ECE·ECK는 오케스트레이터 단위(본문은 Hosted만 언급)
+change/08-major-upgrade.md	58	55	GET /_license 권한	monitor	Required privileges monitor	https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get	ok	-
+change/08-major-upgrade.md	71	68	include_global_state 예시	true + feature_states	create snapshot API 필드 존재	https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-create	ok	-
+change/08-major-upgrade.md	77	74	filter_path 필드	snapshots.state, indices, data_streams, feature_states, shards, failures	get snapshot 응답 필드	https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-get	ok	-
+change/08-major-upgrade.md	80	77	wait_for_completion 기본	false면 초기화 시 응답	"default: false; ""returns a response when the snapshot initializes"""	https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-create	ok	-
+change/08-major-upgrade.md	88	85	업그레이드 경로	9.1+는 8.19.x, 8.18.x→9.0.x 예외, 출시 순서	문서 일치	https://www.elastic.co/docs/deploy-manage/upgrade	ok	-
+change/08-major-upgrade.md	89	86	RC 빌드	지원 안 함	not supported	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch	ok	-
+change/08-major-upgrade.md	93	90	Upgrade Assistant 구독·권한	Basic부터, manage	PDF 4쪽, UA 문서	https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade/upgrade-assistant	ok	-
+change/08-major-upgrade.md	95	92	UA 배포별 상태	9.0 전부 제공; 9.1+ Hosted 미제공, 자체·ECE·ECK 기본 꺼짐; xpack.upgrade_assistant.ui.enabled	Availability 표 일치	https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade/upgrade-assistant	ok	Serverless는 해당 없음(본문 미언급, 적절)
+change/08-major-upgrade.md	98	95	archive 구독·API	Enterprise, GET·쓰기 불가	PDF 3쪽, Supported APIs	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions	ok	-
+change/08-major-upgrade.md	100	97	_migration/system_features	GET 조회, POST 시작·일시 중단	v8 API 문서(GA since 7.16)	https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-post-feature-upgrade	ok	-
+change/08-major-upgrade.md	101	98	POST _migration/reindex	8.19 tech preview, upgrade 모드만, 백그라운드	"Preview since 8.18, ""only 'upgrade'"", persistent task"	https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-indices-migrate-reindex	ok	-
+change/08-major-upgrade.md	104	101	Kibana upgrade status API	8.19 tech preview, readyForUpgrade	Preview, 응답 예	https://www.elastic.co/docs/api/kibana/v8/operation/operation-get-upgrade-status	ok	-
+change/08-major-upgrade.md	114	111	deprecations 응답 필드	7개 필드	모두 존재(GA since 6.1)	https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-deprecations	ok	-
+change/08-major-upgrade.md	118	115	8.x client 호환	기본 REST API compatibility, 임시	prepare 문서 일치	https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade	ok	-
+change/08-major-upgrade.md	122	119	Enterprise Search	9.0.0부터 없음	일치	https://www.elastic.co/docs/deploy-manage/upgrade	ok	-
+change/08-major-upgrade.md	127	124	Kibana 메모리	Platinum·Enterprise 2GB 이상, ECH·ECE heap 덮어쓰지 않음	일치	https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-configure-memory	ok	ECK는 자동 조정 안 됨(본문 미기재, 선택)
+change/08-major-upgrade.md	129	126	CCS 호환	8.19→9.x 가능, 9.x→8.19 불가	호환표 일치	https://www.elastic.co/docs/explore-analyze/cross-cluster-search	ok	9.0→8.18 가능 예외 미기재(범위 밖)
+change/08-major-upgrade.md	133	130	Kibana 디스크	.kibana·.kibana_task_manager 2배	일치	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana	ok	표 셀 링크 없음
+change/08-major-upgrade.md	135	132	PDF·PNG 보고서 구독	기존 Gold·Platinum·Enterprise	PDF 25쪽, 웹 표 일치	https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf	ok	-
+change/08-major-upgrade.md	141	138	9.6.0 S3 비호환	snapshot 생성·분석 실패 가능	일치. 현재 문서는 9.6.1 이상+설정 임시책	https://www.elastic.co/docs/release-notes/elasticsearch/known-issues	ok	임시책 미기재(선택)
+change/08-major-upgrade.md	142	139	simple_pattern	9.6.0 항목, 두 식 실패	9.x 전반, 9.0.0 도입, #164859 수정(버전 미기재)	https://www.elastic.co/docs/release-notes/elasticsearch/known-issues	ok	-
+change/08-major-upgrade.md	146	143	암호화 password 문제	9.5.0부터 → 9.5.9·9.6.1 수정 추가	This issue is fixed in 9.5.9 and 9.6.1.	https://www.elastic.co/docs/release-notes/elasticsearch/known-issues	revise→ok	-
+change/08-major-upgrade.md	154	151	Serverless	Elastic이 프로젝트 구성 요소 업데이트	일치	https://www.elastic.co/docs/deploy-manage/upgrade	ok	-
+change/08-major-upgrade.md	166	163	노드 순서	frozen→cold→warm→hot→기타 data→비data·비master→master	일치	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch#upgrade-order	ok	오류 예시 귀속만 수정
+change/08-major-upgrade.md	157-163	154-160	구성 요소 도식	APM→Fleet Server Agent 순서	"plan-upgrade: ""Fleet Server and Elastic APM (if used)"" 같은 단계"	https://www.elastic.co/docs/deploy-manage/upgrade/plan-upgrade	확인 필요	도식이 APM과 Fleet Server 사이 순서를 추가. 수정 안 함(화면 확인 필요)
+change/08-major-upgrade.md	170	167	수집 구성 요소	Agent→Beats→Logstash→client, Fleet Server 먼저, 8.19 호환	일치	https://www.elastic.co/docs/deploy-manage/upgrade/ingest-components	ok	-
+change/08-major-upgrade.md	174	171	Maintenance Windows	All 권한, Platinum·Enterprise	문서·PDF 6쪽·웹 표 일치(Gold 없음)	https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows	ok	-
+change/08-major-upgrade.md	203	200	Kibana 8.18.0 경계	8.18.0 이전이면 9.x 마이그레이션 거부	일치	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore#kib-compatibility	ok	-
+change/08-major-upgrade.md	221	218	ECH	단일 plan, 자동 스냅샷 시도, Kibana 중단	일치	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/upgrade-on-ech	ok	UA 9.1+ Hosted 미제공은 95행
+change/08-major-upgrade.md	222	219	ECE	Docker/Podman 호환, stack pack	일치	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/upgrade-on-ece	ok	-
+change/08-major-upgrade.md	223	220	ECK	spec.version, Kibana 후행	일치	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/upgrade-on-eck	ok	-
+data/05-tiers-and-retention.md	21	18	Searchable snapshots 구독(자체 관리형)	Enterprise	Enterprise만 체크	https://www.elastic.co/subscriptions	ok	2026-12-26 GET, 표 파싱
+data/05-tiers-and-retention.md	21	18	Searchable snapshots 구독(ECH)	Enterprise	Enterprise만 체크(Frozen data tier 행도 Enterprise)	https://www.elastic.co/subscriptions/cloud	ok	-
+data/05-tiers-and-retention.md	21	18	Serverless 적용	티어 전환 절차 적용 불가	Searchable snapshots 페이지 applies: ECH·ECK·ECE·Self-managed만; DLM frozen·restore-to-regular: Serverless Unavailable	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots	ok	-
+data/05-tiers-and-retention.md	21	18	Data tiers·ILM·DLM 구독	(언급 없음)	모든 등급 체크	https://www.elastic.co/subscriptions	n/a	본문 주장 없음
+data/05-tiers-and-retention.md	31-32	28-29	hot/warm replica	보통 1개 이상	should be configured to use one or more replicas	https://www.elastic.co/docs/manage-data/lifecycle/data-tiers	ok	권장 표현
+data/05-tiers-and-retention.md	33-34	30-31	searchable snapshot replica 기본	0개	By default, searchable snapshot indices have no replicas	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots	ok	-
+data/05-tiers-and-retention.md	40	37	shared_cache.size 기본(전용 frozen)	90%와 (디스크−100GB) 중 큰 값	Defaults to 90% ... max_headroom defaults to 100GB	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots	ok	-
+data/05-tiers-and-retention.md	40	37	shared_cache.size 기본(비전용)	0	Otherwise defaults to 0b	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots	ok	-
+data/05-tiers-and-retention.md	56	53	rollover 조건 필드	max_primary_shard_size, max_age	ILM 예시에 max_primary_shard_size 사용, rollover 필드 존재	https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-searchable-snapshot	ok	50gb·1d·14d·365d는 예제 값
+data/05-tiers-and-retention.md	76	73	ILM searchable_snapshot 허용 단계	hot, cold, frozen	Phases allowed: hot, cold, frozen.	https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-searchable-snapshot	ok	-
+data/05-tiers-and-retention.md	79	76	force_merge_index 기본	true	Defaults to true	https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-searchable-snapshot	ok	-
+data/05-tiers-and-retention.md	80	77	force_merge_on_clone 기본	true	Defaults to true	https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-searchable-snapshot	ok	-
+data/05-tiers-and-retention.md	81	78	delete_searchable_snapshot 기본	true(기본 삭제)	Defaults to true	https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-delete	ok	-
+data/05-tiers-and-retention.md	82	79	replicate_for 제약	첫 작업만, 다음 min_age보다 짧게	only permitted on the first searchable snapshot action / must be less than the minimum age of the next phase	https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-searchable-snapshot	ok	-
+data/05-tiers-and-retention.md	86	83	DLM frozen 전환 상태	Stack 9.5부터 GA	Stack 9.5+ GA, Serverless Unavailable	https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots	ok	9.5.0 릴리스 노트 #150457
+data/05-tiers-and-retention.md	88	85	DLM frozen 라이선스	Enterprise	페이지: appropriate license(→subscriptions); 9.5.0 릴리스 노트: requires an Enterprise license	https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots	ok	-
+data/05-tiers-and-retention.md	88	85	frozen_after 적용 범위	기본 수명 주기만, 실패 저장소 불가	valid only on the main data stream lifecycle and cannot be set on the failure-store lifecycle	https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots	ok	9.5.0 노트 #155251도 동일
+data/05-tiers-and-retention.md	89	86	frozen_after 기산점·취소	생성 시각, omit/null, 표시 후 계속	creation date older than frozen_after / omit or null / does not stop that conversion	https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots	ok	-
+data/05-tiers-and-retention.md	90	87	data_retention 기산점	generation_time(보통 롤오버 후)	generation_time ... time since rolled over or origination_date	https://www.elastic.co/docs/manage-data/lifecycle/data-stream	ok	-
+data/05-tiers-and-retention.md	91	88	DLM 전환 인덱스 이름	dlm-frozen-<원래 이름>	named dlm-frozen-<original-index>	https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots	ok	clone은 dlm-clone-
+data/05-tiers-and-retention.md	108-140	105-137	request_cache=false	요청 캐시 끔	_search 쿼리 파라미터 request_cache 존재	https://www.elastic.co/docs/api/elasticsearch/operation/operation-search	ok	코드 대조
+data/05-tiers-and-retention.md	144	141	indices.lifecycle.poll_interval	5초로 단축(실험)	클러스터 설정(실험 값, 기본값은 이번에 대조하지 않음)	(무링크)	ok	기본값은 본문에 주장하지 않음
+data/05-tiers-and-retention.md	188	185	_tier 매칭	첫 선호만	Query matching only considers the first preference	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-tier-field	ok	applies: Serverless·Stack GA
+data/05-tiers-and-retention.md	203	200	ES|QL API filter 필드	요청 본문 filter	filter: Specify a Query DSL query in the filter parameter	https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query	ok	-
+data/05-tiers-and-retention.md	226-229	223-226	is_partial 응답 필드	is_partial	응답 스키마 is_partial boolean	https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query	ok	-
+data/05-tiers-and-retention.md	229	226	allow_partial_search_results 기본	(false 지정 권고)	default: true	https://www.elastic.co/docs/api/elasticsearch/operation/operation-search	ok	-
+data/05-tiers-and-retention.md	229	226	allow_partial_results(ES|QL) 기본	(false 지정 권고)	default: true	https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query	ok	-
+data/05-tiers-and-retention.md	235	232	Kibana 고급 설정 키	securitySolution:excludedDataTiersForRuleExecution, data_views:fields_excluded_data_tiers	동일 키, On Elastic Stack	https://www.elastic.co/docs/solutions/security/detect-and-alert/set-rule-data-sources	ok	Serverless 적용 여부는 본문 미기재
+data/05-tiers-and-retention.md	236	233	룰별 Query DSL 필터 제약	ES|QL·ML 불가	not supported for ES|QL rules or machine learning rules	https://www.elastic.co/docs/solutions/security/detect-and-alert/set-rule-data-sources	ok	-
+data/05-tiers-and-retention.md	254	251	readonly 등록	readonly: true	register the repository as read-only / readonly: true	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/self-managed	ok	-
+data/05-tiers-and-retention.md	265	262	_verify API	POST _snapshot/<repo>/_verify	POST _snapshot/my_unverified_backup/_verify	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/self-managed	ok	-
+data/05-tiers-and-retention.md	277	274	Deepfreeze 지원 대상	ES 8.x·9.x self-managed·ECH, Serverless 불가, AWS·Azure·GCP, ELv2	README 동일	https://github.com/elastic/deepfreeze	ok	Elastic 기술지원 대상 여부는 확인 필요
+data/05-tiers-and-retention.md	283	280	expand_wildcards 기본	open	default: open	https://www.elastic.co/docs/api/elasticsearch/operation/operation-search	ok	-
+data/05-tiers-and-retention.md	283	280	allow_no_indices 기본	(false 지정)	default: true	https://www.elastic.co/docs/api/elasticsearch/operation/operation-search	ok	-

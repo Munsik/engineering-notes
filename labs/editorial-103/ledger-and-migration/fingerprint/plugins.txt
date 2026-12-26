@@ -1,0 +1,5 @@
+logstash-codec-json_lines (3.2.2)
+logstash-filter-clone (4.2.0)
+logstash-filter-fingerprint (3.5.0)
+logstash-input-stdin (3.4.0)
+logstash-output-elasticsearch (12.1.6)

@@ -1,0 +1,138 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+change/10-data-migration.md	13	10	도입 질문	-	n/a	질문문
+change/10-data-migration.md	16	13	대상 9.6.0 자체 관리형, Serverless 제외, 12/24 대조	batch104 G08·G31	ok	범위 선언. 링크 대조 재사용
+change/10-data-migration.md	17	14	로컬 두 클러스터 원격 복사와 Hosted 한 클러스터 재시도를 따로 측정	labs/repeat-96/local-remote.json(versions 2개 9.6.0 tar), ech-migration.json(16 응답)	ok	Hosted 9.6.0 버전은 ech-migration.json에 없고 repeat-96/README.md 'Elastic Cloud Hosted ... Elasticsearch 9.6.0'에만 있음
+change/10-data-migration.md	17	14	수치를 저장 응답에서 다시 계산해 같은 값 확인, 9.5.5 점검 제외	이번 회차 오프라인 재계산(아래 행) + batch104 G27	ok	107회차에도 독립 스크립트로 재계산
+change/10-data-migration.md	18	15	기존 Console 명령·과거 실험의 날짜 조건이 예시와 다름	"labs/change/data-migration.console: lt ""2026-11-01""(시간대 없음), app-logs-2026.10.*; local-remote.json lt 2026-11-01"	ok	예시는 +09:00 경계
+change/10-data-migration.md	18	15	예시 요청 실행 결과와 OpenSearch 연동은 확인 필요	-	n/a	본문이 미확인 범위로 밝힌 한계 문장(조정자 확인) · 본문이 이미 미확인으로 표시
+change/10-data-migration.md	20	17	2026-12-18 추가 실측	labs/repeat-96/README.md 제목 '2026-12-18 · Elasticsearch 9.6.0 반복 실측'	ok	-
+change/10-data-migration.md	29	26	원격 재색인: _source와 원격 호스트 접근 필요, 새 mapping, 네트워크로 읽음	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices 'remote hosts have to be explicitly allowed'; batch104 G08 'Reindex requires _source'	ok	새 mapping은 G09(설정 미복사)에서 귀결
+change/10-data-migration.md	30	27	snapshot 복원: snapshot 버전과 index 생성 버전을 각각 확인	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore 'the versions for the snapshot, cluster, and any restored indices must be compatible' + 'Snapshot version compatibility'/'Index compatibility' 두 절	ok	-
+change/10-data-migration.md	30	27	snapshot 복원은 문서를 다시 색인하지 않음	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore 'a snapshot makes a copy of the index’s segments'	ok	세그먼트 복사이므로 재색인 없음
+change/10-data-migration.md	30, 59	27, 56	snapshot 복원은 기존 mapping 유지	labs/change/restore-gate/raw/run1·run2.jsonl: 대상 template 없이 복원한 backing index가 원본 template의 amount keyword mapping을 유지(조정자 확인)	ok	직접 문장은 없고 API 매개변수 구성에서 추론. 5.x archive 가져오기는 mapping이 바뀔 수 있으나 본문은 '일반 복원'으로 한정
+change/10-data-migration.md	31	28	archive/searchable snapshot: 버전별 호환성과 구독	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore 표 각주 '1 Supported with archive indices. 2 Supported with searchable snapshots'; batch104 G04	ok	-
+change/10-data-migration.md	31	28	가끔 조회할 때 적합, 읽기 전용·검색 제한	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions 'slower read-only access ... the occasional lookback ... infrequent, ... limited performance and query capabilities'	ok	EN 'for older indices' 한정은 KO 표 행의 '이전 버전의 index'와 같은 범위
+change/10-data-migration.md	32	29	Logstash: ES 또는 OpenSearch input, 전송 중 변환, 호환성·처리량 확인	batch104 G06·G07·G29	ok	조합 호환성은 확인 필요로 유지
+change/10-data-migration.md	33	30	재수집: 원본과 재처리 경로 필요, 보관 기간에 따라 범위	-	n/a	정의상 자명한 운영 조건
+change/10-data-migration.md	35	32	원격 재색인 쿼리는 원본에 그대로 전달	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices 'the query parameter is sent directly to the remote host without validation or modification'	ok	batch104에 없던 문구. 새 대조
+change/10-data-migration.md	35	32	7.10 이상이면 PIT, scroll 무시, keep_alive 기본 15분, 7.10 미만만 scroll	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices 'when the remote cluster is Elasticsearch 7.10 or later ... The top-level scroll parameter ... has no effect ... older than 7.10 ... falls back to scroll'; batch104 G01·G02	ok	-
+change/10-data-migration.md	37	34	snapshot을 만든 버전이 대상보다 높지 않은지	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore 'You can’t restore a snapshot to an earlier version of Elasticsearch'	ok	새 대조
+change/10-data-migration.md	37	34	9.6.0에서 5.x·6.x는 archive, 7.x는 archive 또는 searchable snapshot	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore 표 'Restore to 9.0.0–9.6.0': 5.0–6.8 '✅ 1', 7.0–7.17 '✅ 1, 2'; 'To restore a 7.17 index to a 9.0 cluster, you can use the archive functionality or searchable snapshots'	ok	-
+change/10-data-migration.md	37	34	두 기능 모두 자체 관리형 구독표 3쪽 Enterprise	batch104 G04	ok	행 이름 대응은 해석(기존 기록)
+change/10-data-migration.md	39	36	archive: 검색·필드 기능 가능, GET·쓰기 불가	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions 'They do not support the Get API or any write APIs'	ok	-
+change/10-data-migration.md	39	36	쓰기가 필요하고 _source를 읽을 수 있으면 새 인덱스로 재색인	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions 'Due to _source access, the data can also be reindexed to a new index'	ok	새 대조
+change/10-data-migration.md	41	38	플러그인 문서만으로 조합 호환성 판단 불가	batch104 G29 비고	ok	판단 문장. 근거 부재를 명시
+change/10-data-migration.md	45-57	42-54	선택 흐름도	본문 표와 59–61행	n/a	본문 주장 요약. 새 사실 없음
+change/10-data-migration.md	59	56	_source 비활성 시 원격 재색인 불가	batch104 G08	ok	-
+change/10-data-migration.md	60	57	보관 기간이 짧은 로그는 읽기 전용 유지 고려, CCS 버전 조건은 08	-	n/a	권고. 내부 링크
+change/10-data-migration.md	61	58	대량이면 최근 자료 재색인·과거 자료 snapshot/archive 검토	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions 'occasional lookback'	n/a	권고
+change/10-data-migration.md	65	62	재색인은 mapping·샤드 수·복제본 수 미복사, 파이프라인 재적용 확인	batch104 G09·G10	ok	100배 예시는 가정
+change/10-data-migration.md	67-70	64-67	template·mapping·ILM 확보, simulate_index, LogsDB/TSDS 검토	batch104 G11	n/a	절차
+change/10-data-migration.md	72	69	양쪽 모두 standard만 지정하면 필드 analyzer 차이를 놓침	batch104 G30 'field; analyzer'	ok	analyzer 매개변수가 field보다 우선
+change/10-data-migration.md	77	74	whitelist 변경은 노드 재시작 필요	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-management-settings 'reindex.remote.whitelist ( Static )'	ok	새 대조. Static 설정은 elasticsearch.yml과 재시작 필요
+change/10-data-migration.md	81	78	조정 가능한 모든 대상 노드에 호스트:포트 허용	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices 'must be configured on any node that will coordinate the reindex'	ok	-
+change/10-data-migration.md	81	78	목록에는 프로토콜 생략, remote.host에는 https:// 포함	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices 'Scheme is ignored; only the host and port are used' / 'The host parameter must contain a scheme, host, port'	ok	새 대조
+change/10-data-migration.md	81	78	blocklist에 일치하면 차단	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-management-settings 'cannot be reindexed from remotely, even if they would be allowed by reindex.remote.whitelist'	ok	-
+change/10-data-migration.md	83	80	ECH·ECE 기본 목록 [*.io:*, *.com:*], old-es-01:9200 미포함	"https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-management-settings 'In Elastic Cloud Enterprise and Elastic Cloud Hosted this defaults to [""*.io:*"", ""*.com:*""]'"	ok	applies-to ECH·ECE. 미포함은 패턴 대조로 확인
+change/10-data-migration.md	83	80	목록 지정 시 기본값 대체, 사설 CA 신뢰	batch104 G15·G28	ok	-
+change/10-data-migration.md	85	82	@timestamp date/date_nanos, 원격 monitor+read, 대상 write	batch104 G16·G17	ok	-
+change/10-data-migration.md	88-107	85-104	POST _reindex?wait_for_completion=false 후 GET _reindex/<task_id>	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices 'using the task ID returned from the POST _reindex call: GET _reindex/r1A2WoRbTwKZ516z6NEs5A:36619'	ok	새 대조. 실행 결과는 확인 필요(18행)
+change/10-data-migration.md	110	107	data stream에는 op_type create, 기본은 충돌 시 중단	batch104 G18	ok	-
+change/10-data-migration.md	110	107	뒤의 일반 index 실험은 conflicts: proceed	local-remote.json request.conflicts=proceed; ech·boundaries·retries 요청	ok	-
+change/10-data-migration.md	111	108	rollover 때 쓰기 대상이 새 index로	https://www.elastic.co/docs/manage-data/data-store/data-streams 'A rollover creates a new backing index that becomes the stream's new write index'	ok	새 대조
+change/10-data-migration.md	111	108	이전 index에만 있는 _id로 다시 쓰면 충돌 없이 한 번 더	labs/editorial-103/retries-and-revisions/stream1·2.json: before conflicts 1, after created 1, 검색 _index 000001·000002	ok	두 회차 재계산
+change/10-data-migration.md	111	108	refresh 후 _index·_id 대조	batch104 G32·G33	ok	-
+change/10-data-migration.md	112	109	원격 복사 slicing 미지원, 기본 최대 100 MB 힙 버퍼	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices 'does not support manual or automatic slicing' / 'on-heap buffer that defaults to a maximum size of 100mb'	ok	-
+change/10-data-migration.md	112	109	병렬이 필요하면 범위를 나누고 양쪽 부하 관찰	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices 'split the list of sources to reindex and run each list in parallel'	n/a	운영 권고. 문서는 원본 목록 분할을 예시로 듦. 범위 분할은 같은 원리의 권고
+change/10-data-migration.md	113	110	9.5부터 작업 ID 조회, monitor/monitor_reindex/manage_reindex	https://www.elastic.co/docs/api/elasticsearch/operation/operation-get-reindex 'Required privileges Cluster monitor monitor_reindex manage_reindex'; batch104 G20(9.5)	ok	-
+change/10-data-migration.md	113	110	완료 후 error와 response 구분	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices 'If the completed field is true and the error field is present then the reindex failed ... response field is present then the reindex at least partially succeeded'	ok	새 대조
+change/10-data-migration.md	113	110	작업을 찾을 수 없어도 일부 문서는 이미 기록	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices 'returns 404 and cannot be tracked further, partial data might have been written to the destination index'	ok	새 대조
+change/10-data-migration.md	117	114	같은 거래 기간과 처리 시점 기준, 늦게 온 거래 기록	-	n/a	절차
+change/10-data-migration.md	121-124	118-121	검증 표(_count, 표본, 집계, 검색)	batch104 G21·G34	ok	cardinality 근사는 G21
+change/10-data-migration.md	127-136	124-133	일별 건수 요청	batch104 G22·G23	ok	실행 결과는 확인 필요
+change/10-data-migration.md	138	135	range 경계, time_zone은 버킷만, 첫·마지막 버킷 사이	batch104 G22·G23	ok	-
+change/10-data-migration.md	138	135	10/1·10/31 가정 사례	-	n/a	가정 예시
+change/10-data-migration.md	140	137	네 건, UTC·서울 각각 두 건, 합계 12와 6, UTC 집계에서 9/30, 서울에서 10/1 2·10/31 4, 일반 인덱스	labs/editorial-103/udp-and-cutover/run1.json·run2.json calls[7..9]: ids [2,3] 12 {10-31:12}; [1,2] 6 {09-30:2,10-31:4}; [1,2] 6 {10-01:2,10-31:4}	ok	두 회차 동일. 버전 9.6.0
+change/10-data-migration.md	144	141	5,000건 중 11월 1일 이전 4,500건, 두 9.6.0 클러스터, create+proceed, 배치 2,000	labs/repeat-96/remote.py(i<=4500 → 2026-10-31), local-remote.json request size 2000	ok	-
+change/10-data-migration.md	146-149	143-146	생성 4,500/0, 충돌 0/4,500, 대상 4,500, 276/179·71/45 ms	local-remote.json runs[*].copies[*].response·check	ok	sum(seq)=10,127,250 매회 동일
+change/10-data-migration.md	151	148	두 회차 모두 요청당 배치 3개, 재시도 추가 0	local-remote.json batches=3 ×4	ok	-
+change/10-data-migration.md	151	148	루프백 시간으로 회선 처리량 추정 불가, 구버전·OpenSearch·TLS 확인 필요	-	n/a	본문이 미확인 범위로 밝힌 한계 문장(조정자 확인) · 한계 선언
+change/10-data-migration.md	153	150	Hosted 두 회차 41건, ID 0 순번 1→99, 충돌 41, failures 빈 배열, 219→317, 기본 쓰기 41건 갱신 후 219	ech-migration.json [1,4,5,6,7]/[9,12,13,14,15]; console.py reconcile(): 41건 합 219, _id 0 = labels.seq 1, update 99	ok	219−1+99=317 재계산
+change/10-data-migration.md	155	152	충돌 비율 41/41	ech-migration.json version_conflicts 41, total 41	ok	분모는 원본 41건
+change/10-data-migration.md	157	154	원본 3건 중 ID 1만 대상, 원본 1·대상 99, create+proceed 생성 2·충돌 1·99 유지, 기본 쓰기 생성 2·갱신 1·값 1	labs/editorial-103/boundaries/run1·2.ndjson 21–28행	ok	단일 노드·Trial
+change/10-data-migration.md	159	156	여러 인덱스를 합칠 때 같은 ID 확인	batch104 G24	ok	-
+change/10-data-migration.md	161	158	동부 10·40, 서부 20·30, 순서별 20·30 / 10·40, 합계 50, 접두어 100	labs/editorial-103/routing-and-identity/run1·2/responses.jsonl 22·25·28행	revise	대상 ew·we·prefixed는 미리 만들지 않았고 첫 _reindex가 자동 생성(compare.py migration()). '빈 일반 인덱스'를 '미리 만들지 않은 대상 ... 첫 요청이 일반 인덱스를 만들었습니다'로 수정
+change/10-data-migration.md	165-167	162-164	A 취소·B 결제, 기본 쓰기 A 결제, create+proceed 충돌 1·A 취소, 두 건	labs/editorial-103/retries-and-revisions/run1·2.json calls 10·12·21·22	ok	-
+change/10-data-migration.md	169	166	data stream: 재시도 충돌 1, rollover 뒤 성공, 두 인덱스에 A, 두 회차	stream1·2.json calls 4·6·9·10	ok	-
+change/10-data-migration.md	175	172	A·C 1월 1일 복사, C 삭제/정정, 1일 재복사 A만 갱신·삭제 0, 대상 A·C, 삭제 확인 후 C 제거	labs/editorial-103/bulk-and-deletes/run1·2.json calls 18·19·21·30·31	ok	-
+change/10-data-migration.md	177-187	174-184	전환 흐름도	-	n/a	절차
+change/10-data-migration.md	189	186	변경 기록 시작 위치, 시각 분할 경로의 누락 가능성	-	n/a	논리적 절차. 실측 없음(V04 참조)
+change/10-data-migration.md	190	187	같은 클러스터 같은 종류끼리 alias 교체, remove must_exist	https://www.elastic.co/docs/manage-data/data-store/aliases 'An alias cannot point to both data streams and indices' / 'set must_exist to true on that remove action'	ok	-
+change/10-data-migration.md	191-193	188-190	관찰 기간 변경 반영, 시험 거래, Kibana 05·06	-	n/a	절차
+change/10-data-migration.md	200-202	197-199	요점: 41건 유지·219→317	ech-migration.json	ok	요점 문단 변경 없음
+change/10-data-migration.md	206-214	203-211	판단 기준 표	본문 해당 행	ok	본문 요약. data stream op_type create는 G18
+change/10-data-migration.md	218-222	215-219	참고 문서 5개	batch104 G01·G28·G26·G03·G05	ok	한영 외부 링크 집합 동일
+ingest/01-choose-collector.md	13	10	도입 상황(한 시간 중단, UDP 1회 송신)	설계 예시(16·17행 명시)	n/a	-
+ingest/01-choose-collector.md	16	13	2026-12-25 9.x 문서 확인, 자체 운영·ECH 대상	이번 GET 2026-12-25	ok	범위 진술
+ingest/01-choose-collector.md	17	14	합성 파일 사용, 중단·UDP는 설계 예시	field-validation README	ok	tree/main
+ingest/01-choose-collector.md	26	23	Fleet이 정책·업그레이드 관리; Defend·APM Server 출력 지원 범위 다름	"424 ""centrally managed by the Fleet app""; ""Elastic Agents can be remotely upgraded through Fleet""; ""Elastic Defend and APM Server have a different output matrix"""	ok	무링크 표
+ingest/01-choose-collector.md	27	24	standalone은 YAML 배포, 업그레이드도 운영팀	"424 ""All policies are applied ... manually as a YAML file""; 원격 업그레이드는 Fleet 항목"	ok	-
+ingest/01-choose-collector.md	28	25	Filebeat 디스크 큐 저장, 읽기·쓰기 증가	1478	ok	-
+ingest/01-choose-collector.md	29	26	Logstash 외부 조회·라우팅·복사·PQ; 로컬 PQ 자동 인계 없음	"341 enrichment/PQ/routing to multiple destinations; 461 ""not replicated"""	ok	"""여러 목적지로 복사""는 341의 다중 목적지 라우팅과 Logstash 다중 출력 일반 동작. 무링크"
+ingest/01-choose-collector.md	30	27	Kafka 레코드를 소비자 그룹별로 독립 읽기; 레코드 보존 필요	"451 ""use distinct groups if you need full duplicate reads"""	ok	-
+ingest/01-choose-collector.md	31	28	relay는 UDP 수신·큐·전달 구성 가능; 도착 전 유실 복구 불가	"461 ""Tcp, udp ... do not have a mechanism to acknowledge receipt to the sender"""	ok	relay 제품 문서 미인용(일반 설계 진술)
+ingest/01-choose-collector.md	32	29	내장 Collector는 호스트 수집 또는 gateway; 실행 방식별 Fleet 등록·입력 패키지 차이	"361 ""edge collector and gateway""; 443 Important; 430 Note"	ok	-
+ingest/01-choose-collector.md	34	31	Agent 두 방식 모두 메모리 큐만 사용자 설정	424	ok	-
+ingest/01-choose-collector.md	36	33	PQ 기본값·GA·손실·비복제·checkpoint·HA 2대	461, 458	ok	-
+ingest/01-choose-collector.md	38	35	내장 Collector GA 9.2·자체 모니터링 기본; 입력 패키지 Preview 9.2·적용 대상; Collector 구성 불가·Fleet 등록 불가; syslog receiver 9.6.0	430, 443, 361, 1643	revise	"""예를 들어/For example"" 삭제(논리 연결 오류)"
+ingest/01-choose-collector.md	42	39	Elastic 수집 구성 기준으로 좁힘	341	ok	-
+ingest/01-choose-collector.md	46	43	Agent→ES: integration과 ingest pipeline	"341 ""An Elastic Agent integration is available"""	ok	ingest pipeline 처리 조건은 글의 판단
+ingest/01-choose-collector.md	47	44	Agent→Logstash 조건	341	ok	-
+ingest/01-choose-collector.md	48	45	프록시: 네트워크 정책	341	ok	-
+ingest/01-choose-collector.md	49	46	Kafka 조건, sink connector·Logstash	341, 451	revise	"원문 조건 ""Kafka is your middleware message queue"" 추가"
+ingest/01-choose-collector.md	50	47	Logstash 단독: Agent가 못 읽는 소스	341	ok	-
+ingest/01-choose-collector.md	51	48	폐쇄망: 패키지·업그레이드 파일 내부 공급	"424 Air-gapped ""self-managed deployment of the Elastic Package Registry""; ""point to a local server ... to fetch the agent binary"""	ok	-
+ingest/01-choose-collector.md	53	50	통합별 출력 GA, 우선순위, 구독 동일; Logstash 다중 출력 검토	1479	ok	마지막 문장은 권고
+ingest/01-choose-collector.md	55	52	문서 구조 유지; 두 기능 별도 구독; 등급 표시	440, 1480, 566, 567	revise	Platinum 신규 판매 중단 반영
+ingest/01-choose-collector.md	61	58	서버 파일 경로	450	revise	링크 텍스트 Custom Logs (Filestream)
+ingest/01-choose-collector.md	62	59	Windows 이벤트 덮어쓰기 시간 확인	점검 항목	n/a	-
+ingest/01-choose-collector.md	63	60	syslog: 송신·수신 순번, UDP drop	점검 항목	n/a	-
+ingest/01-choose-collector.md	64	61	클라우드 큐 점검 항목	점검 항목	n/a	-
+ingest/01-choose-collector.md	65	62	API 폴링 CEL	1481	ok	-
+ingest/01-choose-collector.md	66	63	HTTP Endpoint	1482	ok	-
+ingest/01-choose-collector.md	67	64	OTel 트레이스	점검 항목	n/a	-
+ingest/01-choose-collector.md	68	65	Kafka Log Consumer	451	ok	-
+ingest/01-choose-collector.md	70	67	네 패키지 Basic·버전·최소 Kibana	450·1482·451·1481 헤더	ok	2026-12-25 GET 기준
+ingest/01-choose-collector.md	72	69	1,024바이트 조건, 512바이트 단일 줄 파일 누락 가능, Fingerprint length	450 Important	ok	-
+ingest/01-choose-collector.md	74	71	Filebeat 9.5.5 단기 파일 관측	rules-and-short-files run1·2·more1·2 재집계	ok	-
+ingest/01-choose-collector.md	76	73	Deprecated 전환 재수집·누락 가능	450 Warning·본문	ok	-
+ingest/01-choose-collector.md	78	75	group_id 분할·그룹 분리·시작 위치; 생성 시각 보존 폐기	451, 1595	ok	-
+ingest/01-choose-collector.md	95	92	70분·20분·10분 계산	설계 예시 산술: 60+20=80, 80-70=10	ok	-
+ingest/01-choose-collector.md	97	94	파일 교체·삭제 제약	1596	ok	-
+ingest/01-choose-collector.md	101	98	PQ 잔량 남을 수 있음	461 비복제	ok	점검 권고
+ingest/01-choose-collector.md	102	99	두 Agent 같은 범위 → 중복	일반 논리	n/a	시험 없음
+ingest/01-choose-collector.md	103	100	HTTP/TCP 응답만으로 저장 확정 금지	461 응답 확인 부재 설명	n/a	-
+ingest/01-choose-collector.md	107	104	12-18, Rancher Desktop arm64 2 vCPU 5.79 GiB, Agent 9.5.5, ES 9.6.0 trial 1노드, 필터 없음, Logstash 9.5.5, Kafka 3.9.1, 경로별 2회, 8,192,000바이트, 반복 문자	environment.json(6,212,427,776B=5.786GiB), collect.py(필터 없음, 512B 줄, 16000)	ok	-
+ingest/01-choose-collector.md	109	106	첫 16,000 _count까지 시간, ES 컨테이너 일시 정지 후 공개, 재개 10.25~10.52초	samples resume 10.2536~10.5167	ok	-
+ingest/01-choose-collector.md	113	110	직접 3.75/2.30, 1.45, 1.43/1.39	balanced 3.7471/2.3001, 1.4470, 1.4342/1.3899	ok	재계산 2회 동일
+ingest/01-choose-collector.md	114	111	메모리 6.59/3.70, 2.89, 3.40/2.36	6.5926/3.7025, 2.8901, 3.3956/2.3625	ok	-
+ingest/01-choose-collector.md	115	112	PQ 4.78/3.79, 0.98, 2.30/2.37	4.7758/3.7918, 0.9840, 2.3029/2.3700	ok	-
+ingest/01-choose-collector.md	116	113	Kafka 5.34/3.35, 1.99, 3.36/2.44	5.3446/3.3520, 1.9926, 3.3608/2.4408	ok	-
+ingest/01-choose-collector.md	118	115	반올림 전 차이; 중단 중 읽기·버퍼; 직접 1회 11.85초	balanced-1-10 11.8485; 정지 구간 Agent cgroup CPU +0.34~0.84s·RSS +46~215MB	ok	읽기·버퍼링은 간접 근거(가능성 진술)
+ingest/01-choose-collector.md	120	117	16회 전량·3초·refresh·조회, 0~15,999 1회, 누락·중복·범위 밖 0; 강제 종료 미시험	samples total=unique=16000, missing·extra 빈 배열; collect.py	ok	-
+ingest/01-choose-collector.md	122	119	직접 최선, Kafka<메모리, 2회차 구간 중첩	kafka2 2.8861/3.352, memory2 3.26/3.7025; 1회차 kafka 4.8516/5.3446 vs memory 6.1391/6.5926	ok	-
+ingest/01-choose-collector.md	124	121	Kafka 1브로커·1파티션·RF1, 고정 순서, 입력 플러그인 변경	collect.py	ok	-
+ingest/01-choose-collector.md	132	129	record-sets 조건	08533d5 run1·2	ok	-
+ingest/01-choose-collector.md	134	131	표 a/b → a/a → a/b	run1·2 재집계	ok	-
+ingest/01-choose-collector.md	140	137	두 환경 매번 2건; 실험자 조작	run1·2	ok	-
+ingest/01-choose-collector.md	142	139	운영 권고	-	n/a	-
+ingest/01-choose-collector.md	146	143	Bulk 순서; 201·400; errors true	121, e7320d6	ok	-
+ingest/01-choose-collector.md	148	145	전체 재전송 a×2 b×1, b만 각 1; 자동 재시도 미시험	e7320d6 run1·2	ok	-
+ingest/01-choose-collector.md	152	149	201·409·409, GET 1, 마지막만 값 다름; 409 의미	447e1fb, 1628	ok	-
+ingest/01-choose-collector.md	154	151	drop 무오류; a 201 created, b 200 noop; 검색 a; b 재전송 후 각 1	1762, 2b9ce1a	ok	-
+ingest/01-choose-collector.md	163	160	요점(코디네이터 C26 별도)	-	n/a	변경 없음
+ingest/01-choose-collector.md	165	162	요점 2문단	-	n/a	-
+ingest/01-choose-collector.md	167	164	UDP 도착 전 유실은 뒤쪽 버퍼로 복구 불가	461 응답 확인 부재	ok	요점 변경 없음
+ingest/01-choose-collector.md	169	166	요점 대조 절차	-	n/a	-
+ingest/01-choose-collector.md	175	172	판단 표	-	n/a	-
+ingest/01-choose-collector.md	180	177	인계 권고	-	n/a	-

@@ -10,173 +10,111 @@ sidebar:
   order: 1
 ---
 
-변경 사고의 대부분은 "그게 어디 있었는지 몰랐다"에서 시작합니다. template은 누군가 Dev Tools에서 고쳤고, dashboard는 운영 Kibana에서 직접 수정했고, ILM policy는 업그레이드 때 덮어써졌는데 아무도 이전 값을 기록하지 않았습니다.
-그래서 변경 관리는 무엇이 바뀔 수 있는지, 각각의 source of truth가 어디에 있는지를 정하는 데서 시작합니다.
+주문 코드가 숫자로 바뀌는 날, 담당자는 Git에서 인덱스 템플릿을 바꾸고 운영 Kibana에서 대시보드를 고쳤습니다. 새 인덱스가 생긴 뒤 일부 패널이 비었습니다. Git에서 이전 커밋을 다시 배포하면 오늘 만든 인덱스와 대시보드까지 어제 상태로 돌아올까요?
 
-:::note[기준]
-- Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서와 Terraform provider 저장소는 2026년 11월에 다시 확인했습니다.
-- 명령 모음은 [`labs/change/change-map.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/change-map.console)에 있습니다.
-- 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 200을 확인했습니다.
+:::note[기준과 전제]
+2026년 12월 21일에 공식 문서를 확인했습니다. [새 시험](https://github.com/Munsik/engineering-notes/tree/7e1aafe8c5001afbaaf66c930547f091596145d6/labs/change/definition-drift)은 자체 관리형 Elasticsearch와 Kibana 9.6.0, Basic 라이선스에서 진행했습니다. [기존 명령 모음](https://github.com/Munsik/engineering-notes/blob/2ff7df14d84892cbf2714122cc04971ad44b6a99/labs/change/change-map.console)의 Elastic Cloud Hosted 9.5.5 실행 기록은 [요약](https://github.com/Munsik/engineering-notes/blob/2ff7df14d84892cbf2714122cc04971ad44b6a99/labs/change/README.md)만 남아 있어 당시 응답 본문과 복구 결과를 확인할 수 없습니다.
 :::
 
-## 네 계층으로 나눈다
-
-| 계층 | 대상 예 | source of truth | 적용 방법 | 롤백 방법 | 검증 |
-| --- | --- | --- | --- | --- | --- |
-| 플랫폼 | Elasticsearch, Kibana, Agent 버전, JDK, OS, 노드, 인증서, 라이선스 | 구성 관리 도구(Ansible 등), ECK manifest, ECH deployment 정의 | rolling upgrade, rolling restart | 버전은 롤백할 수 없음. snapshot에서 새 클러스터로 복원 | `_nodes`, `_health_report`, Kibana status |
-| 클러스터 구성 | `elasticsearch.yml`, 동적 cluster settings, role, role mapping, snapshot repository, SLM | Git의 설정 파일과 API 요청, Terraform | 설정 파일 배포, API | 이전 값으로 다시 적용 | `GET _cluster/settings`, `GET _security/role` |
-| 데이터 정의 | index template, component template, ingest pipeline, ILM policy, enrich policy, synonym set, transform, ML job | Git의 API 요청이나 Terraform | API, Terraform | 이전 정의로 다시 적용. 이미 만든 index에는 소급되지 않음 | simulate API, 새 backing index의 mapping |
-| Kibana 객체와 설정 | dashboard, data view, rule, connector, SLO, space, Kibana role, `kibana.yml` | Git의 JSON, NDJSON, Terraform | Kibana API, import | 이전 정의로 다시 적용 | API로 되읽어 비교 |
-
-여기에 하나가 더 있습니다. Elastic이 설치하고 업그레이드 때 갱신하는 managed 자산입니다. built-in `logs` template, integration이 설치한 template과 pipeline, `logs@lifecycle` 같은 policy, integration dashboard, prebuilt detection rule이 여기에 속합니다. 이 자산의 정의는 Elastic이 관리합니다. 직접 고치면 다음 갱신 때 사라지므로, managed 자산은 그대로 두고 그 설정을 덮어쓰는 `@custom` 자산만 관리합니다. 자세한 내용은 [03. managed 자산](../03-managed-assets/)에 있습니다.
-
-## 롤백할 수 있는 변경과 없는 변경
-
-변경을 얼마나 신중하게 계획할지는 롤백할 수 있는지에 달려 있습니다.
-
-| 변경 | 롤백 | 이유 |
-| --- | --- | --- |
-| Elasticsearch 버전 업그레이드 | 없음 | 노드 하나라도 새 버전으로 올라가면 이전 버전으로 내릴 수 없습니다. 이전 버전 클러스터를 새로 만들고 업그레이드 전 snapshot에서 복원해야 합니다([Upgrade Elasticsearch](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch)) |
-| Kibana 업그레이드 | 조건부 | saved object migration이 돌기 때문에 이전 버전 Kibana는 그대로 뜨지 않습니다. 업그레이드 전 snapshot의 `kibana` feature state를 복원해야 합니다([Roll back Kibana](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana-roll-back)) |
-| 이미 색인된 문서의 mapping | 없음 | 필드 type은 기존 index에서 바꿀 수 없습니다. 새 index로 reindex하거나 rollover 뒤 새 데이터부터 적용합니다 |
-| index, 문서 삭제 | snapshot이 있을 때만 | replica에도 삭제가 그대로 적용됩니다 |
-| template, pipeline, ILM policy 변경 | 있음 | 이전 정의를 다시 적용하면 됩니다. 다만 그사이 만들어진 index와 처리된 문서에는 소급되지 않습니다 |
-| dashboard, rule 변경 | 있음 | 이전 정의가 남아 있을 때만입니다. 운영 Kibana에서 직접 고치면 이전 정의가 남지 않습니다 |
-| integration 업그레이드 | 제한적 | Fleet의 integration rollback(Stack 9.3부터 GA)으로 package와 integration policy, 자산을 직전 버전으로 되돌립니다. 업그레이드 뒤 7일 안에만 되고(`xpack.fleet.integrationRollbackTTL`로 조정), 모든 space의 integration policy에 접근할 수 있어야 하며, 구독 조건이 있습니다. 롤백한 integration은 수동으로 업그레이드하기 전까지 자동 업그레이드가 꺼집니다([Roll back an integration](https://www.elastic.co/docs/reference/fleet/roll-back-integration)). 새 버전으로 이미 처리된 문서와 그사이 만든 backing index는 그대로입니다 |
-| encryption key 분실 | 없음 | `xpack.encryptedSavedObjects.encryptionKey`를 잃으면 그 key로 암호화한 connector, rule의 secret을 읽을 수 없습니다([05](../05-kibana-objects/#encryption-key)) |
-
-롤백할 수 없는 변경은 검증 환경에서 먼저 해 봅니다. 롤백할 수 있는 변경은 정의를 Git에 두는 것만으로 충분한 경우가 많습니다.
+[핵심 판단](#key-takeaway)
 
 ## source of truth를 정한다
 
-원칙은 하나입니다. source of truth는 Git이고, 운영 클러스터는 Git의 정의를 적용한 결과입니다.
+먼저 변경 목록에 승인된 원본의 위치와 복구 담당자를 적습니다. 주문 사례라면 템플릿을 배포한 사람과 대시보드를 마지막으로 편집한 사람이 다를 수 있습니다. 다음 표는 두 담당자가 변경 전에 함께 채울 예시입니다.
 
-이렇게 정하면 다음과 같이 됩니다.
-
-- 모든 변경은 pull request로 들어오고, 리뷰와 승인 기록이 남습니다.
-- 롤백은 `git revert` 후 다시 적용하면 됩니다.
-- 운영 UI에서 직접 고친 것은 다음 배포 때 사라집니다. 이 점을 팀이 알고 있어야 합니다.
-
-마지막 항목 때문에 UI 변경에 대한 정책이 필요합니다. 선택지는 둘입니다.
-
-| 정책 | 방법 | 맞는 경우 |
+| 변경 대상 | 보관할 원본 | 복구 후 확인할 것 |
 | --- | --- | --- |
-| UI 변경을 막는다 | 운영 space에서 해당 객체에 읽기 권한만 줍니다. 변경은 개발 space에서 하고 export해서 PR로 올립니다 | 운영 dashboard, rule처럼 정해진 사람만 바꾸는 객체 |
-| UI 변경을 Git에 반영한다 | 정기적으로 export해서 Git과 비교하고, 차이를 PR로 만듭니다 | 분석가가 자주 고치는 dashboard |
+| 플랫폼 | 배포 버전과 업그레이드 전 [스냅샷](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore) | 호환되는 환경에서 필요한 데이터와 기능 상태를 읽을 수 있는가 |
+| 클러스터 구성 | 노드 설정 파일과 [동적 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings) | 실제 적용값이 의도한 값인가 |
+| 데이터 정의 | [인덱스 템플릿](https://www.elastic.co/docs/manage-data/data-store/templates)과 참조하는 구성 요소 템플릿 | 변경 전후에 만든 인덱스의 [매핑](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping)이 각각 맞는가 |
+| Kibana 객체 | 대상 공간과 [대시보드 및 데이터 뷰 내보내기 파일](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects) | 같은 시간 범위와 필터에서 기대한 주문이 보이는가 |
 
-현장에서는 두 번째로 시작했다가 drift가 쌓여 첫 번째로 옮기는 경우가 많았습니다. 처음부터 운영 space는 읽기 전용으로 두는 쪽을 권합니다.
-
-## 코드로 관리하는 도구
-
-같은 대상도 여러 도구로 관리할 수 있습니다. 한 대상에 도구를 하나만 정해야 서로 덮어쓰지 않습니다.
-
-| 도구 | 다루는 범위 | 상태 | 맞는 경우 |
-| --- | --- | --- | --- |
-| API 요청 파일과 스크립트 | 모든 Elasticsearch, Kibana API | 각 API의 상태를 따름 | 도구를 늘리고 싶지 않을 때, 폐쇄망 |
-| Terraform `elastic/elasticstack` provider | index template, component template, ILM, ingest pipeline, cluster settings, role, role mapping, SLM, snapshot repository, transform, watch, ML job, enrich policy, alerting rule, connector, data view, SLO, space, Fleet agent policy와 integration policy, detection rule, dashboard 등 | provider 자체는 Elastic Stack 8.0 이상을 지원. 리소스마다 상태가 다르고 dashboard 리소스는 tech preview | 이미 Terraform을 쓰는 조직 |
-| ECK manifest | Kubernetes 위의 Elasticsearch, Kibana, Agent, Fleet Server 구성 | GA | Kubernetes 운영 |
-| Terraform `elastic/ec` provider | ECH deployment 자체(크기, 버전, 설정) | GA | ECH |
-| Elastic CLI | Elasticsearch, Kibana API를 명령줄에서 호출 | tech preview | 스크립트 작성 보조 |
-| Synthetics project monitor | synthetic monitor를 코드로 작성하고 `push` | GA | synthetic monitor |
-| detection-rules 저장소의 detections as code | detection rule의 import, export, 버전 관리 | 저장소 문서의 지원 범위를 따름 | detection rule을 많이 운영하는 보안 조직 |
-
-Terraform 리소스 목록은 [provider 저장소의 docs/resources](https://github.com/elastic/terraform-provider-elasticstack/tree/main/docs/resources)에서 확인했습니다. detections as code는 [detection-rules 저장소](https://github.com/elastic/detection-rules#detections-as-code-dac)가 `kibana export-rules`, `kibana import-rules` 명령을 지원 범위로 밝히고 있습니다.
-
-Terraform을 쓸 때 현장에서 자주 만난 문제가 두 가지 있습니다. UI에서 integration을 먼저 업그레이드하면 코드의 정의와 어긋나서 다음 `apply`가 실패하거나 되돌립니다. agent가 붙어 있는 agent policy는 지울 수 없어서, 코드에서 policy를 교체하려 하면 `apply`가 멈춥니다. 둘 다 UI 작업이 "코드가 source of truth"라는 원칙을 깨서 생깁니다.
+Git에 원본을 두기로 했다면 템플릿은 [API 요청](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-index-template) 또는 [Terraform의 인덱스 템플릿 리소스](https://github.com/elastic/terraform-provider-elasticstack/blob/1c522ba18c0324ed3ec78fa7dc41cde911c122dd/docs/resources/elasticsearch_index_template.md) 중 한 경로로 배포하세요. 긴급하게 화면에서 바꾼 내용은 다음 배포 전에 승인된 원본에 반영하거나 취소합니다. Fleet이 설치한 자산은 먼저 [갱신 주체와 지원되는 수정 방법](../03-managed-assets/)을 확인하세요. 템플릿에서 쓰던 덮어쓰기 방법을 대시보드에도 그대로 쓸 수 있다고 가정하면 안 됩니다.
 
 ## drift 확인
 
-Git의 정의와 실제 클러스터 상태가 다른 것을 drift라고 합니다. 정기적으로 실제 상태를 읽어 Git과 비교합니다.
+승인한 정의와 운영에 적용된 정의의 차이를 drift라고 합니다. 두 가지 오판이 가능합니다. 버전 표시가 같아도 실제 정의는 달라질 수 있고, 정의를 제대로 복원해도 조회 결과의 수정 시각은 달라질 수 있습니다.
+
+### 버전이 같은데 필드 타입이 다르다면
+
+[템플릿의 version](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-index-template)은 외부에서 관리하는 번호입니다. Elasticsearch가 자동으로 올리지 않습니다. 시험에서는 `version`을 12로, `_meta.owner`를 `lab`으로 고정했습니다. 주문 코드에 해당하는 `code` 필드의 타입만 바꾸고 단계마다 [인덱스 하나를 만들었습니다](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-create). 아래는 [1회차](https://github.com/Munsik/engineering-notes/blob/7e1aafe8c5001afbaaf66c930547f091596145d6/labs/change/definition-drift/raw/run1.jsonl)와 [2회차](https://github.com/Munsik/engineering-notes/blob/7e1aafe8c5001afbaaf66c930547f091596145d6/labs/change/definition-drift/raw/run2.jsonl)에 공통으로 관측한 값입니다.
+
+| 단계 | 그때 만든 인덱스 | 생성 시 타입 | 템플릿 복원 후 해당 인덱스의 타입 |
+| --- | --- | --- | --- |
+| 최초 배포 | `review-start` | `keyword` | `keyword` |
+| 변경 | `review-edit` | `long` | `long` |
+| 원래 정의 재적용 | `review-restore` | `keyword` | `keyword` |
+
+두 회차 모두 버전과 소유자만 조회하면 변경을 놓쳤습니다. 반대로 최초 배포와 복원 뒤의 [템플릿 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-index-template) 결과 전체를 비교하면 `modified_date_millis`만 달랐습니다. 수정 시각은 조사 기록에 남기고, 배포 판정에는 패턴과 매핑 등 관리하는 항목을 비교하세요.
+
+`review-edit`는 두 번 다 `long`으로 남았습니다. [템플릿을 고쳐도 기존 인덱스에는 소급되지 않습니다](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-index-template). 해당 기간의 주문까지 검색하려면 그 인덱스를 포함해 조회하고, 필요하면 [기존 데이터 이관](../04-data-definitions/)을 별도로 계획하세요.
+
+### 운영에서 비교할 요청
+
+아래 이름은 시험용입니다. [클러스터 설정 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings)는 기본적으로 기본값을 생략합니다. `flat_settings=true`는 표시 형태를 바꿉니다. 같은 설정이 여러 곳에 있으면 [임시 설정, 영구 설정, elasticsearch.yml, 기본값 순](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings)으로 우선합니다. 응답에서 키가 빠졌다고 그 설정이 꺼졌다고 판단하면 안 됩니다.
 
 ```console
-# 동적으로 바꾼 cluster settings. 기본값은 빼고 직접 바꾼 값만 나온다
 GET _cluster/settings?flat_settings=true
-
-# index template과 component template의 version, _meta
-GET _index_template?filter_path=index_templates.name,index_templates.index_template.version,index_templates.index_template._meta
-GET _component_template?filter_path=component_templates.name,component_templates.component_template.version,component_templates.component_template._meta
-
-# ingest pipeline의 version과 _meta
-GET _ingest/pipeline?filter_path=*.version,*._meta
-
-# ILM policy의 version(수정할 때마다 오름)과 마지막 수정 시각
-GET _ilm/policy?filter_path=*.version,*.modified_date
+GET _index_template/review
+GET review-*/_mapping
 ```
 
-요청별로 쓰는 상황입니다.
+[템플릿 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-index-template) 결과에는 이름과 정의를 감싼 `index_templates` 배열이 있습니다. 이전 버전으로 되돌릴 때는 검토한 [PUT 요청 본문](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-index-template)을 다시 적용하세요. 조회 응답 전체를 그대로 보내지 마세요.
 
-| 상황 | 쓰는 요청 |
+## 대시보드 복원을 어떻게 확인할까
+
+[Kibana의 저장된 객체 화면](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects)에서 대시보드를 내보내면 기본적으로 관련 데이터 뷰도 포함됩니다. [내보내기 API](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export)에서는 `includeReferencesDeep`의 기본값이 `false`입니다. 운영 자동화에서 관련 객체도 함께 옮기려면 이 값을 `true`로 지정하세요. 내보낸 NDJSON 파일의 내용을 직접 수정하지 마세요.
+
+### 가져오기 응답이 200인데 복원에 실패한 경우
+
+[격리 시험](https://github.com/Munsik/engineering-notes/tree/7e1aafe8c5001afbaaf66c930547f091596145d6/labs/change/definition-drift)에서 대시보드 하나가 데이터 뷰 하나를 참조하도록 만들었습니다. 내보내기 옵션만 바꿔 각각 비어 있는 별도 공간에 가져왔습니다. [첫 회차](https://github.com/Munsik/engineering-notes/blob/7e1aafe8c5001afbaaf66c930547f091596145d6/labs/change/definition-drift/raw/run1.jsonl)와 [두 번째 회차](https://github.com/Munsik/engineering-notes/blob/7e1aafe8c5001afbaaf66c930547f091596145d6/labs/change/definition-drift/raw/run2.jsonl) 모두 가져오기 HTTP 응답은 200이었습니다.
+
+| 내보내기 API 옵션 | 내보낸 객체 수 | 가져온 객체 수 | 가져오기 결과 |
+| --- | ---: | ---: | --- |
+| `includeReferencesDeep` 생략 | 1 | 0 | `success: false`, `missing_references` |
+| `includeReferencesDeep: true` | 2 | 2 | `success: true` |
+
+옵션을 생략하면 두 번 모두 데이터 뷰가 빠져 가져오기에 실패했습니다. 참조를 포함하면 두 번 모두 객체 두 개를 가져왔습니다. 내보낸 수는 마지막 요약 행을 제외한 객체 수이고, 가져온 수는 [가져오기 API](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-import)의 `successCount`입니다. 조건별로 두 회차의 개수 차이는 0입니다.
+
+특히 기본 옵션으로 내보낸 파일의 `missingRefCount`는 두 번 다 0이었습니다. 이 숫자만으로 대상 공간에서 참조가 해결될지 알 수 없습니다. 가져오기 본문의 `success`와 `errors`를 확인하세요. 시험 대시보드에는 패널이 없어서 실제 주문 금액이 맞는지는 검증하지 않았습니다.
+
+### 변경을 재개하기 전에
+
+대상 Kibana가 [가져올 버전을 지원하는지](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-import) 확인하세요. 최신 버전에서 내보낸 파일을 이전 버전으로 가져올 수 없습니다. 시험 공간에서 데이터 뷰가 가리키는 인덱스와 시간 필드를 확인하고, 실제 사용자의 권한으로 같은 시간대와 필터를 적용해 주문 건수와 합계를 원본과 대조하세요.
+
+## 되돌리기 전에 확인할 예외
+
+| 변경 | 확인할 조건과 조치 |
 | --- | --- |
-| 작업 시간 직전, 바꾸기 전의 정의를 남겨 두고 싶다 | 대상 template, pipeline, policy를 GET해서 파일로 저장. 롤백 때 그대로 다시 PUT |
-| 월간 점검에서 Git과 운영이 같은지 확인한다 | 위 요청을 스크립트로 돌려 Git의 정의와 비교 |
-| 장애 대응 중에 누가 바꾼 설정이 남아 있는지 찾는다 | `GET _cluster/settings?flat_settings=true`. 기본값이 아닌 것만 나오므로 짧음 |
-| 이전 담당자가 Dev Tools에서 고친 template이 있는지 의심된다 | `version`과 `_meta`가 비어 있거나 Git과 다른 template을 찾음 |
+| [자체 관리형 Elasticsearch 업그레이드](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch) | 노드 하나라도 새 버전을 실행했다면 이전 바이너리로 내리지 마세요. 혼합 버전은 순차 업그레이드 중에만 허용됩니다. 업그레이드 전에 별도 호환 클러스터로 [스냅샷 복원](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)을 연습하고 이후 유입된 데이터의 재처리 방법을 정합니다. |
+| [자체 관리형 Kibana 마이그레이션 실패](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana-roll-back) | 이전 Kibana가 현재 Elasticsearch와 호환되는지 확인합니다. 업그레이드 전 스냅샷에서 `kibana` 기능 상태를 복원해야 하며 이후 변경을 잃을 수 있습니다. |
+| [Fleet 통합 패키지 업그레이드](https://www.elastic.co/docs/reference/fleet/roll-back-integration) | 직전 패키지와 관련 정책, 구성, 자산이 복원 대상입니다. 이미 처리한 주문 데이터의 복구는 별도로 확인합니다. |
 
-`version`은 사용자가 정하는 값이라 자동으로 오르지 않습니다(ILM policy의 `version`은 예외로, 수정할 때마다 Elasticsearch가 올립니다). 그래서 template과 pipeline을 Git에서 관리할 때는 PR마다 `version`을 올리고 `_meta`에 변경 근거(PR 번호, 담당 팀)를 적는 규칙을 둡니다. 그러면 위 요청만으로 운영에 적용된 정의가 Git의 어느 시점인지 알 수 있습니다.
+[통합 롤백](https://www.elastic.co/docs/reference/fleet/roll-back-integration)은 Stack 9.3부터 정식 기능입니다. 자체 관리형 Kibana 9.6.0의 [롤백 버튼](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/fleet/public/applications/integrations/sections/epm/screens/detail/settings/rollback_button.tsx)과 [라이선스 검사](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/fleet/common/services/license.ts)는 활성 Enterprise 등급을 요구합니다. Fleet 사용 가능 여부만으로 판단하지 마세요. 기본 기한은 업그레이드 후 7일이며, 자체 관리형과 Elastic Cloud Hosted에서는 `xpack.fleet.integrationRollbackTTL`로 바꿀 수 있습니다. 모든 공간에서 해당 통합의 모든 정책에 접근할 수 있어야 합니다.
 
-```console
-PUT _component_template/app-logs-mappings
-{
-  "version": 12,
-  "_meta": {
-    "owner": "platform-team",
-    "source": "git:infra-elastic@a1b2c3d",
-    "change": "PR-482 add http.response.time"
-  },
-  "template": {
-    "mappings": {
-      "properties": {
-        "http.response.time": { "type": "long" }
-      }
-    }
-  }
-}
-```
-
-Kibana 객체는 saved objects export로 읽어서 Git의 파일과 비교합니다. dashboard라면 Dashboards API의 GET 응답이 비교하기 더 쉽습니다([06](../06-dashboards-as-code/#drift-검사)).
+[이전 버전이 없거나 Elastic Package Registry에서 설치하지 않았다면](https://www.elastic.co/docs/reference/fleet/roll-back-integration) 버튼이 비활성화될 수 있습니다. 롤백하면 다음 수동 업그레이드까지 자동 업그레이드가 꺼집니다. 이번 Basic 시험에서는 유료 통합 롤백과 실제 버전 복구를 실행하지 않았습니다.
 
 ## 누가 바꿨는지 남긴다
 
-Git 밖에서 일어난 변경을 찾으려면 audit log가 필요합니다.
+자체 관리형 9.6.0의 [구독표](https://www.elastic.co/subscriptions)에서 Elasticsearch와 Kibana 감사 로깅은 Basic에 포함되지 않습니다. Enterprise와 기존 Platinum, 단종된 Gold 열에 표시됩니다. [두 제품의 감사 설정](https://www.elastic.co/docs/deploy-manage/security/logging-configuration/enabling-audit-logs)은 독립적입니다. 변경하기 전에 대상 제품과 노드에서 로그가 실제로 수집되는지 확인하세요.
 
-- Elasticsearch audit log는 `elasticsearch.yml`의 `xpack.security.audit.enabled: true`로 켭니다. template이나 pipeline을 바꾼 요청은 action 이름(`indices:admin/index_template/put`, `cluster:admin/ingest/pipeline/put` 등)으로 찾습니다([Elasticsearch audit events](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events)).
-- Kibana audit log는 `kibana.yml`의 `xpack.security.audit.enabled: true`로 켭니다. saved object 변경은 `saved_object_create`, `saved_object_update`, `saved_object_delete`, space 이동은 `saved_object_update_objects_spaces` 이벤트로 남습니다([Kibana audit events](https://www.elastic.co/docs/reference/kibana/kibana-audit-events)).
-
-audit logging은 구독 조건이 있습니다. 적용 등급은 [subscription 페이지](https://www.elastic.co/subscriptions)에서 확인합니다. 로그 양이 많으므로 필요한 이벤트만 남기도록 include, exclude 설정을 같이 정합니다.
+[Elasticsearch](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events)에서는 `request.id`로 같은 요청의 이벤트를 묶습니다. [Kibana](https://www.elastic.co/docs/reference/kibana/kibana-audit-events)의 `saved_object_update`는 결과가 `unknown`일 수 있습니다. 권한이 허용됐거나 저장을 시도한 기록만으로 반영을 확정하지 마세요. 요청 시각과 사용자, 대상 ID를 승인 기록과 맞춘 뒤 실제 정의를 다시 읽으세요.
 
 ## CI/CD 계정 설계
 
-자동화가 쓰는 계정은 사람 계정과 분리합니다. 이유는 다음과 같습니다.
+배포 자동화에는 전용 계정을 쓰고 대상별로 권한을 나눕니다. 예를 들어 [`manage_index_templates`](https://www.elastic.co/docs/reference/elasticsearch/security-privileges)는 인덱스 템플릿 관리 전반을 허용합니다. 템플릿 하나에만 적용되는 권한으로 오해하지 마세요. 배포 목록과 승인 절차에서도 대상을 제한하세요.
 
-- detection rule을 API key로 수정하면 그 key가 rule에 붙습니다. key가 삭제되거나 사용자가 비활성화되면 rule이 멈춥니다. key의 권한이 이전과 다르면 rule 동작도 달라질 수 있습니다([Patch a detection rule](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)). alerting rule도 같은 방식으로 API key를 씁니다.
-- 사람이 운영 Kibana에서 자동화가 만든 객체를 한 번 수정하면, 그 객체의 key나 소유자가 사람 쪽으로 바뀝니다. 그 사람이 퇴사하면 같은 문제가 생깁니다. 현장에서 반복해서 만난 문제입니다.
-
-그래서 다음을 지킵니다.
-
-- 배포 전용 사용자나 service account를 만들고, 거기서 발급한 API key만 CI에 둡니다.
-- key에는 필요한 권한만 줍니다. dashboard 배포라면 대상 space의 Dashboard 권한, template 배포라면 `manage_index_templates`, `manage_ilm`, `manage_pipeline`처럼 나눕니다.
-- key에 만료를 두고, 교체 절차를 runbook으로 남깁니다. 교체 직후 rule을 다시 저장해야 새 key가 쓰이는지 검증 환경에서 확인합니다.
-- 운영 space에서 사람이 rule을 직접 수정하지 않게 권한을 나눕니다.
+[탐지 규칙 수정 API](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)에 API 키로 인증하면 그 키가 규칙에 연결됩니다. 키를 삭제하거나 사용자가 비활성화되면 규칙 실행이 멈춥니다. 이전 키와 권한이 달라도 동작이 바뀔 수 있습니다. 키를 교체할 때는 기존 키를 폐기하기 전에 새 키로 시험 규칙을 갱신하고 다음 실행에서 예상 이벤트가 탐지되는지 확인하세요.
 
 ## 정리
 
-| 결정할 것 | 기본값으로 권하는 것 |
-| --- | --- |
-| source of truth | Git. 운영 클러스터는 적용 결과 |
-| managed 자산 | 직접 관리하지 않음. `@custom`만 관리 |
-| UI 변경 정책 | 운영 space는 읽기 전용 |
-| 도구 | 대상마다 하나. 이미 Terraform이 있으면 Terraform, 없으면 API 요청 파일 |
-| 버전 표시 | template, pipeline의 `version`과 `_meta`를 PR마다 갱신 |
-| 추적 | Elasticsearch, Kibana audit log |
-| 자동화 계정 | 전용 계정과 최소 권한 API key, 만료와 교체 절차 |
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
 
-다음 글 [02. 변경 절차](../02-change-process/)는 변경 하나를 어떤 순서로 진행하는지 다룹니다.
+**클러스터 설정만으로는 Kibana dashboard를 복구할 수 없습니다.**
 
-## 참고 문서
+Kibana에서 [저장된 객체](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects)를 관련 data view와 함께 내보내세요. 시험 환경에서 다시 가져온 뒤 같은 데이터가 보일 때까지 변경을 미루세요.
 
-- [Upgrade Elasticsearch](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch)
-- [Roll back to a previous version of Kibana](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana-roll-back)
-- [Elasticsearch audit events](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events)
-- [Kibana audit events](https://www.elastic.co/docs/reference/kibana/kibana-audit-events)
-- [Terraform provider for Elastic Stack](https://registry.terraform.io/providers/elastic/elasticstack/latest/docs)
-- [Patch a detection rule](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)
+</aside>
+
+다음 단계는 [변경 순서와 중단 기준](../02-change-process/)을 정하는 일입니다.

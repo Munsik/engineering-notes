@@ -1,31 +1,37 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
+translatedFrom: 3c704a49b9a220b1d0408a9da45910053a9a476f
 sidebar:
   label: 04. UDP syslog
   order: 4
 ---
 
-Many firewalls, switches and security appliances still send only to UDP 514. Yet the audit requirement is "no loss".
-UDP never confirms receipt. So when the receiving side slows down or stops briefly, the sending device keeps sending without knowing, and the logs from that window are gone.
-When counts drop only at peak times and nobody knows why, this is usually the cause. This article first looks at where loss happens and how to measure it, then covers architectures that reduce it.
+A device sends logs over UDP port 514. At peak times, fewer events reach storage even though the receiver reports zero drops. Should you increase the receive buffer or first find out where events went missing?
 
-:::note[Scope]
-- Elastic Agent 9.x (Custom UDP Logs and integrations that receive syslog) on Linux receiving servers. The official documentation was rechecked in November 2026.
-- Configuration examples are in [`labs/ingest/syslog-udp/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/syslog-udp). Measured numbers such as drop rates by send rate are not included because they vary a lot with hardware and network. Instead, the procedure for measuring them yourself is described.
-- Follow-up on Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 (local) covered UDP loss across paths and rates.
+:::note[Corrections · December 19 and 21, 2026]
+The December 19 revision removed loss rates and the proposed explanation for the drops because the original send and receive records were unavailable. The revised comparison uses recorded sequence numbers.
+
+The December 21, 2026 revision used the original counts to correct the difference between the two stop trials from 18.03 to 18.04 percentage points. The correction does not change what we can conclude about the location of the loss.
 :::
 
-## Accept this first
+:::note[Scope]
+- The receiver runs Linux. As of December 25, 2026, [Custom UDP Logs 2.5.1](https://www.elastic.co/docs/reference/integrations/udp) is available with a Basic subscription and requires Kibana 9.4.0 or later. The tests below did not measure this package’s performance.
+- The [receiver examples](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/syslog-udp) include relay and load balancing options. The local socket and Filebeat tests did not validate those options.
+- Two local runs compared paths and send rates on Elasticsearch 9.6.0, Filebeat 9.5.5 and Logstash 9.5.5.
+:::
 
-As long as there is a UDP segment, zero loss cannot be guaranteed. There are three things you can do.
+[Key takeaway](#key-takeaway)
 
-1. Make the UDP segment short. Receive as close to the device as possible and forward over TCP from there.
-2. Instrument the remaining UDP segment so you know right away when drops happen.
-3. Shorten the time receivers are down.
+## What can still go wrong over UDP?
 
-## Four places UDP loss happens
+[A successful UDP send does not confirm delivery](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash). Even if you place a receiver near the device and forward over TCP from there, logs can still go missing if that first receiver stops or its buffer fills. Keep records at the sender and the first receiver.
+
+Separate transport from parsing. Elastic deprecated the [Filebeat syslog input](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-syslog) in 8.14.0. You can parse messages from the UDP input with the [syslog processor](https://www.elastic.co/docs/reference/beats/filebeat/syslog).
+
+<span id="four-places-udp-loss-happens"></span>
+
+## Four checks along the UDP receive path
 
 ```mermaid
 flowchart LR
@@ -38,11 +44,11 @@ flowchart LR
 | Where | What overflows | How to see it |
 | --- | --- | --- |
 | ① Network | Buffers on devices along the path, link bandwidth | Network device statistics. Not visible from the receiving server |
-| ② Kernel socket receive buffer | The buffer fills before the application reads it | `Udp: RcvbufErrors` in `/proc/net/snmp`, receive buffer errors in `netstat -su` |
+| ② Kernel socket receive buffer | The buffer fills before the application reads it | [`/proc/net/snmp`](https://codebrowser.dev/linux/linux/net/ipv4/proc.c.html#165) (IPv4), [`/proc/net/snmp6`](https://codebrowser.dev/linux/linux/net/ipv6/proc.c.html#106) (IPv6) |
 | ③ UDP input read | The input drains the buffer more slowly than data arrives | Agent UDP input metrics `receive_queue_length`, `system_packet_drops` |
-| ④ Output delay | Elasticsearch or Logstash is slow, so the memory queue fills. The input cannot drain the buffer and ② overflows | Agent pipeline queue usage, output errors |
+| ④ Output delay | A slow output can fill the [memory queue](https://www.elastic.co/docs/reference/beats/filebeat/configuring-internal-queue), leaving new events waiting. If socket reads also fall behind, ② can overflow. | Agent queue utilization and output errors |
 
-④ is the easiest to miss. UDP has no way to tell the sender to slow down, so when the back end slows, the pressure eventually shows up as drops in the kernel receive buffer. If UDP drops rose after you added heavy processing to an ingest pipeline, this is the case.
+If drops increase after a processing change, check ④. [Filebeat has read and published UDP messages separately since 9.2.0](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp). At a fixed send rate, check whether the output queue fills before the socket starts dropping packets. Timing alone cannot establish the cause. Repeat the comparison with only the added processing removed.
 
 ## Instrumentation
 
@@ -50,15 +56,15 @@ flowchart LR
 
 ```bash
 # Cumulative values. Read twice a few minutes apart and compare
-grep -A1 '^Udp:' /proc/net/snmp
-netstat -su | grep -i -E 'receive buffer errors|packet receive errors'
+grep '^Udp:' /proc/net/snmp
+grep '^Udp6RcvbufErrors' /proc/net/snmp6
 ```
 
-If `RcvbufErrors` is rising, packets are being dropped at ②.
+Run these commands in the receiver’s network namespace. The first command shows `RcvbufErrors` for IPv4. It can stay flat while the receiver drops IPv6 packets. For IPv6, check the change in `Udp6RcvbufErrors` over the same interval. Each counter covers all UDP sockets for its IP version. Check the [socket counters for the listening port](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/controlled/kernel.py) before attributing drops to a particular receiver.
 
 ### Agent UDP input metrics
 
-The UDP input produces these metrics ([Filebeat UDP input](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)).
+The [HTTP monitoring endpoint](https://www.elastic.co/docs/reference/beats/filebeat/http-endpoint) in standalone Filebeat is in technical preview and disabled by default. If it’s enabled, check the `device` field under `/inputs` on the receiver for the [UDP input](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp) address and port.
 
 | Metric | Meaning |
 | --- | --- |
@@ -66,9 +72,11 @@ The UDP input produces these metrics ([Filebeat UDP input](https://www.elastic.c
 | `receive_queue_length` | Sum of system receive queue sizes (IPv4, IPv6). Linux only |
 | `system_packet_drops` | Sum of system packet drops (IPv4, IPv6). Linux only |
 
-Fleet-managed Agents send these input metrics to the `metrics-elastic_agent.filebeat_input-*` data stream, with field names prefixed by `filebeat_input.`. This data stream is a time series data stream (TSDS), and `filebeat_input.system_packet_drops` is mapped as a `counter` (checked against the `filebeat_input_metrics` definition in the `elastic_agent` package in elastic/integrations and against field caps on lab 9.5.5). The other two metrics are mapped as gauges by naming convention (`*_length`, `*_gauge`).
+`system_packet_drops` is a gauge that reports an aggregate at collection time. A zero sample cannot rule out drops on the listening socket. Compare it with the [change in that socket’s drop count](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/controlled/kernel.py) over the same interval.
 
-ES|QL `MAX` and `MIN` cannot be used on counter fields (`verification_exception` in the lab). Count increases with the `TS` command and `INCREASE`. Both are GA from Stack 9.4 ([TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts), [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)).
+If you enabled [Agent monitoring](https://www.elastic.co/docs/reference/integrations/elastic_agent) in Fleet, first locate the data stream that holds the input metrics. If its name matches this example, run `GET metrics-elastic_agent.filebeat_input-*/_mapping` to inspect the [stored field mapping](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping).
+
+This example targets Elastic Stack 9.4 or later, where `TS` and `INCREASE` are generally available. Use this query only when the [time series data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds) maps `filebeat_input.system_packet_drops` with `time_series_metric` set to `counter`. [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) skips non-time-series indices even when the wildcard matches them. [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase) calculates the increase for each series. Skip the query if the field is missing or mapped as a `gauge`. Even if the mapping says `counter`, verify that the collected values are cumulative. Treat an empty result as unknown, never as zero drops.
 
 ```sql
 TS metrics-elastic_agent.filebeat_input-*
@@ -77,24 +85,35 @@ TS metrics-elastic_agent.filebeat_input-*
 | SORT t
 ```
 
-These metrics also appear in the `[Elastic Agent] UDP Input Metrics` dashboard installed by the Elastic Agent package. To compare several stages on one screen, add this query as a panel to the flow dashboard in [06](../06-flow-dashboard/).
+Can you report the increase as the number of lost packets? [On self-managed Elasticsearch 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/ec7ed0cbb70c20b4269c04e19328614ac64eb23f/labs/editorial-103/counters-and-partitions), we queried a single receiver from 00:00 up to but excluding 00:05. With cumulative readings of 3, 5 and 9 at minutes 1, 2 and 3, the last reading minus the first was 6. The query returned 8. Moving the same readings to 00:00:00, 00:02:00 and 00:04:59.999 gave about 6.00002. Both runs of each test agreed.
 
-![UDP input metrics in Discover. During the high-rate period, received for lab-recv-02 climbs to nearly 400,000 per minute, but drops stay at 0 throughout.](../../../../assets/ingest/ingest-udp-input-metrics.jpg)
+Mapping the field as a `gauge` instead of a `counter` caused all four queries to fail with HTTP 400. These tests used synthetic time series indices. To check actual drops, record the query boundaries and raw sample times and compare the readings with the socket counters.
 
-The screen shows the high-rate period from "What the lab showed" below. This metric being 0 did not mean there was no loss.
+When adding a panel to the [flow dashboard](../06-flow-dashboard/), match the receiver and time window to the sender’s records.
 
-### Inputs that share a component affect each other
+![Discover shows UDP receipts and drops by minute. Receipts rise sharply around 23:26 on November 26.](../../../../assets/ingest/ingest-udp-input-metrics.jpg)
 
-The `component.id` in Agent metrics is built from the input type and output name (such as `udp-default` or `tcp-default`). If one policy receives the same input type through several integrations and sends to the same output, they are grouped as one component in the metrics, and queue metrics are reported per component (observed in the lab in [06](../06-flow-dashboard/)). I take this to mean those inputs share the output-side queue.
+This November 26, 2026 capture comes from a separate observation. Without the original sender IDs for that period, we cannot calculate a loss rate from the chart.
 
-In that case, if one device's logs take a long time to process, collection from other devices in the same component can fall behind too. In one field diagnosis, a single firewall sending malformed messages caused large processing delays, and collection from other devices on the same component fell behind as well. Once that firewall was moved to a separate Agent, the rest returned to normal.
+<span id="inputs-that-share-a-component-affect-each-other"></span>
 
-Receive high-volume or unreliably formatted syslog sources on Agents in a separate policy. An Agent belongs to only one policy, so separation means separate Agents ([08](../08-fleet-at-scale/#policy-design)).
+### Testing whether one input slows another
+
+When several inputs appear under one `component.id`, the aggregate can hide delays on individual devices. A shared label in the [flow metrics](../06-flow-dashboard/) does not establish that the inputs use the same queue.
+
+To test whether parsing one device’s events delays the others, replay the same inputs through shared and separate components. Hold the send rate per device constant and compare receive lag and missing sequence IDs. If separation makes no difference, check the shared output path.
+
+Consider a separate Agent and policy if only the isolated setup reduces delays and gaps. [Each Agent can enroll in one policy](https://www.elastic.co/docs/reference/fleet/agent-policy). See [policy design](../08-fleet-at-scale/#policy-design).
 
 ## Tuning receive buffers
 
-The Custom UDP Logs integration lets you change `read_buffer_size` and `max_message_size` (10KiB by default) in its advanced settings (per the manifest of the `udp` package in elastic/integrations).
-Even if the application asks for a large buffer, it cannot exceed the kernel limit, so raise the OS settings too.
+Set the requested socket buffer with `read_buffer_size` in [Custom UDP Logs](https://www.elastic.co/docs/reference/integrations/udp) or `read_buffer` in [standalone Filebeat](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp).
+
+If every sequence ID arrives but the ends of log messages are missing, check the size of each message. The [Filebeat UDP input](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp) defaults to 10 KiB for `max_message_size`. [Custom UDP Logs 2.5.1](https://www.elastic.co/docs/reference/integrations/udp) also defaults to 10 KiB for **Max Message Size** and truncates messages above that limit. Check the value in the active policy. Keep the socket buffer fixed and send two test messages, one just below the limit and one just above it. Put the sequence ID first and a marker at the end. Compare the raw messages before parsing. If even the shorter message loses its marker, the size limit alone cannot explain the loss.
+
+In [two Linux loopback tests](https://github.com/Munsik/engineering-notes/tree/c230d7dda3e3ad494ca220bfab5011669dbc700b/labs/editorial-103/payload-and-expiry), we sent one datagram each of 10,239, 10,240, and 10,241 bytes. With a 10,240-byte limit per `recvmsg` call, we received all three IDs but lost the last byte of the longest message. When we raised the read limit to 10,241 bytes and resent the same messages, all three matched the originals. We used sockets directly, without Elastic Agent or Filebeat.
+
+In the [Linux network settings](https://docs.kernel.org/admin-guide/sysctl/net.html), `rmem_max` caps ordinary socket buffer requests and `rmem_default` sets the default. The packet backlog has a separate limit, `netdev_max_backlog`. The values below are examples. Change one at a time to isolate its effect.
 
 ```bash
 # /etc/sysctl.d/90-udp-syslog.conf
@@ -104,44 +123,52 @@ net.core.netdev_max_backlog = 50000
 ```
 
 ```yaml
-# Custom UDP Logs advanced settings
+# Example package variables for Custom UDP Logs 2.5.1
 read_buffer_size: 32MiB
 max_message_size: 64KiB
 ```
 
-A larger buffer only buys more time to absorb short peaks. It does not fix an average receive rate that is higher than the processing rate. That needs more receivers or lighter processing downstream. The values are examples. Calculate how many seconds you need to absorb from the peak messages per second and message size.
+The example requests a 32 MiB socket buffer and sets a 64 KiB read limit per message. Verify whether the System integration’s syslog input exposes the same variables before using them there. Record the generated input settings and the socket’s reported buffer size separately.
+
+[Linux doubles SO_RCVBUF](https://man7.org/linux/man-pages/man7/socket.7.html) to allow for bookkeeping. Only part of the reported size holds payload data. If the queue keeps growing after a buffer increase, compare the arrival rate with the drain rate.
 
 ## Architecture patterns
 
 | Pattern | What it does | Remaining risk |
 | --- | --- | --- |
 | A. Switch to TCP at a syslog relay | rsyslog close to the devices receives UDP, holds it in a disk-assisted queue and forwards it over TCP to Agent or Logstash | Restarts and outages of the relay itself |
-| B. UDP load balancing | Several receivers behind a VIP. If one stops, the rest keep receiving | Loss during VIP failover, load balancer performance |
+| B. UDP load balancing | Several receivers behind a VIP. Route traffic away from unavailable receivers | Loss during VIP failover, load balancer performance |
 | C. Dual sending | The device sends the same logs to two receivers | Requires deduplication at storage, extra load on the device |
 
 ### A. rsyslog relay
 
-The reliable forwarding setup in the official rsyslog tutorial gives the action a LinkedList queue with `queue.filename` (disk assistance), `queue.saveOnShutdown` and `action.resumeRetryCount="-1"`, and sends over TCP ([rsyslog: Reliable forwarding](https://docs.rsyslog.com/doc/tutorials/reliable_forwarding.html)).
+A forwarding action in the [default ruleset](https://docs.rsyslog.com/doc/concepts/multi_ruleset.html) can also forward local logs that use the same rules. This example binds only the UDP 514 listener to `forward_udp514` with the [`imudp` ruleset parameter](https://docs.rsyslog.com/doc/reference/parameters/imudp-ruleset.html). The default rules no longer apply to that listener.
+
+Create the [queue directory](https://docs.rsyslog.com/doc/tutorials/reliable_forwarding.html) first and check that rsyslog can write to it. Give each forwarding action a unique `queue.filename`.
 
 ```text
 # /etc/rsyslog.d/10-relay.conf
 global(workDirectory="/var/spool/rsyslog")
 module(load="imudp")
-input(type="imudp" port="514" rcvbufSize="32m")
 
-action(type="omfwd" target="10.0.0.100" port="6514" protocol="tcp"
-       action.resumeRetryCount="-1"
-       queue.type="LinkedList"
-       queue.filename="fwd_elastic"
-       queue.maxDiskSpace="20g"
-       queue.saveOnShutdown="on")
+ruleset(name="forward_udp514") {
+    action(type="omfwd" target="10.0.0.100" port="6514" protocol="tcp"
+           action.resumeRetryCount="-1"
+           queue.type="LinkedList"
+           queue.filename="fwd_elastic"
+           queue.maxDiskSpace="20g"
+           queue.saveOnShutdown="on")
+}
+
+input(type="imudp" port="514" ruleset="forward_udp514")
 ```
 
-- When the back end (Agent, Logstash) stops, the relay holds data in memory and on disk and sends it later. It decouples a frequently upgraded collection layer from the devices.
-- The same tutorial explains that a disk-assisted queue does not give the same guarantees as a pure disk queue after a forced process kill, OOM, system failure or power loss, and that `queue.saveOnShutdown` applies only to a clean shutdown.
-- The same tutorial notes that plain TCP syslog is not fully reliable transport either, and recommends RELP when full reliability is required. If the receiver does not support RELP, TCP is the practical choice.
-- Keep the relay configuration simple and change it rarely. Do parsing and transformation in the next layer.
-- Point `target` at the L4 load balancing VIP from article 03 so the back end is redundant too.
+Omitting [`rcvbufSize`](https://docs.rsyslog.com/doc/reference/parameters/imudp-rcvbufsize.html) leaves the receive buffer size up to the operating system. If you set it explicitly, compare the actual socket buffer size and drop count before and after the change.
+
+- This example uses plain TCP. Port 6514 alone does not enable encryption. For a TLS listener, configure [TLS in omfwd](https://docs.rsyslog.com/doc/configuration/modules/omfwd.html) and verify the certificate and connection. During an outage, the relay can retry while it has queue space.
+- The [disk-assisted queue](https://docs.rsyslog.com/doc/concepts/queues.html) starts writing to disk when the queue reaches `queue.highWatermark`. On orderly shutdown, `queue.saveOnShutdown` saves the messages still in memory. A crash or power failure can still destroy messages held in memory.
+- A TCP connection cannot tell you whether the peer processed a message. The [omfwd documentation](https://docs.rsyslog.com/doc/configuration/modules/omfwd.html) recommends [RELP](https://docs.rsyslog.com/doc/configuration/modules/omrelp.html) when you need acknowledgments. Check that both ends support it. Verify final storage separately.
+- Parse and transform downstream so that changing a rule rarely requires restarting the relay.
 
 ### B. UDP load balancing
 
@@ -161,58 +188,52 @@ stream {
 }
 ```
 
-- Open source nginx only has passive UDP health checks. A failure is counted when the upstream returns an error or a response times out, and after `max_fails` (default 1) failures within `fail_timeout` (default 10 seconds), the server is removed for that period. Active health checks are an NGINX Plus feature ([UDP health checks](https://docs.nginx.com/nginx/admin-guide/load-balancer/udp-health-check/)).
-- syslog sends no responses, so set `proxy_responses 0` as in the example. Then nginx has no response to wait for, and almost nothing to judge a failure by when a receiving Agent stops. Assume open source nginx alone cannot remove a dead receiver, and supplement it with a keepalived health check script that looks at the receiver process or Agent status and changes the upstream.
-- LVS (keepalived) or the load balancing feature of network devices is another option. Because it runs in the kernel, it is easier to choose a setup that preserves the sender IP (DR mode).
-- The open source edition of HAProxy does not do general-purpose UDP load balancing. It does have syslog-specific features. From 2.3, a `log-forward` section can receive UDP syslog with `dgram-bind` and forward it ([Syslog forwarding](https://www.haproxy.com/documentation/haproxy-configuration-tutorials/syslog-forwarding/)), and from 2.9, a `mode log` backend can spread messages across several receivers. Health checks cannot be used on UDP syslog servers, though ([Load balance syslog messages](https://www.haproxy.com/documentation/haproxy-configuration-tutorials/load-balancing/syslog/)). General-purpose UDP load balancing is handled by the UDP module in HAProxy Enterprise (2.8r1 and later) or ALOHA ([UDP load balancing](https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/udp/)).
-- Going through a load balancer can change the sender IP the receiver sees. If you identify devices by `host.ip` or `log.source.address`, check a method that preserves the original address (DSR, transparent proxy).
+- [Passive health checks](https://docs.nginx.com/nginx/admin-guide/load-balancer/udp-health-check/) rely on errors observed while forwarding traffic. Active checks require NGINX Plus.
+- [`proxy_responses 0`](https://nginx.org/en/docs/stream/ngx_stream_proxy_module.html) tells nginx to expect no reply. A healthy UDP syslog receiver and a stopped one can both be silent. Stop one receiver in a test. Verify that the other receives new IDs and that the load balancer stops sending traffic to the unavailable receiver.
+
+- HAProxy supports [UDP syslog forwarding from 2.3](https://www.haproxy.com/documentation/haproxy-configuration-tutorials/protocol-support/syslog-forwarding/) and [syslog load balancing from 2.9](https://www.haproxy.com/documentation/haproxy-configuration-tutorials/protocol-support/syslog/). Use a separate TCP or agent check because a health check cannot test the UDP syslog service directly. The [general UDP module](https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/udp-load-balancing/installation/) requires HAProxy Enterprise 2.8r1 or later.
+- If you use the source IP to identify devices, compare the sender’s IP with the address the receiver recorded for the same sequence ID. If they differ, check the privileges and routing required by nginx’s [`proxy_bind` with `transparent`](https://nginx.org/en/docs/stream/ngx_stream_proxy_module.html).
 
 ### C. Dual sending
 
-If a device supports two syslog targets, send the same logs to two receivers. If one stops, the other still receives. The downside is that every log normally arrives twice, so duplicates must be removed before storage. Building a fingerprint from the message content, device and time and using it as `_id` is covered in [05](../05-count-reconciliation/#finding-and-preventing-duplicates). This does not work for devices that legitimately log the same content several times within the same second.
+If a device supports two syslog targets, send the same logs to two receivers. If one stops, the other can still receive messages. When both receive the same event, you risk counting it twice. Building a fingerprint from the message content, device and time and using it as `_id` is covered in [05](../05-count-reconciliation/#finding-and-preventing-duplicates). This does not work for devices that legitimately log the same content several times within the same second.
 
 ## Measuring it yourself
 
 1. Send syslog with sequence numbers from a sender at a fixed rate. You can use the script in [`labs/ingest/_sender/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/_sender).
-2. Record `RcvbufErrors` and the Agent's `system_packet_drops` before and after sending.
+2. Before and after sending, record `RcvbufErrors` for IPv4 or `Udp6RcvbufErrors` for IPv6 along with the Agent's `system_packet_drops`. Mark unavailable readings as unknown.
 3. Aggregate the sequence numbers in Elasticsearch to find the missing ranges ([05](../05-count-reconciliation/#finding-loss-with-sequence-numbers)).
-4. Raise the rate step by step to find where drops start, then change buffers and receiver count and measure again.
+4. Raise the rate step by step to find where drops start, then vary the buffer size and the number of receivers one at a time. Repeat each test at least twice with the same input.
 5. At the same rate, restart a receiving Agent to see the difference between direct reception and going through a relay.
 
-You can first check that the sender and `check-drops.sh` work as intended on a single Linux machine. With the receive buffer cut to 4KB and a receiver that reads slowly on purpose, the sender sent 3,000 messages per second for 3 seconds (measured in a Linux container, using a loopback address).
+In a [Linux loopback test](https://github.com/Munsik/engineering-notes/tree/444a7dc04a41dfe78dd3145d1c6007d0b15bfefa/labs/editorial-103/udp), the receiver waited until the sender had sent all 64 four-byte sequence numbers on the same host. We used a fresh socket each time and varied only the requested receive buffer. Both runs gave the same counts.
 
-| Item | Value |
-| --- | --- |
-| Messages the sender recorded as sent (`sent`) | 9,000 |
-| Send errors (`send_errors`) | 0 |
-| Messages the receiver read | 34 |
-| Increase in `RcvbufErrors` over the same period | 8,966 |
-
-The sending side had no errors at all, and the 8,966 dropped messages appeared only in `RcvbufErrors` on the receiving host. That is exactly the number sent minus the number read. It shows plainly that with UDP, the sender's records alone cannot tell you about loss.
+| Requested buffer | Socket readback | Successful sends | IDs received | Missing | Increase in RcvbufErrors |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4 KiB | 8 KiB | 64 | 9 | 55 | 55 |
+| 128 KiB | 256 KiB | 64 | 64 | 0 | 0 |
 
 ## What the lab showed
 
-These results come from two receiving Agents (9.5.4, Docker), two Logstash nodes and a sender container on the same Docker network on Rancher Desktop on a Mac (measured). The sent count is from the sender's records, and the received count is from sequence numbers counted in Elasticsearch.
+With the small buffer all sends succeeded, yet 55 IDs were missing and the kernel receive buffer error count rose by 55. Other UDP traffic in the same network namespace can affect this counter. Check drops on the receiving socket as well when several inputs are active.
 
-| Test | Sent | Stored | Lost | Increase in Agent `system_packet_drops` |
-| --- | --- | --- | --- | --- |
-| 2,000 per second for 25 minutes (`cap-11`) | 3,000,000 | 2,608,967 | 391,033 (13.0%) | 0 |
-| Maximum rate (about 27,000 per second) for 2 minutes (`cap-12`) | 3,280,000 | 843,545 | 2,436,455 (74.3%) | 0 |
+This was a short burst. To size a buffer, repeat with a continuously reading receiver and include the output path. In the following measurements, even runs with identical buffers had different loss rates.
 
-- The sender's `send_errors` was 0 in both tests. There were no duplicates.
-- The first 2 minutes of `cap-11` were with Agent sending directly to Elasticsearch, and loss per minute was 0.4% to 1.4%. After switching to the Logstash output, it moved between 9% and 21% per minute. Logstash worker utilization was 15% to 35% at that point, with room to spare.
-- During `cap-12`, worker utilization on both Logstash nodes reached 99%, and `queue_backpressure` rose to around 0.9. The processing layer could not keep up.
-- Throughout both tests, the Agent UDP input's `system_packet_drops` and `receive_queue_length` stayed at 0.
+<span id="how-many-ids-went-missing-on-each-path"></span>
 
-What I take from this:
+## Four sends and four stored documents
 
-- Agent's drop metric counts only what the kernel dropped on that socket. In this lab, loss happened outside it (probably on the virtual network between containers) and did not show up in the metric. I could not confirm exactly where. In production, too, loss at NICs, switches or load balancers does not appear in this metric.
-- So do not conclude "no loss" from the drop metric alone. For acceptance tests, send sequence numbers and count at the end. In production, also watch kernel counters on the receiving host, such as `RcvbufErrors` and NIC drops.
-- The loss rate changed a lot when the output path changed. Measure UDP receiving performance over the whole path including the output, not the receiver alone. When the processing layer changes, run the procedure above again.
+The stored sequence numbers for one device and one run are 1, 2, 2 and 3. If the device successfully sent IDs 1 through 4, ID 4 is missing. The extra copy of ID 2 hides a 25% gap. If the device successfully sent only IDs 1 through 3, the very same records show 0% missing.
 
-## How many IDs went missing on each path?
+In the first case, the missing share dropped to 0% when ID 4 arrived late. The extra copy remained. Both runs agreed. Record when you reconciled the IDs so the next operator can interpret the result. We grouped synthetic documents by sequence number in Elasticsearch 9.6.0 and compared them with sender records in Python. The next test covers actual UDP traffic.
 
-We paced 256-byte UDP datagrams in groups of ten over a local bridge for eight seconds. Standalone Filebeat 9.5.5 used a 256 KiB read buffer and a 3,200-event memory queue with Logstash 9.5.5 and Elasticsearch 9.6.0. Missing fraction equals sends minus distinct indexed IDs, divided by sends. All six 500 EPS runs lost 0%. Sends divided by elapsed sender seconds rounded to 501 and 8,001 EPS respectively.
+[Inputs and responses for both runs](https://github.com/Munsik/engineering-notes/tree/c35de1f71f6539e941513ad238ddea80c027bb9e/labs/editorial-103/receipt-and-silence)
+
+If a device restarts its sequence at 1, record a sender run ID as well. In [two runs on Elasticsearch 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/e0fa29f9a35e1881437fb5ded15e7da89109c349/labs/editorial-103/window-and-restart), we queried synthetic documents for a device that sent numbers 1 and 2 before a restart and again afterward. Each number appeared twice. Grouping by run ID as well showed that both copies of number 2 came from before the restart. Adding the late document for number 2 from the second run accounted for all four sends and left one extra copy. This comparison involved no UDP traffic.
+
+## Missing IDs by delivery path
+
+We sent 256-byte UDP datagrams in groups of ten over a local bridge for eight seconds. Standalone Filebeat 9.5.5 used a 256 KiB read buffer and a 3,200-event memory queue with Logstash 9.5.5 and Elasticsearch 9.6.0. The sender sent each ID once and reported no errors. Every stored ID appeared in the sender’s list, so we subtracted the number of distinct stored IDs from the number sent and divided by the number sent. All 4,000 IDs arrived in each of the six trials at 500 events per second (EPS). In the second stop trial, [4,130 stored documents](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/replay/results/udp-2-stop-500.json) included 130 extra copies. Dividing sends by elapsed sender time and rounding gave 501 and 8,001 EPS at the two target rates.
 
 | 8,000 EPS × 8 s | 1 | 2 |
 | --- | ---: | ---: |
@@ -220,7 +241,7 @@ We paced 256-byte UDP datagrams in groups of ten over a local bridge for eight s
 | Filebeat → LS × 2 → ES | 24.53% | 16.45% |
 | LS × 2 → 1 | 39.81% | 21.78% |
 
-At 8,000 EPS the stop case varied by 18.03 percentage points. Sender errors and sampled `system_packet_drops` stayed at zero. Those counters cannot locate the loss. When gaps grow, reconcile sender IDs with receiver counts before varying buffer size, input distribution or transport one at a time. These short shared-VM runs cannot establish product capacity.
+At a target of 8,000 EPS with one Logstash instance stopped, 25,480 of 64,000 IDs were missing on the first run and 13,937 on the second. Using the original counts, the difference was (25,480 − 13,937) ÷ 64,000 × 100 = 18.0359375 percentage points, or 18.04 rounded to two decimal places. Sender errors and sampled `system_packet_drops` stayed at zero. This trial did not record drops on the receiving socket. All the missing IDs in the first run could have been lost at the receiving socket. The records also allow for losses elsewhere on the path. The short runs on a shared VM cannot establish product capacity.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
@@ -237,22 +258,35 @@ Cells show **missing / increase in RcvbufErrors / extra copies**. Missing equals
 | Pair 256 | 1,144 / 1,144 / 0 | 8,734 / 8,734 / 0 |
 | Stop 256 | 294 / 294 / 0 | 12,294 / 12,294 / 1,600 |
 
-Socket drops and kernel receive buffer errors each matched the missing count in all 8 arms. The sampled [Filebeat input metric](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp) `system_packet_drops` stayed at zero, and every event read was acknowledged. Stopping one target produced extra copies only on the second run.
+In all eight trials, socket drops and kernel receive buffer errors each matched the missing count. Every sample of the [Filebeat input metric](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp) `system_packet_drops` was zero. The output acknowledgment count matched Filebeat’s read count. In the second stop trial, 51,706 distinct IDs and 1,600 extra copies accounted for 53,306 documents.
 
 The spread at 64 KiB was 27,128 missing IDs. Raising the buffer to 256 KiB cut loss on the first run but increased it on the second. We located the drops at the receiving socket. We could not separate downstream delays from shared VM effects. Observe queue pressure and the socket together under a longer sustained load before choosing a buffer.
 
-[Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [UDP × 8](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled/results)
+In a [separate socket test](https://github.com/Munsik/engineering-notes/tree/7718abae8c1f2081a7f6dd7d3ae8150034641787/labs/editorial-103/udp-and-cutover), the sender sent 64 UDP datagrams of 512 bytes each before the receiver began reading. In both runs the receiver read 7 with an effective buffer of 8,192 bytes and all 64 with 425,984 bytes. The earlier loopback test sent four-byte messages. Keep those results separate. Neither burst establishes a production buffer size.
+
+[Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [UDP × 8](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled/results) · [Key takeaway](#key-takeaway)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**You can’t calculate the end-to-end UDP loss rate from receiver counts alone. If sender records are missing, report the rate as unknown and leave the buffer unchanged. Once you have those records, roll out a change only if varying just the buffer at the same load consistently reduces the missing count.**
+
+Have the ingest operator compare the IDs of successful sends with the distinct IDs in storage for the same interval. The loss rate is the fraction of those sent IDs missing from storage. Count extra copies separately.
+
+In the second stop trial with socket monitoring, 12,294 of 64,000 sent IDs were missing. Every sample of the input drop metric was zero, yet the socket drop count rose by 12,294. If the missing count and the increase in socket drops differ, check each stage of the path first. Even if they match, a larger buffer may not help.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |
 | The device supports TCP | Switch to TCP and use the L4 load balancing from article 03 |
 | UDP only, and the collection layer changes often | rsyslog relay close to the devices (disk-assisted queue) → TCP → collection layer |
-| UDP only, and no relay is possible | UDP load balancing + two or more receiving Agents + buffer tuning |
-| Strict audit requirements | Relay + dual sending + deduplication, alerts on drop metrics |
-| Counts drop only at peak times | First use kernel counters and Agent metrics to find out whether it is ②, ③ or ④ |
-| One device slows down collection from other devices | Move that device to an Agent in a separate policy |
+| UDP only, and no relay is possible | UDP load balancing + two or more receiving Agents. Change buffers only if repeated before-and-after drop comparisons under the same load show a consistent improvement |
+| Strict audit requirements | Reconcile sender records with stored IDs. Flag unknown intervals and check whether deduplication merges distinct events. |
+| Counts drop only at peak times | Compare sender IDs, socket drops and input and output queues over the same interval. Vary one condition at a time and retest |
+| One device slows down collection from other devices | Test whether moving it to another Agent reduces delays before splitting the deployment |
 
 ## References
 

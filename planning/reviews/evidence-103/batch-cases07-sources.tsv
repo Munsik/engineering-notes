@@ -1,0 +1,21 @@
+source_id	method	digest	detail	url
+1033	github-blob	833fdc93de35d6d6f9bcd514df3d368d0e98962f	87edbea41ecb69450b1eea71859c01b004297e97	https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md
+147	sha256	57c9bcddaa625705180335dd3fb042f1fbe92f9f8f18bf10a3946b5c61f3debb	88426 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job
+142	sha256	43bd1222ea97d93e5b2b44ecd1ccdad39b03e748028a7bf7ba948fa10a0bd6b2	8959 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records
+566	sha256	14518387c4f3c187121d0e7320047625e05af79058e2878c65233fcab1c801dc	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	0636949141e6d2db9f47cfe4ba6ce5ee845e035994d6d9d0341776f6f1fef753	34237 characters	https://www.elastic.co/subscriptions/cloud
+1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
+466	sha256	12c37a5335fc6ed4e338fdb3a2554da2e101dd41b8d5f08560cab2a0c11965c1	7008 characters	https://www.elastic.co/docs/reference/machine-learning/ml-count-functions
+82	sha256	12a233bc7f02d44515f8c61c8271cf1d0328be8cbec9cadd67513c1d610b8dd0	1723 characters	https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json
+468	sha256	ec21250500976266b8abe0676e0c504162a4eb88ba5b84ef90988a9d955aac6d	4548 characters	https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions
+84	sha256	08898a5be484e6ef505aaf2853d62774db9876cb9ab86db088ad25d15c5a293e	1365 characters	https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/security_network/ml/dns_tunneling_ea.json
+139	sha256	54051f73fb0880a650bf12a28f42523b00a8c37c93c4b50ddcaa78e2d83a9ac3	1854 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast
+908	github-blob	4eb7d0671a8de093a32a38f22f9ddfebd6f4b41f	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/ml1.json
+909	github-blob	af7a91ae9bcdcbd49fe147c8bed34412adb239dc	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/ml2.json
+993	github-tree	29bd05915ab53f31e29dd9529b5ead217b4a8a2e	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/controlled
+784	github-blob	4b1740f428373443e33829a5cda761c2ec2bb4c9	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly1.json
+785	github-blob	607e84bf4cba3f39329b7f8f98959083d638e5aa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly2.json
+470	sha256	c1f4a9860462af7d0e8e5227a9607ba316625f19b720b72f49eb50e6af6551d6	1254 characters	https://www.elastic.co/docs/reference/machine-learning/supplied-anomaly-detection-configurations
+86	sha256	d9cad7f9aacabc9a652f4355dd5a4bf405994ca89693746d48dfe5cc7b1679de	1421 characters	https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules
+298	sha256	0c5c6c2b383938949c5656e8b4894f0eb012738f8792c6029c519d8554086674	23064 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started
+521	sha256	c78fb2bc32a97658a65f39630a6a19e3e60883bc56fbf13b4b9a802c52073af7	4658 characters	https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/optimizing-anomaly-results

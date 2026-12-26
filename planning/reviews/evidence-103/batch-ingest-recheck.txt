@@ -1,0 +1,23 @@
+record replay reconciliation
+1 55 requests verified
+2 55 requests verified
+record replay counting
+1 32 requests verified
+2 32 requests verified
+1 sent stored unique missing extra simple_gap 64000 63706 63706 294 0 294
+1 ech 0 [[10, 0, 1, 10, 10, 0]] [[10, 10, 0, 0, 0]]
+1 ech 1 [[8, 1, 2, 9, 8, 0]] [[8, 10, 1, 2, 2]]
+1 ech 2 [[8, 1, 1, 10, 10, 2]] [[8, 10, 1, 2, 2]]
+1 ech 3 [[9, 1, 2, 11, 10, 1]] [[8, 10, 1, 2, 2]]
+1 ignored settings {'.ds-logs-ops.dlq-default-2026.12.18-000001': {'settings': {'index.mode': 'logsdb'}, 'defaults': {'index.mapping.ignore_malformed': 'true'}}}
+1 default [8, 8, 8] [0, 0, 0]
+1 dlq [2, 6, 6] [0, 6, 6]
+2 sent stored unique missing extra simple_gap 64000 53306 51706 12294 1600 10694
+2 ech 0 [[10, 0, 1, 10, 10, 0]] [[10, 10, 0, 0, 0]]
+2 ech 1 [[8, 1, 2, 9, 8, 0]] [[8, 10, 1, 2, 2]]
+2 ech 2 [[8, 1, 1, 10, 10, 2]] [[8, 10, 1, 2, 2]]
+2 ech 3 [[9, 1, 2, 11, 10, 1]] [[8, 10, 1, 2, 2]]
+2 ignored settings {'.ds-logs-ops.dlq-default-2026.12.18-000001': {'settings': {'index.mode': 'logsdb'}, 'defaults': {'index.mapping.ignore_malformed': 'true'}}}
+2 default [8, 8, 8] [0, 0, 0]
+2 dlq [2, 6, 6] [0, 6, 6]
+checked existing captures only

@@ -1,7 +1,7 @@
 ---
 title: "How can you demonstrate that a control worked last quarter?"
 description: "Reconcile the quarter-end screen with changes, exceptions and missing transaction records."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: fa5aec8d7001df2b65042791a13e2ce9a97e44bd
 head:
   - tag: script
     attrs:
@@ -25,7 +25,9 @@ related:
 
 All approval rules are enabled at quarter end. A deployment failed in May and an exception was extended in June. What can you show an auditor asking about the whole April–June period?
 
-[Try the cases](#decision-36) · [Follow-up exercise](#recheck-36) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/36-quarter-evidence/plan.json)
+[Try the cases](#decision-36) · [Follow-up exercise](#recheck-36) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 6 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/36-quarter-evidence/plan.json).
 
 ## Conditions for the exercise
 
@@ -110,11 +112,13 @@ This synthetic test has one transaction per interval. The order list is assumed 
 <aside id="key-takeaway" data-next="Split the timeline at deployments and exceptions. Compare each order’s applicable limit, decision and final write." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**For the quarterly audit, compare each order’s applicable limit with the actual decision and the final write.**
+**A quarter-end screenshot cannot establish that the control worked throughout the quarter. Compare each order’s applicable limit with the actual decision and the final write.**
 
 The system approved and stored two orders for 120 each. It should have denied order B under the standard limit of 100. An approved exception raised the limit for order G to 150.
 
 Report incorrect decisions separately from missing records. Leave intervals with missing decisions unresolved until you recover the records and reconcile them against the orders for that period.
+
+Report the failed May deployment and the June exception extension separately. Recovering evidence for one interval may leave the other unresolved.
 
 </aside>
 
@@ -141,7 +145,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/36-quarter-evidence/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/36-quarter-evidence/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. We apply continuous monitoring (CA-7), audit review (AU-6) and assessment (CA-2) to a quarterly review. Dividing the period and rechecking each order against the limit in force are choices for this exercise.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CA-7, AU-6, CA-2](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

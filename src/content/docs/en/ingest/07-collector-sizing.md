@@ -1,20 +1,22 @@
 ---
 title: "Sizing CPU and memory for Elastic Agent, Logstash and Fleet Server"
 description: "Measure throughput, event size, CPU and memory on representative input. Size disk buffers for the outage duration the pipeline must absorb."
-translatedFrom: c9598869a7cb3678a98e6c4a9faddc53351ac72e
+translatedFrom: d17da638302c3e791a1189a4ab8d785bc92a30e7
 sidebar:
   label: 07. Collector sizing
   order: 7
 ---
 
-Resources for the collection layer often get a rough guess, buried inside Elasticsearch sizing.
-The result: Agent uses more CPU on business servers than expected, Logstash runs short on heap and loses throughput to GC, or the PQ disk fills up and input stops.
-Logstash throughput varies so much with hardware, pipelines and data that numbers from another environment cannot be used as is. Start from the official figures, then adjust by measuring with your own production data.
+The event rate is steady, yet the queue fills sooner than forecast. Which sample should you use to size CPU for normal parsing, and which tells you how much disk you need during an outage?
 
 :::note[Scope]
-- Elastic Agent, Fleet Server and Logstash 9.x. The official documentation was rechecked in November 2026.
+- Checked December 20, 2026 for self-managed collectors and Fleet Server on Elastic Cloud Hosted (ECH). The local runs used Agent and Logstash 9.5.5 with Elasticsearch 9.6.0. The [self-managed](https://www.elastic.co/subscriptions) and [ECH](https://www.elastic.co/subscriptions/cloud) matrices list Elastic Agent, Logstash and Fleet Server starting at Basic and Standard respectively. The listing does not imply that ECH runs a separate Logstash server for you.
 - The published reference test and the local file test below used different hardware and monitoring settings.
+
+[Collector samples and settings](https://github.com/Munsik/engineering-notes/tree/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/field-validation)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Elastic Agent
 
@@ -28,7 +30,7 @@ These are measurements from the official documentation. A single log file was co
 
 - Memory usage grows with each integration you add (same page).
 - Disk is 1.5GB on Linux (9.0), 705MB on Windows and 775MB on macOS, and twice that is needed during upgrades to download the new binary (same page).
-- These measurements are for "read as fast as possible". On a typical business server where logs accumulate slowly, usage is much lower.
+- Measure CPU and memory at your actual input rate and with the integrations you plan to use. A bulk file test cannot predict that workload.
 
 ### Output performance presets
 
@@ -40,12 +42,12 @@ The Elasticsearch output changes related settings all at once with `preset`. The
 | `worker` | 1 | 4 | 1 | 1 |
 | `queue.mem.events` | 6400 | 25600 | 6400 | 4100 |
 | `queue.mem.flush.min_events` | 1600 | 1600 | 1600 | 2050 |
-| `queue.mem.flush.timeout` | 10 | 5 | 20 | 1 |
-| `idle_connection_timeout` | 3 | 15 | 1 | 60 |
+| `queue.mem.flush.timeout` (s) | 10 | 5 | 20 | 1 |
+| `idle_connection_timeout` (s) | 3 | 15 | 1 | 60 |
 
-- These values apply from Stack 9.5.2. From 8.12 to 9.5.1, `queue.mem.events` was 3200 for balanced and scale and 12800 for throughput (same page).
-- The documentation says that compared with balanced, throughput gives about 4 times the EPS, scale about the same, and latency about 20% less.
-- A larger `queue.mem.events` lets Agent hold more events while the output is briefly blocked, but uses that much more memory. Agent cannot use a disk queue, so this value is all the buffering there is on the Agent side ([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)).
+- The table shows the current presets for a 9.6 deployment. The older table gives `queue.mem.events` as 3,200 for balanced and scale and 12,800 for throughput. Check the effective output settings if you kept an older policy.
+- In the documented large-file test, events per second (EPS) were roughly four times higher with throughput than with balanced, similar with scale and about 20% lower with latency. The local 16,000-event runs below used a different setup.
+- `queue.mem.events` sets the event capacity of the memory queue. Memory use depends on event size too. Neither [Fleet-managed nor standalone Agent](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison) lets users configure an internal disk queue. Check separately whether the source file remains available for replay.
 
 How to choose:
 
@@ -64,43 +66,45 @@ The official recommendations ([Logstash JVM settings](https://www.elastic.co/doc
 
 - For typical ingest, set the heap between 4GB and 8GB.
 - A heap that is too small causes frequent GC and wastes CPU. You can check by doubling the heap and seeing whether performance improves.
-- Do not exceed physical memory. Usually stay within 50% to 75% of physical memory.
+- Leave room for the OS and other processes. The 50–75% of physical memory in the guide is a range for the upper limit, which depends on the host.
 - Set `Xms` and `Xmx` to the same value.
 
-With the PQ, queue data lives on disk and in the OS page cache, so leave memory for the OS page cache separately from the JVM heap.
+Leave memory outside the JVM heap for memory-mapped files when using a persistent queue (PQ).
 
 ### Pipeline settings
 
+See the [Logstash settings reference](https://www.elastic.co/docs/reference/logstash/logstash-settings-file) for the defaults. The `pipeline.batch.metrics.sampling_mode` setting has been in technical preview since 9.2. Its default, `minimal`, samples a subset of batches. We used external counters for throughput and CPU time and did not measure the overhead of that feature.
+
 | Setting | Default | When to adjust |
 | --- | --- | --- |
-| `pipeline.workers` | Number of CPU cores | Increase it if events back up while filters and outputs are not using all the CPU. If outputs spend a lot of time waiting on I/O, it can be higher than the core count |
-| `pipeline.batch.size` | 125 | Larger is more efficient but increases memory and latency |
+| `pipeline.workers` | Processors available to the JVM | Increase it if events back up while filters and outputs are not using all the CPU. If outputs spend a lot of time waiting on I/O, it can be higher than the core count |
+| `pipeline.batch.size` | 125 | Measure throughput, memory and waiting time together as you increase the batch size |
 | In-flight events | `workers` x `batch.size` | Factor into heap sizing |
 
 These come from [Tuning and profiling Logstash performance](https://www.elastic.co/docs/reference/logstash/tuning-logstash). The same page recommends using flow metrics as the basis for tuning. A `worker_utilization` that stays near 100 means every worker is tied up in filter and output processing.
 
 ### Persistent queue disk
 
-The sizing example from the official documentation: for a Logstash node receiving 1,000 events per second at 1KB each to avoid pushing back on sources while the back end is down for 12 hours, set `queue.max_bytes` to about 50GB (about 3.6GB per hour x 12 hours x 10% headroom) ([Persistent queues](https://www.elastic.co/docs/reference/logstash/persistent-queues)).
+The [Logstash persistent queue guide](https://www.elastic.co/docs/reference/logstash/persistent-queues) suggests 1.10 as a starting factor for serialization overhead. Taking 1 KB as 1,000 bytes, 1,000 events per second for 12 hours produce 43.2 GB of input. A factor of 1.10 gives 47.52 GB. Budget operating headroom separately.
 
 ```text
-queue.max_bytes ≈ events per second x event size x seconds to hold out x 1.1
+queue.max_bytes ≈ events per second × raw bytes per event × outage seconds × serialization factor
 ```
 
-- The value applies per pipeline. The sum of `queue.max_bytes` across all pipelines must be smaller than the disk (same page).
+- In the guide’s plaintext example, 1,212 bytes become 1,416 bytes in the queue, a factor of about 1.17. Compare raw and serialized bytes for your own sample. Check that the sum of `queue.max_bytes` across pipelines sharing a disk fits in its available space.
 - Make the disk redundant (RAID on premises) ([Deploying and scaling Logstash](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)).
 - Set "time to hold out" from your target response time for Elasticsearch outages. If it has to last through a weekend, that is tens of hours.
 
 ### Node count
 
-This is the calculation I use.
+Allow for one unavailable node at peak. Suppose the peak is 25,000 events per second and one node sustains 10,000 with the same pipeline. Round 2.5 up to three nodes, then add a spare. Four nodes is an illustrative calculation.
 
 ```text
 nodes needed = ceil(peak EPS / EPS one node handles reliably) + 1
 ```
 
-- Measure "EPS one node handles reliably" yourself, with production data and production pipelines, using the procedure below. Do not use numbers from other environments.
-- The `+1` is headroom so the rest can handle the peak while one node is being upgraded or is lost. A minimum of two nodes is also the official recommendation.
+- Measure "EPS one node handles reliably" yourself, with representative samples and the same pipelines as production, using the procedure below. Do not use numbers from other environments.
+- The `+1` is headroom so the rest can handle the peak while one node is being upgraded or is lost. The deployment guide recommends at least two nodes for high availability.
 - A persistent queue adds disk writes and checkpoints. Include the production queue settings in your test.
 
 ## Fleet Server
@@ -119,15 +123,19 @@ This is the official scalability table for Elastic Cloud Hosted ([Fleet Server s
 | 100,000 | 32GiB | 24 | 512GiB RAM, 128 vCPU | 32GiB |
 
 - The table comes from regular tests on Elastic Cloud, judged by whether Agents become `Healthy` after installation, upgrades, policy changes, and adding and removing integrations (same page). If you cannot reproduce the same environment on self-managed infrastructure, leave headroom.
-- The same page gives two separate recommendations for self-managed setups. Keep Agent policies to 1,000 per Fleet; more than that can slow down the UI. With 10,000 or more Agents, every check-in authenticates an API key, so set Elasticsearch's `xpack.security.authc.api_key.cache.max_keys` to twice the maximum number of Agents.
+- A Fleet instance supports up to 1,000 Agent policies. For 10,000 or more Agents, the same page recommends setting Elasticsearch’s `xpack.security.authc.api_key.cache.max_keys` to twice the maximum Agent count. Check for frequent evictions where you manage the cache settings.
 - For availability, run several Fleet Servers behind a load balancer ([03](../03-no-gap-ingest/#fleet-server)).
 
 ## syslog relays and Kafka
 
-- An rsyslog relay only receives and forwards, so its CPU load is small. Disk is set by `queue.maxDiskSpace` of the disk-assisted queue, calculated the same way as the PQ (time to hold out x incoming volume).
-- Kafka needs disk for the incoming volume over the retention period multiplied by the replication factor. For details, follow Kafka operations guidance.
+- On a relay, measure CPU with filtering and transport encryption enabled. Divide actual queue growth in bytes during an outage by the number of events received to estimate disk use per event.
+- For Kafka, estimate storage from compressed bytes actually written over the retention period and the number of copies per partition. Check free space where the largest partition resides and reserve additional capacity for recovery.
 
-## What does each preset cost for the same file?
+<span id="what-does-each-preset-cost-for-the-same-file"></span>
+
+## Resource use by preset for the same file
+
+We recalculated the table from archived runs. Elasticsearch stayed up and the preset order was fixed, so we could not isolate order effects.
 
 On December 18, 2026, Agent 9.5.5 and Elasticsearch 9.6.0 shared a Rancher Desktop Linux VM (arm64, 2 vCPUs, 5.79 GiB). Each run started a fresh Agent with self-monitoring off and read 16,000 lines of 512 bytes each through `filestream`. Each cell shows the two direct runs without an outage.
 
@@ -138,34 +146,43 @@ On December 18, 2026, Agent 9.5.5 and Elasticsearch 9.6.0 shared a Rancher Deskt
 | scale | 6,844 / 6,838 | 16.6 / 16.1 | 480 / 460 |
 | latency | 5,734 / 4,285 | 25.2 / 21.1 | 451 / 457 |
 
-- Divide 16,000 by the seconds from making the file visible until every document was searchable. The `balanced` runs differed by 2,686 EPS. Refresh timing and polling roughly every 0.45 seconds affect short batches disproportionately. To test per-event delay with `latency`, feed a steady trickle and time each document separately.
-- CPU is the increase in Agent container CPU time divided by elapsed time, expressed as a percentage of one core. For RSS we summed `VmRSS` across container processes at each poll and kept the maximum. Shared pages can count twice and peaks between samples can escape detection.
-- `throughput` finished first in both runs and used the most CPU and RSS. On a busy host, start with `scale`. If backlog grows, check output latency alongside CPU. Low CPU can mean the Agent is waiting for the output.
+- Divide 16,000 by the seconds from making the file visible until the first poll that found all documents. The `balanced` runs differed by 2,686 EPS. Refresh timing and polling roughly every 0.45 seconds affect short batches disproportionately. To test per-event delay with `latency`, feed a steady trickle and time each document separately.
+- CPU is the increase in Agent container CPU time divided by elapsed time, expressed as a percentage of one core. We read the CPU counter after each count, so the measurement intervals differ slightly. For RSS we summed `VmRSS` across container processes at each poll and kept the maximum. Shared pages can count twice and peaks between samples can escape detection.
+- `throughput` had the highest mean CPU utilization and peak sampled RSS in both runs. Yet the [container CPU time](https://docs.kernel.org/admin-guide/cgroup-v2.html) consumed for 16,000 events was 399.024 / 363.814 ms for `throughput` versus 420.825 / 380.311 ms for `balanced`. Completing a batch sooner can raise average utilization even as total CPU time falls. For contention, check application latency during the batch. For processing cost, compare CPU time for equal event counts. Two runs cannot establish long-term cost.
 
-With Logstash 9.5.5 (512 MiB heap, two workers), completion took **6.59 / 3.70 seconds** with a memory queue and **4.78 / 3.79 seconds** with a [persistent queue](https://www.elastic.co/docs/reference/logstash/persistent-queues). The persistent queue finished first in run one and trailed by 0.09 seconds in run two, less than one poll. Each queue started with a fresh JVM, so these runs cannot isolate the cost of disk writes. Measure sustained capacity with a production-sized queue under load.
+With Logstash 9.5.5 (a 512 MiB test heap and two workers), completion took **6.59 / 3.70 seconds** with a memory queue and **4.78 / 3.79 seconds** with a [persistent queue](https://www.elastic.co/docs/reference/logstash/persistent-queues). The first full count for the persistent queue came earlier in run one and 0.09 seconds later in run two, less than one poll. Each queue started with a fresh JVM, so these runs cannot isolate the cost of disk writes. Measure sustained capacity with a production-sized queue under load. Worker count and checkpoint policy stayed fixed. The test cannot establish throughput per core or the cost of checkpointing every write.
 
-[Environment and settings](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [Raw samples](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [Calculations](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/report.py)
+[Environment and settings](https://github.com/Munsik/engineering-notes/tree/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/field-validation) · [Raw samples](https://github.com/Munsik/engineering-notes/tree/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/field-validation/samples) · [Calculations](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/field-validation/report.py)
 
 ## Measuring throughput yourself
 
 These are the steps I use.
 
 1. Prepare one Logstash node with the same specs as production. Keep the pipelines, PQ settings and JVM heap the same as production too.
-2. Prepare a sample of production data (at least several hours' worth) as files and use it as input. Data characteristics change the results a lot, so do not use synthetic data.
-3. Point the output at production Elasticsearch (or the same specs). If the output is the bottleneck, you end up measuring Elasticsearch rather than Logstash, so also run once with an output that discards events, for comparison.
+2. Generate synthetic events matching the expected sizes and field distribution. Record raw bytes and event counts for normal and peak loads separately.
+3. Use an isolated Elasticsearch target comparable to production. Repeat with a discard output in the test environment. If the rates differ materially, inspect output latency and retries.
 4. Change `pipeline.workers` and `pipeline.batch.size` one at a time, and record flow metrics (`input_throughput`, `worker_utilization`, `queue_backpressure`), CPU and heap.
-5. Treat the EPS where `worker_utilization` sticks near 100 and CPU saturates as the limit, and use about 70% of it as "EPS one node handles reliably".
+5. Raise the input rate in steps. Find the rate that meets the latency target without sustained queue growth. Workers may be busy waiting for output even with spare CPU. Scale the test setup to the proposed node count. Repeat the peak load with one node unavailable and verify that the backlog drains within the recovery target.
 
-Size Agent the same way: turn on the integrations on a production server and watch CPU and memory for a few days.
+On a representative test host, compare CPU, memory and application latency under the same load for several days with and without the Agent integrations.
 
 ## Decision guide
 
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Compare CPU time for equal event counts when sizing a collector.**
+
+Higher average CPU need not mean more CPU time per event. In both 16,000-event runs, `throughput` used less total CPU time than `balanced`. Compare CPU time for equal event counts and check application latency. Size outage storage from the bytes that actually accumulate in the queue.
+
+</aside>
+
 | Component | Starting point | How to adjust |
 | --- | --- | --- |
-| Agent | Official measurements, preset balanced or scale | Watch production servers for a few days |
-| Logstash | 4GB to 8GB heap, workers equal to core count, at least two nodes | Decide the node count by measuring with production data |
-| Logstash PQ | Time to hold out x incoming volume x 1.1 | From the target response time for Elasticsearch outages |
-| Fleet Server | Official scalability table, two or more | Grow with the number of Agents |
+| Agent | Official measurements, preset balanced or scale | Compare both configurations under the same load |
+| Logstash | 4GB to 8GB heap, workers based on processors available to the JVM, at least two nodes for high availability | Test failover capacity with representative samples |
+| Logstash PQ | Outage seconds × raw bytes per second × serialization factor | Verify the factor with representative events |
+| Fleet Server | Use the sizing table and check redundancy | Grow with the number of Agents |
 
 ## References
 

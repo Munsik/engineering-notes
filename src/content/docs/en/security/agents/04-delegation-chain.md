@@ -1,7 +1,7 @@
 ---
 title: "How should agents pass authority to one another?"
 description: "Check both the original grant and the delegated subtask when handing off work."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -25,7 +25,9 @@ related:
 
 An employee requests a summary of one contract. The first agent hands retrieval to another agent that can read the whole department’s archive. How much may it retrieve for this assignment?
 
-[Try the cases](#decision-29) · [Follow-up exercise](#recheck-29) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/plan.json)
+[Try the cases](#decision-29) · [Follow-up exercise](#recheck-29) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/plan.json).
 
 ## Conditions for the exercise
 
@@ -114,6 +116,8 @@ Checking only the initial request and final actor let work proceed despite an in
 
 Trace child tasks by request ID. Check scope and expiry in the delegation records at each step. A list of past actors cannot establish current authority. Deny the action if a grant has ended and hold it if a link cannot be verified.
 
+Carry the original contract ID into each retry. Broader search privileges on the downstream agent do not expand the delegated task.
+
 </aside>
 
 ```mermaid
@@ -136,7 +140,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. We check separate grants at each step to apply AC-6 and AC-3. In RFC 8693, nested prior actors supply history. That history cannot authorize the current action.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-6, AC-3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [RFC 8693 §4.1](https://www.rfc-editor.org/rfc/rfc8693.html#section-4.1) · Current actor and delegation history
 

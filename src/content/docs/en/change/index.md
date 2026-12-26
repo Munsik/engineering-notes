@@ -1,7 +1,7 @@
 ---
 title: Change management
 description: Version upgrades, cluster configuration changes, data definition changes such as templates and pipelines, and Kibana object changes such as dashboards and rules, split into what can and cannot be rolled back, with safe procedures for changing them and ways to manage them as code.
-translatedFrom: 5cb0bd40052b9b79fe36dbfbb5cdde8a64c91420
+translatedFrom: 4fdbe1518316c0cffd4ad20244a2a75ef64f3518
 sidebar:
   label: Overview
   order: 0
@@ -46,7 +46,7 @@ Changes in an upper layer affect the layers below. Upgrading the version updates
 | Platform | [08. Major upgrades](08-major-upgrade/) | Alternatives given that you cannot roll back, preparation, component order, watching after the upgrade |
 | Platform | [09. Security advisories](09-security-advisory/) | Reading advisories, version inventory, choosing a patch version, a report template |
 | Platform | [10. Data migration](10-data-migration/) | Reindex from remote, snapshots, Logstash, comparing with re-collection and validating, cutover order |
-| Platform | [11. 9.6 upgrade](11-upgrade-95-96/) | What changes from 9.5 to 9.6 for TSDS lifecycle, ILM on lookup indices, pipeline limits and `dense_vector` results, with a pre-upgrade check script |
+| Platform | [11. 9.6 upgrade](11-upgrade-95-96/) | Check retention at first rollover, pipeline redeployment and vector decoding before cutover, even with no warnings |
 
 ## FAQ
 
@@ -68,4 +68,4 @@ Changes in an upper layer affect the layers below. Upgrading the version updates
 
 ## Reading order
 
-If this is your first time, get the overall picture from 01 and 02, then move to the article for the problem you have now. If an upgrade is coming up, I recommend reading 03, 08 and 09 in a row. If you are going from 9.5 to 9.6, start with 11. Managed assets are where upgrades most often go wrong.
+If this is your first time, get the overall picture from 01 and 02, then move to the article for the problem you have now. If an upgrade is coming up, I recommend reading 03, 08 and 09 in a row. If you are going from 9.5 to 9.6, start with 11. Record the pipeline inventory and the vector coordinates the client decoded before deciding whether to switch.

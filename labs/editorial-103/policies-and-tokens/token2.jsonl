@@ -1,0 +1,8 @@
+{"python": "3.12.16", "sqlite": "3.55.0"}
+{"case": "complete", "rows": [[60000, 10000], [40000, 5000]], "observed": 2, "complete": 2, "paired": 115000, "separate": 115000, "paired_over": true, "separate_over": true}
+{"case": "missing_output", "rows": [[60000, 10000], [40000, null]], "observed": 2, "complete": 1, "paired": 70000, "separate": 110000, "paired_over": false, "separate_over": true}
+{"case": "zero", "rows": [[60000, 10000], [40000, 0]], "observed": 2, "complete": 2, "paired": 110000, "separate": 110000, "paired_over": true, "separate_over": true}
+{"case": "one", "rows": [[60000, 10000], [40000, 1]], "observed": 2, "complete": 2, "paired": 110001, "separate": 110001, "paired_over": true, "separate_over": true}
+{"case": "at_threshold", "rows": [[60000, 10000], [30000, 0]], "observed": 2, "complete": 2, "paired": 100000, "separate": 100000, "paired_over": false, "separate_over": false}
+{"case": "restored", "rows": [[60000, 10000], [40000, 5000]], "observed": 2, "complete": 2, "paired": 115000, "separate": 115000, "paired_over": true, "separate_over": true}
+{"case": "missing_call", "rows": [[60000, 10000]], "observed": 1, "complete": 1, "paired": 70000, "separate": 70000, "paired_over": false, "separate_over": false}

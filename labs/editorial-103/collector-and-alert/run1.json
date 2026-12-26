@@ -1,0 +1,413 @@
+{
+  "fleet": [
+    {
+      "case": "normal",
+      "confirmed_unique": 2,
+      "expected": "proceed",
+      "observed": "proceed",
+      "rows": [
+        [
+          "r",
+          "h",
+          "f",
+          1,
+          "new"
+        ],
+        [
+          "r",
+          "h",
+          "f",
+          2,
+          "new"
+        ]
+      ],
+      "run": "r",
+      "sequence_only": true
+    },
+    {
+      "case": "old",
+      "confirmed_unique": 1,
+      "expected": "mismatch",
+      "observed": "mismatch",
+      "rows": [
+        [
+          "r",
+          "h",
+          "f",
+          1,
+          "new"
+        ],
+        [
+          "r",
+          "h",
+          "f",
+          2,
+          "old"
+        ]
+      ],
+      "run": "r",
+      "sequence_only": true
+    },
+    {
+      "case": "absent-id",
+      "confirmed_unique": 1,
+      "expected": "unknown",
+      "observed": "unknown",
+      "rows": [
+        [
+          "r",
+          "h",
+          "f",
+          1,
+          "new"
+        ],
+        [
+          "r",
+          "h",
+          "f",
+          2,
+          null
+        ]
+      ],
+      "run": "r",
+      "sequence_only": true
+    },
+    {
+      "case": "retry",
+      "confirmed_unique": 2,
+      "expected": "duplicate",
+      "observed": "duplicate",
+      "rows": [
+        [
+          "r",
+          "h",
+          "f",
+          1,
+          "new"
+        ],
+        [
+          "r",
+          "h",
+          "f",
+          2,
+          "new"
+        ],
+        [
+          "r",
+          "h",
+          "f",
+          2,
+          "new"
+        ]
+      ],
+      "run": "r",
+      "sequence_only": false
+    },
+    {
+      "case": "late-at-cutoff",
+      "confirmed_unique": 1,
+      "expected": "gap",
+      "observed": "gap",
+      "rows": [
+        [
+          "r",
+          "h",
+          "f",
+          1,
+          "new"
+        ]
+      ],
+      "run": "r",
+      "sequence_only": false
+    },
+    {
+      "case": "recheck",
+      "confirmed_unique": 2,
+      "expected": "proceed",
+      "observed": "proceed",
+      "rows": [
+        [
+          "r",
+          "h",
+          "f",
+          1,
+          "new"
+        ],
+        [
+          "s",
+          "h",
+          "f",
+          1,
+          "new"
+        ],
+        [
+          "s",
+          "h",
+          "f",
+          2,
+          "new"
+        ]
+      ],
+      "run": "s",
+      "sequence_only": true
+    }
+  ],
+  "alerts": [
+    {
+      "case": "same",
+      "current": "A",
+      "expected": "ack",
+      "group_candidate": true,
+      "history": [
+        [
+          "09:33",
+          "A",
+          "open"
+        ],
+        [
+          "09:34",
+          "A",
+          "ack"
+        ]
+      ],
+      "observed": "ack",
+      "receipt": "untested",
+      "supplied_complete": true
+    },
+    {
+      "case": "new",
+      "current": "B",
+      "expected": "no-ack",
+      "group_candidate": true,
+      "history": [
+        [
+          "09:33",
+          "A",
+          "open"
+        ],
+        [
+          "09:34",
+          "A",
+          "ack"
+        ],
+        [
+          "09:40",
+          "A",
+          "close"
+        ],
+        [
+          "09:43",
+          "B",
+          "open"
+        ]
+      ],
+      "observed": "no-ack",
+      "receipt": "untested",
+      "supplied_complete": true
+    },
+    {
+      "case": "no-id",
+      "current": null,
+      "expected": "unknown",
+      "group_candidate": true,
+      "history": [
+        [
+          "09:33",
+          "A",
+          "open"
+        ],
+        [
+          "09:34",
+          "A",
+          "ack"
+        ],
+        [
+          "09:40",
+          "A",
+          "close"
+        ],
+        [
+          "09:43",
+          null,
+          "open"
+        ]
+      ],
+      "observed": "unknown",
+      "receipt": "untested",
+      "supplied_complete": true
+    },
+    {
+      "case": "second-ack",
+      "current": "B",
+      "expected": "ack",
+      "group_candidate": true,
+      "history": [
+        [
+          "09:33",
+          "A",
+          "open"
+        ],
+        [
+          "09:34",
+          "A",
+          "ack"
+        ],
+        [
+          "09:40",
+          "A",
+          "close"
+        ],
+        [
+          "09:43",
+          "B",
+          "open"
+        ],
+        [
+          "09:43:10",
+          "B",
+          "ack"
+        ]
+      ],
+      "observed": "ack",
+      "receipt": "untested",
+      "supplied_complete": true
+    },
+    {
+      "case": "cleared",
+      "current": "B",
+      "expected": "no-ack",
+      "group_candidate": true,
+      "history": [
+        [
+          "09:33",
+          "A",
+          "open"
+        ],
+        [
+          "09:34",
+          "A",
+          "ack"
+        ],
+        [
+          "09:40",
+          "A",
+          "close"
+        ],
+        [
+          "09:43",
+          "B",
+          "open"
+        ],
+        [
+          "09:43:10",
+          "B",
+          "ack"
+        ],
+        [
+          "09:43:20",
+          "B",
+          "unack"
+        ]
+      ],
+      "observed": "no-ack",
+      "receipt": "untested",
+      "supplied_complete": true
+    },
+    {
+      "case": "partial",
+      "current": "B",
+      "expected": "unknown",
+      "group_candidate": true,
+      "history": [
+        [
+          "09:33",
+          "A",
+          "open"
+        ],
+        [
+          "09:34",
+          "A",
+          "ack"
+        ],
+        [
+          "09:40",
+          "A",
+          "close"
+        ],
+        [
+          "09:43",
+          "B",
+          "open"
+        ]
+      ],
+      "observed": "unknown",
+      "receipt": "untested",
+      "supplied_complete": false
+    },
+    {
+      "case": "order",
+      "current": "B",
+      "expected": "unknown",
+      "group_candidate": true,
+      "history": [
+        [
+          "09:33",
+          "A",
+          "open"
+        ],
+        [
+          "09:34",
+          "A",
+          "ack"
+        ],
+        [
+          "09:40",
+          "A",
+          "close"
+        ],
+        [
+          "09:43",
+          "B",
+          "open"
+        ],
+        [
+          "09:43:10",
+          "B",
+          "ack"
+        ],
+        [
+          "09:43:10",
+          "B",
+          "unack"
+        ]
+      ],
+      "observed": "unknown",
+      "receipt": "untested",
+      "supplied_complete": true
+    }
+  ],
+  "recount": [
+    "pilot [{'version': '9.5.5', 'status': 'online', 'revision': 6}, {'version': '9.5.4', 'status': 'online', 'revision': 6}] [{'key': '9.5.5', 'doc_count': 838}, {'key': '9.5.4', 'doc_count': 102}]",
+    "reenroll [{'version': '9.5.5', 'status': 'online', 'revision': 6}, {'version': '9.5.4', 'status': 'online', 'revision': 6}] [{'key': '9.5.4', 'doc_count': 600}, {'key': '9.5.5', 'doc_count': 444}]",
+    "policy canary 3 1.373 3.378",
+    "policy control 2 1.978 3.95",
+    "policy canary 4 1.979 4.41",
+    "policy control 3 1.529 3.669",
+    "policy canary 5 1.75 3.758",
+    "policy control 4 1.969 4.141",
+    "policy canary 6 1.736 3.717",
+    "policy control 5 1.955 3.936",
+    "image 9.5.5 31.779 20.127 308 289 19 True",
+    "image 9.5.4 55.865 19.973 541 521 20 True",
+    "image 9.5.5 79.994 20.031 774 758 16 True",
+    "image 9.5.4 103.732 19.617 1005 990 15 True",
+    "unique complete 1044 no per-event enrollment ID Counter({'9.5.4': 600, '9.5.5': 444})",
+    "unscoped-0 2026-12-18 13:57:38+00:00 2026-12-18 13:59:38+00:00 [4, 4, 0, 4]",
+    "unscoped-1 2026-12-18 14:01:38+00:00 2026-12-18 14:03:38+00:00 [4, 4, 0, 4]",
+    "ua-all-0 2026-12-18 13:59:48+00:00 2026-12-18 14:01:18+00:00 [2, 2, 2, 2]",
+    "eval -5.12 54.9 actions [(5.28, 'fire'), (5.28, 'fire'), (5.28, 'notified'), (5.28, 'notified'), (63.97, 'suppress'), (63.97, 'suppress')] receipt [6.0, 6.0]",
+    "ua-all-1 2026-12-18 14:03:48+00:00 2026-12-18 14:05:18+00:00 [2, 2, 2, 2]",
+    "eval -5.05 54.94 actions [(5.39, 'fire'), (5.39, 'fire'), (5.39, 'notified'), (5.39, 'notified'), (63.94, 'suppress'), (63.94, 'suppress')] receipt [6.0, 6.0]",
+    "ECH 11:43 group snooze, separate from synthetic ack histories"
+  ]
+}

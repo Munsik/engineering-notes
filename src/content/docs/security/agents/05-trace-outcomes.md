@@ -20,7 +20,9 @@ related:
 
 에이전트가 환불을 마쳤다고 답했습니다. 도구 호출은 두 번이고 첫 응답이 없습니다. 담당자가 고객에게 환불은 한 번만 처리됐다고 답하려면 어떤 기록이 필요할까요?
 
-[사례별로 직접 판단하기](#decision-30) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/plan.json)
+[사례별로 직접 판단하기](#decision-30) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -76,6 +78,8 @@ related:
 
 원장을 열 수 없으면 재시도를 보류하세요. 원장에 0건이면 처리 대기 여부부터 확인하세요. 한 건이면 승인 금액과 맞춰 보고, 두 건이면 재시도를 멈추고 정정을 요청하세요. 고객 입금 여부는 결제 기관에서 별도로 확인하세요.
 
+응답이 없던 첫 호출을 새 환불로 다시 접수하기 전에 결제 기관에서 같은 환불 번호를 조회하세요. 두 번째 호출 성공만으로 첫 번째 호출의 결과는 알 수 없습니다.
+
 </aside>
 
 ```mermaid
@@ -98,6 +102,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. AU-3과 AU-6.3은 기록 내용과 서로 다른 기록의 연결을, IR-5는 사고 추적을 다룹니다. 이 글에서는 환불 처리 건수를 확인하려고 마감 원장까지 대조합니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AU-3, AU-6.3, IR-5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

@@ -24,7 +24,9 @@ related:
 
 이번 달 경보가 한 건도 없습니다. 위반이 줄었을까요? 전송 프로그램이 바뀌면서 예전 수신처 필드가 비기 시작했습니다. 이 상태로 다음 분기에도 같은 룰을 쓸 수 있을까요?
 
-[사례별로 직접 판단하기](#decision-31) · [추가 실습](#recheck-31) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/plan.json)
+[사례별로 직접 판단하기](#decision-31) · [추가 실습](#recheck-31) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -103,11 +105,13 @@ A에서는 V 한 건을 찾았습니다. B에서 입력에 없는 recipient를 �
 <aside id="key-takeaway" data-next="원본과 변환 후 수신처 값을 대조하고 알려진 위반과 정상 거래를 한 건씩 다시 시험하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**경보가 갑자기 사라지면 이미 결과를 아는 위반 한 건과 정상 한 건을 다시 넣어 보세요.**
+**알려진 위반을 다시 넣어도 경보가 없으면 조용한 한 달을 정상으로 보고하지 마세요.**
 
-추가 실습에서 수신처를 읽는 필드 이름을 잘못 바꾸자 위반 경보가 사라졌습니다. 원래 필드로 되돌리자 경보가 돌아왔습니다. 정상 거래는 세 번 모두 경보가 없었습니다.
+위반 한 건과 정상 한 건을 함께 재생하세요. 추가 실습에서 수신처 필드 이름이 달라지자 위반 경보가 사라졌고, 원래 이름으로 되돌리자 다시 울렸습니다. 정상 거래는 세 번 모두 경보가 없었습니다.
 
 탐지 담당자는 원본과 변환 후의 수신처 값을 대조하세요. 값이 맞는데도 위반이 빠지면 예외 조건을 확인하고, 업무가 사라졌다면 대체 경로를 확인한 뒤 룰 폐기를 검토하세요.
+
+변환을 고친 뒤에는 누락된 기간의 원본을 다시 읽을 수 있는지 확인하세요. 오늘 시험 경보가 돌아와도 지난달의 감시 공백은 남습니다.
 
 </aside>
 
@@ -131,7 +135,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. CA-7과 SI-4는 지속적인 감시를, CM-3은 구성 변경을 다룹니다. 이 사례에서는 필드 변환을 바꿀 때 정상과 위반 입력을 함께 재생합니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CA-7, SI-4, CM-3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

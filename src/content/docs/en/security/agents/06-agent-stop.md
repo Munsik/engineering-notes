@@ -1,7 +1,7 @@
 ---
 title: "Does stopping an agent stop work already in progress?"
 description: "Check queued tasks, delegated rights and external changes after stopping a run."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -25,7 +25,9 @@ related:
 
 The agent run shows stopped. A scheduled send is due in ten minutes and an external system has already applied a change. Which states must the responder check before closing the incident?
 
-[Try the cases](#decision-34) · [Follow-up exercise](#recheck-34) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/plan.json)
+[Try the cases](#decision-34) · [Follow-up exercise](#recheck-34) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/plan.json).
 
 ## Conditions for the exercise
 
@@ -107,11 +109,13 @@ Only cancellation A and verified correction D pass full reconciliation. External
 <aside id="key-takeaway" data-next="Trace in-flight jobs, scheduled work, retries, downstream changes and corrections by run ID." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**After stopping an agent, trace jobs that workers already took from the queue.**
+**An empty queue can still leave work running after the agent stops.**
 
 In the local test the queue was empty because a worker had claimed the job. The ledger changed only when the worker resumed.
 
 Stop new requests. Check scheduled work, retries and downstream outcomes by run ID. Verify any correction against the destination. If the change cannot be reversed, record the remaining impact and the owner’s decision.
+
+Reopen the case if the external system reports completion after the scheduled time. Keep the observed stop time so responders can reconstruct the intervening exposure.
 
 </aside>
 
@@ -138,7 +142,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. IR-4 and AU-6 cover incident handling and audit review. AC-3.8 addresses revocation. We require a check of scheduled work and external outcomes before closing this exercise.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · IR-4, AC-3.8, AU-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [OWASP LLM06:2025](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) · Excessive agency, prevention measures
 

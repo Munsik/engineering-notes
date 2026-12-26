@@ -24,7 +24,9 @@ related:
 
 첫 번째 장비가 반출 시도 세 건을 차단했습니다. 두 번째 장비도 세 건을 막았다고 보고했습니다. 여섯 건이 막혔다고 예산 검토서에 써도 될까요?
 
-[사례별로 직접 판단하기](#decision-21) · [추가 실습](#recheck-21) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/21-second-control/plan.json)
+[사례별로 직접 판단하기](#decision-21) · [추가 실습](#recheck-21) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 8건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/21-second-control/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -115,6 +117,8 @@ A~E와 H는 막아야 하고 F·G는 허용해야 합니다. 첫 장치만 쓰�
 
 요청 번호로 두 장치의 기록을 맞추고 누락된 기록을 복구하세요. 업무 책임자는 추가로 막을 수 있는 피해가 정상 업무 중단 비용과 운영비를 넘는지 판단하세요. 경로가 바뀌면 다시 시험하세요.
 
+추가 실습에서 C와 F는 두 장비의 입력이 같은데 업무 기준은 반대입니다. C를 더 막는 비용에는 정상인 F를 다시 처리할 시간도 들어갑니다.
+
 </aside>
 
 ```mermaid
@@ -123,7 +127,7 @@ flowchart TD
   A -->|아니요| A2["정상 전송을 잘못 막았는지 확인"]
   A -->|미확인| A3["차단 정책 먼저 확인"]
   D{"첫 장치가 놓치고 둘째만 막았나?"} -->|예| D1["추가 차단으로 집계하고 오차단 비용과 비교"]
-  D -->|아니요| D2["중복 차단과 공동 실패 구분"]
+  D -->|아니요| D2["첫 장치만 차단, 중복 차단, 공동 실패 구분"]
   D -->|미확인| D3["장치 기록 복구 전 집계 보류"]
 ```
 
@@ -137,7 +141,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/21-second-control/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/21-second-control/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. SC-7은 경계 보호를, CA-2는 통제 평가를 다룹니다. 두 번째 장치가 더 막을 수 있는 위반과 잘못 막은 정상 업무를 함께 세는 방법은 도입 판단을 위한 실습 기준입니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · SC-7, CA-2](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

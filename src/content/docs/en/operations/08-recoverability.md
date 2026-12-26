@@ -1,219 +1,179 @@
 ---
 title: "Planning replicas and snapshots for Elasticsearch node failures"
 description: "Set recovery time and data loss targets. Spread replicas across failure domains and test snapshot frequency and restore time against those targets."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 0fca444182cac8fb78d91452d3b6eb898b4d0f8a
 sidebar:
   label: 08. Recoverability
   order: 8
 ---
 
-The hardest moment in an incident is finding out there is no copy. If the disk fails on a node holding an index whose replicas were set to 0 to save cost, the only options left are restoring a snapshot or giving up the data ([when no copy is left in 02](../02-red-yellow/#when-no-copy-is-left)).
-Recoverability cannot be built after the failure. It is decided by everyday design and maintenance procedures.
+Someone deleted order A and the deletion reached the replica. Yesterday’s backup restores to the same number of orders as the live index. If you switch to the restored index, will today’s orders survive? [If no readable copy remains](../02-red-yellow/#when-no-copy-is-left), locate a recovery source first.
 
-:::note[Scope]
-- Elasticsearch 9.x, self-managed. The official documentation was rechecked in November 2026.
-- On Elastic Cloud Hosted and ECE, the platform handles zone placement and you cannot set node attributes yourself, so the shard allocation awareness settings are not used. Elastic Cloud Hosted comes with a `cloud-snapshot-policy` SLM policy by default.
-- The commands are in [`labs/operations/recoverability.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/recoverability.console).
-- The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. The repository name was changed to the lab's (`found-snapshots`), and the allocation setting was sent with `null` instead of a value to check only the setting name. The node exclusion was set with a node name that does not exist and removed right away.
+:::note[Scope and prerequisites]
+Checked on December 20, 2026 for self-managed Elasticsearch 9.x. Shard allocation awareness and snapshot lifecycle management (SLM) are generally available. [Hosted and ECE](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/shard-allocation-awareness) handle zone placement for you. Leave the [default Hosted policy](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore) `cloud-snapshot-policy` and its `found-snapshots` repository in place.
+
+The [self-managed subscription matrix](https://www.elastic.co/subscriptions) includes snapshot and restore APIs and SLM in Basic. It lists cross-cluster replication (CCR) and machine learning (ML) anomaly detection under Platinum and Enterprise. Platinum is closed to new self-managed customers. All clusters participating in CCR need the same subscription tier. [Inspection requests](https://github.com/Munsik/engineering-notes/blob/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/recoverability.console) · [9.6.0 Basic experiment](https://github.com/Munsik/engineering-notes/tree/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/restore-gap)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Start with recovery goals
 
-The design starts from two questions.
+Use the order ledger to set a recovery point objective (RPO), the amount of data loss you can tolerate in units of time. With a 15-minute allowance, losing orders older than 15 minutes at the time of the incident breaches the target. Check the last order you can recover and which later records you can replay. A backup schedule alone cannot tell you that.
 
-- How much can you lose: after a failure, how many minutes or hours of the most recent data you can afford to lose
-- How fast do you need to be back: within how many minutes or hours search and indexing must work again
+The recovery time objective (RTO) sets a deadline for restoring service after an interruption. If you must accept orders again within an hour, allow time for the restore, reconciliation, cutover and a test order within that hour. Both targets are examples.
 
-| Failure | What protects you | What you lose |
+| Failure | Check first | Remaining risk |
 | --- | --- | --- |
-| One node | 1 or more replicas | Nothing. The remaining copy becomes primary |
-| One rack or zone | A copy in each zone (allocation awareness), master-eligible nodes spread across zones | Nothing. Things slow down to the capacity of the remaining zones |
-| The whole cluster, human error (deletion) | Snapshots | Data since the last snapshot |
-| One data center | A cluster in another data center (cross-cluster replication) and snapshots | Replication lag, or data since the last snapshot |
-
-Replicas protect against node failure but not against deletes or bad updates, because those apply to every copy as well. Snapshots are the only protection against human error.
+| Loss of a data node | An [in-sync copy](https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents) elsewhere and the ability to elect a master | Retries during promotion and extra load on survivors |
+| Loss of a rack or zone | [Copy placement and a voting majority](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-larger-clusters), spare capacity | Some shards may have copies in only one zone |
+| Accidental deletion | A [snapshot](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore) from before the deletion and a ledger of later valid orders | Replacing live data with the restore can lose new orders |
+| Loss of a data center | A [CCR follower](https://www.elastic.co/docs/deploy-manage/tools/cross-cluster-replication) on a separate cluster and an independent backup | The follower is read-only. Check lag and plan how to switch writes |
 
 ## Minimum setup
 
-These are the conditions the official documentation gives for a cluster that tolerates failures ([Design for resilience](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience)).
+A [resilient cluster](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience) has at least three master-eligible nodes and at least two nodes for each required role. Keep at least two copies of each ordinary shard, counting the primary. Searchable snapshot indices are an exception to this copy recommendation.
 
-- At least 3 master-eligible nodes. If one dies, the remaining two are a majority and can elect a master.
-- At least 2 nodes for each role
-- At least 2 copies of each shard (a primary and at least one replica). Searchable snapshot indices are the exception.
+In a [two-data-node cluster with a tiebreaker](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-small-clusters), all three nodes are master-eligible. Either data node must be able to become master. The independent third node only votes. Keep client traffic off it. Two nodes alone cannot guarantee an election after the loss of either node.
 
-A two-node cluster is not recommended for production. Elections need a majority, so you cannot make it survive the loss of either node. The smallest setup usable in production is 2 data nodes plus 1 master-eligible node acting as a tiebreaker. Make the tiebreaker a dedicated `voting_only` master-eligible node and do not send client requests to it ([Resilience in small clusters](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-small-clusters)).
+### The cost and risk of zero replicas
 
-### The cost and risk of 0 replicas
-
-| | 0 replicas | 1 replica |
-| --- | --- | --- |
-| Disk | 1x | 2x |
-| Indexing cost | 1x | Roughly 2x. The primary and replica do the same work |
-| One node fails | That node's shards go red. No search or indexing until the node returns or a snapshot is restored | No impact |
-| A disk fails | That shard's data is lost | No impact |
-
-0 replicas fits only data you can load again from the source and that can be unsearchable in the meantime. If you set replicas to 0 for indexing speed, keep it at 0 only during the bulk load and set it back to 1 afterward. If the problem is the storage cost of old logs, the frozen tier is better than 0 replicas. For frozen searchable snapshots, the snapshot repository acts as the copy ([Data 05](../../data/05-tiers-and-retention/)).
+With no replica, losing the only disk holding a shard means you need to reload or restore that shard. Consider this only if you can rebuild it and tolerate the gap in search coverage. One replica adds a shard copy that [receives writes](https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents). Copy count alone cannot tell you whether storage or indexing costs will double.
 
 ## Spreading across zones and racks
 
-Nodes that share power, switches or racks fail together. Group the nodes that would fail together into a zone, and configure shard copies to go one per zone ([Shard allocation awareness](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/shard-allocation-awareness)).
+Group nodes that depend on the same power supply or switch into a failure domain. This [forced awareness example](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/shard-allocation-awareness) places two copies across two zones. Label each node with its own zone and apply the same allocation rules to all master-eligible nodes.
 
 ```yaml
-# elasticsearch.yml (each node sets its own zone)
 node.attr.zone: zone-a
 cluster.routing.allocation.awareness.attributes: zone
-# To avoid piling copies onto the remaining zone when one zone fails
 cluster.routing.allocation.awareness.force.zone.values: zone-a,zone-b
 ```
 
-- With forced awareness, when one zone fails its share of replicas is left unassigned. This keeps disk and load on the remaining zone from suddenly doubling, at the cost of being yellow in the meantime.
-- Put one master-eligible node in each of three zones. With only two zones, put more master-eligible nodes in one of them or place a tiebreaker in a third location. With the same number in both zones, losing either one leaves no majority to elect a master ([Resilience in larger clusters](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-larger-clusters)).
-- Do not stretch one cluster across distant data centers. The official documentation recommends a separate cluster per data center, connected with cross-cluster search or cross-cluster replication (same page).
-- The remaining zones must be able to take the full load when one zone is lost. Normal usage has to stay low enough for that.
+Label nodes in the second zone `zone-b`. If a zone fails, these rules leave the second copy unassigned. Health is [yellow](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cluster-health) when all primaries are active but a replica is missing. Check that the surviving zone can still handle all requests.
+
+[Splitting three master-eligible nodes two to one](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-larger-clusters) leaves you without a majority if you lose the larger side. To survive either loss, put one in each zone and a voting-only tiebreaker in a third independent location. Run separate clusters in distant data centers.
 
 ## Snapshots
 
-### Snapshots, not file copies
-
-The official documentation says snapshots are the only reliable and supported backup method. You cannot restore from a copy of a node's data directory. It is not a consistent point-in-time state, and even a copy taken with the node stopped does not meet the consistency conditions across the whole cluster ([Snapshot and restore](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)).
+[Snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore) are the supported way to back up a cluster. Copying node data directories cannot guarantee cluster-wide consistency. Even a snapshot can capture different shards at different points between its start and finish. Reconcile orders with payments across that window.
 
 ### Setting frequency and retention with SLM
 
+Register a repository that can survive the loss of the cluster. For a [shared file system](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/shared-file-system-repository), mount it at the same path on all master and data nodes and configure `path.repo`. Use this [example policy](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/create-snapshots) only in a test environment where its name is free.
+
 ```console
-PUT _slm/policy/nightly
+PUT _slm/policy/orders-daily
 {
   "schedule": "0 30 1 * * ?",
-  "name": "<nightly-snap-{now/d}>",
+  "name": "<orders-{now/d}>",
   "repository": "backup-repo",
-  "config": {
-    "indices": "*",
-    "include_global_state": true
-  },
-  "retention": {
-    "expire_after": "30d",
-    "min_count": 5,
-    "max_count": 50
-  }
+  "config": { "indices": ["orders-test"], "include_global_state": false },
+  "retention": { "expire_after": "30d", "min_count": 5, "max_count": 50 }
 }
+GET _slm/stats
 ```
 
-- Snapshots are incremental. Segments already in a previous snapshot are not uploaded again, so a shorter interval costs less than you might expect.
-- If you can only afford to lose a short window, take snapshots every few hours instead of once a day. The official documentation also describes using several policies with different intervals (for example, every 30 minutes with short retention, and once a day with long retention) ([Create snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/create-snapshots)).
-- SLM uses the system clock to compute schedules and retention. Keep node clocks in sync (same page).
-- Check failures with `GET _slm/stats` and the health report's `slm` indicator. Add them to the [weekly checks in 01](../01-daily-checks/#weekly).
+This backs up just the orders index once a day. Under these [retention rules](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-slm-put-lifecycle), snapshots expire after 30 days. Keep at least five even if expired. Above 50, remove the oldest even if still within the retention period. Retention runs on a separate schedule. Synchronize node clocks and check for failures. A daily snapshot alone leaves long gaps beyond a 15-minute loss budget.
 
 ### Repositories and restore practice
 
+[Repository verification](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-verify-repository) checks for common configuration errors. Also check [snapshot status](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-get), index membership and version compatibility. [Restoring under a new name](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot) needs room for both indices. In an isolated environment, replace `SNAPSHOT_NAME` with the verified name.
+
 ```console
 POST _snapshot/backup-repo/_verify
-GET _snapshot/backup-repo/_all?verbose=false
-POST _snapshot/backup-repo/<snapshot>/_restore
+GET _snapshot/backup-repo/_all
+POST _snapshot/backup-repo/SNAPSHOT_NAME/_restore?wait_for_completion=true
 {
-  "indices": "logs-app-2026.11.01",
+  "indices": "orders-test",
+  "include_global_state": false,
+  "include_aliases": false,
   "rename_pattern": "(.+)",
   "rename_replacement": "restored-$1"
 }
+GET _cluster/health/orders-test,restored-orders-test
 ```
 
-- Put the snapshot repository in a different failure domain from the cluster. If it sits on the same storage system, you lose both together.
-- `_verify` only checks that every node can write to the repository. Whether a restore actually works, you only know by restoring.
-- Every quarter, restore one index under a different name and time it. That time is the real answer to "how fast do you need to be back."
+[Waiting for completion](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-restore) waits for primary recovery attempts to finish. Even failed attempts count as finished. Inspect `shards.failed` and run a business query against the restore. The example leaves aliases and global state out, so rehearse cutover separately.
+
+### Two order lists with the same count
+
+On a single 9.6.0 Basic node with one primary and no replicas, we indexed synthetic orders A and B. For this test we skipped the daily schedule. We [ran an SLM policy manually](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-slm-execute-lifecycle), confirmed success, added C and deleted A. We restored under a new name. Both indices were green and the amount-sorted searches had no failed shards. Which order would a cutover lose?
+
+| Same inputs in fresh containers | Before backup | Live after deletion | Restored |
+| --- | --- | --- | --- |
+| [Trial 1](https://github.com/Munsik/engineering-notes/blob/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/restore-gap/raw/run1.jsonl) | A, B | B, C | A, B |
+| [Trial 2](https://github.com/Munsik/engineering-notes/blob/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/restore-gap/raw/run2.jsonl) | A, B | B, C | A, B |
+
+Both trials returned two orders in each index. Counts differed by zero between runs at every stage. Only B appeared in both lists. Switching to the restore would recover A but lose C. Check the ledger. If the deletion was a mistake, recover just A and verify C and all order amounts. Leave A out if the deletion was intentional. This test did not measure scheduled execution or time to resume service. [Key takeaway](#key-takeaway)
 
 ## Rolling restart
 
-This is the official procedure for restarting nodes one at a time for a configuration change or upgrade ([Full cluster restart and rolling restart procedures](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures)).
+Before a [rolling restart](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures), bring disk usage below the effective low watermark. The default is 85%, subject to [headroom limits and overrides](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings). By default, replication to other nodes can begin one minute after a data node leaves. If it will return soon, limit new allocations to primaries to avoid unnecessary copies.
+
+This example assumes no previous allocation override. Under the [settings precedence rules](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cluster-put-settings), transient settings can override persistent ones. Record the original values and check the outcome of each step before proceeding.
 
 ```console
-# 1. Stop replica allocation
+GET _cluster/settings?include_defaults=true&flat_settings=true
 PUT _cluster/settings
 { "persistent": { "cluster.routing.allocation.enable": "primaries" } }
-
-# 2. If possible, stop non-essential indexing and flush
-POST _flush
-
-# 3. (Optional) Pause ML jobs
-POST _ml/set_upgrade_mode?enabled=true
-
-# 4. Stop one node, do the work, start it again and confirm it joined
-GET _cat/nodes?v
-
-# 5. Re-enable allocation
-PUT _cluster/settings
-{ "persistent": { "cluster.routing.allocation.enable": null } }
-
-# 6. Move to the next node once health is green
-GET _cat/health?v
-GET _cat/recovery?v&active_only=true
-
-# 7. When every node is done, turn off ML upgrade mode
-POST _ml/set_upgrade_mode?enabled=false
 ```
 
-Step 1 is needed because of `index.unassigned.node_left.delayed_timeout` (default 1 minute). With normal allocation, replicas can be rebuilt on eligible nodes after the delay. Rebalancing on return can add more work and extend recovery.
+1. If possible, pause nonessential indexing and run `POST _flush`. You can leave ML jobs running if other nodes can handle them. To pause them, use `POST _ml/set_upgrade_mode?enabled=true`.
+2. Restart just one node. Confirm it rejoined with `GET _cat/nodes?v`, then restore the original allocation setting. Use `null` below only if there was no previous persistent value.
 
-Common reasons a rolling restart takes a long time:
+```console
+PUT _cluster/settings
+{ "persistent": { "cluster.routing.allocation.enable": null } }
+GET _cat/health?v
+GET _cat/recovery?v&active_only=true
+```
 
-| Cause | How to check |
-| --- | --- |
-| Disk above the low watermark (85%) | The official documentation warns to get below 85% before restarting. [04](../04-disk-full/) |
-| Allocation was not stopped, or was never re-enabled | `GET _cluster/settings`. If it was not re-enabled, yellow does not clear ([02](../02-red-yellow/#fixes-by-cause)) |
-| Indexing continued, so many changes piled up during the restart | Reduce indexing and flush |
-| Recovery speed limits | The settings below |
-| Moving to the next node without waiting for green | Stopping the next node before all copies are back can turn the cluster red |
+Wait for the original setting, green health and all required copies to be active before moving on. If you enabled ML upgrade mode, run `POST _ml/set_upgrade_mode?enabled=false` after the last restart. Jobs resume from the last automatically saved model state.
 
 ### Recovery speed
 
-| Setting | Default | Notes |
+| Setting | Default | Scope |
 | --- | --- | --- |
-| `indices.recovery.max_bytes_per_sec` | 40MB/s (per node). Higher on dedicated cold and frozen nodes, depending on memory | Dynamic. Applies to each node separately, so the cluster-wide total is higher |
-| `cluster.routing.allocation.node_concurrent_recoveries` | 2 | The official documentation recommends leaving it at the default |
-| `cluster.routing.allocation.node_initial_primaries_recoveries` | 4 | How many primaries are opened from local disk after a restart. Also recommended to leave as is |
+| [`indices.recovery.max_bytes_per_sec`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-recovery-settings) | 40 MiB/s | Inbound and outbound recovery traffic per node. Dedicated cold and frozen nodes use memory-dependent defaults |
+| [`cluster.routing.allocation.node_concurrent_recoveries`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings) | 2 | Applies separately to incoming and outgoing recoveries unless a direction has its own setting |
+| `cluster.routing.allocation.node_initial_primaries_recoveries` | 4 | Concurrent primary recoveries from local disk on restart |
 
-Sources: [Index recovery settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-recovery-settings), [Cluster-level shard allocation settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings). When disk and network have headroom, raise `max_bytes_per_sec` only for the duration of the work and set it back afterward. The official documentation says setting it too high lets recovery take resources from search and indexing and, in bad cases, makes the cluster unstable.
+Elastic recommends keeping the concurrency defaults. Check disk and network headroom before raising the throughput limit. Revert if searches or indexing slow down.
 
-**Three nodes back does not mean the next restart is safe.** I restarted one of two data nodes with a separate master on local 9.6.0. With [allocation limited to primaries](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings), membership went 3 → 2 → 3. Active copies of the replicated shard went 2 → 1 → 1. Restoring allocation brought the count back to two. Both runs returned 800/800 documents just after rejoin.
+### The node returns with a copy still missing
 
-Full document coverage coexisted with 50% copy coverage, defined here as active copies divided by configured copies. Before stopping another node, verify the prior setting, green health and active copies. The processes shared a machine, so this does not establish zone resilience or recovery time. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+We rechecked the one-replica `protected` index in the [earlier 9.6.0 records](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/local-restart.json). The [script](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/restart.py) restarts one of two data nodes on a machine that also runs a master. It lifts the allocation restriction after the node rejoins. In [both rounds](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96), node counts went 3 → 2 → 3 → 3 and active copies went 2 → 1 → 1 → 2. The count was 800 documents at every stage, a difference of zero between rounds.
+
+Just after rejoining, one of two configured copies was active, or 50%. A lower share leaves fewer copies for the next failure. Even at 100%, check whether the copies share a failure domain. This test did not simulate a zone outage.
 
 ## Removing a node permanently
 
+[Decommissioning](https://www.elastic.co/docs/deploy-manage/maintenance/add-and-remove-elasticsearch-nodes) requires moving shards off the node. Check available capacity and allocation rules first. This example assumes a data-only node and no existing exclusion.
+
 ```console
-# 1. Move shards to other nodes
 PUT _cluster/settings
 { "persistent": { "cluster.routing.allocation.exclude._name": "data-4" } }
-
-# 2. Wait until the node has 0 shards
 GET _cat/allocation/data-4?v
-
-# 3. Stop the node, then clear the exclude
-PUT _cluster/settings
-{ "persistent": { "cluster.routing.allocation.exclude._name": null } }
 ```
 
-- Voting configuration exclusions are needed only when you remove half or more of the master-eligible nodes in a short time, for example removing one when only two master-eligible nodes remain. In that case call `POST _cluster/voting_config_exclusions?node_names=<name>` first, and clear it with `DELETE _cluster/voting_config_exclusions` after the node is gone ([Add and remove nodes](https://www.elastic.co/docs/deploy-manage/maintenance/add-and-remove-elasticsearch-nodes)).
-- Before stopping the node, work out whether the remaining nodes' disks can take the shards moving to them. If they cannot, the move stops at step 2.
+Check [the row for that node](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cat-allocation) for zero shards and verify relocation has finished before shutdown. If the row is missing, check the name and connectivity. After shutdown, repeat the request with `null` in place of `"data-4"` to clear the exclusion.
+
+Remove master-eligible nodes one at a time and allow the voting configuration to adjust. If half or more must leave together, first replace the placeholder in `POST _cluster/voting_config_exclusions?node_names=NODE_NAME` with their comma-separated names. Wait for success. Stop on failure. Once all targets have left, check for exclusions from other maintenance work. `DELETE _cluster/voting_config_exclusions` clears the entire list.
 
 ## Decision guide
 
-| Situation | Recommendation |
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**If a deletion reached the replica, test a restore from a snapshot taken before the deletion.**
+
+Restore into a separate environment and look up the deleted document. Revisit snapshot frequency if the restored point is too old and the recovery procedure if service resumes too late.
+
+</aside>
+
+| Decision | Evidence to keep |
 | --- | --- |
-| Production data | 1 replica, 3 master-eligible nodes, snapshots at least daily |
-| A bulk load you can repeat | 0 replicas only during the load, 1 afterward |
-| Storage cost of old logs | The frozen tier rather than 0 replicas |
-| Preparing for rack or zone failure | Allocation awareness, master-eligible nodes in three locations |
-| Preparing for data center failure | Do not stretch a cluster. One cluster per data center plus cross-cluster replication |
-| Preparing for human error | Match the snapshot interval to how much you can lose, and practice restores |
-| Rolling restarts take too long | Stop allocation, get disks below 85%, move on only after green |
-
-## References
-
-- [Design for resilience](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience)
-- [Resilience in small clusters](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-small-clusters)
-- [Shard allocation awareness](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/shard-allocation-awareness)
-- [Resilience in larger clusters](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-larger-clusters)
-- [Snapshot and restore](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)
-- [Create snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/create-snapshots)
-- [Full cluster restart and rolling restart procedures](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures)
-- [Index recovery settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-recovery-settings)
-- [Cluster-level shard allocation settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings)
-- [Add and remove nodes](https://www.elastic.co/docs/deploy-manage/maintenance/add-and-remove-elasticsearch-nodes)
+| Recover a single order | Deletion intent, original amount and later orders in the ledger |
+| Switch to a restored index | Reconciled orders and payments, elapsed time through the first successful transaction |
+| Restart another node | Original allocation setting, active copies and placement by zone |

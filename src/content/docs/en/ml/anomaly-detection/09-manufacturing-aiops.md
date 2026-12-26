@@ -1,41 +1,47 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: c9598869a7cb3678a98e6c4a9faddc53351ac72e
+translatedFrom: 41be3aa9636656934747fe9d889f344274f0161a
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
 ---
 
+Operators have stopped receiving Track-out logs from line 2, which record production completions. Before requesting an equipment interface restart, the night operator checks the manufacturing execution system (MES) ledger. Did it keep recording completions on line 2 during the gap?
+
 :::note[Scope]
-- Elasticsearch and Kibana 9.x. The Workflow examples target 9.5 and later. Differences in 9.4 are listed in [feature status](#feature-status).
-- The official documentation and API reference were rechecked in November 2026. The structure of Kibana's prebuilt jobs and alert documents comes from the main branch of [elastic/kibana](https://github.com/elastic/kibana), and workflow conventions follow the examples in [elastic/workflows](https://github.com/elastic/workflows).
-- The jobs and workflows here are a design generalized, at the industry level, from requirements that come up again and again at manufacturing sites. The example index names, field names and thresholds are design choices. The measured subset is identified below.
-- The full Workflow YAML is in [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing) in the repository.
-- The lab section before the rollout steps covers two runs of the four A2 detectors and a shortened approval flow on ECH 9.6.0.
+- The approval design targets Elasticsearch and Kibana 9.5–9.6. See [feature status](#feature-status) for version differences. Workflows is generally available, but the approval step used in the 9.6.0 test is in preview.
+- We reviewed the documentation and API reference in November 2026 and rechecked the APM detectors, workflow release stages and execution privileges on December 25. The structure of Kibana's prebuilt jobs and alert documents comes from the main branch of [elastic/kibana](https://github.com/elastic/kibana), and workflow conventions follow the examples in [elastic/workflows](https://github.com/elastic/workflows).
+- The design uses a fictional production network. Index names, field names and thresholds are illustrative. The measured subset is identified below.
+- The full Workflow YAML is in [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/anomaly-detection/manufacturing) in the repository.
+- Two jobs ran the four A2 detectors on Elastic Cloud Hosted (ECH) 9.6.0. Their results supplied the inputs for six runs of a shorter approval workflow.
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. [Elastic Workflows](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting) requires Enterprise on both deployments. Existing self-managed Platinum subscribers can renew or expand their subscriptions. New customers cannot buy that tier. (December 25, 2026)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Questions this article answers
 
-- On a factory production network (MES, equipment interfaces, databases), what should anomaly detection catch first to have the most impact?
-- Which jobs should be built on logs, APM and host metrics, and by what criteria?
-- Should `trace.id`, which links logs and traces, be an influencer? How is it different from `transaction.id`?
-- After an anomaly is detected, what can be prepared automatically before anyone opens a dashboard?
-- What has to be decided so that AI analysis results are not executed as is, but acted on only after a person decides?
-- What can go wrong when this flow goes into production, and how do you notice?
+- Which records should you compare when the Track-out count falls?
+- Should you use `trace.id` or `transaction.id` to link logs and traces?
+- Should maintenance on line 1 affect every job?
+- Once the approval step finishes, which records show whether anyone requested a restart and whether production resumed?
+
+[Article 08](../08-hands-on-lab/) uses web logs to practice reading anomaly results. This separate manufacturing example asks when to act on them.
 
 ## Problem
 
-A factory production network is an environment where every stop costs money right away. Yet real outages often start in ways that never trip a fixed threshold alert (CPU over 90%, for example).
+A rule that pages the operator only when CPU usage exceeds 90% can miss all four of these problems.
 
 - An equipment interface stops quietly without a single error log
 - A server that normally runs at 40% climbs to 75% but never reaches the threshold
 - A few exceptions never seen before start showing up right after a deployment
 - Database latency spreads into production transaction latency
 
-Anomaly detection is a tool for catching this kind of "different from usual". But detection alone does not finish the job. The person who receives the alert still has to move between Anomaly Explorer, Discover and APM to find out what else is unusual, which request is behind it, and whether action is needed.
+Pick a time window in Anomaly Explorer and look up the equipment receiver logs in Discover. In the application performance monitoring (APM) view, check how far the request got through the services.
 
-This article connects detection → alert → Workflow → first-pass AI analysis → human judgment → follow-up into one flow, and records the design decisions made along the way.
+In this design, Elastic Workflows gathers the records and AI summarizes them. Agree on the limits of automation with the plant supervisor first. The operations API in the diagram takes restart requests.
 
 ```mermaid
 ---
@@ -66,41 +72,41 @@ flowchart LR
   SLACK --> HUMAN(["On-call operator"])
   HUMAN -- "waitForInput response" --> WF
   WF -- "planned downtime" --> CAL["ML calendar"]
-  CAL -. "period excluded from training and results" .-> ML
+  CAL -. "bucket score 0 by default" .-> ML
   WF -- "after waitForApproval" --> OPS["Action API"]
 ```
 
 ## Representative scenarios
 
-| # | Situation | Why the old approach falls short | Jobs that catch it | After automation |
+| # | Situation | What an alert can miss | Jobs to inspect | Operator checks |
 | --- | --- | --- | --- | --- |
-| 1 | Friday 22:00, the receiving thread of the line 2 equipment interface stops. Process, CPU and memory are normal, no ERROR logs. Only the next morning does someone notice zero Track-outs for 9 hours | Error and threshold alerts only see "something happened". They cannot see "something that should arrive did not". | L3, A2 (count drop), H6 | AI classifies it as "line stop risk" and asks the on-call operator to decide. |
-| 2 | Right after a deployment, one Track-in request for a particular lot keeps retrying on a DB lock. Thousands of identical WARNs in 15 minutes, and a `LockTimeoutException` never seen before in APM | A log volume alert fires, but telling a full outage from a single bad request means digging through logs by hand. | L1, A3 | The same value shows up in the `trace.id` influencer of both jobs, and AI classifies it as a "single request problem", so nobody is woken up. |
-| 3 | 10:00, database storage slows down. Ten minutes later, average Track-in response goes from 0.3 to 2 seconds, and iowait rises on the DB server | Alerts fire separately on each screen, which slows down finding the cause. | A4, A2, H3 | The overall score confirms "simultaneous anomalies across areas", and AI lays out the order of symptoms (dependency → transaction → host). |
-| 4 | Memory on one of 12 AP servers rises 2% every day and hits OOM two weeks later | No signal until a fixed threshold is reached. | H1, H5 | Both the per-host baseline and the peer comparison catch it. |
+| 1 | Friday 22:00, the receiving thread of the line 2 equipment interface stops. Process, CPU and memory are normal, no ERROR logs. Only the next morning does someone notice zero Track-outs for 9 hours | Error counts and high CPU thresholds can miss a stalled receiver. | L3, A2 (Track-out count per service), H6 | If the MES ledger shows completions on line 2, investigate collection first. |
+| 2 | Right after a deployment, one Track-in request for a particular lot keeps retrying on a DB lock. Thousands of identical WARNs in 15 minutes, and a `LockTimeoutException` never seen before in APM | A log volume alert fires, but telling a full outage from a single bad request means digging through logs by hand. | L1, A3 | If both jobs identify the same `trace.id`, check failures on other requests before treating the issue as isolated. |
+| 3 | 10:00, database storage slows down. Ten minutes later, average Track-in response goes from 0.3 to 2 seconds, and iowait rises on the DB server | Alerts fire separately on each screen, which slows down finding the cause. | A4, A2, H3 | Use the overall score to select a window, then compare timestamps across jobs. |
+| 4 | Memory on one of 12 AP servers rises 2% every day and hits OOM two weeks later | No signal until a fixed threshold is reached. | H1, H5 | Check the host trend and compare it with peers. The model may learn a gradual rise as normal. |
 
 ## Decision log
 
-The decisions in this article are collected here first. The reasoning for each is in the linked section. When a "revisit when" condition comes up, review that decision again.
+For a stalled receiver with normal CPU usage, start with count drops. If maintenance affects only one line, check the calendar scope in row 16 first.
 
 | # | Decision | Options | Choice in this article | Why | Revisit when |
 | --- | --- | --- | --- | --- | --- |
-| 1 | What to detect first | Resource spikes / error spikes / count drops | Count drops (`low_count`) first | In a factory, the outages that "stop quietly" are the most expensive. Other detection only works if data keeps arriving. | Collection is already monitored separately |
+| 1 | What to detect first | Resource spikes / error spikes / count drops | Count drops (`low_count`) first | Track-out reports can stop without any error logs. | Collection is already monitored separately |
 | 2 | How to pass utilization | Raw ratio / integer % with a runtime field / ingest pipeline | Integer % with a runtime field | Takes effect immediately without touching the source index. [Converting utilization](#converting-utilization) | Use an ingest pipeline if dashboards and alerts need the same % field too |
 | 3 | How to split jobs | One large job / by area / by role | Split by area and server role, then group them | Each job can have its own bucket span, datafeed and memory limit, and groups let calendars and rules apply all at once. [Article 01](../01-job-design/#decision-guide) | Split further when one job's memory reaches its limit |
 | 4 | Bucket span | 5m / 15m / 1h | 15m | Balances detection delay against noise. Elastic APM's prebuilt jobs also use 15m. [Article 02](../02-bucket-span-and-data/#bucket-span) | Consider 5m for jobs that must catch a line stop within 5 minutes (such as L3) |
-| 5 | Key linking logs and traces | None / `trace.id` / `transaction.id` | `trace.id`, only on per-event jobs (L1, A3) | One value ties together causes that cross service boundaries. Jobs with aggregated input do not have the field at all. [Influencers and correlation](#influencers-and-correlation) | Use `transaction.id` if a single trace can run for hours |
+| 5 | Key linking logs and traces | None / `trace.id` / `transaction.id` | `trace.id`, only on per-event jobs (L1, A3) | Follow a request across services. Jobs with aggregated input do not have the field at all. [Influencers and correlation](#influencers-and-correlation) | Use `transaction.id` if a single trace can run for hours |
 | 6 | Alert result type | Bucket / Record / Influencer | Bucket | The anomaly detection rule creates only one alert per run and includes the top records and influencers. The workflow looks up the cause entity in the results index again. [Step 1](#step-1-anomaly-detection-rule) | A different approach is needed if separate alerts per entity are required |
-| 7 | Which alerts to pass to the workflow | Batched / one per alert | One per alert, status new | When one run handles one anomaly, analysis, Case and approval line up one to one. It is also less likely to hit step output size limits. [Execution unit and size](#execution-unit-and-size) | When many jobs become unusual at once and the number of runs becomes a burden |
-| 8 | How far to use AI | None / classification and summary (`ai.prompt`) / agent investigation (`ai.agent`) / automatic action | Classification and summary with `ai.prompt` | The workflow collects the evidence itself and passes it in, so results are reproducible and cost and time are predictable. [Step 4](#step-4-first-pass-ai-analysis) | Once classification is stable and deeper investigation is needed, `ai.agent` |
+| 7 | Which alerts to pass to the workflow | Batched / one per alert | One per alert, status new | Match the analysis, Case and approval decision to each alert. [Execution unit and size](#execution-unit-and-size) | When many jobs become unusual at once and the number of runs becomes a burden |
+| 8 | How far to use AI | None / classification and summary (`ai.prompt`) / agent investigation (`ai.agent`) / automatic action | Classification and summary with `ai.prompt` | Operators can check the evidence collected by the workflow separately from the AI interpretation. [Step 4](#step-4-first-pass-ai-analysis) | Once classification is stable and deeper investigation is needed, `ai.agent` |
 | 9 | If AI fails | Fail the workflow / continue | Continue and hand it to a person as `needs_review` | An AI outage must not bury the detection itself. [Step 4](#step-4-first-pass-ai-analysis) | None |
-| 10 | Whom to call, and when | Always / based on AI classification / never | Only when AI classifies it as `service_degradation`, `line_stop_risk` or `needs_review` | Reduces alert fatigue but still hands anything unclear to a person. [Steps 6 to 9](#steps-6-to-9-branching-human-judgment-follow-up) | Call every time if AI classifications and human decisions often disagree |
-| 11 | How to get a decision | `waitForInput` / `waitForApproval` | `waitForInput` for the decision, `waitForApproval` only for high-impact actions | The decision has four options and needs a note and an end time. For actions that only need yes or no, approval is simpler. | On 9.4, use `waitForInput` for approvals too |
+| 10 | Whom to call, and when | Always / based on AI classification / never | Only when AI classifies it as `service_degradation`, `line_stop_risk` or `needs_review` | Pages people less often but still hands anything unclear to a person. [Steps 6 to 9](#steps-6-to-9-branching-human-judgment-follow-up) | Call every time if AI classifications and human decisions often disagree |
+| 11 | How to get a decision | `waitForInput` / `waitForApproval` | `waitForInput` for the decision, `waitForApproval` only for high-impact actions | The decision has four options and needs a note and an end time. For actions that only need yes or no, approval is simpler. | On 9.4, hold the restart until you verify the approver and device |
 | 12 | Send approval links outside Kibana? | Slack links / inside Kibana only | Decision requests go to Slack, approval responses happen only inside Kibana | External response links can be clicked without signing in, and the official documentation advises against using them for high-impact actions. | Steps that only need a notification |
 | 13 | If nobody responds | Wait forever / fail after a timeout | Decision 4h, approval 1h, whole run 8h | Keeps waiting runs from piling up. Failures are reported by a separate workflow. [When nobody responds](#when-nobody-responds) | Adjust to the shift schedule |
-| 14 | Whose privileges it runs with | A personal account / a service account | Save the rule with a service account | An alert workflow runs with the privileges of the user who last saved the rule. [Permissions](#permissions) | Save the rule again when the owner or privileges change |
+| 14 | Execution identity | Rule editor / assigned service account | Save the rule as an operations user in this example | Without an assigned service account, an alert run uses the privileges of the last user to save the rule. [Permissions](#permissions) | Verify the execution identity when ownership or roles change |
 | 15 | Concurrency limit | None / per job / global | None | With a concurrency limit on a workflow that waits for human responses, the next alert can be delayed or dropped depending on how waiting runs are counted. [Concurrency](#concurrency) | When the same job alerts repeatedly at short intervals |
-| 16 | Feed human decisions back into ML? | No / add calendar events automatically / change rules automatically | Calendars automatically, rules by people in a weekly review | A calendar is a time-bound exception and easy to undo, while a custom rule permanently changes what is detected. | None |
+| 16 | Record downtime | Shared or dedicated calendar | Use the shared calendar only when all targets stop | A line name in the description does not narrow the scope. | Hold the shared update during partial maintenance |
 
 ## Overall design
 
@@ -155,7 +161,7 @@ The JSON bodies have no comments, so they can be pasted into Kibana Dev Tools as
 
 ### Converting utilization
 
-CPU, memory and disk utilization are stored in the source as ratios between 0 and 1, such as `0.8123`. In the field, people often want results and alerts to show an integer percentage like `81`, so a runtime field in the datafeed **converts the value to an integer between 0 and 100 before analysis**. It rounds at the first decimal place, so `0.8123` becomes `81` and `0.8150` becomes `82`. The source index does not change ([runtime fields in datafeeds](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-transform)).
+CPU, memory and disk utilization are stored in the source as ratios between 0 and 1, such as `0.8123`. To display whole percentages in these results and alerts, a runtime field in the datafeed **converts the value to an integer between 0 and 100 before analysis**. It rounds at the first decimal place, so `0.8123` becomes `81` and `0.8150` becomes `82`. The source index does not change ([runtime fields in datafeeds](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-transform)).
 
 ```java
 if (!doc.containsKey('SOURCE_FIELD') || doc['SOURCE_FIELD'].size() == 0) { return; }
@@ -170,25 +176,26 @@ emit(Math.round(v * 100.0));
 GET metrics-system.memory-*/_mapping/field/system.memory.actual.used.pct
 ```
 
-- After conversion to integers, changes smaller than one percentage point do not show up in the value. That is enough resolution for utilization anomalies, and small wobbles in the low range are filtered out by [result filters](#result-filters).
+- **A change from 81 to 82 on screen can represent much less than a percentage point.** In [two Elasticsearch 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/rounding), `0.8144` and `0.8145` both rounded to 81 percent from a `double`. With a scaling factor of 1,000, the `scaled_float` doc values were 0.814 and 0.815. They rounded to 81 and 82 even though the inputs differed by only 0.01 percentage points.
+- A larger difference of 0.09 percentage points between 0.8123 and 0.8132 left both at 81. If small changes matter for a machine, retain the original precision for analysis and round only for display. This test did not measure anomaly scores or how many false positives the [result filters](#result-filters) prevent.
 - Metric functions only ignore values that cannot be converted to double, so a `long` runtime field is analyzed as is ([metric functions](https://www.elastic.co/docs/reference/machine-learning/ml-metric-functions)).
 
 ### Influencers and correlation
 
-An influencer is a field that tells you which entity an anomaly is about ([article 01](../01-job-design/#influencers)). Influencer values that contributed to an anomaly are stored in the `influencers` array of the record result ([get records API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)). So you can filter on those values in Anomaly Explorer, or put them in a custom URL that jumps straight to Discover or APM ([custom URLs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-url)).
+An influencer helps identify which entities contributed to an anomaly ([article 01](../01-job-design/#influencers)). Influencer values that contributed to an anomaly are stored in the `influencers` array of the record result ([get records API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)). So you can filter on those values in Anomaly Explorer, or put them in a custom URL that jumps straight to Discover or APM ([custom URLs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-url)).
 
-With log correlation turned on in the APM agent, logs and traces both carry `trace.id` and `transaction.id`. The first decision is which of the two to use as an influencer.
+After enabling log correlation in the APM agent, check that the logs contain `trace.id` and `transaction.id`.
 
 | Aspect | `trace.id` | `transaction.id` |
 | --- | --- | --- |
 | Scope | The whole path of one request across several services ([Traces](https://www.elastic.co/docs/solutions/observability/apm/traces)) | The top-level unit of work within one service: request handling, a batch, a background job ([Transactions](https://www.elastic.co/docs/solutions/observability/apm/transactions)) |
 | Across services | Ties logs and errors from the MES AP, the DB integration service and the equipment interface service together with one value. | Each service has its own value, so the same request is split by service. |
-| Within one service | Mostly one to one with transaction.id. | Mostly one to one with trace.id. |
+| Within one service | One to one with transaction.id when each request is handled as one transaction. | One to one with trace.id when each request is handled as one transaction. |
 | Investigation screen | APM shows the whole call flow (waterfall) right away. | Shows one transaction of that service. |
 
-This article uses `trace.id`. When an upstream service keeps retrying, as in scenario 2, errors in the downstream service pile up under the same trace.id, so the same value shows up as a cause in both the log job (L1) and the error job (A3). With transaction.id, that link breaks at each service. Within one service, the two values carry almost the same information, so adding both only doubles the memory.
+In scenario 2, use `trace.id` to connect L1 logs to A3 errors when retries share a trace. A trace can span several transactions. Compare timestamps and `transaction.id` values to identify the attempt that failed.
 
-However, if one trace spans many transactions over several hours, as in schedulers or message-based processing, trace.id covers too much. In middleware segments that do not propagate trace context, the trace breaks and starts again ([Traces](https://www.elastic.co/docs/solutions/observability/apm/traces)), so the two values end up practically the same. Check the actual structure with the query below before deciding.
+For a batch that runs for hours, narrow the search to one transaction. If middleware drops the trace context, the next service may start a new trace ([Traces](https://www.elastic.co/docs/solutions/observability/apm/traces)). Check the IDs by service with the query below.
 
 ```sql
 FROM logs-mes-*, traces-apm*
@@ -210,12 +217,12 @@ flowchart TD
 
 | Handling | Jobs | How | Why |
 | --- | --- | --- | --- |
-| Included as an influencer | L1 W/E log patterns, A3 APM error groups | Set `trace.id` | They analyze one log line or one error at a time. Only W/E logs and errors are in scope, so volume is small and the cost stays under control. |
+| Included as an influencer | L1 W/E log patterns, A3 APM error groups | Set `trace.id` | They analyze one log line or one error at a time. Estimate memory from the number of distinct IDs per 15 minutes. |
 | Linked by query | All host jobs, L2, L3, A2, A4 | Look up trace.id for the anomaly period separately ([ES\|QL](#finding-traceid-values-in-the-anomaly-period)) | A2 and A4 use APM metrics pre-aggregated per minute, which have no trace.id ([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)). A job with aggregated input cannot analyze influencers that are not in the aggregation results ([aggregations](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation)). |
 
-Know how the trace.id influencer behaves, too.
+These limits affect which `trace.id` values you see in the results.
 
-- An influencer score is set by checking whether the bucket is still unusual after removing data with a given value, and only statistically meaningful values remain in the results ([View the results](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results), [article 04](../04-reading-results/)). When one request caused most of the anomaly, its trace.id appears. In an outage spread evenly across many requests, it may be empty. That is why the custom URLs always include a link that works regardless, alongside the trace.id link.
+- An influencer score is set by checking whether the bucket is still unusual after removing data with a given value, and only statistically meaningful values remain in the results ([View the results](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results), [article 04](../04-reading-results/)). A `trace.id` in the results gives you a request to investigate. Check its spans and logs before attributing the incident to it. If no trace stands out, start with the service and time range.
 - The more distinct influencer values in a bucket, the more memory it takes ([anomaly detection at scale](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)). [Estimate memory](#memory-estimates) before creating the job.
 - The guidance says three influencers are usually enough ([Run a job](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)), but L1 and A3 have four. These two jobs are the exception.
 
@@ -242,7 +249,7 @@ Know how the trace.id influencer behaves, too.
 
 ### Result filters
 
-Results that are statistically unusual but meaningless in operations are filtered out with custom rules. CPU going from its usual 5% to 15% is statistically unusual but needs no action. Elastic's prebuilt jobs do the same thing, excluding iowait below 0.25 and disk below 0.75 from results ([metricbeat_system_ecs](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml)). The thresholds in this article are examples. Rule types and behavior are covered in [article 05](../05-noise-and-exceptions/#custom-rules).
+A CPU increase from 5% to 15% alone cannot tell you whether to stop a job. Check queue depth and latency over the same interval. In Kibana 9.6.0 the [CPU iowait job](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json) skips results when the actual `high_mean` falls below 0.25. The [filesystem usage job](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/max_disk_utilization_ecs.json) skips results when the actual `max` falls below 0.75. Both thresholds belong to specific jobs. Test exceptions against your latency objective using the [rules in 05](../05-noise-and-exceptions/#custom-rules).
 
 ### Training period and planned downtime
 
@@ -253,9 +260,9 @@ Results that are statistically unusual but meaningless in operations are filtere
 
 ### H1. Memory utilization `mes-host-memory-pct`
 
-**Why** (scenario 4): Memory leaks, runaway batches and cache misconfiguration lead to service slowdowns and OOM. Normal utilization differs from server to server, so a fixed threshold rarely catches them early.
+In scenario 4, check whether memory usage rose on the affected server before it rose on its peers.
 
-**What**: `high_mean` watches for the 15-minute average staying higher than usual, and `max` watches for short peaks within 15 minutes. The official documentation also has an example with both functions in one job ([metric functions](https://www.elastic.co/docs/reference/machine-learning/ml-metric-functions)). `max` also flags low values, so a result filter removes the low range.
+`high_mean` watches for the 15-minute average staying higher than usual, and `max` watches for short peaks within 15 minutes. The official documentation also has an example with both functions in one job ([metric functions](https://www.elastic.co/docs/reference/machine-learning/ml-metric-functions)). `max` also flags low values, so a result filter removes the low range.
 
 ```json
 PUT _ml/anomaly_detectors/mes-host-memory-pct
@@ -314,9 +321,9 @@ PUT _ml/anomaly_detectors/mes-host-memory-pct
 
 ### H2. CPU utilization `mes-host-cpu-pct`
 
-**Why**: Lot processing, schedulers and report batches have clear time-of-day patterns. Judging by "higher than usual for this time of day" reduces false positives.
+When lot processing overlaps with a reporting job, compare CPU usage at the same time on the same day of the week.
 
-**What**: `system.cpu.total.norm.pct` is the share of CPU in use, excluding Idle and IOWait, normalized by the number of cores ([Host metrics](https://www.elastic.co/docs/reference/observability/observability-host-metrics)).
+`system.cpu.total.norm.pct` is the share of CPU in use, excluding Idle and IOWait, normalized by the number of cores ([Host metrics](https://www.elastic.co/docs/reference/observability/observability-host-metrics)).
 
 ```json
 PUT _ml/anomaly_detectors/mes-host-cpu-pct
@@ -372,9 +379,9 @@ PUT _ml/anomaly_detectors/mes-host-cpu-pct
 
 ### H3. CPU iowait `mes-host-iowait-pct`
 
-**Why** (scenario 3): On MES database servers and file-based interface servers, iowait rises before CPU utilization does.
+In scenario 3, compare the rise in I/O wait (iowait) on the database server with the onset of Track-in latency.
 
-**What**: The same structure as Elastic's prebuilt job `high_mean_cpu_iowait_ecs` ([Metricbeat prebuilt jobs](https://www.elastic.co/docs/reference/machine-learning/ootb-ml-jobs-metricbeat)). To show a percentage, it uses `system.cpu.iowait.norm.pct`, which is normalized by the number of cores.
+This job follows the structure of Elastic's prebuilt job `high_mean_cpu_iowait_ecs` ([Metricbeat prebuilt jobs](https://www.elastic.co/docs/reference/machine-learning/ootb-ml-jobs-metricbeat)). To show a percentage, it uses `system.cpu.iowait.norm.pct`, which is normalized by the number of cores.
 
 ```json
 PUT _ml/anomaly_detectors/mes-host-iowait-pct
@@ -427,9 +434,9 @@ emit(Math.round(v * 100.0));
 
 ### H4. Disk utilization `mes-host-disk-used-pct`
 
-**Why**: Catches disks filling up in a short time because of runaway logs, dump files or failed archiving.
+When logs or dump files grow rapidly, check which mount point fills up first.
 
-**What**: The same structure as Elastic's prebuilt job `max_disk_utilization_ecs`, with a split by mount point added. A slowly rising trend can be learned by the model as the new normal, so manage capacity together with fixed threshold alerts or forecasts ([forecasting capacity trends in article 07](../07-scenarios/#forecasting-capacity-trends)).
+This job follows the structure of Elastic's prebuilt job `max_disk_utilization_ecs`, with a split by mount point added. A slowly rising trend can be learned by the model as the new normal, so manage capacity together with fixed threshold alerts or forecasts ([forecasting capacity trends in article 07](../07-scenarios/#forecasting-capacity-trends)).
 
 ```json
 PUT _ml/anomaly_detectors/mes-host-disk-used-pct
@@ -480,9 +487,9 @@ PUT _ml/anomaly_detectors/mes-host-disk-used-pct
 
 ### H5. A machine that differs from its peers `mes-host-peer-outlier`
 
-**Why** (scenario 4): When one of several load-balanced AP servers or identical line PCs behaves differently, a configuration difference, skewed sessions or a problem with a particular equipment interface is the likely cause. A per-host baseline learns "a machine that always runs high" as normal, and this job fills that gap.
+A server that always runs hot may look normal against its own history. In scenario 4, compare it with peers, then check configuration and session distribution.
 
-**What**: Population analysis compares each server with the typical behavior of servers in the same role. Use it when each role has 10 or more machines ([article 01](../01-job-design/#partition-by-over)).
+This design uses population analysis for groups of at least ten machines with the same role ([article 01](../01-job-design/#partition-by-over)).
 
 ```json
 PUT _ml/anomaly_detectors/mes-host-peer-outlier
@@ -542,9 +549,9 @@ PUT _ml/anomaly_detectors/mes-host-peer-outlier
 
 ### H6. Collection gaps `mes-host-telemetry-gap`
 
-**Why** (scenario 1): In a factory, data not arriving is often the most important signal of all. Without data, the other host jobs cannot detect anything.
+In scenario 1, a normal CPU reading tells you little about the current state if it predates the last Track-out.
 
-**What**: `low_count` watches for sharp drops in the number of metrics documents per host ([count functions](https://www.elastic.co/docs/reference/machine-learning/ml-count-functions)). A decommissioned host can keep showing up as an anomaly for the model prune window (30 days by default) ([create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)), so it is excluded with a filter list.
+`low_count` watches for sharp drops in the number of metrics documents per host ([count functions](https://www.elastic.co/docs/reference/machine-learning/ml-count-functions)). A decommissioned host can keep showing up as an anomaly for the model prune window (30 days by default) ([create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)), so it is excluded with a filter list.
 
 ```json
 PUT _ml/filters/mes_retired_hosts
@@ -597,9 +604,9 @@ POST _ml/filters/mes_retired_hosts/_update
 
 ### L1. W/E log patterns `mes-log-we-patterns`
 
-**Why** (scenario 2): Most MES logs are repetitive messages generated by the system. "The same error pattern more often than usual" and "an error pattern never seen before" are the most useful early signs of an outage.
+In scenario 2, thousands of repeated warnings can obscure a new error. Check frequency spikes and rare patterns separately.
 
-**What**
+
 - Watches `high_count` (spikes) and `rare` (new or rare patterns) per category (`mlcategory`), which groups similar messages ([categorization](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-categories)).
 - Like Kibana's prebuilt Logs job, it builds categories separately per module (`event.dataset`) and drops modules that do not categorize well with `stop_on_warn` ([logs_ui_categories](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/logs_ui_categories/ml), [article 07](../07-scenarios/#spikes-in-log-message-patterns)).
 - Values that change every time, such as lot IDs, must be removed with `categorization_filters`, or categories multiply for no reason. The regular expressions are examples.
@@ -657,9 +664,9 @@ PUT _ml/anomaly_detectors/mes-log-we-patterns
 
 ### L2. Log volume per service and level `mes-log-rate-by-level`
 
-**Why**: Log volume itself tells you about health. A sharp drop in INFO means processing has stopped, zero logs from a service means the process is down, and a growing share of ERROR means quality is degrading.
+If INFO logs stop, compare other log levels for that service with H6 collection records. Even a gap across every level can reflect either a collection delay or a process exit.
 
-**What**: Only counts are needed, so the data is pre-aggregated with a composite aggregation ([aggregations](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation), [article 02](../02-bucket-span-and-data/#sparse-data-and-aggregated-input)). A drop in W/E levels is good news, so they are excluded from drop detection. The `frequency` of a datafeed with aggregated input must be divisible by the date_histogram interval ([create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)).
+Only counts are needed, so the data is pre-aggregated with a composite aggregation ([aggregations](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation), [article 02](../02-bucket-span-and-data/#sparse-data-and-aggregated-input)). This configuration excludes drops in W/E counts. Check throughput before concluding that errors have subsided. The `frequency` of a datafeed with aggregated input must be divisible by the date_histogram interval ([create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)).
 
 ```json
 PUT _ml/filters/mes_warn_error_levels
@@ -728,9 +735,9 @@ PUT _ml/anomaly_detectors/mes-log-rate-by-level
 
 ### L3. Key INFO messages stopping `mes-log-heartbeat-drop`
 
-**Why** (scenario 1): When messages that appear steadily during normal operation, such as "Track-out completed" or "Heartbeat received", stop, the line or the equipment interface has stopped. This is the most reliable way to catch outages that stop quietly without errors.
+A collection delay can hide Track-out messages while the line keeps running. Compare the MES production ledger, equipment messages and host telemetry (H6) for the same 15 minutes. If the ledger still shows new completions, hold the restart and check log delivery first.
 
-**What**: Select only those messages and run `low_count` per piece of equipment. Register shift breaks and PM in a calendar.
+This `low_count` detector counts both message types together for each machine. Continued heartbeats can mask a loss of Track-out messages. Use separate jobs if each stream must be checked independently.
 
 ```json
 PUT _ml/anomaly_detectors/mes-log-heartbeat-drop
@@ -772,13 +779,29 @@ PUT _ml/anomaly_detectors/mes-log-heartbeat-drop
 
 - In Kibana **Applications**, go to **Anomaly detection** → **Create Job** → choose the environment. One job is created per environment, and it starts training on the most recent four weeks of data ([APM and ML](https://www.elastic.co/docs/solutions/observability/apm/machine-learning)).
 - Service health indicators appear only for transaction types `request` and `page-load`.
-- The transaction count drop (low count) detector is included in APM jobs created from Elastic Stack 9.6 (GA). Jobs created earlier do not have it, and adding it means deleting and recreating the environment's APM job (existing results and models are lost). Closing it is not enough. After recreating it, select low transaction count under **Detector types** in each existing APM anomaly rule and save, or no alert fires. On 9.5 and earlier, or if recreating the job is hard, A2 fills the gap ([Detect low transaction counts](https://www.elastic.co/docs/solutions/observability/apm/machine-learning#apm-ml-low-transaction-count)).
+- New APM transaction jobs include the `low_count` detector as of Elastic Stack 9.6 (GA). Upgrading leaves existing jobs unchanged. Check `analysis_config.detectors` first. Keep the job if the detector is present. Adding it to an environment that lacks it requires deleting and recreating the job, which discards its history and model. In each existing APM anomaly rule that should alert on drops, select low transaction count under **Detector types** and save. On 9.5 or earlier, or if you need to preserve the model, investigate key transactions separately with A2 below ([Detect low transaction counts](https://www.elastic.co/docs/solutions/observability/apm/machine-learning#apm-ml-low-transaction-count)).
 
 ### A2. Key MES transactions `mes-apm-key-tx`
 
-**Why** (scenarios 1 and 3): Transactions tied directly to production, such as Track-in, Track-out and Lot Start, must not get lost in the service average.
+In scenarios 1 and 3, A2 tracks Track-in, Track-out and Lot Start separately for each service. The [`composite` aggregation](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-composite-aggregation) below groups APM metric documents by minute, `service.name` and `transaction.name`. If both lines use `mes-core` for `TrackOut`, an increase on line 1 can mask a drop on line 2.
 
-**What**: Applies the four detectors of Elastic APM's prebuilt job (latency, throughput, failure rate, count drop) per transaction name ([apm_transaction](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/apm_transaction/ml), [article 07](../07-scenarios/#four-core-apm-service-metrics)). The source is APM transaction metrics pre-aggregated per minute, and latency is in microseconds. When the number of transaction names exceeds the APM Server limit, the excess is grouped as `_other` ([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)), so first check that the key transaction names are kept as they are.
+**Check line 2 even if A2 raises no alert for a drop in volume.** Compare line 2 completions in the MES ledger with `TRACK_OUT COMPLETED` messages for the same 15 minutes. Filter the raw logs by the machine’s `labels.eqp_id` and the completion message because L3 also counts heartbeats for that machine.
+
+In a [synthetic test of the grouping keys](https://github.com/Munsik/engineering-notes/tree/4cf6815698da8f344f784ed2fb2b49beec938d00/labs/editorial-103/lines-and-handlers), each document represented one completion. We assigned one completion per minute to each line for 15 minutes. Relabeling every line 2 record as line 1 reduced the line 2 count from 15 to 0. Grouping by minute, service and transaction still showed two completions every minute. Both runs on an Elasticsearch 9.6.0 trial gave the same result. We tested aggregation only, without stopping production or running an ML job.
+
+This job applies the four detectors of Elastic APM's prebuilt job (latency, throughput, failure rate, count drop) per transaction name ([apm_transaction](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/apm_transaction/ml), [article 07](../07-scenarios/#four-core-apm-service-metrics)). The source is APM transaction metrics pre-aggregated per minute, and latency is in microseconds. When the number of transaction names exceeds the APM Server limit, the excess is grouped as `_other` ([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)), so first check that the key transaction names are kept as they are.
+
+For each service and transaction name, the `bucket_script` divides failures by successes plus failures each minute and reports a percentage. It excludes `unknown` outcomes and documents without an outcome. When the denominator is zero, the script returns zero even though the rate is undefined.
+
+To check the denominator, follow the [`_count` paths](https://www.elastic.co/docs/reference/aggregations/pipeline) in the `bucket_script` below. The path `error_count>_count` reads the failure bucket’s `doc_count`. Despite its name, `actual_error_count` uses [`value_count`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation) to count values of `event.outcome`. The script never reads that metric.
+
+A summary document contributes its [`_doc_count`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-doc-count-field) to the bucket, or 1 if the field is absent. Before reporting the percentage of requests that failed, check that each document covers a single outcome and that its count matches the number of requests it represents.
+
+[We isolated the rate calculation on an Elasticsearch 9.6.0 trial](https://github.com/Munsik/engineering-notes/blob/7bc4d8445d27ec9348af8d4511ab7f31762d1642/labs/editorial-103/weights-and-windows/compare.py). One failure document represented one request and one success document represented nine. We swapped the counts, then restored them. In both runs, the failure field still had one value while the failure rate went from 10% to 90% and back to 10%. These two synthetic documents can’t tell you whether your APM data preserves request counts. Compare the totals with the source records.
+
+A [separate test of this formula on two Elasticsearch 9.6.0 nodes](https://github.com/Munsik/engineering-notes/tree/f95f59832597db5931dca9d899a0a9f044f76af4/labs/editorial-103/pipeline-and-outcomes) used two synthetic documents from line 2. With two successes, 0/2 gave 0%. Setting both outcomes to `unknown` for the same IDs left 0/0, yet the script still returned zero. One failure and one success gave 50%. Restoring both successes gave 0% again. Both runs agreed. Check the source counts for successes, failures and unknown outcomes before declaring the service healthy.
+
+A simple average gives quiet minutes the same weight as busy ones. In [a separate synthetic test](https://github.com/Munsik/engineering-notes/blob/2df7877487338cc697b3b181bab662732e551894/labs/editorial-103/versions-and-rates/compare.py), we aggregated 103 requests of one transaction type twice in Elasticsearch 9.6.0. One request failed each minute for four minutes. All nine requests per minute succeeded over the next eleven minutes. In both runs the mean of the per-minute failure rates was 26.67% (4/15), while 3.88% of requests failed (4/103). Only the first measure exceeded 20%. For a request-based decision, divide total failures by total requests with known outcomes over the same interval. This comparison did not run an ML job.
 
 ```json
 PUT _ml/anomaly_detectors/mes-apm-key-tx
@@ -874,9 +897,9 @@ PUT _ml/anomaly_detectors/mes-apm-key-tx
 
 ### A3. APM error groups `mes-apm-error-groups`
 
-**Why** (scenario 2): Exceptions never seen before that appear right after a deployment or an equipment interface change are often the last warning before an outage.
+In scenario 2, check whether the error group existed before deployment.
 
-**What**: APM errors of the same kind are grouped by `error.grouping_key` ([APM errors](https://www.elastic.co/docs/solutions/observability/apm/errors)). `high_count` watches for spikes and `rare` for error groups never seen before. With `trace.id` as an influencer, if the same trace.id also appears in L1, you know the logs and the error came from the same request.
+APM error documents contain `error.grouping_key` and `error.grouping_name` ([APM errors](https://www.elastic.co/docs/solutions/observability/apm/errors)). For each key, use `high_count` for spikes and `rare` for uncommon groups. If L1 and A3 share a `trace.id`, inspect the trace for failed calls and retries.
 
 ```json
 PUT _ml/anomaly_detectors/mes-apm-error-groups
@@ -927,9 +950,9 @@ PUT _ml/anomaly_detectors/mes-apm-error-groups
 
 ### A4. DB and external interface call latency `mes-apm-dependency-latency`
 
-**Why** (scenario 3): MES latency often starts in downstream dependencies such as the database or the equipment interface rather than in the application.
+When MES responses slow down as in scenario 3, compare call times for the database and the equipment interface.
 
-**What**: APM aggregates call counts and total response time per call destination of each service, per minute ([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)). The job calculates average call latency (ms) from these and analyzes it.
+APM aggregates call counts and total response time per call destination of each service, per minute ([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)). The job calculates average call latency (ms) from these and analyzes it.
 
 ```json
 PUT _ml/anomaly_detectors/mes-apm-dependency-latency
@@ -1000,7 +1023,7 @@ PUT _ml/anomaly_detectors/mes-apm-dependency-latency
 
 ### Simultaneous anomalies across areas: overall score
 
-The overall buckets API averages the top `top_n` of each job's highest bucket scores. With `top_n: 2`, the score is high only when two or more areas are unusual at the same time ([overall buckets API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-overall-buckets), [article 06](../06-operations/#viewing-split-jobs-together)). The workflow later in this article also uses this value as evidence for the AI analysis.
+The overall buckets API takes the highest bucket score for each job and averages the top `top_n` scores ([overall buckets API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-overall-buckets), [article 06](../06-operations/#viewing-split-jobs-together)). With `top_n: 2`, both jobs could be APM jobs. Check the job IDs and time windows before concluding that an incident spans multiple areas.
 
 ```json
 POST _ml/anomaly_detectors/mes-all/results/overall_buckets
@@ -1015,7 +1038,7 @@ POST _ml/anomaly_detectors/mes-all/results/overall_buckets
 
 ### From an anomaly to raw logs and transactions
 
-You can attach custom URLs to each entry in the anomaly list. A URL can include the anomaly time range (`$earliest$`, `$latest$`), the analyzed values, influencer values and the log category (`$mlcategoryterms$`). For anomalies without a meaningful influencer, URLs that use influencer values do not work ([custom URLs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-url)), so each job gets a link that always works (①) alongside a trace.id link (②). Replace `<LOG_DATA_VIEW_ID>` and `<APM_ERROR_DATA_VIEW_ID>` with real data view IDs, and check them with the Test button in the job edit screen in Kibana.
+You can attach custom URLs to each entry in the anomaly list. A URL can include the anomaly time range (`$earliest$`, `$latest$`), the analyzed values, influencer values and the log category (`$mlcategoryterms$`). For anomalies without a meaningful influencer, URLs that use influencer values do not work ([custom URLs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-url)), so link ① uses the log category or the service and error group. It does not require `trace.id`. Use link ② only when the record includes that influencer. Replace `<LOG_DATA_VIEW_ID>` and `<APM_ERROR_DATA_VIEW_ID>` with the correct data view IDs. In Kibana, test both links as the investigating user. Check the time range, substituted values and access to the target data before treating an empty result as evidence.
 
 ```json
 POST _ml/anomaly_detectors/mes-log-we-patterns/_update
@@ -1023,12 +1046,12 @@ POST _ml/anomaly_detectors/mes-log-we-patterns/_update
   "custom_settings": {
     "custom_urls": [
       {
-        "url_name": "① Raw logs for this pattern (always works)",
+        "url_name": "① Raw logs for this pattern (no trace ID required)",
         "time_range": "auto",
         "url_value": "discover#/?_g=(time:(from:'$earliest$',mode:absolute,to:'$latest$'))&_a=(index:'<LOG_DATA_VIEW_ID>',query:(language:lucene,query:'$mlcategoryterms$'))"
       },
       {
-        "url_name": "② All logs for the causing trace (when there is a trace.id influencer)",
+        "url_name": "② Logs for the selected trace (when there is a trace.id influencer)",
         "time_range": "auto",
         "url_value": "discover#/?_g=(time:(from:'$earliest$',mode:absolute,to:'$latest$'))&_a=(index:'<LOG_DATA_VIEW_ID>',query:(language:kuery,query:'trace.id:\"$trace.id$\"'))"
       }
@@ -1043,12 +1066,12 @@ POST _ml/anomaly_detectors/mes-apm-error-groups/_update
   "custom_settings": {
     "custom_urls": [
       {
-        "url_name": "① APM error group details (always works)",
+        "url_name": "① APM error group details (no trace ID required)",
         "time_range": "auto",
         "url_value": "apm/services/$service.name$/errors/$error.grouping_key$?rangeFrom=$earliest$&rangeTo=$latest$"
       },
       {
-        "url_name": "② Error documents for the causing trace (when there is a trace.id influencer)",
+        "url_name": "② Error documents for the selected trace (when there is a trace.id influencer)",
         "time_range": "auto",
         "url_value": "discover#/?_g=(time:(from:'$earliest$',mode:absolute,to:'$latest$'))&_a=(index:'<APM_ERROR_DATA_VIEW_ID>',query:(language:kuery,query:'trace.id:\"$trace.id$\"'))"
       }
@@ -1070,7 +1093,7 @@ FROM traces-apm*
 | LIMIT 20
 ```
 
-When L2 reports a log volume anomaly, find the traces that produced the most logs. If the logs are concentrated in the top one or two, it is a problem with specific requests. If they are spread evenly, treat it as a broad outage.
+When L2 flags a spike, look for retries in the busiest traces. Even if one or two traces account for most logs, check failure rates and latency on other requests before deciding how far the problem extends.
 
 ```sql
 FROM logs-mes-*
@@ -1083,7 +1106,7 @@ FROM logs-mes-*
 
 ### Check whether the same trace.id shows up in several jobs
 
-Influencer results are stored in the results index as field names and values. That lets you check in one query whether a particular trace.id was flagged as a cause in several jobs at the same time. `.ml-anomalies-*` is a system index, so check your read privileges.
+Influencer results are stored in the results index as field names and values. Look for a `trace.id` that appears in several jobs at the same time. Compare the spans in that trace in time order to investigate where the delay began. `.ml-anomalies-*` is a system index, so check your read privileges.
 
 ```json
 GET .ml-anomalies-*/_search
@@ -1106,7 +1129,7 @@ GET .ml-anomalies-*/_search
 
 ## From alert to Workflow: AI analysis and human judgment
 
-Someone who gets an alert at 3 a.m. wants to know three things first. Is the line affected right now? What are the likely causes? What do I need to decide right now? Elastic Workflows prepares these three answers before the alert reaches a person. Workflows are defined in YAML inside Kibana and called as an alert rule action ([Workflows](https://www.elastic.co/docs/explore-analyze/workflows)).
+When paging the operator at 3 a.m., include the affected line, the suspected request and what remains unknown. Define the workflow in YAML in Kibana and call it from an alert rule action ([Workflows](https://www.elastic.co/docs/explore-analyze/workflows)).
 
 ### Overall flow
 
@@ -1157,33 +1180,33 @@ sequenceDiagram
 | 8. Follow-up | Escalates, adds an ML calendar event, or runs an action after approval. | `if`, `elasticsearch.request`, `waitForApproval`, `http` |
 | 9. Audit record | Records in the Case who decided what, and whether it matched the AI classification. | `cases.addComment` |
 
-The flow follows a few principles.
-
 - AI helps people decide. People make the decision. The situations the official documentation names for human-in-the-loop (HITL) are actions with real impact, unclear AI classifications and escalation points ([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)).
 - AI only gets the evidence the workflow collected. If there is no evidence, it is told to say "no evidence".
-- Human decisions flow back into ML. An answer of "planned downtime" becomes a calendar event, so the model neither learns from that period nor produces results for it ([calendar events API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)).
+- When the operator chooses planned downtime, the workflow [adds a calendar event](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events). With the defaults used here, the job skips model updates during the event and [writes bucket results with a score of zero](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs). Earlier results stay unchanged.
 
 ### Feature status
 
+These release stages reflect the documentation checked on December 25, 2026. GA means generally available. We did not run this design on Serverless.
+
 | Feature | Elastic Stack | Elastic Cloud Serverless | Source |
 | --- | --- | --- | --- |
-| Workflows, alert trigger, workflow settings | Preview in 9.3, GA from 9.4 | GA | [Workflows](https://www.elastic.co/docs/explore-analyze/workflows), [Alert triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/alert-triggers) |
-| `ai.prompt`, `ai.agent` | Preview in 9.3, GA from 9.4 | GA | [AI steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) |
+| Workflows, alert trigger, workflow settings | GA from 9.4 | GA | [Workflows](https://www.elastic.co/docs/explore-analyze/workflows), [Alert triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/alert-triggers) |
+| `ai.prompt`, `ai.agent` | GA from 9.4 | GA | [AI steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) |
 | `ai.classify`, `ai.summarize` | GA from 9.4 | GA | [AI steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) |
 | `waitForInput` | GA from 9.4. The step's `timeout` and `channels` are preview from 9.5 | GA (`timeout` and `channels` are preview) | [waitForInput](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input) |
 | `waitForApproval` | Preview from 9.5 | Preview | [waitForApproval](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval) |
 | HITL external channels (Slack response links) | Preview from 9.5 | Preview | [Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop) |
 | Concurrency `queue` strategy | GA from 9.5 | GA | [Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings) |
-| `workflows.failed` trigger | Preview in 9.4, GA from 9.5 | GA | [Event-driven triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/event-driven-triggers) |
+| `workflows.failed` trigger | GA from 9.5 | GA | [Event-driven triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/event-driven-triggers) |
 
 | Item | 9.4 | 9.5 and later |
 | --- | --- | --- |
 | Default timeout of wait steps | `waitForInput` has no default timeout. Limit it with `settings.timeout`. | `waitForInput` 72 hours, `waitForApproval` 24 hours. Without a response, the step fails. |
 | `waitForInput` response path | `steps.review.output.decision` | `steps.review.output.response.decision`, responder in `output.respondedBy` |
 | Liquid in top-level fields of AI steps (`connector-id` and others) | Not evaluated, so write the value directly. | Evaluated. |
-| Model used when `connector-id` is omitted | The default AI connector | The model set per step in Feature Settings, otherwise the default AI connector |
+| Model used when `connector-id` is omitted | The default AI connector | The first available model assigned to the step in Feature Settings, otherwise the default AI connector |
 
-On 9.4, drop `.response` from the `waitForInput` response path and replace `waitForApproval` with `waitForInput` (a single approval boolean).
+On 9.4, `waitForInput` uses a different response path and timeout settings. Asking for a Boolean decision does not supply the responder field shown in this example. Leave the restart step disconnected unless you can independently verify the approver’s identity and the device.
 From 9.5, the Generative AI connector is marked as deprecated. Even so, `ai.prompt`, `ai.classify` and `ai.summarize` still take only `connector-id`. Only `ai.agent` takes an inference endpoint (`inference-id`) ([AI steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps)). What you can use of Workflows and ML depends on your subscription level ([Elastic subscriptions](https://www.elastic.co/subscriptions)).
 
 ### Step 1: Anomaly detection rule
@@ -1211,13 +1234,13 @@ The alert document created by the anomaly detection rule contains the following 
 | `kibana.alert.top_influencers` | Top influencers: `influencer_field_name`, `influencer_field_value`, `influencer_score` |
 | `kibana.alert.reason`, `kibana.alert.url` | Human-readable description, link to Anomaly Explorer |
 
-In a workflow, read these values with dot notation, as in `event.alerts[0].kibana.alert.job_id`. Elastic's observability examples do the same ([RCA example](https://www.elastic.co/docs/explore-analyze/workflows/use-cases/observability/root-cause-analysis), [elastic/workflows](https://github.com/elastic/workflows)). If you open the alert trigger in the workflow editor, you can see the actual payload and copy field paths from it, so take the paths from there the first time.
+In a workflow, read these values with dot notation, as in `event.alerts[0].kibana.alert.job_id`. Elastic's observability examples do the same ([RCA example](https://www.elastic.co/docs/explore-analyze/workflows/use-cases/observability/root-cause-analysis), [elastic/workflows](https://github.com/elastic/workflows)). The shape of an alert document depends on the rule type and source data ([Alert triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/alert-triggers)), so the first time, confirm the paths in `event.alerts` from a test alert.
 
 The source code shows that this rule reports only one alert per run and puts the lists of top records and influencers inside it. So it does not fit a design that expects a separate alert per entity, such as "one alert per host". The workflow in this article takes one alert as its starting point and looks up related anomalies in the results index again.
 
 ### Step 2: Workflow basics
 
-The full YAML is in [`labs/anomaly-detection/manufacturing/mfg-anomaly-triage.yaml`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing).
+The full YAML is in [`labs/anomaly-detection/manufacturing/mfg-anomaly-triage.yaml`](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/anomaly-detection/manufacturing).
 
 ```yaml
 name: mfg-anomaly-triage
@@ -1251,25 +1274,25 @@ steps:
 
 | Check | Details |
 | --- | --- |
-| Whose privileges it runs with | A workflow run by an alert runs with the privileges of **the user who last saved the rule** ([Workflow authorization](https://www.elastic.co/docs/explore-analyze/workflows/authorization)). |
+| Whose privileges it runs with | No service account is assigned in this example, so an alert run uses the privileges of **the user who last saved the rule** ([Workflow authorization](https://www.elastic.co/docs/explore-analyze/workflows/authorization)). |
 | Required privileges | Read on `.ml-anomalies-*` and `logs-mes-*`, ML calendar changes (`manage_ml`), Cases (Observability), Workflows, and the connectors used |
-| API key | `elasticsearch.*` and `kibana.*` steps share one stored API key. Connector steps reach external systems with the credentials stored in the connector. |
-| When privileges change | Disabling the user or changing roles does not update the stored key automatically. Save the rule or workflow again, or turn Enabled off and on, to refresh the key. |
+| Step credentials | The `elasticsearch.*` and `kibana.*` steps share an execution identity. Connectors use their own stored credentials to reach external systems. |
+| Changes in access | Disabling a user or changing roles does not automatically refresh a stored API key. In this example, save the rule again as the new operations user and test it. |
 
-That is why I recommend saving the rule and the workflow with a service account rather than a personal account. Then the automation does not quietly break when the owner changes.
+On Stack 9.6 and later, assigning a [service account](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account) through `settings.run_as` gives that account’s privileges to the run, even when an alert starts it. Compare **Triggered by** with **Run as** in the execution details. Deactivating the account causes the next run to fail. Role changes take effect when Kibana next obtains a credential.
 
 #### Execution unit and size
 
-- Set the rule action to run per alert. When one run handles one anomaly, AI analysis, Case and approval line up one to one.
+- Run the workflow once per new alert. An alert can contain multiple anomaly records. Record the equipment and requests you investigated in the Case.
 - Alert documents carry a lot of `kibana.*` metadata, such as rule parameters, so they are bigger than you might expect. Workflows have a size limit on each step's output (`max-step-size`), and a step that exceeds it fails ([Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings)). So the first step (`resolve`) extracts only the needed fields, and later steps and the AI prompt use only those values instead of the whole alert. The execution record also gets smaller.
 
 #### Concurrency
 
-`settings.concurrency` limits concurrent runs with the same key, and handles overflow with `queue` (from 9.5), `drop` or `cancel-in-progress` ([Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings)). This workflow does not set it. The official documentation does not say how runs waiting for a human response count toward concurrency, so with a limit in place, a pending decision could delay or drop the next alert. Duplicate runs are prevented by the rule's action status (new only). If the same job alerts repeatedly at short intervals, consider a separate short workflow without human judgment, and put a concurrency limit only on that one.
+`settings.concurrency` limits concurrent runs with the same key, and handles overflow with `queue` (from 9.5), `drop` or `cancel-in-progress` ([Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings)). This workflow does not set it. The official documentation says the next queued run starts after an earlier run reaches a terminal state. A run waiting for a human response has not reached one, so with a limit in place, a pending decision could delay or drop the next alert. The rule acts only on new alerts. Repeated new alerts for one device can still lead to duplicate restart requests. If the same job alerts repeatedly at short intervals, consider a separate short workflow without human judgment, and put a concurrency limit only on that one.
 
 #### Kibana Task Manager
 
-Workflows run in Kibana Task Manager. On self-managed clusters with many alert rules and other tasks, a busy Task Manager can delay the start of workflows. If step durations on the run screen look normal but the start is late, check the [Task Manager health API](https://www.elastic.co/docs/deploy-manage/monitor/kibana-task-manager-health-monitoring) (`GET api/task_manager/_health`) first.
+Alert rules run in Kibana Task Manager. On self-managed clusters with many alert rules and other tasks, a busy Task Manager can also delay workflows started by rule actions. We could not confirm in the official documentation whether workflow execution itself goes through Task Manager. If step durations on the run screen look normal but the start is late, check the [Task Manager health API](https://www.elastic.co/docs/deploy-manage/monitor/kibana-task-manager-health-monitoring) (`GET api/task_manager/_health`) first.
 
 ### Step 3: Extract only the values you need from the alert and collect evidence
 
@@ -1544,7 +1567,7 @@ Workflows run in Kibana Task Manager. On self-managed clusters with many alert r
 ```
 
 - Parameters of `cases.*` steps are snake_case, as in `case_id` ([cheat sheet](https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet)). Observability Cases are opened with `owner: observability` ([RCA example](https://www.elastic.co/docs/explore-analyze/workflows/use-cases/observability/root-cause-analysis)).
-- With the AI classification in the Case tags, you can later compare it with human decisions and measure how far the AI classification can be trusted.
+- Tag the Case with the AI classification and compare it with the operator’s assessment. Count unreviewed Cases separately.
 
 ### Steps 6 to 9: Branching, human judgment, follow-up
 
@@ -1555,7 +1578,7 @@ flowchart TD
   D -->|single_request| B2["Informational Slack message<br/>no on-call page"]
   D -->|"service_degradation<br/>line_stop_risk<br/>needs_review"| N["Slack decision request<br/>with link to the run"]
   N --> WI["waitForInput<br/>timeout 4h"]
-  WI -->|no response| F["step fails<br/>reported via workflows.failed"]
+  WI -->|step timeout| F["Handle workflows.failed<br/>if the run ends in failed"]
   WI --> REC["Record decision in the Case"]
   REC --> X{"decision"}
   X -->|monitor| M["Record only"]
@@ -1722,10 +1745,12 @@ flowchart TD
               comment: "Judged to be planned downtime, so an event was added to ML calendar `{{ consts.calendar_id }}` until {{ steps.review.output.response.maintenance_until }}."
 ```
 
-- Who gets notified depends on the AI classification. `planned_or_benign` and `single_request` are only recorded in the Case and nobody is woken up. Only the rest go to Slack and wait for a decision. `switch.cases` is an array, not a map ([cheat sheet](https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet)).
+- For `planned_or_benign`, the workflow adds a Case comment. For `single_request`, it sends an informational Slack message. Neither branch waits for a reply. For the remaining categories, the workflow requests a decision in Slack and waits for a response in Kibana. `switch.cases` is an array, not a map ([cheat sheet](https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet)).
 - The decision is collected with `waitForInput`. There are four options plus a note and an end time, so a JSON Schema form fits ([waitForInput](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input)). It follows the official guidance: state what needs deciding in the first line of the message, put the evidence in the message, and keep the fields few ([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)).
-- Decide where responses come from. Responses can come from the workflow run screen in Kibana, the resume API (`POST /api/workflows/executions/{executionId}/resume`), and from 9.5, Slack response links (preview). Response tokens are single-use, so even if several people click in a shared channel, only the first response counts ([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)). Here, the decision request goes out as a regular `slack` step, and the response is collected on the run screen.
-- High-impact actions get a second approval. If the classification is `line_stop_risk` and the operator chooses escalate, the workflow asks again with `waitForApproval` before restarting the equipment interface adapter. A rejection still ends the step successfully, so always put an `if` condition on the step that executes the action ([waitForApproval](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval)).
+- In this example, Slack sends a notification and the operator responds in Kibana. Calling the [resume API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume) requires `workflowsManagement:execute`. [Slack response links](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop) (preview from 9.5) work without signing in to Kibana. Only the first response counts. Verify separately that the responder has authority over the device.
+- When the operator escalates a `line_stop_risk` alert, [waitForApproval](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval) asks for restart approval. A rejection also completes the step. Both `restart_adapter` and `record_restart` run only if `response.approved` is `true`.
+- The HTTP request sets `requested_by` to the person who responded to the approval step (`respondedBy`). The only other field in the body is the Case ID. The condition still passes if the supervisor approves a device on line 2 and the API selects one on line 1. Before connecting a live operations API, have it verify the responder’s authority and match the target to the device approved for that run. Reject the request if either check is inconclusive. The example omits these checks.
+- If the HTTP response never arrives after approval, the API may already have processed the request. Check the API’s receipt log and the equipment log before retrying. A Case can cover several actions. Assign each approved action a unique request ID and have the API return the existing result for a repeated ID.
 - Approval links stay inside Kibana. External channels send short-lived links that can be clicked without signing in, and the official documentation advises against using them for high-impact or hard-to-reverse actions. So the restart approval has no `channels`. To turn off external response links entirely, set `workflowsManagement.hitlExternalResume.enabled` and `workflowsExecutionEngine.hitlExternalResume.enabled` to `false` in `kibana.yml`.
 - Calendar events apply only to future buckets. Results already analyzed do not change retroactively ([article 05](../05-noise-and-exceptions/#calendars-and-scheduled-events)), so the start time is now (`{{ now | date_to_xmlschema }}`, ISO 8601). The calendar events API accepts epoch milliseconds or ISO 8601 strings ([calendar events API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)).
 
@@ -1739,6 +1764,7 @@ stateDiagram-v2
   running --> WAITING_FOR_INPUT: waitForInput or waitForApproval
   WAITING_FOR_INPUT --> running: response (run screen, resume API, Slack link)
   WAITING_FOR_INPUT --> failed: step timeout passed
+  WAITING_FOR_INPUT --> timed_out: settings.timeout passed
   running --> timed_out: settings.timeout passed
   running --> completed
   completed --> [*]
@@ -1746,7 +1772,9 @@ stateDiagram-v2
   timed_out --> [*]
 ```
 
-So that failed runs are not missed, add one more short workflow that uses the `workflows.failed` trigger and notifies the on-call channel. The trigger fires when a run ends in the `failed` state and runs with the same privileges as the failed workflow ([Event-driven triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/event-driven-triggers)). A run that exceeds `settings.timeout` ends as `timed_out`, not `failed`, so this trigger does not catch it. That is why the overall timeout is set comfortably above the sum of the step timeouts: without a response, the step timeout makes the run `failed` first ([Anatomy of a workflow](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/anatomy)). The privilege rules are described in [Workflow authorization](https://www.elastic.co/docs/explore-analyze/workflows/authorization).
+Use the `workflows.failed` [event-driven trigger](https://www.elastic.co/docs/explore-analyze/workflows/triggers/event-driven-triggers) to notify the on-call channel. The trigger fires only when a run ends in `failed`. The eight-hour limit includes time spent outside the two wait steps. If only 30 minutes remain when the approval request appears, the overall deadline comes before the end of the one-hour approval window. Check separately for runs with a [terminal status](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/anatomy) of `timed_out`.
+
+The notification workflow below has no service account, so it inherits the failed workflow’s privileges. If your deployment supports service accounts and you assign one to the notification workflow, check that account’s [execution privileges](https://www.elastic.co/docs/explore-analyze/workflows/authorization).
 
 ```yaml
 # Notify the on-call channel when mfg-anomaly-triage ends in the failed state.
@@ -1853,7 +1881,7 @@ POST _ml/anomaly_detectors/_estimate_model_memory
 }
 ```
 
-Running these two requests as written on a 9.5.5 lab cluster returned `29mb` for H1 and `491mb` for L1. H1 fits comfortably within its 128mb limit, but L1 exceeds its 256mb setting when you assume 3,000 trace.id values per bucket. The number of distinct trace.id values is the input that moves the estimate the most, so estimate again with the actual `max_trace_ids` before setting the limit.
+This article has no stored responses for these two requests, so it does not give estimates. In each environment, check whether the H1 estimate fits within its 128mb limit and the L1 estimate within its 256mb limit. For L1, estimate again with the observed `max_trace_ids` before setting the limit.
 
 ### Starting jobs
 
@@ -1893,7 +1921,7 @@ POST _ml/calendars/mes-planned-downtime/events
 
 ![The calendar edit screen in Kibana. mes-all is linked under Groups, and two events, scheduled PM and the year-end shutdown, are listed with Korean descriptions.](../../../../../assets/ml-ad/mfg-calendar.jpg)
 
-With just `mes-all` under Groups, the events apply to all 13 jobs in the group. Times on the screen are shown in the browser's time zone (KST).
+The browser displays the times in KST. **Even though the first description names line 1, the event covers all 13 jobs in `mes-all`.** Omit the first event if line 2 is running. The full YAML does not check the affected lines. Until line 1 has dedicated jobs and a separate calendar, disable automatic writes to the shared calendar and record maintenance in the Case only.
 
 ### Adjusting result filters in production
 
@@ -1918,43 +1946,53 @@ Custom rules, groups, custom URLs, model plot and results retention can be chang
 | Symptom | Cause | Check and fix |
 | --- | --- | --- |
 | Alerts are created but the workflow does not run | The workflow is not attached under the rule's Actions, or the workflow is disabled | Check Workflows under Actions in the rule edit screen. `type: alert` alone does not run it. |
-| A step fails with a permission error | The user who last saved the rule lacks the privileges | Check the error on the failed step in the run screen. Save the rule again with a service account that has the privileges |
+| A step fails with a permissions error | The execution identity lacks a privilege | Check whether the rule editor or an assigned service account authorized the failed step. For external access errors, also check the connector credentials. |
 | An `elasticsearch` step fails with an API key error | The stored API key is invalid (for example, a role it depended on was deleted). The list screen does not show this | Save the workflow again or turn Enabled off and on to refresh the key ([Workflow authorization](https://www.elastic.co/docs/explore-analyze/workflows/authorization)) |
 | Runs start several minutes late | Kibana Task Manager is saturated (on self-managed clusters with many rules and tasks) | Task Manager health API, [Task Manager troubleshooting](https://www.elastic.co/docs/troubleshoot/kibana/task-manager) |
 | The first step fails on the output size limit | Many alerts received at once, or the whole alert document copied | Run the action per alert, and extract only the needed fields in the first step. Adjust `settings.max-step-size` if needed |
 | AI classification is always `needs_review` | AI connector errors or timeouts, or no model specified | Check the error on the `triage` step in the run screen. Check the connector ID and the model in Feature Settings |
-| The on-call operator never saw the decision request | `waitForInput` does not send notifications by itself | Check that the Slack message includes the run screen link and that the Slack connector works |
-| The workflow fails without a response | The wait step timeout passed | This is intended. Get notified through the `workflows.failed` workflow, and match the timeout to the shift schedule |
+| The on-call operator missed the decision request | This example assigns no external channel to `waitForInput` | Check the separate Slack step’s delivery result and link to the run |
+| No one responded during the wait | The step or the entire run may have timed out | If the run ended, distinguish `failed` from `timed_out` and check which deadline came first |
 | Adding the calendar event fails | No `manage_ml` privilege, or a malformed end time | Check the response values in the run screen. The end time must be ISO 8601 with a time zone, like `2026-12-06T20:00:00+09:00` |
 | The workflow runs several times for the same anomaly | ongoing is enabled in the action status | Keep only new in the Action frequency status |
 | An action ran without approval | The action step is missing its `if` condition. A rejection also ends the step successfully | Check that every action step has `if: "steps.<approval step>.output.response.approved : true"` |
 
 ## A2 detection and the approval gate in a lab
 
-On December 18, 2026, two fresh jobs on ECH 9.6.0 (four data nodes) each processed 1,352 synthetic 15-minute summaries for `mes / TrackIn`. Counts ranged from 1,500 to 1,590 for 14 days. We injected one incident in the first interval of day 15 and appended seven normal intervals. Both jobs closed after processing all rows.
+On December 18, 2026, two new jobs on ECH 9.6.0 (four data nodes) each processed the same 1,352 synthetic 15-minute summaries for `mes / TrackIn` and closed. Each interval contained 1,500 to 1,590 transactions for the first 14 days. We injected one incident in the first interval of day 15 and added seven normal intervals. The deployment version and number of data nodes come from the lab README; the published ML responses do not contain them.
 
-| A2 detector | Model estimate → observed during the incident | Final record score, runs 1 / 2 |
+| A2 detector | Model estimate → observed during the incident | Record score at retrieval, runs 1 / 2 |
 | --- | --- | --- |
 | Latency | 50.54 → 600 ms | 94.89 / 94.89 |
 | Transactions per minute | 100.06 → 10 | 94.89 / 94.89 |
 | Failure rate | 1.19 → 35% | 94.89 / 94.89 |
 | Count per 15 minutes | 1,497.98 → 150 | 94.89 / 94.89 |
 
-Both jobs returned zero final records in the same interval a day earlier and four during the incident. `typical` is the model estimate. The [record score](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records) normalizes the model probability on a 0–100 scale. Higher values indicate more unusual behavior. Four identical scores can reflect a single incident. Here, throughput equals count divided by 15. Group alerts by service and time. If a known incident scores low, check the aggregation interval and missing buckets first.
+In the 15 minutes starting at 00:00 UTC on November 14, 2026, the input contained 1,530 `TrackIn` transactions. Neither job returned a finalized anomaly record. In the same window on November 15, each job returned four anomaly records for 150 transactions. The generator set the failure rate independently to 35%, so the number of failures is unknown.
 
-We passed each result to a manual workflow. The deployed connector was `.anthropic-claude-4.8-opus-chat_completion`. The `ai.prompt` instruction specified `line_stop_risk` when failures exceeded 20% and count fell below half of typical. We answered the [approval step](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval) through the [resume API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume).
+`typical` is the model estimate. The [record score](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records) normalizes the model probability on a 0–100 scale. Higher scores indicate more unusual behavior. Here, throughput equals the 15-minute count divided by 15. A drop in both metrics does not establish two incidents. Group alerts by service and time. If a confirmed incident scores low, check the aggregation interval and missing buckets first.
 
-| Input and decision | AI step time in ms, runs 1 / 2 | Reached approval | Ran simulated action |
+For each job we manually ran the workflow twice with the incident response and once with the previous day’s response. The deployed connector was `.anthropic-claude-4.8-opus-chat_completion`. The `ai.prompt` instruction specified `line_stop_risk` when failures exceeded 20% and count fell below half of typical. We answered the [approval step](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval) through the [resume API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume).
+
+| Input and decision | AI step time in ms, runs 1 / 2 | Reached approval | Wrote a simulation marker |
 | --- | --- | --- | --- |
 | Incident, approve | 1,817 / 1,619 | 2/2 | 2/2 |
 | Incident, reject | 1,615 / 1,549 | 2/2 | 0/2 |
-| Previous day, no records | 1,551 / 1,615 | 0/2 | 0/2 |
+| Previous day, no anomaly records | 1,551 / 1,615 | 0/2 | 0/2 |
 
-All six runs ended as `completed`. Counting completed runs alone would hide whether rejection blocked the action. Divide the number of rejected runs that reached `marker` by the number rejected. If the result exceeds 0%, suspend automation and check the response path and `approved : true` condition. AI time is the step's `executionTimeMs` and excludes the approval wait.
+Both rejected runs had a `completed` gate with `response.approved` set to `false` and no `marker`. Both approved runs had `marker.output.simulated` set to `true`. The lab README reports that all six executions completed. The published JSON contains step records, so it cannot independently verify the overall execution statuses. The four published records keep only `response.approved` from `gate.output`, so the responder was not stored, and the approval step in the tested YAML has no device ID. These records cannot establish who approved a particular device.
+
+The simulation wrote a marker after 0 of 2 rejections. The denominator excludes two approvals and two previous-day runs that never reached the approval step. With no rejections, the rate is undefined. If even one rejection produces a marker, suspend automated actions and inspect the response path and the `approved : true` condition. The AI step’s `executionTimeMs` excludes time spent waiting for approval.
 
 Repeating one incident with an explicit rule cannot establish classification accuracy. We used preaggregated input and a short prompt. Without factory telemetry, on-call staff or an equipment API, this test leaves the one-minute rollup, alert wiring, Cases, Slack, operator response time and restarts unverified. Approval only wrote a `data.set` marker.
 
-[Inputs and procedure](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [ML responses](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/mes.json) · [Workflow YAML](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/mes.yaml) · [Step outputs](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/steps.json)
+[Inputs and procedure](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation) · [ML responses](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation/mes.json) · [Workflow YAML](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation/mes.yaml) · [Step outputs](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation/steps.json)
+
+[Key takeaway](#key-takeaway)
+
+A [separate audit of approval records](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/editorial-103/approval-and-grades) used five synthetic documents. Three had action markers. A recorded approval, C recorded rejection and D had no response field. Among marked documents, the ES|QL condition `approved == false` returned C alone. Adding `OR approved IS NULL` inside the parentheses returned C and D. Both runs on self-managed Elasticsearch 9.6.0 Basic agreed. Approval for D is unknown. Check the original request and response before rerunning the workflow.
+
+Do two approvals account for two requests? We [compared the approved device with the requested device for each run](https://github.com/Munsik/engineering-notes/tree/1aaa3fcef55c5059624b7f1fbbebec734dd389d3/labs/editorial-103/targets-and-routing). We kept the approvals for L1 and L2 and swapped the targets on the requests. Matches fell from two to zero. Correcting the first target and clearing the second left one match and one unknown. Restoring the second target brought the count back to two matches. Both trials with synthetic records on self-managed Elasticsearch 9.6.0 Trial gave the same results. We sent no requests to equipment. Hold the restart until you can verify the approver and device for that run.
 
 ## Validation and rollout order
 
@@ -1964,27 +2002,35 @@ Repeating one incident with an explicit rule cannot establish classification acc
 2. **Workflow alone**: Use a Test run in the workflow editor or the Test workflow API to check each step's input and output. Point the Slack connector at a test channel.
 3. **Connected to the rule**: In a test space, create a rule with lower severity for the same job group and run the workflow on real alerts. Start by checking in the run screen that the output of the `resolve` step is not empty.
 4. **Human judgment**: Measure how long it actually takes the on-call operator to receive the link and respond, and set the timeout from that.
-5. **Trust in AI classification**: Collect the "compared with AI classification" records left in Cases over a few weeks and look at the agreement rate. Do not drop classifications with low agreement from the notification criteria.
+5. Over several weeks, record how many independently reviewed Cases in each AI category received the same classification from the operator. Divide by the number reviewed in that category. Leave the rate undefined if none were reviewed. Sample Cases that did not trigger a page too. Keep paging for categories with low or unknown agreement.
 
 ### Rollout order
 
 | Stage | Roll out | Why |
 | --- | --- | --- |
-| 1 | H6, A1, H1, H2, A3 | Simple to set up and the effect shows right away. |
+| 1 | H6, A1, H1, H2, A3 | Check collection gaps and service and host health first. |
 | 2 | L2, L1, A4 | Roll out after checking that the log fields are consistent. |
 | 3 | L3, A2, H3, H4, H5, custom URLs | Needs business information such as key messages, transactions and server roles. |
 | 4 | Rule and workflow (up to recording and classification) | Collect AI classifications in Cases only, without Slack notifications, and compare them with human decisions. |
-| 5 | Slack notifications, `waitForInput`, calendar integration, `workflows.failed` notifications | Turn on the steps that call people once the classification is trustworthy. |
+| 5 | Slack notifications, `waitForInput`, calendar integration, `workflows.failed` notifications | Check operator responses and failure notices. Disable automatic updates to the shared calendar for partial maintenance. |
 | 6 | Actions behind `waitForApproval` | Turn these on last. Settle the idempotency and rollback of the target API first. |
 
 ## Summary
 
-- On a factory production network, the anomalies that matter most are often "something that should arrive does not" rather than "something happened". Put the `low_count` jobs (H6, L3, A2) in place first.
-- The default influencer for linking logs and traces is `trace.id`, which crosses service boundaries. Put it only on per-event jobs (L1, A3), and link aggregated-input jobs through ES|QL queries.
-- When every job shares the same groups and field names, the overall score and the workflow can look across areas.
-- The workflow collects the correlation work a person would do right after the alert, and AI organizes that evidence. People make the decision with `waitForInput`, and high-impact actions get a second check with `waitForApproval`.
-- Before going to production, settle permissions (which account saved it), execution unit and size, what happens when nobody responds, and Task Manager headroom.
-- Noise decreases over time only if human decisions flow back into ML settings such as calendars.
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**The plant supervisor decides which actions may run automatically and which devices they cover.** In this design, an alert triggers automatic evidence collection. The workflow must never stop the line automatically when Track-out reports disappear. Hold an interface restart until the supervisor approves that request for the specific device.
+
+As the on-call operator, first check the manufacturing execution system (MES) ledger for new completions in the same 15 minutes. If production records continued, trace the gap through equipment receiver logs, APM data and host collection records. If the ledger is also empty, ask plant staff whether production continued. Once they confirm an interface fault, review the restart target and recovery procedure.
+
+In the lab, two of four completed approval steps were rejections. For each run, match the responder, `response.approved` and the approved device to the operations API request log. Send a request only after approval. Suspend automated actions if even one request followed a rejection. If the API never replies after approval, hold retries until you know whether it processed the request.
+
+The lab wrote only a simulation marker after approval. In production, check the equipment log for the restart result and the MES ledger for the time fresh completions resumed.
+
+</aside>
+
+Use these records in [article 10](../10-operating-loop/) to review when the on-call operator should intervene.
 
 ## References
 

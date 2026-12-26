@@ -1,0 +1,34 @@
+source_id	method	digest	detail	url
+153	sha256	bfc2e5a0e3a4640dbf9f2720da54764706cfad53e4dfa21fb80740018fd77125	19713 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex
+497	sha256	92b0bc5d65f5f44147174f4df58368610768b4327d303e65ec061d9fe3142d74	402424 characters	https://www.elastic.co/docs/release-notes/elasticsearch
+1318	github-blob	43fd038595018ccf80509a6b77f48914e980878c	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md
+777	github-blob	6dc83b3079c500a96464424726b6d534b5510e13	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-migration.console
+1015	github-tree	7b2bc245f1745d5dadaff9d871fdc0db81e59fc9	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96
+411	sha256	ba814b5baebecc96f735833971a54eaa9ecdf867920e71c99d010ed9bb3f26e8	27336 characters	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices
+219	sha256	a2cfb72aac03daed5a0084c4f076d73d339dbbf95b3eb0e40fcd729e23655cce	16868 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore
+1380	sha256	f7e240832b9b1522353fec3794effede5a8c740b3d43f73436203a979aea5f7e	28069 characters	https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf
+1395	sha256	56137b368d3e4ad80dfdcdc7aab2f60ff0b93e2a04a91f6e998e37b81f5bf565	31713 characters	https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-elasticsearch
+1396	sha256	b9b1e12da65b5584292fd4ba1b21d7ebf9e51f6cfb583af46988cbf0146442a4	35102 characters	https://docs.opensearch.org/latest/tools/logstash/read-from-opensearch/
+1332	sha256	acd2ad893c41c9bc7fc44b5ce3bd696869a31b3e687546fabe1dad7b97ab58c1	43576 characters	https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch
+1220	sha256	1528983de0b98ed8ffa4c51f601deac965ee49d3cd290d987d57aa6bfadad426	217345 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-index-template
+1397	sha256	266769c16ac61b8a4e5052e1160c0349f240c7a30000391bc11423ee2def046c	44774 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-analyze
+1398	sha256	5f466fa9fd49f74d20a55f651a04244b287235b06a15d7af053d69e5fc902012	8821 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-management-settings
+351	sha256	07f91cf079644ebf3645776ba2f6d7f7fc2d9404241af5841d3c91b823b5fd03	3687 characters	https://www.elastic.co/docs/manage-data/migrate/migrate-from-a-self-managed-cluster-with-a-self-signed-certificate-using-remote-reindex
+325	sha256	8df8e9529bee3705a02fda99d7a54853beb3943326d23c70ea3f5869b0cc10aa	6244 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams
+1172	sha256	bc953da4106e90574702a9f49826ebe7fafd2481fc160b5577cf9a74e38edde4	3979 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-refresh
+1593	sha256	6fe385fc90755f57b35dfa87b47cd3c6c52eef2a85f546dc808a10b6756b791a	5693 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/use-data-stream
+1399	sha256	f96b4a1fe3a8b4839c520f5ccb350a0b18c534b91a532f6bdcb5a430628f4356	7544 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-get-reindex
+1302	sha256	14a6db926558f425d3545ca2713bd10eae01e64e09bbb2f34d8e7b2025082c66	5738 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-count
+1400	sha256	0bc197e231d3a4cf72a72961c5ea56cb81c4899d90e66299e1e4d3a2a62eda94	5182 characters	https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-cardinality-aggregation
+1296	sha256	4dc180a5b97101c44571be1b8ad4069637191d4289c9045db8dc17cc33dd623c	5152 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query
+1401	sha256	f2135421a669747240f869f8a39049f54f8a78c3815beaf9703225d653551775	21697 characters	https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-datehistogram-aggregation
+1394	github-tree	fc9a342328b12192e5212e5dc38a87006dba2a12	7718abae8c1f2081a7f6dd7d3ae8150034641787	https://github.com/Munsik/engineering-notes/tree/7718abae8c1f2081a7f6dd7d3ae8150034641787/labs/editorial-103/udp-and-cutover
+1402	github-blob	0e6ffcee399b914b88aae55b95161b60ea2e2967	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/remote.py
+888	github-blob	d7276df1a07ad54bee9321b1df8a00ecd7ba6f29	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-remote.json
+882	github-blob	973aa0a5e3c6a833592bb6cccf39b86c80518d09	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-migration.json
+970	github-tree	6de60babdc392a47f63b9a9923aa3a70fc9a490b	467ce033e1b897274413319211a114fd6ede762d	https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries
+1615	github-tree	7630532fb7301c2b086e4ee995845982063aea2f	5c5ffec1949a5d381d1f446d4ae4f1127a0808ad	https://github.com/Munsik/engineering-notes/tree/5c5ffec1949a5d381d1f446d4ae4f1127a0808ad/labs/editorial-103/retries-and-revisions
+1629	github-tree	8cc396259f135f82ad1a91a7970f5a578319a1f1	5887aeb18e2809af14e3e919a5596d9f726f864f	https://github.com/Munsik/engineering-notes/tree/5887aeb18e2809af14e3e919a5596d9f726f864f/labs/editorial-103/bulk-and-deletes
+1403	sha256	3d14662245f61b945cb6b3c6d3fec39e9d0512912d2da71def2242c15fc1cdb8	8074 characters	https://www.elastic.co/docs/manage-data/data-store/aliases
+223	sha256	caacc8ef667c4ae017c1b4c605adb88433d8cb59568adc3eab8ef081b7456f5b	17513 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots
+229	sha256	12aed524809683ad53d8cf96dfaa961285901bfe9b67175c8d918ac9e3fec123	3449 characters	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions

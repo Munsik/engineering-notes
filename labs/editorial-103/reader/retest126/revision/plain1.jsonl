@@ -1,0 +1,4 @@
+{"slug": "change/09-security-advisory.md", "lang": "ko", "hash": "9e29c8d052698fdacc4cb6b04188a2bbaaff861946d8d5f4efda8690c2f42a9c", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}
+{"slug": "change/09-security-advisory.md", "lang": "en", "hash": "c8de607aab4bfa51c4869f895625d645e90673e9d55640e84b5e61b0557fabfe", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}
+{"slug": "ingest/04-syslog-udp.md", "lang": "ko", "hash": "a72031ddd97575f5bc76b395ed83b6c055d2caa0f3b36e3b47d17a688fc8bd5f", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}
+{"slug": "ingest/04-syslog-udp.md", "lang": "en", "hash": "b31c908d86240ff60d27673ffd73587d65dff30bc86a5fde031b70ca934dd254", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}

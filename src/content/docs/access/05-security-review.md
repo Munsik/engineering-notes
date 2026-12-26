@@ -10,14 +10,17 @@ sidebar:
   order: 5
 ---
 
-보안성 심의는 기능 설명이 아니라 증빙으로 통과합니다. "지원합니다"라는 답보다 "이 설정으로 이렇게 되어 있고, 이 화면과 이 기록으로 확인할 수 있습니다"라는 답이 필요합니다.
-심의 양식은 회사마다 다르지만 묻는 내용은 비슷합니다. 아래는 그 항목을 Elastic에 맞춰 정리하고, 항목마다 근거로 낼 설정과 기록을 붙였습니다. 도입 전에 이 표를 채워 두면 심의 회의에서 즉석으로 답할 일이 줄어듭니다.
+심의 자리에서 외부 AI 서비스로 어떤 필드가 넘어가는지 묻습니다. 인증 설정 화면만 준비했다면 어디까지 답할 수 있을까요? 심의 항목마다 설정으로 확인할 사실과 실제 요청 기록이 필요한 사실을 나눠 봅니다.
 
 :::note[기준]
-- Elasticsearch, Kibana 9.x, self-managed와 Elastic Cloud Hosted(ECH) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- 인증서, 규정 준수 인증(ISO 27001, SOC 2 등)의 최신 목록은 Elastic의 [Trust Center](https://www.elastic.co/trust)에서 확인합니다. 여기서는 기술 설정만 다룹니다.
-- 표의 "근거"는 고객이 직접 확인할 수 있는 설정과 화면을 뜻합니다. 계약, 법무 검토가 필요한 항목은 따로 표시했습니다.
+2026년 12월 20일에 확인한 자체 구축 Stack 9.6과 Elastic Cloud Hosted(ECH) 기준입니다. 아래 표는 심의 자료를 준비하는 예시입니다. [인증과 보증 자료](https://www.elastic.co/trust)는 적용 서비스와 기간을 확인하세요. 계약상 처리 위치나 규정 준수 여부는 기술 시험만으로 판단할 수 없습니다.
+
+[자체 구축](https://www.elastic.co/subscriptions)은 Basic, [ECH](https://www.elastic.co/subscriptions/cloud)는 Standard부터 역할 기반 접근 제어와 Kibana 공간을 제공합니다. 두 표에서 SAML 기반 통합 인증과 문서·필드 수준 보안은 Platinum과 Enterprise, Elastic Inference Service(EIS)는 Enterprise에 표시됩니다. [9.6.0 Trial의 재현 기록](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review)은 로컬 접근 제어만 다룹니다.
+
+자체 구축 Platinum은 기존 고객의 갱신과 확장만 가능하고 신규 판매는 종료됐습니다. 두 구독표 모두 EIS 사용량에 따른 추가 요금을 명시합니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 심의 진행 순서
 
@@ -28,74 +31,47 @@ flowchart LR
   C --> D["보완 조치와 일정<br/>지금 안 되는 것"]
 ```
 
-가장 먼저 내는 것은 구성도와 데이터 흐름입니다. 수집 대상, 수집 경로(Agent, Kafka, Logstash), 저장 위치, 사용자 접근 경로, 외부로 나가는 연결(EIS, 외부 LLM, 알림 webhook)을 한 장에 그립니다. 심의 질문의 절반은 이 그림에서 나옵니다.
+수집부터 저장, 사용자 조회와 외부 전송까지 경로를 그려 보세요. 각 경로에서 승인하려는 동작, 설정을 확인할 곳, 같은 동작을 시험한 기록을 한 줄에 놓습니다. 증빙이 빠졌다면 해당 항목의 담당자와 재검증 일정을 기록합니다.
 
 ## 인증과 계정
 
-| 질문 | 답 | 근거 |
+| 질문 | 확인할 설정 | 함께 제출할 기록 |
 | --- | --- | --- |
-| 사내 SSO와 연동되는가 | SAML, OIDC, LDAP, Active Directory, Kerberos realm을 지원합니다 | realm 설정, 로그인 화면 |
-| 계정을 개인별로 쓰는가, 공용 계정이 있는가 | 사용자는 SSO 개인 계정. `elastic` 기본 관리자 계정은 비상용으로만 쓰고 비밀번호를 금고에 보관 | role mapping 목록, 기본 계정 사용 기록(audit) |
-| 비밀번호 정책 | SSO를 쓰면 사내 정책이 그대로 적용. native realm 사용자는 최소 길이 등 일부만 설정 가능 | realm 설정 |
-| 장기 미사용 계정 처리 | SSO 쪽 계정 정리를 따름. API key는 만료와 정기 점검 | [04](../04-api-keys/) |
-| 세션 만료 | Kibana `xpack.security.session.idleTimeout`, `lifespan` | kibana.yml 또는 ECH user settings |
+| 개인을 구분할 수 있는가 | [인증 영역](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/authentication-realms)과 [그룹 매핑](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/mapping-users-groups-to-roles) | 개인별 로그인과 인사 이동 후 역할을 대조한 결과 |
+| 공용 계정과 장기 미사용 키는 누가 관리하는가 | 계정 대장과 키 만료 정책 | 비상 계정 사용 이력, [이전 키의 거절 결과](../04-api-keys/) |
+| 세션은 언제 끝나는가 | [Kibana 세션 설정](https://www.elastic.co/docs/reference/kibana/configuration-reference/security-settings)의 `idleTimeout`과 `lifespan` | 유휴 시간과 전체 수명을 구분한 재인증 시험 |
 
 ## 권한
 
-| 질문 | 답 | 근거 |
-| --- | --- | --- |
-| 업무별로 접근 범위를 나누는가 | 업무 role과 데이터 role로 나누고 SSO group에 연결 | role 목록, role mapping([01](../01-roles-and-spaces/)) |
-| 한 저장소 안에서 부서별로 데이터를 가리는가 | index 분리 또는 DLS, 민감 field는 FLS | role 정의, 권한별 검색 결과 비교([02](../02-dls-fls/)) |
-| 관리자 권한 보유자 | `superuser`를 가진 계정 목록 | `GET _security/user`, role mapping |
-| 권한 변경 이력 | audit log의 `security_config_change`. ignore policy로도 뺄 수 없음. 9.5까지는 이 event에 변경한 사람이 없어 같은 요청의 `access_granted`와 묶어서 보여 줌 | [03](../03-audit-log/#감사-질문을-query로) |
-| 화면 메뉴 단위 통제 | Kibana feature 권한을 space별로 | role의 Kibana 권한 화면 |
+[역할과 공간](../01-roles-and-spaces/)을 검토할 때는 관리자 권한이 있는 계정, 그룹을 통한 부여와 예외를 함께 확인하세요. 저장된 화면에 접근할 수 없더라도 다른 역할로 문서를 읽을 수 있습니다. 같은 계정으로 [문서와 필드 제한](../02-dls-fls/)을 각각 확인한 결과를 첨부하세요.
 
 ## 암호화
 
-| 질문 | 답 | 근거 |
-| --- | --- | --- |
-| 전송 구간 암호화 | 클라이언트와 Elasticsearch, Kibana 사이 HTTPS. 노드 사이 transport TLS. ECH는 기본 적용 | 인증서, `xpack.security.http.ssl`, `xpack.security.transport.ssl` |
-| 저장 데이터 암호화 | ECH는 클라우드 제공자의 디스크 암호화. self-managed는 OS나 스토리지 계층(LUKS, 스토리지 암호화)에서 | ECH 보안 문서, 서버 구성 |
-| 암호화 키 관리 | ECH는 Enterprise 구독에서 고객이 관리하는 키(AWS KMS, Azure Key Vault, Google Cloud KMS)로 데이터와 Elastic이 관리하는 snapshot을 암호화할 수 있음. 새 deployment와 기존 deployment 모두 가능하고, 한 번 설정하면 바꾸거나 뺄 수 없음([Use a customer-managed encryption key](https://www.elastic.co/docs/deploy-manage/security/encrypt-deployment-with-customer-managed-encryption-key)). self-managed는 스토리지 계층 키 관리 | ECH deployment의 Security 화면, KMS 키 정책 |
-| snapshot 암호화 | snapshot 저장소(S3, GCS 등)의 서버 측 암호화 | 저장소 설정 |
+| 구간 | 설정과 증빙 |
+| --- | --- |
+| 전송 | [TLS 관리 범위](https://www.elastic.co/docs/deploy-manage/security/secure-cluster-communications)를 확인한 뒤 클라이언트 연결과 노드 간 연결을 나눠 인증서와 설정을 대조합니다. ECH는 Elastic이 통신 보안을 관리합니다. |
+| 저장과 백업 | [ECH 데이터와 스냅샷](https://www.elastic.co/docs/deploy-manage/security/data-security)은 기본으로 암호화됩니다. 자체 구축은 저장 장치와 백업 저장소의 암호화 설정을 각각 확인합니다. |
+| 고객 관리 키 | [ECH Enterprise](https://www.elastic.co/docs/deploy-manage/security/encrypt-deployment-with-customer-managed-encryption-key)에서는 새 배포와 기존 배포에 고객 관리 키를 추가할 수 있습니다. 한 번 지정하면 배포에서 바꾸거나 제거할 수 없으므로 키 정책과 장애 복구 절차를 먼저 검토하세요. |
 
 ## 감사
 
-| 질문 | 답 | 근거 |
-| --- | --- | --- |
-| 사용자 접근 기록이 남는가 | Elasticsearch, Kibana audit log를 켭니다. 기본은 꺼져 있음 | 설정, audit index 예시([03](../03-audit-log/)) |
-| 감사 기록 보관 기간과 위변조 방지 | 별도 cluster에 ILM으로 규정 기간 보관, 운영자에게 삭제 권한 없음 | ILM 정책, role 정의 |
-| 조회 내용(검색어)까지 남기는가 | `emit_request_body`로 가능. 켜면 audit log 자체가 민감 정보 | 설정, 접근 권한 |
-| 이상 접근 탐지 | 인증 실패, 대량 조회를 rule로 알림 | rule 목록([탐지와 알림 01](../../detection/01-trustworthy-alerting/)) |
+[감사 로깅](../03-audit-log/)은 두 제품에서 기본적으로 꺼져 있습니다. 자체 구축 Basic에는 포함되지 않으며 ECH는 실제 계약을 확인하세요. 설정 변경 한 건을 골라 누가 어떤 대상을 바꿨는지 원본과 수집본을 비교합니다. 보관 기간, 삭제 권한과 만료 전 복원 시험도 기록하세요. 검색 허용 기록만으로 반환 문서를 특정할 수 없습니다.
 
 ## 데이터 처리 위치
 
-| 질문 | 답 | 근거 |
-| --- | --- | --- |
-| 데이터가 저장되는 위치 | self-managed는 고객 데이터센터. ECH는 고객이 고른 region(예: AWS 서울) | deployment 설정 |
-| 운영사(Elastic) 직원의 접근 | ECH는 지원 요청 시 등 정해진 절차에 따름(계약, 법무 검토) | 계약서, Trust Center |
-| 백업 위치 | snapshot 저장소의 region | snapshot 저장소 설정 |
-| 폐쇄망 운영 | self-managed는 인터넷 연결 없이 운영 가능. 업데이트와 integration 패키지는 반입 절차로 | 구성 문서 |
+원본, 백업, 외부 연동의 위치를 따로 표시합니다. 배포 화면과 저장소 설정, 지원 인력의 접근 조건은 각기 다른 증빙입니다. 폐쇄망에서는 업데이트 반입과 외부 연결 차단 기록도 확인하세요.
 
 ## 외부 AI 서비스
 
-semantic search, RAG, Agent Builder를 쓰면 이 항목이 새로 붙습니다. 심의에서 가장 시간이 오래 걸리는 영역입니다.
+[지역별 처리 경로](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-region-and-hosting)를 보면 ECH에서 EIS로 보낸 요청은 기본적으로 가까운 EIS 리전으로 전달되며, EU 배포에는 EU 내 라우팅이 적용됩니다. 자체 구축에서 Cloud Connect를 쓰는 경로의 기본값은 미국 버지니아 북부입니다. 허용 지역을 지정한 경우 EIS는 그 범위 안에서 라우팅합니다. 사용 모델에 따라 제3자 제공자가 처리에 참여할 수 있습니다.
 
-| 질문 | 답 | 근거 |
-| --- | --- | --- |
-| 문서와 질문이 외부로 나가는가 | EIS를 쓰면 embedding, rerank, LLM 요청이 Elastic이 운영하는 GPU로 갑니다. ML node나 사내 LLM을 쓰면 밖으로 나가지 않음 | 구성도, inference endpoint 목록 |
-| 어느 region에서 처리되는가 | ECH는 가까운 EIS region으로. 서울 배포는 도쿄로 갔습니다. region preference로 허용 region을 정하고, 그 밖으로는 보내지 않음(Stack GA 9.5) | endpoint metadata, region 설정([Search 06](../../search/06-retrieval-layer/#eis를-쓸-때-같이-정할-것)) |
-| 요청 데이터를 보관, 학습에 쓰는가 | Jina 모델은 보관 0일, 학습에 쓰지 않음으로 표시. 모델마다 다르므로 쓰는 모델별로 확인 | EIS 모델 문서 |
-| 권한 없는 문서가 답에 섞이지 않는가 | 사용자 권한으로 검색하고 DLS로 가림. agent tool도 사용자 권한으로 실행 | [Search 07](../../search/07-context-assembly/#권한) 실측 |
-| AI 기능을 끌 수 있는가 | inference endpoint와 connector를 만들지 않거나, Kibana feature 권한에서 AI 기능을 none으로 | role 정의 |
+- 승인된 합성 입력으로 호출하고, 외부 전송 직전에 허용한 필드와 실제 전송한 필드를 대조하세요. 개인정보나 인증값은 증빙에서 가립니다.
+- 모델과 엔드포인트, 지역 정책, 같은 요청의 처리 위치 증빙을 묶으세요. 정책만 있고 실제 처리 위치를 확인할 수 없다면 그 항목은 보류합니다.
+- [모델별 조건](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-supported-models)과 계약에서 보관 및 학습 사용 여부를 확인하세요. [검색 권한](../../search/07-context-assembly/)은 실제 호출 주체로 시험합니다. 이 글에서는 외부 모델에 요청을 보내지 않았습니다.
 
 ## 패치와 지원
 
-| 질문 | 답 | 근거 |
-| --- | --- | --- |
-| 보안 취약점 공지와 패치 주기 | Elastic Security Advisory로 공지. ECH는 운영사가 플랫폼 패치, 버전 업그레이드는 고객이 일정 결정 | Security announcements, 업그레이드 계획 |
-| 지원 버전 | 버전별 지원 종료 일정(EOL) | Elastic Product EOL 페이지 |
-| 오픈소스 구성요소 취약점 | 버전별로 SBOM, 취약점 대응 공지 확인 | 공지 |
+설치 버전과 [보안 공지 검토 결과](../../change/09-security-advisory/)를 연결하고 영향받는 구성, 임시 대응, 변경 일정과 적용 후 확인 기록을 첨부하세요.
 
 ## 심의 자리에서 같은 검색을 네 가지 권한으로 실행해 보면
 
@@ -112,20 +88,20 @@ A 부서가 자기 부서 티켓만 보고 연락처는 볼 수 없어야 한다
 
 여덟 키 모두 검색은 200, 새 티켓 쓰기는 403, [키 무효화](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-invalidate-api-key) 직후 재검색은 401이었습니다. `X-Opaque-Id`로 묶은 감사 이벤트는 32건입니다. 허용된 검색 하나에 검색과 shard 조회가 한 줄씩 남았습니다. 따라서 허용 로그 16줄을 검색 16회로 세면 두 배가 됩니다. 이 실험에서는 키별로 같은 식별자를 재사용해 동작명과 함께 대조했습니다.
 
-격리된 HTTP 실험망에서 접근 제어와 감사만 확인했습니다. TLS, SSO, 감사 로그의 장기 보존이나 규정 준수 여부는 별도 증빙이 필요합니다. [환경](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [권한과 요청](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/access.py) · [검색 응답과 감사 필드](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/access.json)
+격리된 HTTP 실험망에서 접근 제어와 감사만 확인했습니다. TLS, SSO, 감사 로그의 장기 보존이나 규정 준수 여부는 별도 증빙이 필요합니다. [환경](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/field-validation) · [권한과 요청](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/field-validation/access.py) · [검색 응답과 감사 필드](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/field-validation/access.json)
 
-## 미리 준비해 둘 것
-
-심의 직전에 급하게 만들면 빠지는 것들입니다.
-
-- 구성도와 데이터 흐름 한 장. 외부로 나가는 모든 연결(EIS, LLM, webhook, 메일)을 표시
-- role 목록과 role mapping 내보내기(`GET _security/role`, `GET _security/role_mapping`)
-- audit log 예시 몇 건. 개인정보를 가린 것
-- 권한별 검색 결과 비교 캡처. 같은 검색을 두 role로 했을 때 결과가 다른 화면
-- API key 목록과 만료 정책
-- 지금 안 되는 것과 보완 일정. 감추기보다 일정을 내는 편이 통과가 빠릅니다
+[추가 시험](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review)에서는 급여 필드를 넣고 부서와 필드 제한을 모두 적용했습니다. 다른 역할이 같은 인덱스 전체를 읽게 허용하자 두 회차 모두 B 부서 노출률은 0/2에서 2/2로, 연락처 노출률은 0/2에서 4/4로 바뀌었습니다. 위 실험과 입력이 달라 두 결과를 합산하지 않았습니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**심의 답변에는 설정마다 운영 환경에서 확인한 기록을 붙이세요.**
+
+인증 성공 기록으로는 외부 AI에 어떤 필드가 전송됐는지 알 수 없습니다. 전송 항목이나 처리 위치를 확인하지 못했다면 해당 항목은 보류하고 연동 담당자에게 근거를 요청하세요.
+
+</aside>
 
 | 영역 | 주요 근거 |
 | --- | --- |

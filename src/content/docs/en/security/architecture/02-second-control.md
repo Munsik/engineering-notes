@@ -1,7 +1,7 @@
 ---
 title: "What does a second security control actually add?"
 description: "Count the routes a second control adds and the ones both controls miss."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -25,7 +25,9 @@ related:
 
 One control reports blocking three transfers. A second also reports three. Can the budget review claim six blocked transfers?
 
-[Try the cases](#decision-21) · [Follow-up exercise](#recheck-21) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/21-second-control/plan.json)
+[Try the cases](#decision-21) · [Follow-up exercise](#recheck-21) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 8 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/21-second-control/plan.json).
 
 ## Conditions for the exercise
 
@@ -116,6 +118,8 @@ In the follow-up it blocked 1 additional violation out of 6 and 1 of 2 legitimat
 
 Match both logs by request ID and recover the missing entry. Ask the business owner whether the additional loss avoided would outweigh disruption and operating costs. Retest if the routes change.
 
+In the follow-up exercise, C and F present identical inputs to both controls but require opposite business decisions. The cost of catching C includes reprocessing the legitimate request F.
+
 </aside>
 
 ```mermaid
@@ -124,7 +128,7 @@ flowchart TD
   A -->|No| A2["Check for false blocks on legitimate transfers"]
   A -->|Unknown| A3["Verify the transfer policy"]
   D{"Did only the second control stop it?"} -->|Yes| D1["Count the added block and weigh false-block costs"]
-  D -->|No| D2["Separate overlap from joint misses"]
+  D -->|No| D2["Separate first-only blocks, overlap and joint misses"]
   D -->|Unknown| D3["Recover missing control records"]
 ```
 
@@ -138,7 +142,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/21-second-control/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/21-second-control/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. SC-7 covers boundary protection and CA-2 covers assessment. For the purchase decision, this exercise counts both additional violations blocked and legitimate transfers interrupted.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · SC-7, CA-2](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

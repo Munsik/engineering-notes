@@ -10,6 +10,11 @@ on:
   schedule:
     - cron: '0 0 * * *'   # 매일 drift 검사
 
+permissions:
+  contents: read
+concurrency:
+  group: dashboard-${{ github.event_name == 'pull_request' && github.ref || 'release' }}
+  cancel-in-progress: false
 jobs:
   validate:
     if: github.event_name != 'schedule'
@@ -20,12 +25,13 @@ jobs:
         run: |
           for f in dashboards/*.json; do
             jq -e '.title and (.panels | type == "array")' "$f" > /dev/null || { echo "invalid: $f"; exit 1; }
-            n=$(jq '[.panels[] | (.panels // [.]) | length] | add // 0' "$f")
+            n=$(jq '(.panels|length) + ([.panels[] | (.panels // []) | length] | add // 0) + (.pinned_panels // [] | length)' "$f")
+            jq -e '(.pinned_panels // [] | length) <= 100' "$f" >/dev/null
             [ "$n" -le 1000 ] || { echo "too many panels: $f ($n)"; exit 1; }
           done
 
   staging:
-    if: github.event_name != 'schedule'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: validate
     runs-on: ubuntu-latest
     environment: staging
@@ -45,16 +51,34 @@ jobs:
       KIBANA_API_KEY: ${{ secrets.KIBANA_API_KEY_PROD }}
     steps:
       - uses: actions/checkout@v4
-      - name: 배포 직전 drift 검사. UI 변경이 있으면 멈춤
-        run: ./scripts/drift.sh production
+      - name: Require the last verified production commit
+        env:
+          RELEASE: ${{ vars.LAST_DEPLOYED_SHA }}
+        run: '[[ "$RELEASE" =~ ^[a-f0-9]{40}$ ]]'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ vars.LAST_DEPLOYED_SHA }}
+          path: released
+          persist-credentials: false
+      - run: ./scripts/drift.sh production released/dashboards
       - run: ./scripts/deploy.sh production
       - run: ./scripts/verify.sh production
 
   drift:
+    environment: production
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
     env:
       KIBANA_API_KEY: ${{ secrets.KIBANA_API_KEY_PROD }}
     steps:
       - uses: actions/checkout@v4
-      - run: ./scripts/drift.sh production
+      - name: Require the last verified production commit
+        env:
+          RELEASE: ${{ vars.LAST_DEPLOYED_SHA }}
+        run: '[[ "$RELEASE" =~ ^[a-f0-9]{40}$ ]]'
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ vars.LAST_DEPLOYED_SHA }}
+          path: released
+          persist-credentials: false
+      - run: ./scripts/drift.sh production released/dashboards

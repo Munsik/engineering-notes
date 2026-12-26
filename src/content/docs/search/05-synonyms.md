@@ -10,34 +10,36 @@ sidebar:
   order: 5
 ---
 
-사용자 사전에 모든 단어를 미리 넣을 수는 없습니다. 신제품, 약어, 오타, 업계 은어는 서비스를 운영하면서 계속 생깁니다.
-그런데 사전을 바꾸면 재색인이 필요합니다([04](../04-korean-analysis/#사용자-사전을-바꾸면-생기는-일)). 매번 재색인할 수 없으니, 운영 중에 바로 바꿀 수 있는 수단이 따로 있어야 합니다. 그 수단이 search-time synonym과 Synonyms API입니다.
-다만 Nori와 같이 쓰면 rule이 오류 없이 빠지거나, 잘못된 rule 하나가 재시작 뒤 index를 RED로 만드는 조건이 있습니다.
+‘노트북’으로 등록한 상품을 ‘랩탑’으로도 찾게 하려 합니다. 먼저 [색인 당시와 현재의 토큰](../04-korean-analysis/)을 대조하세요. 단어가 제대로 나뉘었다면 검색 분석기에 동의어를 추가할 수 있습니다. 그런데 변경 뒤 기존 검색어로 찾던 상품이 사라져 직전 규칙으로 되돌렸습니다. 이제 새 검색어로 상품이 안 보이면 복구가 실패한 걸까요?
 
 :::note[기준]
-- Elasticsearch 9.5.x와 analysis-nori 플러그인 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. filter 하나에 synonym set 여러 개를 쓰는 기능과 rule 개수 설정은 9.5부터입니다.
-- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/synonyms)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
-- 본문의 Dev Tools 요청은 [`labs/search/console/05-synonyms.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
-- analyzer 구성은 [04의 권장 구성](../04-korean-analysis/#권장-구성)을 그대로 쓰고, search analyzer에만 synonym을 붙였습니다.
-- 로컬 Elasticsearch 9.6.0 환경에서 동의어 20개를 반영하고 다시 불러오는 시간도 두 차례 확인했습니다.
+- 자체 관리형 Elasticsearch 9.5.x와 Elastic Cloud Hosted(ECH) 9.5.5에서 [Nori](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori)를 쓰는 예입니다. 2026년 12월 25일 기준 [최신 배포판](https://www.elastic.co/downloads/elasticsearch)은 9.6.0입니다.
+- [동의어 관리와 Kibana 화면](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms), [`synonym_graph`](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)는 Elastic Stack과 Serverless의 Elasticsearch 프로젝트에서 정식 지원됩니다. [Serverless](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)에서는 동의어 파일, [세트별 규칙 한도 변경](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter), 색인 닫기와 다시 열기를 지원하지 않습니다.
+- 실측은 로컬 Elasticsearch 9.5.7 단일 노드([Basic](https://www.elastic.co/subscriptions), vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms)에 있습니다. 실험 A부터 H까지는 실험마다 한 번 실행한 기록입니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
+- ECH 9.5.5에서 실행한 [`05-synonyms.console`](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/console/05-synonyms.console)은 `lab-syn-` 이름과 운영 세트 한 개를 씁니다. 아래는 세트 두 개를 쓰는 별도 예입니다. 새 실습 환경에서 실행하세요.
+- [04의 권장 구성](../04-korean-analysis/#권장-구성)을 그대로 쓰고 검색 분석기에만 동의어를 추가했습니다.
+- 로컬 Elasticsearch 9.6.0에서 동의어 20개의 일괄 반영을 두 차례 확인했습니다. 2026년 12월 20일에는 별도로 요청 캐시를 우회하는 조건을 추가해 두 번 시험했습니다.
+- [자체 관리형](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 동적 갱신(Dynamically updateable synonyms)과 세트 관리(Synonym management)를 각각 확인하세요. 아래 Basic과 Trial은 시험 환경입니다. 2026년 12월 25일 기준 두 기능 모두 자체 관리형 Basic과 Hosted Standard부터 표시됩니다. 신규 고객에게 판매하지 않는 자체 관리형 Gold에는 동적 갱신만 표시됩니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 사전과 synonym의 역할
 
-두 가지는 고치는 대상과 반영 방식이 다릅니다.
+‘노트북’을 엉뚱한 단위로 나누는 문제와 ‘랩탑’으로 찾지 못하는 문제는 해결 방법이 다릅니다.
 
-| | 사용자 사전 | synonym |
+| | 사용자 사전 | 동의어 |
 | --- | --- | --- |
 | 고치는 것 | 형태소가 잘못 잘리는 문제(오픈서치가 오픈, 서치로) | 표기가 다른 같은 말(노트북과 랩탑, 갤럭시와 galaxy), 오타 |
-| 적용 위치 | tokenizer. 색인과 검색 모두 | search analyzer의 token filter |
-| 반영 | index 재오픈과 재색인 | Synonyms API로 바로 |
+| 적용 위치 | 색인·검색 분석기의 토크나이저 | 이 예에서는 검색 분석기의 토큰 필터 |
+| 반영 | 기존 문서의 색인 토큰을 바꾸려면 재색인 | 검색 분석기 갱신 후 캐시와 검색 결과 확인 |
 | 반영 주기 | 정기 배치(재색인 일정에 맞춤) | 수시 |
 
-결과가 0건인 검색어를 받았을 때 저는 이 순서로 나눕니다.
+검색 결과가 없거나 엉뚱한 문서가 나올 때는 현재 토큰이 색인 당시와 같은지부터 확인합니다.
 
 ```mermaid
 flowchart TD
-  A["결과 0건 또는 엉뚱한 결과의 검색어"] --> B["_analyze로 검색어와 문서의 token 비교"]
+  A["결과 0건 또는 엉뚱한 결과의 검색어"] --> B["현재 분석 결과와 색인 당시 기록 비교"]
   B --> C{"단어가 잘못 잘림"}
   C -->|"예"| D["사용자 사전 후보<br/>다음 재색인 때 반영"]
   C -->|"아니오"| E{"같은 뜻, 다른 표기"}
@@ -47,22 +49,22 @@ flowchart TD
   G -->|"불특정 다수"| I["fuzziness, 의미 검색<br/>(검색 품질 단계)"]
 ```
 
-사전에 넣어야 할 단어를 급하게 synonym으로 막아 두고, 다음 재색인 때 사전으로 옮기는 운영도 가능합니다. 이때는 사전에 넣은 뒤 그 synonym rule이 계속 필요한지 다시 봅니다. 사전이 바뀌면 synonym rule의 분석 결과도 바뀌기 때문입니다.
+재색인 전까지 동의어로 표기 차이를 보완할 수 있다면 사전을 고친 뒤에도 그 규칙이 필요한지 확인하세요. 사전이 바뀌면 동의어 규칙을 분석할 때 나오는 토큰도 달라질 수 있습니다.
 
 ## search-time synonym과 Synonyms API
 
-공식 문서는 대부분의 경우 search-time synonym을 권합니다. index-time synonym은 rule을 바꿀 때마다 재색인이 필요하고 저장 공간과 점수 통계에 영향을 줍니다([Configure synonyms](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms#synonyms-index-search-time)).
+동의어는 대개 검색 시점에 적용하는 편이 좋습니다. 색인 시점에 확장하면 저장 공간과 점수 계산에 쓰는 통계도 달라집니다. 바뀐 규칙을 기존 문서의 토큰에 반영하려면 재색인해야 합니다([Configure synonyms](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms#synonyms-index-search-time)).
 
-rule을 두는 방법은 네 가지입니다.
+어디에서 규칙을 관리할지 정합니다. Kibana와 API는 같은 세트를 다룹니다.
 
 | 방법 | 반영 | 쓰임 |
 | --- | --- | --- |
-| Synonyms API(`synonyms_set`) | rule을 바꾸면 쓰는 analyzer가 자동 reload | 운영 기본. search analyzer 전용 |
-| Kibana Synonyms UI | 같은 set을 화면에서 관리, 자동 reload | 운영자가 직접 관리할 때 |
-| 파일(`synonyms_path`) | 모든 노드에 파일을 맞춘 뒤 reload API 호출 | index-time synonym이 꼭 필요할 때 |
-| inline(`synonyms`) | index 설정 변경 | 시험용. 많아지면 cluster state가 커짐 |
+| Synonyms API(`synonyms_set`) | 기본 설정에서 규칙을 바꾸면 해당 검색 분석기를 자동 갱신 | 검색 시점에 규칙을 자주 바꿀 때 |
+| Kibana Synonyms UI | 같은 세트를 화면에서 관리하고 분석기를 자동 갱신 | 운영자가 직접 편집할 때 |
+| 파일(`synonyms_path`) | 모든 노드에 배포한 뒤 갱신 가능한 검색 분석기를 다시 불러옴 | 색인 시점에도 사용 가능. 기존 토큰 변경은 재색인 |
+| 인라인(`synonyms`) | 색인 설정 변경 | 시험용. 규칙이 많아지면 클러스터 상태 정보가 커짐 |
 
-![Kibana의 Synonyms 화면(Elasticsearch, Relevance, Synonyms). API로 만든 set의 rule이 그대로 보이고, 여기서 고쳐도 같은 set이 바뀝니다.](../../../assets/search/synonyms-ui-set.jpg)
+![Kibana의 Synonyms 화면(Elasticsearch, Relevance, Synonyms). set의 rule이 그대로 보이고, 여기서 고쳐도 같은 set이 바뀝니다.](../../../assets/search/synonyms-ui-set.jpg)
 
 Synonyms API와 Kibana UI로 만든 set은 search time에만 씁니다. index-time synonym이 필요하면 파일이나 inline rule을 `synonym` filter에 둡니다([Configure synonyms](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms#synonyms-store-synonyms)). 실측에서 `synonyms_set`과 `updateable: true`를 둔 filter를 index analyzer에 넣으면 mapping 단계에서 `analyzer [a] contains filters [s] that are not allowed to run in index time mode` 오류가 났습니다.
 
@@ -110,13 +112,13 @@ PUT catalog-v2
 }
 ```
 
-- `synonym_graph`를 씁니다. 여러 단어로 된 synonym을 바르게 처리하고 search analyzer 전용입니다([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)).
-- `updateable: true`를 두면 그 filter는 search analyzer 전용이 되고, set의 rule이 바뀔 때 analyzer가 reload됩니다.
-- `synonyms_set` 배열(set 여러 개)은 9.5부터입니다. filter 하나에 최대 100개입니다. `synonym_graph` filter를 여러 개 이어 붙이지 말라고 공식 문서가 적고 있습니다. 9.4 이하에서는 set 하나에 rule을 모읍니다.
-- set당 rule은 기본 100,000개이고, 9.5부터 `synonyms.max_synonym_rules`로 바꿉니다.
-- set은 index보다 먼저 있어야 합니다. 없는 set을 참조해 index를 만들면 index가 반쯤 만들어진 채로 쓸 수 없게 됩니다.
-- set을 관리하려면 `manage_search_synonyms` cluster 권한이 필요합니다.
-- 결과는 `_validate/query?explain`으로 봅니다. 위와 같은 analyzer chain에서 "겔럭시"는 `title:갤럭시`로, "galaxy"는 `Synonym(title:galaxy title:갤럭시)`로 바뀌었습니다(ECH 9.5.5 실측).
+- 여러 단어로 된 동의어를 처리할 때는 검색 분석기 전용 필터인 `synonym_graph`를 씁니다([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)).
+- `updateable: true`인 필터는 검색 시점에만 쓸 수 있습니다. 기본적으로 규칙을 바꾸면 분석기를 다시 불러옵니다.
+- Stack 9.5부터 `synonyms_set` 배열로 필터 하나에 세트를 최대 100개까지 지정할 수 있습니다. `synonym_graph` 필터를 여러 개 이어 붙이지 마세요. 9.4 이하에서는 규칙을 한 세트에 모으세요.
+- [Stack 9.5](https://www.elastic.co/docs/release-notes/elasticsearch)부터 세트당 규칙 수의 기본 한도가 10,000개에서 100,000개로 늘었습니다. `synonyms.max_synonym_rules`로 한도를 조정할 수 있습니다.
+- 색인보다 먼저 세트를 만드세요. 없는 세트를 참조하면 색인이 일부만 생성돼 사용할 수 없습니다.
+- 세트 관리에는 클러스터 권한 `manage_search_synonyms`가 필요합니다. 수동 reload와 요청 캐시 삭제([Clear the cache](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-clear-cache))에는 대상 색인의 `manage` 권한이 필요합니다.
+- ECH 9.5.5에서 `_validate/query?explain`으로 확인한 결과, `galaxy`는 `Synonym(title:galaxy title:갤럭시)`로 바뀌었지만 오타 `겔럭시`는 `title:갤럭시`로만 바뀌었습니다. 오타로도 영문 상품을 찾아야 한다면 제목이 `galaxy`인 문서를 넣고 `겔럭시`로 직접 검색해 보세요.
 
 ![`_validate/query?explain` 결과. rule이 적용되면 검색어 galaxy가 `Synonym(title:galaxy title:갤럭시)`로 바뀝니다.](../../../assets/search/validate-query-synonym.jpg)
 
@@ -124,217 +126,291 @@ PUT catalog-v2
 
 | 형식 | 예 | 동작 |
 | --- | --- | --- |
-| 같은 말(양방향) | `노트북, 랩탑` | 어느 쪽으로 찾아도 둘 다 찾음(`expand: true`가 기본) |
+| 같은 말(양방향) | `노트북, 랩탑` | 기본값인 `expand: true`에서는 어느 쪽을 입력해도 두 표현으로 질의를 확장 |
 | 단방향 | `겔럭시 => 갤럭시` | 왼쪽으로 찾으면 오른쪽으로 바꿈. 오타 교정에 씀 |
 | 여러 단어 | `무선 이어폰, 블루투스 이어폰` | `synonym_graph`가 graph로 처리 |
 
 ![Synonyms 화면에서 rule을 추가할 때 고르는 형식. Equivalent는 양방향, Explicit은 `=>` 단방향 rule입니다.](../../../assets/search/synonyms-ui-rule-type.jpg)
 
-set과 rule은 아래 요청으로 보고 고칩니다. rule 하나를 넣거나 지워도 그 set을 쓰는 analyzer가 reload됩니다.
+상품 a의 제목은 `sofa`, b는 `couch`입니다. `sofa`로는 두 상품을, `couch`로는 b만 찾으려 합니다. `sofa => couch`를 쓰면 a도 남을까요?
+
+[자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/c49414adecd1342cb7a145c587493da91423ca7a/labs/editorial-103/ownership-and-expansion) 검색했습니다. `standard` 토크나이저와 검색 시점의 `synonym_graph`를 쓰고 요청 캐시를 우회했습니다. 처음에는 어느 검색어로도 b만 나왔습니다. `sofa => sofa, couch`로 바꾸자 `sofa`로는 a와 b가, `couch`로는 b만 나왔습니다. 원래 규칙으로 되돌리자 a가 다시 빠졌습니다. 기존 표현도 살리려면 화살표 오른쪽에 그 표현을 남기고 양쪽 검색어로 확인하세요.
+
+두 표현을 `sofa, couch`로 묶으면 어떨까요? [자체 관리형 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/64bca689a76b09db6bde3cb919f59162239f684b/labs/editorial-103/calendar-retry-and-direction) 두 번 확인했습니다. `sofa`는 단방향 규칙 `sofa => sofa, couch`와 동등 규칙 모두 a와 b를 찾았습니다. 차이는 `couch`에서 드러났습니다. 단방향일 때는 b만, 동등 규칙으로 바꾸면 a와 b가 나왔습니다. 원래 단방향 규칙으로 되돌리자 다시 b만 남았습니다.
+
+[핵심 판단](#key-takeaway)
+
+세트 단위 [PUT](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym)은 기본적으로 세트 전체를 교체합니다. 세트 [GET](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-get-synonym)은 기본 10개만 반환하므로 첫 페이지만 복구에 쓰면 나머지 규칙이 사라집니다. 백업할 때는 편집을 잠시 멈추고 모든 페이지를 보관하세요. 규칙 하나를 고칠 때는 아래처럼 규칙 ID까지 지정하세요. Stack 9.5부터 세트 PUT에 `append=true`를 지정하면 기존 규칙을 유지하면서 같은 ID의 규칙은 덮어씁니다. 기본값은 `false`입니다. 갱신을 미루는 `refresh=false`는 Stack 9.1부터 쓸 수 있습니다.
+
+백업에 규칙이 전부 들어갔는지는 `count`만 보고 알 수 없습니다. [Elasticsearch 9.6.0 Trial에서 11개 규칙을 두 번 복원했습니다](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/editorial-103/restore-and-scope). 편집을 멈춘 상태에서 기본 조회의 `count`는 11이었지만 `synonyms_set`에는 10개만 있었습니다. 두 번 모두 이 배열만 새 세트에 넣으면 `r10`이 빠졌습니다. `from=10&size=10`으로 다음 페이지까지 받아 복원하니 11개 규칙의 ID와 내용이 원본과 일치했습니다.
+
+예를 들어 복원 파일에서 `r10`의 내용만 `pc10, computer10`에서 `pc10, computer1`로 바뀌면 규칙 수와 ID 11개가 모두 일치합니다. 복구할 때는 `append=true`로 직전 규칙을 추가해도 새 ID가 남습니다. 세트 전체를 직전 버전으로 교체한 뒤 변경 전 백업과 ID별 규칙 본문까지 대조하고, 차이가 있으면 배포를 보류하세요. 복원 뒤에는 실제 검색도 따로 확인하세요.
 
 ```console
-# set 목록과 set마다 rule 수
+# 세트 목록과 세트별 규칙 수
 GET _synonyms
 
-# set의 rule 전체, rule 하나
+# 세트 첫 페이지와 개별 규칙
 GET _synonyms/ko-domain
 GET _synonyms/ko-domain/laptop
 
-# rule 하나만 바꾸기
+# 규칙 하나만 바꾸기
 PUT _synonyms/ko-domain/laptop
 { "synonyms": "노트북, 랩탑, 랩톱" }
 
-# rule 하나 지우기
-DELETE _synonyms/ko-domain/laptop
+# laptop 규칙을 원래대로 복구
+PUT _synonyms/ko-domain/laptop
+{ "synonyms": "노트북, 랩탑" }
+
 ```
 
-rule의 각 단어도 synonym filter 앞의 analyzer chain(Nori tokenizer, 품사 필터, 소문자)으로 분석됩니다. 그래서 rule에 쓴 단어가 analyzer에서 어떻게 나오는지가 rule의 성패를 정합니다. 아래 함정이 모두 여기서 생깁니다.
+규칙도 Nori 토크나이저와 `ko_pos`, `nori_readingform`, `lowercase`를 차례로 거칩니다. `title`은 [`match`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-match-query)로 시험하세요. 여러 토큰으로 확장된 표현은 기본적으로 구문으로 찾습니다. 동의어가 붙은 토큰에는 `fuzziness`가 적용되지 않습니다. [`term`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-term-query)은 검색어를 분석하지 않아 이 규칙을 거치지 않습니다.
 
 ## 재색인 없이 바뀌는지
 
-문서 세 건(랩탑, 갤럭시, 블루투스이어폰)이 든 index에 rule 하나를 더했습니다.
+문서 세 건(랩탑, 갤럭시, 블루투스이어폰)이 있는 색인에 동의어 규칙을 하나 추가했습니다.
 
 ```console
 PUT _synonyms/lab-syn-b/r2
 { "synonyms": "갤럭시, galaxy" }
 ```
 
-응답은 78ms 만에 돌아왔고, `reload_analyzers_details`에 이 set을 쓰는 index의 `ko_search`가 reload됐다고 나왔습니다. 재색인 없이 `match: galaxy`가 갤럭시 문서를 찾았습니다.
+[실험 B](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_b.json)의 응답에서 `ko_search`가 규칙을 다시 읽은 것을 확인했습니다. 그런데 `galaxy`로 조회한 `_count`는 변경 전후 모두 0건이었습니다. 분석기가 바뀌었는데도 같은 건수가 나온 이유를 확인하기 위해 조회 방법을 바꿨습니다.
 
-### 바꾼 직후 같은 요청이 옛 결과를 돌려준다
+<span id="바꾼-직후-같은-요청이-옛-결과를-돌려준다"></span>
 
-이 실험에서 한 가지 함정을 발견했습니다. rule을 넣기 전에 보냈던 것과 똑같은 `_count` 요청을 다시 보내면 계속 0건이 나왔습니다. `size: 10`인 `_search`는 1건을 찾았습니다.
+### 동의어를 바꿨는데 건수가 그대로라면
 
-| 요청 | rule 추가 직후 | request cache 삭제 후 |
-| --- | --- | --- |
-| `_count`(rule 추가 전과 같은 본문) | 0건 | 1건 |
+[별도 실험 H](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_h.json)에서는 ECH 9.5.5에서 규칙을 추가한 직후 이전과 같은 `_count` 요청은 0건, `size: 10` 검색은 1건을 반환했습니다. 이때 캐시 적중 횟수는 1에서 2로 늘었고 캐시 미스는 1회로 유지됐습니다. 요청 캐시를 비운 뒤 `_count`도 1건이 됐습니다.
+
+캐시만 우회하면 어떻게 될까요? [9.6.0에서 두 번 더 확인했습니다](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/synonym-cache). 매번 새 컨테이너에서 primary 하나에 `laptop` 문서 한 건을 넣고 `notebook`을 검색했습니다. 자동 새로 고침은 끄고 문서를 넣을 때 한 번만 새로 고쳤습니다. Nori의 영향을 분리하려고 standard 토크나이저를 썼습니다. 아래는 `laptop, notebook`을 추가한 직후 같은 순서로 실행한 결과입니다.
+
+| 요청 | 1회차 | 2회차 |
+| --- | ---: | ---: |
+| 앞서 실행한 `_count` | 0건 | 0건 |
+| 앞서 실행한 `_search`, `size: 0` | 0건 | 0건 |
+| 같은 `size: 0` 검색에 `request_cache=false` 지정 | 1건 | 1건 |
 | `_search`, `size: 10` | 1건 | 1건 |
+| 요청 캐시를 비운 뒤 `_count`와 `size: 0` 재실행 | 각각 1건 | 각각 1건 |
 
-`_count`와 `size: 0` 요청은 shard request cache에 들어갑니다. cache 키는 요청 본문이고, 무효화는 refresh로 내용이 바뀔 때 일어납니다([Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)). rule을 추가한 직후 같은 `_count`를 보내면 index의 request cache `hit_count`가 1 올라갔습니다(ECH 9.5.5에서 재현). search analyzer가 reload돼도 요청 본문과 index 내용은 그대로라 cache에 남은 옛 결과를 돌려줬습니다. 소스에도 같은 내용이 있습니다. search analyzer를 다시 읽는 `MapperService.reloadSearchAnalyzers`에 "cache를 비워야 한다"는 TODO 주석과 함께 [elasticsearch#66722](https://github.com/elastic/elasticsearch/issues/66722)가 걸려 있습니다(9.5.5 기준).
-결과 건수나 facet 집계를 `size: 0` 요청으로 따로 받는 검색 화면이라면, synonym을 바꾼 뒤 그 index의 request cache를 지웁니다.
+두 회차 모두 첫 두 요청에서 캐시 적중 횟수가 2에서 3, 4로 늘었습니다. 우회한 검색은 적중 횟수가 4인 채로 기존 문서를 찾았습니다. 이 조건에서는 이전 결과가 캐시에 남아 있었습니다. 얼마나 오래 남는지는 측정하지 않았습니다.
+
+[기본 설정](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)에서 `size: 0` 검색은 캐시 대상이 될 수 있습니다. `now`를 쓰는 질의는 대부분 캐시되지 않습니다. 같은 질의를 캐시 없이 보내 결과를 비교하세요. [분석기 재로딩 안내](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-reload-search-analyzers)에 따라 해당 색인의 요청 캐시를 비운 뒤 원래 요청으로 다시 확인하세요.
 
 ```console
-POST catalog/_cache/clear?request=true
+POST catalog-v2/_cache/clear?request=true
 ```
 
 ## Nori와 같이 쓸 때 rule이 빠지는 조건
 
-synonym map은 겹친 position(같은 자리에 token 두 개)을 받지 못합니다. rule의 단어가 빈자리나 겹친 자리를 만들면 rule을 만들 수 없습니다([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#analysis-synonym-graph-token-order)). Nori에서는 세 가지 경우를 확인했습니다.
+동의어 규칙도 먼저 토큰으로 나뉩니다. 이때 한 위치에 토큰이 둘 이상 겹치면 규칙을 만들지 못할 수 있습니다([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#analysis-synonym-graph-token-order)). 아래 실험에서는 중간 위치가 비어도 규칙이 실패했습니다. Nori에서 확인한 세 가지 사례입니다.
 
-| 원인 | 예 | `lenient: true`(기본) | `lenient: false` |
+| 원인 | 예 | `lenient: true`(실험 설정) | `lenient: false` |
 | --- | --- | --- | --- |
-| search analyzer가 `decompound_mode: mixed` | `노트북, 랩탑`(노트북은 노트, 북으로 나뉘는 복합명사) | rule이 조용히 빠짐 | `term: 노트북 analyzed to a token (노트) with position increment != 1 (got: 0)` |
-| 품사 필터가 단어를 모두 지움 | `그리고, 그러나`(접속부사), `의, 에서`(조사) | rule이 조용히 빠짐 | `term: 그리고 was completely eliminated by analyzer` |
-| 품사 필터가 단어 가운데를 지움 | `검증용규칙`(접미사 "용"이 빠짐) | rule이 조용히 빠짐 | `term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)` |
+| 검색 분석기가 `decompound_mode: mixed` | `노트북, 랩탑`(노트북은 노트, 북으로 나뉘는 복합명사) | 오류 없이 규칙 누락 | 색인 생성 직후 red(오류 원문은 보존하지 않음) |
+| 품사 필터가 단어를 모두 지움 | `그리고, 그러나`(접속부사), `의, 에서`(조사) | 오류 없이 규칙 누락 | `term: 그리고 was completely eliminated by analyzer` |
+| 품사 필터가 단어 가운데를 지움 | `검증용규칙`(접미사 "용"이 빠짐) | 시험하지 않음 | `term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)` |
 
-`decompound_mode`별로 같은 set을 붙였을 때의 결과입니다.
+같은 세트로 `decompound_mode`만 바꿨을 때의 결과입니다.
 
 | 검색어 | `discard` | `mixed` | `none` |
 | --- | --- | --- | --- |
-| 노트북 | 랩탑, 노트, 북 | 노트북, 노트, 북(**rule 빠짐**) | 랩탑, 노트북 |
-| 핸드폰 | 휴대, 스마트, 핸드, 폰 ... | 핸드폰, 핸드, 폰(**rule 빠짐**) | 휴대폰, 스마트폰, 핸드폰 |
+| 노트북 | 랩탑, 노트, 북 | 노트북, 노트, 북(**규칙 누락**) | 랩탑, 노트북 |
+| 핸드폰 | 휴대, 스마트, 핸드, 폰 ... | 핸드폰, 핸드, 폰(**규칙 누락**) | 휴대폰, 스마트폰, 핸드폰 |
 | 갤럭시 | galaxy, 갤럭시 | galaxy, 갤럭시 | galaxy, 갤럭시 |
 
-`mixed`에서는 복합명사가 든 rule만 빠졌고, "갤럭시"처럼 나뉘지 않는 단어의 rule은 동작했습니다. 그래서 일부만 동작해 원인을 찾기가 더 어렵습니다.
-`lenient`의 기본값은 `updateable`을 따르므로, Synonyms API 구성에서는 기본이 `true`입니다. 처리하지 못하는 rule은 오류 없이 빠지고 응답에도 실패로 나오지 않았습니다.
+이 실험에서 `mixed`를 쓰자 복합명사가 든 규칙이 빠졌습니다. “갤럭시”처럼 나뉘지 않는 단어는 여전히 검색됐습니다. 이런 단어만 확인하면 누락을 놓칠 수 있습니다.
+`lenient`의 기본값은 `updateable`을 따릅니다. 여기서는 `updateable: true`로 설정했습니다. 위 사례에서는 일부 규칙이 빠져도 실패가 표시되지 않았습니다. 필터가 동의어 중 일부만 지우면 남은 표현끼리는 연결될 수도 있습니다.
 
-9.4부터는 synonym map을 만들 때 heap circuit breaker(기본 parent 한도 95%)를 확인합니다. `lenient: true`면 한도에 걸렸을 때 빈 synonym map을 쓰고 로그만 남깁니다. `false`면 index가 RED가 됩니다([circuit breaker](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#synonym-graph-tokenizer-circuit-breaker)). rule이 많을수록 heap을 확인해야 하는 이유입니다.
+[동의어 맵을 만들 때](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#synonym-graph-tokenizer-circuit-breaker)는 Stack 9.4부터 정식 지원되는 회로 차단기가 힙 사용량을 확인합니다. [상위 circuit breaker 한도](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings)의 기본값은 `indices.breaker.total.use_real_memory: true`이면 heap의 95%, `false`이면 70%입니다. 한도에 걸리면 `lenient: true`에서는 빈 동의어 맵을 쓰고 오류를 로그에 남깁니다. `false`에서는 해당 색인이 red 상태가 됩니다.
 
-## lenient: false에서 생기는 시한폭탄
+<span id="lenient-false에서-생기는-시한폭탄"></span>
 
-`lenient: false`로 두면 실패가 드러나기는 합니다. 하지만 실측에서는 다른 문제가 생겼습니다.
+## 색인을 다시 열 때 드러나는 오류
+
+`lenient: false`로 설정한 색인에서 규칙을 저장한 뒤에도 검색은 됐습니다. 문제가 드러난 시점은 색인을 다시 열었을 때였습니다.
 
 | 단계 | 결과 |
 | --- | --- |
-| 1. `lenient: false` index, rule `노트북, 랩탑` | green, "노트북" 검색 1건 |
-| 2. 처리할 수 없는 rule(`그리고, 그러나`)을 PUT | **200, `"result": "created"`**. `reload_analyzers_details`에 실패 1건. set에 rule이 저장됨 |
-| 3. 그대로 검색 | 1건. 이전 analyzer로 계속 동작 |
-| 4. index를 close, open(재시작, shard 재배치도 같은 상황) | **RED**. 검색 실패 |
-| 5. 잘못된 rule 삭제 | 여전히 RED |
-| 6. 다시 close, open | green, 1건 |
+| 1. `lenient: false`로 설정하고 `노트북, 랩탑` 적용 | green, “노트북” 검색 1건 |
+| 2. 분석할 수 없는 규칙 `그리고, 그러나` 저장 | `result: created`. 세트에는 규칙이 남았지만 `reload_analyzers_details`에는 실패 1건이 기록됨 |
+| 3. 그대로 검색 | 1건. 같은 `_count`만으로는 캐시 영향을 배제할 수 없음 |
+| 4. 색인을 닫았다가 다시 열기 | **RED**. 검색 실패 |
+| 5. 잘못된 규칙 삭제 | 여전히 RED |
+| 6. 다시 닫고 열기 | green, 검색 1건 |
 
-잘못된 rule이 set에 저장된 채로 남고, 당장은 아무 일도 없다가 노드 재시작이나 shard 재배치 때 index가 열리지 않습니다. 공식 문서도 `lenient: false`에서 잘못된 rule이 있으면 index를 다시 열 수 없다고 적고 있습니다. 반면 API 문서의 "rule이 잘못되면 오류를 돌려준다"는 문구는 rule 형식 오류를 말하는 것으로 보입니다. analyzer가 처리하지 못하는 rule은 200으로 저장됐습니다(실측).
+실험 [C](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_c.json)에서는 `result: created`와 함께 `reload_analyzers_details._shards.failed: 1`이 기록됐고, 세트 조회에도 문제 규칙이 남았습니다. 재시작과 샤드 이동은 별도로 시험하지 않았습니다. 운영에서는 문제 규칙을 먼저 복구하고 할당 실패 원인을 확인하세요. 색인을 닫으면 그동안 검색할 수 없습니다.
 
-정리하면 두 설정 모두 위험이 있습니다.
-- `lenient: true`: 운영은 안전하지만 rule이 빠져도 모릅니다.
-- `lenient: false`: 실패가 보이지만 실패한 rule이 set에 남아 나중에 index를 RED로 만듭니다.
+설정에 따라 점검할 항목이 달라집니다.
+- `lenient: true`에서는 규칙이 누락돼도 색인이 열릴 수 있습니다. 해당 규칙이 필요한 검색어로 확인하세요.
+- `lenient: false`에서는 규칙이 남아 색인을 다시 열지 못했습니다. 저장 직후 갱신 응답에서 실패한 대상부터 확인하세요.
 
-그래서 운영 index는 `lenient: true`로 두고, rule을 운영 set에 넣기 전에 따로 검증합니다.
+가용성이 우선이면 격리한 환경에서 `lenient: false`로 검증한 뒤 운영에는 `true`로 반영합니다. 필수 동의어가 하나라도 빠지면 안 되는 서비스라면 새 세트로 필수 검색어가 모두 통과할 때까지 변경을 보류하세요. 반영 후에 깨지면 직전 세트로 복구합니다.
 
 ## 안전한 변경 절차
 
-검증 전용 index와 검증 전용 set을 둡니다. 검증 index는 운영과 같은 analyzer chain에 `lenient: false`만 다르게 두고, 검증 set만 참조합니다.
+검증 전용 세트 `syn-validate`를 유효한 `노트북, 랩탑` 규칙으로 초기화하세요. 위 `catalog-v2` 설정을 복사해 `syn-validator`를 만들되 `ko_syn`에 `"synonyms_set": "syn-validate"`와 `"lenient": false`를 지정합니다. 단일 노드 실습은 복제본 수를 0으로 설정해야 green이 됩니다.
+
+규칙 [PUT](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym-rule) 응답에서 `reload_analyzers_details._shards.failed`가 0이고 `reload_details`에 대상 색인과 `ko_search`, 갱신된 노드가 있는지 확인하세요. 갱신은 샤드가 있는 노드별로 진행됩니다. 공유 세트라면 영향받는 모든 색인과 노드를 대조하세요.
 
 ```mermaid
-flowchart LR
-  A["rule 후보"] --> B["검증 set에 PUT"]
-  B --> C{"reload 실패가<br/>검증 index에 있나"}
-  C -->|"있음"| D["원인 기록, rule 수정"]
-  C -->|"없음"| E["검증 set에서 삭제"]
-  D --> E
-  E --> F["운영 set에 PUT"]
-  F --> G["request cache 삭제"]
-  G --> H["_validate/query로 결과 확인"]
+ flowchart TD
+  A["격리한 세트에서 후보 시험"] --> B{"갱신과 검색 결과가 모두 맞나?"}
+  B -->|"아니요"| C["후보 삭제 후 원인 수정"]
+  C --> A
+  B -->|"예"| D["후보 삭제와 복구 확인"]
+  D --> E["운영 반영 후 갱신 확인과 캐시 삭제"]
+  E --> F{"기대 ID와 제외 ID가 맞나?"}
+  F -->|"아니요"| G["직전 버전 복구 후 재검사"]
+  F -->|"예"| H["변경 유지"]
 ```
 
-Dev Tools에서 같은 절차를 손으로 밟으면 이렇습니다. 검증 index `syn-validator`는 운영 index와 같은 analysis 설정에 `ko_syn` filter만 `"synonyms_set": "syn-validate"`, `"lenient": false`로 둡니다.
+세트를 처음 만들 때는 아직 참조하는 색인이 없어 `reload_details`가 비어 있을 수 있습니다. 반면 이미 연결한 색인이 목록에서 빠지면 배포를 멈추고 세트 이름과 분석기 설정을 확인하세요.
+
+아래 예에서는 검증 색인에만 문서를 넣습니다. `cand-1`과 `cand-2`는 비어 있는 ID를 사용하세요. 한 번에 한 후보만 처리하고, 응답을 확인한 뒤 다음 요청을 실행합니다.
 
 ```console
-# 1. 검증 index가 green인지 먼저
 GET _cluster/health/syn-validator?wait_for_status=green&timeout=30s
 
-# 2. 후보를 검증 set에 넣고 실패만 본다
-PUT _synonyms/syn-validate/cand-1?filter_path=result,reload_analyzers_details._shards.failures
+PUT syn-validator/_doc/test-1?refresh=true
+{ "title": "무선이어폰" }
+
+PUT _synonyms/syn-validate/cand-1
 { "synonyms": "그리고, 그러나" }
 
-# 3. 결과와 관계없이 바로 지운다. 남기면 다음 후보에도 실패가 섞이고, 검증 index가 다음 open에서 RED
 DELETE _synonyms/syn-validate/cand-1
 
-# 4. 통과한 rule만 운영 set에
+GET syn-validator/_search?request_cache=false
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
+
+PUT _synonyms/syn-validate/cand-2
+{ "synonyms": "무선이어폰, 블루투스이어폰" }
+
+GET syn-validator/_search?request_cache=false
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
+
+DELETE _synonyms/syn-validate/cand-2
+```
+
+`cand-1`은 품사 필터가 단어를 지워 탈락합니다. `match`의 기본값인 `or`로 검색하면 동의어가 없어도 두 표현에 공통으로 들어 있는 ‘이어폰’만으로 `test-1`이 나올 수 있습니다. 그래서 `operator: "and"`로 조건을 고정합니다. `cand-2`를 추가하기 전에는 `test-1`이 없어야 하고 추가한 뒤에는 나와야 합니다. 규칙을 삭제한 뒤에는 분석기 갱신을 확인하고 같은 검색을 반복해 `test-1`이 다시 빠졌는지 보세요. 요청이 중단됐다면 남은 후보를 먼저 조회하고 정리하세요. [`_validate/query`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-validate-query)는 검색을 실행하지 않습니다. 배포 전에는 운영 세트 전체를 복제해 필수 질의와 오탐 사례도 확인하세요.
+
+[로컬 9.6.0 Basic과 Nori에서 두 번](https://github.com/Munsik/engineering-notes/tree/a54395b11aa69391d732864e7b221d9389ece86d/labs/editorial-103/rule-check) 검증 색인으로 위 후보를 시험했습니다. 두 회차 모두 `cand-1`은 HTTP 201로 저장됐지만 분석기 갱신은 한 건 실패했습니다. 이 규칙을 삭제하고 `cand-2`를 추가하기 전, 추가한 뒤, 삭제한 뒤에 검색한 결과는 각각 0건, 1건(`test-1`), 0건이었습니다. 아래 운영 반영 예시는 실행하지 않았습니다.
+
+[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/bffb67a8d01fb3ef9878284f891d0e7e215d41bf/labs/editorial-103/tier-and-synonym) 영문 제목 `navy case`(a)와 `red case`(b)를 넣고 `blue case`를 검색했습니다. `blue => navy` 규칙을 넣기 전과 넣은 뒤, 다시 지운 뒤에도 기본 검색은 `case`가 같은 두 상품을 모두 찾았습니다. `and`로 검색하면 규칙이 있을 때만 a가 나왔고 나머지 두 번은 결과가 없었습니다. 여기서는 `standard` 토크나이저를 썼습니다. 위 Nori 검증과 마찬가지로 규칙의 영향을 구분하기 위해 `and`를 썼습니다. 운영에서 쓰는 검색 조건도 그대로 시험하세요.
+
+변경 전에 아래 GET 요청 세 개를 먼저 실행해 비교할 결과를 남기세요. 검증을 통과한 규칙만 반영하세요. 아래 예에서는 `earphone`이 비어 있는 ID라고 가정합니다. 분석기 갱신에 실패하면 배포를 멈추고 직전 버전을 복구하세요. 갱신에 성공하면 아래 순서대로 요청 캐시를 우회해 검색한 뒤 캐시를 비우고 일반 검색을 반복하세요.
+
+```console
 PUT _synonyms/ko-domain/earphone
 { "synonyms": "무선이어폰, 블루투스이어폰" }
 
-# 5. 옛 결과를 담은 request cache를 지우고 결과 확인
-POST catalog/_cache/clear?request=true
+GET catalog-v2/_validate/query?explain
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
 
-GET catalog/_validate/query?explain
-{ "query": { "match": { "title": "블루투스이어폰" } } }
+GET catalog-v2/_search?request_cache=false
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
+
+POST catalog-v2/_cache/clear?request=true
+
+GET catalog-v2/_search
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
 ```
 
-2번 응답에 `"index": "syn-validator"`와 `failed to build synonyms`가 든 failure가 있으면 운영 set에 넣지 않습니다. 통과한 rule은 `{ "result": "created" }`만 남습니다. 5번에서 "블루투스이어폰"은 `(title:"무선 이어폰" title:"블루투스 이어폰")`으로 바뀌었습니다(ECH 9.5.5).
+`catalog-v2`를 위 설정으로만 만들었다면 문서가 없어 0건입니다. 실제 비교에는 변경 전부터 기대 문서와 제외할 문서가 있는 색인을 쓰세요. 아래는 기존 [실험 E](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_e.json)에서 분석기 검증만 수행한 결과입니다.
 
-같은 절차를 스크립트로 돌릴 때 쓰는 함수입니다.
-
-```python
-def validate(rule_id, rule, val_set="syn-validate", val_index="syn-validator"):
-    r = es.put(f"/_synonyms/{val_set}/{rule_id}", {"synonyms": rule})
-    failures = [f for f in r["reload_analyzers_details"]["_shards"].get("failures", [])
-                if f["index"] == val_index]
-    es.delete(f"/_synonyms/{val_set}/{rule_id}")   # 성공, 실패와 관계없이 지움
-    return not failures, failures
-```
-
-후보 rule 네 개를 이 절차로 걸렀습니다.
-
-| rule | 검증 결과 | 운영 set 반영 |
+| 규칙 | 검증 결과 | 운영 세트 반영 |
 | --- | --- | --- |
 | `갤럭시, galaxy` | 통과 | 반영 |
 | `그리고, 그러나` | `term: 그리고 was completely eliminated by analyzer` | 제외 |
 | `무선이어폰, 블루투스이어폰` | 통과 | 반영 |
 | `의, 에서` | `term: 에서 was completely eliminated by analyzer` | 제외 |
 
-검증 rule은 바로 지우므로 검증 index가 RED가 되지는 않습니다. 다만 검증 index 자체는 처음 만들 때 seed rule이 유효해야 합니다. 처음에 품사 필터가 가운데를 지우는 단어를 seed로 넣었다가 검증 index가 열리지 않은 적이 있습니다. 검증 index의 상태가 green인지 먼저 봅니다.
+검증 세트에 잘못된 규칙이 남으면 검증 색인도 다시 열리지 않을 수 있습니다.
 
-그 밖의 운영 규칙입니다.
+### 규칙을 자주 바꾼다면
 
-- rule의 원본은 저장소에 둡니다. Synonyms API에 직접 손으로 넣지 않고, 저장소의 rule 파일을 CI에서 검증한 뒤 API로 반영합니다. 변경 이력과 되돌리기가 쉬워집니다([변경 관리 01](../../change/01-change-map/)).
-- rule ID에 의미를 둡니다. `laptop`, `typo-galaxy`처럼 두면 rule 단위로 바꾸고 지우기 쉽습니다.
-- 대량 변경은 reload를 한 번만 합니다. rule마다 `?refresh=false`로 넣고 마지막에 reload API를 부릅니다. 실측에서 `refresh=false`로 넣은 rule은 reload 전까지 적용되지 않았고, `POST <index>/_reload_search_analyzers` 뒤에 적용됐습니다.
+- 규칙 파일을 저장소에서 관리하고 CI에서 검증한 버전을 API로 반영하세요. 문제가 생기면 [변경 이력](../../change/01-change-map/)에서 직전 버전을 찾을 수 있습니다.
+- 규칙별로 `laptop`, `typo-galaxy`처럼 용도를 알아볼 수 있는 ID를 붙이면 개별 수정과 삭제가 쉽습니다.
+- 여러 규칙을 한꺼번에 반영한다면 각 요청에 `?refresh=false`를 붙인 뒤 마지막에 대상 색인의 검색 분석기를 다시 불러오세요. 실험에서는 `POST <index>/_reload_search_analyzers`를 호출한 뒤에야 검색어 분석 결과가 바뀌었습니다.
 
 ```console
 PUT _synonyms/ko-brand/model3?refresh=false
 { "synonyms": "모델3, model3" }
 
-# rule마다 같은 방식으로 refresh=false를 붙여 넣는다
+# 나머지 규칙도 같은 방식으로 refresh=false를 붙여 넣는다
 
-POST catalog/_reload_search_analyzers
+POST catalog-v2/_reload_search_analyzers
+POST catalog-v2/_cache/clear?request=true
 ```
 
-reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차이가 보입니다. reload 전은 `title:model title:3`, reload 뒤는 `(title:"모델 3" title:"model 3")`이었습니다(ECH 9.5.5).
+reload 전후로 `_validate/query?explain`에 `match: model3`을 보내 차이를 확인하세요. 같은 규칙을 넣은 로컬 9.6.0 두 회차에서 `모델3`의 분석 토큰은 reload 전 `모델`, `3`이었고 reload 뒤 `model`, `모델`, `3`, `3`이었습니다.
 
-- rule은 analyzer가 남기는 형태로 씁니다. 조사나 접미사가 붙은 형태를 피하고 명사 원형으로 씁니다. 사전에 넣은 단어는 사전 형태 그대로 씁니다.
-- 사전을 바꾸면 set 전체를 다시 검증합니다. 같은 chain으로 rule을 분석하므로 사전 변경 뒤 기존 rule이 빠질 수 있습니다.
+- 이 한국어 예제에서는 조사와 접미사를 뺀 명사 원형을 씁니다. 사용자 사전에 넣은 단어는 사전 표기와 맞춥니다.
+- 사전을 바꾸면 세트 전체를 다시 검증하세요. 규칙을 분석한 결과가 달라져 기존 규칙이 빠질 수 있습니다.
 
-## reload를 포함해도 일괄 반영이 빨랐을까
+<span id="reload를-포함해도-일괄-반영이-빨랐을까"></span>
 
-로컬 9.6.0에서 같은 초기 사전으로 조건마다 새 색인을 만들고 동일한 규칙 20개를 추가했습니다. 두 번째는 순서를 뒤집었습니다. `refresh=false` PUT 왕복 시간의 합은 486.400 / 448.752ms, 마지막 reload는 14.171 / 6.057ms였습니다. 합계 500.571 / 454.809ms로 매번 갱신한 582.975 / 536.212ms보다 두 번 모두 짧았습니다.
+## 다시 불러오는 시간을 포함한 일괄 반영 속도
 
-`모델3`에 대한 `model` 토큰은 일괄 방식에서 reload 전에는 나오지 않았습니다. 반영 대기 시간이 길면 개별 갱신을, 처리 시간이 길면 일괄 갱신과 마지막 토큰 확인을 고려하세요. 합계는 API 왕복의 합이며 검사용 분석 요청과 실제 사용자 검색 지연은 제외했습니다.
+로컬 9.6.0에서 같은 초기 동의어 세트로 조건마다 새 색인을 만들고 동일한 규칙 20개를 추가했습니다. 두 번째는 순서를 뒤집었습니다. `refresh=false` PUT 왕복 시간의 합은 486.400 / 448.752ms, 마지막 reload는 14.171 / 6.057ms였습니다. 합계 500.571 / 454.809ms로 매번 갱신한 582.975 / 536.212ms보다 두 번 모두 짧았습니다.
 
-[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn2.json)
+`모델3`에 대한 `model` 토큰은 일괄 방식에서 reload 전에는 나오지 않았습니다. 반영 대기 시간이 길면 개별 갱신을, 처리 시간이 길면 일괄 갱신과 마지막 토큰 확인을 고려하세요. 두 번의 비교로 운영 환경의 절감률은 예측할 수 없습니다. 합계는 API 왕복의 합이며 검사용 분석 요청과 실제 사용자 검색 지연은 제외했습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn2.json)
+
+## 기존 규칙을 남기는 방법
+
+제목이 `laptop`인 상품 `a` 한 건에 기존 규칙 `old`(`notebook => laptop`)가 있습니다. 새 규칙 `new`(`portable => laptop`)를 추가하려 합니다. 직전 버전으로 복구할 때와 새 버전을 배포할 때 각각 어떤 검색어로 `a`가 나와야 할지 먼저 적어 보세요.
+
+[로컬 Elasticsearch 9.6.0 Basic의 두 회차](https://github.com/Munsik/engineering-notes/tree/313d9851bc8b56ac38c3492eb34ae4cd3abbce5a/labs/editorial-103/keep-matches) 모두 `standard` 토크나이저와 소문자 변환, 검색 시점의 `synonym_graph`를 썼습니다. 각 단계에서 요청 캐시를 끄고 두 검색어로 한 번씩 검색했습니다. 표는 두 회차에서 일치한 문서 ID입니다.
+
+| 세트 변경 순서 | `notebook` | `portable` |
+| --- | --- | --- |
+| 1. 기존 규칙만 사용 | `a` | 없음 |
+| 2. 새 규칙만 넣어 세트 교체 | 없음 | `a` |
+| 3. 두 규칙을 함께 넣어 세트 교체 | `a` | `a` |
+| 4. 기존 규칙만 있던 상태로 복구 | `a` | 없음 |
+| 5. 별도 ID로 새 규칙 추가 | `a` | `a` |
+
+2단계에서도 `titles`의 `lookup` 분석기는 갱신됐고 일치 건수 합계는 1건이었습니다. 빠진 규칙은 세트 조회에서, 놓친 상품은 `notebook` 검색에서 드러났습니다. 4단계와 5단계를 구분해 [배포 여부를 판단하세요](#key-takeaway).
+
+이 표본에는 오탐을 확인할 두 번째 상품이 없고 일반 검색도 실행하지 않았습니다. 실제 검증에서는 버전별로 검색어와 필수·제외 ID, 확인할 결과 범위를 정해 두세요. [검색 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)에서 `timed_out`이 참이거나 `_shards.failed`가 0보다 크면 판정을 보류하세요. 첫 페이지에 없는 상품도 다음 페이지에 나올 수 있습니다.
 
 ## 판단 기준
+
+한국어 상품명은 실제 Nori 설정으로 다시 검증하세요. 표기 차이를 해결해도 필요한 문서가 빠지면 [후보 검색 방식](../06-retrieval-layer/)을 검토하세요.
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**기존 검색어로 필수 상품을 찾지 못하면 검색 운영자는 새 규칙 배포를 멈추세요.** 두 검색어의 결과를 합치면 1건으로 같아도, `notebook` 대신 `portable`만 상품 `a`를 찾았다면 기존 검색이 깨졌습니다.
+
+복구할 때는 저장된 규칙의 ID와 내용을 직전 버전과 대조하고 그 버전을 복원하세요. 이 예에서는 `notebook`으로만 `a`가 나오면 복구에 성공한 겁니다. `portable`이 0건인 게 정상입니다. 새 규칙 배포는 계속 보류하세요.
+
+배포를 재개하려면 기존 규칙과 새 규칙을 함께 넣고 두 검색어 모두 `a`를 찾는지 확인하세요. 복구와 새 버전 검증 때마다 대상 분석기의 갱신을 확인하고, 요청 캐시를 우회해 검색한 뒤 캐시를 비우고 일반 검색을 반복하세요. 새 버전에서 두 방식 모두 검색어별 필수 ID가 전부 나오고 제외 ID가 하나도 나오지 않아야 합니다. 갱신 실패, 검색 시간 초과, 샤드 실패가 있으면 재개하지 마세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |
 | 단어가 잘못 잘림 | 사용자 사전, 재색인 일정에 맞춰 반영 |
-| 같은 뜻, 다른 표기 | Synonyms API의 search-time `synonym_graph` |
-| 자주 나오는 오타 몇 개 | 단방향 rule(`오타 => 정답`) |
+| 같은 뜻, 다른 표기 | Synonyms API와 검색 분석기의 `synonym_graph` |
+| 자주 나오는 오타 몇 개 | 단방향 규칙(`오타 => 정답`) |
 | 불특정 오타, 뜻이 비슷한 말 | fuzziness, 의미 검색. 검색 품질 단계에서 측정 |
-| search analyzer의 `decompound_mode` | `discard` 또는 `none`. `mixed`는 복합명사 rule이 빠짐 |
-| `lenient` | 운영 index는 기본값(`true`). rule은 검증 index(`lenient: false`)에서 먼저 거름 |
-| rule 반영 직후 | `_cache/clear?request=true`, `_validate/query?explain`으로 확인 |
-| rule이 수천 개 이상 | heap과 9.4 circuit breaker 확인. set을 도메인별로 나누고 9.5 이상이면 filter 하나에 여러 set |
-| 대량 변경 | `refresh=false`로 넣고 reload 한 번 |
-| 9.4 이하 | set 하나에 rule을 모음. filter를 이어 붙이지 않음 |
+| 검색 분석기의 `decompound_mode` | `discard` 또는 `none` 검토. 실험에서 `mixed`로 분석한 복합명사 규칙이 누락됨 |
+| `lenient` | 검증은 `false`로 진행. 운영에서 `true`를 쓰면 갱신 뒤 필수 검색어 확인 |
+| 규칙 반영 직후 | 갱신 대상과 실패 수 확인, 요청 캐시 삭제 후 실제 검색 ID 비교 |
+| 대규모 규칙 세트 | 힙 사용량과 상위 회로 차단기 한도 확인. 분야별로 세트를 나누고 9.5 이상이면 필터 하나에 여러 세트 지정 |
+| 대량 변경 | `refresh=false`로 저장한 뒤 마지막에 분석기 갱신 |
+| 9.4 이하 | 세트 하나에 규칙을 모으고 동의어 필터를 이어 붙이지 않음 |
 
 ## 참고 문서
 
 - [Configure synonyms in Elasticsearch](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms)
 - [Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)
-- [Create or update synonym set API examples](https://www.elastic.co/docs/solutions/search/full-text/create-update-synonyms-api-example)
+- [Create or update synonyms set API examples](https://www.elastic.co/docs/solutions/search/full-text/create-update-synonyms-api-example)
 - [Create or update a synonym set API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym)
 - [Reload search analyzers API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-reload-search-analyzers)
 - [Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)
 - Search Labs: [Update your synonyms in Elasticsearch: Introducing the synonyms API](https://www.elastic.co/search-labs/blog/update-synonyms-elasticsearch-introducing-synonyms-api)
-- Search Labs: [Phrase synonyms like a boss with the Elasticsearch synonyms API](https://www.elastic.co/search-labs/blog/phrase-synonyms-api)
+- Search Labs: [Elasticsearch synonyms: Phrase synonyms using the synonyms API](https://www.elastic.co/search-labs/blog/phrase-synonyms-api)

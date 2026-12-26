@@ -1,0 +1,847 @@
+{
+  "input": [
+    {
+      "doc_id": "policy",
+      "section": 1,
+      "exception": false
+    },
+    {
+      "doc_id": "policy",
+      "section": 2,
+      "exception": false
+    },
+    {
+      "doc_id": "policy",
+      "section": 3,
+      "exception": false
+    },
+    {
+      "doc_id": "policy",
+      "section": 4,
+      "exception": false
+    },
+    {
+      "doc_id": "policy",
+      "section": 5,
+      "exception": false
+    },
+    {
+      "doc_id": "policy",
+      "section": 6,
+      "exception": false
+    },
+    {
+      "doc_id": "policy",
+      "section": 7,
+      "exception": false
+    },
+    {
+      "doc_id": "policy",
+      "section": 8,
+      "exception": false
+    },
+    {
+      "doc_id": "policy",
+      "section": 9,
+      "exception": false
+    },
+    {
+      "doc_id": "policy",
+      "section": 10,
+      "exception": false
+    },
+    {
+      "doc_id": "policy",
+      "section": 11,
+      "exception": true
+    }
+  ],
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "5023a1f1ca1e",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "32qgLu9wQYaqm5fpvdfolA",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "uid": "868a8820-8136-4c04-b95e-ea0e0c4d95a6",
+          "type": "trial",
+          "issue_date": "2026-12-24T05:41:26.076Z",
+          "issue_date_in_millis": 1798090886076,
+          "expiry_date": "2027-01-23T05:41:26.076Z",
+          "expiry_date_in_millis": 1800682886076,
+          "max_nodes": 1000,
+          "max_resource_units": null,
+          "issued_to": "docker-cluster",
+          "issuer": "elasticsearch",
+          "start_date_in_millis": -1
+        }
+      }
+    ],
+    [
+      "PUT",
+      "sections",
+      {
+        "mappings": {
+          "properties": {
+            "doc_id": {
+              "type": "keyword"
+            },
+            "section": {
+              "type": "integer"
+            },
+            "exception": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "sections"
+      }
+    ],
+    [
+      "POST",
+      "sections/_bulk?refresh=true",
+      "{\"index\": {\"_id\": \"1\"}}\n{\"doc_id\": \"policy\", \"section\": 1, \"exception\": false}\n{\"index\": {\"_id\": \"2\"}}\n{\"doc_id\": \"policy\", \"section\": 2, \"exception\": false}\n{\"index\": {\"_id\": \"3\"}}\n{\"doc_id\": \"policy\", \"section\": 3, \"exception\": false}\n{\"index\": {\"_id\": \"4\"}}\n{\"doc_id\": \"policy\", \"section\": 4, \"exception\": false}\n{\"index\": {\"_id\": \"5\"}}\n{\"doc_id\": \"policy\", \"section\": 5, \"exception\": false}\n{\"index\": {\"_id\": \"6\"}}\n{\"doc_id\": \"policy\", \"section\": 6, \"exception\": false}\n{\"index\": {\"_id\": \"7\"}}\n{\"doc_id\": \"policy\", \"section\": 7, \"exception\": false}\n{\"index\": {\"_id\": \"8\"}}\n{\"doc_id\": \"policy\", \"section\": 8, \"exception\": false}\n{\"index\": {\"_id\": \"9\"}}\n{\"doc_id\": \"policy\", \"section\": 9, \"exception\": false}\n{\"index\": {\"_id\": \"10\"}}\n{\"doc_id\": \"policy\", \"section\": 10, \"exception\": false}\n{\"index\": {\"_id\": \"11\"}}\n{\"doc_id\": \"policy\", \"section\": 11, \"exception\": true}\n",
+      null,
+      200,
+      {
+        "errors": false,
+        "took": 0,
+        "items": [
+          {
+            "index": {
+              "_index": "sections",
+              "_id": "1",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 2,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 0,
+              "_primary_term": 1,
+              "status": 201
+            }
+          },
+          {
+            "index": {
+              "_index": "sections",
+              "_id": "2",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 2,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 1,
+              "_primary_term": 1,
+              "status": 201
+            }
+          },
+          {
+            "index": {
+              "_index": "sections",
+              "_id": "3",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 2,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 2,
+              "_primary_term": 1,
+              "status": 201
+            }
+          },
+          {
+            "index": {
+              "_index": "sections",
+              "_id": "4",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 2,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 3,
+              "_primary_term": 1,
+              "status": 201
+            }
+          },
+          {
+            "index": {
+              "_index": "sections",
+              "_id": "5",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 2,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 4,
+              "_primary_term": 1,
+              "status": 201
+            }
+          },
+          {
+            "index": {
+              "_index": "sections",
+              "_id": "6",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 2,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 5,
+              "_primary_term": 1,
+              "status": 201
+            }
+          },
+          {
+            "index": {
+              "_index": "sections",
+              "_id": "7",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 2,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 6,
+              "_primary_term": 1,
+              "status": 201
+            }
+          },
+          {
+            "index": {
+              "_index": "sections",
+              "_id": "8",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 2,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 7,
+              "_primary_term": 1,
+              "status": 201
+            }
+          },
+          {
+            "index": {
+              "_index": "sections",
+              "_id": "9",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 2,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 8,
+              "_primary_term": 1,
+              "status": 201
+            }
+          },
+          {
+            "index": {
+              "_index": "sections",
+              "_id": "10",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 2,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 9,
+              "_primary_term": 1,
+              "status": 201
+            }
+          },
+          {
+            "index": {
+              "_index": "sections",
+              "_id": "11",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 2,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 10,
+              "_primary_term": 1,
+              "status": 201
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "sections/_search",
+      {
+        "query": {
+          "term": {
+            "doc_id": "policy"
+          }
+        },
+        "sort": [
+          "section"
+        ]
+      },
+      null,
+      200,
+      {
+        "took": 35,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 11,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sections",
+              "_id": "1",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 1,
+                "exception": false
+              },
+              "sort": [
+                1
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "2",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 2,
+                "exception": false
+              },
+              "sort": [
+                2
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "3",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 3,
+                "exception": false
+              },
+              "sort": [
+                3
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "4",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 4,
+                "exception": false
+              },
+              "sort": [
+                4
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "5",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 5,
+                "exception": false
+              },
+              "sort": [
+                5
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "6",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 6,
+                "exception": false
+              },
+              "sort": [
+                6
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "7",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 7,
+                "exception": false
+              },
+              "sort": [
+                7
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "8",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 8,
+                "exception": false
+              },
+              "sort": [
+                8
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "9",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 9,
+                "exception": false
+              },
+              "sort": [
+                9
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "10",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 10,
+                "exception": false
+              },
+              "sort": [
+                10
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "sections/_search",
+      {
+        "query": {
+          "term": {
+            "doc_id": "policy"
+          }
+        },
+        "sort": [
+          "section"
+        ],
+        "size": 11
+      },
+      null,
+      200,
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 11,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sections",
+              "_id": "1",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 1,
+                "exception": false
+              },
+              "sort": [
+                1
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "2",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 2,
+                "exception": false
+              },
+              "sort": [
+                2
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "3",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 3,
+                "exception": false
+              },
+              "sort": [
+                3
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "4",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 4,
+                "exception": false
+              },
+              "sort": [
+                4
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "5",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 5,
+                "exception": false
+              },
+              "sort": [
+                5
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "6",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 6,
+                "exception": false
+              },
+              "sort": [
+                6
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "7",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 7,
+                "exception": false
+              },
+              "sort": [
+                7
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "8",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 8,
+                "exception": false
+              },
+              "sort": [
+                8
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "9",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 9,
+                "exception": false
+              },
+              "sort": [
+                9
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "10",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 10,
+                "exception": false
+              },
+              "sort": [
+                10
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "11",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 11,
+                "exception": true
+              },
+              "sort": [
+                11
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "sections/_search",
+      {
+        "query": {
+          "term": {
+            "doc_id": "policy"
+          }
+        },
+        "sort": [
+          "section"
+        ]
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 11,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sections",
+              "_id": "1",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 1,
+                "exception": false
+              },
+              "sort": [
+                1
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "2",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 2,
+                "exception": false
+              },
+              "sort": [
+                2
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "3",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 3,
+                "exception": false
+              },
+              "sort": [
+                3
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "4",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 4,
+                "exception": false
+              },
+              "sort": [
+                4
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "5",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 5,
+                "exception": false
+              },
+              "sort": [
+                5
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "6",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 6,
+                "exception": false
+              },
+              "sort": [
+                6
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "7",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 7,
+                "exception": false
+              },
+              "sort": [
+                7
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "8",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 8,
+                "exception": false
+              },
+              "sort": [
+                8
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "9",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 9,
+                "exception": false
+              },
+              "sort": [
+                9
+              ]
+            },
+            {
+              "_index": "sections",
+              "_id": "10",
+              "_score": null,
+              "_source": {
+                "doc_id": "policy",
+                "section": 10,
+                "exception": false
+              },
+              "sort": [
+                10
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

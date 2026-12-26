@@ -1,0 +1,824 @@
+{
+  "input": [
+    {
+      "ts": 1767225600000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L1"
+    },
+    {
+      "ts": 1767225600000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L2"
+    },
+    {
+      "ts": 1767225660000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L1"
+    },
+    {
+      "ts": 1767225660000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L2"
+    },
+    {
+      "ts": 1767225720000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L1"
+    },
+    {
+      "ts": 1767225720000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L2"
+    },
+    {
+      "ts": 1767225780000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L1"
+    },
+    {
+      "ts": 1767225780000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L2"
+    },
+    {
+      "ts": 1767225840000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L1"
+    },
+    {
+      "ts": 1767225840000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L2"
+    },
+    {
+      "ts": 1767225900000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L1"
+    },
+    {
+      "ts": 1767225900000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L2"
+    },
+    {
+      "ts": 1767225960000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L1"
+    },
+    {
+      "ts": 1767225960000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L2"
+    },
+    {
+      "ts": 1767226020000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L1"
+    },
+    {
+      "ts": 1767226020000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L2"
+    },
+    {
+      "ts": 1767226080000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L1"
+    },
+    {
+      "ts": 1767226080000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L2"
+    },
+    {
+      "ts": 1767226140000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L1"
+    },
+    {
+      "ts": 1767226140000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L2"
+    },
+    {
+      "ts": 1767226200000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L1"
+    },
+    {
+      "ts": 1767226200000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L2"
+    },
+    {
+      "ts": 1767226260000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L1"
+    },
+    {
+      "ts": 1767226260000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L2"
+    },
+    {
+      "ts": 1767226320000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L1"
+    },
+    {
+      "ts": 1767226320000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L2"
+    },
+    {
+      "ts": 1767226380000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L1"
+    },
+    {
+      "ts": 1767226380000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L2"
+    },
+    {
+      "ts": 1767226440000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L1"
+    },
+    {
+      "ts": 1767226440000,
+      "service.name": "mes-core",
+      "transaction.name": "TrackOut",
+      "line": "L2"
+    }
+  ],
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "?filter_path=version.number",
+      null,
+      null,
+      200,
+      {
+        "version": {
+          "number": "9.6.0"
+        }
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "both",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "service.name": {
+              "type": "keyword"
+            },
+            "transaction.name": {
+              "type": "keyword"
+            },
+            "line": {
+              "type": "keyword"
+            },
+            "ts": {
+              "type": "date"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "both"
+      }
+    ],
+    [
+      "POST",
+      "both/_bulk?refresh=true&filter_path=errors",
+      "{\"index\":{}}\n{\"ts\": 1767225600000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225600000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L2\"}\n{\"index\":{}}\n{\"ts\": 1767225660000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225660000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L2\"}\n{\"index\":{}}\n{\"ts\": 1767225720000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225720000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L2\"}\n{\"index\":{}}\n{\"ts\": 1767225780000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225780000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L2\"}\n{\"index\":{}}\n{\"ts\": 1767225840000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225840000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L2\"}\n{\"index\":{}}\n{\"ts\": 1767225900000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225900000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L2\"}\n{\"index\":{}}\n{\"ts\": 1767225960000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225960000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L2\"}\n{\"index\":{}}\n{\"ts\": 1767226020000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226020000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L2\"}\n{\"index\":{}}\n{\"ts\": 1767226080000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226080000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L2\"}\n{\"index\":{}}\n{\"ts\": 1767226140000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226140000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L2\"}\n{\"index\":{}}\n{\"ts\": 1767226200000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226200000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L2\"}\n{\"index\":{}}\n{\"ts\": 1767226260000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226260000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L2\"}\n{\"index\":{}}\n{\"ts\": 1767226320000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226320000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L2\"}\n{\"index\":{}}\n{\"ts\": 1767226380000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226380000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L2\"}\n{\"index\":{}}\n{\"ts\": 1767226440000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226440000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L2\"}\n",
+      null,
+      200,
+      {
+        "errors": false
+      }
+    ],
+    [
+      "POST",
+      "both/_search?filter_path=aggregations,_shards.failed,timed_out",
+      {
+        "size": 0,
+        "aggs": {
+          "minutes": {
+            "composite": {
+              "size": 50,
+              "sources": [
+                {
+                  "minute": {
+                    "date_histogram": {
+                      "field": "ts",
+                      "fixed_interval": "1m"
+                    }
+                  }
+                },
+                {
+                  "service": {
+                    "terms": {
+                      "field": "service.name"
+                    }
+                  }
+                },
+                {
+                  "transaction": {
+                    "terms": {
+                      "field": "transaction.name"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "lines": {
+            "terms": {
+              "field": "line",
+              "size": 2
+            }
+          }
+        }
+      },
+      "both",
+      200,
+      {
+        "timed_out": false,
+        "_shards": {
+          "failed": 0
+        },
+        "aggregations": {
+          "minutes": {
+            "after_key": {
+              "minute": 1767226440000,
+              "service": "mes-core",
+              "transaction": "TrackOut"
+            },
+            "buckets": [
+              {
+                "key": {
+                  "minute": 1767225600000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767225660000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767225720000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767225780000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767225840000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767225900000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767225960000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226020000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226080000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226140000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226200000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226260000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226320000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226380000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226440000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              }
+            ]
+          },
+          "lines": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "L1",
+                "doc_count": 15
+              },
+              {
+                "key": "L2",
+                "doc_count": 15
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      "PUT",
+      "shifted",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "service.name": {
+              "type": "keyword"
+            },
+            "transaction.name": {
+              "type": "keyword"
+            },
+            "line": {
+              "type": "keyword"
+            },
+            "ts": {
+              "type": "date"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "shifted"
+      }
+    ],
+    [
+      "POST",
+      "shifted/_bulk?refresh=true&filter_path=errors",
+      "{\"index\":{}}\n{\"ts\": 1767225600000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225600000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225660000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225660000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225720000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225720000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225780000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225780000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225840000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225840000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225900000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225900000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225960000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767225960000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226020000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226020000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226080000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226080000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226140000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226140000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226200000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226200000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226260000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226260000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226320000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226320000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226380000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226380000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226440000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n{\"index\":{}}\n{\"ts\": 1767226440000, \"service.name\": \"mes-core\", \"transaction.name\": \"TrackOut\", \"line\": \"L1\"}\n",
+      null,
+      200,
+      {
+        "errors": false
+      }
+    ],
+    [
+      "POST",
+      "shifted/_search?filter_path=aggregations,_shards.failed,timed_out",
+      {
+        "size": 0,
+        "aggs": {
+          "minutes": {
+            "composite": {
+              "size": 50,
+              "sources": [
+                {
+                  "minute": {
+                    "date_histogram": {
+                      "field": "ts",
+                      "fixed_interval": "1m"
+                    }
+                  }
+                },
+                {
+                  "service": {
+                    "terms": {
+                      "field": "service.name"
+                    }
+                  }
+                },
+                {
+                  "transaction": {
+                    "terms": {
+                      "field": "transaction.name"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "lines": {
+            "terms": {
+              "field": "line",
+              "size": 2
+            }
+          }
+        }
+      },
+      "shifted",
+      200,
+      {
+        "timed_out": false,
+        "_shards": {
+          "failed": 0
+        },
+        "aggregations": {
+          "minutes": {
+            "after_key": {
+              "minute": 1767226440000,
+              "service": "mes-core",
+              "transaction": "TrackOut"
+            },
+            "buckets": [
+              {
+                "key": {
+                  "minute": 1767225600000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767225660000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767225720000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767225780000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767225840000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767225900000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767225960000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226020000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226080000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226140000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226200000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226260000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226320000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226380000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              },
+              {
+                "key": {
+                  "minute": 1767226440000,
+                  "service": "mes-core",
+                  "transaction": "TrackOut"
+                },
+                "doc_count": 2
+              }
+            ]
+          },
+          "lines": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "L1",
+                "doc_count": 30
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      "POST",
+      "_ingest/pipeline/_simulate?filter_path=docs.doc._source,docs.error",
+      {
+        "pipeline": {
+          "processors": [
+            {
+              "grok": {
+                "field": "message",
+                "patterns": [
+                  "^user=%{WORD:username}$"
+                ],
+                "on_failure": [
+                  {
+                    "set": {
+                      "field": "parse_failed",
+                      "value": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "set": {
+                "field": "continued",
+                "value": true
+              }
+            }
+          ]
+        },
+        "docs": [
+          {
+            "_source": {
+              "message": "user=Kim"
+            }
+          },
+          {
+            "_source": {
+              "message": "broken"
+            }
+          }
+        ]
+      },
+      "processor",
+      200,
+      {
+        "docs": [
+          {
+            "doc": {
+              "_source": {
+                "message": "user=Kim",
+                "continued": true,
+                "username": "Kim"
+              }
+            }
+          },
+          {
+            "doc": {
+              "_source": {
+                "message": "broken",
+                "continued": true,
+                "parse_failed": true
+              }
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_ingest/pipeline/_simulate?filter_path=docs.doc._source,docs.error",
+      {
+        "pipeline": {
+          "processors": [
+            {
+              "grok": {
+                "field": "message",
+                "patterns": [
+                  "^user=%{WORD:username}$"
+                ]
+              }
+            },
+            {
+              "set": {
+                "field": "continued",
+                "value": true
+              }
+            }
+          ],
+          "on_failure": [
+            {
+              "set": {
+                "field": "parse_failed",
+                "value": true
+              }
+            }
+          ]
+        },
+        "docs": [
+          {
+            "_source": {
+              "message": "user=Kim"
+            }
+          },
+          {
+            "_source": {
+              "message": "broken"
+            }
+          }
+        ]
+      },
+      "pipeline",
+      200,
+      {
+        "docs": [
+          {
+            "doc": {
+              "_source": {
+                "message": "user=Kim",
+                "continued": true,
+                "username": "Kim"
+              }
+            }
+          },
+          {
+            "doc": {
+              "_source": {
+                "message": "broken",
+                "parse_failed": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  ]
+}

@@ -22,6 +22,7 @@
 
 ## 주의
 
-- 로컬 실험의 repository는 같은 디스크의 `fs`입니다. S3 repository와의 비교는 `ech_s3.js`로 Elastic Cloud Hosted 9.5.5(서울 리전, frozen node 1대)에서 했고, partially mounted 첫 조회 지연은 두 환경이 비슷했습니다(2026-12-04).
+- 로컬 `fs`의 `first_ms`와 `repeat_p50_ms`는 Python 클라이언트 왕복 시간입니다. 2026-12-04 서울 ECH 9.5.5의 S3 기록에서 `first_took`과 `rep_took_p50`은 서버 처리 시간이고, `first_wall`과 `rep_wall_p50`은 Kibana 콘솔 경유 시간입니다. 서로 다른 경로의 숫자를 빼서 저장소 지연으로 해석할 수 없습니다.
+- 캐시 `writes`는 쓰기 횟수입니다. ECH 두 번째 회차의 증가분을 구하려면 첫 회차 종료 값을 빼야 합니다. 1회차 시작 값은 저장돼 있지 않습니다. [두 언어 표와 원본 대조](../../editorial-103/timings.py)는 저장소 루트에서 `python3 -B labs/editorial-103/timings.py`로 실행합니다.
 - dedicated frozen node가 아니면 shared cache 기본값이 0이라 `xpack.searchable.snapshot.shared_cache.size`를 직접 잡아야 partially mounted index가 할당됩니다.
 - frozen shard를 쓸 수 없을 때의 검색 결과 비교는 `ech_s3.js`의 `unavailable()`로 ECH에서 했습니다(frozen node 재시작 대신 shard를 할당되지 않은 상태로 만듦).

@@ -3,9 +3,16 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { parse } from 'parse5';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
-import { siteUrl } from '../src/site-seo.mjs';
+import { siteUrl, contentLicense, repositoryLicense, author } from '../src/site-seo.mjs';
 import { baseIdOf, localeOfId, localizedId } from '../src/lib/i18n.mjs';
+import { publicationDay } from '../src/lib/git-dates.mjs';
 import { findCollection } from '../src/site-areas.mjs';
+
+const credit = `${author.name} (@${author.githubLogin})`;
+assert.ok(readFileSync('LICENSE', 'utf8').includes(`Copyright (c) 2026 ${credit}`), 'License author');
+for (const file of ['README.md', 'README.ko.md']) {
+  assert.ok(readFileSync(file, 'utf8').includes(`[${credit}](${author.githubUrl})`), file);
+}
 
 const read = (name) => readFileSync(`dist/${name}`, 'utf8');
 const absolute = (path) => new URL(path, siteUrl).href;
@@ -41,6 +48,7 @@ const articles = new Map();
 const directories = new Map();
 const related = new Map();
 const headlines = new Set();
+const takeaways = new Map();
 const articleGroups = new Map();
 for (const file of readdirSync('dist', { recursive: true }).filter((f) => /(^|\/)index\.html$/.test(f))) {
   const path = file.slice(0, -'index.html'.length).replaceAll('\\', '/');
@@ -103,6 +111,48 @@ for (const file of readdirSync('dist', { recursive: true }).filter((f) => /(^|\/
   articles.set(url, locale);
   related.set(url, targets('data-related'));
   const markdown = read(`${id}.md`);
+  // Count actual rendered sections and links. A string in a code example is not a takeaway.
+  const withId = (name) => nodes.filter((el) => attributes(el).id === name);
+  const sections = withId('key-takeaway');
+  const labels = withId('takeaway-label');
+  assert.equal(sections.length, 1, file);
+  assert.equal(labels.length, 1, file);
+  assert.equal(attributes(sections[0])['aria-labelledby'], 'takeaway-label', file);
+  assert.equal(value(labels[0]), locale === 'ko' ? '핵심 판단' : 'Key takeaway', file);
+  assert.ok(nodes.slice(0, nodes.indexOf(sections[0])).some((el) =>
+    el.tagName === 'a' && attributes(el).href === '#key-takeaway'), file);
+  const plain = node => node.value ?? (node.childNodes ?? []).map(plain).join('');
+  const decision = plain(sections[0]).replace(value(labels[0]), '').replace(/\s+/g, ' ').trim();
+  assert.ok(decision && !decision.includes('TODO'), file);
+  assert.ok(!takeaways.has(decision), `Repeated takeaway: ${file} and ${takeaways.get(decision)}`);
+  takeaways.set(decision, file);
+  assert.equal(article.license, contentLicense, file);
+  assert.equal(article.author.name, author.name, file);
+  assert.ok(article.author.sameAs.includes(author.githubUrl), file);
+  assert.ok(plain(marked('data-article-rights')).includes(credit), file);
+  assert.ok(nodes.some(el => el.tagName === 'a' && attributes(el).rel === 'author'), file);
+  const citation = attributes(marked('data-citation'))['data-citation'];
+  for (const detail of [url, article.headline, credit, contentLicense, publicationDay(new Date(article.datePublished))]) {
+    assert.ok(citation.includes(detail), `Citation missing ${detail} in ${file}`);
+  }
+  const [published, modified, byline] = locale === 'ko'
+    ? ['최초 발행', '마지막 수정', '글쓴이']
+    : ['First published', 'Last modified', 'Author'];
+  for (const [label, stamp] of [[published, article.datePublished], [modified, article.dateModified]]) {
+    assert.ok(markdown.includes(`- ${label}: ${publicationDay(new Date(stamp))}\n`),
+      `Incorrect Markdown ${label} in ${file}`);
+  }
+  assert.ok(markdown.includes(`- ${byline}: ${author.name}`), `Missing Markdown author in ${file}`);
+  if (/!\[[^\]]*\]\(https:\/\/raw\.githubusercontent\.com\//.test(markdown)) {
+    const notice = locale === 'ko' ? '그림, 제품 화면, 상표' : 'illustrations, product screenshots and trademarks';
+    assert.ok(plain(marked('data-article-rights')).includes(notice) && markdown.includes(notice),
+      `Missing image attribution notice in ${file}`);
+  }
+  const rights = targets('data-article-rights');
+  for (const href of [url, contentLicense, repositoryLicense, author.githubUrl]) {
+    assert.ok(rights.includes(href) && markdown.includes(href), `Missing ${href} in ${file}`);
+  }
+  assert.ok(markdown.includes(url + '#key-takeaway'), file);
   assert.ok(markdown.startsWith(`# ${article.headline}\n\n> ${article.description}\n`), file);
   assert.ok(markdown.includes(`- URL: ${url}\n`), file);
   if (locale === 'en') {
@@ -143,3 +193,5 @@ for (const group of articleGroups.values()) {
 }
 console.log(`글 ${articles.size}개, 관련 글 링크 ${[...related.values()].flat().length}개, 언어별 홈과 RSS 검사 통과`);
 console.log(`SEO 검사 통과: 공개 HTML ${pages.size}개, 사이트맵 URL ${listed.size}개`);
+
+console.log(`핵심 판단, 저자, 인용 정보, 라이선스 검사 통과: ${takeaways.size}개`);

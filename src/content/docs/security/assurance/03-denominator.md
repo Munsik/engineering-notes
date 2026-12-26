@@ -1,6 +1,6 @@
 ---
 title: "탐지율 95%라는 수치를 믿어도 될까?"
-description: "중복 경보를 제외한 뒤, 결과를 모르는 위반 시험 5건을 포함하면 탐지율이 어떻게 달라지는지 계산합니다."
+description: "탐지율 95%는 결과가 확인된 20건 중 19건을 찾았다는 뜻입니다. 실습에서는 결과가 없는 5건까지 포함해 전체 25건의 탐지율 범위를 계산합니다."
 head:
   - tag: script
     attrs:
@@ -20,7 +20,9 @@ related:
 
 모의훈련 보고서에 탐지율 95%라고 적혀 있습니다. 확인한 위반 20건 중 19건에서 경보가 왔습니다. 위반 시험을 5건 더 실행했지만 경보 수신 기록을 열 수 없습니다. 어떤 숫자를 보고하시겠습니까?
 
-[사례별로 직접 판단하기](#decision-17) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/17-denominator/plan.json)
+[사례별로 직접 판단하기](#decision-17) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 5건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/17-denominator/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -75,6 +77,8 @@ C는 위반을 놓친 한 건입니다. E는 탐지율 계산에서 제외한 �
 
 보고서에 세 건수를 나란히 적고 미확인 5건의 실행 기록과 경보를 대조하세요. 실행 여부조차 불분명하다면 전체 건수부터 다시 확인하세요.
 
+수신 기록을 한 건 복구할 때마다 미확인에서 한 건을 빼고 실제 결과로 옮기세요. 이미 실행한 시험이라면 분모는 25건 그대로입니다.
+
 </aside>
 
 ```mermaid
@@ -96,6 +100,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/17-denominator/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/17-denominator/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. CA-2와 CA-7은 평가와 지속적인 감시를 다룹니다. 이 글의 분모는 실행한 위반 시험 25건입니다. 수신 기록이 없는 시험을 어떻게 계산하느냐에 따라 범위가 달라집니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CA-2, CA-7](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

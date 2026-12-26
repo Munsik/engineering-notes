@@ -1,24 +1,27 @@
 ---
 title: Engineering Notes
-description: Elastic Stack operations and security detection engineering. Explore search, RAG, log ingestion and incident response, then test SIEM rules in your browser.
+description: Security engineering and Elastic Stack field notes by Munsik Kim. Follow evidence from ingestion to detection and response, with reproducible tests and their limits.
 template: splash
-translatedFrom: 5d41c848217e79ca4620d513ea39cee42bd38620
+translatedFrom: 1c3df75d202cdfa6f9bb74e829fc7959bff355e9
 hero:
-  tagline: Field notes, experiments and tools for search, security and production operations.
+  tagline: How do we know a security control worked? I follow the evidence from log collection to detection and response, sharing what I could verify and what remains uncertain.
 ---
 
 import ProblemFinder from '../../../components/ProblemFinder.astro';
+import StartHere from '../../../components/StartHere.astro';
 import AreaLatest from '../../../components/AreaLatest.astro';
 import AreaSections from '../../../components/AreaSections.astro';
 import RecentActivity from '../../../components/RecentActivity.astro';
 
-<AreaLatest />
+<StartHere />
 
 <ProblemFinder />
 
 <span id="recent-articles"></span>
 
 ## Latest updates
+
+<AreaLatest />
 
 <RecentActivity />
 
@@ -33,9 +36,9 @@ Choose **Elastic Stack** for product implementation and operations or **Security
 <aside class="site-author not-content" aria-label="Author">
   <div>
     <p class="site-author__who"><strong>Munsik Kim</strong>Solutions Architect</p>
-    <p class="site-author__lead">From the business goal to the result,<br /> a technical partner who stays accountable.</p>
-    <p class="site-author__body">Drawing on years of running systems inside an enterprise security team, I have designed and built architectures alongside customers as a consultant and solutions architect.</p>
-    <p class="site-author__links"><a href="/engineering-notes/en/about/">About and background</a><a href="https://github.com/Munsik">GitHub</a><a href="https://www.linkedin.com/in/munsik-kim-69a9ab144">LinkedIn</a></p>
+    <p class="site-author__lead">What can you conclude from a single alert?</p>
+    <p class="site-author__body">In security operations, I looked for evidence of incidents. Today I design systems and test where that evidence can go missing and which decisions the remaining records support.</p>
+    <p class="site-author__links"><a href="/engineering-notes/en/about/">About and background</a><a href="https://github.com/Munsik">GitHub @Munsik</a><a href="https://www.linkedin.com/in/munsik-kim-69a9ab144">LinkedIn</a></p>
   </div>
   <ul class="site-author__facts">
     <li><strong>10+ yrs</strong><span>Customer-side security ops</span></li>
@@ -44,4 +47,4 @@ Choose **Elastic Stack** for product implementation and operations or **Security
   </ul>
 </aside>
 
-<p class="site-disclaimer">Personal notes, not official documentation. Most articles are based on what I ran and measured myself, and each one states the product version and the date I checked it at the top.</p>
+<p class="site-disclaimer">Personal notes, not official documentation. Check product behavior and prerequisites against the documentation for your version.</p>

@@ -1,7 +1,7 @@
 ---
 title: "Should a security outage stop the business?"
 description: "Decide which reads may continue and which payments must wait during an approval outage."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 During an approval outage a customer wants a balance and treasury requests a payment. What breaks if both are stopped? Who should authorize the queued payment when service returns?
 
-[Try the cases](#decision-13) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/13-outage-policy/plan.json)
+[Try the cases](#decision-13) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/13-outage-policy/plan.json).
 
 ## Conditions for the exercise
 
@@ -71,11 +73,13 @@ An expired fallback (D) cannot authorize a read. Deny the expired payment at rec
 <aside id="key-takeaway" data-next="Check the fallback scope and expiry. After recovery, verify approval and check for duplicates before releasing payments." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**During an approval outage, allow balance checks only within the scope of valid fallback evidence and hold payments.**
+**During an approval outage, hold payments and allow only balance checks covered by valid fallback evidence.**
 
 Denying all requests blocked the balance check (B). Allowing all requests released the pending payment (C).
 
 List the permitted fields and expiry in the outage procedure. Suspend reads when the evidence expires. After recovery, check for duplicate payments and confirm approval before releasing funds.
+
+Keep the original request ID with each queued payment. The payments team needs it to reconcile attempts on either side of the outage.
 
 </aside>
 
@@ -99,6 +103,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/13-outage-policy/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/13-outage-policy/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. SC-24 concerns the state to preserve during failure and CP-2 covers contingency planning. Our fallback policy permits a balance check with alternate proof and holds payments.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · SC-24, CP-2](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

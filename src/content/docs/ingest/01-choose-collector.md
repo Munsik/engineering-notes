@@ -1,6 +1,6 @@
 ---
 title: "로그 수집 설계에서 Elastic Agent·Logstash·Kafka 선택 기준"
-description: "소스가 전송을 다시 시도할 수 있는지, 중간 변환과 버퍼가 필요한지 확인합니다. 이 조건에 따라 Agent 직접 전송과 Logstash, Kafka를 거치는 구성을 비교합니다."
+description: "장애 중 로그 파일이 삭제되면 어디서 다시 읽을 수 있을까요? 송신 기록과 복구 가능한 복사본을 기준으로 Elastic Agent 직접 전송, Logstash 큐, Kafka를 비교합니다."
 related:
   - ingest/02-where-to-parse
   - ingest/03-no-gap-ingest
@@ -10,119 +10,174 @@ sidebar:
   order: 1
 ---
 
-"Logstash를 꼭 써야 하나요"라는 질문은 거의 모든 프로젝트에서 나옵니다.
-반대로 이미 Logstash를 한 대 끼워 넣은 구성도 자주 봅니다. 변환도 없는데 단일 노드로 들어가 있어서, 그 한 대가 멈추면 전체 수집이 멈춥니다.
-수집기는 기능 목록보다 "무엇을 하지 못하는가"로 고르는 편이 실수가 적습니다. 구성 요소마다 하지 못하는 일을 먼저 보고, 소스별 권장 경로와 decision tree로 정리합니다.
+Elasticsearch가 한 시간 멈췄습니다. 서버 운영팀은 수집기가 끝까지 읽은 로그 파일을 지워도 되는지 묻습니다. 방화벽은 같은 시간에 UDP로 이벤트를 한 번씩만 보냈습니다. 수집기를 지금 교체한다면 각 경로에서 누가 어떤 로그를 다시 보낼 수 있을까요?
 
 :::note[기준]
-- Elastic Agent, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- Agent에 내장된 OpenTelemetry Collector는 Stack 9.5부터 Agent의 일부로 GA입니다. 그 전에는 EDOT Collector라는 별도 제품이었습니다([Elastic Agent: OpenTelemetry](https://www.elastic.co/docs/reference/edot-collector)).
-- 직접 전송과 중간 큐를 비교한 로컬 실험을 아래에 실었습니다. 장애 유형별 검증은 03부터 07까지 이어집니다.
+- 2026년 12월 25일에 Elastic Stack 9.x 문서를 확인했습니다. 자체 운영 환경과 Elastic Cloud Hosted가 대상입니다. 수집기는 직접 운영한다고 가정합니다.
+- [수집 경로 비교 환경](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)에서는 합성 파일을 사용했습니다. 한 시간 중단과 UDP 전송은 설계 예시입니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 구성 요소별로 하는 일과 하지 못하는 일
 
-| 구성 요소 | 하는 일 | 하지 못하는 일 |
+| 구성 요소 | 하는 일 | 선택 전에 확인할 조건 |
 | --- | --- | --- |
-| Elastic Agent(Fleet 관리) | 호스트 로그, 메트릭, 보안 이벤트 수집. integration이 파싱, mapping, dashboard를 함께 설치. Fleet에서 정책으로 중앙 관리 | 사용자가 disk queue를 설정할 수 없음(memory queue만). Agent끼리 묶이는 clustering 없음 |
-| Elastic Agent(standalone) | Fleet 없이 YAML로 같은 수집. 폐쇄망이나 Kubernetes에서 흔히 씀 | 중앙 관리, 원격 업그레이드가 없음. 나머지 제약은 위와 같음 |
-| Logstash | 복잡한 변환, 여러 출력으로 나누기, 외부 조회로 enrich, persistent queue(PQ)로 디스크 버퍼링 | clustering 없음. PQ는 그 노드의 디스크에만 있음. 다른 노드가 이어받지 못함 |
-| Kafka | 수신과 처리를 분리. 보존 기간 안에서 다시 읽기(replay). consumer group으로 처리 노드를 자유롭게 늘리고 줄임 | 그 자체가 운영해야 하는 클러스터. 파싱은 하지 않음 |
-| syslog relay(rsyslog, syslog-ng) | 네트워크 장비 가까이에서 UDP를 받아 disk-assisted queue에 두고 TCP로 넘김 | 파싱, mapping은 뒤 계층의 일. UDP 구간 자체의 유실은 막지 못함 |
-| Agent 내장 OpenTelemetry Collector | OTLP 수신, OpenTelemetry receiver로 수집. Fleet 정책에 OpenTelemetry input package를 ECS integration과 함께 넣을 수 있음 | input package는 9.2 이후 Agent, 기본 모드에서만. otel 모드로 띄운 standalone Agent는 Fleet에 등록할 수 없음 |
+| Fleet 관리 Elastic Agent | Fleet에서 수집 정책과 업그레이드를 관리합니다. | integration이 해당 출력을 지원하는지 확인합니다. Elastic Defend와 APM Server는 지원 범위가 다릅니다. |
+| standalone Elastic Agent | 운영팀이 YAML로 수집 정책을 배포합니다. | 실행 파일 업그레이드도 운영팀이 맡습니다. |
+| Filebeat | 파일을 읽고 전송을 기다리는 이벤트를 디스크에 저장할 수 있습니다. | 디스크 큐를 켜면 읽기와 쓰기가 늘어납니다. |
+| Logstash | 외부 조회, 조건별 라우팅, 여러 목적지로 복사, persistent queue(PQ)를 지원합니다. | 다른 노드가 로컬 PQ를 자동으로 넘겨받지 않습니다. |
+| Kafka | 보관 중인 레코드를 여러 소비자 그룹이 각자 읽습니다. | 다시 읽을 시점의 레코드가 남아 있어야 합니다. |
+| syslog relay | 장비 가까이에서 UDP를 받아 큐에 저장하고 전달하도록 구성할 수 있습니다. | relay에 도착하기 전에 빠진 패킷은 복구하지 못합니다. |
+| Agent 내장 OpenTelemetry Collector | 호스트에서 직접 수집하거나 여러 수집기의 데이터를 모으는 gateway로 쓸 수 있습니다. | 실행 방식에 따라 Fleet 등록과 input package 사용 여부가 달라집니다. |
 
-표의 제약은 공식 문서로 확인했습니다.
+[Agent와 Beats 비교표](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)의 Internal queues 항목에 따르면 두 Agent 관리 방식 모두 사용자가 내부 메모리 큐만 설정할 수 있습니다. 호스트에 대기 중인 로그를 디스크로 남겨야 한다면 [Filebeat 디스크 큐](https://www.elastic.co/docs/reference/beats/filebeat/configuring-internal-queue)도 검토하세요.
 
-- Agent는 Fleet 관리든 standalone이든 memory queue만 사용자가 설정할 수 있고, disk queue는 설정할 수 없습니다([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)).
-- Logstash는 같은 pipeline을 여러 노드에서 돌려 수평 확장하고, 고가용성을 위해 최소 2노드를 권합니다. TCP, UDP 입력은 애플리케이션 수준의 ack가 없어서 연결 문제가 생기면 데이터를 잃을 수 있다고 설명합니다([Deploying and scaling Logstash](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)).
-- PQ는 노드 디스크에 쌓이므로, 공식 문서는 디스크 이중화(온프레미스는 RAID)를 함께 권합니다(같은 문서).
-- Agent는 9.2부터 OpenTelemetry Collector를 내장 runtime으로 씁니다. 기존 integration은 단계적으로 Beat receiver로 바뀌며 같은 ECS 데이터를 냅니다. 9.2는 Agent self-monitoring, 9.3은 일부 metrics input, 9.4부터 모든 metrics input이 기본으로 Beat receiver를 쓰고, 로그 input(filestream 등)의 전환 시점은 문서에 아직 없습니다. OpenTelemetry receiver로 받은 데이터는 ingest pipeline을 거치지 않고 OpenTelemetry 전용 data stream에 저장됩니다([Elastic Agent as an OpenTelemetry Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)).
-- Fleet에서 OpenTelemetry receiver를 관리하려면 OpenTelemetry input package를 씁니다. Stack 9.2부터 preview이고, 9.2 이후 Agent가 기본 모드로 돌 때만 동작합니다. otel 모드로 띄운 Agent에는 쓸 수 없습니다([Collect OpenTelemetry data with Elastic Agent integrations](https://www.elastic.co/docs/reference/fleet/otel-integrations)). otel 모드의 standalone Agent와 upstream Collector는 Fleet 중앙 관리가 아직 계획 단계입니다(같은 [비교 표](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector#collector-comparison)).
+Logstash의 기본값은 `queue.type: memory`입니다. 정식 출시된 [PQ](https://www.elastic.co/docs/reference/logstash/persistent-queues)를 쓰려면 `persisted`로 바꿉니다. 강제 종료 시 마지막 체크포인트 이후 데이터를 잃을 수 있습니다. PQ는 다른 노드에 복제되지 않아 디스크를 잃으면 그 안의 미전송 건도 복구할 수 없습니다. `queue.checkpoint.writes`를 기본값 1024에서 1로 낮추면 이벤트마다 체크포인트를 남겨 처리량이 떨어질 수 있습니다. [고가용성 권장 구성](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)은 최소 2대입니다. 한 대를 멈추고 나머지가 새 입력을 감당하는지 확인하세요.
 
-## 공식 reference architecture
+[Agent 내장 Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)는 Stack 9.2부터 정식 출시(GA)됐습니다. 9.2에서는 Elasticsearch 출력으로 자체 모니터링 데이터를 보낼 때 기본으로 사용합니다. [OpenTelemetry input package](https://www.elastic.co/docs/reference/fleet/otel-integrations)는 Stack 9.2부터 미리 보기(Preview) 기능입니다. Fleet 관리 Agent나 `elastic-agent.yml`을 쓰는 standalone Agent에 적용합니다. [Collector 전용 구성](https://www.elastic.co/docs/reference/edot-collector)에서는 이 패키지를 쓸 수 없고 [Fleet에도 등록할 수 없습니다](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector#collector-comparison). Collector 전용 구성의 syslog receiver는 [Agent 9.6.0](https://www.elastic.co/docs/release-notes/elastic-agent)에서 추가됐습니다.
 
-Elastic이 공개한 수집 구성은 아래와 같습니다([Ingest reference architectures](https://www.elastic.co/docs/manage-data/ingest/ingest-reference-architectures)).
+## 어떤 경로를 고를까
 
-| 구성 | 고르는 조건 |
+[Elastic 수집 구성](https://www.elastic.co/docs/manage-data/ingest/ingest-reference-architectures)을 기준으로 경로를 좁힙니다.
+
+| 경로 | 고르는 조건 |
 | --- | --- |
-| Agent → Elasticsearch | 기본. integration이 있고 변환이 ingest pipeline으로 충분할 때 |
-| Agent → Logstash → Elasticsearch | Logstash에서만 되는 변환, 여러 출력, PQ 버퍼가 필요할 때 |
-| Agent → Logstash(PQ) → Elasticsearch | Elasticsearch가 잠시 멈춰도 소스 쪽에 압력을 주지 않고 버텨야 할 때 |
-| Agent → Kafka → Agent → Elasticsearch | 이미 Kafka가 있거나, 수신과 처리를 분리하고 다시 읽기가 필요할 때. 앞뒤 모두 Fleet으로 관리하고, ingest pipeline으로 안 되는 변환이 있을 때만 소비 쪽을 Logstash로([03](../03-no-gap-ingest/#패턴-3-kafka로-수신과-처리를-나누기)) |
-| Logstash가 직접 수신 → Elasticsearch | Agent integration이 없는 소스, 특수 프로토콜 |
-| 폐쇄망 구성 | 인터넷 없이 package registry, artifact를 내부에서 제공해야 할 때 |
+| Agent → Elasticsearch | 필요한 integration이 있고 ingest pipeline으로 처리를 마칠 수 있습니다. |
+| Agent → Logstash → Elasticsearch | 외부 조회, 이벤트별 목적지 선택, 같은 이벤트 복사 또는 로컬 PQ가 필요합니다. |
+| Agent → 프록시 → Elasticsearch | 네트워크 정책 때문에 직접 연결할 수 없습니다. |
+| Agent → Kafka → 처리 계층 → Elasticsearch | Kafka를 중간 메시지 큐로 쓰거나 독립적인 소비나 재처리가 필요합니다. Logstash나 Kafka용 Elasticsearch sink connector를 검토합니다. [03의 Kafka 구성](../03-no-gap-ingest/#패턴-3-kafka로-수신과-처리를-나누기)도 비교하세요. |
+| Logstash → Elasticsearch | Agent가 읽을 수 없는 소스에 맞는 Logstash input이 있습니다. |
+| 폐쇄망 | Fleet을 유지하려면 패키지와 업그레이드 파일을 내부에서 공급할 방법을 정합니다. |
+
+보안 로그와 일반 로그를 분리하려면 [Fleet의 integration별 출력](https://www.elastic.co/docs/reference/fleet/integration-level-outputs)(GA)을 확인하세요. integration 정책의 출력이 Agent 정책의 출력보다 우선하고, 둘 다 지정하지 않으면 Fleet의 기본 출력을 씁니다. 대상 클러스터의 구독 등급은 같아야 합니다. 같은 이벤트를 두 곳에 복사하려면 Logstash 다중 출력을 검토하세요.
+
+[Agent의 Logstash 출력](https://www.elastic.co/docs/reference/fleet/logstash-output)을 쓰면 integration의 ingest pipeline이 문서를 처리할 때까지 문서 구조와 필드 값을 유지하세요. integration별 출력과 Kibana의 [Logstash pipeline 중앙 관리](https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management)는 별도 구독 항목입니다. [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 두 기능의 사용 권한을 각각 확인하세요. 이 표에서 integration별 출력은 Enterprise, 중앙 관리는 Enterprise와 신규 고객 판매가 중단된 Platinum·Gold에 표시됩니다. [Elastic Cloud Hosted 구독표](https://www.elastic.co/subscriptions/cloud)에서는 integration별 출력은 Enterprise, 중앙 관리는 모든 등급에 표시됩니다.
 
 ## 데이터 소스별 권장 경로
 
-아래 표는 위 사실을 바탕으로 한 제 기준입니다.
-
-| 소스 | 1순위 | 이렇게 바꾸는 조건 |
+| 소스 | 먼저 검토할 경로 | 확인할 기록 |
 | --- | --- | --- |
-| 서버 파일 로그(Linux, Windows) | 호스트마다 Agent, integration | 변환이 무겁거나 출력이 여러 곳이면 Agent → Logstash 2대 이상 |
-| Windows 이벤트 로그 | 호스트마다 Agent | 수집 대상이 수천 대면 08의 정책 분리 기준을 먼저 적용 |
-| 네트워크 장비, 보안 장비 syslog | 장비 가까이 syslog relay 또는 수신 전용 Agent 2대 이상, TCP 우선 | UDP만 되는 장비는 04의 계측과 relay 구성 |
-| 클라우드 서비스 로그(S3, Pub/Sub, Event Hub) | Agent integration이 큐나 버킷에서 당겨 옴 | 처리량이 크면 수집 Agent를 늘리되 같은 큐를 나눠 읽는지 확인 |
-| API 폴링(SaaS 감사 로그 등) | Agent의 해당 integration 또는 CEL input | 같은 API를 여러 Agent가 동시에 폴링하지 않도록 전용 정책으로 분리 |
-| 애플리케이션 trace, OpenTelemetry 계측 | Agent 내장 OpenTelemetry Collector | 이미 upstream OpenTelemetry Collector가 있으면 Agent를 gateway로 |
-| 이미 운영 중인 Kafka 토픽 | Agent Kafka Log Consumer integration | 같은 group_id로 Agent 여러 대. ingest pipeline으로 안 되는 변환이 필요할 때만 Logstash Kafka input |
+| 서버 파일 | 호스트 Agent와 [Custom Logs (Filestream)](https://www.elastic.co/docs/reference/integrations/filestream) | 교체한 파일의 삭제 시각, 마지막으로 읽은 위치, 저장된 순번 |
+| Windows 이벤트 | 호스트 Agent | 이벤트 로그를 덮어쓰기까지 남은 시간 |
+| 장비 syslog | 장비 가까이에 relay 배치 | 장비 송신 순번, relay 수신 순번, UDP drop |
+| 클라우드 큐 | 소스별 integration | 보존 기간과 처리 확인 시점, 여러 수집기의 작업 분배 방식 |
+| API 폴링 | 전용 integration 또는 [CEL](https://www.elastic.co/docs/reference/integrations/cel) | 마지막 커서와 과거 데이터의 조회 가능 기간 |
+| HTTP POST | [Custom HTTP Endpoint](https://www.elastic.co/docs/reference/integrations/http_endpoint) | 응답이 없을 때 송신자가 같은 ID를 재전송하는지 |
+| OpenTelemetry 트레이스 | 기존 Collector 또는 Agent 내장 Collector | 수신기와 exporter 설정, 실패한 전송 기록 |
+| 기존 Kafka 토픽 | [Kafka Log Consumer](https://www.elastic.co/docs/reference/integrations/kafka_log) | 소비자 그룹별 offset과 토픽에서 가장 오래된 레코드 |
 
-폴링형 소스는 Agent 여러 대에 같은 정책을 걸면 같은 데이터를 여러 번 가져옵니다. Agent끼리는 서로를 모르기 때문입니다. 폴링 정책은 전용 Agent 정책으로 분리하고, 그 정책에 들어가는 Agent 수를 제한합니다.
+위 표에서 링크한 네 패키지의 구독 등급은 Basic입니다. Kibana 9.x의 최소 버전은 Filestream 2.5.1이 9.4.0, HTTP Endpoint 2.5.1과 Kafka Log Consumer 2.1.3이 9.0.0입니다. CEL 1.21.1은 9.3 계열에서 9.3.6, 9.4 계열에서 9.4.2부터 사용할 수 있습니다.
 
-## Decision tree
+서버 파일을 수집한다면 [Filestream의 파일 식별 조건과 전환 주의 사항](https://www.elastic.co/docs/reference/integrations/filestream)을 먼저 보세요. 기본 설정에서는 파일이 1,024바이트 이상이 돼야 읽기 시작합니다. 줄바꿈까지 512바이트인 로그 한 줄만 쓰고 닫은 파일이라면 수집 큐에 들어가기 전부터 빠질 수 있습니다. 짧은 파일을 얼마나 자주 교체하는지 확인하세요. `Fingerprint length`를 바꾸면 파일을 식별하는 기준도 달라집니다.
+
+[독립형 Filebeat 9.5.5의 filestream 입력](https://github.com/Munsik/engineering-notes/tree/f72ed2c811cf76d6b420bf588a6972df3c677563/labs/editorial-103/rules-and-short-files)에서 같은 파일에 512바이트씩 한 줄을 추가하고 매번 6초 뒤 콘솔을 확인했습니다. 처음 512바이트에서는 두 번 모두 출력이 없었습니다. 1,024바이트에서 누적 출력은 각각 두 줄과 한 줄이었습니다. 파일이 읽기 기준을 넘더라도 곧바로 모든 줄이 보인다고 가정하지 마세요. 별도 시험 두 번에서는 세 번째 줄을 쓴 뒤 약 6초에 한 줄, 약 18초에 세 줄 모두 보였습니다. 처음 두 시험에서는 그때까지 기다리지 않아 나머지 줄이 어떻게 됐는지 모릅니다. 최종 저장 여부는 저장소에서 따로 확인하세요.
+
+기존 Custom Logs(Deprecated)에서 옮길 때는 읽은 위치가 넘어오지 않아 같은 파일을 다시 읽을 수 있습니다. 한 번의 정책 변경으로 기존 입력을 빼고 새 입력을 추가하면 전환 중에 일부 로그가 빠질 수도 있습니다. 원본을 남겨 두고 전환 전후의 송신 순번을 저장된 순번과 대조하세요.
+
+Kafka에서 두 수집기가 같은 `group_id`를 쓰면 파티션을 나눠 읽습니다. 양쪽이 과거 기록까지 모두 읽어야 한다면 그룹을 분리하고 [각 그룹의 시작 위치](https://www.elastic.co/docs/reference/integrations/kafka_log)와 파티션별로 남아 있는 가장 오래된 레코드를 확인하세요. [Agent의 Kafka 출력](https://www.elastic.co/docs/reference/fleet/kafka-output)에서 이벤트 생성 시각을 보존 기준으로 쓰면 오래 밀린 로그가 도착 직후 보존 기한을 넘길 수 있습니다. 가장 오래된 미전송 이벤트로 재생 범위를 확인하세요.
+
+## 복구 조건으로 경로 좁히기
 
 ```mermaid
 flowchart TD
-    A["소스는 무엇인가?"] --> B{"Agent integration이<br/>있나?"}
-    B -- 없음 --> L1["Logstash 입력 또는<br/>Agent 범용 input(CEL, HTTP, custom logs)"]
-    B -- 있음 --> C{"Logstash에서만 되는 변환이나<br/>여러 출력이 필요한가?"}
-    C -- 예 --> L2["Agent → Logstash 2대 이상<br/>(03 참고)"]
-    C -- 아니오 --> D{"소스가 재전송할 수 있나?<br/>(파일, 큐, 폴링)"}
-    D -- 예 --> E["Agent → Elasticsearch"]
-    D -- "아니오<br/>(TCP, UDP, HTTP push)" --> F{"수집 계층이 멈추는 동안<br/>버퍼가 필요한가?"}
-    F -- 예 --> G["앞단에 relay나 Kafka,<br/>또는 Logstash PQ 2대 이상"]
-    F -- 아니오 --> H["수신 Agent 2대 이상 +<br/>L4 부하 분산"]
-    E --> I{"Kafka가 이미 있거나<br/>다시 읽기가 필요한가?"}
-    I -- 예 --> K["Agent → Kafka → 처리 계층"]
-    I -- 아니오 --> E2["그대로 둔다"]
+    A{"복구할 때 원본이나 복사본을 다시 읽을 수 있나?"} -->|아니요| B{"첫 저장 전 유실을 허용하나?"}
+    B -->|아니요| D["송신 측 보관과 수신 확인부터 설계"]
+    B -->|예| E["장비 가까이에 수신 큐 검토"]
+    E --> C
+    A -->|예| C{"독립적인 소비나 반복 재처리가 필요한가?"}
+    C -->|예| F["Kafka 보존 기간과 소비 경로 검증"]
+    C -->|아니요| G{"외부 조회, 이벤트 복사, 프록시 또는 PQ가 필요한가?"}
+    G -->|예| H["필요한 역할에 맞춰 Logstash 또는 프록시 검토"]
+    G -->|아니요| I["선택한 수집기에서 직접 전송 검증"]
 ```
 
-이 tree에서 가장 중요한 분기는 "소스가 재전송할 수 있는가"입니다. 파일, 클라우드 큐, API처럼 소스가 데이터를 보관하고 있으면 수집기가 잠시 멈춰도 다시 읽으면 됩니다. TCP, UDP, HTTP로 밀어 넣는 소스는 수집기가 멈춘 동안의 데이터를 다시 받을 방법이 없어서, 앞단에 버퍼를 두거나 수신기를 이중화해야 합니다. 자세한 구성은 [03](../03-no-gap-ingest/)과 [04](../04-syslog-udp/)에서 다룹니다.
+설계 예시로 한 시간 중단 뒤 20분 동안 밀린 로그를 처리한다고 가정합니다. 중단 직후 만든 파일을 70분 뒤에 지우면 복구 완료까지 10분이 남습니다. 그 파일의 모든 순번이 목적지에 저장됐다면 남은 10분은 다른 파일을 처리하는 시간일 수 있습니다. 반대로 끝까지 읽었어도 일부가 교체할 수집기의 메모리에만 있다면 원본을 남겨 두세요.
 
-## 자주 보는 잘못된 조합
+[Filebeat의 파일 교체와 삭제 제약](https://www.elastic.co/docs/reference/beats/filebeat/how-filebeat-works)을 참고해 [수집 중단과 복구](../03-no-gap-ingest/)에서 파일과 큐의 보관 조건을 점검하세요. 장비 로그는 [UDP syslog](../04-syslog-udp/)에서 첫 수신 전 유실을 확인하세요.
 
-- **변환이 없는 Logstash 단일 노드.** 변환이 없으면 Logstash가 할 일이 없고, 단일 노드라 장애점만 하나 늘어납니다. Agent → Elasticsearch로 바꾸거나 2대 이상으로 늘립니다.
-- **PQ를 켰으니 무중단이라는 생각.** PQ에 쌓인 데이터는 그 노드가 다시 살아나야 처리됩니다. 노드가 멈춘 동안 새로 들어오는 데이터는 다른 노드가 받아야 합니다.
-- **폴링 정책을 여러 Agent에 복제.** 같은 데이터가 여러 번 들어옵니다.
-- **UDP 수신기를 LB 뒤에 하나만.** LB가 이중화돼도 수신기가 하나면 재시작 동안 받을 곳이 없습니다.
-- **Kafka를 버퍼로만 넣고 보존 기간을 짧게.** 처리 계층 장애가 보존 기간보다 길면 데이터가 사라집니다.
+## 교체 전에 확인할 세 가지
+
+- **수신기 두 대를 둔 뒤 기존 큐를 폐기합니다.** 새 이벤트가 두 번째 노드에 도착해도 첫 노드의 PQ에 미전송 건이 남을 수 있습니다. 교체 전에 큐 잔량과 저장 ID를 확인하세요.
+- **API 폴링 정책을 그대로 복사합니다.** 두 Agent가 같은 범위를 독립적으로 읽으면 중복이 생깁니다. 담당 범위를 나누거나 한 대만 활성화하세요.
+- **HTTP 응답이나 TCP 연결만으로 저장을 확정합니다.** 수신 확인이 어느 단계에서 나오는지 확인하고 [송신 ID와 저장 ID](../05-count-reconciliation/)를 대조하세요.
 
 ## 같은 로그 16,000건을 네 경로로 보냈습니다
 
-2026년 12월 18일 Rancher Desktop(arm64, 2 vCPU, 5.79 GiB)에서 Agent 9.5.5가 512바이트짜리 합성 로그 16,000줄을 읽고 Elasticsearch 9.6.0에 넣었습니다. 변환은 생략했습니다. 중간에 Logstash 9.5.5를 두고 큐를 바꿔 봤고, 마지막에는 그 앞에 Kafka 3.9.1을 추가했습니다. 각 조건을 두 번씩 실행했습니다.
+2026년 12월 18일 Rancher Desktop(arm64, 2 vCPU, 5.79 GiB)에서 Agent 9.5.5가 512바이트짜리 합성 로그 16,000줄을 읽고 Elasticsearch 9.6.0(trial) 한 노드에 넣었습니다. Logstash 변환 필터는 쓰지 않았습니다. 중간에 Logstash 9.5.5를 두고 큐를 바꿔 봤고, 마지막에는 그 앞에 Kafka 3.9.1을 추가했습니다. 정상과 중단 조건을 경로별로 두 번씩 실행했습니다. 파일마다 줄바꿈을 포함해 8,192,000바이트였습니다. 각 줄은 실행 이름과 순번 외에는 같은 문자가 반복됩니다.
 
-| Agent에서 출발하는 경로 | 정상 완료(초) 1회 / 2회 | 두 회차 차이(초) | Elasticsearch 재개 후 완료(초) 1회 / 2회 |
+파일을 공개한 뒤 `_count`가 처음 16,000을 반환할 때까지 걸린 시간을 쟀습니다. 중단 조건에서는 로컬 Elasticsearch 컨테이너를 멈춘 뒤 파일을 공개했습니다. 파일 공개부터 재개 명령이 반환되기까지 10.25~10.52초가 걸렸습니다. 마지막 열은 각 실행의 전체 경과 시간에서 이 구간을 뺀 값입니다.
+
+| Agent에서 출발하는 경로 | 정상 시 전량 확인(초) 1회 / 2회 | 정상 두 회차 차이(초) | 재개 후 전량 확인(초) 1회 / 2회 |
 | --- | --- | --- | --- |
 | 직접 전송(balanced) | 3.75 / 2.30 | 1.45 | 1.43 / 1.39 |
 | Logstash 메모리 큐 | 6.59 / 3.70 | 2.89 | 3.40 / 2.36 |
-| Logstash 영속 큐 | 4.78 / 3.79 | 0.98 | 2.30 / 2.37 |
+| Logstash PQ | 4.78 / 3.79 | 0.98 | 2.30 / 2.37 |
 | Kafka → Logstash 메모리 큐 | 5.34 / 3.35 | 1.99 | 3.36 / 2.44 |
 
-정상 완료 시간은 파일을 공개한 뒤 `_count`가 처음 16,000에 도달할 때까지입니다. 장애 실험에서는 로컬 Elasticsearch 컨테이너를 일시 정지하고 파일을 넣은 뒤 10.25–10.52초에 재개했습니다. 마지막 열은 전체 경과 시간에서 재개까지 걸린 시간을 뺐습니다. 대기 중에도 파일 읽기와 버퍼링이 가능해 정상 완료보다 짧게 나올 수 있습니다. 복구가 늦으면 출력 재시도와 큐 적체를 함께 봅니다.
+시간이 짧을수록 전체 건수를 일찍 확인했습니다. 정상 두 회차의 차이는 반올림 전에 계산했습니다. PQ는 4.7758초와 3.7918초의 차이가 0.9840초라서 표에 0.98초로 적었습니다. 중단 중에도 파일을 읽고 버퍼에 쌓을 수 있습니다. 직접 전송 첫 회차는 재개 후 1.43초였지만 파일 공개부터는 11.85초가 걸렸습니다.
 
-정상·중단 16회 모두 완료 관측 3초 뒤 다시 읽었을 때 빠진 순번과 중복이 각각 0건이었습니다. 누락은 기대 순번 중 없는 수, 중복은 전체 문서 수에서 고유 순번 수를 뺀 값입니다. 원본 파일을 유지했고 프로세스를 종료하지 않았습니다. 이 결과로 메모리 큐가 강제 종료를 견딘다고 판단할 수 없습니다.
+16회 모두 전체 건수를 확인하고 3초를 더 기다린 뒤 `_refresh`를 실행하고 모든 문서를 조회했습니다. 매번 순번 0부터 15,999까지가 한 번씩 있었습니다. 누락은 기대 순번 중 없는 수, 중복은 전체 문서 수에서 고유 순번 수를 뺀 값입니다. 둘 다 0건이었고 범위 밖 순번도 없었습니다. 이후 재시도는 집계하지 않았습니다. 원본 파일을 유지했고 프로세스를 강제 종료하지 않아 수집기가 갑자기 종료된 뒤의 복구는 확인하지 않았습니다.
 
-직접 전송이 두 번 모두 가장 빨랐습니다. 반면 Kafka를 거친 경로는 두 번 모두 Logstash 메모리 큐만 거칠 때보다 빨랐습니다. 두 번째 차이는 0.35초로 마지막 조회 간격보다 작았습니다. 입력 플러그인과 배치 방식도 달라 Kafka 덕분이라고 단정하기 어렵습니다. 브로커 한 대, 파티션 하나, 복제 계수 1입니다. 재처리나 소비자 분리가 필요한지부터 판단하고, 장기 장애를 견뎌야 한다면 실제 보존 용량과 복구 속도를 따로 재세요.
+정상 조건에서 직접 전송은 두 번 모두 가장 일찍 전량을 확인했습니다. Kafka를 거친 경로도 메모리 큐만 쓴 경로보다 먼저 확인됐습니다. 그런데 2회차에서 Kafka 경로의 마지막 두 조회는 파일 공개 후 2.8861초와 3.3520초, 메모리 큐 경로는 3.2600초와 3.7025초였습니다. 두 구간이 겹칩니다. 실제로 어느 쪽에서 먼저 전량을 검색할 수 있었는지는 알 수 없습니다.
 
-[환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [경로별 설정](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/collect.py) · [원본](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [Logstash 영속 큐](https://www.elastic.co/docs/reference/logstash/persistent-queues)
+이 실험에서 Kafka는 브로커 한 대, 파티션 하나, 복제 계수 1이었습니다. 경로마다 실행 순서가 고정됐고 Kafka를 추가하면서 Logstash 입력 플러그인도 바뀌었습니다. 재처리나 소비자 분리가 필요한지부터 판단하고, 장기 장애를 견뎌야 한다면 [필요한 용량](../07-collector-sizing/)과 복구 속도를 따로 재세요.
+
+[환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [경로별 설정](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/collect.py) · [원본](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [Logstash PQ](https://www.elastic.co/docs/reference/logstash/persistent-queues)
+
+## 두 건을 받았는데 하나가 빠졌다면
+
+송신 목록에 `a`와 `b`가 한 번씩 있습니다. 검색 결과가 두 건이면 원본을 지워도 될까요?
+
+[별도 실험](https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets)에서 자체 관리형 Elasticsearch 9.6.0 Basic 환경 두 곳에 각각 일반 index를 만들었습니다. 이 인덱스에서 `_id`는 문서 식별자이고 `event`는 송신 ID입니다. 처음 두 문서를 만든 뒤 [Index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)로 `_id=2`만 덮어썼습니다. 이 API로 data stream의 기존 문서를 같은 방식으로 갱신할 수는 없습니다.
+
+| 실험자가 한 작업 | 검색한 `event` 값(문서 1 / 2) | 송신 목록과 비교 |
+| --- | --- | --- |
+| 두 문서 생성 | a / b | 각 ID 한 건씩 일치 |
+| 문서 2에 a 저장 | a / a | b 한 건 누락, a 한 건 중복 |
+| 문서 2에 보관한 b 저장 | a / b | 각 ID 한 건씩 다시 일치 |
+
+두 환경 모두 검색 건수는 매번 두 건이었습니다. 가운데 상태는 실험자가 저장 내용을 바꿔 만들었습니다. 수집기나 큐를 거치지 않았으므로 이 결과로 운영 환경의 중복 원인을 판단할 수 없습니다.
+
+운영 중이라면 먼저 같은 시간대의 송신 목록을 확보하세요. 송신 목록이나 그에 준하는 기록이 없으면 완료 판정과 원본 삭제를 보류합니다. 목록이 있어도 `b`가 큐에서 전송을 기다린다면 재전송을 미루고 큐가 빈 뒤 다시 대조하세요. 이때 이미 도착한 `b`를 다시 보내면 중복될 수 있습니다.
+
+### 일부만 실패하면 무엇을 다시 보낼까?
+
+수집 경로의 마지막 단계에서 [Bulk API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)는 요청 순서대로 항목별 결과를 돌려줍니다. [Elasticsearch 9.6.0 Trial에 직접 보낸 합성 요청](https://github.com/Munsik/engineering-notes/tree/e7320d60df96327346a7ef111ca4080bf46b5932/labs/editorial-103/source-and-retry)에서 업무 키 a와 b의 수량은 각각 1과 2입니다. 문서 ID는 자동으로 만들었습니다. 처음에 b의 수량을 정수로 읽을 수 없는 `bad`로 보내자 HTTP 200이 왔지만 `errors`는 `true`였고 a는 201, b는 400이었습니다. b의 수량을 2로 고친 뒤 두 건을 함께 보내도 될까요?
+
+두 번 모두 전체를 다시 보내면 a가 두 건, b가 한 건 남았습니다. b만 다시 보내면 각각 한 건이었습니다. 항목별 결과를 원본과 연결해 두세요. 응답을 잃었다면 실패 항목을 추측하지 말고 저장된 업무 키와 값을 먼저 대조하세요. 이 비교에서는 수집기의 자동 재시도를 시험하지 않았습니다.
+
+문서 ID를 직접 정했다면 충돌한 원본을 지워도 될까요?
+
+[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions) 같은 일반 인덱스에 기본 라우팅으로 ID가 `b`인 문서를 한 건씩 보냈습니다. 수량을 1, 1, 2로 바꿔 가며 Bulk API의 `create`를 요청했습니다. HTTP 응답은 모두 200이었고 항목별 상태는 201, 409, 409였습니다. 매번 GET으로 읽은 수량은 1이었습니다. 두 번의 충돌 중 마지막에만 보낸 수량과 저장된 수량이 달랐습니다. [같은 ID가 이미 있다는 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-create)만으로 실제 출고 수량은 알 수 없습니다. 원본을 보관하세요. 송신 기록과 저장된 값을 대조하고, 다르면 어느 값이 맞는지 확인한 뒤 정정하세요.
+
+그렇다면 `errors: false`만 확인하고 원본을 지워도 될까요? 주문 a와 점검 신호 b를 모두 보관해야 하는데 [`drop` 프로세서](https://www.elastic.co/docs/reference/ingest-processor/drop-processor)가 점검 신호를 버리도록 설정돼 있었습니다. [자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null) 확인했습니다. 두 회차 모두 a는 201 `created`, b는 200 `noop`이었고 검색에는 a만 나왔습니다. 이 시험에서는 다른 처리가 없어 b만 파이프라인 없이 다시 보내자 두 건이 각각 하나씩 남았습니다. 운영 환경에서는 먼저 폐기 조건을 확인하세요. 승인된 폐기라면 재전송하지 마세요.
+
+[핵심 판단](#key-takeaway)
 
 ## 판단 기준
 
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**수집 경로를 정할 때는 장애가 나도 누가 어느 복사본을 다시 보낼 수 있는지 확인하세요.**
+
+원본을 다시 읽을 수 있고 직접 연결과 기본 처리가 가능하면 Agent 직접 전송부터 시험하세요.
+
+UDP 이벤트가 수신기에 도착하기 전에 사라졌다면 뒤쪽 버퍼를 늘려도 복구할 수 없습니다. 장비가 한 번만 보내고 사본을 남기지 않는다면 재전송할 원본이 없습니다. 유실을 허용할 수 없다면 먼저 장비에서 수신 확인을 받을 때까지 원본을 보관하고 다시 보낼 수 있는지 확인하세요.
+
+파일을 끝까지 읽었어도 미전송 로그가 교체할 수집기의 메모리에만 남았다면 원본을 지우지 마세요. 수집 담당자는 같은 시간대에 보관해야 할 송신 ID와 저장된 ID를 대조하고, ID가 충돌했다면 값도 확인하세요. 폐기가 승인된 이벤트는 재전송에서 제외하세요. `a, b` 대신 `a, a`가 보이면 원본 삭제를 보류하세요. 지연이나 재시도가 끝나도 `b`가 없으면 남은 복사본으로 복구하고 `a` 중복을 처리한 뒤 다시 대조하세요. 복사본이 없다면 누락을 기록하세요. 기대 ID를 확인할 기록이 없으면 수집 완료 여부는 미확인으로 남깁니다.
+
+</aside>
+
 | 질문 | 기준 |
 | --- | --- |
-| Logstash를 넣을까 | Logstash에서만 되는 변환, 여러 출력, PQ 버퍼 중 하나라도 필요할 때만. 넣으면 처음부터 2대 이상 |
-| Kafka를 넣을까 | 이미 운영 중이거나, 수신과 처리를 분리해 처리 계층을 자유롭게 재시작해야 하거나, 다시 읽기가 필요할 때 |
-| syslog relay를 넣을까 | UDP만 보내는 장비가 많고, 수집 계층을 자주 바꿔야 할 때 |
-| Fleet 관리와 standalone | 기본은 Fleet. 폐쇄망이나 GitOps로 설정을 관리하는 Kubernetes는 standalone도 검토 |
+| Logstash가 필요한가 | 외부 조회, 이벤트 복사, 프록시, PQ 중 필요한 역할과 중단 허용 시간을 적습니다. |
+| Kafka가 필요한가 | 독립적으로 다시 읽을 소비자와 가장 오래 보관할 레코드의 시점을 적습니다. |
+| relay를 어디에 둘까 | 장비와 첫 수신기 사이에서 누락을 측정할 수 있는 위치를 고릅니다. |
+| 누가 설정을 관리할까 | Fleet에서 정책과 업그레이드를 관리할지 운영팀이 YAML과 실행 파일을 배포할지 정합니다. |
+
+경로마다 원본 만료 시각, 재전송 담당자와 확인할 ID를 인계 기록에 남기세요. 경로를 정했다면 [어디서 파싱할지](../02-where-to-parse/) 결정하세요. 장애 복구 중이라면 [수집 지연](../06-flow-dashboard/)을 보고 다음 대조 시각을 정하세요.
 
 ## 참고 문서
 

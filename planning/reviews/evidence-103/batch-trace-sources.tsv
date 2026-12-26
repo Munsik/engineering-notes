@@ -1,0 +1,16 @@
+source_id	method	digest	detail	url
+934	github-blob	365e8293b76b1212974817f053ecba787631f61c	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json
+238	sha256	14be44e9665e4fe2d1ce1b65bf37bff2b4e5751b718c63a02da7fcf3f93f14f8	12722 characters	https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/collect-traces
+239	sha256	cf2f87c748c1ff3f275fbb6facd2f4f179032145a3277ded0fcc51c4983aadaf	8853 characters	https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts
+237	sha256	9559eb763cbcd007176afb698a0d38cc373d868e35df272b59ddc0af945b7d24	15617 characters	https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/agent-traces-dashboard
+1411	sha256	2810b155aea263ab71b7c365cdc34670e45c7312a922d8c64ecbc155ace4c0fb	3677 characters	https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder
+1412	sha256	56248399f2a0e52b4ed14e6b677ee639e30bf76db17f38372601c1938440fad4	11424 characters	https://www.elastic.co/docs/deploy-manage/cloud-organization/billing/cloud-hosted-deployment-billing-dimensions
+1018	github-tree	f58841ba1e7511cecadaa2de3408bab447a7b2f8	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/search/agent-traces
+1028	github-tree	c9e9b6ebbdf95a6a5923eed00706eaf0961f6c7a	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval
+1062	github-blob	19da0537a4a20a3b0ce5ce5c57d804425c9079fe	298c2df12ec24f16d9a7b8139bcf38ac887b3c1b	https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/queries.console
+1063	github-blob	e2ef0656bdf62310963ac5818d14ca13a64e5a5c	298c2df12ec24f16d9a7b8139bcf38ac887b3c1b	https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/rules.console
+977	github-tree	c213843dcad585e0f669bd263d2c030e64ad1ea0	8a13c5dca4f4746a3d72ebc6ebce3940782968dc	https://github.com/Munsik/engineering-notes/tree/8a13c5dca4f4746a3d72ebc6ebce3940782968dc/labs/editorial-103/trace-thresholds
+609	github-blob	41fa81c3e87370f494436d119ed25ef20f9a24c0	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/search/agent-traces/results/recheck-9.6.0.json
+1037	github-blob	4b106cf8be80b08138a44e08878bd80d216e14bf	0746ab75ba92f75aa474564830df88f046c0ea04	https://github.com/Munsik/engineering-notes/blob/0746ab75ba92f75aa474564830df88f046c0ea04/labs/editorial-103/observations/README.md
+959	github-tree	d8196855bab02a9fb1d59ccc47b84996a04530de	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/correlation
+1410	github-tree	8e9e0217296df1b961f997c806619fa034058b9b	92c332d5ee3831033e163d797d6347004583e1fa	https://github.com/Munsik/engineering-notes/tree/92c332d5ee3831033e163d797d6347004583e1fa/labs/editorial-103/windows-and-turns

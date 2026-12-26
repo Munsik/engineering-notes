@@ -1,0 +1,7 @@
+sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17
+('L1', 'L2') [['1', 'match'], ['2', 'match']]
+('L2', 'L1') [['1', 'different'], ['2', 'different']]
+('L1', None) [['1', 'match'], ['2', 'unknown']]
+('L1', 'L2') [['1', 'match'], ['2', 'match']]
+sharedkeys {1: 'r0', 0: 'r1'} [['b']] [['E1'], ['E2']]
+uniquekeys {1: 'r0', 0: 'r1'} [['b'], ['c']] [['E1'], ['E2']]

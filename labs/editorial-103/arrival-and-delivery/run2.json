@@ -1,0 +1,606 @@
+{
+  "plugin_sha512": "42da7d07eff67f4e0d7c76baf5063d321a78274f6433b1dff6ce427aa666a5e8905d084aa8816e610c50a029fc5b8e44a6b68e49adfb445c0041b4f950608f76",
+  "run": 2,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "f3f5ddc32058",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "MBI6-ZpFTKuH95kpm5DQHg",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "basic"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "samples",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "event_ms": {
+              "type": "long"
+            },
+            "arrival_ms": {
+              "type": "long"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "samples"
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/A",
+      {
+        "event_ms": 0,
+        "arrival_ms": 1
+      },
+      null,
+      201,
+      {
+        "_index": "samples",
+        "_id": "A",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/B",
+      {
+        "event_ms": 299999,
+        "arrival_ms": 300000
+      },
+      null,
+      201,
+      {
+        "_index": "samples",
+        "_id": "B",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/C",
+      {
+        "event_ms": 300000,
+        "arrival_ms": 300001
+      },
+      null,
+      201,
+      {
+        "_index": "samples",
+        "_id": "C",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "samples/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "samples/_search",
+      {
+        "query": {
+          "range": {
+            "event_ms": {
+              "gte": 0,
+              "lt": 300000
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 30,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "samples",
+              "_id": "A",
+              "_score": 1.0,
+              "_source": {
+                "event_ms": 0,
+                "arrival_ms": 1
+              }
+            },
+            {
+              "_index": "samples",
+              "_id": "B",
+              "_score": 1.0,
+              "_source": {
+                "event_ms": 299999,
+                "arrival_ms": 300000
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "samples/_search",
+      {
+        "query": {
+          "range": {
+            "event_ms": {
+              "gte": 300000,
+              "lt": 600000
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "samples",
+              "_id": "C",
+              "_score": 1.0,
+              "_source": {
+                "event_ms": 300000,
+                "arrival_ms": 300001
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "samples/_search",
+      {
+        "query": {
+          "range": {
+            "arrival_ms": {
+              "gte": 0,
+              "lt": 300000
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "samples",
+              "_id": "A",
+              "_score": 1.0,
+              "_source": {
+                "event_ms": 0,
+                "arrival_ms": 1
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "samples/_search",
+      {
+        "query": {
+          "range": {
+            "arrival_ms": {
+              "gte": 300000,
+              "lt": 600000
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "samples",
+              "_id": "B",
+              "_score": 1.0,
+              "_source": {
+                "event_ms": 299999,
+                "arrival_ms": 300000
+              }
+            },
+            {
+              "_index": "samples",
+              "_id": "C",
+              "_score": 1.0,
+              "_source": {
+                "event_ms": 300000,
+                "arrival_ms": 300001
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "receipts",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "slot": {
+              "type": "keyword"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "receipts"
+      }
+    ],
+    [
+      "PUT",
+      "receipts/_doc/one",
+      {
+        "slot": "A"
+      },
+      null,
+      201,
+      {
+        "_index": "receipts",
+        "_id": "one",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "receipts/_doc/two",
+      {
+        "slot": "A"
+      },
+      null,
+      201,
+      {
+        "_index": "receipts",
+        "_id": "two",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "receipts/_doc/three",
+      {
+        "slot": "C"
+      },
+      null,
+      201,
+      {
+        "_index": "receipts",
+        "_id": "three",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "receipts/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "receipts/_search",
+      {
+        "query": {
+          "match_all": {}
+        }
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 3,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "receipts",
+              "_id": "one",
+              "_score": 1.0,
+              "_source": {
+                "slot": "A"
+              }
+            },
+            {
+              "_index": "receipts",
+              "_id": "two",
+              "_score": 1.0,
+              "_source": {
+                "slot": "A"
+              }
+            },
+            {
+              "_index": "receipts",
+              "_id": "three",
+              "_score": 1.0,
+              "_source": {
+                "slot": "C"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "receipts/_doc/four",
+      {
+        "slot": "B"
+      },
+      null,
+      201,
+      {
+        "_index": "receipts",
+        "_id": "four",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "receipts/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "receipts/_search",
+      {
+        "query": {
+          "match_all": {}
+        }
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 4,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "receipts",
+              "_id": "one",
+              "_score": 1.0,
+              "_source": {
+                "slot": "A"
+              }
+            },
+            {
+              "_index": "receipts",
+              "_id": "two",
+              "_score": 1.0,
+              "_source": {
+                "slot": "A"
+              }
+            },
+            {
+              "_index": "receipts",
+              "_id": "three",
+              "_score": 1.0,
+              "_source": {
+                "slot": "C"
+              }
+            },
+            {
+              "_index": "receipts",
+              "_id": "four",
+              "_score": 1.0,
+              "_source": {
+                "slot": "B"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

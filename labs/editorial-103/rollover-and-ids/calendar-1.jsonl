@@ -1,0 +1,4 @@
+{"source": [1, 31], "target": [1, 31], "common": 31, "differences_on_common_dates": [], "differences_on_calendar": []}
+{"source": [1, 31], "target": [30, 31], "common": 2, "differences_on_common_dates": [30], "differences_on_calendar": [1, 30]}
+{"source": [1, 31], "target": [31], "common": 1, "differences_on_common_dates": [], "differences_on_calendar": [1]}
+{"source": [1, 31], "target": [], "common": 0, "differences_on_common_dates": [], "differences_on_calendar": [1, 31]}

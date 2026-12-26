@@ -1,0 +1,28 @@
+source_id	method	digest	detail	url
+264	sha256	1e5ea7836ca73e0446b9b3492e4b48797c00e0e4887bfe838dd44edeb3f71a5a	2983 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview
+1413	sha256	ee2db623eb91a6811cf48498a702d713f7597c0cb7db6ca1a27b6a5e87825568	427425 characters	https://www.elastic.co/docs/release-notes/kibana
+250	sha256	b70d82a6446ec4516482f794f5154cad7628016f29d46f6ac9039ae33edb3113	3483 characters	https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows
+1002	github-tree	973deef22b1f6f9ddc7ff029039084303b93120b	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing
+827	github-blob	895da8c6793a2f91ad5ab625d58e449d9f972a07	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	180dcd68462468b58aefc6faa519168e03f71706c94b26353235e4c64db54927	34237 characters	https://www.elastic.co/subscriptions/cloud
+1361	sha256	83af0af80348bd3efa876886611514293452f7d89ba611d05a85505d0459087b	1572 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/notifications-actions
+257	sha256	df47c778c80f6622970a184ef52dee1ec934eab44dd88f804aac387d4222f3aa	2637 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/reduce-notification-noise
+1644	sha256	57d541cda891fa7328b1c3b63e90a8a9679a492d37fd1511840b453c72e8aa78	7477 characters	https://www.elastic.co/docs/api/kibana/operation/operation-post-maintenance-window
+1645	sha256	cf7d7e48d0238604a424510d9f62ca3e66afd17619e583d95555f7fa35c1ff69	7104 characters	https://www.elastic.co/docs/api/kibana/operation/operation-post-alerting-v2-alerts-id-deactivate
+1646	sha256	a455ef8cd3ec95a3cfdfde51911391636ff9036fb43727e6ad05e90eeef525d6	11861 characters	https://www.elastic.co/docs/api/kibana/operation/operation-post-alerting-v2-action-policies-id-snooze
+1647	sha256	9b6ec5c6dbe96694bd6beab5a2d1f16873c963b0716ed30f89c27acef3602ef9	2673 characters	https://www.elastic.co/docs/api/kibana/operation/operation-post-alerting-rule-id-snooze-schedule
+1648	sha256	01564bbaed0038c86938395f7ca5f6cf38fc011451a350fafad6bb830e7a2cbf	9313 characters	https://www.elastic.co/docs/api/kibana/operation/operation-get-alerting-rule-id
+1649	sha256	dacf7705138b47bb1c10e924812424d8fee2542ff4795e1ca0182550efa45789	10193 characters	https://www.elastic.co/docs/api/kibana/operation/operation-get-alerting-v2-action-policies
+1650	sha256	bf1199a10359f8cc79ec6330761899e2313062340f48617728b635cff0868a26	4927 characters	https://www.elastic.co/docs/api/kibana/operation/operation-get-maintenance-window-find
+1623	github-tree	c9bf23ff5e2824bfe0c12069c5c37645ff427234	c35de1f71f6539e941513ad238ddea80c027bb9e	https://github.com/Munsik/engineering-notes/tree/c35de1f71f6539e941513ad238ddea80c027bb9e/labs/editorial-103/receipt-and-silence
+1651	sha256	b040b447f1ed6c48a2bd7ec6c2824e7f6aca90cae755abf539d62e69617a8cca	6943 characters	https://www.elastic.co/docs/api/kibana/operation/operation-post-alerting-v2-alerts-id-ack
+1652	sha256	8344aa9c7daf4f33e76c0d96713122fcd0ac37a4babc366ce7fe54b35283f04d	6947 characters	https://www.elastic.co/docs/api/kibana/operation/operation-post-alerting-v2-alerts-id-unack
+1642	github-tree	e3620a665254bfb42ef36e70d119272ee9f76e6a	7bba83b5bd66e134b9e69ea1db56a3d220d5fb2b	https://github.com/Munsik/engineering-notes/tree/7bba83b5bd66e134b9e69ea1db56a3d220d5fb2b/labs/editorial-103/collector-and-alert
+1014	github-tree	d9ef08f2bb4ba114c609f997a0ab9a11705a3ae0	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks
+849	github-blob	f9fdde8bb4f79ad8bdc23b1d9828f33a3974b81a	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/alerts.py
+877	github-blob	62815acd61457fe06ce533090909ad8b11e377e5	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/windows.json
+867	github-blob	4dfa7fa0f77036d94c6226f22f91c3e6a072baa1	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/explicit.json
+876	github-blob	3b30bc8e8f1d0eec1c6426cd9e80abdaf3b00c2d	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/window-status.json
+859	github-blob	551b6f1fb91ce72bb1745782de975b9021e3be14	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/alerts.json
+1362	github-tree	6165f4d813817b7f5207db9eba23a41c32baa7d6	aac508b961f4e1673109a7521703c801519f170a	https://github.com/Munsik/engineering-notes/tree/aac508b961f4e1673109a7521703c801519f170a/labs/editorial-103/handoff

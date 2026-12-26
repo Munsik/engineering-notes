@@ -20,7 +20,9 @@ related:
 
 업무망에서 원장으로 직접 연결하는 시험은 실패했습니다. 그런데 보고서 서비스는 업무망에서 요청을 받아 원장을 조회합니다. 담당자가 다른 지점의 내역을 요청하면 어느 쪽이 그 범위를 확인할까요?
 
-[사례별로 직접 판단하기](#decision-22) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/plan.json)
+[사례별로 직접 판단하기](#decision-22) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -70,11 +72,13 @@ related:
 <aside id="key-takeaway" data-next="보고서 요청 번호로 사용자와 조회 지점을 연결하고 반환된 자료의 범위를 확인하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**망 분리 후에는 허용된 보고서 서비스로 다른 지점의 자료까지 읽을 수 있는지 시험하세요.**
+**같은 요청자로 담당 지점의 자료는 조회되고 다른 지점의 자료는 차단되는지 확인하세요.**
 
 실습에서 직접 연결은 막혔습니다. 담당 지점과 다른 지점의 보고서 요청은 같은 서비스 계정과 같은 경로를 썼습니다.
 
-애플리케이션 담당자는 요청 번호로 최초 요청자와 조회 지점을 연결하세요. 직접 연결 금지만 확인한다면 통신 거절로 충분하지만, 지점 간 열람 제한을 확인하려면 담당 지점의 자료만 반환되고 다른 지점 요청은 거절되는지 확인하세요.
+요청 번호로 최초 요청자와 조회 지점을 연결하고 각 응답에서 실제로 반환된 자료를 대조하세요.
+
+두 요청을 모두 거절하면 정상 업무까지 막힙니다. 그런 결과로는 지점 구분이 작동하는지 알 수 없습니다.
 
 </aside>
 
@@ -82,10 +86,13 @@ related:
 flowchart TD
   A{"통신이 허용되고 실행자에게 조회권이 있나?"} -->|예| D
   A -->|아니요| A2["조회 거절"]
-  A -->|미확인| A3["통신 기록과 실행 계정 확인"]
-  D{"서비스가 대신 조회하나?"} -->|예| D1["위임 범위 안이면 허용하고 벗어나면 거절"]
+  A -->|미확인| A3["보류하고 통신 기록과 계정 확인"]
+  D{"서비스가 대신 조회하나?"} -->|예| G
   D -->|아니요| D2["직접 조회 허용"]
-  D -->|미확인| D3["요청자와 위임 범위 확인"]
+  D -->|미확인| D3["보류하고 요청 경로 확인"]
+  G{"원래 요청자의 위임 범위 안인가?"} -->|예| G1["해당 지점 조회 허용"]
+  G -->|아니요| G2["범위 밖 조회 거절"]
+  G -->|미확인| G3["보류하고 위임서 복구"]
 ```
 
 망 담당자는 통신 허용 내역을, 애플리케이션 담당자는 요청 번호와 실제 조회한 지점을 제공합니다. 두 기록을 연결한 뒤 허용된 지점과 다른 지점을 다시 시험합니다.
@@ -98,6 +105,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. SC-7의 통신 경계와 AC-3의 접근 권한, AC-4의 정보 흐름을 구분합니다. 이 사례는 서비스가 대신 조회할 때 원래 요청자의 지점 범위도 확인합니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · SC-7, AC-3, AC-4](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

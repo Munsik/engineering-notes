@@ -20,7 +20,9 @@ related:
 
 상담 직원이 민원 요약을 맡겼는데 에이전트가 고객에게 답장까지 보내려 합니다. 직원에게 발송 권한이 있으면 이번 요청도 허용해도 될까요?
 
-[사례별로 직접 판단하기](#decision-07) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/07-agent-scope/plan.json)
+[사례별로 직접 판단하기](#decision-07) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 8건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/07-agent-scope/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -71,11 +73,13 @@ related:
 <aside id="key-takeaway" data-next="위임서에서 이번 고객에게 허용한 동작과 기한을 찾아 발송 요청과 비교하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**요약을 맡긴 에이전트가 답장까지 보내려 하면 발송 단계에서 멈추세요.**
+**요약과 발송은 따로 결정합니다. 요약만 맡긴 요청에서는 완성한 요약을 검토자에게 돌려주고 발송만 거절하세요.**
 
-두 발송 요청에서 직원의 권한은 같았습니다. 두 발송 요청의 결과를 가른 것은 직원이 이번 업무에 발송까지 맡겼는지였습니다.
+실습에서는 직원의 권한이 같아도 이번 업무에 발송까지 위임했는지에 따라 결과가 달랐습니다.
 
 도구 담당자는 요청 번호에 허용한 동작과 고객, 기한을 기록하세요. 발송을 별도로 위임했고 실행 직전에도 직원의 권한이 유효할 때만 해당 고객에게 보내세요.
+
+발송을 거절한 이유도 같은 요청 번호에 남기세요. 담당자가 요약까지 다시 요청할 필요가 없습니다.
 
 </aside>
 
@@ -99,6 +103,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/07-agent-scope/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/07-agent-scope/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. 최소 권한(AC-6)과 접근 통제(AC-3)를 적용하려면 이 업무에 필요한 동작부터 정해야 합니다. 실습에서는 고객별로 요약 권한과 발송 권한을 따로 부여했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-6, AC-3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [OWASP LLM06:2025](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) · 과도한 권한과 자율성, 예방 조치

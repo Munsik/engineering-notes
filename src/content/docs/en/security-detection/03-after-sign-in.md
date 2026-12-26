@@ -1,7 +1,7 @@
 ---
 title: "What can a successful sign-in tell you about account takeover?"
-description: "Which records matter when someone uses a new privilege to read settlement files after a successful sign-in?"
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+description: "If a familiar device reads another branch’s records, match the session to the privilege change and the approved scope of work."
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 head:
   - tag: script
     attrs:
@@ -25,7 +25,9 @@ related:
 
 A familiar device signs in to a settlement account. Its branch list expands and it reads another branch’s transactions. A traveler also signs in from a new device. Whose activity would you verify first?
 
-[Try the cases](#decision-09) · [Follow-up exercise](#recheck-09) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/plan.json)
+[Try the cases](#decision-09) · [Follow-up exercise](#recheck-09) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/plan.json).
 
 ## Conditions for the exercise
 
@@ -70,7 +72,9 @@ A new-device filter misses the read from a familiar device (A). It flags both th
 
 Requiring use of a new right still catches approved cover (C). The missing ticket (E) is ambiguous. Compare it with the recovered approval (F) to see how a legitimate shift can become suspicious.
 
-## Follow-up exercise · Did the two events come from the same sign-in?
+<span id="follow-up-exercise--did-the-two-events-come-from-the-same-sign-in"></span>
+
+## Follow-up exercise · Matching two events to a sign-in
 
 <section id="recheck-09" data-recheck="{&quot;methods&quot;:[&quot;Use flag&quot;,&quot;Session and time&quot;],&quot;outcomes&quot;:[&quot;Prioritize&quot;,&quot;Review separately&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Same session&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute 2 · Grant session 11 · Read session 11 · Changed 1 · Approved 0 · Use flag 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Time difference in minutes is 2. Same session.&quot;,&quot;reference&quot;:&quot;Prioritize&quot;,&quot;display&quot;:&quot;Grant minute 0 · Read minute 2 · Grant session 11 · Read session 11 · Changed yes · Approved no · Use flag yes&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Other session&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute 2 · Grant session 11 · Read session 12 · Changed 1 · Approved 0 · Use flag 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Time difference in minutes is 2. Different sessions.&quot;,&quot;reference&quot;:&quot;Review separately&quot;,&quot;display&quot;:&quot;Grant minute 0 · Read minute 2 · Grant session 11 · Read session 12 · Changed yes · Approved no · Use flag yes&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Reversed order&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute -1 · Grant session 11 · Read session 11 · Changed 1 · Approved 0 · Use flag 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Time difference in minutes is -1. Same session.&quot;,&quot;reference&quot;:&quot;Review separately&quot;,&quot;display&quot;:&quot;Grant minute 0 · Read minute -1 · Grant session 11 · Read session 11 · Changed yes · Approved no · Use flag yes&quot;,&quot;target&quot;:&quot;0&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;10-minute boundary&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute 10 · Grant session 11 · Read session 11 · Changed 1 · Approved 0 · Use flag 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Time difference in minutes is 10. Same session.&quot;,&quot;reference&quot;:&quot;Prioritize&quot;,&quot;display&quot;:&quot;Grant minute 0 · Read minute 10 · Grant session 11 · Read session 11 · Changed yes · Approved no · Use flag yes&quot;,&quot;target&quot;:&quot;1&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;After 11 minutes&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute 11 · Grant session 11 · Read session 11 · Changed 1 · Approved 0 · Use flag 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Time difference in minutes is 11. Same session.&quot;,&quot;reference&quot;:&quot;Review separately&quot;,&quot;display&quot;:&quot;Grant minute 0 · Read minute 11 · Grant session 11 · Read session 11 · Changed yes · Approved no · Use flag yes&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Missing session&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute 2 · Grant session 11 · Read session ? · Changed 1 · Approved 0 · Use flag 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Time difference in minutes is 2. Session unknown.&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Grant minute 0 · Read minute 2 · Grant session 11 · Read session unknown · Changed yes · Approved no · Use flag yes&quot;,&quot;target&quot;:&quot;?&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;Approved change&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute 2 · Grant session 11 · Read session 11 · Changed 1 · Approved 1 · Use flag 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Time difference in minutes is 2. Same session.&quot;,&quot;reference&quot;:&quot;Review separately&quot;,&quot;display&quot;:&quot;Grant minute 0 · Read minute 2 · Grant session 11 · Read session 11 · Changed yes · Approved yes · Use flag yes&quot;,&quot;target&quot;:&quot;0&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;Existing right&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute 2 · Grant session 11 · Read session 11 · Changed 0 · Approved 0 · Use flag 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Time difference in minutes is 2. Same session.&quot;,&quot;reference&quot;:&quot;Review separately&quot;,&quot;display&quot;:&quot;Grant minute 0 · Read minute 2 · Grant session 11 · Read session 11 · Changed no · Approved no · Use flag no&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
@@ -109,18 +113,22 @@ A person may continue work across sessions. Trace unmatched reads separately and
 <aside id="key-takeaway" data-next="Match the branch approval to the read session and contact the owner through a separate channel." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Prioritize the use of an unapproved grant over a new-device flag.**
+**Check permission for a cross-branch read even when the device is familiar.**
 
 A familiar device was used to read another branch’s records. In a separate test, a read just 2 minutes after a grant belonged to a different session.
 
 Match the grant approval to the read session and confirm the change with the owner through a separate channel. A session change weakens the link, but a reported loss still warrants checking what was read.
 
+A traveler can confirm a sign-in without authorizing a change in branch access. Hand off the confirmed event and the outstanding access review separately.
+
 </aside>
+
+Use this sequence to link the two records in the follow-up exercise. If a cross-branch read independently violates policy, investigate that read even when the link fails.
 
 ```mermaid
 flowchart TD
   A{"Was the new grant used in the same session within 0–10 min?"} -->|Yes| D
-  A -->|No| A2["Route to routine review"]
+  A -->|No| A2["Review separately and investigate any independent violation"]
   A -->|Unknown| A3["Check session IDs and timestamps"]
   D{"Was the change approved?"} -->|Yes| D1["Routine review"]
   D -->|No| D2["Prioritize use of the unapproved grant"]
@@ -137,7 +145,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. AC-2.12 addresses atypical account use and AU-6.3 covers correlation across repositories. The follow-up exercise uses a shared session and a ten-minute window to decide which events belong together.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-2.12, AU-6.3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

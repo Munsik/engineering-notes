@@ -1,0 +1,675 @@
+article	criteria	status	reason
+change/06-dashboards-as-code.md	C11,C17,C28	E	provenance/README.ko.md · 두 버전 샘플의 해시, 저장소에 포함된 패널과 입력 생성기, 화면 사용 범위
+ml/anomaly-detection/07-scenarios.md	C11,C17,C28	E	provenance/README.ko.md · 두 버전 샘플의 해시, 저장소에 포함된 패널과 입력 생성기, 화면 사용 범위
+ml/anomaly-detection/08-hands-on-lab.md	C11,C17,C28	E	provenance/README.ko.md · 두 버전 샘플의 해시, 저장소에 포함된 패널과 입력 생성기, 화면 사용 범위
+change/06-dashboards-as-code.md	C07,C14,C15,C16,C27	E	Dashboards 및 공간 권한, 배포와 차이 검사 코드, 렌더링과 제한 ACL 제외, 파일럿 500과 두 번의 409 구분
+change/07-cluster-config.md	C07	E	GET/PUT _license · 기능 축소 동의, 구독별 적용 범위와 검색 가능한 스냅샷 조건
+ingest/02-where-to-parse.md	C07	E	Logstash Elastic integration filter · 활성 Enterprise 구독 명시
+operations/01-daily-checks.md	C07	E	breaker-check-review.md · Cloud Connect의 자체 운영 라이선스 범위와 지표 저장 위치, Basic과 Multi-stack monitoring의 차이, ILM과 SLM 구독표를 재확인했다.
+change/09-security-advisory.md	C07	E	inventory-scope-review.md · 구독 조건을 명시해 비해당을 재검토했다. 자체 관리형 구독표의 Basic 열에서 Fleet app과 Elastic Agent를 확인했다. API 접근 권한과 구독을 구분한다.
+change/11-upgrade-95-96.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
+operations/02-red-yellow.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
+operations/09-offline-diagnostics.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
+operations/10-incident-runbook.md	C07	E	incident-review.md · 자체 관리형 Basic의 File and native authentication을 명시해 기존 비해당 판정을 재검토했다. 구독표와 file realm 문서에 대조했다.
+access/03-audit-log.md	C13	E	감사 요청 및 허용 목록 이벤트 2세트, 시험 계정·입력과 감사 기준은 editorial-103/audit
+access/04-api-keys.md	C14,C15,C16,C27	E	만료 전후 200과 401의 관측 구간 및 실제 키 폐기와 예약 실행의 구분
+change/03-managed-assets.md	C15,C16,C27	E	logs@custom의 proof_marker 발생 세대와 반례. 시험한 필드와 보호해야 하는 운영 변경을 구분
+change/04-data-definitions.md	C15,C27	E	실패 시점과 실제 쓰기 세대의 mapping 대조. 400으로 처리기 미실행 여부는 판정하지 않음
+change/08-major-upgrade.md	C15,C16,C27	E	반복과 파일럿 분리. 복원 범위는 실제 저장된 결과의 객체와 문서 ID까지로 한정
+change/10-data-migration.md	C15,C27	E	remote reindex의 created와 version_conflicts, 합계와 거래별 일치 구분
+detection/01-trustworthy-alerting.md	C11	E	replay/notify.py와 signal-input, controlled/alerts.py, ops-checks/alerts.py와 창별 합성 조건. 과거 실수신 이력과 분리
+detection/02-universal-alerting.md	C11	E	replay/notify.py와 signal-input, controlled/alerts.py, ops-checks/alerts.py와 창별 합성 조건. 과거 실수신 이력과 분리
+detection/03-silencing.md	C11	E	replay/notify.py와 signal-input, controlled/alerts.py, ops-checks/alerts.py와 창별 합성 조건. 과거 실수신 이력과 분리
+detection/02-universal-alerting.md	C14,C15,C16,C27	E	정책·분 조합과 호출의 분모 구분, 실제 수신으로 추정할 수 없는 반례와 실행 ID 확인 절차
+ingest/01-choose-collector.md	C13	E	field-validation의 7개 경로, 정지 조건, 환경과 개별 시계열 22개 및 재집계 절차
+ingest/07-collector-sizing.md	C13	E	field-validation의 7개 경로, 정지 조건, 환경과 개별 시계열 22개 및 재집계 절차
+ingest/01-choose-collector.md	C15,C27	E	16,000건에 대한 완료·재개 뒤 시간과 누락 구분. 장애 시 내구성 한계 명시
+ingest/02-where-to-parse.md	C15,C27	E	300건 중 복구한 60건과 필드별 검색 가능 건수. 원문과 조회 필드의 차이
+ingest/06-flow-dashboard.md	C15,C27	E	중복과 확인 응답의 분모를 확인하고 분모 0인 retry를 null로 구분
+ml/anomaly-detection/01-job-design.md	C13	E	repeat-96/ech-ml.json · 두 번의 작업 입력 수, 확정 레코드 수와 실제 배열, 생성 및 조회 코드
+ml/anomaly-detection/02-bucket-span-and-data.md	C13	E	repeat-96/ech-ml.json · 두 번의 작업 입력 수, 확정 레코드 수와 실제 배열, 생성 및 조회 코드
+ml/anomaly-detection/04-reading-results.md	C13	E	repeat-96/ech-ml.json · 두 번의 작업 입력 수, 확정 레코드 수와 실제 배열, 생성 및 조회 코드
+ml/anomaly-detection/05-noise-and-exceptions.md	C13	E	repeat-96/ech-ml.json · 두 번의 작업 입력 수, 확정 레코드 수와 실제 배열, 생성 및 조회 코드
+ml/anomaly-detection/07-scenarios.md	C12,C13,C15,C27	E	replay와 controlled의 16개 작업 두 회차, 입력별 14개 작업 두 회차, 임계값과 오탐 대용치의 한계. 제공 작업과 합성 실험 구분
+ml/anomaly-detection/08-hands-on-lab.md	C15,C27	E	반복에서 같은 118건의 최고값, 상위 5건의 편차와 80점 예시 분리. 9.5.5 UI와 calendar 미재현
+ml/anomaly-detection/10-operating-loop.md	C15,C16,C27	E	실행 결과에서 완료율과 판정 중 정탐 비율, 미판정만 있는 작업의 분모 확인
+operations/02-red-yellow.md	C13	E	readiness의 두 입력과 부분 응답, local-restart 복구 직후 샤드 및 건수 응답
+operations/06-expensive-queries.md	C15,C27	E	비용 높은 질의의 허용·금지·초기화 상태, 첫 기준 질의와 둘째 질의의 HTTP 상태 구분
+search/01-query-languages.md	C13	E	두 회차, 일곱 표현과 질의별 순번 677개 직접 비교. 생성 입력과 실행 코드 대조
+search/11-agent-traces.md	C11	E	합성 대화와 실패 유도 시나리오, trace-thresholds의 ES|QL 입력. 유실된 대화별 지연은 제외
+security-detection/01-what-to-detect.md	C06,C07,C15,C27,C31,C32,C33,C41,C45,C47	E	보안 탐지 원전·조건과 두 언어의 예외·단위 재검토. 승인 조건 및 별도 금지 비교, 20개 사례와 네 룰의 ID 대조, 연구 분모 분리
+search/10-rag-evaluation.md	C06	E	공식 Agent Builder 시작 문서 및 Workflows AI 단계와 각 기능 표시, 9.6.0 Hosted 실험 범위를 대조했다. 커넥터 지원을 다른 환경에 확대하지 않는다.
+search/10-rag-evaluation.md	C11	E	corpus.py의 가상 매뉴얼 18개와 65개 절, questions.json의 30+6개 문항과 참조 35건을 확인하고 build.py가 생성한 요청을 대조했다.
+search/10-rag-evaluation.md	C14,C15,C16,C27	E	수동 정답과 인용 근거 라벨의 일치 수, 분모, 불일치 문항, 수집 범위 및 다음 확인 행동을 양쪽 표에서 대조했다. 답변 전문과 일부 회차별 사유가 없음을 명시했다.
+search/11-agent-traces.md	C06,C43	E	공식 추적·알림·대시보드 문서에서 버전, 수집 기본값, 설정별 필드와 적용 시점, 중복 일치, 임계값을 대조했다. 제품 제약과 9.6.0 Hosted에서 관측한 결과를 분리했다.
+ml/anomaly-detection/01-job-design.md	C15,C27	E	실험의 분모 4,032건, 단일·복수 탐지기의 시간별 및 구간별 확정 레코드 수와 사건 수의 차이, 두 언어의 설계 표와 행동 기준을 대조했다.
+ml/anomaly-detection/02-bucket-span-and-data.md	C15,C27	E	두 회차에서 5분 관측 12개의 구간별 평균, 확정 레코드 수와 최고 점수를 재계산했다. 해석과 반례, 지연 확인 순서, 권고와 두 플랫폼의 기본 작업을 분리했다.
+access/01-roles-and-spaces.md	C05,C06,C08,C13,C21,C42,C43,C44,C45,C47	E	access-review.md · 7-1 · 매핑 조건과 두 권한 이름, 지정 공간과 기본 공간, 부서별 필드 2→8개 및 별도 티켓 네 건. 예전 부서별 평균은 비교에서 제외.
+access/02-dls-fls.md	C05,C06,C08,C13,C21,C42,C43,C44,C45,C47	E	access-review.md · 7-2 · 요청 캐시와 쿼리 캐시 조건, 130개 응답의 중앙값·범위, 별도 티켓 전수 확인. 원본이 없는 ECH 값은 새 표와 분리.
+access/03-audit-log.md	C05,C06,C08,C21,C42,C43,C44,C47	E	access-review.md · 7-3 · 기본값과 변경 가능 버전, 수집 경로와 요청 ID를 대조. 쿼리 로깅의 상태와 감사 설정 구분. 영어판 오독 후 두 언어로 재검사.
+access/04-api-keys.md	C05,C06,C07,C08,C12,C13,C21,C42,C43,C44,C45,C47	E	access-review.md · 7-4 · API 키 관리와 Workflows 구독, 실행 경로별 신원, 만료값과 삭제 주기. 두 노드에서 교체 전후와 만료 후 상태 및 대조 키 확인.
+access/05-security-review.md	C05,C06,C07,C08,C12,C13,C14,C15,C16,C21,C27,C42,C43,C44,C45,C47	E	access-review.md · 7-5 · 구독표와 사용료 각주, 적용 배포와 외부 처리 위치, 네 가지 권한의 원본 8건과 감사 32건, 두 번째 역할 추가 대조. 실제 외부 전송은 미검증으로 명시.
+ingest/07-collector-sizing.md	C05,C06,C07,C08,C21,C42,C43,C44,C45,C47	E	collector-review.md · 제품별 공식 사양과 구독, JVM 프로세서 수 및 배치 표본의 상태, 두 번의 CPU 시간과 큐 표본 재계산, 외삽 범위 대조
+security-detection/01-what-to-detect.md	C05,C08,C21,C42,C43,C44	E	detection-review.md · 원전 36개와 저장소 자료 7개, 구독 제약, 시간 조건과 실험 심각도, 같은 20건의 두 정책과 예약 룰 4개를 대조
+operations/02-red-yellow.md	C05,C06,C08,C21,C42,C43,C44,C47	E	yellow-review.md · 3-2 기획과 공식 문서 21개, 과거 재시작 및 부분 검색 결과, 새 Basic 두 회차의 사본 조건과 쓰기 상태, 복원 범위 및 한영 조치 검토
+operations/09-offline-diagnostics.md	C05,C06,C08,C21,C42,C43,C44	E	incident-review.md · 3-9 기획과 수집 모드, 마스킹 범위, task 베타, 노드 설정과 변경 이력의 차이, 권한과 링크를 대조했다.
+operations/09-offline-diagnostics.md	C15,C27,C45,C47	E	incident-review.md · 같은 요청 37건을 분모로 한 두 회차와 과거 파일 수를 구분했다. 200 증가와 미할당 replica를 한영에서 대조하고 사용자 검색에 관한 오독을 수정·재시험했다.
+operations/10-incident-runbook.md	C05,C06,C08,C21,C42,C43,C44,C47	E	incident-review.md · 3-10 기획과 task 취소의 권한·지연, 인증 실패의 한계, index 삭제와 복구 조건, 한영 절차와 링크를 확인했다.
+operations/10-incident-runbook.md	C12,C13	E	incident-review.md · 기존 size 0 두 회차와 새 size 2 두 회차의 입력과 응답을 대조했다. 콘솔 12건도 두 상태에서 각각 두 번 확인했다. Hosted 과거 실행 주장은 삭제했다.
+operations/04-disk-full.md	C05,C06,C07,C08,C21,C42,C43,C44,C45,C47	E	flood-review.md · 기획 3-4, 직접 운영 시 구독표와 공식 문서, 기존 세 노드 관측값 재계산, 새 단일 노드 두 회차, 차단과 해제 시각 및 문서 삭제 예외의 한영 대조
+operations/06-expensive-queries.md	C05,C06,C07,C08,C13,C21,C42,C43,C44,C45,C47	E	query-guard-review.md · 기획 3-6, 공식 자료 22개, 과거 로컬과 Hosted 원본 재계산, 새 Basic 두 회차의 필드별 상태와 ID, 권한 차이와 한영 절차 확인
+operations/07-unstable-cluster.md	C05,C06,C08,C15,C21,C27,C42,C43,C44,C45,C47	E	node-left-review.md · 기획 3-7, 마스터 로그와 복귀 사유, 원본의 조회 시도와 순서, 필드 누락 및 새 두 회차의 시간과 예외를 한영 대조
+operations/07-unstable-cluster.md	C07	E	node-left-review.md · 직접 운영 구독표의 클러스터와 flattened 항목, 9.6.0 Basic 라이선스 응답 두 건을 확인해 적용 대상으로 재심
+operations/08-recoverability.md	C05,C06,C07,C08,C13,C15,C21,C27,C42,C43,C44,C45,C47	E	restore-gap-review.md · 기획 3-8의 역할과 장애 영역, SLM과 구독 제약, 복구 시도와 성공, 주문 ID 차이와 과거 재합류 사본 수를 양 언어에서 대조했다. Hosted의 당시 응답을 확인할 수 없어 검증 주장을 삭제했다.
+operations/01-daily-checks.md	C05,C06,C08,C12,C13,C21,C42,C43,C44,C45,C47	E	breaker-check-review.md · 기획 3-1, 두 번의 429 재현과 원본, 힙과 old pool, 샤드 생성 한도와 배치, 배포별 지표 저장·구독 조건을 한영 대조했다. Hosted 실행 요약과 새 증거를 분리했다.
+operations/05-slow-cluster.md	C05,C06,C08,C13,C15,C21,C27,C42,C43,C44,C45,C47	E	search-burst-review.md · 기획 3-5의 병목 분기와 로그 버전을 재검토하고 과거 부하 원본과 새 두 실험을 분리했다. 9.6.0 조회값과 문서가 다른 부분은 소스의 비교식까지 대조했다.
+operations/05-slow-cluster.md	C07	E	search-burst-review.md · 자체 운영 구독표의 Query profiler Basic 열, Basic 노드의 실제 profile 응답과 설정, 과거 평가판 노드의 기본값을 구분했다.
+operations/03-node-failure-triage.md	C05	E	node-exit-review.md · 기획 3-3의 지정 원전과 두 릴리스의 패키지 파일을 다시 읽었다.
+operations/03-node-failure-triage.md	C06	E	node-exit-review.md · 작업 목록의 실험 단계와 자체 운영 Linux 범위, Hosted 제약을 구분했다.
+operations/03-node-failure-triage.md	C08	E	node-exit-review.md · 종료, GC 지연, 프로세스 생존 중 거부의 증거를 구분했다. 원본 없는 Ubuntu 표는 제거했다.
+operations/03-node-failure-triage.md	C15	E	node-exit-review.md · Old 영역의 분모와 순간값, 누계의 비교 구간 및 예외를 명시했다.
+operations/03-node-failure-triage.md	C21	E	node-exit-review.md · 두 언어의 직접 인용 위치를 원전 22개와 저장소 자료 8개에 연결했다.
+operations/03-node-failure-triage.md	C27	E	node-exit-review.md · 동일 입력의 기동 실험과 과거 강제 종료를 다른 단락에 두고 표와 첫 대응을 분리했다.
+operations/03-node-failure-triage.md	C42	E	node-exit-review.md · 종료 단서부터 호스트 점검까지 한영 문장과 수치를 대조했다. GC 지연에서 재시작 효과를 단정하던 문구를 뺐다.
+operations/03-node-failure-triage.md	C43	E	node-exit-review.md · 권장값과 부팅 검사 하한 및 버전별 기본값을 분리하고 차단기 네 종류를 응답 바이트와 대조했다.
+operations/03-node-failure-triage.md	C44	E	node-exit-review.md · 공식 페이지 본문과 Git 객체를 확인했다. 본문 내부 경로는 빌드 결과에서 검사했다.
+operations/03-node-failure-triage.md	C45	E	node-exit-review.md · 과거 종료 네 건, 새 실험 네 건, 셸 두 회차와 Old 영역 두 표본을 각각 검산했다.
+operations/03-node-failure-triage.md	C47	E	node-exit-review.md · 종료 여부부터 묻도록 두 언어를 고치고 오류의 의미와 미확인을 분리해 다시 읽었다.
+operations/03-node-failure-triage.md	C07	E	node-exit-review.md · Basic 실험의 라이선스 응답과 GET 일곱 건을 두 회차에서 확인했다. 권한은 보안이 활성화된 경우의 API 문서를 대조했다.
+data/01-segments.md	C05	E	segment-order-review.md · 기획 1-1의 네 질문과 기술 범위를 대조했다. 강제 병합 조건은 02에서 다룬다.
+data/01-segments.md	C06	E	segment-order-review.md · 디스크 분석의 실험 단계와 Serverless 주기 제약을 명시했다.
+data/01-segments.md	C07	E	segment-order-review.md · Basic 라이선스 조회와 실행 범위를 확인하고 평가판, Hosted, 유료 복제 기능을 구분했다.
+data/01-segments.md	C08	E	segment-order-review.md · 버퍼 압박, 시간 기준, compound 설정과 삭제 이력을 9.5.5 릴리스 소스에 대조했다.
+data/01-segments.md	C21	E	segment-order-review.md · GET과 검색, 내부 갱신, flush와 독자 참조를 직접 근거에 연결했다.
+data/01-segments.md	C42	E	segment-order-review.md · 한영 표와 결론을 재심해 기존 8% 인과 추정과 정확히 두 배라는 설명을 철회했다.
+data/01-segments.md	C43	E	segment-order-review.md · 9.6.0의 네 설정 응답, 미설정과 명시적 1s의 차이와 대기 예외를 확인했다.
+data/01-segments.md	C44	E	segment-order-review.md · 37개 외부 참조의 본문과 객체를 대조하고 한국어와 영어 양방향의 내부 절 링크를 검사했다.
+data/01-segments.md	C45	E	segment-order-review.md · A 두 회차와 B 두 조건의 요약 및 새 노드 두 회차 각 50건의 결과를 나누어 검산했다.
+data/01-segments.md	C47	E	segment-order-review.md · 실험 순서와 단위, 부정, 시간 조건을 양쪽 언어에서 대조했다. 모델 독해는 실제 독자와 구분했다.
+data/02-merge-and-force-merge.md	C05	E	merge-targets-review.md · 기획 1-2의 네 질문에 병합 정책, 색인 제한, 실행 여부와 비용을 대응했다. 01과 겹치는 가시성 설명은 링크로 돌렸다.
+data/02-merge-and-force-merge.md	C06	E	merge-targets-review.md · Stack 정식 강제 병합과 Serverless 제한, ILM hot의 롤오버 전제 및 이동 중인 샤드 예외를 확인했다.
+data/02-merge-and-force-merge.md	C07	E	merge-targets-review.md · 자체 관리형 Basic 노드의 라이선스와 응답, Enterprise 검색 가능한 스냅샷 요건, API별 권한을 구분했다.
+data/02-merge-and-force-merge.md	C08	E	merge-targets-review.md · 9.5.5와 9.6.0의 IndexShard, MappingLookup, MergePolicyConfig를 비교해 동적 매핑과 기본 크기 설명을 좁혔다.
+data/02-merge-and-force-merge.md	C13	E	merge-targets-review.md · 새 합성 입력과 두 파일 각 40행, 판정 코드 및 디렉터리 목록을 보존했다. 과거 질의별 원본이 없어 요약값만 인용했다.
+data/02-merge-and-force-merge.md	C21	E	merge-targets-review.md · 유지해야 할 변경 이력, 노드 디스크 기준, 샤드 이동과 통계 초기화에 직접 출처를 달았다.
+data/02-merge-and-force-merge.md	C42	E	merge-targets-review.md · 쓰기가 재개되는 반례, 한 번 더 찍은 스냅샷, 벡터 저장량 증가와 p99 역전을 양쪽 본문에 대조했다.
+data/02-merge-and-force-merge.md	C43	E	merge-targets-review.md · 정책 기본값의 버전 배지와 적용 시점, 9.2 이후 복제 인덱스에서의 ILM 병합과 중복 실행 예외를 확인했다.
+data/02-merge-and-force-merge.md	C44	E	merge-targets-review.md · 두 언어가 인용한 36개 원전과 저장소 객체의 내용을 대조하고 기존 목차와 내부 절 링크를 검사했다.
+data/02-merge-and-force-merge.md	C45	E	merge-targets-review.md · 두 회차의 병합 누계와 kNN 요약, 서로 다른 인덱스의 크기 표본, 회차별 목표 2와 1을 구별해 검산했다.
+data/02-merge-and-force-merge.md	C47	E	merge-targets-review.md · 목표와 회차가 혼동된 한영 문장을 분리했다. 같은 질문 재시험과 첫 오답을 함께 기록했다.
+change/01-change-map.md	C05	E	definition-drift-review.md · 기획 4-1의 네 계층과 관리 주체, 도구, 감사, 배포 계정을 문서와 API별로 대조했다.
+change/01-change-map.md	C06	E	definition-drift-review.md · Stack 9.3 이상 통합 롤백의 정식 상태와 자체 관리형 9.6.0 시험 범위를 구분했다.
+change/01-change-map.md	C07	E	definition-drift-review.md · 통합 롤백 버튼과 라이선스 서비스의 Enterprise 조건 및 자체 관리형 감사 구독표 두 행을 확인했다.
+change/01-change-map.md	C08	E	definition-drift-review.md · 직전 패키지 복원 범위, 유효 기간, 공간 접근, 레지스트리 조건과 수동 재업그레이드를 반영했다.
+change/01-change-map.md	C12	E	definition-drift-review.md · 새 노드와 Kibana를 두 번 띄워 타입만 바꾼 템플릿과 참조 포함 여부만 바꾼 내보내기를 비교했다.
+change/01-change-map.md	C13	E	definition-drift-review.md · 두 실행 각 25행, 요청과 응답 및 대조 코드를 남겼다. 과거 6건은 요약으로만 분리했다.
+change/01-change-map.md	C14	E	definition-drift-review.md · 실제 패널이 없는 합성 대시보드의 범위와 유료 기능 및 버전 복구 미실행을 두 언어에 밝혔다.
+change/01-change-map.md	C15	E	definition-drift-review.md · 요약 행을 뺀 객체 수와 성공 건수를 구분했다. 누락 수가 0이어도 가져오기 응답 본문을 확인하도록 했다.
+change/01-change-map.md	C16	E	definition-drift-review.md · 가상 주문 변경표와 실제 두 회차의 필드 타입 및 저장된 객체 집계를 분리했다.
+change/01-change-map.md	C21	E	definition-drift-review.md · 템플릿 조회와 적용, 설정 우선순위, Kibana 버전 호환성과 감사 결과의 의미를 출처와 연결했다.
+change/01-change-map.md	C27	E	definition-drift-review.md · 같은 시간과 권한으로 사용자 화면을 검증하는 조건과 합성 입력의 한계를 양쪽 표와 결론에서 대조했다.
+change/01-change-map.md	C42	E	definition-drift-review.md · 모든 GET 응답 재전송, Git 복원만으로 충분하다는 가정과 모든 경보에 대한 키 동작 일반화를 철회했다.
+change/01-change-map.md	C43	E	definition-drift-review.md · API 참조 포함 기본값과 화면 기본값, 기한 조정 배포 형태 및 이동 가능한 버전을 재검토했다.
+change/01-change-map.md	C44	E	definition-drift-review.md · 공통 외부 출처 28개와 내부 링크, 유지한 타 문서 참조 절을 대조했다.
+change/01-change-map.md	C45	E	definition-drift-review.md · 세 단계의 타입, 회차별 개수와 편차, HTTP 상태와 실패 사유를 원본에서 검산했다.
+change/01-change-map.md	C47	E	definition-drift-review.md · 영문 단독으로 중단 조건을 확인하고 두 절의 선택과 근거 16건을 검토했다. 실제 독자와 구분했다.
+change/02-change-process.md	C05	E	restore-gate-review.md · 기획 4-2의 실행 순서와 중단 조건을 복원, 첫 쓰기, 알림과 ILM 문서에 대조했다.
+change/02-change-process.md	C06	E	restore-gate-review.md · 유지보수 기간과 실패 저장소의 정식 적용 버전, Classic Alerting 범위 및 두 구독표를 확인했다.
+change/02-change-process.md	C08	E	restore-gate-review.md · 이름을 바꾼 복원 대상의 템플릿 조건, 실패 샤드와 실제 새 쓰기 대상을 각각 확인했다.
+change/02-change-process.md	C12	E	restore-gate-review.md · 새 노드 두 대를 순차 실행해 대상 템플릿을 추가하기 전후로 동일한 롤오버 요청을 비교했다.
+change/02-change-process.md	C13	E	restore-gate-review.md · 각 21행에 요청과 응답을 보존했다. 과거 Hosted 13건 요약, 기존 별칭과 파이프라인 원본을 분리했다.
+change/02-change-process.md	C21	E	restore-gate-review.md · 복원 완료 대기와 상태, 데이터 스트림 배열 순서, ILM 캐시와 실패 저장소 예외에 출처를 달았다.
+change/02-change-process.md	C42	E	restore-gate-review.md · 두 언어에서 기존 문서가 보이는 경우, 파이프라인이 먼저 바뀌는 경우와 무입력의 예외를 대조했다.
+change/02-change-process.md	C43	E	restore-gate-review.md · 기존 유지보수 기간 편집 시 범주 변화, logs 템플릿의 기본값과 기능 상태 복원의 기본 동작을 확인했다.
+change/02-change-process.md	C44	E	restore-gate-review.md · 공통 외부 출처 25개, 이전 실험의 고정 객체와 내부 절 링크를 확인하고 영문 그림 경로를 수정했다.
+change/02-change-process.md	C47	E	restore-gate-review.md · 한영 본문에서 변경 보류, 복구 시한, 전후 관계를 구분했다. 두 절의 모델 설명과 선택을 별도 검토했다.
+change/03-managed-assets.md	C05	E	custom-boundary-review.md · 기획 4-3의 소유자별 복구와 변경 지점을 Fleet, Elasticsearch, Kibana, 규칙 문서와 대조했다.
+change/03-managed-assets.md	C06	E	custom-boundary-review.md · Stack의 패키지와 네임스페이스 구성 도입 시점, Basic 실측 범위, 규칙 직접 편집과 복제 조건을 구분했다.
+change/03-managed-assets.md	C08	E	custom-boundary-review.md · 관리형 자산 재설치와 내장 구성 복구를 분리하고 버전 생략으로 자동 복구된다는 과거 안내를 철회했다.
+change/03-managed-assets.md	C12	E	custom-boundary-review.md · 새 노드 두 대에서 호출만 제거하고 복구했다. 설정도 한 값만 바꾼 뒤 명시적으로 복구했다. 회차별 결과는 같았다.
+change/03-managed-assets.md	C13	E	custom-boundary-review.md · 각 17쌍의 요청과 응답, 합성 입력과 검산 코드를 남기고 이전 매핑 기록과 Hosted 요약을 분리했다.
+change/03-managed-assets.md	C21	E	custom-boundary-review.md · 관리 주체, 적용 시점, 시뮬레이션 권한, 설정 우선순위와 규칙 업데이트 예외에 원전을 연결했다.
+change/03-managed-assets.md	C42	E	custom-boundary-review.md · 한영 두 원고의 호출, 내장 정의 복원, 매핑 세대, ILM 전환 조건과 예외를 실험 및 문서와 대조했다.
+change/03-managed-assets.md	C43	E	custom-boundary-review.md · 9.6의 시계열 인덱스가 기존 metrics 정책을 유지해도 관리 주체가 달라지는 조건과 명시 설정의 효과를 확인했다.
+change/03-managed-assets.md	C44	E	custom-boundary-review.md · 두 언어의 외부 자료 33개를 원문 또는 고정 Git 객체와 대조하고 기존 절 링크와 그림 여섯 장을 확인했다.
+change/03-managed-assets.md	C45	E	custom-boundary-review.md · 37초는 식별용 설정이고 24는 관찰한 버전이다. 호출과 매핑 결과는 각각 회차와 세대로 분모를 구별했다.
+change/03-managed-assets.md	C47	E	custom-boundary-review.md · 실제 저장 결과가 미확인임을 두 언어에 다시 쓰고 같은 문항으로 재검토했다. 초기 영문 응답 오류도 보존했다.
+change/04-data-definitions.md	C05	E	write-generation-review.md · 기획 4-4의 적용 시점과 실패 조건을 인덱스 생성, 수집, 기존 매핑 변경과 정책 문서에서 구분했다.
+change/04-data-definitions.md	C06	E	write-generation-review.md · 두 수집 시뮬레이션의 GA와 experimental 표시, 스트림별 설정과 매핑의 도입 버전, ILM 배포 범위를 대조했다.
+change/04-data-definitions.md	C08	E	write-generation-review.md · ID 오류를 모든 요청의 공통 제약으로 설명하지 않고 기존 화면과 두 회차 원본에서 확인한 사례로 한정했다.
+change/04-data-definitions.md	C12	E	write-generation-review.md · 일반 스트림에서 같은 주문과 같은 ID로 롤오버 전후를 대조했다. 별도 노드 두 회차의 쓰기 상태와 검색 건수가 일치했다.
+change/04-data-definitions.md	C13	E	write-generation-review.md · 회차당 21개 요청과 응답 및 검산 코드를 보존했다. 이전 별칭 시험과 Hosted 매핑 원본은 따로 계산했다.
+change/04-data-definitions.md	C21	E	write-generation-review.md · 각 시뮬레이션의 권한, 숫자 변환과 잘못된 필드 처리, 기존 인덱스 적용 범위에 해당 원전을 연결했다.
+change/04-data-definitions.md	C42	E	write-generation-review.md · 두 언어의 매핑 시점, 문서 오류, 재전송과 ILM 단계 적용 조건을 문서와 원본으로 다시 확인했다.
+change/04-data-definitions.md	C43	E	write-generation-review.md · 9.6.0의 제한 세 가지와 동적 변경, Serverless 예외, 매핑 전용 재정의와 설정 재정의의 차이를 점검했다.
+change/04-data-definitions.md	C44	E	write-generation-review.md · 언어별 출처 43개와 기존 절 링크, 두 그림을 대조하고 기존 기록의 고정 커밋과 새 자료를 구분했다.
+change/04-data-definitions.md	C45	E	write-generation-review.md · HTTP 상태와 변환값, 세대별 건수, Hosted 41건의 분모와 took 30ms 및 16ms를 각각 확인했다.
+change/04-data-definitions.md	C47	E	write-generation-review.md · 한영 모두 새 주문이 저장되는지 묻고 변환 성공과 실제 쓰기 거부를 나눠 설명했다. 모델의 설명과 선택을 대조했다.
+change/05-kibana-objects.md	C05	E	import-identity-review.md · 기획 4-5의 세 질문을 객체 이동, 실행 권한, 암호화 키로 좁혀 저장된 객체와 탐지 룰 API, 키 교체 문서에 각각 대조했다.
+change/05-kibana-objects.md	C06	E	import-identity-review.md · Stack 9.5부터 정식인 대시보드 코드 관리, 기존 데이터 뷰 API와 v2 권장 용도, 직접 검증한 9.6.0의 범위를 구분했다.
+change/05-kibana-objects.md	C07	E	import-identity-review.md · 두 구독표에서 Spaces와 Server Log·Index, Connectors (Actions)의 웹훅 항목을 따로 확인했다. Basic과 Hosted Standard로 외부 웹훅을 가정하지 않는다.
+change/05-kibana-objects.md	C08	E	import-identity-review.md · Hosted의 원본 없는 409와 ID 보장 주장을 걷어냈다. 원본과 첫 대상, 반복 대상의 ID를 구분해 양쪽 원고와 복사 예제를 수정했다.
+change/05-kibana-objects.md	C12	E	import-identity-review.md · 같은 내보내기 파일을 두 격리 환경의 네 빈 대상에서 두 번씩 넣었다. 두 번째 결과는 각각 1개와 2개로 회차 차이는 모두 0개다.
+change/05-kibana-objects.md	C13	E	import-identity-review.md · 실행기와 입력, 회차별 환경과 15개 요청 및 응답, 독립적인 조회 검산을 남겼다. 원래 셸 실행 시간과 예비 집계는 별도다.
+change/05-kibana-objects.md	C21	E	import-identity-review.md · 참조 선택, 권한, 비밀값 누락, 키 보존과 발송 조건을 각각 해당 API와 관리 문서에 연결했다.
+change/05-kibana-objects.md	C42	E	import-identity-review.md · 한영 모두 배포 파일과 실행 주체를 구분하고, 탐지 룰의 실제 변경 여부와 당직자의 수신 여부를 별도 기록으로 확인하게 했다.
+change/05-kibana-objects.md	C43	E	import-identity-review.md · 공간 복사와 파일 가져오기의 상반된 기본값, 지원 버전과 9.5.6 이후 같은 룰을 건너뛰는 조건을 대조했다.
+change/05-kibana-objects.md	C44	E	import-identity-review.md · 언어별 35개 고유 외부 주소와 본문 위치를 대조했다. 공식 원문, 기존 Git 객체와 새 고정 자료를 나눠 기록하고 그림 네 장의 표시를 확인했다.
+change/05-kibana-objects.md	C47	E	import-identity-review.md · 같은 파일을 다시 넣을 때를 양쪽 도입부에서 묻고 원본과 대상 ID를 구별했다. 재전송과 키 교체를 같은 동작으로 읽지 않도록 예외를 풀었다.
+change/06-dashboards-as-code.md	C05	E	dashboard-time-review.md · 기획 4-6의 코드 배포와 시간 미저장 질문을 API, UI 내보내기와 가져오기, 관리 절차에 대조했다. 객체 이동과 키 관리는 05로 연결했다.
+change/06-dashboards-as-code.md	C06	E	dashboard-time-review.md · Stack 9.5+ API와 9.6의 JSON 메뉴, Terraform 리소스의 기술 미리 보기를 나눴다. 구독표의 Dashboards 및 Spaces와 공간별 권한을 확인했다.
+change/06-dashboards-as-code.md	C08	E	dashboard-time-review.md · 근거 없는 브라우저 기본 시간 단정과 과거 500 원인 추정을 지웠다. 스키마 없는 패널 누락과 읽기 경고를 실제 중단 조건으로 바꿨다.
+change/06-dashboards-as-code.md	C12	E	dashboard-time-review.md · 격리 환경 두 쌍에서 같은 주문과 패널로 시간 지정, 생략, 복원 순서를 반복했다. 별도 검색 건수의 구간별 회차 차이는 모두 0이다.
+change/06-dashboards-as-code.md	C13	E	dashboard-time-review.md · 회차별 환경과 요청 12건의 원본, 비교 코드, 로컬 셸 모의 시험을 분리했다. 과거 셸 배포 기록 네 파일도 재검산했다.
+change/06-dashboards-as-code.md	C21	E	dashboard-time-review.md · PUT 전체 교체와 GET 경고, UI 크기·권한 제한, 참조와 패널 시간 예외를 각각의 공식 절과 연결했다.
+change/06-dashboards-as-code.md	C42	E	dashboard-time-review.md · 한영 문장과 두 화면을 대조하고 승인 후보와 직전 운영본의 용도를 바꿔 쓰던 설명과 워크플로를 수정했다.
+change/06-dashboards-as-code.md	C43	E	dashboard-time-review.md · 총 1,000개에 섹션과 고정 컨트롤을 포함해 세고 100개 고정 제한도 확인한다. 시간 생략 후 실제 저장 여부와 사용자 선택을 구분했다.
+change/06-dashboards-as-code.md	C44	E	dashboard-time-review.md · 양 언어 고유 출처 37개와 관련 글, 두 이미지를 대조했다. 과거 스크립트와 새 버전의 링크를 커밋별로 분리했다.
+change/06-dashboards-as-code.md	C45	E	dashboard-time-review.md · 1 MB, 항목 수 상한, 이전 500·409·201·200 및 비교 종료 코드와 새 시간 구간별 결과를 문서와 응답별로 검산했다.
+change/06-dashboards-as-code.md	C47	E	dashboard-time-review.md · 운영 주문이 빠졌을 때 비교해야 할 두 기준을 한영 각각 설명했다. 같은 화면에서 같은 데이터가 나온다고 전제하지 않았다.
+change/07-cluster-config.md	C05	E	allocation-reset-review.md · 4-7 기획의 노드·보안 구성·저장소 항목을 출처표와 대조했다. 선출에는 현재 투표 구성, 복제본에는 할당 설명을 사용한다.
+change/07-cluster-config.md	C06	E	allocation-reset-review.md · 자체 관리형 9.6.0 Basic의 노드 재시작으로 한정했다. 관리형 노드 교체나 유료 기능 사용을 추론하지 않는다.
+change/07-cluster-config.md	C08	E	allocation-reset-review.md · 키 생성 시점의 권한과 소유자 갱신 시점의 권한, 인증서 파일 재로딩과 새 연결 확인을 구분했다.
+change/07-cluster-config.md	C12	E	allocation-reset-review.md · 서로 다른 새 클러스터에서 같은 주문과 같은 재시작 순서를 두 번 실행했다. 재합류 뒤 persistent만 해제하고 복원했다. 두 지표의 단계별 회차 차이는 0이다.
+change/07-cluster-config.md	C13	E	allocation-reset-review.md · run.py와 check.py, 두 회차 각 26행을 보존했다. 이전 tar 실행의 800건과 Hosted 요약을 새 주문 1건의 결과에서 분리했다.
+change/07-cluster-config.md	C15	E	allocation-reset-review.md · orders의 기본 샤드 활성 여부를 전제로 미할당 수 1의 의미를 설명했다. 0이어도 복제본을 요청하지 않은 인덱스라면 사본 배치를 확인한다.
+change/07-cluster-config.md	C16	E	allocation-reset-review.md · 표의 두 열은 회차별 관측값이다. 복제본 0개인 예시와 투표 과반 계산은 표 밖에서 가정으로 표시했다.
+change/07-cluster-config.md	C21	E	allocation-reset-review.md · 재시작, 투표, 디스크, 인증서, 플러그인, 라이선스, 키, 저장소별로 해당 절이나 API와 원본을 연결했다.
+change/07-cluster-config.md	C27	E	allocation-reset-review.md · 작업 전 표는 중단 조건, 실험 표는 미할당 수다. 주문 조회가 돼도 선출과 사본을 다시 확인하라는 판단을 두 판에서 유지했다.
+change/07-cluster-config.md	C42	E	allocation-reset-review.md · 한영 양쪽에서 노드 재합류와 복구를 구분했다. null 응답, 설정 계층, enable 거부와 복원 뒤 사본 수를 원본에 다시 대조했다.
+change/07-cluster-config.md	C43	E	allocation-reset-review.md · low 85%의 새 인덱스 기본 샤드 예외, high 90%와 여유 공간 상한, 투표 전용 노드 및 안정화된 분석 플러그인의 예외를 확인했다.
+change/07-cluster-config.md	C44	E	allocation-reset-review.md · 양쪽 42개 외부 대상의 문서 본문과 Git 객체를 확인했다. 내부 이동과 인증서 그림은 빌드 결과에서 확인했다.
+change/07-cluster-config.md	C45	E	allocation-reset-review.md · 이전의 800건과 새 실험 1건의 분모, 과반 2/3, 디스크 기본값과 각 회차의 미할당 수 0·1·1·1·0을 구분했다.
+change/07-cluster-config.md	C47	E	allocation-reset-review.md · 한영 도입을 주문 조회 직후의 판단으로 바꿨다. 두 판에서 할당 제한 해제와 이전 값 복원을 구분하고 의무와 권고, 부정 표현을 재독했다.
+change/09-security-advisory.md	C05	E	inventory-scope-review.md · 4-9의 공지 해당 여부, 버전 선택, 보고 순서에 맞춰 Product Security, 포럼, 릴리스 노트, 알려진 문제, 설치·업그레이드·지원 문서와 조회 API를 다시 읽었다.
+change/09-security-advisory.md	C06	E	inventory-scope-review.md · 자체 관리형 9.x 판단으로 한정했다. Hosted 9.5.5 요약과 로컬 9.6.0 보고서, 오프라인 셸 집계의 범위를 분리했다.
+change/09-security-advisory.md	C08	E	inventory-scope-review.md · ESA가 없으면 영향이 없다는 추론과 Kibana만 올리라는 권고를 삭제했다. 실행 JVM과 공지 조건, 대상 제품과 실제 변경 순서를 따로 대조했다.
+change/09-security-advisory.md	C21	E	inventory-scope-review.md · 공지의 필드, 번들 JVM, 노드 권한, Fleet의 기본 공간과 비활성 항목 처리, 버전 선택 문장에 원전과 관측 기록을 연결했다.
+change/09-security-advisory.md	C42	E	inventory-scope-review.md · 공식 원문에서 공지 구독과 외부 CVE, 별도 JDK와 지원 범위를 재확인했다. 한영의 가장 빠른 알림, 가장 안전한 패치 등 근거 없는 순위 표현을 삭제했다.
+change/09-security-advisory.md	C43	E	inventory-scope-review.md · 비활성 Agent 제외와 에이전트리스 포함이라는 기본값, 이를 바꾸는 예제의 방향, 단계별 유지보수와 지원 기간의 차이, Kibana의 변경 순서를 확인했다.
+change/09-security-advisory.md	C44	E	inventory-scope-review.md · 두 언어에서 같은 외부 대상 25곳을 인용했다. 공식 페이지와 RSS 원문, Git 파일과 디렉터리를 대조했고 08에서 들어오는 한영 소제목 링크를 보존했다.
+change/09-security-advisory.md	C45	E	inventory-scope-review.md · 한 페이지의 보관본 3건, 별도 필터 화면의 3건, 합성 원본 A·B·C를 구분했다. 이전 두 시간의 차이 0.010초와 새 두 실행의 ID별 일치 3/3에서 1/3을 검산했다.
+change/09-security-advisory.md	C47	E	inventory-scope-review.md · 한영 모두 질문, 실행 버전, 조건, 미확인 대상, 다음 조치 순으로 재독했다. 버전별 대수와 대상의 차이를 원본에서 확인하고 단정과 번역투를 줄였다.
+ingest/05-count-reconciliation.md	C05	E	batch-ingest-review.md · 컬렉션 354–361의 failure store, DLQ, Data Set Quality, _ignored, Agent 모니터링, Logstash node stats, ES|QL, Kibana rule을 직접 찾아 확인하고 34개 공식 URL의 절과 적용 범위를 기록했다.
+ingest/05-count-reconciliation.md	C07	E	batch-ingest-review.md · 구독표의 ES|QL·Logstash·Kibana alerting and actions와 Kibana connectors의 유료 조건을 대조했다. 특정 유료 기능이나 등급을 전제하지 않고 계약 확인을 명시했다.
+ingest/05-count-reconciliation.md	C45	E	batch-ingest-review.md · 순번·범위 및 두 회차의 UDP 압축 ID, ECH 4조건, DLQ 14개 JSON, 로컬 FROM sent를 재검산했다. DLQ 기본값은 설정 문서에 맞췄고 strict _ignored의 근거 없는 0은 뺐다.
+ingest/05-count-reconciliation.md	C47	E	batch-ingest-review.md · 두 언어의 em dash가 없음을 확인하고 원인 확정과 항상 부족하다는 번역투를 관측 조건에 따라 고쳤다. 용어는 수집기·소스·복사본으로 맞췄다.
+ingest/05-count-reconciliation.md	C12	P	batch-ingest-review.md · 송신 오류가 있는 실행, fingerprint 비용과 재시도 분기가 남았다. 기존 자료로 전부 확인한 것으로 볼 수 없어 다시 연다.
+ingest/05-count-reconciliation.md	C26	P	batch-ingest-review.md · 수집 담당자가 송신 성공 ID를 구할 수 없을 때 보류해야 한다는 조건이 본문과 달리 핵심 판단만으로는 불명확해 재심한다.
+ingest/05-count-reconciliation.md	C06,C08,C13,C21,C42,C43,C44	P	batch-ingest-review.md · 수집 05 재심의 배포별 지표·ID 재생성·원본·전체 인용 대조에 남은 제약을 참조한다.
+search/03-esql.md	C05	E	batch-search-review.md · 기획 6-3은 별도의 출처 목록 없이 핵심 명령·검색 함수·점수·pushdown·문자열·비효율 사례를 지정한다. 이를 한영 원고의 각 공식 명령 문서와 성능 가이드, 9.5.7 A–H 및 9.6.0 기록에 대응시켰다. 뒤의 RAG 기획은 범위 밖이다.
+search/03-esql.md	C06	E	batch-search-review.md · 각 명령의 적용 배지에서 Stack GA와 최초 지원을 구분했다. 9.5 근사 STATS 정식, 9.6 runtime search 및 Query logging 정식, Query activity와 SCORE의 미리 보기를 구분했다. 자체 운영 및 ECH 범위다.
+search/03-esql.md	C07	E	batch-search-review.md · 자체 운영·ECH 구독표의 ES|QL 행, CHANGE_POINT 및 CATEGORIZE의 Platinum 문구를 대조했다. 추론 서비스 선택과 과금은 별건이며 Basic 실험으로 상위 기능을 입증하지 않았다.
+search/03-esql.md	C15	E	batch-search-review.md · 시간 기준·예열·중앙값과 JSON 재직렬화 바이트, documents_found와 실제 건수, 오류율과 host 비중의 분모, p95와 파싱 실패 확인을 분리하고 반례와 후속 조치를 넣었다.
+search/03-esql.md	C27	E	batch-search-review.md · 원본의 회차별 중앙값을 한영 표에 병기하고 뜻이 다른 호출은 비교에서 제외했다. 판단 표는 조건과 후속 조치, 핵심 판단은 비교 중단 기준을 제시한다.
+search/03-esql.md	C43	E	batch-search-review.md · Stack 배지와 9.6.0 두 실행에서 일반 FROM의 기본 1,000과 상한 10,000을 확인했다. TS와 PROMQL 별도 설정, FUSE 뒤 검색 금지 및 MATCH_PHRASE 점수 예외를 반영했다.
+search/03-esql.md	C45	E	batch-search-review.md · A·B·C·D·E·G의 22쌍, F·H의 단일 기록, 런타임 7조건×4회와 9.6.0의 3개 경계 실험 두 회차를 나눠 대조했다. 12월 14일 수치는 콘솔 주석으로 한정했다.
+search/03-esql.md	C47	E	batch-search-review.md · 한영 전체를 별도로 읽고 서비스 필터의 범위, 시각 경계, 미확인 범위와 동률 예외가 같도록 다듬었다. 자연스럽지 않은 영어 서술과 근거 없는 절대 표현을 제거했고 em dash가 없다.
+search/03-esql.md	C08,C21	P	batch-search-review.md · 실행 원본이 없는 콘솔과 경계 차이는 명시했다. 확인이 필요한 항목을 기획·원고 전반에서 대조하기 전까지 보류한다.
+search/03-esql.md	C12,C13,C42,C44	P	batch-search-review.md · 과거 요약 수치와 단일 기록, 시간 경계가 다른 조건과 링크별 인용 내용의 최종 재검토가 남았다.
+detection/03-silencing.md	C07	E	batch-detection-review.md · 자체 운영과 ECH의 Maintenance Windows 행과 Elastic Workflows 행, 공식 workflow 역할 요건을 별도로 확인했다.
+detection/03-silencing.md	C05	E	batch-detection-review.md · 기획 5-4의 적용 범위를 두 공식 점검·억제 문서, 9.6 개요, workflow 조건, 구독표와 기존 실험으로 나눠 기록했다.
+detection/03-silencing.md	C06	E	batch-detection-review.md · 개요에서 9.5 실험 단계와 Stack 9.6 정식 지원을 대조했다. ECH 9.6.0 관측과 로컬 9.6.0을 분리하고 Serverless로 확대하지 않는다.
+detection/03-silencing.md	C14	E	batch-detection-review.md · ECH 요약만 있는 범위, Classic connector 미연결, 합성 입력과 외부 수신 미확인, 로컬 수신 키 소실과 구간·평가 차이를 명시했다.
+detection/03-silencing.md	C15	E	batch-detection-review.md · UTC 시작 포함·끝 제외, action 시각과 평가 시각, 두 조건의 억제율 분모와 중복 제외, 대조 서비스와 실제 수신 확인을 한영에서 대조했다.
+detection/03-silencing.md	C16	E	batch-detection-review.md · ECH 관측 기록과 로컬 별도 두 구간의 원본 수치, 예시로 구성한 MAX(expiry) 오판을 구별했다.
+detection/03-silencing.md	C27	E	batch-detection-review.md · 상황별 표는 정책과 목적을 비교하고 핵심 판단은 종료 뒤 활성 상태를 시험하고 미수신을 인계하도록 한다. 두 언어에서 예시와 관측 범위를 대조했다.
+detection/03-silencing.md	C47	E	batch-detection-review.md · 한영에서 도입의 과한 실험 순서 나열과 직역을 줄이고 미확인, 전달, 수신의 차이를 맞췄다. em dash가 없다.
+detection/03-silencing.md	C08,C12,C13,C45	P	batch-detection-review.md · ECH 개별 원본과 동등한 구간 반복, Classic 실제 전달과 일부 분기 미확인. 사후 재계산과 합성 입력은 이 한계를 해소하지 않는다.
+detection/03-silencing.md	C21,C42,C43,C44	P	batch-detection-review.md · 내부 로그와 API 필드를 모두 버전별로 확정할 수 없고 남은 링크별 인용 범위가 있다.
+ml/anomaly-detection/04-reading-results.md	C07	E	batch-ml-review.md · 공식 /subscriptions와 /subscriptions/cloud의 Machine learning anomaly detection 행에서 자체 운영과 Hosted의 Platinum·Enterprise를 확인했다. 개별 계약은 판단하지 않는다.
+ml/anomaly-detection/04-reading-results.md	C06	E	batch-ml-review.md · ml-ad-view-results의 View results with ES|QL 배지에서 Stack 9.6+ GA와 Serverless GA를 대조하고 대상 인덱스 권한과 원격 조회 제한을 분리했다.
+ml/anomaly-detection/04-reading-results.md	C15	E	batch-ml-review.md · record와 bucket의 최초·현재 점수 필드, 구간 시작, 여러 구간 영향, 심각도 하한과 9.0 예외를 구분했다. 당시 규칙 기록을 다음 확인 대상으로 명시했다.
+ml/anomaly-detection/04-reading-results.md	C27	E	batch-ml-review.md · 표는 심각도별 대응 예시로 한정하고 양 언어에서 동일 결과와 실행 당시 증거부터 맞추도록 했다. 합성 자료 재집계와 권고를 구분했다.
+ml/anomaly-detection/04-reading-results.md	C43	E	batch-ml-review.md · 규칙 설정 4~7단계에서 기본 75와 interim 조건을 확인했다. ES|QL 버전과 권한은 결과 조회 문서로 대조하고 버전 미고정 구현 단정을 삭제했다.
+ml/anomaly-detection/04-reading-results.md	C05,C08,C21,C42,C44,C45,C47	P	batch-ml-review.md · 기존 기획의 원 출처 목록과 각 그림 수치의 원본 대조, 모든 문장별 출처와 한영 표현 검토는 남아 있다.
+data/04-shards-and-bulk.md	C05	E	batch-bulk-review.md · 기획 1-4 네 출처에서 크기, 쓰기 부하, 대기열, 배치 한도를 구별했다.
+data/04-shards-and-bulk.md	C06,C07,C08,C13	P	batch-bulk-review.md · 당시 ILM 응답, 모든 배포 조건과 ECH 구독, 성능 비교의 원본 범위는 미확인이다.
+data/04-shards-and-bulk.md	C21,C42,C43,C44,C47	P	batch-bulk-review.md · 필터 별칭 권고와 다중 노드 추정은 철회했다. 모든 인용과 기본값, 문체의 전수 재심은 남았다.
+ingest/06-flow-dashboard.md	C05	E	batch-flow-review.md · 기획 2-6의 Agent·Logstash·Streams·Map·시각화 자료와 적용 한계를 기록했다.
+ingest/06-flow-dashboard.md	C47	E	batch-flow-review.md · 양쪽의 직역 표현과 과도한 단정을 고치고 흐름 설명과 조치 문장을 다시 읽었다. 두 언어에 em dash가 없다.
+ingest/06-flow-dashboard.md	C06,C08,C21,C42,C43,C44,C45	P	batch-flow-review.md · 단계별 계측과 등록 목록 대조만 확인했다. 모든 버전·필드, 그림의 원본과 링크별 의미 점검은 남았다.
+ingest/06-flow-dashboard.md	C26	P	batch-flow-review.md · 증설 전에 볼 기록을 설명형에서 찾았으나 영문 단답은 재시험도 불일치했다. 증설 보류와 금지를 구별하는지 재심한다.
+ingest/03-no-gap-ingest.md	C05	E	batch-delivery-review.md · 기획 2-3의 배포, 큐, 출력 전환과 참조 구성 문서를 점검해 설치 조건과 실제 시험을 구분했다.
+ingest/03-no-gap-ingest.md	C47	E	batch-delivery-review.md · 부하 분산 복귀 시점과 대사 절차를 한영에서 다시 쓰고 문체와 em dash를 검토했다.
+ingest/03-no-gap-ingest.md	C06,C08,C12,C13	P	batch-delivery-review.md · 시험의 누락과 초과 사본은 검산했다. 과거 ACK 시각과 경로별 ID, 모든 배포와 버전의 동작 및 구독, 장애 복구 근거는 부족하다.
+ingest/03-no-gap-ingest.md	C21,C42,C43,C44,C45	P	batch-delivery-review.md · 전체 인용 범위와 기본값, 버전별 예외, 수치 출처와 설명의 전수 재심이 남았다.
+ingest/03-no-gap-ingest.md	C26	P	batch-delivery-review.md · 영어 첫 조치 단답이 재시험에서도 불일치했고 두 언어 자유 응답에서 평시 중복률을 추정할 수 없다는 한계를 빠뜨렸다.
+change/08-major-upgrade.md	C26	E	batch-upgrade-review.md · 대표 조회 실패 시 전환 보류를 첫 문장에 명시하고 두 언어에서 단답과 근거를 재검토했다.
+change/08-major-upgrade.md	C05	E	batch-upgrade-review.md · 기획 4-8의 업그레이드 준비, 순서, 복원 제약과 알려진 문제를 양쪽 원고에서 구분했다.
+change/08-major-upgrade.md	C47	E	batch-upgrade-review.md · 샤드 복사 시점부터 주문 원장 확인까지 두 언어에서 행동 주체와 시간을 명시하고 문체와 em dash를 검토했다.
+change/08-major-upgrade.md	C06,C07,C08,C12,C13	P	batch-upgrade-review.md · 과거 Hosted 응답과 구독, 플러그인, 복귀와 재생 결과가 불충분하다. 로컬 새 인덱스 결과만으로 이전 인덱스의 호환성을 인정하지 않는다.
+change/08-major-upgrade.md	C21,C42,C43,C44,C45	P	batch-upgrade-review.md · 모든 인용과 배포별 예외, 원본과 설명의 전수 재심이 남았다.
+ingest/04-syslog-udp.md	C05	E	batch-packet-review.md · 기획 2-4의 입력, 릴레이, 커널과 부하 분산 문서를 비교해 미계측 구간을 구분했다.
+ingest/04-syslog-udp.md	C07	E	batch-packet-review.md · UDP 2.5.1과 Elastic Agent 2.9.8 패키지의 Basic, NGINX Plus와 HAProxy Enterprise의 기능별 조건을 확인했다.
+ingest/04-syslog-udp.md	C47	E	batch-packet-review.md · 송신 기록이 없는 경우와 반복 결과가 뒤집힌 경우의 조치를 양쪽에서 다시 읽고 직역과 em dash를 점검했다.
+ingest/04-syslog-udp.md	C06,C08,C21,C42,C43,C44	P	batch-packet-review.md · 패키지별 설정과 저장된 필드의 형식, 과거 화면의 원본, 배포별 기본값과 인용 전체의 재심, 릴레이와 VIP 복구 확인이 남는다.
+ingest/04-syslog-udp.md	C26	P	batch-packet-review.md · 수신 건수만으로 전체 누락률을 계산할 수 있는지 묻는 한국어 단답이 재심에도 달라 미결로 되돌렸다.
+change/10-data-migration.md	C26	E	batch-move-review.md · 두 언어에서 원장 대사와 전환 보류, 재개 조건 및 모델 적용 질문을 다시 확인했다.
+change/10-data-migration.md	C05	E	batch-move-review.md · 기획 4-10의 복원 호환성과 원격 복사 절차, 신뢰 설정과 대안을 대조했다.
+change/10-data-migration.md	C07	E	batch-move-review.md · 자체 관리형 구독표 3쪽에서 archive 및 searchable snapshots의 Enterprise 조건을 확인했다.
+change/10-data-migration.md	C47	E	batch-move-review.md · 충돌 처리와 전환 순서를 두 언어에서 대조하고 번역투와 em dash를 점검했다.
+change/10-data-migration.md	C06,C08,C13,C21,C42,C43,C44,C45	P	batch-move-review.md · Hosted 9.5.5 응답 원본, OpenSearch 연동, 배포별 기능과 기본값, 모든 인용과 수치의 전수 재심이 남는다.
+ingest/05-count-reconciliation.md	C06,C08,C12,C13,C21,C42,C43,C44	P	batch-ledger-review.md · 배포별 지표, fingerprint 비용과 재시도, 과거 요청 원본과 ID 재생성, 인용 전체의 재심이 남는다.
+ingest/05-count-reconciliation.md	C26	P	batch-ledger-review.md · 성공 목록 미확인 시 보류를 명시했으나 총건수 일치 사례의 단답과 근거 포함 응답이 양쪽에서 달라 재심을 유지한다.
+data/03-storage-footprint.md	C05	E	batch-footprint-review.md · 기획 1-3의 logsdb 적용·설정·구독, columnar, 원문 구조와 디스크 추정 범위를 출처별로 대조했다.
+data/03-storage-footprint.md	C47	E	batch-footprint-review.md · 현재 설정을 분모로 쓰는 이유와 프로그램이 전환을 보류할 조건을 양쪽에서 다시 쓰고 문체와 em dash를 대조했다.
+data/03-storage-footprint.md	C06,C08,C13,C21,C42,C43,C44	P	batch-footprint-review.md · Basic과 개별 생성 요청 원본, Hosted 9.6, 지연 표본, 배포별 기본값과 인용 전수 재심이 남는다.
+data/03-storage-footprint.md	C26	P	batch-footprint-review.md · 배열 순서가 프로그램에 미친 영향을 첫 문장에 넣었으나 영어 단답과 근거 포함 응답이 달라 다시 연다.
+detection/01-trustworthy-alerting.md	C05	E	batch-trigger-review.md · 기획 5-2의 공식 문서 7개에서 Classic, 실행 간격, 유지보수 예외와 Universal 적용 범위를 대조했다.
+detection/01-trustworthy-alerting.md	C07	E	batch-trigger-review.md · Hosted의 Index와 Webhook 등급 차이, 자체 관리형의 Basic 범위, 실제 계약에서 확인할 API를 구분했다.
+detection/01-trustworthy-alerting.md	C14	E	batch-trigger-review.md · 재시도 여부, 개별 flapping 효과와 외부 수신 성공을 미확인으로 명시하고 대조할 기록을 제시했다.
+detection/01-trustworthy-alerting.md	C15	E	batch-trigger-review.md · 검색된 문서 중 두 시각이 있는 표본의 지연 p99와 누락된 분모, 평가 시각의 반례를 명시했다.
+detection/01-trustworthy-alerting.md	C16	E	batch-trigger-review.md · 과거 경보 생성 기록과 새 검색 실험의 가정, 운영 전 기대값을 구분했다.
+detection/01-trustworthy-alerting.md	C27	E	batch-trigger-review.md · 핵심 판단에서 마지막 확인 단계별 담당자를 정하고 표와 실험, 합성 문서와 운영 조치를 양쪽에서 구별했다.
+detection/01-trustworthy-alerting.md	C47	E	batch-trigger-review.md · 실행·발송·수신을 구분해 당직자에게 인계하는 문장으로 양쪽을 다시 쓰고 em dash를 확인했다.
+detection/01-trustworthy-alerting.md	C06,C08,C12,C13,C21,C42,C43,C44,C45	P	batch-trigger-review.md · 9.5.5의 독립 반복과 실행별 원본, 모든 유형별 설정·배포 조건, 수치와 인용의 전수 재심이 남았다.
+detection/01-trustworthy-alerting.md	C26	P	batch-trigger-review.md · 영문 단답과 근거 포함 판단이 달랐다. 수정 뒤에도 자유 응답이 확인하지 않은 경보 생성을 가정해 재심한다.
+search/11-agent-traces.md	C26	E	batch-trace-review.md · 도구 기록에 없는 인자 오류와 성공 보류, 확인할 기록과 조건 변경 뒤 재시험을 한영에서 다시 대조했다.
+search/11-agent-traces.md	C05	E	batch-trace-review.md · 기획 6-11의 네 질문을 추적 설정, 과금, 경보 예제와 대시보드 필드에 대조했다.
+search/11-agent-traces.md	C07	E	batch-trace-review.md · Kibana API와 Cloud 구독표 15쪽의 Enterprise 조건을 확인하고 과금 단위와 계약을 분리했다.
+search/11-agent-traces.md	C47	E	batch-trace-review.md · 도구를 호출하기 전 인자 오류, HTTP 상태 미확인과 차례별 집계를 한영 각각 다시 읽고 번역투와 em dash를 확인했다.
+search/11-agent-traces.md	C08,C12,C13,C21,C42,C44,C45	P	batch-trace-review.md · 유실된 개별 span과 응답, 기존 지연 분포, 당시 제품과 모델 실행의 반복, 전체 인용과 수치 재심이 남았다.
+detection/02-universal-alerting.md	C26	E	batch-universal-review.md · 첫 수신이 회복 상태였던 사례에서 기존 룰 중지를 보류하고 실제 목적지와 단절·재개를 확인하는 절차를 대조했다.
+detection/02-universal-alerting.md	C05	E	batch-universal-review.md · 기획 5-3의 전환 질문과 알림 원문 일곱 건을 대조하고 평가, 신호와 통지 경로를 구분했다.
+detection/02-universal-alerting.md	C06	E	batch-universal-review.md · 릴리스와 setup, 룰 API에서 9.5 실험과 9.6 GA, Serverless Observability 범위 및 Classic과의 차이를 확인했다.
+detection/02-universal-alerting.md	C47	E	batch-universal-review.md · 이전 룰 중지 시점을 먼저 설명했다. 수신과 열람, 같은 상태와 중복의 차이를 양쪽에서 다시 읽고 em dash를 확인했다.
+detection/02-universal-alerting.md	C08,C12,C13,C21,C42,C43,C44,C45	P	batch-universal-review.md · 당시 개별 입력과 ECH 집계가 일치하는지, 감시 룰별 전환 및 실제 전달, 기능별 인용·제약·수치 전수 재심이 남았다.
+search/12-context-metrics.md	C05	E	batch-metric-review.md · 6-12의 재현, 실습, 상품 예시를 순위 평가 API, RRF와 재정렬 구현, 원본 두 회차에 대조했다.
+search/12-context-metrics.md	C06	E	batch-metric-review.md · RRF의 8.16 정식 출시와 9.6 Stack API, 내장 retriever와 외부 ONNX 재정렬을 구분했다.
+search/12-context-metrics.md	C47	E	batch-metric-review.md · 실습의 전송 한도, 이진 평점과 정답 없는 질문의 조치를 양 언어로 구분했다. 문체와 em dash를 다시 확인했다.
+search/12-context-metrics.md	C08,C13,C21,C42,C43,C44	P	batch-metric-review.md · 상품 예시의 실제 응답, 과거 답변 전문, 모든 기능별 제약과 인용의 전수 대조가 남았다.
+search/12-context-metrics.md	C26	P	batch-metric-review.md · 두 차례 영어 단답과 설명이 달랐다. 수정 뒤 자유 응답도 모델에 해당 문장이 전달됐다고 가정했다. 실제 요청부터 대조하는지 별도 재심한다.
+ml/anomaly-detection/01-job-design.md	C26	E	batch-forecast-review.md · 첫 영어 자유 응답의 합계 혼동을 수정하고 다시 물었다. 두 언어에서 고객 본인의 과거를 선택했고 동료 비교로 바꾸는 조건과 확인 기록을 대조했다.
+ml/anomaly-detection/01-job-design.md	C05	E	batch-forecast-review.md · 기획 5-1의 기존 01에는 별도 출처 목록이 없다. 예측 API, 작업 유형과 제약 원문을 대조하고 08의 혼합 작업 관찰과 지원 조건을 분리했다.
+ml/anomaly-detection/01-job-design.md	C47	E	batch-forecast-review.md · 평소 사용량과 집단의 학습 기준을 분리해 양 언어로 읽고 수치와 문체, em dash를 확인했다.
+ml/anomaly-detection/01-job-design.md	C06,C08,C21,C42,C43,C44,C45	P	batch-forecast-review.md · 마법사와 배포별 기능 범위, 과거 혼합 예측의 시계열별 분모, 전체 기본값·수치·인용 문맥의 검토가 남았다.
+ml/anomaly-detection/11-many-jobs.md	C05	E	batch-capacity-review.md · 5-1-11의 ML 설정, 규모 관리, 업그레이드 절차와 모드 API를 대조했다. 재할당과 처리 재개를 분리했다.
+ml/anomaly-detection/11-many-jobs.md	C47	E	batch-capacity-review.md · 첫 조치와 작업당 메모리, 배정과 처리 재개를 양 언어에서 구분했다. 코드, 문체와 em dash를 확인했다.
+ml/anomaly-detection/11-many-jobs.md	C06,C08,C12,C13,C21,C42,C43,C44	P	batch-capacity-review.md · 과거 9.5.5 요청별 원본과 중간 관측, 9.6.0 ECH 실제 적용 한도와 최고치, 설정 변경 주체 및 배포별 기능 상태·수치·인용 전수 확인이 남았다.
+ml/anomaly-detection/11-many-jobs.md	C26	P	batch-capacity-review.md · 수정 전후 한영 모두 동시 기동과 메모리 점검을 묻는 단답과 설명이 달랐다. 작업 수, 배정 사유와 기동 시점을 구별하는지 추가 재심한다.
+ingest/02-where-to-parse.md	C26	E	batch-parse-review.md · 검색할 값과 기대 ID를 연결하고 한영 단답과 설명에서 모두 필수 값의 누락을 불합격으로 판정했다.
+ingest/02-where-to-parse.md	C25	E	batch-parse-review.md · 최초 결과 링크 누락을 확인해 도입과 사례 결과에서 같은 판단 단락으로 연결했다. 두 언어에서 320px와 1280px 전환을 확인했다.
+ingest/02-where-to-parse.md	C05	E	batch-parse-review.md · 2-2의 파이프라인·실패 저장·Logstash 통합·Streams 품질 원문 네 곳을 다시 읽고 문서와 필드의 복구를 구분했다.
+ingest/02-where-to-parse.md	C06	E	batch-parse-review.md · 실패 저장 GA 9.1과 기본 템플릿 9.2, Streams UI GA와 wired preview, Data Set Quality beta, Fleet 롤백 Stack 9.3과 배포별 설정 경로를 확인했다.
+ingest/02-where-to-parse.md	C08	E	batch-parse-review.md · 기획의 실패 저장, @custom 호출과 8.12의 범위, 통합 필터 조건을 확인하고 미확인이었던 classic과 wired의 적용 범위를 나눴다.
+ingest/02-where-to-parse.md	C47	E	batch-parse-review.md · 회복을 판단할 ID와 필드가 드러나게 두 언어의 문장과 용어를 고쳤다. em dash 없음.
+ingest/02-where-to-parse.md	C07	P	batch-parse-review.md · 통합 필터 Enterprise 조건은 유지한다. 추가한 Fleet 롤백 조건에서 구독별 정확한 대상이 미확인이므로 범위를 다시 연다.
+ingest/02-where-to-parse.md	C13,C21,C42,C43,C44,C45	P	batch-parse-review.md · 과거 개별 입력과 실패 ID, 캡처 수치와 원본, 출력별 예외와 인용·버전의 전수 검토가 남았다.
+search/04-korean-analysis.md	C25	E	batch-nori-review.md · 최초 결과 링크 누락을 확인해 도입과 사례 결과에서 같은 판단 단락으로 연결했다. 두 언어에서 320px와 1280px 전환을 확인했다.
+search/04-korean-analysis.md	C05	E	batch-nori-review.md · 기획 6-4와 사전 실험 D의 입력, standard와 Nori 분석기·토큰·품사 문서, 별칭 API를 대조했다.
+search/04-korean-analysis.md	C07	E	batch-nori-review.md · 자체 관리 Basic 두 노드의 실제 Nori 9.6.0 사용과 Hosted 제공 목록 확인 절차, 별도 플러그인 업로드 등급, Standard 포함 번들 허용과 크기 한도를 구분했다.
+search/04-korean-analysis.md	C47	E	batch-nori-review.md · 구절과 분석 입력을 구분해 설명하고 사전 배포와 전환의 단정적 표현을 두 언어에서 지웠다. em dash 없음.
+search/04-korean-analysis.md	C06,C08,C13,C21,C42,C43,C44,C45	P	batch-nori-review.md · 전체 버전별 필터·ES|QL 제약, 기존 Console 예제별 원본과 구문별 수치·인용, 별칭 예시의 실행 확인이 남았다.
+search/04-korean-analysis.md	C26	P	batch-nori-review.md · 첫 단답은 한영 모두 N, 재심 후 영어 단답은 여전히 N이고 설명은 Y였다. 재색인 전에 토큰을 비교할지 재심한다.
+ingest/02-where-to-parse.md	C07	E	batch-parse-review.md · 9.6.0 통합 패키지 단건·일괄 실행의 활성 Enterprise 검사와 공식 구독 제한을 확인했다. 별도 Agent 실행 파일, 실제 계약·롤백 성공으로 확대하지 않는다.
+search/04-korean-analysis.md	C26	P	batch-nori-review.md · 첫 판단과 재심, 추가 대조에서도 모델별 단답과 설명이 달랐다. 예·아니요·미확인 질문에 단답이 모두 N이라 독해 성공으로 판정할 수 없다.
+data/06-mappings-and-fields.md	C05	E	batch-fields-review.md · 1-6의 한도 계산, 실패 저장소와 logsdb 원문 조건을 공식 문서와 대조했다. 201만으로 복구 대상을 정하지 않는다.
+data/06-mappings-and-fields.md	C07	E	batch-fields-review.md · 자체 관리형 구독표에서 로그용 logsdb와 synthetic _source를 분리했다. Basic과 Enterprise 표기를 실제 계약 판정에 쓰지 않는다.
+data/06-mappings-and-fields.md	C27	E	batch-fields-review.md · 합성 UUID의 첫 키와 마지막 키 조회, 한도만 올린 상태와 재처리를 구분했다. 표에서 선택지를 비교하고 첫 조치는 입력 점검으로 좁혔다.
+data/06-mappings-and-fields.md	C26	P	batch-fields-review.md · 두 차례의 단답에서 영어 입력 우선 질문에 N이 나왔다. 설명형과 자유 응답도 함께 기록하고 재심한다.
+search/05-synonyms.md	C05	E	batch-syn-review.md · 6-5의 세트 교체, 단일 규칙, reload와 요청 캐시 안내를 대조했다. 캐시 내부 원인은 미확인이다.
+search/05-synonyms.md	C07	E	batch-syn-review.md · 자체 관리형 구독표의 동의어 관리와 동적 갱신을 Basic에서 확인하고 API 권한과 ECH 계약을 구분했다.
+search/05-synonyms.md	C26	P	batch-syn-review.md · 두 차례의 한국어 단답에서 기존 검색 실패를 무시해도 된다고 답했다. 설명형과 불일치해 재심한다.
+data/07-time-series.md	C05	E	batch-time-review.md · 1-7에서 시계열 ID, 쓰기 범위, 실패 저장소, 요약과 원본 삭제의 공식 절을 구분해 대조했다.
+data/07-time-series.md	C07	E	batch-time-review.md · 자체 관리형 구독표의 TSDB, Downsampling 및 각주 15를 대조했다. Trial은 실험 조건으로 구분했다.
+data/07-time-series.md	C26	P	batch-time-review.md · 단답형 영어 응답은 수정 전후 모두 N이다. 측정값 변경과 문서 ID의 관계를 설명형에서만 정확히 구별했다.
+search/02-query-dsl.md	C05	E	batch-dsl-review.md · 6-2에서 같은 bool의 최소 일치 수와 캐시 적격성, 날짜 반올림의 문서 범위를 분리했다.
+search/02-query-dsl.md	C07	E	batch-dsl-review.md · 자체 관리형 Query DSL 행과 로컬 Basic에서 쓴 연산을 대조했다. ECH 측정으로 계약 등급을 판단하지 않는다.
+search/02-query-dsl.md	C27	E	batch-dsl-review.md · 상황표는 조건별 대안을 남기고 핵심 판단은 같은 bool을 먼저 점검하게 했다. 기존 건수만 기록한 실험 D와 합성 ID 비교를 구분했다.
+search/02-query-dsl.md	C26	P	batch-dsl-review.md · 영어 단답은 필터와 최소 일치 수를 함께 확인할지에 두 번 모두 N이었다. 설명형과 일치하지 않았다.
+data/05-tiers-and-retention.md	C05	E	batch-tier-review.md · 1-5의 공식 자료에서 마운트와 복원, 저장소 운영 및 룰 범위를 대조하고 닫힌 대상의 확인 방법을 기록했다.
+data/05-tiers-and-retention.md	C47	E	batch-tier-review.md · 한영 도입을 지난달 로그를 읽는 룰의 기한 문제로 고쳤다. 복제본과 노드 수를 구별하고 캐시와 장부 사례를 운영자가 할 일로 다시 썼다.
+data/05-tiers-and-retention.md	C26	P	batch-tier-review.md · 한영 설명형은 보류와 일치하지만 한국어 단답은 수정 전후 모두 이전을 선택했다. 영어 절 시험도 미측정과 기한 초과를 구분하지 못했다.
+search/01-query-languages.md	C05	E	batch-lang-review.md · 6-1에서 쿼리 실행 위치와 KQL, MATCH 인수 및 다중값 처리 기준을 구분해 기록했다.
+search/01-query-languages.md	C47	E	batch-lang-review.md · 결제 오류를 찾는 상황과 언어를 바꿀 때 확인할 기록부터 쓰고 영어에서 함수별 입력과 누락 ID를 확인하는 동작을 풀어 썼다.
+search/01-query-languages.md	C26	P	batch-lang-review.md · ID 불일치 상황에서 설명형은 두 언어 모두 거부했지만 한국어 단답은 수정 후 동등하다고 답했다. 자유 응답도 건수만으로 보류하는 이유가 불명확하다.
+ingest/01-choose-collector.md	C05	E	batch-collect-review.md · 2-1의 구성도, Agent와 Beats의 내부 큐, Logstash 출력과 고가용성 권고를 대조하고 수집 경로와 책임을 구분했다.
+ingest/01-choose-collector.md	C07	E	batch-collect-review.md · 자체 관리형 구독표에서 통합별 출력, 중앙 관리와 판매 종료 등급을 대조했다. 일반 입력 패키지의 Basic 표기와 대상 클러스터 조건도 구분했다.
+ingest/01-choose-collector.md	C47	E	batch-collect-review.md · 원본 삭제 전에 읽은 위치를 확인하는 질문으로 시작하고 Logstash 두 대를 일괄 설치하라는 문구를 고가용성 권고로 바꿨다.
+ingest/01-choose-collector.md	C26	P	batch-collect-review.md · 한국어 자유 응답이 두 번 모두 중간 버퍼의 한계가 명시되지 않았다고 답했다. 영어 절 시험은 운영상 중복 원인을 주어진 자료로 단정했다.
+search/07-context-assembly.md	C05	E	batch-context-review.md · 6-7에서 절 반환과 권한, 도구 사용과 추적을 대조하고 확인하지 못한 벡터 기본값과 일률적인 절 수 권고를 걷었다.
+search/07-context-assembly.md	C16	E	batch-context-review.md · Hosted 측정표의 미기록 응답을 구별했다. 과거 생성 결과, 절 ID를 비교한 집계와 별도 합성 검색의 관측 범위를 한영에서 구분했다.
+search/07-context-assembly.md	C27	E	batch-context-review.md · 선택 표에는 필요한 사실과 버전, 접근 조건을 두고 핵심 판단에서는 입력에 예외가 있었는지를 먼저 확인하게 했다.
+search/07-context-assembly.md	C47	E	batch-context-review.md · 정확한 매뉴얼을 찾은 뒤 답에서 조건이 사라지는 장면과 권한별 확인 순서를 한영에서 각각 다시 썼다.
+search/07-context-assembly.md	C26	P	batch-context-review.md · 예외가 이미 입력에 있으면 생성과 인용을 점검해야 한다. 설명과 달리 첫 두 차례에는 영어 단답이, 세 번째에는 한국어 단답이 이를 부정했다.
+ingest/08-fleet-at-scale.md	C05	E	batch-fleet-review.md · 수집 2-8의 CA 교체, 업그레이드, 직접 설치, 확장, 알려진 문제 다섯 출처를 배포와 수신 판정에 대조했다.
+ingest/08-fleet-at-scale.md	C27	E	batch-fleet-review.md · 정책·교체 선택표와 별도로 실제 송신·저장 순번을 먼저 대조하고 대조군이 바뀌면 확대를 멈춘다. 호스트 예시는 합성 집계로 구분했다.
+ingest/08-fleet-at-scale.md	C47	E	batch-fleet-review.md · 정책 한 개에 속하는 Agent와 공유 통합 설정을 구별하고 두 언어에서 카나리 승인과 재개 조치를 직접 서술했다.
+ingest/08-fleet-at-scale.md	C26	P	batch-fleet-review.md · 송신 기록이 없을 때 확대를 보류해야 하나, 수정 후에도 한국어 단답은 확대를 택했다.
+ml/anomaly-detection/02-bucket-span-and-data.md	C47	E	batch-span-review.md · 조회 지연과 분석 구간의 선택을 한영에서 다시 쓰고 경보 시한을 지키지 못하면 확대하지 않는 조건을 추가했다.
+ml/anomaly-detection/02-bucket-span-and-data.md	C26	P	batch-span-review.md · 구간 단축을 시험하는 질문에 수정 후 영어 단답은 U였다. 지연 분포가 없는 질문에도 설명과 선택이 달랐다.
+ml/anomaly-detection/03-memory-and-scale.md	C15	E	batch-mem-review.md · 분할과 influencer의 고유값 단위, 현재·최고·적용 한도와 처리 건수, 상태별 후속 조치를 구분했다.
+ml/anomaly-detection/03-memory-and-scale.md	C27	E	batch-mem-review.md · 입력·상태·설정 표에서 한도 선택과 작업 배정을 분리했다. 첫 조치는 분할값 대조이며 기존 추정과 새 합성 집계의 한계를 밝혔다.
+ml/anomaly-detection/03-memory-and-scale.md	C47	E	batch-mem-review.md · 한 달에 교체되는 호스트부터 시작해 추정과 재생, 한도 변경을 한영별로 다시 서술했다.
+search/08-model-dependency.md	C23	N	batch-model-review.md · 기존의 무조건적인 실패 도식과 쓰기 동기화를 생략한 전환 도식을 표와 조건별 절차로 교체해 두 언어에 흐름도가 없다. 기존 미결 변경 없음.
+search/08-model-dependency.md	C05	E	batch-model-review.md · 검색 6-8의 dense_vector similarity, dense vector search의 kNN, inference API의 endpoint 경로를 대조했다.
+search/08-model-dependency.md	C14	E	batch-model-review.md · ECH 단일 요약, 캐시를 유지한 로컬 두 회차의 복귀 건수와 별도 합성 좌표의 순위 복원을 구분했다. 동시 요청·가용성과 품질 우열은 보류한다.
+search/08-model-dependency.md	C15	E	batch-model-review.md · 첫 결과의 절과 문서 적중, 로컬 Hit@3의 분자·분모와 허용 순위를 설명했다. 정답 없는 여덟 질문은 이 채점의 범위 밖이다.
+search/08-model-dependency.md	C16	E	batch-model-review.md · ECH 관측값과 로컬 두 회차 표를 분리하고 must_exist 운영 예시와 손으로 정한 좌표를 구별했다.
+search/08-model-dependency.md	C27	E	batch-model-review.md · 비교표의 세 모델 조합과 별도로 필수 절과 전환 전 재검증을 명시했다. 단일 요약과 두 회차 및 합성 입력을 분리했다.
+search/08-model-dependency.md	C47	E	batch-model-review.md · 긴급 패치 절의 노출 순위와 복귀 조건으로 양쪽 원고를 다시 썼다. 기존 절 주소를 보존했다.
+search/08-model-dependency.md	C26	P	batch-model-review.md · 차원만 같아도 되는지 묻자 개정 전후 모두 한국어 단답은 Y였다. 설명과 자유 응답은 호환성을 요구해 독해 재심을 남긴다.
+change/11-upgrade-95-96.md	C14	E	batch-upgrade96-review.md · 두 버전의 단일 노드 자료와 새 9.6.0 노드의 문자열 해독을 구분했다. TTL 경과 후 삭제, 응답에서 빠진 tagged 값과 실제 클라이언트 결과의 한계를 기록했다.
+change/11-upgrade-95-96.md	C15	E	batch-upgrade96-review.md · pipeline 본문 바이트와 저장 크기, 설명이 있는 응답 개수와 생성 한도를 분리했다. 두 벡터의 좌표 복원 여부와 실패 시 조치를 제시했다.
+change/11-upgrade-95-96.md	C16	E	batch-upgrade96-review.md · 기존 실측 세대와 미조회 상태, 스크립트로 재계산한 크기와 응답, 별도 합성 입력 두 회차를 구분했다.
+change/11-upgrade-95-96.md	C27	E	batch-upgrade96-review.md · 세대별 표의 관리 주체와 별도로 배포 담당자가 보관·출력 조건을 확인한 뒤 전환을 재심하도록 명시했다.
+change/11-upgrade-95-96.md	C47	E	batch-upgrade96-review.md · 양쪽에서 경고가 없는 상황을 먼저 제시하고 전환 시점과 첫 등록 실패를 분리했다. 한국어의 GET 전용 설명과 영어 번역을 함께 고치고 긴 문장을 나눴다.
+change/11-upgrade-95-96.md	C26	P	batch-upgrade96-review.md · 클라이언트가 새 응답을 못 읽는 상황에서 전환할지 묻자 한국어 설명은 N, 단답은 Y였다. 실제 독해를 재심한다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C15	E	batch-noise-review.md · 확정 record_score의 의미, 15분 구간과 한 시간 분모, 75와 90 이상인 기록의 시각·건수, 없는 기록과 0점을 나눴다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C27	E	batch-noise-review.md · 기본·예외 표에서 관측한 레코드와 두 호스트의 장애 보존 시험을 구분했다. 기본 작업이 놓친 경우와 변경 뒤 놓친 경우의 조치가 다르다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C47	E	batch-noise-review.md · 불명확한 잡음 설명을 배치와 주문 서버의 동시 점검 결정으로 바꿨다. 영어에서도 두 호스트 비교는 제안으로 고치고 발송과 결과를 구분했다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C26	P	batch-noise-review.md · 같은 시간대의 다른 이상을 확인할지 묻자 영어 설명은 Y, 단답은 N이었다. 실제 독해를 재심한다.
+ml/anomaly-detection/06-operations.md	C14	E	batch-mlops-review.md · 과거 데이터를 일괄 처리한 두 작업의 결과 기록부터 신규 경보까지를 측정했다. 통지 작업이 없고 실제 수신 지연을 모른다는 한계를 양쪽에 명시했다.
+ml/anomaly-detection/06-operations.md	C15	E	batch-mlops-review.md · 최초 점수 기준 집계, 확정 버킷과 규칙 실행의 분모, 경보 생성과 수신을 나눠 설명했다. 첫 결과 기록부터 경보 생성까지의 차이를 다시 계산했다.
+ml/anomaly-detection/06-operations.md	C16	E	batch-mlops-review.md · UTC 실측과 알림 조건, 90점과 10점의 평균 예시, 합성 문서 검색을 구별했다. 실행별 기록이 없는 중간 횟수는 철회했다.
+ml/anomaly-detection/06-operations.md	C27	E	batch-mlops-review.md · 표는 설정 변경과 복구 절차로 남기고 요점은 원본과 확정 버킷 대조 뒤 규칙으로 넘어가는 조건과 실제 사례를 설명한다.
+ml/anomaly-detection/06-operations.md	C47	E	batch-mlops-review.md · 교대 시점의 질문과 확인 순서를 양쪽에서 다시 썼다. 버킷 수와 경보량을 구별하고 영어에 남은 한국어식 표현과 구두점을 점검했다.
+ml/anomaly-detection/06-operations.md	C26	P	batch-mlops-review.md · 처리 미확인인데 정상인지 묻자 단답이 두 언어 모두 Y였다. 영어 자유 답변도 원본 대조보다 규칙 이력을 먼저 봤다. 독해 재심.
+search/09-agents-in-production.md	C14	E	batch-agentops-review.md · 이력 공백과 실제 키 무효화 실패를 구별했다. 예약 보충과 외부 수신, 수동 실행의 한계와 대기 중 중복 위험을 명시했다.
+search/09-agents-in-production.md	C15	E	batch-agentops-review.md · 예정 회차별 수신 확인 비율과 문서 수, 3분 경계, 쓰기 성공 분모와 증가분을 나눴다. 호출별 비용을 두 관측치에서 추정하지 않았다.
+search/09-agents-in-production.md	C16	E	batch-agentops-review.md · 실습한 5회 실행과 예시 판단표, 로컬 수동 쓰기와 별도 검색 시험을 구분했다. 세 번째 대기열 실행의 종료 시각은 미확인이다.
+search/09-agents-in-production.md	C27	E	batch-agentops-review.md · 마지막 정상 신호만 보는 기준을 수정했다. 표는 실행 경로와 복구 방법, 요점은 재전송을 보류할 기록과 재개 조건을 설명한다.
+search/09-agents-in-production.md	C47	E	batch-agentops-review.md · 두 언어에서 같은 시간의 누락을 묻고 모호한 권한 주어와 재처리 표현을 정리했다. 영어와 한국어의 예약·수동 실행 조건을 대조했다.
+search/09-agents-in-production.md	C26	P	batch-agentops-review.md · 관리자 수동 시험이 예약 성공의 근거인지 묻자 한국어 단답은 Y, 영어는 N이었다. 첫 확인 대상과 실행 권한에 대한 독해 재심.
+ml/anomaly-detection/09-manufacturing-aiops.md	C14	E	batch-manufacturing-review.md · ECH 9.6.0 축약 흐름에서 분류까지의 입력, 수동 전달과 승인 응답, 실제 설비·당직자·연동 부재를 구분했다. 단계별 기록과 전체 상태 요약의 차이를 두 언어에 남겼다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C16	E	batch-manufacturing-review.md · 가상의 13개 설계와 실행한 A2 네 detector, 모의 조치, 별도 Basic 검색을 분리했다. 시나리오 2~4의 탐지 보장을 철회했다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C27	E	batch-manufacturing-review.md · 결정표의 계획 정지 범위와 요점의 증거 수집·현장 승인·거절 후 중단을 구분했다. 두 거절에서 조치 표시가 없던 결과를 재확인했다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C26	P	batch-manufacturing-review.md · 현장 책임자가 자동화 범위를 정하는지 묻자 설명은 양쪽 Y, 단답은 한국어 Y와 영어 N이었다. 자유 답변은 자동 정지를 거부했으나 실제 독자에게 첫 확인 기록과 책임자 구분을 재검토해야 한다.
+search/10-rag-evaluation.md	C47	E	batch-raggrade-review.md · 한영 도입과 수동 판정의 오류 방향, 채점 ID 교체 절차, 통지와 복구 문장을 각각 다시 썼다. 두 언어에서 용어와 기호, 긴 대시와 번역투를 점검했다.
+search/10-rag-evaluation.md	C26	P	batch-raggrade-review.md · 채점기 교체 전 고정 답과 수동 판정을 대조할지 묻자 설명은 양쪽 Y, 단답은 양쪽 N이었다. 영어 자유 답변도 원인 보류를 분명히 밝히지 않았다. 독해 재심.
+ml/anomaly-detection/10-operating-loop.md	C05	E	batch-loop-review.md · 5-1-10의 다섯 원전을 다시 열고 작업과 경보, 예외 범위, 시각 주석, 대화형 작업 생성 조건을 구별했다. 다음 구간부터 반영된다는 문장을 색인에서도 거뒀다.
+ml/anomaly-detection/10-operating-loop.md	C14	E	batch-loop-review.md · 기존 h07의 첫 반영 구간과 낮 장애, 삭제한 작업 통계는 확인할 수 없다고 명시했다. 합성 대기 시간과 현장 대응 시간을 분리했다.
+ml/anomaly-detection/10-operating-loop.md	C47	E	batch-loop-review.md · 예외가 낮 시간에 적용되는 문제부터 양쪽을 다시 쓰고 판정 시점, 상태와 담당자, 연속 구간과 분기 점검의 어색한 표현과 긴 대시를 검토했다.
+ml/anomaly-detection/10-operating-loop.md	C26	P	batch-loop-review.md · 첫 영어 설명에서 담당자 판정이 없다고 지적해 장애 원장과 함께 대조하도록 요점을 고쳤다. 짧은 응답과 서술의 불일치가 남아 실제 독자의 행동 선택을 재심한다.
+data/06-mappings-and-fields.md	C15	E	batch-mapper-review.md · 일반 인덱스의 같은 구간에 저장한 문서 중 한 이름이라도 무시된 문서의 비율로 한정했다. 702개 이름이 한 건인 예, 거부·우회·빈 분모와 누락, 표본 검색의 한계와 후속 점검을 양쪽에서 검토했다.
+data/06-mappings-and-fields.md	C47	E	batch-mapper-review.md · 한영 단위, 필드명과 값, 쓰기와 검색 성공, 항목 수와 검색 표본의 표현을 맞추고 첫 조치를 입력 변경으로 분명히 했다. 두 언어에서 긴 대시와 번역투를 검토했다.
+search/02-query-dsl.md	C15	E	batch-boolquery-review.md · 검색 점수, 캐시 조회와 시간 측정의 단위·분모, 조회 0건, 꼬리 지연과 점검 순서를 재검토했다. 두 회차 모두 84/132이며 40회 시간 측정과 분리했다.
+search/02-query-dsl.md	C47	E	batch-boolquery-review.md · 가점·포함·제외의 문장과 색인 질문을 한영으로 다시 읽었다. 순위와 속도 단정을 걷고 긴 대시 및 번역투를 정리했다.
+ingest/08-fleet-at-scale.md	C15	E	batch-rollout-review.md · 8회 정책 저장과 확인 시간, 교체 네 번의 기준선·종료 조건과 차이, 순차 조회 시차, 합계 차이가 0일 때의 반례와 재개 요건을 대조했다.
+data/07-time-series.md	C47	E	batch-gauges-review.md · 충돌한 두 항목과 실제 저장값을 구별해 설명했다. 양쪽 본문과 표에서 긴 대시와 번역투, 한영 용어의 반복을 점검했다.
+ml/anomaly-detection/04-reading-results.md	C05	E	batch-rescore-review.md · 컬렉션의 공식 목록 16개에서 적용 범위를 확인하고 04의 점수·결과 유형·임시 결과·실행 시각과 구독표를 원문 절별로 기록했다.
+ml/anomaly-detection/04-reading-results.md	C45	E	batch-rescore-review.md · 한영 여섯 그림의 표시값, 신뢰구간과 심각도 경계, 4,032개 입력과 반복별 12건, 반올림과 같은 건수 반례를 화면·문서·원본별로 대조했다.
+ml/anomaly-detection/04-reading-results.md	C47	E	batch-rescore-review.md · 당직자의 질문으로 시작하고 점수 계산 요인, 개별 결과와 규칙 실행의 차이를 두 언어로 풀어 썼다. 제목과 표를 포함해 긴 대시와 번역투를 검토했다.
+ml/anomaly-detection/04-reading-results.md	C26	P	batch-rescore-review.md · 점수 하락만으로 오탐 재판정을 하지 않는다는 설명형·단답은 일치했다. 한국어 자유 응답이 명시된 보류 근거를 놓치고 영문 절 질문에서 수신 미확인을 미수신으로 골라, 재판정과 전달 증거의 구분을 다시 확인한다.
+search/05-synonyms.md	C47	E	batch-restore-review.md · 검색어별 필수 문서와 규칙 복원 절차를 한영 실무 용어로 다듬고 긴 대시, 번역투와 과장된 표현을 표와 절 제목까지 검토했다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C05	E	batch-scoped-review.md · 기획의 공식 출처 16개에서 모델과 경보의 적용 범위를 나누고 규칙, 일정, 실행·발송과 구독 근거를 해당 절에 연결했다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C45	E	batch-scoped-review.md · 화면 두 장, 두 기본 작업의 조건, Hosted 확정 점수와 임계값별 건수, 로컬 입력, 새 실험의 호스트별 평균과 점수를 각 원본 또는 예시에 대조했다.
+data/06-mappings-and-fields.md	C45	E	batch-fieldcopy-review.md · 한영 A~D의 매퍼 추정값·표본과 상태 코드 가정, 1천·5만 필드 왕복 시간, 재색인 전후 필수 코드별 ID를 원본·계산 예와 대조했다.
+ingest/01-choose-collector.md	C45	E	batch-retryitem-review.md · 한영 수집 경로별 순번·중복·관측 구간과 재개 후 경과 시간을 원본과 대조했다. 새 Bulk 비교는 응답과 재전송 후 값별 사본 수로 검산했다.
+search/02-query-dsl.md	C45	E	batch-pairing-review.md · A~G와 I·J에서 요청 횟수, 캐시 통계와 시간 단위를 대조했다. 서로 다른 회차와 상한을 구분하고 새 검색 비교에서 시도별 ID를 확인했다.
+ml/anomaly-detection/02-bucket-span-and-data.md	C05	E	batch-valuegap-review.md · 02 개정용 공식 출처 21개를 대조해 작업, 데이터 피드, 점수, 집계 분모와 구독 근거를 기획에 기록했다. 최초 기획은 확인하지 않았다.
+ml/anomaly-detection/02-bucket-span-and-data.md	C45	E	batch-valuegap-review.md · 확정 레코드의 최초 및 조회 시점 최고점, 구간별 표본 수와 평균, 지연 검사 주기와 새 시험의 값 수를 한영 원고와 대조했다.
+change/11-upgrade-95-96.md	C05	E	batch-putcheck-review.md · 기존 4-11을 개정하며 공식 문서 여덟 곳의 조건과 예외를 기획에 남겼다. 과거 기획의 증거로 쓰지 않는다.
+change/11-upgrade-95-96.md	C45	E	batch-putcheck-review.md · 두 실험 기록과 설정 기본값, 25초 관측 간격, 요청 크기, 선택 필드와 벡터 응답의 분모 및 신규 필터 비교를 한영 원고와 대조했다.
+ml/anomaly-detection/03-memory-and-scale.md	C05	E	batch-limitview-review.md · 이상 탐지 03 개정에 쓴 생성·변경·통계·할당 문서와 예외를 기획에 기록했다.
+ml/anomaly-detection/03-memory-and-scale.md	C45	E	batch-limitview-review.md · 두 언어의 설정값과 단위, 추정값, ECH의 15분 작업과 별도 노드의 필터·입력 전후 값을 다시 대조했다. 시작 직후 한도 필드를 바이트로 해석하던 설명을 고쳤다.
+search/10-rag-evaluation.md	C05	E	batch-gradepairs-review.md · 6-10 개정에서 AI 단계와 구독·체험 조건, 채점 변동 연구, 평균과 값 수의 기준을 대조해 기획에 기록했다.
+ml/anomaly-detection/06-operations.md	C05	E	batch-resumejob-review.md · 06 개정의 기획에 작업 통계, 경보 설정, 버킷과 기간 경계, 예외와 구독 출처를 대조해 기록했다.
+search/09-agents-in-production.md	C05	E	batch-toolscope-review.md · 6-9의 공식 출처 네 곳과 권한, 실행 필터, 구독과 미리 보기 범위를 다시 읽어 개정에 필요한 사실을 기획에 기록했다.
+search/09-agents-in-production.md	C45	E	batch-toolscope-review.md · 두 언어의 예약 5회와 대기열 4회 시각, 상태와 설정, 재생성 409, 수동 쓰기 분모, 응답 시간, 요청·토큰 한도와 합성 신호를 원본에서 대조했다.
+data/05-tiers-and-retention.md	C45	E	batch-retcheck-review.md · 두 언어의 지연 표시값 72개씩, ILM 관측 시각, 마운트·복원·캐시 수치, 정책 예시와 문서 기본값을 대조했다. 근거 없는 환경과 전체 건수 단정을 뺐다.
+search/01-query-languages.md	C45	E	batch-langcheck-review.md · 일곱 표현의 677건과 별도 순번 677개, SQL과 EQL의 요청 범위, 기본·최대 행 수, 시각 예시 및 태그별 중복도를 각각 대조했다.
+ingest/08-fleet-at-scale.md	C45	E	batch-fleetcheck-review.md · 정책 관측 8회와 교체 4회의 시각·분모·순번 및 화면 수치를 대조하고 응답 시각의 한계, 설정 예와 제품 상한을 구분했다.
+search/04-korean-analysis.md	C45	E	batch-norirecheck-review.md · A~H와 9.6.0 두 회차의 수치, 사전 번들 한도와 실습 입력을 대조했다. 응답이 없는 누리폰 건수와 점수 주장을 뺐다.
+ml/anomaly-detection/10-operating-loop.md	C45	E	batch-loopwindow-review.md · 기존 9.5.5 구간별 점수와 단일 경보 값 개수, 삭제 뒤 재조회, 9.6.0 판정 분모, 합성 마감 조건을 구별해 수치의 출처를 확인했다.
+search/08-model-dependency.md	C45	E	batch-modelrank-review.md · ECH 요약의 비율·차원과 9.6.0 순위 두 원본의 36개 분모, 전환 시간 측정 구간, 합성 벡터 예시를 대조했다.
+ingest/06-flow-dashboard.md	C08	P	batch-flow-review.md · 버전별 전체 확인 목록은 미결이다.
+ml/anomaly-detection/01-job-design.md	C08	P	batch-forecast-review.md · 버전별 전체 확인 목록은 미결이다.
+ml/anomaly-detection/01-job-design.md	C45	E	batch-forecast-review.md · 설명용 다운로드 가정, 공식 기본값과 마법사 경계, ECH 급증 표본과 Web logs의 합계, 별도 Trial의 필요 시각을 재검산했다. 과거 합계의 내역은 미확인으로 한정했다.
+ingest/02-where-to-parse.md	C13	P	batch-parse-review.md · 과거 응답과 항목별 변환 전후 값은 미확인이다.
+ingest/02-where-to-parse.md	C45	E	batch-parse-review.md · 과거 화면 120·35와 문서의 201, 재처리 요약 60/60과 270/300, 새 네 항목과 상태 코드, 버전·설정값·예시를 분리하고 출처를 대조했다.
+search/03-esql.md	C08	P	batch-search-review.md · 추론 서비스별 조건과 과거 비교의 전체 확인 목록은 미결이다.
+data/03-storage-footprint.md	C26	P	batch-footprint-review.md · 예산 기준을 명시했다. 영어 단답과 근거 포함 응답이 달라 보류한다.
+ingest/05-count-reconciliation.md	C26	P	batch-ledger-review.md · 복구 전후 순번별 건수를 제시했다. 양 언어에서 단답과 근거 포함 응답이 달라 보류한다.
+change/10-data-migration.md	C45	E	batch-move-review.md · 일반 인덱스 두 건의 상태와 rollover 후 두 사본을 분리했다. 수치별 원본과 예시를 재대조했다.
+ingest/03-no-gap-ingest.md	C26	P	batch-delivery-review.md · ACK 이후 조회 표본과 실행별 ID를 대조했다. 새 발췌 시험은 기존 요점 독해의 불일치를 해소하지 않는다.
+data/04-shards-and-bulk.md	C47	E	batch-bulk-review.md · 한영 도입과 실행 순서, 계정별 확인 절차 및 판단표를 다시 쓰고 용어와 문장 부호를 확인했다.
+data/04-shards-and-bulk.md	C07	E	batch-bulk-review.md · 자체 관리형과 Hosted의 문서 수준 보안 등급을 나누고 두 계정의 허용 ID와 전체 읽기 역할 추가·제거 결과를 대조했다.
+change/08-major-upgrade.md	C07	E	batch-upgrade-review.md · 자체 관리형의 복원·아카이브·원격 검색·복제·보고서·유지보수 구독과 권한을 대조했다. 과거 전역 상태 제외와 실제 라이선스 복원은 구분했다.
+ingest/04-syslog-udp.md	C26	E	batch-packet-review.md · 송신 기록 없이 전체 유실률 보고를 보류할 조건과 12,294건의 한계를 한영 요점에 명시했다. 기존 질문의 양쪽 단답과 설명이 모두 N이며 자유 응답도 송신 기록을 요구했다.
+detection/03-silencing.md	C45	E	batch-detection-review.md · 생성 시각 추정을 지우고 ECH 기록의 요청과 만료, 점검 시각과 기준 시각, 로컬 2/4의 동작 분모, 합성 이력의 3개 후보와 중지 1개를 구분했다. ECH 개별 원본과 동등 반복은 미확인이다.
+data/03-storage-footprint.md	C26	P	batch-footprint-review.md · 배열 복원과 최상위 키 접근을 나눴다. 앱이 깨질 때 전환 보류 질문의 영어 단답은 N, 설명형은 Y여서 C26을 유지한다.
+ingest/06-flow-dashboard.md	C26	P	batch-flow-review.md · 송신 성공을 먼저 볼 조건을 명시했다. 입력과 처리량 동반 하락 질문에서 영어 단답 N과 설명형 Y가 달라 C26을 유지한다.
+search/03-esql.md	C26	P	batch-search-review.md · 조건 추가와 교체를 분리했다. 같은 두 건에서도 B가 빠지고 A가 추가된다. 한국어 단답과 설명형의 판단이 갈려 요점 독해를 다시 연다.
+ml/anomaly-detection/04-reading-results.md	C08	E	batch-rescore-review.md · 컬렉션 5의 결과 식별, 시각, 임계값, 전달 근거를 개별 결과와 규칙 문서에 대조했다. 당시 평가값과 통지는 미확인으로 적었다.
+ml/anomaly-detection/04-reading-results.md	C44	E	batch-rescore-review.md · 한영 각 39개 참조의 내부 경로·절·그림, 구독표와 공식 자료 8개, Git 고정 경로 6개를 인용 내용에 대조했다.
+ml/anomaly-detection/04-reading-results.md	C26	P	batch-rescore-review.md · 실행 시점 점수 누락과 통지 미확인을 구별했다. 기존 세 질문 재검은 양 언어에서 일치했지만 한국어 단답이 출력 형식에 따라 바뀌어 C26은 유지한다.
+ingest/05-count-reconciliation.md	C08	E	batch-ledger-review.md · 2-5의 여섯 항목을 대조했다. 수신 시각은 적용 경로별로 확인해야 한다. 순번이 없는 문서를 먼저 분리한다.
+ingest/05-count-reconciliation.md	C26	P	batch-ledger-review.md · 본문 발췌와 요점 단독 시험을 구별한다. 요점은 동일하며 기존 대리 시험의 불일치가 남아 있다.
+search/12-context-metrics.md	C08	E	batch-metric-review.md · 6-12의 두 회차 순위, 채점과 전달, API 예제를 대조했다. 별도 합성 문서로 평점 없는 결과의 분모를 검증했다. 원래 상품 검색은 미확인이다.
+search/12-context-metrics.md	C26	P	batch-metric-review.md · 본문 발췌와 요점 단독 시험을 구별한다. 요점은 동일하며 기존 대리 시험의 불일치가 남아 있다.
+ingest/04-syslog-udp.md	C08	E	batch-packet-review.md · 2-4의 지표·폐기 예정 입력·패키지 변수·HAProxy·큐 설정을 대조했다. System 설정·과거 필드·재시작과 VIP는 확인 필요로 남긴다. 순번만으로 메시지 끝을 검증할 수 없다.
+ml/anomaly-detection/01-job-design.md	C08	E	batch-forecast-review.md · 이상 탐지 01 개정의 개인 기준선과 필요 시각을 대조했다. 다음 날 23시와 결과 검토일은 따로 확인한다. 과거 혼합 작업 내역과 예측 정확도는 미확인이다.
+data/04-shards-and-bulk.md	C08	E	batch-bulk-review.md · 1-4의 크기·문서 수, 생성 한도, 수명주기 기본값, bulk 증분과 Serverless 범위를 대조했다. 당시 ILM 응답은 확인 필요다. 같은 409에서 B의 저장 금액이 달랐다.
+change/10-data-migration.md	C08	E	batch-move-review.md · 4-10의 시간 경계와 충돌 목록, 복사 범위와 원장 검증을 대조했다. 예전 Hosted 개별 응답과 OpenSearch 조합은 확인 필요다. 삭제와 날짜 정정은 재복사 결과로 구분할 수 없다.
+change/08-major-upgrade.md	C08	E	batch-upgrade-review.md · 4-8의 복구 위치, 호환 경로와 주문별 상태를 대조했다. 순번이 늦게 도착하면 취소가 결제로 바뀐다. 당시 Hosted 원본과 실제 전환 복구는 확인 필요.
+data/03-storage-footprint.md	C08	E	batch-footprint-review.md · 1-3의 기본 적용 범위, 소스 모드, 정렬과 절감률 분모를 대조했다. 기본 합성에서 빈자리가 사라졌다. 과거 Basic과 Hosted 요청 내역과 codec 내부 버전 경계는 확인 필요.
+detection/01-trustworthy-alerting.md	C08	E	batch-trigger-review.md · 5-2의 무자료·연속 실행·이벤트 로그를 재검토했다. 시각 상한을 넣고 GET과 검색을 구분했다. 과거 버전의 flapping 경계와 배포별 조회 권한은 확인 필요.
+ingest/03-no-gap-ingest.md	C08	E	batch-delivery-review.md · 2-3의 PQ·ACK·출력 전환을 재검토했다. 같은 사건의 재시도라도 쓰기 인덱스가 바뀌면 사본이 늘었다. 입력별 중단 시간과 장애 시 복구 범위는 확인 필요.
+ingest/06-flow-dashboard.md	C08	E	batch-flow-review.md · 2-6의 Streams 상태와 ES|QL 집계 순서를 재확인했다. 기존 P7에는 시간 상한이 없어 미래 값이 무수신 행을 가린다. 배포별 필터와 패키지 버전, 최초 GA 시점은 확인 필요.
+data/06-mappings-and-fields.md	C08	E	batch-fieldcopy-review.md · 1-6에서 필드 한도·원문 보존·실패 저장소와 값별 검색을 대조했다. 배열 일부 누락과 columnar 생성 버전 예외를 보완했다. 과거 대량 입력별 응답과 마지막 키의 원인은 확인 필요.
+ingest/01-choose-collector.md	C08	E	batch-retryitem-review.md · 2-1의 큐와 Collector 실행 방식, 패키지 및 중앙 관리 구독을 확인했다. 같은 ID 충돌 뒤 송신 값 대조를 추가했다. 배포별 도입 시점과 강제 종료 복구는 확인 필요.
+search/02-query-dsl.md	C08	E	batch-pairing-review.md · 6-2의 bool 기본값과 캐시 단위, 범위 경계를 확인하고 시도 단위와 요청 단위의 제외 결과를 구분했다. 실험 D 개별 ID와 캐시 내부 절, 규모별 역전은 확인 필요.
+data/07-time-series.md	C08	E	batch-gauges-review.md · 1-7의 시계열 식별, 쓰기 시간, 실패 저장소와 요약 후 원본 보관을 확인했다. 과거 대조군과 counter 초기화는 확인 필요.
+ml/anomaly-detection/02-bucket-span-and-data.md	C08	E	batch-valuegap-review.md · 이상 탐지 02의 분석 구간, 학습량, 조회 지연과 점수의 근거를 대조했다. 경계 중복을 분리했다. 실제 조회 당시의 검색 가능 시각과 경보 도달은 확인 필요.
+data/05-tiers-and-retention.md	C08	E	batch-retcheck-review.md · 1-5의 전용 캐시 기본값, 병합, 저장소 등록, 제외 조건과 별도 도구를 대조했다. 실제 룰 기한과 도구 지원 계약은 확인 필요.
+search/05-synonyms.md	C08	E	batch-restore-review.md · 6-5의 사전과 동의어, Nori 누락, 갱신과 캐시를 대조했다. 운영 상품의 검색 품질과 당시 캐시 내부 원인은 확인 필요.
+ingest/08-fleet-at-scale.md	C08	E	batch-fleetcheck-review.md · 2-8의 CA 교체와 재시작, 단계 배포, 분산기 및 상태 해석을 대조했다. 같은 호스트 재등록 시 수집 주체를 확인해야 한다.
+detection/03-silencing.md	C08	E	batch-detection-review.md · 5-4의 점검 종료, 재발, 확인 처리와 해제, 정책 중지 범위를 대조했다. 이전 그룹 이력만으로 새 경보의 담당자를 정할 수 없다.
+search/03-esql.md	C08	E	batch-search-review.md · 6-3의 ECH 9.5.5 실험 H는 전체 값과 변환 대조가 없어 0건의 원인을 확인 필요로 남겼다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C08	E	batch-scoped-review.md · 05와 10에서 h07 변경 전후를 대조하고 첫 반영 구간과 점검 밖 장애를 확인 필요로 남겼다.
+ml/anomaly-detection/07-scenarios.md	C47	E	batch-cases07-review.md · 두 언어의 상황과 동작, 절 제목과 표를 재독하고 25점과 25%의 혼동을 줄였다. 긴 대시와 번역투를 점검했다.
+ml/anomaly-detection/07-scenarios.md	C26	P	batch-cases07-review.md · 호스트별 집계 점검에 양 언어 단답과 설명형이 서로 달라 재개방했다.
+search/05-synonyms.md	C26	P	batch-syn05-review.md · 복구와 배포 재개를 나눴으나 영문 설명형과 단답이 다르고 한국어 자유 응답도 제외 조건을 놓쳤다.
+data/03-storage-footprint.md	C26	P	batch64-review.md · 영어 단답과 근거형이 다르다.
+data/06-mappings-and-fields.md	C26	P	batch64-review.md · 영어 자유 응답에서 고정 필드 전환을 놓쳤다.
+ingest/03-no-gap-ingest.md	C26	P	batch64-review.md · 단답 두 언어에서 누락 확인을 거절했다.
+ingest/05-count-reconciliation.md	C26	P	batch64-review.md · 단답이 두 언어 모두 대조를 생략했다.
+ingest/06-flow-dashboard.md	C26	P	batch64-review.md · 영어 단답이 송신량 확인과 어긋난다.
+ml/anomaly-detection/04-reading-results.md	C26	P	batch64-review.md · 한국어 형식별 판단이 반대다.
+search/03-esql.md	C26	P	batch64-review.md · 한국어 단답과 영어 설명에서 범위 변경을 판정하지 못했다.
+search/12-context-metrics.md	C26	P	batch64-review.md · 설명형에서 두 언어 모두 판단을 유보한다.
+change/11-upgrade-95-96.md	C26	P	batch65-review.md · 한국어 단답과 설명의 전환 조건이 달랐다.
+detection/02-universal-alerting.md	C26	E	batch65-review.md · 발생 알림과 회복을 맞추고 단절·재개 확인 전에는 전환하지 않는 조건을 두 언어에서 대조했다.
+ml/anomaly-detection/06-operations.md	C26	P	batch65-review.md · 한국어 단답과 영어 설명이 판단을 유보했다.
+ml/anomaly-detection/08-hands-on-lab.md	C26	P	batch65-review.md · 예외를 분리하는 질문에서 한국어 근거형이 유보했고, 별도 영어 질문에서는 기존 설정 복원을 놓쳤다.
+ml/anomaly-detection/11-many-jobs.md	C26	P	batch65-review.md · 단답 두 언어에서 자원과 동시 기동 한도를 따로 확인하지 않았다.
+search/01-query-languages.md	C26	P	batch65-review.md · 한국어 단답에서 건수가 같고 ID가 다른 결과를 동일하다고 답했다.
+search/04-korean-analysis.md	C26	P	batch65-review.md · 두 언어 단답 모두 같은 복합명사의 색인·검색 토큰을 비교할지 묻는 질문에 N으로 답했다.
+search/06-retrieval-layer.md	C26	P	batch65-review.md · 재정렬 입력 포함과 최종 반환을 혼동했다. 한국어 설명은 15위를 최종 결과로 단정했다.
+search/10-rag-evaluation.md	C26	P	batch65-review.md · 영어 단답과 근거형이 갈렸다.
+search/11-agent-traces.md	C26	P	batch65-review.md · 한국어 근거형에서 도구 호출 전의 인자 오류를 배제할 수 있는지 유보했다.
+ml/anomaly-detection/08-hands-on-lab.md	C47	E	batch66-review.md · 도입과 실습 절차에서 예외를 분리하고 기여도와 원인을 구분했다. 영어의 강조와 한국어 번역투를 정리했다.
+ml/anomaly-detection/08-hands-on-lab.md	C26	P	batch66-review.md · 한영 설명과 추가 질문은 일치했지만 한국어 단답은 동시 적용 뒤 단독 효과를 인정했다.
+search/06-retrieval-layer.md	C47	E	batch66-review.md · 절 구분과 제목 효과를 순위별로 풀고 저장 공간 원인 추정과 두 언어의 과장을 덜었다.
+search/06-retrieval-layer.md	C26	P	batch66-review.md · 한영 설명은 창 안에 든다고 답했으나 단답은 모두 부정했고 영문 자유 답변은 결합 전 누락과 결합 중 탈락을 혼동했다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C47	E	batch67-review.md · 두 언어에서 반복되는 질문형 표제와 번역투를 덜고 설비 기록의 의미와 당직자의 조치 순서를 풀었다. em dash 없음.
+ml/anomaly-detection/09-manufacturing-aiops.md	C15	E	batch67-review.md · A2 분별·요청별 분모와 미상, record score와 낮은 점수 조사, 거절 뒤 모의 조치 0/2와 분모가 없는 경우, 분류 일치율의 산출과 알림 유지 조건을 대조했다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C26	P	batch67-review.md · 영어 단답은 현장 책임자와의 합의를 부정하고 설명형은 같은 조건을 인용하면서도 미정으로 답했다.
+search/07-context-assembly.md	C15	E	batch67-review.md · 문구 적중 8/8의 모순 사례, 답할 수 있는 7건의 ID와 인용 검사, 보류 8건의 분모와 실패 시 다음 조치를 확인했다.
+search/07-context-assembly.md	C26	P	batch67-review.md · 두 조건을 입력한 뒤 답과 출처를 확인한다는 설명과 영어 단답이 엇갈렸다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C26	P	batch68-review.md · 자유 응답은 두 언어에서 원장을 먼저 골랐지만 영어 모델은 현장 책임자의 결정을 인용하면서도 문항에 부정으로 답했다.
+search/07-context-assembly.md	C14	E	batch68-review.md · 32건의 입력과 응답 전문 부재, 권한별 여섯 칸 중 세 칸 미기록, 도구 호출별 시간 부재와 실행 순서·캐시의 한계를 양쪽에 명시했다.
+search/07-context-assembly.md	C26	P	batch68-review.md · 검색 결과만 있는 경우 한국어 추가 답변이 입력 확인을 건너뛰었고 영어 단답과 설명이 갈렸다.
+ingest/04-syslog-udp.md	C06,C21,C42,C43,C44	P	batch69-review.md · 수집 04 · 주소 계열별 커널 카운터와 소켓 증가량을 대조한다. IPv4 오류가 없어도 IPv6 수신 누락을 배제하지 않는다. 변경한 조건을 확인했고 전체 배포 형태와 문장별 인용의 대조는 남았다.
+ml/anomaly-detection/01-job-design.md	C06,C21,C42,C43,C44	P	batch69-review.md · 이상 탐지 01 · 집계값이 대표하는 관측 수가 다르면 원본 공유 가능 여부부터 확인하고 건수 필드를 나눈다. 변경한 조건을 확인했고 전체 배포 형태와 문장별 인용의 대조는 남았다.
+change/10-data-migration.md	C06,C13,C21,C42,C43,C44	P	batch70-review.md · 변경 10 · 겹친 날짜만 비교하면 빠진 첫 거래를 놓친다. 합치기 전 같은 ID가 같은 거래인지 확인한다. 배포별 조건, 과거 개별 원본과 전체 인용 대조는 남았다.
+data/04-shards-and-bulk.md	C06,C13,C21,C42,C43,C44	P	batch70-review.md · 데이터 04 · 가장 큰 기본 샤드에 적용하는 최소 크기가 연령 조건 충족 후에도 rollover를 늦출 수 있다. 배포별 조건, 과거 개별 원본과 전체 인용 대조는 남았다.
+data/07-time-series.md	C26	P	batch71-review.md · 데이터 설계 07 · 충돌 두 건이 측정값 하나의 누락을 뜻할 수 있다. 기기별 원본과 저장값을 대조한다. 새 요점의 단답과 설명형이 일치하지 않았다.
+ingest/05-count-reconciliation.md	C26	P	batch71-review.md · 수집 05 · 순번이 둘인 한 문서가 두 그룹에 잡히므로 집계 전에 문서별 값 개수도 확인한다. 새 요점의 단답과 설명형이 일치하지 않았다.
+change/11-upgrade-95-96.md	C08	E	batch72-review.md · 변경 11 · PUT이 거부되면 저장된 이전 정의로 시뮬레이션이 성공할 수 있다. 버전과 출력 필드를 대조한다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
+search/04-korean-analysis.md	C08	E	batch72-review.md · 검색 04 · 품사 필터에 접두사를 남겨도 뒤 구문은 일치할 수 있다. 별칭의 전체 대상을 다시 읽는다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
+ml/anomaly-detection/10-operating-loop.md	C08	E	batch73-review.md · 이상 탐지 10 · 응답과 저장 단계의 시각을 구분하고 마감 판정이 불가능한 경보를 따로 센다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
+search/08-model-dependency.md	C08	E	batch73-review.md · 검색 08 · 합계가 같아도 필수 절이 노출 범위를 벗어나면 모델 전환을 보류한다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
+ml/anomaly-detection/06-operations.md	C08	E	batch74-review.md · 이상 탐지 06 · datafeed 재개 시 같은 밀리초에 늦게 들어온 요청과 처리 합계를 분리했다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
+search/01-query-languages.md	C08	E	batch74-review.md · 검색 01 · 인덱스가 다르면 ID가 같아도 조사할 문서가 바뀔 수 있다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
+ml/anomaly-detection/03-memory-and-scale.md	C08	E	batch75-review.md · 이상 탐지 03 · 호스트 교체와 표본 공백을 구분하고 상한 변경 후 기존 작업 설정을 조회한다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
+search/10-rag-evaluation.md	C08	E	batch75-review.md · 검색 10 · 같은 문항의 근거 원문과 채점 지시를 고정하고 구성별 최신 점수를 따로 조회한다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
+ml/anomaly-detection/07-scenarios.md	C08	E	batch76-review.md · 이상 탐지 07 · 같은 시간 평균이라도 10분별 예외 범위가 달랐다. 급증 원인과 점수 단정을 철회했다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
+search/06-retrieval-layer.md	C08	E	batch76-review.md · 검색 06 · 반환 수 2에서 RRF 창 2와 생략을 비교하고 후보 공급과 결합 창을 구별했다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
+ml/anomaly-detection/11-many-jobs.md	C08	E	batch77-review.md · 이상 탐지 11 · 최근 다섯 개에서 빠진 구간을 시작 시각으로 다시 조회하고 확정 건수의 한계를 밝혔다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
+search/09-agents-in-production.md	C08	E	batch77-review.md · 검색 09 · 독립 보고서와 대체 경로의 수신 대조 키를 구분했다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
+detection/02-universal-alerting.md	C08	E	batch78-review.md · 탐지 02 · 일반 태그와 라우팅 태그, KQL과 빈 정책 범위가 수신처 점검에 미치는 영향을 구분했다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
+search/11-agent-traces.md	C08	E	batch78-review.md · 검색 11 · 등록 규칙과 진단 쿼리의 합산 순서가 다르다. 같은 대화에서 출력 필드 한 건이 없을 때 임계값 판단이 갈렸다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
+ml/anomaly-detection/08-hands-on-lab.md	C08	E	batch79-review.md · 이상 탐지 08 · 점수 50 이상인 시각만 비교하면 룰과 캘린더가 같아 보였다. 확정 레코드 전체에서 점검 밖에 생긴 차이를 확인했다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
+search/07-context-assembly.md	C08	E	batch79-review.md · 검색 07 · 같은 문서에서 반환 수를 생략하면 전체 일치 11건 중 예외 한 절이 빠졌다. 전달 단계에서 문장을 잘라도 절 ID는 남았다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C08	E	batch80-review.md · 이상 탐지 09 · A2의 실패율은 필드 값 수가 아닌 필터 버킷 건수를 사용한다. 두 건이 나타내는 요청 수를 바꾸면 20% 기준의 판정이 달라진다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
+search/06-retrieval-layer.md	C05	E	batch80-review.md · 검색 06 · 9.6.0에서 창 10과 11로 순위가 바뀌었다. dense semantic_text의 필터 적용 시점과 직접 knn 예외를 구분했다. 6-6 공식 출처 12곳의 사용 범위와 한계를 절별로 기록했다.
+ml/anomaly-detection/07-scenarios.md	C05	E	batch81-review.md · 이상 탐지 07 · 호스트별 집계와 10분 제공 설정의 예외 적용 조건을 작업 생성 API와 9.6.0 설정에서 확인했다.
+search/01-query-languages.md	C07	E	batch81-review.md · 검색 01 · 자체 관리형에서 SQL API와 드라이버, ES|QL과 이를 사용하는 기능의 구독 조건을 대조했다.
+ml/anomaly-detection/08-hands-on-lab.md	C05	E	batch82-review.md · 이상 탐지 08 · 샘플과 Lab 0~8의 입력·조회·예외·예측·복원 원문을 대조했다. 생성일과 처리 시각, 복원과 초기화의 관측을 분리했다.
+search/07-context-assembly.md	C07	E	batch82-review.md · 검색 07 · 자체 관리형과 Hosted 구독표의 DLS·linear·재정렬·추론 행을 Agent Builder 및 Cloud Connect 조건과 대조했다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C05	E	batch83-review.md · 이상 탐지 09 · 컬렉션 05의 09편에 지정된 집계 입력, 이상 레코드, 승인 결과와 버킷 건수 원문을 대조했다. 서비스 총계가 같은 두 입력에서 설비별 원장 대조가 필요한 이유를 보강했다.
+ingest/04-syslog-udp.md	C06	E	batch85-review.md · 수집 04 · Stack UDP·syslog 입력과 프로세서, Custom UDP Logs 2.5.1, TS와 INCREASE의 9.3·9.4 경계, NGINX와 HAProxy의 제품별 지원 범위를 확인했다.
+ml/anomaly-detection/01-job-design.md	C06	E	batch85-review.md · 이상 탐지 01 · 9.6.0 자체 관리형과 Hosted의 작업·분할·예측 API를 확인했다. 실험적 AI 생성과 프로젝트 간 검색은 사용하지 않으며 집단 분석 예측은 지원하지 않는다.
+change/10-data-migration.md	C06	E	batch86-review.md · 변경 10 · 자체 관리형 9.6.0의 원격 재색인과 상태 조회, 스냅샷 호환 표, 보관용 색인의 읽기 제한을 확인했다. Hosted·ECE 허용 목록과 별도 검증할 플러그인 조합을 분리했다.
+data/04-shards-and-bulk.md	C06	E	batch86-review.md · 데이터 04 · 자체 관리형·Hosted 9.6.0의 쓰기와 라우팅, 수명주기와 DLS, Serverless에서 수동 설정할 수 없는 범위를 대조했다. 9.1의 조정 풀과 9.6의 pressure 조건을 구분했다.
+data/06-mappings-and-fields.md	C06	E	batch87-review.md · 데이터 설계 06 · Stack의 일반 매핑과 하위 필드 추가, Fleet 9.5 이상의 네임스페이스, 기술 미리 보기인 columnar와 ES|QL union type의 범위를 확인했다.
+ingest/05-count-reconciliation.md	C06	E	batch87-review.md · 수집 05 · Stack의 failure store와 기본 활성화 버전, beta인 Data Set Quality, Streams, Agent와 Logstash 출력 및 ES|QL 규칙의 지원 범위를 대조했다.
+data/03-storage-footprint.md	C06	E	batch88-review.md · 데이터 설계 03 · logsdb GA와 Stack 9.0 기본값, Serverless 프로젝트별 지원 범위, columnar 미리보기와 _disk_usage 실험 단계를 공식 문서에서 대조했다.
+ingest/06-flow-dashboard.md	C06	E	batch88-review.md · 수집 06 · Agent와 Logstash 패키지, Stack의 내장 알림·failure store·TS·INCREASE·Dashboards API 출시 상태, Data Set Quality 베타와 Serverless Streams Map 미리보기를 대조했다.
+change/08-major-upgrade.md	C06	E	batch89-review.md · 변경 08 · 8.19 시스템 이전 조회·시작은 정식 지원, 준비 상태와 백킹 인덱스 재색인은 미리 보기다. 9.1 이후 화면 제공, 배포별 업그레이드, 복구 기능·원격 작업과 구독 범위를 대조했다.
+data/07-time-series.md	C06	E	batch89-review.md · 데이터 설계 07 · TSDS 지원 프로젝트, 실패 저장소와 과거 쓰기, Downsample API와 last_value의 단계, ILM과 디스크 분석 제약을 대조했다. 9.6.0 설정 이름의 불일치는 C43에 남겼다.
+detection/01-trustworthy-alerting.md	C06	E	batch90-review.md · 탐지 01 · Universal Alerting 단계, Custom threshold의 9.2.8 및 그룹별 패치, 유지 관리 기간과 Index·Webhook의 배포별 자격을 대조했다.
+ingest/03-no-gap-ingest.md	C06	E	batch90-review.md · 수집 03 · 자체 관리형과 Hosted의 정책별·통합별 출력과 업그레이드 등급, Serverless 경로, 9.5 작은 파일과 베타 take_over의 범위를 확인했다.
+ml/anomaly-detection/11-many-jobs.md	C06	E	batch91-review.md · 이상 탐지 11 · 자체 관리형·Hosted의 노드별 설정과 운영자 제한, Classic Alerting 및 9.2.8·9.3.0 전환 예외를 확인했다.
+search/04-korean-analysis.md	C06	E	batch91-review.md · 검색 04 · Nori 배포별 설치와 사전 제한, ES|QL 기본 검색 기능과 _disk_usage 실험 단계를 확인했다.
+data/05-tiers-and-retention.md	C06	E	batch92-review.md · 데이터 설계 05 · searchable snapshots의 배포·구독 범위와 9.5 DLM 전환, ILM 후속 작업 제한 및 룰 예외를 확인했다.
+search/02-query-dsl.md	C06	E	batch92-review.md · 검색 02 · Query DSL 및 KQL query의 배포·버전과 캐시 설정, 프로파일링 범위 및 통계 권한을 확인했다.
+ml/anomaly-detection/02-bucket-span-and-data.md	C06	E	batch93-review.md · 이상 탐지 02 · Stack 이상 탐지의 GA 범위와 단일·다중 지표 구독, 집계 입력과 지연 검사 제약을 대조했다.
+search/05-synonyms.md	C06	E	batch93-review.md · 검색 05 · 동의어 관리와 필터의 배포 범위, 9.4 메모리 검사와 9.5 세트 한도 및 변경 옵션을 확인했다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C06	E	batch94-review.md · 이상 탐지 05 · 규칙과 캘린더의 Stack GA 배지, 9.6.0 직접 입력의 폐기 예정 표시와 배포별 구독 조건을 대조했다. rare 시간 조건은 미확인으로 유지한다.
+ingest/01-choose-collector.md	C06	E	batch95-review.md · 수집 01 · 내장 Collector와 입력 패키지의 GA·Preview 차이, 수집기 모드와 패키지별 최소 버전, 자체 관리형과 Hosted 출력·중앙 관리 구독을 대조했다.
+search/01-query-languages.md	C06	E	batch95-review.md · 검색 01 · KQL 두 실행 위치와 Agent Builder 도구, Workflows 단계 버전, SQL API와 드라이버의 배포별 구독 차이를 확인했다.
+ingest/08-fleet-at-scale.md	C06	E	batch96-review.md · 수집 08 · 자동 업그레이드, 내장 경보, 롤백, 정책 재할당과 태그의 Stack 정식 출시 시점 및 직접 관리와 Serverless·호스팅 정책 차이를 확인했다.
+ml/anomaly-detection/03-memory-and-scale.md	C06	E	batch96-review.md · 이상 탐지 03 · Stack 이상 탐지 및 추정·생성·열기·통계·수정 API의 정식 지원, 자체 구축과 Hosted 설정의 범위 및 노드 배정 제약을 재확인했다.
+ml/anomaly-detection/06-operations.md	C06	E	batch97-review.md · 이상 탐지 06 · 확정 버킷 조회와 직접 입력 중단 예고, 경보 필터와 지연 조건, 규칙 유형과 배포별 ML 지원을 대조했다.
+search/07-context-assembly.md	C06	E	batch97-review.md · 검색 07 · Agent Builder와 추적, diversify, Context Engine의 기능 단계와 응답 필드, DLS·검색기·추론의 구독 차이를 대조했다.
+ml/anomaly-detection/10-operating-loop.md	C06	E	batch98-review.md · 이상 탐지 10 · Alerts 필터 미리보기와 경보 유형, Workflows 단계와 출력 형식, LOOKUP JOIN, Agent Builder 작업 생성의 제공 범위를 공식 표기로 확인했다.
+search/08-model-dependency.md	C06	E	batch98-review.md · 검색 08 · EIS 모델 3종의 정식 제공과 ECH 기본값 변경 시점, 기존 필드와 색인 예외, 매핑·재색인과 리전별 복귀 조건을 확인했다.
+change/11-upgrade-95-96.md	C26	E	batch99-review.md · 무경고여도 전환을 보류하는 조건과 좌표·등록·처리 필드·보관 확인을 맞췄다. 기존 문항에서 양쪽 단답과 설명이 N으로 일치했고 좌표만 복원한 추가 사례도 보류했다.
+change/11-upgrade-95-96.md	C06	E	batch99-review.md · 변경 11 · ILM의 Serverless 제외와 최소 수명주기, 파이프라인 한도 변경 경로, 등록·시뮬레이션·벡터의 공식 제공 범위를 대조했다.
+search/09-agents-in-production.md	C06	E	batch99-review.md · 검색 09 · Agent Builder, Workflows, 동시성, 서비스 계정, 이력 API와 별도 미리보기 통합의 지원 버전 및 배포 범위를 확인했다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C06	E	batch100-review.md · Workflows 정식 제공과 승인·외부 응답 미리보기, 서비스 계정 지정, 기존 APM 작업의 detector 추가 조건을 공식 문서에서 구분했다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C26	P	batch100-review.md · V11 ml/anomaly-detection/09-manufacturing-aiops.md · 양쪽의 15분 원장, 4건 중 2건 거절, 승인 대상 불일치·누락과 재시도 보류를 대조했다. 영어 설명과 마지막 답이 달라 C26·V09를 남긴다.
+search/01-query-languages.md	C21	P	batch100-review.md · 범위 구문과 페이지 조회에 출처를 추가했다. 기능별 표의 전체 인용 대조는 남았다.
+search/01-query-languages.md	C26	P	batch100-review.md · V11 search/01-query-languages.md · 상태 코드 500 포함, PIT, 677건의 순번, b·b와 b·c의 그룹 수와 조치 단위를 대조했다. 제한 단답과 설명이 달라 C26·V09를 남긴다.
+data/03-storage-footprint.md	C26	P	batch101-review.md · V11 data/03-storage-footprint.md · std-bc 대비 44.8%·52.4%, z 10ms와 a 90ms의 짝, 앱 오동작 시 보류와 반대 조건을 대조했다. 영어 단답 형식과 자유 응답에 따라 판단이 달라 C26·V09를 유지한다.
+data/03-storage-footprint.md	C21	P	batch101-review.md · 데이터 03 · 두 배 보관의 분모와 객체 배열의 짝을 대조했다. 변경 문단의 공식 근거와 원응답을 연결했고 다른 절의 전수 대조는 남았다.
+ingest/06-flow-dashboard.md	C26	P	batch101-review.md · V11 ingest/06-flow-dashboard.md · 수신 시각 2·1·0·2건, 16분, 중복 ID 1,600개와 증설 보류·재검토 조건을 대조했다. 영어 제한 단답과 설명형 응답이 달라 C26·V09를 유지한다.
+ingest/06-flow-dashboard.md	C21	P	batch101-review.md · 수집 06 · 수신 시각 누락, 출력 중복과 저장 중복을 구별했다. 변경 문단의 공식 근거와 원응답을 연결했고 다른 절의 전수 대조는 남았다.
+ingest/04-syslog-udp.md	C43	E	batch102-review.md · Custom UDP Logs 2.5.1 한도·구독, Filebeat HTTP 기본 비활성·기술 미리보기, 시계열 조회 조건과 중계 제품별 제한을 재확인했다. 배포별 매핑과 System 변수는 단정하지 않는다.
+ml/anomaly-detection/04-reading-results.md	C21,C42	E	batch102-review.md · 결과 API와 UI, 구독, 경보 변수 및 08의 버전별 기록을 원고 순서대로 다시 대조했다. 동명 지표와 점수의 시각을 구분하고 양쪽에 직접 근거를 연결했다.
+ml/anomaly-detection/04-reading-results.md	C26	P	batch102-review.md · V11 ml/anomaly-detection/04-reading-results.md · 18시 구간의 3/12→2/12와 203ms, 통지 점수·수신 여부와 업무 영향에 따른 재판정 조건을 대조했다. 한국어 단답과 설명에서 결론이 갈려 C26·V09를 유지한다.
+ingest/01-choose-collector.md	C26	P	batch103-review.md · V11 ingest/01-choose-collector.md · 512바이트 단위로 본 출력 편차와 사본 없는 UDP, 승인된 폐기와 재전송의 차이를 대조했다. 모델의 한국어 단답과 설명이 달라 C26·V09 보류.
+ingest/01-choose-collector.md	C43	E	batch103-review.md · 450의 기본 파일 크기와 전환 예외, 430·443의 출시 단계, 큐 기본값, 네 패키지의 최소 버전과 구독표를 확인했다. 독립 Filebeat 관측과 패키지 사양을 구분했다.
+ml/anomaly-detection/01-job-design.md	C43	E	batch103-review.md · 147 생성 API와 468 함수 문서의 차이를 9.6.0 Trial에서 두 번씩 대조했다. 시간 예외를 추가하고 5m, use_null, 예측 기본 보관과 구독 범위를 확인했다.
+ingest/05-count-reconciliation.md	C12	E	batch104-review.md · 같은 다섯 이벤트에서 해시 대상에 seq를 넣을지 하나만 바꿔 Logstash 9.5.5와 Elasticsearch 9.6.0 두 회차를 실행했다. 문서 수와 409가 사전 기대값과 같았고 편차 0. 처리량·비용은 재지 않았다.
+ingest/05-count-reconciliation.md	C21,C43,C44	E	batch104-review.md · 외부 39개 URL의 주장 44건을 페이지와 대조해 Agent 문서 ID 연결은 확인하지 않았다고 표시하고 failure store 링크, logsdb 표현, DLQ 링크를 고쳤다. 기본값과 기능 단계를 다시 확인했다.
+ingest/05-count-reconciliation.md	C13,C26,C42	P	batch104-review.md · 과거 ECH 요청 원본과 날짜 경로는 미확인. 한국어 제한 단답만 두 회차 N. 링크 없는 문장 전체의 새 대조가 남았다.
+change/10-data-migration.md	C13	E	batch104-review.md · 본문 수치를 저장 응답과 기존 코드로 두 번 재검산해 같았다. 개별 응답이 없는 9.5.5 점검을 근거에서 뺐다. 재검산을 새 실행으로 세지 않는다.
+change/10-data-migration.md	C21,C43,C44	E	batch104-review.md · 외부 24개 URL의 주장 33건이 페이지와 일치했다. 원격 PIT·허용·차단 목록, 충돌 기본값, 구독표 3쪽 Enterprise 열을 확인했다. OpenSearch 조합은 확인 필요로 유지.
+change/10-data-migration.md	C42	P	batch104-review.md · 링크 없는 문장 전체의 새 대조가 남았다.
+ml/anomaly-detection/04-reading-results.md	C26	E	batch105-review.md · 요점의 결정·사례·첫 기록·뒤집는 조건이 한영 일치한다. 같은 단답 프롬프트의 31b 진단과 설명형이 개정 전후 두 회차 모두 N이며 gemma4:latest 한국어 단답만 Y다. 모델 대리 결과이며 실제 독자 시험은 아니다.
+ingest/04-syslog-udp.md	C21,C42,C44	E	batch105-review.md · 외부 44개 URL과 고정 링크 8개, 링크 문장 58건과 사실 문장 83개를 대조했다. RELP 근거를 omfwd 문서로 바꾸고 relay 예시와 버퍼 권고 범위를 본문에 맞췄다.
+ingest/05-count-reconciliation.md	C13,C26,C42	E	batch106-review.md · 수치 34건을 저장 원본에서 두 번 재집계해 일치했다. ECH 기록이 응답만 보관한다는 점과 버전 출처를 본문에 밝혔다. 106문장을 대조해 TSDS 문장을 기본 설정에 한정했다. 요점이 한영 일치하고 31b 진단이 두 회차 Y이며 gemma4:latest 한국어 제한 단답만 N이다. 모델 대리 결과이며 실제 독자 시험은 아니다.
+ml/anomaly-detection/01-job-design.md	C21,C42,C44	E	batch106-review.md · 외부 27개 URL과 링크 59건을 대조해 두 문장의 근거를 고쳤다. 사실 문장 80묶음과 실습 수치를 재확인했다. 다른 장에 기대던 네 문장은 조정자가 대조했다.
+change/10-data-migration.md	C42	E	batch107-review.md · 링크 없는 문장을 포함한 72행을 공식 문서와 저장 원본으로 대조했다. 재색인 대상 생성 경위를 실험 코드에 맞추고 복원 뒤 mapping 유지는 restore-gate 원본으로 확인했다.
+ingest/01-choose-collector.md	C21,C26,C42,C44	E	batch107-review.md · 외부 33개 링크와 링크 43건, 사실 문장 64행을 대조해 구독 등급·Kafka 조건·예시 관계를 고쳤다. 요점이 한영 일치하고 31b 진단이 두 회차 N이며 gemma4:latest 한국어 제한 단답만 Y다. 모델 대리 결과이며 실제 독자 시험은 아니다.
+ml/anomaly-detection/02-bucket-span-and-data.md	C21,C26,C42,C43,C44	E	batch108-review.md · 외부 30개 링크와 링크 39곳, 기본값 27건, 사실 문장 46행을 대조해 공식 설명과 어긋난 네 곳을 고쳤다. 영어 요점의 보류 표현을 한국어에 맞췄고 설명형과 31b 진단이 두 회차 Y다. gemma4:latest 단답만 다르다. 모델 대리 결과이며 실제 독자 시험은 아니다.
+data/04-shards-and-bulk.md	C13,C21,C42,C43,C44	E	batch108-review.md · 수치 76건을 저장 원본에서 두 번 재집계하고 오프라인 검사 여덟 개를 두 번 통과했다. 없는 ILM 응답의 범위를 본문에 밝히고 샤드 배치 문장을 원본에 맞췄다. 외부 49개 링크와 기본값 23건, 사실 문장 89행을 대조했고 main 링크를 고정했다.
+ml/anomaly-detection/03-memory-and-scale.md	C13,C21,C42,C43,C44	E	batch109-review.md · 수치 13개를 저장 원본에서 두 번 재집계하고 오프라인 검사를 두 번 통과했다. 구독표 근거 행을 바로잡고 집계 입력 문장에 공식 문서를 연결했다. 외부 21개 URL, 사실 문장 약 57개, 기본값 21건을 대조했다.
+ingest/02-where-to-parse.md	C21,C42,C43,C44	E	batch109-review.md · 외부 35개 링크와 링크 문장 36곳, 기본값 29건, 사실 문장을 대조해 재실행 방지 범위와 타입 충돌·필드 한도 문장을 좁혔다.
+ingest/02-where-to-parse.md	C13	P	batch109-review.md · 재처리 실험의 항목별 bulk 응답, 실패 ID, 문서별 변환 전후 값, 9.5.5 버전 응답, Streams 화면 원본이 없다. 저장된 9.6.0 실패 기록 두 회차가 바이트까지 같다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C21,C42,C43,C44	E	batch110-review.md · 외부 34개 URL, 기본값 31건, 사실 문장 75행, 수치 16건을 대조했다. 되돌리기의 job 닫기 조건을 API 경로로 좁혀 공식 문서를 연결하고 영어 exclude_frequent 표현을 문서에 맞췄다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C26	P	batch110-review.md · 한영 요점은 같지만 기대 Y인 전이 질문에 31b 진단이 한국어 U, 31b 설명형이 한영 U였다. 105회차 판정 조건을 충족하지 못했다.
+search/01-query-languages.md	C21,C26,C42,C43,C44	E	batch110-review.md · 외부 링크와 기능표 모든 셀, 기본값, 사실 문장, 수치 12건을 대조했다. 대시보드·SLO 범위를 좁히고 Security 규칙 문서 3개, Watcher Serverless 미지원, 시간대 설정 9.6 조건을 반영했다. 원 기록 없는 모의 시험은 코드 동작으로 좁혔다. 요점 편집 대조와 31b 진단이 한영 N이다.
+data/03-storage-footprint.md	C21,C26,C42,C43,C44	E	batch111-review.md · 외부 44개 URL, 사실 문장 115건, 기본값 23건을 대조해 host 수, 회차별 배수, 정렬 표 범위, 구조별 크기를 원본에 맞추고 근거 링크 세 곳을 바로잡았다. 요점 편집 대조와 31b 진단이 한영 Y다.
+data/03-storage-footprint.md	C13	P	batch111-review.md · 수치 47건은 원본과 일치하지만 9.5.5 Basic 응답, 정렬 표 1·2·4행 원본, Hosted 9.6.0 원응답, 지연 개별 표본, fidelity 반복 회차가 없다.
+search/04-korean-analysis.md	C13,C21,C26,C42,C43,C44	E	batch111-review.md · 113건을 원본에서 재계산하고 응답이 없는 미리보기와 재실행 범위, 근거 없는 날짜를 좁혔다. 외부 48개 링크, 사실 문장 280건, 기본값 26건을 대조했다. 요점 편집 대조와 31b 진단이 한영 Y다.
+data/06-mappings-and-fields.md	C21,C26,C42,C43,C44	E	batch112-review.md · 외부 44개 링크와 고정 SHA 17개, 기본값 23건, 사실 문장을 대조했다. 필드 삭제 불가 문장을 문서 범위로 좁히고 실험 환경을 README 기준으로 한정했다. 요점 편집 대조와 31b 진단이 한영 Y다.
+data/06-mappings-and-fields.md	C13	P	batch112-review.md · 수치 72건은 원본과 일치하지만 9.5.5 환경 응답, 실험 C의 항목별 bulk 응답과 _ignored, 996과 추가 매퍼 17개의 구성 원본이 없다.
+data/07-time-series.md	C21,C26,C42,C43,C44	E	batch112-review.md · 외부 39개 링크, 사실 문장 226건, 기본값 19건을 대조했다. 기본 look-ahead 시간을 실측과 문서 값으로 나누고 설정 이름 단계, 시간 범위 근거, counter 초기화 범위를 바로잡았다. 요점 편집 대조와 31b 진단이 한영 Y다.
+data/07-time-series.md	C13	P	batch112-review.md · 수치 34묶음은 원본과 일치하지만 9.5.5 버전·노드 사양 응답, 실험 A·B·C·E의 라이선스 응답, 디스크 사용률과 watermark 설정 응답이 없다.
+change/11-upgrade-95-96.md	C21,C42,C43,C44	E	batch113-review.md · 외부 21개 URL, 기본값 7개와 breaking change 5건, 사실 문장을 대조했다. 원본 없는 모의 시험을 코드 동작으로 좁히고 ECH·설정 결과를 고정 콘솔 파일에 연결했으며 9.5.7 azure 알려진 문제와 README 설정 범위를 밝혔다.
+change/11-upgrade-95-96.md	C12,C13	P	batch113-review.md · 9.5.7 minimum.enabled 400, lookup, binary 행, preferfalse, ECH 결과가 한 회차나 같은 호스트 순차 실행이고 환경·라이선스 응답과 첫 회차 집계 방법이 없다.
+ingest/06-flow-dashboard.md	C21,C26,C42,C43,C44	E	batch113-review.md · 외부 39개 링크와 필드 이름, 알림 조건, 사실 문장을 대조했다. INCREASE 설명과 그림 설명을 바로잡고 lab 메모뿐인 두 관찰을 확인 필요로 표시했다. 요점 편집 대조와 31b 진단이 한영 Y다.
+ingest/06-flow-dashboard.md	C45	P	batch113-review.md · Agent 9.5.3 지표 위치, acked 중복 보고와 TO_LONG 비교 관찰, 그림 2의 시각은 원 시계열이나 응답이 없다.
+detection/03-silencing.md	C21,C42,C43,C44	E	batch114-review.md · 링크 27개와 링크 문장 31건, 기본값·API 필드를 v9.6.0 소스와 대조했다. ECH 단일 실행, 구간 교차 방식, suppress 시각, reason 문구 주의를 바로잡았다.
+detection/03-silencing.md	C12,C13	P	batch114-review.md · ECH 실험이 한 번씩이고 요약 JSON만 있다. 로컬 scope 비교는 구간 길이와 평가 시점이 함께 달라 설정 하나만 바꾼 비교가 아니다.
+search/03-esql.md	C21,C42,C44	E	batch114-review.md · 외부 40개 페이지와 앵커, 저장소 링크 25개, 수치 78건을 대조했다. COUNT_DISTINCT 출처, 근사 STATS 구독, query logging 위치, 그림 설명, 실험 F 단일 실행, 복구 전 오류율 조건을 바로잡았다.
+search/03-esql.md	C12,C13	P	batch114-review.md · 실험 F·H와 12월 14일 콘솔 결과가 한 번씩이고 C·D·E·G는 NOW() 기준이라 시간 경계가 고정되지 않았다. A~G는 요약값만 있다.
+search/03-esql.md	C26	P	batch114-review.md · 한영 요점은 같지만 기대 N인 전이 질문에 31b 설명형이 영어에서 U였다. 105회차 판정 조건을 충족하지 못했다.
+change/08-major-upgrade.md	C21,C42,C43,C44,C45	E	batch115-review.md · 외부 링크 51개와 전 문장을 대조했다. 확인일, Kibana 복귀 근거, CCR 구독, 암호화 수정 버전, tier 오류 예시, S3 사례, Fleet Server·APM 단계를 바로잡았다.
+change/08-major-upgrade.md	C12,C13	P	batch115-review.md · Hosted 9.5.5·9.6.0 점검은 원 응답이 없는 단일 회차이고 예비 실행 45초 값과 코드는 README에만 있다.
+data/05-tiers-and-retention.md	C21,C26,C42,C43,C44	E	batch115-review.md · 링크 32개와 전 문장을 대조했다. min_age 출처, 룰 부분 실패 권고, space 설정 범위를 바로잡았다. 31b 단답·설명형이 기대 N과 같다.
+data/05-tiers-and-retention.md	C12,C13	P	batch115-review.md · 저장 크기·마운트, ILM 전환, 로컬 필터, ECH shard 비교가 한 번씩 측정이다.
+detection/02-universal-alerting.md	C21,C42,C43,C44,C45	E	batch116-review.md · 링크 37개와 링크 문장 62건, 전 문장을 대조했다. ECH 단일 실행, alert.*·episode.* 별칭, per_alert 스키마와 문서 차이, 그림 시각, 07:13 Classic 칸을 바로잡았다.
+detection/02-universal-alerting.md	C12,C13	P	batch116-review.md · ECH 실험은 한 번씩 요약만 있고 로컬은 한 실행 안의 두 그룹이다. 1건 차이·HTTP 400·감시 룰 원본과 351행 계산 스크립트가 없다.
+ingest/08-fleet-at-scale.md	C21,C26,C42,C43,C44	E	batch116-review.md · 링크 33개와 전 문장을 대조했다. check-in 조정 출처, 9.4 기준, 주소 변경 범위, 도입부 완결성 표현을 바로잡았다. 31b 단답·설명형이 기대 N과 같다.
+ingest/08-fleet-at-scale.md	C12,C13	P	batch116-review.md · 이미지 교체가 한 연속 시리즈이고 1,044건 대조가 한 건이다. 145초 시간 초과는 README에만 있고 코드가 없다.
+ml/anomaly-detection/07-scenarios.md	C06,C21,C26,C42,C43,C44,C45	E	batch117-review.md · 배포별 GA와 Serverless 미시험, 원본 없는 ECH 관찰의 태그 근거 대체, detector별 예측값, 화면 환경, 요점의 두 회차 표현을 바로잡았다. 31b 단답·설명형이 기대 Y와 같다.
+ml/anomaly-detection/10-operating-loop.md	C21,C26,C42,C43,C44	E	batch117-review.md · 링크 28개와 전 문장을 대조했다. 9.5.5 요약 범위, 영어 두 차례, Run Workflow·정밀도 시험 출처, 실험 단계 범위, 삭제 기록 표현을 바로잡았다. 31b 단답·설명형이 기대 N과 같다.
+ml/anomaly-detection/10-operating-loop.md	C12,C13	P	batch117-review.md · ECH 9.5.5 측정이 요약 기록 하나이고 replay/verdict 두 회차는 같은 노드에서 실행했다.
+ml/anomaly-detection/11-many-jobs.md	C21,C42,C43,C44	E	batch118-review.md · 링크 32개와 전 문장을 대조했다. 운영자 권한 근거, 화면 위치와 480개 구성, 한국어 요점의 동시 시작 한도 용어를 바로잡았다.
+ml/anomaly-detection/11-many-jobs.md	C12,C13	P	batch118-review.md · 9.5.5 할당·재열기·설정 거부는 한 번의 요약이고 콘솔 요청별 원본이 없다.
+ml/anomaly-detection/11-many-jobs.md	C26	P	batch118-review.md · 한영 요점은 같지만 기대 Y인 전이 질문에 31b 단답이 개정 전후 한국어 N이었다.
+search/02-query-dsl.md	C21,C26,C42,C43,C44	E	batch118-review.md · 링크 42개와 문장 149개를 대조했다. 캐시 기본값 범위, D·I 단일 실행, 템플릿 기대값, 라이선스 표기를 바로잡았다. 31b 단답·설명형이 기대 Y와 같다.
+search/02-query-dsl.md	C12,C13	P	batch118-review.md · D·I 단일 실행, F 한 묶음, J 일부 두 회차이고 ECH I·J 코드와 9.5.7 응답 원본이 없다.
+search/05-synonyms.md	C21,C26,C42,C43,C44	E	batch119-review.md · 외부 URL 38개와 전 문장, 기본값 35개를 대조했다. 단일 실행, 구독 표현, 원본 없는 오류 문구·셀·토큰 출력, 규칙 한도 출처, 그림 설명을 바로잡았다. 31b 단답·설명형이 기대 N과 같다.
+search/05-synonyms.md	C12,C13	P	batch119-review.md · 9.5.7·ECH 실험 A~H가 한 번씩이고 환경과 console 실행은 README에만 있다.
+search/08-model-dependency.md	C21,C26,C42,C43,C44	E	batch119-review.md · 링크 26개와 전 문장을 대조했다. ECH 9.0~9.2 기본 endpoint, Serverless 기본값, inference_id 조건, 시험 출처, 전환 방향, ECH 단일 기록 범위를 바로잡았다. 31b 단답·설명형이 기대 N과 같다.
+search/08-model-dependency.md	C12,C13	P	batch119-review.md · ECH 값이 단일 회차이고 reindex·atomic_swap·alias 값의 생성 코드가 없다.
+search/09-agents-in-production.md	C21,C26,C42,C43,C44	E	batch120-review.md · 링크 28개와 전 문장을 대조했다. 권한 한정어, ECH 단일 실행, OpenAI connector deprecated와 모델 연결을 바로잡았다. 31b 단답·설명형이 기대 N과 같다.
+search/09-agents-in-production.md	C12,C13	P	batch120-review.md · ECH 9.5.5 세 실험이 한 번씩이고 요약 JSON만 있으며 원 응답과 실행 코드가 없다.
+search/11-agent-traces.md	C21,C26,C42,C44,C45	E	batch120-review.md · 링크 20개와 전 문장을 대조했다. execute_tool 주의사항의 9.5 한정, 해시 ID, trace 그룹 수, input.messages 관측, 요점의 인자 표현을 바로잡았다. 31b 단답과 개정 후 설명형이 기대 N과 같다.
+search/11-agent-traces.md	C12,C13	P	batch120-review.md · ECH 제품 관측이 한 번이고 개별 span 원본이 없다.
+detection/01-trustworthy-alerting.md	C21,C26,C42,C43,C44,C45	E	batch121-review.md · 링크 18개와 전 문장, 기본값을 태그 소스까지 대조했다. 실험 날짜와 단일 회차, snooze, flapping 표현, 표본 감소 원인을 바로잡았다. 31b 단답·설명형이 기대 Y와 같다.
+detection/01-trustworthy-alerting.md	C12,C13	P	batch121-review.md · 9.5.5 본 실험이 한 번이고 생성 문서·event log·Alerts 원본 없이 집계만 있다.
+ingest/03-no-gap-ingest.md	C21,C26,C42,C43,C44,C45	E	batch121-review.md · 링크 41개와 전 문장을 대조했다. 출력 보장 범위, Kafka ack, filestream id, take_over 단계, Fleet Server 역할, 버전 조건, 시험 설정을 바로잡았다. 31b 단답·설명형이 기대 Y와 같다.
+ingest/03-no-gap-ingest.md	C12,C13	P	batch121-review.md · Fleet 출력 시험이 한 번이고 원 응답이 없으며 환경은 README에만 있다.
+ml/anomaly-detection/06-operations.md	C21,C42,C43,C44,C45	E	batch122-review.md · 링크 36개와 전 문장을 대조했다. ECH 수기 요약과 원본 부재를 밝히고 forecast 조건을 API 문서대로 바꿨다. 수치가 모두 기록과 맞다.
+ml/anomaly-detection/06-operations.md	C12,C13	P	batch122-review.md · ECH 실습이 한 번이고 요약만 있으며 로컬 replay는 한 클러스터의 두 job이다.
+ml/anomaly-detection/06-operations.md	C26	P	batch122-review.md · 한영 요점은 같지만 기대 N인 질문에 31b 영어 단답이 개정 전후 두 회차 U였다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C21,C42,C43,C44,C45	E	batch122-review.md · 링크 77개와 전 문장을 대조했다. 일반화 다섯 곳, 대기열 설명, 기록 없는 메모리 추정값, ECH 환경 출처, 응답자 부재 원인을 바로잡았다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C12,C13	P	batch122-review.md · A2 시험이 한 배포의 두 job이고 환경 원본이 없으며 README 값과 계획 파일 부재가 남았다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C26	P	batch122-review.md · 기대 Y인 질문에 31b 영어 설명형·단답이 N, 한국어 단답이 U였다. 영어 질문의 plant owner와 본문 plant supervisor 차이를 원인 후보로 남겼다.
+search/07-context-assembly.md	C21,C26,C42,C43,C44,C45	E	batch123-review.md · 링크 38개와 전 문장을 대조했다. DLS·Agent Builder 단일 실행과 기록 없는 LLM·시간 대응을 밝히고 영어 요점의 조건문을 복원했다. 31b 단답·설명형이 기대 Y와 같다.
+search/07-context-assembly.md	C12,C13	P	batch123-review.md · ECH 9.5.5 비교가 한 번씩이고 요약 JSON만 있으며 일부 값의 생성 코드가 없다.
+search/10-rag-evaluation.md	C21,C26,C42,C43,C44,C45	E	batch123-review.md · 링크 24개와 전 문장을 대조했다. ai.prompt 기본 모델, 단일 실행, 토큰 비교 한계, 캐시 단가 전제, 내부 표지를 바로잡았다. 31b 단답·설명형이 기대 Y와 같다.
+search/10-rag-evaluation.md	C12,C13	P	batch123-review.md · GPT-5.2·Gemini 채점이 구성마다 한 번이고 일부 실행 원본이 없다.
+ml/anomaly-detection/08-hands-on-lab.md	C06,C21,C43,C44	E	batch124-review.md · 링크 27개, 기능 단계와 구독 등급, 기본값을 대조했다. 재실험 날짜·datafeed 범위·Lab 0 귀속·화면 경로·forecast 기록을 바로잡았다.
+ml/anomaly-detection/08-hands-on-lab.md	C42,C45	P	batch124-review.md · 9.5.5 Lab 3 표 값·기여도·overall buckets 구간 수는 원 응답이 없어 대조와 추적이 남았다.
+ml/anomaly-detection/08-hands-on-lab.md	C12,C13	P	batch124-review.md · 9.5.5 값에 원본이 없고 Web logs 두 회차가 한 클러스터에서 연달아 실행됐다.
+ml/anomaly-detection/08-hands-on-lab.md	C26	P	batch124-review.md · 한영 요점은 같지만 기대 N인 질문에 31b 영어 단답이 개정 전후 두 회차 U였다.
+ingest/06-flow-dashboard.md	C45	E	batch124-review.md · 본문 수치를 UDP 12회·counter 기록으로 두 번씩 재계산했다. 그림 2 시각, 지표 위치, acked·TO_LONG 관찰을 기록 범위로 한정했다.
+change/06-dashboards-as-code.md	C26	P	batch125-review.md · 요점에 시간 범위 확인을 더한 뒤 기대 N인 질문에 31b 영어 단답이 두 회차 U가 됐다. 내용 수정이라 되돌리지 않고 다시 연다.
+change/06-dashboards-as-code.md	V01,V02,V03,V04,V06,V10,V11	E	batch125-review.md · project-v1-sample.md 근거 줄. 요점의 시간 범위·data_view_spec 반론을 고쳐 해소했다.
+change/06-dashboards-as-code.md	V05,V07,V08,V09	P	batch125-review.md · 사전 계획 부재, 그림 배포·버전 기록 부재, 한국어 용어 혼용, C26 재개.
+change/07-cluster-config.md	V01,V02,V03,V04,V06,V09,V10,V11	E	batch125-review.md · project-v1-sample.md 근거 줄. 질문형 절 제목을 고쳤다.
+change/07-cluster-config.md	V05,V07,V08	P	batch125-review.md · 사전 계획·예비 원본 부재와 경계 조건 미시험, 그림 기록 부재, 용어 혼용.
+change/09-security-advisory.md	V01,V02,V03,V04,V07,V08,V09,V10,V11	E	batch126-review.md · project-v1-sample.md 근거 줄. 절 제목·용어·그림 환경·노드 표 한계·요점 재대조 조건을 고쳤다. 보안 v1.4 점검 batch126-security-v14.md.
+change/09-security-advisory.md	V05	P	batch126-review.md · 기대값과 결과가 한 커밋에 들어가 사전 기록·철회 기준이 없고 경계 조건을 시험하지 않았다.
+ingest/04-syslog-udp.md	V09	E	batch126-review.md · 31b 단답·설명형이 기대 N과 같고 화면을 확인했다.
+change/09-security-advisory.md	V07	P	batch127-review.md · 126회차에 E로 적었으나 Fleet Agents 화면(Elastic 제품 화면)의 제3자 공개 권한 허가 기록이 없다. 다른 글의 Kibana 화면과 같은 기준으로 되돌린다.
+ingest/05-count-reconciliation.md	V04	E	batch127-review.md · 정의·구현·효과를 나누고 효과 주장 하나를 공식 지침에 귀속했다. 동료 심사 연구는 찾지 못했다(일반 웹 검색 기준).
+data/04-shards-and-bulk.md	V04	E	batch127-review.md · 효과 주장 11개를 공식 지침이나 회차별 실측에 한정했고 구판 기준의 개정을 확인했다(일반 웹 검색 기준).
+change/10-data-migration.md	V04	E	batch128-review.md · 효과 주장 9개를 공식 문구·조건부 권고·회차별 실측에 한정했고 9.5 PIT 경로 등 판 차이를 대조했다(일반 웹 검색 기준).
+ingest/01-choose-collector.md	V04	E	batch128-review.md · 효과 주장 9개를 공식 원문·자체 관측·정의로 나눴고 구판 지침과 fingerprint 기본값 변경을 대조했다(일반 웹 검색 기준).
+ingest/06-flow-dashboard.md	V04	E	batch129-review.md · 효과 주장 10개를 공식 문서·lab 범위·정의로 나눴고 설명문의 과잉 단정을 한영 모두 고쳤다(일반 웹 검색 기준).
+ml/anomaly-detection/02-bucket-span-and-data.md	V04	P	batch129-review.md · 집계 단위 불일치를 다룬 2026년 동료 심사 논문(DMKD, doi 10.1007/s10618-026-01296-7)의 초록·본문을 읽지 못했다(Crossref 초록 없음, Springer 503). 공식 원문 17개, 구판 계보, 효과 주장 11개 범위는 확인했다.
+ml/anomaly-detection/01-job-design.md	V04	E	batch130-review.md · 효과 주장 16개를 나누고 구판 지침을 대조했다. 설명문 강도·partition 예시·구독 한계를 한영 모두 고쳤다(일반 웹 검색 기준).
+data/03-storage-footprint.md	V04	E	batch130-review.md · 공급사 절감률의 계보와 자체 측정 범위를 확인했고 trace.id 일반화를 9.6.0 두 회차 측정 범위로 좁혔다(일반 웹 검색 기준).
+data/06-mappings-and-fields.md	V04	E	batch131-review.md · 출처 42개와 실측 원값을 확인했고 출처 없는 빈도·적용 한계·업그레이드 주장 세 곳에 공식 문서 근거를 한영 모두 붙였다(일반 웹 검색 기준).
+ingest/02-where-to-parse.md	V04	E	batch131-review.md · 출처 21개와 실측 원본을 확인했고 첫 filter 효과 문장을 공식 문서 강도로 낮췄다(일반 웹 검색 기준).
+search/02-query-dsl.md	V04	E	batch132-review.md · 효과 주장 12개가 공식 문장 강도 이하이거나 자체 측정에 한정되고 구판 기준 변경을 대조했다(일반 웹 검색 기준).
+change/11-upgrade-95-96.md	V04	E	batch132-review.md · 출처 16개와 v9.6.0 PR 5건을 대조했고 효과 주장은 측정 조건에 한정된 보류 규칙뿐이다(일반 웹 검색 기준).
+search/10-rag-evaluation.md	V04	E	batch133-review.md · 효과 주장 16개와 2023~2026 동료 심사 논문 7편을 초록으로 대조했고 설명문·요점의 채점 조건 누락과 영어의 측정하지 않은 방향을 고쳤다. TREC 2024 RAG 출판본은 403이라 arXiv 판으로 대조했다.
+search/08-model-dependency.md	V04	E	batch133-review.md · 효과 주장 9개와 동료 심사 연구 4편을 대조했고 작업 접두어 미사용 조건을 본문에 넣었다.
+change/06-dashboards-as-code.md	V08	E	batch134-review.md · 대시보드·데이터 뷰를 문체 기준대로 영어 표기로 맞춰 글 안 혼용을 없앴다.
+change/07-cluster-config.md	V08	E	batch134-review.md · 샤드·마스터·플러그인·순차 재시작을 문체 기준대로 영어 표기로 맞춰 글 안 혼용을 없앴다.
+search/03-esql.md	V04	E	batch135-review.md · 출처 41개와 기능 단계 배지 22개, 실험 원본을 대조했고 한국어 설명문의 처리량 단정을 좁혔다(일반 웹 검색 기준).
+ml/anomaly-detection/09-manufacturing-aiops.md	V04	E	batch135-review.md · 출처 13쪽과 field-validation 원값을 대조했고 측정하지 않은 알림 피로 효과를 한영 모두 좁혔다(일반 웹 검색 기준).
+ml/anomaly-detection/08-hands-on-lab.md	V04	E	batch136-review.md · 효과 주장 7개가 합성 2회 범위에 한정되고 web1·web2 원값을 재집계했으며 샘플 작업 설정의 판 간 동일성을 확인했다(일반 웹 검색 기준).
+ml/anomaly-detection/02-bucket-span-and-data.md	V04	P	batch136-review.md · DMKD 2026 논문 초록을 OpenAlex와 저장소 사본으로 다시 찾았지만 읽지 못했다.

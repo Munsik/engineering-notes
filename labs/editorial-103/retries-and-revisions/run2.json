@@ -1,0 +1,625 @@
+{
+  "input": {
+    "orders": {
+      "A": "paid",
+      "B": "paid"
+    },
+    "events": [
+      "a",
+      "b",
+      "b"
+    ]
+  },
+  "run": 2,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "fb438a942bc3",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "1Yx80A35TiCs4si2ShhyLw",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "PUT",
+      "past",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "past"
+      }
+    ],
+    [
+      "PUT",
+      "overwrite",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "overwrite"
+      }
+    ],
+    [
+      "PUT",
+      "preserve",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "preserve"
+      }
+    ],
+    [
+      "PUT",
+      "single",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "single"
+      }
+    ],
+    [
+      "PUT",
+      "scoped",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "scoped"
+      }
+    ],
+    [
+      "PUT",
+      "past/_doc/A",
+      {
+        "state": "paid"
+      },
+      null,
+      201,
+      {
+        "_index": "past",
+        "_id": "A",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "past/_doc/B",
+      {
+        "state": "paid"
+      },
+      null,
+      201,
+      {
+        "_index": "past",
+        "_id": "B",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "past/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "PUT",
+      "overwrite/_doc/A?refresh=true",
+      {
+        "state": "canceled"
+      },
+      null,
+      201,
+      {
+        "_index": "overwrite",
+        "_id": "A",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_reindex?refresh=true",
+      {
+        "source": {
+          "index": "past"
+        },
+        "dest": {
+          "index": "overwrite"
+        },
+        "conflicts": "proceed"
+      },
+      "overwrite",
+      200,
+      {
+        "took": 77,
+        "timed_out": false,
+        "total": 2,
+        "updated": 1,
+        "created": 1,
+        "deleted": 0,
+        "batches": 1,
+        "version_conflicts": 0,
+        "noops": 0,
+        "retries": {
+          "bulk": 0,
+          "search": 0
+        },
+        "throttled_millis": 0,
+        "requests_per_second": -1.0,
+        "throttled_until_millis": 0,
+        "failures": []
+      }
+    ],
+    [
+      "PUT",
+      "preserve/_doc/A?refresh=true",
+      {
+        "state": "canceled"
+      },
+      null,
+      201,
+      {
+        "_index": "preserve",
+        "_id": "A",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_reindex?refresh=true",
+      {
+        "source": {
+          "index": "past"
+        },
+        "dest": {
+          "index": "preserve",
+          "op_type": "create"
+        },
+        "conflicts": "proceed"
+      },
+      "preserve",
+      200,
+      {
+        "took": 15,
+        "timed_out": false,
+        "total": 2,
+        "updated": 0,
+        "created": 1,
+        "deleted": 0,
+        "batches": 1,
+        "version_conflicts": 1,
+        "noops": 0,
+        "retries": {
+          "bulk": 0,
+          "search": 0
+        },
+        "throttled_millis": 0,
+        "requests_per_second": -1.0,
+        "throttled_until_millis": 0,
+        "failures": []
+      }
+    ],
+    [
+      "PUT",
+      "single/_doc/42",
+      {
+        "batch": "a",
+        "seq": 42
+      },
+      null,
+      201,
+      {
+        "_index": "single",
+        "_id": "42",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "single/_doc/42",
+      {
+        "batch": "b",
+        "seq": 42
+      },
+      null,
+      200,
+      {
+        "_index": "single",
+        "_id": "42",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "single/_doc/42",
+      {
+        "batch": "b",
+        "seq": 42
+      },
+      null,
+      200,
+      {
+        "_index": "single",
+        "_id": "42",
+        "_version": 3,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "single/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "PUT",
+      "scoped/_doc/a-42",
+      {
+        "batch": "a",
+        "seq": 42
+      },
+      null,
+      201,
+      {
+        "_index": "scoped",
+        "_id": "a-42",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "scoped/_doc/b-42",
+      {
+        "batch": "b",
+        "seq": 42
+      },
+      null,
+      201,
+      {
+        "_index": "scoped",
+        "_id": "b-42",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "scoped/_doc/b-42",
+      {
+        "batch": "b",
+        "seq": 42
+      },
+      null,
+      200,
+      {
+        "_index": "scoped",
+        "_id": "b-42",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "scoped/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "overwrite/_search?track_total_hits=true",
+      null,
+      "overwrite",
+      200,
+      {
+        "took": 5,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "overwrite",
+              "_id": "A",
+              "_score": 1.0,
+              "_source": {
+                "state": "paid"
+              }
+            },
+            {
+              "_index": "overwrite",
+              "_id": "B",
+              "_score": 1.0,
+              "_source": {
+                "state": "paid"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "GET",
+      "preserve/_search?track_total_hits=true",
+      null,
+      "preserve",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "preserve",
+              "_id": "A",
+              "_score": 1.0,
+              "_source": {
+                "state": "canceled"
+              }
+            },
+            {
+              "_index": "preserve",
+              "_id": "B",
+              "_score": 1.0,
+              "_source": {
+                "state": "paid"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "GET",
+      "single/_search?track_total_hits=true",
+      null,
+      "single",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "single",
+              "_id": "42",
+              "_score": 1.0,
+              "_source": {
+                "batch": "b",
+                "seq": 42
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "GET",
+      "scoped/_search?track_total_hits=true",
+      null,
+      "scoped",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "scoped",
+              "_id": "a-42",
+              "_score": 1.0,
+              "_source": {
+                "batch": "a",
+                "seq": 42
+              }
+            },
+            {
+              "_index": "scoped",
+              "_id": "b-42",
+              "_score": 1.0,
+              "_source": {
+                "batch": "b",
+                "seq": 42
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

@@ -1,0 +1,26 @@
+source_id	method	digest	detail	url
+868	github-blob	7d7d4440246f0815ca0e86d944de62be190f461f	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/inventory.json
+1313	github-blob	07d98e59d180f66b3daa6f6bd9eee6851e3711e0	74836db21030ccda8065bc4d183815a6beee2f2c	https://github.com/Munsik/engineering-notes/blob/74836db21030ccda8065bc4d183815a6beee2f2c/labs/change/inventory-scope/README.md
+566	sha256	639257f43017ce49b05ad96bf3b9495632e6898cffdf99fc002ef09defc58d65	34525 characters	https://www.elastic.co/subscriptions
+558	sha256	9f301aa0d87fadc550cb78634d1ea20257c0081e716cd3aa303ba6745a80151a	3955 characters	https://www.elastic.co/product-security
+19	sha256	74fe68236475c084a2e13856db037d678615a737f7f24c6154bda600276632b4	3215 characters	https://discuss.elastic.co/c/announcements/security-announcements/31
+18	sha256	d51bf1f6b466d94e9aa498abe18685b5d02e8e02204e4364c3340499bcdb0af6	49337 characters	https://discuss.elastic.co/c/announcements/security-announcements.rss
+1076	sha256	f6f5d7c4820a511b796e7c3512a6516fa184f4610c5719014dc68761f274147e	13489 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-info
+176	sha256	681ae31e0645ecb9af876074786cdee37dd749edd5054d0609525c53a49f2d58	9385 characters	https://www.elastic.co/docs/deploy-manage/deploy/self-managed/installing-elasticsearch
+1314	sha256	8ea560ab0ab5a54ed8131f8e0a6faa1b4f1340231fa2f712ce9bb064eeb3c2dd	10543 characters	https://www.elastic.co/support/matrix
+783	github-blob	a3ee5530e2af81710449671bd7571fad21105c8b	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/change/version-inventory.sh
+1315	sha256	dfed5391422200af350c8b8f71800092478690373ef4f41157aa65d0f2525a44	3130 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-plugins
+1316	sha256	06b87d8ec3e1ec9182a9e8e7c06453810562f605ac56eb4457f05a0f3f91bb97	10233 characters	https://www.elastic.co/docs/api/kibana/operation/operation-get-status
+1317	sha256	330c227a3e3aacaac95cd8203e1bb82b2bb6721c35702e8909288e42f36eed4a	5281 characters	https://www.elastic.co/docs/api/kibana/operation/operation-get-fleet-agents
+1318	github-blob	43fd038595018ccf80509a6b77f48914e980878c	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md
+1014	github-tree	d9ef08f2bb4ba114c609f997a0ab9a11705a3ae0	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks
+855	github-blob	4f3d5cb5ce29471422094d9e1ffb2f83362d2335	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/inventory.py
+1319	github-blob	d6e44cf4b325d5f974c95e7c82bd6a9456c6a666	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/server.py
+1320	github-blob	4a850e999c31e7df642ace907c7696c91ef8aa59	74836db21030ccda8065bc4d183815a6beee2f2c	https://github.com/Munsik/engineering-notes/blob/74836db21030ccda8065bc4d183815a6beee2f2c/labs/change/inventory-scope/replay.py
+1321	github-blob	8811c83667b006330363b4a4a7498ac62d1f4e6b	74836db21030ccda8065bc4d183815a6beee2f2c	https://github.com/Munsik/engineering-notes/blob/74836db21030ccda8065bc4d183815a6beee2f2c/labs/change/inventory-scope/run1.json
+1322	github-blob	8811c83667b006330363b4a4a7498ac62d1f4e6b	74836db21030ccda8065bc4d183815a6beee2f2c	https://github.com/Munsik/engineering-notes/blob/74836db21030ccda8065bc4d183815a6beee2f2c/labs/change/inventory-scope/run2.json
+568	sha256	2237931d472f3d14d5e50e3de6202f9430670c2a424fc9bc687f42f1c47c55c7	6517 characters	https://www.elastic.co/support/eol
+1323	sha256	511cd5036750d9513639167e5de8a885a50a5749d8ed567d8c5b375d8b67e003	6233 characters	https://www.elastic.co/docs/deploy-manage/upgrade
+497	sha256	a1e3581293fa9ad5f12c301d3c27d11d6901d4c061a6cbaf521b2016a4da2ae1	400304 characters	https://www.elastic.co/docs/release-notes/elasticsearch
+499	sha256	613444c4e14408433e38dc9960af835cdcca9d42e9fa3375f55ec200b0592cb8	88537 characters	https://www.elastic.co/docs/release-notes/elasticsearch/known-issues
+227	sha256	7a10d67570e9ba42907a1a46f0c779628f126c1baea0daa4047553c9605b03e1	4089 characters	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana

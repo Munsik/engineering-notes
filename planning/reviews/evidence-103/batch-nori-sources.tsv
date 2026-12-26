@@ -1,0 +1,28 @@
+source_id	method	digest	detail	url
+404	sha256	02cc2651f638d1644b3493471316e365f4d6146f308e222297d18c0f92dbfbb3	1931 characters	https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori
+1024	github-tree	9e1f0c1bdd21d003e8cc13e630aaf9b5bd2f8608	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis
+1020	github-tree	f7f2604f449ac263b6e5e929181a17270f5c485c	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/search/console
+338	sha256	544e56fb3c58fb472986d910166754afe51ddbce2ae7af2b94ecfec7776c1435	1905 characters	https://www.elastic.co/docs/manage-data/data-store/text-analysis/anatomy-of-an-analyzer
+339	sha256	1296ec19d38a5977dff4e32b828da74aca2a71c90eb93db2bad495cdc8da693f	4221 characters	https://www.elastic.co/docs/manage-data/data-store/text-analysis/index-search-analysis
+408	sha256	428c97f920892156a332ee630440d9916dd74bd7a87efa84c9bc396ceb9c1ea0	5789 characters	https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-tokenizer
+405	sha256	a4f93feee45afac180d93b03c243be1bbb13dbbd97df8ed097b6744a38a00853	320 characters	https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-analyzer
+1430	sha256	89ca6804b545c0e5f4e273a94088bbdb13114ac52472e7668753e9cfcb5902dd	2370 characters	https://www.elastic.co/docs/reference/text-analysis/analysis-standard-analyzer
+1429	github-tree	c827fabb6d098b538e5fccbc97cb1d11edcee090	8a613d0c803ce6225110dd9a980a1715031deb5e	https://github.com/Munsik/engineering-notes/tree/8a613d0c803ce6225110dd9a980a1715031deb5e/labs/editorial-103/field-visibility
+941	github-blob	3d05c4bc8108bbe355bf5bb26cf0779ee2442475	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_c.json
+942	github-blob	0c5f6d0715f10ac44cb7ed27246ae49978d3de4e	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_g.json
+340	sha256	06b2cd4276dc4fbbcb19f932a0867f123a6ac4eca36d50a8c6ede43cdcfb133f	2715 characters	https://www.elastic.co/docs/manage-data/data-store/text-analysis/token-graphs
+963	github-tree	79e9ec0dba319fcc2ce4bb8b377fee3303881d02	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/nori
+407	sha256	50506f4b333a73c202c41599628ccd701db31eb3e56c2fb52df7c44198e176c0	1982 characters	https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-speech
+406	sha256	a781d0cb3374ebe47f3d195aa2f1931f51d60b51c96f0b4acaf1dad0b1267b28	2545 characters	https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-number
+194	sha256	faf7dc8a6b72d6e2ea8b50a66bb0c74604a2dbcf9a20919b826a325e541eb827	9004 characters	https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/upload-custom-plugins-bundles
+1431	sha256	cf8e37553cd57c273992a8ad6a7cfc63664719275c695bb51479100c86420120	2292 characters	https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/add-plugins-extensions
+113	sha256	9f1482ad84e93301f800d7c5ac18f415269796e0b04bb3b8fb8bba18dc8d97a7	5387 characters	https://www.elastic.co/blog/dictionary-update-behavior-for-elasticsearch-cjk-language-analyzers
+1432	github-blob	96ba48c514da5e734ea2c23953fd9c64e7fdaf1c	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_d.json
+1436	sha256	50ad72512be0d59a53e69caa139a0d09f36281af5685f2fd07eb327b18959507	1630 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/term-vector
+1437	sha256	bfe0891d93ef0c8e3bf6d93f6b6907b610e0120fa567e188e9bc2171c6b3fa78	8724 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-termvectors
+1438	github-tree	178894416f9a5553a2c3c9c4d979fc7b52afa497	b03f8da93f5791b30bde6c10e269db77bb8d0471	https://github.com/Munsik/engineering-notes/tree/b03f8da93f5791b30bde6c10e269db77bb8d0471/labs/editorial-103/stored-terms
+1403	sha256	c39087ca40d272777bf66793b6250be493e5e736fa9302d0c7b18b8b078af783	8074 characters	https://www.elastic.co/docs/manage-data/data-store/aliases
+1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
+911	github-blob	d87ac2d82ae0fead97ac70a23683eb7aedc2c47f	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori1.json
+912	github-blob	b84f39ad342663a504330a600c7ca315c672614b	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori2.json
+957	github-tree	1dc7cebcf5be4dbc0467f56b0dae68d3660894c4	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103

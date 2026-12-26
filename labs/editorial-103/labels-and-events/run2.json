@@ -1,0 +1,121 @@
+{
+  "python": "3.15.0",
+  "node": "v25.8.1",
+  "generator": {
+    "counts": {
+      "checkout": 270,
+      "inventory": 102,
+      "payment": 270
+    },
+    "sha256": "bfd8c772d010f7f7688fbcece41232158aa671eafaf83b86f8f446f80c9c16b5",
+    "archive": "notes-96-ua-lat, 07:03:00부터 07:47:50까지 10초 간격, 643건"
+  },
+  "archived_join": {
+    "receipts": 12,
+    "group_status": 8,
+    "with_rule": 12,
+    "per_rule_group": [
+      2,
+      2,
+      4,
+      4
+    ],
+    "unknown_after_mask": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "scorer": {
+    "order": [
+      "db-access#3",
+      "db-access#4",
+      "db-access#1",
+      "db-access#2",
+      "laptop-replace#3",
+      "deploy-pipeline#4",
+      "usb-policy#3",
+      "incident-sev#2",
+      "alert-rules#1",
+      "deploy-freeze#1"
+    ],
+    "positives": [
+      "db-access#2",
+      "db-access#1"
+    ],
+    "thresholds": {
+      "2": {
+        "exit": 1,
+        "output": "Error: No positive labels. Evaluate unanswered questions separately."
+      },
+      "1": {
+        "exit": 0,
+        "output": {
+          "k": 3,
+          "averages": {
+            "hit": 1,
+            "rr": 0.333333,
+            "precision": 0.333333,
+            "recall": 0.5,
+            "ap": 0.166667,
+            "ndcg": 0.306574
+          },
+          "rows": [
+            {
+              "id": "s23",
+              "hit": 1,
+              "rr": 0.333333,
+              "precision": 0.333333,
+              "recall": 0.5,
+              "ap": 0.166667,
+              "ndcg": 0.306574,
+              "dcg": 0.5,
+              "ideal": 1.63093,
+              "unjudged": [],
+              "contributions": [
+                {
+                  "id": "db-access#3",
+                  "rank": 1,
+                  "grade": 0,
+                  "value": 0
+                },
+                {
+                  "id": "db-access#4",
+                  "rank": 2,
+                  "grade": 0,
+                  "value": 0
+                },
+                {
+                  "id": "db-access#1",
+                  "rank": 3,
+                  "grade": 1,
+                  "value": 0.5
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "inputs": {
+    "labs/detection/universal-alerting/gen.py": "cd624e04b6486708905966ac0b50a8fe9aa408a124b2490873c5a291b874c545",
+    "labs/detection/universal-alerting/results/ech-9.6.0.json": "e46204bb1eb3b19f4e55d02cf7c79f5e2aec7b27fd4bfbb68f8c8df17fc3ec8d",
+    "labs/controlled/results/events.json": "484e87b3176e6cf202af875dbb3d3cb6a6ed6cc9c033384f533c9af7bd1219c3",
+    "labs/search/retrieval-layer/corpus.json": "6a1d69d158a9de27d43fb612a2755e5337e70311cfb01710960bf3b2449f6919",
+    "labs/search/context-metrics/run1.json": "2d48df26c01fb9983b0820c35728fd8361be225bcb7fe8339e99f71d9508584b",
+    "labs/search/context-metrics/run2.json": "2d48df26c01fb9983b0820c35728fd8361be225bcb7fe8339e99f71d9508584b",
+    "labs/search/context-metrics/sample.json": "5f5830e90ef4dc386c4347298da4ae77347f848f0c8467600e017b36950f2d98",
+    "labs/search/context-metrics/replay.mjs": "fd28bbb5d4a9e89f71cf2f0e54557bd557e1a972d5ffc580af82acc525cadab3",
+    "public/labs/context-metrics/score.mjs": "a2b6db0c8fbdb066ba2977ed887943e4996269778b82232fb6afed711aafb4fc"
+  }
+}

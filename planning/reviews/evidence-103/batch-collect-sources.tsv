@@ -1,0 +1,22 @@
+source_id	method	digest	detail	url
+1005	github-tree	7a1a6b8904f84959c62dea017dea5c612338f9ad	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation
+424	sha256	31a3f77fbe075b556a779ed9bd5976ae9b05490f9945cf41339d5856fcfac6b7	10696 characters	https://www.elastic.co/docs/reference/fleet/beats-agent-comparison
+1478	sha256	72817a47ad1e12025279c374d3f47351003cf2826f8e9893bd6565edbf70282c	7430 characters	https://www.elastic.co/docs/reference/beats/filebeat/configuring-internal-queue
+461	sha256	962b437bc39e00fd59e5c4e0d5bb04e7d7c3fd6440eb22070c08eb38b4542d62	19457 characters	https://www.elastic.co/docs/reference/logstash/persistent-queues
+458	sha256	1a6cc541abe69df75405fca1790e38abf5eca6fcef8e31e42f1d268339e9cbf5	9362 characters	https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash
+430	sha256	619930e36863dd70c4cec9661c6afce66ca9be3f5b58f962fca9b7956d9875d3	11342 characters	https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector
+443	sha256	1dfc5b2c007c7a06f26cba0e119a2df637b908646adcce5b40deb2e828b630ee	3582 characters	https://www.elastic.co/docs/reference/fleet/otel-integrations
+361	sha256	246d8676c1fd5298f8937b02bf5978eeadf58502dfe478321b0ca4666a427350	1441 characters	https://www.elastic.co/docs/reference/edot-collector
+341	sha256	9d5052c2f99e022a7f3ef2920213506c1b0d63ac7f21e85a42a93fc12e1ba38d	2433 characters	https://www.elastic.co/docs/manage-data/ingest/ingest-reference-architectures
+1479	sha256	53830b7bb626f579ac196cbd2abc45b10c42cc835a500d84c61102717000ca58	2117 characters	https://www.elastic.co/docs/reference/fleet/integration-level-outputs
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
+440	sha256	8c8b35334421fc4016c140b66d563f629d6c68cf447ae927acfce06cd52eda0c	12483 characters	https://www.elastic.co/docs/reference/fleet/logstash-output
+1480	sha256	cb7dc76ce63af79944325f794eff5743938ee6ce4f52e506245e5b578da8c05e	4415 characters	https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management
+450	sha256	0df22be918044d9df5789c923eec1acd936d0e98fc0fd13801b76d6337e12a70	4905 characters	https://www.elastic.co/docs/reference/integrations/filestream
+1481	sha256	bbcb0f0b88ce9dcbe5c1da0e7b0f87f71ab2e54bd57d360e5088d786532bd834	5909 characters	https://www.elastic.co/docs/reference/integrations/cel
+1482	sha256	fcb535285e7e2f982a62f0e6564dcf8eee153e07bc8572fe6c431552c518dabb	4699 characters	https://www.elastic.co/docs/reference/integrations/http_endpoint
+451	sha256	d85ca087d4ddfb147d09d30cc2a7dfaa4d3c0392f574875370c1048573757126	9076 characters	https://www.elastic.co/docs/reference/integrations/kafka_log
+830	github-blob	5fbf75b6447b389d4a0089d253c53b60d2e25f67	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/collect.py
+1006	github-tree	98f2c0bbcae4f2be9cde1c03317b8066f0dcfa09	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples
+1483	github-tree	03145ee01b88d79c9b76fefb85d000caae729e21	08533d5c0f0d2a8265ca08b7af59df57b747bae3	https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets
+128	sha256	8fe9d221507627bd04990c4db904a4da7c661e0f9a43b68c8ac77b8afe515e49	15516 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-index

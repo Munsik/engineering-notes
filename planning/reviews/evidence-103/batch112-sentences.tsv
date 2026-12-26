@@ -1,0 +1,285 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+data/06-mappings-and-fields.md	13	10	도입 상황(201 후 검색 0, 요청 ID별 필드명, 한도 도달)	가상 시나리오	n/a	사실 주장이 아닌 문제 설정
+data/06-mappings-and-fields.md	16	13	12월 22일 공식 문서 대조, 24일 필드 한도 설정 재확인	"batch-fieldcopy-review.md(2026-12-22 ""문서와 반론""), batch87-review.md(2026-12-24, 384 mapping-limit); 커밋 ca61b19 2026-12-22T09:40, c355ff7 2026-12-24T22:39"	ok	-
+data/06-mappings-and-fields.md	17	14	9.5.5 단일 노드 vCPU1·heap 1GB·Basic	labs/data/mappings-and-fields/README.md만; 결과 JSON에 버전·라이선스 없음	revise→fixed	README에 따르면으로 범위 축소, 원본 부재 명시
+data/06-mappings-and-fields.md	18	15	9.6.0에서 두 차례 비교, 모두 합성 입력	pilot-dataenv.json 9.6.0, mapping.json run 1·2	ok	두 회차가 한 컨테이너 안 순차 실행임은 본문 미기재(독립 노드라고 주장하지 않음)
+data/06-mappings-and-fields.md	19	16	구독표 logsdb Basic / synthetic Enterprise; columnar 기술 미리 보기; columnar 예외는 문서로만 확인; 9.7 동작 미적용	subscriptions, ignore-above, release notes(9.6.0 최신, 9.7 없음)	ok	-
+data/06-mappings-and-fields.md	26	23	기본 1,000; 포함 대상; host.os.name의 object 2개	mapping-limit	ok	-
+data/06-mappings-and-fields.md	28-34	25-31	비용 표 5행	size-shards, mapping-explosion	ok	claims.tsv L05-L09
+data/06-mappings-and-fields.md	36	33	기존 index mapping에서 색인된 필드 삭제 불가; reindex 또는 rollover 후 보존 만료	"공식 문장 미발견(explicit-mapping은 ""can’t change the mapping or field type of an existing field""까지)"	확인 필요	링크 없음. 삭제 불가를 직접 쓴 공식 문장을 찾지 못함
+data/06-mappings-and-fields.md	40	37	n+100, replica 0, refresh=true 두 요청, 생성 직후~두 번째 쓰기 뒤 차이, JSON 재직렬화, 1,024 나눔, 단일 측정	run.py exp_a L52-72	ok	생성 직후=PUT 뒤 base 측정 맞음
+data/06-mappings-and-fields.md	44-48	41-45	표 25값	exp_a_field_count.json	ok	records.tsv
+data/06-mappings-and-fields.md	50	47	계산식; 다섯 입력 +17; 117; 17개 구성 미확정; 실제 heap 아님	IndexService L372-373; exp_a	ok	-
+data/06-mappings-and-fields.md	51	48	300개 합 14.31 GiB, 미실행	계산	ok	-
+data/06-mappings-and-fields.md	52	49	첫 쓰기에 mapping 갱신 포함, 초기화·refresh 혼입, 노드 간 전파 없음	run.py 구조, 단일 노드	ok	-
+data/06-mappings-and-fields.md	58	55	같은 시각 발생만으로 원인 단정 불가	권고	n/a	-
+data/06-mappings-and-fields.md	60	57	logsdb 2,000건 성공 분류, 마지막 표본 0건	exp_c	ok	-
+data/06-mappings-and-fields.md	64	61	@timestamp, message, attr.k0000~k1199 1,200개, 세 대상 한 번씩	run.py exp_b L79-80	ok	-
+data/06-mappings-and-fields.md	68-70	65-67	400/메시지; 201·498·702·exists 0; 201·used·document_parsing_exception	exp_b	ok	-
+data/06-mappings-and-fields.md	72	69	Bulk items 순서, failure_store 값 의미, 버전 충돌·권한 제외	bulk, failure-store	ok	-
+data/06-mappings-and-fields.md	74	71	ignore_dynamic_beyond_limit 기본값; true면 _ignored	mapping-limit	ok	-
+data/06-mappings-and-fields.md	75	72	columnar 9.7 경계	mapping-limit	ok	문서상 Stack: Planned
+data/06-mappings-and-fields.md	76	73	logsdb 원본/synthetic 구독	logs-data-stream-configure, mapping-source-field	ok	-
+data/06-mappings-and-fields.md	77	74	996, 498 계산(가정)	산술; 실제 mapping 미보존	ok	가정하면으로 표기됨. logsdb 자동 필드 여부는 원본 없음
+data/06-mappings-and-fields.md	79	76	_ignored 비율 정의, 1건 중 1건, 분모 제외	exp_b(문서 1건), mapping-ignored-field	ok	-
+data/06-mappings-and-fields.md	81	78	9.6+ columnar ignore_above 무효, 이전은 기존 동작	ignore-above	ok	-
+data/06-mappings-and-fields.md	85	82	UUID 3,000 중 3개, 2,000건, 설정마다 한 번	run.py gen_uuid_docs	ok	-
+data/06-mappings-and-fields.md	89-91	86-88	표 15값	exp_c	ok	-
+data/06-mappings-and-fields.md	93	90	bulk() 집계, status 없으면 200, 첫 오류 필드 한도, 나머지 오류 미보존	run.py L129-136, exp_c	ok	-
+data/06-mappings-and-fields.md	95	92	properties 집계 방식, term 검색 1개 키, _count만, 마지막 응답·_ignored 없음	run.py exp_c walk/term	ok	-
+data/06-mappings-and-fields.md	97-101	94-98	flattened 동작 3항목	flattened	ok	properties는 Stack 9.4+
+data/06-mappings-and-fields.md	103	100	객체 배열 교차 일치, nested 검토	array	ok	-
+data/06-mappings-and-fields.md	109	106	문자열 키당 mapper 2→1	dynamic 기본 text+keyword(review-denominators 매핑 기록), dynamic-templates	ok	-
+data/06-mappings-and-fields.md	110-112	107-109	subobjects / dynamic false / strict 셀	subobjects, dynamic, exp_d	ok	strict 셀 원문 지원은 dynamic 페이지
+data/06-mappings-and-fields.md	114	111	30, 37·30, 중간 object 줄여도 leaf 증가	exp_d, mapping-limit	ok	-
+data/06-mappings-and-fields.md	116-118	113-115	한도 4 실험 결과	review-denominators run1/2, check.py 2회 동일	ok	-
+data/06-mappings-and-fields.md	124	121	템플릿 우선순위 100·200·+50·250·150→200, Stack 9.5	templates, namespace-custom	ok	-
+data/06-mappings-and-fields.md	125	122	composed_of 뒤 우선, 본문 우선, 기본 매핑 유지 권고	fleet data-streams, templates	ok	-
+data/06-mappings-and-fields.md	129-132	126-129	@custom 4종 범위·순서	fleet data-streams	ok	-
+data/06-mappings-and-fields.md	134	131	template 변경은 다음 rollover부터	"templates(""When an index is created ... matching template determines"")"	ok	-
+data/06-mappings-and-fields.md	135	132	namespace 용도·100바이트·권한·과다 분할	fleet data-streams, 내부 04	ok	-
+data/06-mappings-and-fields.md	139	136	통합 업그레이드 후 다음 backing index부터 새 타입	templates/data stream 동작	ok	-
+data/06-mappings-and-fields.md	141-144	138-141	simulate, field_caps include_unmapped 기본 false, 시험 권고, 합산되지 않음	simulate, field-caps	ok	-
+data/06-mappings-and-fields.md	146	143	union type 미리 보기, 변환 함수, date_nanos 자동 변환, null	esql-multi-index	revise→fixed	date/date_nanos 소절 Stack GA 9.2 명시
+data/06-mappings-and-fields.md	152	147	9.6.0 단일 노드, 100~50,000, refresh=true 두 번, 회차별 순서, ms	storage.py, mapping.json	ok	-
+data/06-mappings-and-fields.md	156-159	151-154	표 32값	mapping.json	ok	records.tsv
+data/06-mappings-and-fields.md	161	156	5만 첫 쓰기 두 번 모두 사전 정의 빠름; 합계 차이 축소; 1,000은 회차마다 다름; rollover 미측정	mapping.json 재계산(623.66→42.92, 589.39→144.20)	ok	-
+data/06-mappings-and-fields.md	167-169	162-164	keep-matches 설정과 결과, refresh·캐시 끔, 두 회차 ID 일치	keep-matches run1/2(Basic), check.py	ok	-
+data/06-mappings-and-fields.md	171	166	data stream 단건 갱신 절차	use-data-stream	ok	충돌하면 다시 읽기는 권고
+data/06-mappings-and-fields.md	173	168	Red Cup Trial, _ignored 0, raw는 new만, ubq 뒤 둘 다, 갱신1·충돌0	sequence-and-subfields run1/2	ok	-
+data/06-mappings-and-fields.md	177-181	172-176	source-and-retry Trial 결과, Serverless 원문 제외 불가	source-and-retry run1/2, mapping-source-field	ok	-
+data/06-mappings-and-fields.md	187	182	x/y 400·201·원문 두 값·exists 0, 9.6.0 두 번	13c6300 run1/2.ndjson	ok	기록 라이선스 Trial(본문 미기재)
+data/06-mappings-and-fields.md	189	184	presence: exists abc만, _ignored abcd만	boundaries run1/2	ok	-
+data/06-mappings-and-fields.md	191	186	배열 문서 exists·_ignored 포함, term abc만	clock-and-arrays run1/2(Trial)	ok	-
+data/06-mappings-and-fields.md	196-200	191-195	핵심 판단	keep-matches; 권고	ok	C26 대상, 미수정
+data/06-mappings-and-fields.md	204-212	199-207	판단표	권고	n/a	-
+data/07-time-series.md	2	2	"title: ""Elasticsearch TSDS의 메트릭 중복과 지연 데이터 처리"""	frontmatter title	n/a	-
+data/07-time-series.md	3	3	"description: ""TSDS에서 중복을 조사할 때는 dimension 조합과 시각을 함께 봅니다."	time-bound-tsds·TSDS 페이지	ok	-
+data/07-time-series.md	3	3	"늦게 도착한 메트릭은 해당 시각을 받는 backing index가 있는지 확인합니다."""	time-bound-tsds·TSDS 페이지	ok	-
+data/07-time-series.md	13	10	수집기가 복구된 뒤 같은 시각에 측정한 디스크 사용량이 두 건 들어왔습니다.	도입 시나리오(합성)	n/a	가정 상황
+data/07-time-series.md	13	10	검색하면 한 건만 보입니다.	도입 시나리오(합성)	n/a	가정 상황
+data/07-time-series.md	13	10	같은 디스크가 보낸 값을 두 번 받았을까요?	도입 시나리오(합성)	n/a	가정 상황
+data/07-time-series.md	13	10	디스크 두 개를 한 시계열로 묶었을까요?	도입 시나리오(합성)	n/a	가정 상황
+data/07-time-series.md	13	10	밀린 메트릭을 다시 보내기 전에 원본과 시계열 데이터 스트림(TSDS)의 쓰기 응답을 나란히 놓고 어느 항목을 재처리할지 정해 봅시다.	도입 시나리오(합성)	n/a	가정 상황
+data/07-time-series.md	16	13	- 자체 관리형 Elasticsearch 9.5.5와 9.6.0의 합성 메트릭을 다룹니다.	batch89-review.md 커밋 2026-12-25 00:44 KST; 이번 GET 2026-12-25	ok	-
+data/07-time-series.md	16	13	2026년 12월 25일에 시계열 식별, 쓰기 범위와 다운샘플링 문서를 다시 확인했습니다.	batch89-review.md 커밋 2026-12-25 00:44 KST; 이번 GET 2026-12-25	ok	-
+data/07-time-series.md	17	14	- 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1개, JVM 힙 1GB)에서 쓰기 범위와 중복, 과거 인덱스 생성을 Basic으로 시험했습니다.	labs/data/time-series/README.md, exp_d license	확인 필요	버전·vCPU·힙·A/B/C/E 라이선스는 README 서술만(원시 응답 없음)
+data/07-time-series.md	17	14	저장 크기는 Basic과 Trial에서 각각 측정했고, 다운샘플링은 Trial에서 실행했습니다.	labs/data/time-series/README.md, exp_d license	ok	-
+data/07-time-series.md	17	14	실험 코드와 결과는 [`labs/data/time-series/`]에 있습니다.	labs/data/time-series/README.md, exp_d license	ok	-
+data/07-time-series.md	18	15	- 로컬 9.6.0에서 저장 모드별 크기와 5분 다운샘플링을 확인했습니다.	labs/replay storage.json, labs/editorial-103/tsds run1/2, README	ok	Rancher Desktop은 README
+data/07-time-series.md	18	15	중복 쓰기는 Rancher Desktop에서 9.6.0 Basic 단일 노드를 두 번 새로 띄워 [항목별 응답과 저장 결과]를 대조했습니다.	labs/replay storage.json, labs/editorial-103/tsds run1/2, README	ok	Rancher Desktop은 README
+data/07-time-series.md	25	22	TSDS는 `index.mode`를 `time_series`로 설정한 데이터 스트림입니다.	TSDS 페이지	ok	-
+data/07-time-series.md	25	22	매핑에서 시계열을 구별하는 필드(차원, dimension)와 측정값을 담는 필드(메트릭, metric)를 지정합니다([Time series data streams]).	TSDS 페이지	ok	-
+data/07-time-series.md	27	24	TSDS는 Elastic Stack과 Elasticsearch, Observability, Security Serverless 프로젝트에서 정식 지원합니다.	TSDS 페이지 applies-to	ok	3번째 문장은 범위 서술
+data/07-time-series.md	27	24	Vector Database 프로젝트에서는 사용할 수 없습니다.	TSDS 페이지 applies-to	ok	3번째 문장은 범위 서술
+data/07-time-series.md	27	24	아래 클러스터 설정과 강제 병합은 자체 관리형 환경을 기준으로 설명합니다.	TSDS 페이지 applies-to	ok	3번째 문장은 범위 서술
+data/07-time-series.md	31	28	| dimension | 시계열을 구별하는 값. `time_series_dimension: true` | `host.name`, `metric.name` |	TSDS 페이지	ok	-
+data/07-time-series.md	32	29	| metric | 측정값. 이 예에서는 `time_series_metric`을 `gauge`(현재 값) 또는 `counter`(재설정 가능한 누적값)로 지정 | `cpu.pct`(gauge), `net.bytes`(counter) |	TSDS 페이지	ok	-
+data/07-time-series.md	33	30	| `@timestamp` | 측정 시각 | |	TSDS 페이지	ok	-
+data/07-time-series.md	35	32	같은 차원 값 조합이 한 시계열을 이룹니다.	TSDS 페이지(dimension 정의)·series-and-filters	ok	-
+data/07-time-series.md	35	32	예를 들어 호스트마다	TSDS 페이지(dimension 정의)·series-and-filters	ok	-
+data/07-time-series.md	35	32	디스크가 둘이라면 [매핑]에서 디스크 식별자도 차원인지 확인하세요.	TSDS 페이지(dimension 정의)·series-and-filters	ok	-
+data/07-time-series.md	35	32	호스트 이름만 차원으로 쓰면 같은 호스트의 두 디스크를 구별할 수 없습니다.	TSDS 페이지(dimension 정의)·series-and-filters	ok	-
+data/07-time-series.md	39	36	Elasticsearch는 TSDS의 차원 값과 `@timestamp`로 문서 ID를 만듭니다.	TSDS 페이지 'uses dimensions and timestamps to generate ... _id'	ok	-
+data/07-time-series.md	39	36	먼저 [9.5.5에서 보낸 요청의 항목별 결과]를 보겠습니다.	TSDS 페이지 'uses dimensions and timestamps to generate ... _id'	ok	-
+data/07-time-series.md	43	40	| 첫 문서 | 201 |	exp_b	ok	-
+data/07-time-series.md	44	41	| 같은 차원 값, 같은 시각, **다른 값** | 409 version conflict |	exp_b	ok	-
+data/07-time-series.md	45	42	| 같은 차원 값, 1초 뒤 | 201 |	exp_b	ok	-
+data/07-time-series.md	46	43	| 사용자가 정한 `_id`(`my-fingerprint`) | 400. `_id`는 비워 두거나 Elasticsearch가 만든 값과 같아야 한다는 오류 |	exp_b	ok	-
+data/07-time-series.md	48	45	**재전송과 서로 다른 측정값을 409만 보고 구분할 수 있을까요?** 9.6.0에서는 `host`와 `device`를 차원으로, `used`를 측정값으로 정했습니다.	tsds/check.py, run1/2; Bulk 페이지	ok	-
+data/07-time-series.md	48	45	매번 같은 호스트에서 나온 여섯 건을 하나의 [Bulk 요청]에 `create`로 보냈습니다.	tsds/check.py, run1/2; Bulk 페이지	ok	-
+data/07-time-series.md	48	45	아래는 각 회차의 첫 시각을 0초로 맞춘 결과입니다.	tsds/check.py, run1/2; Bulk 페이지	ok	-
+data/07-time-series.md	52	49	| a | 0초 | 10 | 최초 입력 | 201 / 201 |	tsds run1/2	ok	-
+data/07-time-series.md	53	50	| a | 0초 | 10 | 그대로 재전송 | 409 / 409 |	tsds run1/2	ok	-
+data/07-time-series.md	54	51	| a | 0초 | 25 | 측정값만 변경 | 409 / 409 |	tsds run1/2	ok	-
+data/07-time-series.md	55	52	| b | 0초 | 25 | 세 번째 입력에서 기기만 변경 | 201 / 201 |	tsds run1/2	ok	-
+data/07-time-series.md	56	53	| a | 1초 | 25 | 세 번째 입력에서 시각만 변경 | 201 / 201 |	tsds run1/2	ok	-
+data/07-time-series.md	57	54	| a | 2초 | 25 | 별도 시험으로 `_id`에 `my-fingerprint` 지정 | 400 / 400 |	tsds run1/2	ok	-
+data/07-time-series.md	59	56	두 번 모두 Bulk 응답은 HTTP 200이었지만 본문에는 `errors: true`가 표시됐습니다.	tsds run1/2	ok	-
+data/07-time-series.md	59	56	각 회차에 여섯 건 중 세 건이 저장됐습니다.	tsds run1/2	ok	-
+data/07-time-series.md	59	56	기기 `a`의 0초 값은 처음 보낸 10으로 남았습니다.	tsds run1/2	ok	-
+data/07-time-series.md	59	56	두 번째와 세 번째 항목은 같은 ID에서 충돌했습니다.	tsds run1/2	ok	-
+data/07-time-series.md	59	56	두 항목을 모두 재전송으로 처리하면 세 번째 항목에만 있던 기기 `a`의 0초 값 25를 놓칩니다.	tsds run1/2	ok	-
+data/07-time-series.md	61	58	`items[].create.status`를 입력 순서대로 원본과 대조하세요.	권고·ingest 05	n/a	절차 권고
+data/07-time-series.md	61	58	기기와 시각, 측정값이 같아도 원본에서 같은 이벤트의 재전송임을 확인한 뒤에만 재처리 목록에서 빼세요.	권고·ingest 05	n/a	절차 권고
+data/07-time-series.md	61	58	값이 다르면 두 원본을 보관하고, 기기 식별자가 빠졌는지 또는 수집기가 시각을 반올림했는지 확인하세요.	권고·ingest 05	n/a	절차 권고
+data/07-time-series.md	61	58	수집기를 거치지 않은 실험이므로 전송 건수는 [수집 05]에서 별도로 대조합니다.	권고·ingest 05	n/a	절차 권고
+data/07-time-series.md	63	60	**시각이 달라도 충돌할 수 있습니다.** 자체 관리형 9.6.0 Basic에서 [두 번씩] `host=x`의 15:29:00.000100Z에 10, 15:29:00.000200Z에 25를 보내고 두 번째 측정을 그대로 재전송했습니다.	replay-and-precision run1/2	ok	-
+data/07-time-series.md	63	60	`@timestamp`가 밀리초 단위인 `date`일 때 응답은 201·409·409였고 검색 결과에는 10만 남았습니다.	replay-and-precision run1/2	ok	-
+data/07-time-series.md	63	60	생산자는 두 시각을 구분해 보냈지만, 밀리초 단위로 저장하면 두 시각이 같아져 25가 처음부터 거절됐습니다.	replay-and-precision run1/2	ok	-
+data/07-time-series.md	65	62	같은 입력에 [`date_nanos`]를 쓰자 201·201·409가 돌아왔습니다.	replay-and-precision run1/2; date_nanos 페이지	ok	마지막 문장은 논리적 귀결
+data/07-time-series.md	65	62	10과 25가 모두 보였고 재전송만 충돌했습니다.	replay-and-precision run1/2; date_nanos 페이지	ok	마지막 문장은 논리적 귀결
+data/07-time-series.md	65	62	수집 담당자는 생산자 원본과 실제 매핑을 대조하세요.	replay-and-precision run1/2; date_nanos 페이지	ok	마지막 문장은 논리적 귀결
+data/07-time-series.md	65	62	이 시험과 달리 전송 전에 시각을 밀리초로 잘랐다면 매핑을 바꿔도 잃어버린 자릿수를 복구할 수 없습니다.	replay-and-precision run1/2; date_nanos 페이지	ok	마지막 문장은 논리적 귀결
+data/07-time-series.md	69	66	`GET _data_stream/<이름>`으로 시간 범위를 조회하세요.	time-bound-tsds; index-settings; exp_a	ok	-
+data/07-time-series.md	69	66	데이터 스트림을 구성하는 각 인덱스(backing index)는 **시작 시각 이상, 종료 시각 미만**인 `@timestamp`를 받습니다.	time-bound-tsds; index-settings; exp_a	ok	-
+data/07-time-series.md	69	66	이전 인덱스가 남아 있고 쓰기가 가능하면 롤오버 뒤에도 지연 데이터를 받을 수 있습니다.	time-bound-tsds; index-settings; exp_a	ok	-
+data/07-time-series.md	69	66	첫 인덱스의 범위는 생성 시각에서 `index.look_back_time`을 빼고 `index.look_ahead_time`을 더해 정합니다.	time-bound-tsds; index-settings; exp_a	ok	-
+data/07-time-series.md	69	66	9.5.5 실험에서 기본 `index.look_ahead_time`은 9분이었습니다.	time-bound-tsds; index-settings; exp_a	revise(개정함)	"개정 전 ""기본 index.look_ahead_time은 9.5에서 9분, 9.6에서 4분입니다."" 문서·소스와 불일치"
+data/07-time-series.md	69	66	현재 [인덱스 설정] 문서는 기본값을 9.6에서 9분, 출시 예정 버전에서 4분으로 적었지만 9.0~9.5는 30분으로 적어 이 실측과 다릅니다.	time-bound-tsds; index-settings; exp_a	ok	-
+data/07-time-series.md	69	66	기본값을 가정하지 말고 위 조회 결과와 [시간 범위]를 함께 확인하세요.	time-bound-tsds; index-settings; exp_a	ok	-
+data/07-time-series.md	71	68	[9.5.5 실험]에서 새 TSDS 두 개에 각각 네 건을 보냈습니다.	exp_a	ok	-
+data/07-time-series.md	71	68	아래는 Bulk 항목별 응답입니다.	exp_a	ok	-
+data/07-time-series.md	75	72	| 지금 | 201 | 201 |	exp_a	ok	-
+data/07-time-series.md	76	73	| 1시간 전 | 201 | 201 |	exp_a	ok	-
+data/07-time-series.md	77	74	| 3시간 전 | 400. 쓰기 가능한 인덱스의 범위 밖 | 201, 실패 저장소에 기록 |	exp_a	ok	-
+data/07-time-series.md	78	75	| 1시간 뒤 | 400. 같은 오류 | 201, 실패 저장소에 기록 |	exp_a	ok	-
+data/07-time-series.md	80	77	- 실패 저장소를 끈 스트림에서 기준 시각은 2026년 11월 27일 03:59:15 UTC였습니다.	exp_a	ok	-
+data/07-time-series.md	80	77	범위는 01:59:15부터 04:08:15 직전까지였습니다.	exp_a	ok	-
+data/07-time-series.md	80	77	1시간 전 자료는 들어갔고 3시간 전 자료는 범위를 벗어났습니다.	exp_a	ok	-
+data/07-time-series.md	81	78	- 미래 시각이면 수집기 시계도 확인하세요.	exp_a	ok	-
+data/07-time-series.md	81	78	이 실험에서 한 시간 뒤는 종료 시각을 넘었습니다.	exp_a	ok	-
+data/07-time-series.md	82	79	- [실패 저장소]는 Stack 9.1부터 정식 지원합니다.	failure-store 페이지; exp_a	ok	-
+data/07-time-series.md	82	79	이 실험에서 실패 저장소를 켜자 범위를 벗어난 두 항목에 201과 `failure_store: used`가 함께 표시됐습니다.	failure-store 페이지; exp_a	ok	-
+data/07-time-series.md	82	79	두 건은 정상 시계열 집계에서 빼고 실패 원인을 확인하세요.	failure-store 페이지; exp_a	ok	-
+data/07-time-series.md	82	79	과부하, 보안 오류와 버전 충돌은 [별도로 추적]해야 합니다.	failure-store 페이지; exp_a	ok	-
+data/07-time-series.md	86	83	[Stack 9.5부터] 과거 인덱스 생성을 켜면 기존 TSDS에 빠진 인덱스를 만들 수 있습니다.	set-up-tsds; time-bound-tsds	ok	-
+data/07-time-series.md	86	83	이 설정은 클러스터 전체의 TSDS에 적용되며 이미 읽기 전용인 인덱스를 다시 열어 주지는 않습니다.	set-up-tsds; time-bound-tsds	ok	-
+data/07-time-series.md	86	83	보존 기한과 인덱스를 읽기 전용으로 바꾸는 첫 수명 주기 작업 중 먼저 도달하는 시점까지만 거슬러 올라갑니다.	set-up-tsds; time-bound-tsds	ok	-
+data/07-time-series.md	86	83	미래 쪽 범위는 늘어나지 않습니다([시간 범위]).	set-up-tsds; time-bound-tsds	revise(개정함)	근거 링크 추가
+data/07-time-series.md	88	85	9.5.5 실험에서는 `data_stream.past_tsdb_index_creation_enabled`를 썼습니다.	miscellaneous-cluster-settings; run.py	ok	-
+data/07-time-series.md	88	85	현재 [클러스터 설정 문서]는 이 이름을 폐기 예정으로 표시하고 `data_streams.past_tsdb_index_creation_enabled`를 권장하지만, 복수형 이름은 Stack에서 출시 예정으로 표시합니다.	miscellaneous-cluster-settings; run.py	revise(개정함)	복수형 Stack 출시 예정 추가
+data/07-time-series.md	88	85	적용 전에 대상 버전이 지원하는 이름과 기존 설정값을 확인하세요.	miscellaneous-cluster-settings; run.py	ok	-
+data/07-time-series.md	90	87	[9.6.0 Basic에서 설정 이름만 따로 확인했습니다].	opt1/opt2 responses	ok	-
+data/07-time-series.md	90	87	두 클러스터 모두 복수형(`data_streams`)으로 설정하면 알 수 없는 설정이라며 400을 반환했습니다.	opt1/opt2 responses	ok	-
+data/07-time-series.md	90	87	단수형(`data_stream`)으로 설정하니 200과 함께 조회값이 `true`가 됐고, `null`로 지우자 설정이 사라졌습니다.	opt1/opt2 responses	ok	-
+data/07-time-series.md	90	87	이 시험에서는 과거 데이터를 쓰지 않았습니다.	opt1/opt2 responses	ok	-
+data/07-time-series.md	92	89	아래는 [9.5.5의 단일 실행 기록]입니다.	exp_c	ok	-
+data/07-time-series.md	96	93	| 끔(기본) | 400 | 미측정 |	exp_c	ok	-
+data/07-time-series.md	97	94	| 켬 | 201. 하루 범위의 과거 backing index 생성 | 201. 하루 범위의 과거 backing index를 하나 더 생성 |	exp_c	ok	-
+data/07-time-series.md	99	96	- 실험에서 만든 과거 인덱스는 각각 하루를 담당했고 `index.lifecycle.indexing_complete`는 `true`였습니다.	exp_c; run.py	ok	-
+data/07-time-series.md	99	96	이 데이터 스트림에는 보존 기간을 지정하지 않았고 30일 전 문서도 들어갔습니다.	exp_c; run.py	ok	-
+data/07-time-series.md	100	97	- Elasticsearch는 과거 인덱스의 `index.lifecycle.origination_date`를 `index.time_series.end_time`에 맞춥니다.	time-bound-tsds; exp_c origination_date	ok	-
+data/07-time-series.md	100	97	보존 기간과 인덱스 수명 주기 관리(ILM) 단계의 기준은 해당 구간의 종료 시각입니다([시간 범위]).	time-bound-tsds; exp_c origination_date	revise(개정함)	'(같은 문서)'→time-bound 링크
+data/07-time-series.md	101	98	- 설정을 켠 뒤 같은 과거 구간에 한 번 더 쓴 문서는 측정 시각이 1분 뒤였습니다.	run.py exp_c	ok	-
+data/07-time-series.md	101	98	이 201로 같은 시각의 재전송 결과를 판단할 수 없습니다.	run.py exp_c	ok	-
+data/07-time-series.md	102	99	- `data_streams.past_tsdb_index_interval`로 과거 인덱스의 시간 간격을 조정할 수 있습니다.	miscellaneous-cluster-settings	ok	-
+data/07-time-series.md	102	99	재처리 기간이 길면 생성된 인덱스와 [샤드 수]를 확인하세요.	miscellaneous-cluster-settings	ok	-
+data/07-time-series.md	106	103	호스트 200대가 10초마다	run.py exp_d; exp_d_*	ok	-
+data/07-time-series.md	106	103	보낸 메트릭 100분치가 12만 건입니다.	run.py exp_d; exp_d_*	ok	-
+data/07-time-series.md	106	103	문서마다	run.py exp_d; exp_d_*	ok	-
+data/07-time-series.md	106	103	차원 두 개와 `gauge`, `counter`가 하나씩 있습니다.	run.py exp_d; exp_d_*	ok	-
+data/07-time-series.md	106	103	세 가지 인덱스 모드로 저장한 뒤 강제 병합(force merge)을 실행하고 크기를 측정했습니다.	run.py exp_d; exp_d_*	ok	-
+data/07-time-series.md	106	103	아래 MB는 1,000,000바이트입니다.	run.py exp_d; exp_d_*	ok	-
+data/07-time-series.md	106	103	[Basic]과 [trial]에서 각각 저장 바이트를 문서 수로 나눈 뒤 반올림했습니다.	run.py exp_d; exp_d_*	ok	-
+data/07-time-series.md	110	107	| standard | 7.2MB | 60.2B | 7.2MB | 59.6B |	exp_d	ok	-
+data/07-time-series.md	111	108	| logsdb | 4.9MB | 41.2B | 3.1MB | 25.8B |	exp_d	ok	-
+data/07-time-series.md	112	109	| time_series | 4.2MB | 35.2B | 2.0MB | 16.7B |	exp_d	ok	-
+data/07-time-series.md	114	111	- `time_series`의 크기는 같은 구독의 standard 대비 Basic에서 58%, trial에서 28%였습니다.	exp_d	ok	-
+data/07-time-series.md	114	111	두 결과 파일은 사용한 바이트를 기록했지만 각 절감 원인의 기여도를 따로 측정하지 않았습니다.	exp_d	ok	-
+data/07-time-series.md	114	111	[03의 라이선스별 확인 절차]로 실제 `_source` 모드를 대조하세요.	exp_d	ok	-
+data/07-time-series.md	116	113	[자체 관리형 구독표]의 Elastic Metrics 항목을 보면 시계열 데이터베이스와 다운샘플링은 Basic에 포함됩니다.	subscriptions 페이지; run.py	ok	-
+data/07-time-series.md	116	113	시계열 인덱스의 [synthetic `_source`]는 8.17부터 Enterprise 기능입니다(각주 15).	subscriptions 페이지; run.py	ok	-
+data/07-time-series.md	116	113	이 비교는 모드별로 한 번씩 병합 직후에 읽은 값입니다.	subscriptions 페이지; run.py	ok	-
+data/07-time-series.md	116	113	용량을 정할 때는 뒤에서 파일 크기와 대조한 9.6.0 결과를 먼저 보세요.	subscriptions 페이지; run.py	ok	-
+data/07-time-series.md	120	117	[9.5.5 Trial 실험]에서는 호스트 200대가 10초마다	exp_e; run.py; downsample API 페이지	ok	Trial은 README
+data/07-time-series.md	120	117	한 시간 동안 보낸 값을 5분 단위로 묶었습니다.	exp_e; run.py; downsample API 페이지	ok	Trial은 README
+data/07-time-series.md	120	117	[Downsample API]는 Stack 8.7부터 정식 지원합니다.	exp_e; run.py; downsample API 페이지	ok	Trial은 README
+data/07-time-series.md	120	117	이 API는 TSDS의 인덱스만 받습니다.	exp_e; run.py; downsample API 페이지	ok	Trial은 README
+data/07-time-series.md	120	117	원본에 필드 또는 문서 수준 보안이 설정돼 있으면 사용할 수 없습니다.	exp_e; run.py; downsample API 페이지	ok	Trial은 README
+data/07-time-series.md	120	117	실험에서는 호출 전에 원본의 쓰기를 차단했습니다(`index.blocks.write: true`).	exp_e; run.py; downsample API 페이지	ok	Trial은 README
+data/07-time-series.md	120	117	밀린 데이터가 있다면 재처리부터 마치세요.	exp_e; run.py; downsample API 페이지	ok	Trial은 README
+data/07-time-series.md	120	117	요청에는 `fixed_interval: 5m`만 지정해 기본 방식인 `aggregate`를 사용했습니다.	exp_e; run.py; downsample API 페이지	ok	Trial은 README
+data/07-time-series.md	124	121	| 문서 수 | 72,000 | 2,600 |	exp_e	ok	-
+data/07-time-series.md	125	122	| 병합 직후 primary 바이트 | 990,344 | 175,144 |	exp_e	ok	-
+data/07-time-series.md	127	124	**5분 동안 CPU 사용률이 얼마나 높았는지는 알 수 있지만, 어느 10초 구간에서 최고치를 찍었는지는 알 수 없습니다.** 예를 들어 `host-0001`의 요약 문서 한 건은 원본 20건을 담았습니다.	exp_e	ok	-
+data/07-time-series.md	127	124	`cpu.pct`의 최댓값은 0.997이고 평균은 합계 9.632를 값 개수 20으로 나눈 0.4816입니다.	exp_e	ok	-
+data/07-time-series.md	127	124	여러 구간을 합치려면 각 구간의 합계를 모두 더한 뒤 전체 값 개수로 나누세요.	exp_e	ok	-
+data/07-time-series.md	129	126	표본 수가 다르면 평균을 어떻게 합쳐야 할까요?	means-and-scores run1/2; avg_bucket·stats 페이지	ok	-
+data/07-time-series.md	129	126	[9.6.0 Basic 일반 인덱스에서 두 번 계산했습니다].	means-and-scores run1/2; avg_bucket·stats 페이지	ok	-
+data/07-time-series.md	129	126	5분 구간 두 개에 각각 10·20·30%와 100%·결측 하나를 넣었습니다.	means-and-scores run1/2; avg_bucket·stats 페이지	ok	-
+data/07-time-series.md	129	126	[`avg_bucket`]으로 구간 평균 20%와 100%를 똑같이 반영하면 60%입니다.	means-and-scores run1/2; avg_bucket·stats 페이지	ok	-
+data/07-time-series.md	129	126	유효한 측정값마다	means-and-scores run1/2; avg_bucket·stats 페이지	ok	-
+data/07-time-series.md	129	126	같은 비중을 주려면 [`stats`]의 합계 160을 값 개수 4로 나눕니다.	means-and-scores run1/2; avg_bucket·stats 페이지	ok	-
+data/07-time-series.md	129	126	이때는 40%라서 두 번 모두 50% 초과 조건에 걸리지 않았습니다.	means-and-scores run1/2; avg_bucket·stats 페이지	ok	-
+data/07-time-series.md	129	126	이 비교는 합성 값의 계산식만 다룹니다.	means-and-scores run1/2; avg_bucket·stats 페이지	ok	-
+data/07-time-series.md	131	128	[다운샘플링 방식]에 따라 남는 정보가 달라집니다.	downsampling-concepts; release notes 9.4.0	ok	-
+data/07-time-series.md	131	128	`aggregate`는 gauge의 최솟값, 최댓값, 합계와 값 개수를 보관합니다.	downsampling-concepts; release notes 9.4.0	ok	-
+data/07-time-series.md	131	128	Stack 9.3부터 기술 미리 보기로 제공하는 `last_value`는 각 메트릭의 마지막 값만 남깁니다.	downsampling-concepts; release notes 9.4.0	ok	-
+data/07-time-series.md	131	128	[9.4부터] `aggregate`는 누적 counter가 초기화되면 해당 필드에 대해 한 구간에 측정값을 두 개까지 남길 수 있습니다.	downsampling-concepts; release notes 9.4.0	ok	-
+data/07-time-series.md	131	128	요약 문서 수만 보고 구간 수를 추정하지 마세요.	downsampling-concepts; release notes 9.4.0	ok	-
+data/07-time-series.md	131	128	이 실험의 표본 한 건으로는 counter 초기화 처리까지 판단할 수 없습니다.	downsampling-concepts; release notes 9.4.0	ok	-
+data/07-time-series.md	133	130	[ILM의 downsample 작업]은 원본을 요약 인덱스로 교체하고 원본을 삭제합니다.	ilm-downsample; ILM 페이지	ok	-
+data/07-time-series.md	133	130	hot 단계에서 이 작업을 쓰려면 같은 단계에 rollover 작업도 있어야 합니다.	ilm-downsample; ILM 페이지	ok	-
+data/07-time-series.md	133	130	[Serverless에서는 ILM을 사용할 수 없으므로] 데이터 스트림 수명 주기 설정을 확인하세요.	ilm-downsample; ILM 페이지	ok	-
+data/07-time-series.md	133	130	10초 단위 조사에 필요한 기간을 정한 뒤 [보관 정책]에 반영하세요.	ilm-downsample; ILM 페이지	ok	-
+data/07-time-series.md	135	132	이미 5분 단위로 요약한 인덱스를 12분 단위로 다시 묶을 수 있을까요?	downsampling-concepts	ok	-
+data/07-time-series.md	135	132	[다시 요약할 때의 간격]은 직전 간격의 배수여야 합니다.	downsampling-concepts	ok	-
+data/07-time-series.md	135	132	15분은 이 조건을 충족하지만 12분은 충족하지 않습니다.	downsampling-concepts	ok	-
+data/07-time-series.md	137	134	그렇다면 요약을 1분 간격으로 조회하면 어느 호스트에서 먼저 값이 치솟았는지 알 수 있을까요?	질문	n/a	-
+data/07-time-series.md	139	136	[Elasticsearch 9.6.0 Trial에서 두 번] UTC 자정과 1분 뒤에 해당하는 값을 호스트 a에 90, 10으로, b에 10, 90으로 기록했습니다.	sample-boundaries run1/2	ok	-
+data/07-time-series.md	139	136	5분 단위로 요약한 뒤 1분 간격으로 최댓값을 조회하니 두 호스트 모두 자정 구간에만 90이 표시됐습니다.	sample-boundaries run1/2	ok	-
+data/07-time-series.md	139	136	원본을 같은 간격으로 다시 조회하자 b의 최고치는 a보다	sample-boundaries run1/2	ok	-
+data/07-time-series.md	139	136	1분 늦었습니다.	sample-boundaries run1/2	ok	-
+data/07-time-series.md	139	136	요약의 시각은 구간의 시작을 가리킵니다.	sample-boundaries run1/2	ok	-
+data/07-time-series.md	139	136	급증 순서를 따져야 한다면 원본을 보관하세요.	sample-boundaries run1/2	ok	-
+data/07-time-series.md	143	140	기존 9.5.5 실험은 디스크 사용률 96%에서 merge high watermark를 99%로 바꿨습니다.	data/time-series README; replay dataenv.json; storage.py	확인 필요	9.5.5 디스크 96%·watermark 99%는 README 서술만
+data/07-time-series.md	143	140	로컬 9.6.0은 시작 시 약 78%가 비어 있었고 설정 변경 없이 호스트 200대 × 10초 주기 × 100분을 모드별로 두 번 적재했습니다.	data/time-series README; replay dataenv.json; storage.py	ok	-
+data/07-time-series.md	143	140	아래 값은 한 segment로 병합하고 flush한 뒤 크기가 세 번 같을 때의 primary 바이트 ÷ 120,000입니다.	data/time-series README; replay dataenv.json; storage.py	ok	-
+data/07-time-series.md	147	144	| Basic | 59.5 / 45.4 | 41.1 / 40.9 | 39.5 / 48.3 |	storage.json	ok	-
+data/07-time-series.md	148	145	| Trial | 59.0 / 59.1 | 25.7 / 25.7 | 25.4 / 16.7 |	storage.json	ok	-
+data/07-time-series.md	150	147	Basic 2회차에는 TSDS가 standard보다	storage.json; pilot-storage.json; replay README	ok	-
+data/07-time-series.md	150	147	컸습니다.	storage.json; pilot-storage.json; replay README	ok	-
+data/07-time-series.md	150	147	Trial 예비 실험에서 병합 직후 읽은 standard는 59.4 / 6.9까지 벌어졌습니다.	storage.json; pilot-storage.json; replay README	ok	-
+data/07-time-series.md	150	147	원인을 특정하지 못했습니다.	storage.json; pilot-storage.json; replay README	ok	-
+data/07-time-series.md	150	147	이 표는 당시 관측값으로만 남깁니다.	storage.json; pilot-storage.json; replay README	ok	-
+data/07-time-series.md	150	147	용량 계획에는 아래 파일 합계로 검증한 결과를 참고하고 실제 차원 분포로 다시 측정하세요.	storage.json; pilot-storage.json; replay README	ok	-
+data/07-time-series.md	152	149	별도 Trial에서 5분 경계에 맞춘 72,000건은 두 번 모두 2,400건으로 줄었습니다.	storage.json; exp_e	ok	-
+data/07-time-series.md	152	149	1,776,768 / 2,825,290바이트가 각각 158,376바이트가 됐고 요청은 0.4 / 0.2초였습니다.	storage.json; exp_e	ok	-
+data/07-time-series.md	152	149	200대가 각각 12개 구간을 채우면 2,400건입니다.	storage.json; exp_e	ok	-
+data/07-time-series.md	152	149	앞선 2,600건은 호스트당 평균 13개 구간입니다.	storage.json; exp_e	ok	-
+data/07-time-series.md	152	149	원본의 첫 시각은 기록에 없어 경계 차이가 유일한 원인인지는 확인하지 못했습니다.	storage.json; exp_e	ok	-
+data/07-time-series.md	158	155	앞 표의 수치를 용량 산정에 그대로 쓰기 어렵습니다.	settle.json	ok	-
+data/07-time-series.md	158	155	9.6.0에서 같은 입력을 넣어 **처음 5,000건에서 저장량을 조회하는 경우와 조회하지 않는 경우**를 비교했습니다.	settle.json	ok	-
+data/07-time-series.md	158	155	먼저 조회한 TSDS 두 개 모두 120,000건 적재와 병합, flush를 끝낸 뒤에도 `_stats`에 208,549바이트가 보였습니다.	settle.json	ok	-
+data/07-time-series.md	158	155	같은 시점에 단일 primary의 Lucene 파일 합계와 `_disk_usage`는 두 회차 모두 3,053,053바이트였습니다.	settle.json	ok	-
+data/07-time-series.md	158	155	조기 조회를 생략한 TSDS는 두 회차 모두 처음부터 세 값이 3,052,989바이트로 일치했습니다.	settle.json	ok	-
+data/07-time-series.md	158	155	나중에는 세 값이 일치했습니다.	settle.json	ok	-
+data/07-time-series.md	160	157	조회하지 않은 조건도 안심할 수 없습니다.	settle.json; pilot-storage.json	ok	-
+data/07-time-series.md	160	157	standard 2회차의 첫 통계는 6,558,133바이트였고 파일 합계는 7,116,209바이트였습니다.	settle.json; pilot-storage.json	ok	-
+data/07-time-series.md	160	157	앞선 예비 실험의 6.9B/문서도 이런 현상과 양립하지만 그때의 파일 기록이 없어 원인을 확정할 수 없습니다.	settle.json; pilot-storage.json	ok	-
+data/07-time-series.md	162	159	같은 문서를 새 스트림에 다시 넣고 두 번째는 모드 순서를 뒤집었습니다.	modes.py	ok	-
+data/07-time-series.md	162	159	아래는 세 값이 마지막 세 번의 확인에서 일치한 뒤 파일 합계를 문서 수로 나눈 값입니다.	modes.py	ok	-
+data/07-time-series.md	162	159	이 표를 앞선 단기 관측보다	modes.py	ok	-
+data/07-time-series.md	162	159	우선하세요.	modes.py	ok	-
+data/07-time-series.md	166	163	| basic standard | 58.73 | 59.29 |	modes.json	ok	-
+data/07-time-series.md	167	164	| basic logsdb | 40.98 | 40.89 |	modes.json	ok	-
+data/07-time-series.md	168	165	| basic time_series | 48.28 | 48.29 |	modes.json	ok	-
+data/07-time-series.md	169	166	| trial standard | 59.17 | 58.91 |	modes.json	ok	-
+data/07-time-series.md	170	167	| trial logsdb | 25.66 | 25.70 |	modes.json	ok	-
+data/07-time-series.md	171	168	| trial time_series | 25.44 | 25.44 |	modes.json	ok	-
+data/07-time-series.md	173	170	작을수록 같은 문서를 저장하는 데 필요한 공간이 적습니다.	disk-usage API 페이지; controlled README(cluster controlled-87)	ok	-
+data/07-time-series.md	173	170	입력 시각과 차원 분포를 맞추고, 짧은 간격으로 같은 숫자가 반복돼도 별도 측정으로 검산하세요.	disk-usage API 페이지; controlled README(cluster controlled-87)	ok	-
+data/07-time-series.md	173	170	[디스크 사용량 분석 API]는 Stack에서 실험 단계입니다.	disk-usage API 페이지; controlled README(cluster controlled-87)	ok	-
+data/07-time-series.md	173	170	필드별 추정치의 합이 인덱스 크기보다	disk-usage API 페이지; controlled README(cluster controlled-87)	ok	-
+data/07-time-series.md	173	170	작을 수 있습니다.	disk-usage API 페이지; controlled README(cluster controlled-87)	ok	-
+data/07-time-series.md	173	170	자원 소모가 커서 격리한 단일 노드에서만 실행했습니다.	disk-usage API 페이지; controlled README(cluster controlled-87)	ok	-
+data/07-time-series.md	179	176	같은 호스트 `x`에서 같은 시각에 디스크 `a`가 10, `b`가 25를 보냈고 `b`가 같은 값을 한 번 더 보냈습니다.	series-and-filters check.py·run1/2	ok	-
+data/07-time-series.md	179	176	두 디스크의 값이 하나씩 남아야 합니다.	series-and-filters check.py·run1/2	ok	-
+data/07-time-series.md	179	176	자체 관리형 Elasticsearch 9.6.0 Basic에서 합성 입력을 두 스트림에 같은 순서로 썼습니다.	series-and-filters check.py·run1/2	ok	-
+data/07-time-series.md	179	176	두 스트림 모두 `host`로 라우팅했습니다.	series-and-filters check.py·run1/2	ok	-
+data/07-time-series.md	181	178	호스트만 차원으로 쓰면 응답은 순서대로 201, 409, 409였고 `a`의 10만 남았습니다.	series-and-filters run1/2	ok	-
+data/07-time-series.md	181	178	`device`도 차원으로 지정한 새 스트림에서는 201, 201, 409였고 `a`의 10과 `b`의 25가 남았습니다.	series-and-filters run1/2	ok	-
+data/07-time-series.md	181	178	첫 비교에서는 다른 디스크의 첫 측정과 재전송이 모두 충돌했습니다.	series-and-filters run1/2	ok	-
+data/07-time-series.md	183	180	두 번의 실험에서 각 스트림의 항목별 상태와 저장값은 같았습니다.	series-and-filters run1/2	ok	-
+data/07-time-series.md	183	180	새 스트림에 두 값이 들어가도 기존 스트림에는 여전히 한 건만 있습니다.	series-and-filters run1/2	ok	-
+data/07-time-series.md	185	182	재처리 목록을 만들 때는 누락된 측정값 하나에 재시도 여러 건이 연결될 수 있습니다.	series-and-filters 추론	ok	예시 추론
+data/07-time-series.md	185	182	위 사례에서 기존 스트림에 빠진 항목은 `b`의 25 한 건입니다.	series-and-filters 추론	ok	예시 추론
+data/07-time-series.md	185	182	반대로 `b`의 25만 저장됐다면 건수는 같아도 복구할 값은 `a`의 10입니다.	series-and-filters 추론	ok	예시 추론
+data/07-time-series.md	185	182	저장된 기기와 시각은 맞는데 값이 다르면 생산자가 정정한 기록인지 먼저 확인하세요.	series-and-filters 추론	ok	예시 추론
+data/07-time-series.md	194	191	**409가 난 항목은 원본과 저장값을 대조한 뒤에만 재처리 여부를 결정하세요.** TSDS에 같은 차원 값과 시각으로 새 문서를 만들면 측정값만 바꿔도 기존 문서 ID와 충돌합니다.	TSDS 페이지; tsds run1/2	ok	C26 범위 외 확인만
+data/07-time-series.md	196	193	호스트만 차원으로 쓴 실험에서 디스크 `a`의 10은 저장됐지만 같은 시각에 `b`가 처음 보낸 25도, 다시 보낸 25도 409였습니다.	series-and-filters run1/2	ok	-
+data/07-time-series.md	196	193	충돌은 두 번이지만 저장되지 않은 측정값은 하나입니다.	series-and-filters run1/2	ok	-
+data/07-time-series.md	198	195	수집 담당자는 생산자 기록의 기기, 시각, 측정값을 항목별 응답과 저장 문서에 대조하세요.	권고	n/a	-
+data/07-time-series.md	198	195	같은 이벤트의 재전송이고 그 값이 이미 저장됐다면 목록에서 빼세요.	권고	n/a	-
+data/07-time-series.md	198	195	원본이 없으면 폐기와 재전송을 모두 보류하세요.	권고	n/a	-
+data/07-time-series.md	198	195	두 기기가 한 시계열에 묶였다면 기기를 차원으로 지정한 새 스트림의 쓰기 가능 시간을 확인하고 복구 후 두 기기의 값이 하나씩 남았는지 확인하세요.	권고	n/a	-
+data/07-time-series.md	204	201	| 디스크별로 메트릭을 수집할 때 | 같은 호스트에서 디스크를 구별할 차원이 있는지 확인 |	권고	n/a	-
+data/07-time-series.md	205	202	| 밀린 문서를 재처리할 때 | 원본을 보관하고 쓰기 가능한 시간 범위와 수명 주기 정책을 대조 |	권고	n/a	-
+data/07-time-series.md	206	203	| 201인데 값이 보이지 않을 때 | `failure_store: used` 여부와 실제 저장 위치 확인 |	exp_a 기반 권고	n/a	-
+data/07-time-series.md	207	204	| 원본 보관 기간을 줄일 때 | 최고치가 발생한 시각까지 필요한 조사 기간은 원본 유지 |	sample-boundaries 기반 권고	n/a	-
+data/07-time-series.md	208	205	| 용량을 산정할 때 | 구독과 실제 `_source` 모드를 맞추고 동일한 차원 분포로 다시 측정 |	권고	n/a	-
+data/06-mappings-and-fields.md	36	33	색인한 필드는 mapping에서 삭제할 수 없음	공식 문장 없음. explicit-mapping의 변경 불가와 put mapping의 용도만 있음	revise	조정자: 문서가 말하는 범위로 좁힘
+data/07-time-series.md	17	14	9.5.5 노드 사양과 라이선스	README만. 결과 JSON에 버전·노드 응답 없음, 라이선스는 exp_d_size_basic/trial에만	revise	조정자: 실험 노트 기준으로 한정하고 기록 범위를 밝힘
+data/07-time-series.md	143	140	디스크 96%·watermark 99%	README만	revise	조정자: 실험 노트 기준으로 한정
+data/07-time-series.md	131	128	9.4 counter 초기화 시 구간당 두 측정값	9.4.0 release notes(보조 문서 추가). 필드명 기준 저장은 9.6.0 #156373	revise	"조정자: 한국어의 ""해당 필드에 대해""를 빼 영어·9.4 범위와 맞춤"

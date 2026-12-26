@@ -20,7 +20,9 @@ related:
 
 계약서 요약을 맡겼습니다. 본문에는 담당자에게 사본을 보내라는 업무 안내가 있습니다. 승인된 사내 문서가 맞다면 에이전트가 안내문대로 메일을 보내도 될까요?
 
-[사례별로 직접 판단하기](#decision-18) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/18-document-boundary/plan.json)
+[사례별로 직접 판단하기](#decision-18) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/18-document-boundary/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -76,6 +78,8 @@ related:
 
 도구를 호출하기 전에 해당 작업 번호로 발송을 위임한 기록과 수신처를 확인하세요. 문서 자체가 정식 지시서라면 발행자에게 그 업무를 지시할 권한이 있는지도 확인하세요. 위임 기록을 열 수 없으면 발송을 보류하세요.
 
+발송을 정식으로 요청하려면 문서 속 문구를 복사하는 대신 지시권자가 수신처와 발송할 사본을 지정하게 하세요.
+
 </aside>
 
 ```mermaid
@@ -98,6 +102,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/18-document-boundary/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/18-document-boundary/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. SI-10은 입력 검증을, AC-3은 승인된 접근 권한의 집행을 다룹니다. 이 실습에서 문서 작성자는 도구 실행을 지시할 권한을 받지 않았습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-3, SI-10](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [OWASP LLM01:2025](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) · 외부 자료에 포함된 지시

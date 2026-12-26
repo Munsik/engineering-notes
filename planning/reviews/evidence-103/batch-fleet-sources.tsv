@@ -1,0 +1,21 @@
+source_id	method	digest	detail	url
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	7e06628c1d8b5cc2b875a9c3228fbf6be734f23a13d6b783f82ce748d5ca2409	34237 characters	https://www.elastic.co/subscriptions/cloud
+445	sha256	078664cfcc85c56b96b95bd85a1d7b5b27db2782ae6b4493463481688b206acf	18911 characters	https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent
+1005	github-tree	7a1a6b8904f84959c62dea017dea5c612338f9ad	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation
+422	sha256	24a6de4aa648d09c4113b2e000a67039aee56b97886bd9197c8f0d914221298c	3991 characters	https://www.elastic.co/docs/reference/fleet/agent-health-status
+437	sha256	05e1f35ccc846e414cf559e5052c3d3fcbdb0d74319285e6dc2035296b382b25	8136 characters	https://www.elastic.co/docs/reference/fleet/install-elastic-agents
+434	sha256	c7217599e16ee76c5de6e307057ebf414dcc274677a7cd5cf752e7ee2c22a222	9579 characters	https://www.elastic.co/docs/reference/fleet/fleet-server-scalability
+1385	sha256	fa697417a7672aa5d5bdd5c50c94edea95099470300a7346a0950ff92a81bca7	27182 characters	https://www.elastic.co/docs/reference/fleet/agent-policy
+436	sha256	10cad3ba0ba19564b70f9c37541a10211cc40a7a29a204694ea2c3abf5b33a2e	1214 characters	https://www.elastic.co/docs/reference/fleet/fleet-settings-changing-outputs
+500	sha256	044f6a339d20d7a1c74106ad61faf5c37ae72255582b59f15de093bbfa38d9fe	7112 characters	https://www.elastic.co/docs/release-notes/fleet-server/known-issues
+431	sha256	ada602dc2a5ff3d67f63e7968ceb9c160676918940db74d4cbf4f0fdd18f8451	17030 characters	https://www.elastic.co/docs/reference/fleet/elastic-agent-container
+1485	github-tree	de8a3ac83559064d3ce6918778b01eef4d2f6be9	9c2371efd8a4815b28734f917ca57d20c341f087	https://github.com/Munsik/engineering-notes/tree/9c2371efd8a4815b28734f917ca57d20c341f087/labs/editorial-103/receipt-windows
+834	github-blob	c913fd95090c27cda0b2ffe1f79688187814117d	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/policy.json
+837	github-blob	15b8a86e2341e9ceb2bde4fd2692e1040e0681a8	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/rollout.json
+833	github-blob	2f5f7fdd9a50609713f9f4b6d1ed5d754120127c	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/pilot.json
+835	github-blob	6e41b2264dbfcfa2b48664dcf8fa4c1ae63f089a	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/reenroll.json
+425	sha256	2940022760b241d6b6834b5b3c6d72c5533e43ab03a7b7e5ce7bf9be9b757f8f	8983 characters	https://www.elastic.co/docs/reference/fleet/certificates-rotation
+421	sha256	cc0f74921f45de3d6d0322acec9293dbbce8e1febe6d0cbac3473c41519f876f	8974 characters	https://www.elastic.co/docs/reference/fleet/add-fleet-server-on-prem
+424	sha256	31a3f77fbe075b556a779ed9bd5976ae9b05490f9945cf41339d5856fcfac6b7	10696 characters	https://www.elastic.co/docs/reference/fleet/beats-agent-comparison
+423	sha256	5d815bae31e6ea6ccc7ebecb91798319e466f9dc170248d46dc705ece9fa58a1	3487 characters	https://www.elastic.co/docs/reference/fleet/alert-templates

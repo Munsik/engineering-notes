@@ -1,199 +1,113 @@
 ---
 title: "Troubleshooting slow searches and indexing in Elasticsearch"
 description: "Isolate the slowdown to a cluster, node or request. Compare hot threads, thread pool queues and running tasks from the same time window."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: c6f6e02dac0ace9e0a31454c4f93c9346f1e7dc9
 sidebar:
   label: 05. Slow cluster
   order: 5
 ---
 
-A report that "dashboards have been slow since yesterday" usually has several causes mixed together. CPU may be short, writes may have piled onto one node, or one user's query may be holding every thread. Sometimes the cluster is fine and the client is holding on to dead connections.
-Changing settings before working out the scope hides the cause. So first split the scope, then check the places that matter for each one.
+A dashboard slows down, yet average cluster CPU is low and the search queue is empty when you check. How can you tell whether requests waited or a single node rejected work during the slowdown?
 
-:::note[Scope]
-- Elasticsearch 9.x. The official documentation and Elasticsearch source were rechecked in November 2026. Where features went GA in different versions, the text says so.
-- The commands are in [`labs/operations/slow-cluster.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/slow-cluster.console).
-- The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. Because the lab is shared, requests that change cluster settings were sent with `null` instead of a value, to check only that the setting names are accepted.
+:::note[Scope and prerequisites]
+Checked on December 20, 2026 for self-managed Elasticsearch 9.x. We ran [eight inspection requests](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/slow-cluster.console) in an [isolated 9.6.0 Basic lab](https://github.com/Munsik/engineering-notes/tree/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst). Security was disabled, so the results do not establish production account privileges. Feature status is listed below.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Start with the scope
 
-This is the order I use. Once an earlier step narrows the scope, go straight to the section for it.
+Open [Inspect](https://www.elastic.co/docs/explore-analyze/dashboards/using) on the slow panel. Record the target indices, time range and request. If the same search is slow on its own, investigate [search and indexing load](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance). If it runs quickly but the page lags, check [Kibana traffic and response processing](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-traffic-scaling-considerations) too. Search [`took`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) measures time from receipt at the coordinating node until the response is ready to send. It includes search pool queue time but excludes response serialization and delivery to the client.
 
 ```mermaid
 flowchart TD
-    A["Slowness reported"] --> B{"Are CPU and queues high on all nodes?"}
-    B -- "Yes" --> C["Not enough resources for the throughput<br/>or a heavy job across the whole cluster"]
-    B -- "Only some nodes" --> D["Hot spotting<br/>hardware differences, shard placement"]
-    B -- "No" --> E{"Are only certain requests slow?"}
-    E -- "Yes" --> F["Find the slow requests<br/>tasks, query log, slow log, profile"]
-    E -- "No" --> G{"Cluster metrics normal, but<br/>clients slow or disconnected?"}
-    G -- "Yes" --> H["Client connections<br/>timeouts, connection reuse, keepalive"]
-    G -- "No" --> I["Cluster task backlog<br/>pending tasks"]
+    A["CPU and queues by node in the same interval"] --> B{"Where was the load?"}
+    B -->|All nodes| C["Check common requests and changes in throughput"]
+    B -->|Some nodes| D["Compare shard placement and work per node"]
+    B -->|No visible spike| E["Compare rejection deltas with request logs"]
+    E --> F["Compare client and server timings"]
 ```
-
-Commands for the first call:
 
 ```console
-GET _cat/nodes?v&s=cpu:desc&h=name,node.role,master,cpu,load_1m,load_5m,heap.percent,available_processors
-GET _cat/thread_pool/search,write?v&s=n,nn&h=n,nn,a,q,r,c
-GET _cat/pending_tasks?v
+GET _cat/nodes?format=json&s=cpu:desc&h=name,node.role,cpu,heap.percent,available_processors
+GET _cat/thread_pool/search,write,write_coordination?format=json&h=node_name,name,active,queue,rejected,completed
+GET _cluster/pending_tasks
 ```
 
-- The `available_processors` column is GA from Stack 9.3 ([High CPU usage](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage)). If nodes in the same tier show different values, align the hardware first.
-- `cpu` in `cat nodes` is a point-in-time value, and thread pool `rejected` and `completed` are cumulative since the node started. Do not look only once. Check at least twice, a few minutes apart ([Task queue backlog](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)).
-- The official documentation recommends investigating when CPU stays above 95% for a long time. It also says load average divided by the processor count is not enough on its own and should be read together with response times (the same High CPU usage page).
+The [node list](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes) shows logical processors available to the JVM in `available_processors`. The [CPU guide](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage) marks this column for 9.3 and later. Omit it on earlier releases. Elastic recommends investigating sustained CPU above 95%. Investigate below that level too if queuing and user latency rise together.
 
-## When CPU is high: hot threads
+## When CPU is high
 
-`GET _nodes/hot_threads` shows stack traces of the Java threads that used the most CPU over a period (500ms by default). It does not map directly to a task, but it tells you what the node is spending time on.
-
-```console
-GET _nodes/hot_threads?threads=5
-GET _nodes/<node_name>/hot_threads?threads=10&interval=1s
-```
-
-These names in a stack trace hint at what is running ([High CPU usage](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage)).
-
-| In the stack trace | Meaning |
-| --- | --- |
-| `org.elasticsearch.action.search`, `org.elasticsearch.search` | Search |
-| `org.elasticsearch.xpack.esql` | ES\|QL |
-| `org.elasticsearch.index.fielddata.ordinals.GlobalOrdinalsBuilder.build` | Building global ordinals (first keyword aggregation, right after a refresh) |
-| `org.elasticsearch.ingest.Pipeline`, `org.elasticsearch.grok` | Ingest pipelines, grok |
-| `org.elasticsearch.cluster.metadata.Metadata.findAliases` | Alias resolution (with a very large number of aliases or indices) |
-| `org.elasticsearch.common.regex` | Regular expressions |
-
-Thread names are clues too. `[search]` is search, `[write]` is indexing, and `[management]` is management work such as collecting stats. If you take it again a few minutes later and the same stack trace keeps appearing, that work is not making progress (same page).
-
-High CPU is often caused by GC. If hot threads shows a large `other` CPU share or the GC log shows long GCs in a row, go to [heap pressure in 03](../03-node-failure-triage/#narrowing-down-heap-pressure).
+Use [`GET _nodes/hot_threads?threads=5`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-hot-threads) to sample the stacks of busy threads. The default interval is 500 ms. In the [stack traces](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage), look for `org.elasticsearch.search` for search work, `GlobalOrdinalsBuilder.build` for global ordinals and `org.elasticsearch.ingest.Pipeline` for ingest processing. A recurring stack alone cannot prove that one task has stalled. Record task IDs and elapsed time. Follow up with [heap checks](../01-daily-checks/) if garbage collection (GC) took unusually long.
 
 ## Thread pools and rejections
 
-Requests run in thread pools. When every thread is busy, requests wait in a queue, and when the queue is full they are rejected with 429 `es_rejected_execution_exception` ([Rejected requests](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests)).
+For each [thread pool](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-thread-pool), `active` and `queue` show running and waiting tasks at collection time. The [counters](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog) `rejected` and `completed` accumulate since node startup. Subtract the starting reading from the ending reading for the same node and pool. Split intervals at restarts. Check the error type for [HTTP 429](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests) even when rejections rise. A memory circuit breaker can also return 429.
 
-Default sizes in 9.x. `P` is the number of processors allocated to the node.
+Calculate [default sizes](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings) from the allocated processor count `P` in [node info](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-info). Both [earlier 9.6.0 trial-license nodes](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts) reported `P=2`.
 
-| Pool | Size | Queue | Notes |
+| Pool | Default threads | Default queue and exceptions | Observed on each node |
 | --- | --- | --- | --- |
-| `search` | `P × 3 / 2 + 1` | size × 1000 | Up to 8.x the queue was fixed at 1000 |
-| `write` | `P` | `max(10000, P × 750)` | Fixed at 10000 up to 9.1. Up to 9.0, bulk also ran in this pool |
-| `write_coordination` | `P` | 10000 | From 9.1. Coordinates bulk requests |
-| `management` | Up to 5 (scaling) | - | Management work such as collecting stats and status queries |
+| `search` | ⌊3P/2⌋ + 1 | 1,000 times the thread count in 9.x | 4 threads, 4,000 slots |
+| `write` | P | 10,000 through 9.1, then the larger of 10,000 and 750P | 2 threads, 10,000 slots |
+| `write_coordination` | P | 10,000 slots for bulk coordination from 9.1. In 9.0 write handled it | 2 threads, 10,000 slots |
 
-Source: [Thread pool settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings). The same values were also checked in the 9.0 and 9.5 source (`DefaultBuiltInExecutorBuilders.java`).
+For sustained queues, look for long-running work. For recurring spikes, stagger submissions and see whether both successful request latency and the rejection rate fall. Test the same workload before increasing queue capacity.
 
-A bigger queue does not make rejections go away. It only means more requests wait, so responses get slower and heap use goes up. The official documentation also says to change thread pool sizes only after load testing ([Task queue backlog](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)).
+### Rejections with an empty queue
 
-If `queue` stays high, there is long-running or CPU-heavy work. If it spikes briefly, requests are arriving in bursts. Handle the first with the task checks below, and the second by spreading requests out (same page).
+We limited a fresh 9.6.0 Basic node to one search thread and four queue slots. We indexed 30,000 synthetic documents on one primary shard and warmed up five times with the same sum aggregation and the request cache off. Each trial started on a new node. We sent ten requests serially, ten in parallel, then ten serially again. The queue was empty immediately before and after every batch.
+
+| New trial | Initial serial 429s | Parallel 429s | Final serial 429s | Cumulative search pool rejections |
+| --- | --- | --- | --- | --- |
+| [Trial 1](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/raw/run1.jsonl) | 0/10 | 6/10 | 0/10 | 0 → 0 → 6 → 6 |
+| [Trial 2](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/raw/run2.jsonl) | 0/10 | 6/10 | 0/10 | 0 → 0 → 6 → 6 |
+
+In each parallel batch five requests were rejected in the query phase and one in fetch. Rejection counts differed by zero between trials. The cumulative count stayed at six during the final serial batch, with no new rejections. Empty queues at both boundaries cannot rule out waiting during the batch. This test cannot establish safe production concurrency. [Key takeaway](#key-takeaway)
 
 ## Finding long-running tasks
 
 ```console
-GET _tasks?detailed=true&human=true&group_by=none&actions=indices:data/read/search*,indices:data/read/esql*
-GET _tasks?detailed=true&human=true&actions=indices:*write*
+GET _tasks?detailed=true&group_by=none&actions=indices:data/read/search*,indices:data/read/esql*
+GET _tasks?detailed=true&group_by=none&actions=indices:*write*
 ```
 
-- Look for tasks with a large `running_time_in_nanos`. This is elapsed time, not CPU time.
-- `description` contains the target indices and the query body. For ES|QL, the query string appears as is.
-- `indices:*search*` only catches Query DSL and async search, not ES|QL, EQL or SQL. Specify the actions separately, as above ([Find and cancel long-running queries](https://www.elastic.co/docs/reference/query-languages/query-task-management)).
-- If the caller set an `X-Opaque-Id` header, `headers` shows where the request came from. Kibana puts screen information in this header.
-
-How to cancel them, and the settings that stop running queries, are covered in [06](../06-expensive-queries/).
+The [list tasks API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list) is experimental. [Inspecting running queries](https://www.elastic.co/docs/reference/query-languages/query-task-management) requires the cluster `monitor` privilege. The first request selects ordinary searches and ES|QL. Add separate filters for EQL, SQL and other families. Read `running_time_in_nanos` as elapsed nanoseconds since task start, distinct from CPU time. When available, match the `description` and caller-supplied `X-Opaque-Id` to the target and origin. Short tasks can finish between polls. Check [the impact of cancellation](../06-expensive-queries/) first.
 
 ## When cluster tasks pile up
 
-`GET _cat/pending_tasks` lists cluster state changes the master has not processed yet. They can pile up while the cluster is unstable, but if they keep piling up at normal times, there is a problem with settings or request patterns ([Task queue backlog](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)).
-
-| Task that piles up | Common cause |
-| --- | --- |
-| `ilm-` | ILM runs every 10 minutes by default (`indices.lifecycle.poll_interval`). If these keep appearing, the interval was lowered, or there are too many indices for the master heap |
-| `put-mapping` | Dynamic mapping keeps creating new fields. See [mapping explosion in 07](../07-unstable-cluster/#when-the-cluster-state-is-large) |
-| `shard-started` | Recovery in progress. Check whether `cluster.routing.allocation.*` was changed |
+[`GET _cluster/pending_tasks`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-pending-tasks) shows cluster state updates. Inspect these separately from queued searches. For [backlogged tasks](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog), compare repeated `put-mapping` entries with new fields and `shard-started` entries with recovery progress. For index lifecycle management (ILM), compare the actual poll interval with the [ten-minute default](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-lifecycle-management-settings). Task names alone cannot establish cause.
 
 ## When only some nodes are slow: hot spotting
 
-If only a few nodes in the same tier keep high CPU, heap or disk, that is hot spotting. The official documentation says to treat it as a problem if it lasts more than 30 seconds or keeps coming back ([Hot spotting](https://www.elastic.co/docs/troubleshoot/elasticsearch/hotspotting)).
-
-| Cause | How to check |
-| --- | --- |
-| Different hardware (CPU, disk, network, other processes on the same host) | `GET _cat/nodes?v&s=name&h=name,node.role,disk.total,heap.max,available_processors` |
-| Uneven shard count or size | `GET _cat/allocation?v&s=node&h=node,shards,disk.percent,disk.indices,disk.used` |
-| Shards of write-heavy indices concentrated on a few nodes | `GET _cat/thread_pool/write,search?v&s=n,nn&h=n,nn,q,a,r,c` |
-| A restarted node received many new shards after a rollover | Shard counts in `cat allocation`, `cat recovery` |
-
-For write hot spotting the official documentation recommends two things: match the primary and replica count of write-heavy indices to the number of indexing nodes, and cap the shards per node with `index.routing.allocation.total_shards_per_node` (same page). Measurements and the diagnosis order are in [Data 04](../../data/04-shards-and-bulk/#when-writes-pile-onto-one-shard-or-node).
-
-If `total_shards_per_node` is set too tight, the shards have nowhere to go when a node leaves, and the cluster turns yellow or red. Work out the value from the number of nodes that remain.
+To investigate [hot spotting](https://www.elastic.co/docs/troubleshoot/elasticsearch/hotspotting), look for recurring spikes or sustained high CPU, heap or disk use within a tier. The guide gives 30 seconds as an example. Compare [allocation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-allocation) with write queues and check for [concentrated writes](../../data/04-shards-and-bulk/). Before setting a [per-index shard cap per node](https://www.elastic.co/docs/reference/elasticsearch/index-settings/total-shards-per-node), calculate whether all copies would fit on the remaining nodes after a failure.
 
 ## Recording slow requests
 
-If nobody was watching during the incident, you need records to look at later. The tools differ by version.
+| Question | Tool and scope |
+| --- | --- |
+| How long did each shard spend on query and fetch, or each document on indexing? | [Slow logs](https://www.elastic.co/docs/reference/elasticsearch/index-settings/slow-log) are generally available. Per-index thresholds default to `-1`, disabling logging. |
+| How long did a query take inside Elasticsearch? | [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs) entered preview in Stack 9.4 and is generally available from 9.6. It is unavailable on Serverless and requires version 4.2 or later on ECE. Records may be dropped under load. |
+| Which threads were busy during a search? | The [search task watchdog](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/search-settings) is generally available from 9.4 and off by default. Both data and coordinating node thresholds default to three seconds. The coordinator logs only when no shard child requests remain outstanding. |
+| Which queries are still running? | [Kibana Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity) is in preview from Stack 9.4. Viewing requires cluster monitor and read access to that feature. |
 
-| Tool | Status | What it records |
-| --- | --- | --- |
-| Search slow log | GA | Per-shard query and fetch phase time. Set per index. Off by default (`-1`) |
-| Indexing slow log | GA | Per-document indexing time. The only option on the indexing side |
-| Query logging | Preview from Stack 9.4 | Total time of Query DSL, ES\|QL, EQL and SQL requests. `*_querylog.json` on the coordinating node |
-| Search task watchdog | GA from Stack 9.4 | Writes hot threads to the log while a long-running search is in progress. Off by default |
-| Query activity (Kibana) | Preview from Stack 9.4 | List of running queries, with cancellation |
+**What does `-1` mean for query logs?** The [documentation](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs) gives 0 as the default for `elasticsearch.querylog.threshold`. The [first](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/settings/run1.jsonl) and [second](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/settings/run2.jsonl) 9.6.0 Basic nodes both reported `-1`. The [default declaration](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/common/logging/activity/QueryLogger.java) and [duration check](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/common/logging/activity/ActivityLogger.java) for this version show that once logging is enabled, neither zero nor a negative threshold filters by duration. Logging itself is off by default.
 
-Sources: [Slow log settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/slow-log), [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs), [Search task watchdog settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/search-settings#search-task-watchdog-settings), [Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity). The setting names and defaults for the watchdog and query logging were also checked in the 9.5 source (`SearchTaskWatchdog.java`, `QueryLogging.java`).
+In a separate experiment we enabled query logging with a two-second threshold. Clearing the override restored `-1` in both runs. We checked settings only. Log delivery remains untested. Logs can contain query text and user details. Set access and retention limits first and restore the prior settings after the investigation.
 
-The slow log records only time spent on the shard. Time the request waited on the coordinating node and time spent gathering results from several shards are not included. The official documentation also recommends moving search to query logging. Use the slow log on versions before 9.4, or when a preview feature is hard to justify in production.
-
-```console
-PUT logs-app-*/_settings
-{
-  "index.search.slowlog.threshold.query.warn": "5s",
-  "index.search.slowlog.threshold.query.info": "2s",
-  "index.search.slowlog.threshold.fetch.warn": "1s",
-  "index.search.slowlog.include.user": true
-}
-
-PUT _cluster/settings
-{
-  "persistent": {
-    "elasticsearch.querylog.enabled": true,
-    "elasticsearch.querylog.threshold": "2s"
-  }
-}
-
-PUT _cluster/settings
-{
-  "persistent": {
-    "search.task_watchdog.enabled": true
-  }
-}
-```
-
-- Slow log settings applied to a data stream with `_settings` reach only the current backing indices. To keep them after rollover, add them to the index template settings too.
-- The default query logging `threshold` is 0, which records every query. Always set a value when you turn it on. Records beyond what it can process may be dropped (Query logging page).
-- The watchdog threshold is 3 seconds by default on both coordinating and data nodes (`search.task_watchdog.coordinator_threshold`, `data_node_threshold`). Hot threads in the log are gzip-compressed and base64-encoded. Decode them with `base64 --decode | gzip --decompress`.
-- To look at one query in detail, run it again with `"profile": true` or use Search Profiler in Kibana. Profiling slows only that request, so during business hours run it on a smaller scope.
+For one search use the [Profile API](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-profile) or [Kibana Search Profiler](https://www.elastic.co/docs/explore-analyze/query-filter/tools/search-profiler). The [self-managed subscription matrix](https://www.elastic.co/subscriptions) includes Query profiler in Basic. Profiling adds overhead and omits network time, queue time and response merging on the coordinator. Use it to isolate costly operations in a test environment.
 
 ## When the cluster is healthy but clients are slow
 
-If cluster metrics look normal but the application gets timeouts or connection errors, look at the client and the network in between.
+The [search body timeout](https://www.elastic.co/docs/solutions/search/the-search-api) starts with the query phase on each shard. It cannot guarantee an overall deadline. Check `timed_out` and failed shards on partial responses. Elasticsearch cancels the search when the HTTP connection closes. Before retrying, verify that the client closes the connection when it stops waiting and check whether the original task is still running.
 
-**Searches keep running after a timeout.** A client timeout only means the client stops waiting. Elasticsearch cancels a search automatically only when the HTTP connection closes. The official documentation recommends configuring clients to close the HTTP connection when a request is aborted or times out ([Search cancellation](https://www.elastic.co/docs/solutions/search/the-search-api#global-search-cancellation)). Retrying the same request without closing the connection stacks the same search on the cluster.
+If only reused idle connections fail, compare with fresh connections. Check the idle timeout on intermediate devices and whether probes reset it. The [Linux default](https://docs.kernel.org/networking/ip-sysctl.html) is 7,200 seconds to the first probe when TCP keepalive is enabled without an override. In [Elasticsearch HTTP settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings), `http.tcp.keep_idle` controls the initial delay and `http.tcp.keep_interval` the subsequent interval. On Linux and macOS each explicit value is capped at 300 seconds. If the device ignores probes, test retiring idle pooled connections before the deadline.
 
-**The search API `timeout` is per shard.** `timeout` in the request body applies to the query phase on each shard. When it is exceeded, you get the partial results gathered so far and `"timed_out": true`. It does not cap the total request time ([Search timeout](https://www.elastic.co/docs/solutions/search/the-search-api#search-timeout)).
+<span id="which-signals-changed-as-search-load-rose"></span>
 
-**Connection errors only at quiet times.** If things are fine during the day but the first request fails at night or on weekends, suspect the idle timeout of a device in between (firewall, NAT, load balancer). The device has already closed a connection left in the connection pool, the client does not know, sends a request on it and gets an RST or a timeout.
+## Signals under increasing search load
 
-| Check | What to look at |
-| --- | --- |
-| Idle timeout of devices in between | Ask the team that runs them for the value |
-| When OS keepalive starts | `sysctl net.ipv4.tcp_keepalive_time`. The Linux default is 7200 seconds, longer than most devices' idle timeout |
-| Elasticsearch HTTP keepalive | `http.tcp.keep_idle`, `http.tcp.keep_interval`. They follow the OS values by default and cannot exceed 300 seconds. Static settings, so a restart is needed |
-| Client connection pool | An option to close idle connections before the device timeout, and retrying on another node on failure |
-
-Source: [Networking settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings). With keepalive shorter than the device idle timeout, the device does not cut a connection while it is alive. Transport connections between nodes cut for the same reason make the cluster unstable. That case is covered in [07](../07-unstable-cluster/#when-connections-are-cut-from-outside).
-
-## Which signals changed as search load rose?
-
-On December 18, 2026, three Elasticsearch 9.6.0 nodes shared two vCPUs on Rancher Desktop. Each request ran the same scripted aggregation over 30,000 documents on one shard. We disabled the request cache and warmed up five times. We deliberately limited search to one thread and four queue slots, alternating one and ten clients for two six-second runs each. Each client waited 40 ms after a response.
+The [December 18, 2026 experiment](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks) used a different setup from the ten-request batches above. The [original runner](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/load.py) placed one primary on n2 in a [three-node 9.6.0 cluster](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/cluster.py) sharing two vCPUs. It used one search thread and four queue slots, the same 30,000 synthetic documents and scripted aggregation, five warm-ups and no request cache. One and ten clients alternated for two six-second submission windows each. Each client waited 40 ms after a response before submitting again.
 
 | Concurrent clients | Rejected / total | Successful request p95 | Data node CPU | GC time delta |
 | --- | --- | --- | --- | --- |
@@ -202,35 +116,23 @@ On December 18, 2026, three Elasticsearch 9.6.0 nodes shared two vCPUs on Ranche
 | 1, run 2 | 0 / 83 | 32.92 ms | 33.04% | 13 ms |
 | 10, run 2 | 360 / 687 | 103.54 ms | 102.82% | 9 ms |
 
-Sort successful round trips and take the one-based rank ceiling(0.95 × count) for p95. Including fast 429s can hide how long it took to get results. CPU is the increase in process CPU time on the shard host divided by elapsed time, with one core at 100%. GC time sums collection time deltas across collectors.
+From the [request records](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/load.json), divide HTTP 429s by all attempts for the rejection rate. For successful p95, sort HTTP 200 round trips and take the one-based rank obtained by rounding 95% of the success count up. With ten clients the denominators were 314 and 327. Higher p95 means slower tail responses. With frequent rejections the successful requests alone cannot describe user experience.
 
-At ten clients the queue reached four in both runs. Increases in [search rejections](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests) matched the HTTP 429 counts. Rejection rates were 52.50% and 52.40%. Successful p95 differed by 9.50 ms between those runs, yet GC time fell relative to the lighter load. Limit concurrency and reduce aggregation cost before adding heap, then repeat the load. These deliberately small queues cannot establish capacity under default settings.
-
-[Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [load.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/load.py) · [load.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/load.json)
+CPU is the increase in n2 process CPU time divided by elapsed observation time, including the drain period. One core equals 100%. GC sums collection time deltas across collectors in the same window. At ten clients the queue reached four in both rounds and rejection rates were 52.50% and 52.40%. Successful p95 differed by 9.50 ms. Both runs recorded less GC time than their lighter counterparts. Try reducing concurrency and compare again. These results cannot establish capacity under default settings. [Key takeaway](#key-takeaway)
 
 ## Decision guide
 
-| Situation | First step |
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Start with the node whose search queue grew during the slowdown.**
+
+A low cluster average can hide one busy node. Compare its hot threads and running tasks from the same interval. If a request recurs, trace it to the caller.
+
+</aside>
+
+| Observation | Next check |
 | --- | --- |
-| High CPU on all nodes | Use hot threads to see what it is. If it is not a heavy job, there are not enough nodes for the throughput |
-| High on only a few nodes | Hardware, shard placement, shard count of write indices |
-| `search` queue stays high | Find and cancel long-running search tasks, then apply the protection settings in [06](../06-expensive-queries/) |
-| `write` rejections | Bulk size and concurrency, hot spotting. Growing the queue comes last |
-| Pending tasks keep piling up | `put-mapping` means growing fields, `ilm-` means the poll interval and index count |
-| Cluster healthy, only clients see errors | Client timeout handling, connection pools, idle timeouts of devices in between |
-| The cause was never found | Turn on query logging or the slow log, and the watchdog, for next time |
-
-## References
-
-- [High CPU usage](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage)
-- [Task queue backlog](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)
-- [Rejected requests](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests)
-- [Thread pool settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings)
-- [Find and cancel long-running queries](https://www.elastic.co/docs/reference/query-languages/query-task-management)
-- [Hot spotting](https://www.elastic.co/docs/troubleshoot/elasticsearch/hotspotting)
-- [Slow log settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/slow-log)
-- [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs)
-- [Search task watchdog settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/search-settings)
-- [Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity)
-- [Search cancellation](https://www.elastic.co/docs/solutions/search/the-search-api)
-- [Networking settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings)
+| Rejections rose but the queue is empty | Check error types and submission times |
+| Only a few nodes are busy | Compare shard placement and workload by node |
+| Server time is short but the user waited | Compare client timings, connection reuse and panel requests |

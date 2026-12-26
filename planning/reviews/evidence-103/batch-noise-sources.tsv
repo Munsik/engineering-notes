@@ -1,0 +1,24 @@
+source_id	method	digest	detail	url
+566	sha256	3748563fa6e204a5c426a64442b9bd3befcbb7ad2abb0761e4ed7d97e3675c89	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	8898c1b1b34a6efab7c25da1f02cf853a9d23f162f2f52ba2a8890a3d45b3688	34237 characters	https://www.elastic.co/subscriptions/cloud
+1015	github-tree	7b2bc245f1745d5dadaff9d871fdc0db81e59fc9	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96
+1492	github-tree	559203c7b09e9d4bd0f01a049afe722feb0a4d81	6c4a0ae51f507f5166fdb469d1111cc998490357	https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/editorial-103/vector-and-exclusions
+147	sha256	73a32375871c6fb4e66f98aa48e220eb03d800090ce339738f04832f7227ad79	88426 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job
+883	github-blob	9bedb0950579d5893c7ddd8f3094fcfb144d8214	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json
+887	github-blob	6a1288bfa889ed5ac5149547459f09dddc62735d	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-ml.json
+82	sha256	12a233bc7f02d44515f8c61c8271cf1d0328be8cbec9cadd67513c1d610b8dd0	1723 characters	https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json
+84	sha256	08898a5be484e6ef505aaf2853d62774db9876cb9ab86db088ad25d15c5a293e	1365 characters	https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/security_network/ml/dns_tunneling_ea.json
+292	sha256	6bca979df9c471de3f3eb833294fbf6274d21abaf02c4a192f4eaca59bc17905	665 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-detector-custom-rules
+151	sha256	d9aeec9c291e3d41d13a1439d5b6eccccb0a086a20a57be0bf9c734cf1a3c9ad	68999 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job
+144	sha256	c27b4cc01c30585c030add49d33ebb2912c68637db17fdcbb954b8d2c9a041a2	2194 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events
+521	sha256	8d599648a669ec74c21cf46baee47ee80d7f633203f691a55d23b2c9c59632dc	4658 characters	https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/optimizing-anomaly-results
+283	sha256	4e1b14387d6130589365ccd625567238b6f52beeb7b87ca0bbeca12698a3fee2	2775 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-dst-calendars
+112	sha256	7fa74559b1cf6efe006a5d6e76884e39dd59075a750c877c33fdc48d0890920e	3925 characters	https://www.elastic.co/blog/daylight-saving-time-calendar-elasticsearch
+300	sha256	1a3a1dd48e018b7c488fbb1702ae220ffb0508da9874ee37961ab1216fce2bf7	14167 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-limitations
+285	sha256	df0c680c1d398f5844d80ef50db7bd785293888bf5f2703f310c9b41b34fed70	27890 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs
+1493	sha256	9b38ee089ac71cbc96c97a10a1afd508aa41a26c10d95e6e60871ca628a9f783	767 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-filter
+145	sha256	d3119173925d547d971c684a1872fbba41bdaf557a27e1b5ac0b0ee04b0a5366	757 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-calendar-job
+468	sha256	da26f773f2fc6ea17d2e1d90b58526f55963084604a286dc967243d8be6128cd	4548 characters	https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions
+290	sha256	03556f0682949d134d9032ca00a7b15e5560aa4f3536e585f4b5c40c62770e4f	17573 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts
+1494	sha256	87fd8ff46f172f5a815453131d6ea524969e645e48ea85161e93b69887108c93	3528 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-revert-model-snapshot
+1495	sha256	495dff40379ea38adc6f83c2a5d80d0489084a84332efe243471ad81fe9f51a5	1106 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-reset-job

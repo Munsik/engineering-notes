@@ -1,4 +1,4 @@
-# 공식 예제 두 개를 실측 trace로 rule로 만든 것. action은 붙이지 않았습니다.
+# 실험용 규칙은 같은 도구 이름의 실패가 0건 초과, 대화 토큰이 100,000개 초과일 때 일치합니다. 공식 예제의 5건 초과와 256,000개 초과를 각각 낮췄습니다. 통지 동작은 없습니다.
 # groupBy "row"는 STATS BY 값마다 alert를 따로 만듭니다.
 POST kbn:/s/notes-96/api/alerting/rule/notes-96-tool-fail
 {"rule_type_id":".es-query","consumer":"stackAlerts","name":"notes-96 tool failures per tool","tags":["notes-96"],"schedule":{"interval":"1m"},"actions":[],"params":{"searchType":"esqlQuery","esqlQuery":{"esql":"FROM traces-agent_builder.otel-notes-96 | WHERE `span.name` LIKE \"execute_tool *\" AND status.code == \"Error\" | STATS failures = COUNT(*) BY `span.name` | WHERE failures > 0"},"timeField":"@timestamp","timeWindowSize":1,"timeWindowUnit":"h","size":0,"threshold":[0],"thresholdComparator":">","groupBy":"row"}}

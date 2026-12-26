@@ -1,0 +1,97 @@
+slug	ko_line	en_line	figure	raw_file	code	recomputed_value	match	note
+change/11-upgrade-95-96.md	3	3	deprecations 여섯 항목 무경고(9.5.7)	results/957-state-before.txt; results/rerun/957-state.txt	recompute.py R6	6 keys, all empty (두 회차)	Y	9.6.0 쪽도 960-state-after-start·rerun/960-state 모두 6 keys empty
+change/11-upgrade-95-96.md	16	13	2026-12-14 실행	results/*(lifecycle_date_millis, index_creation_date_millis)	recompute.py R5	UTC 2026-12-14 07:17~07:41 (KST 16:17~16:41)	Y	security·ML 끔은 README 서술뿐, 노드 설정 응답 없음
+change/11-upgrade-95-96.md	16	13	9.5.7 → 9.6.0 버전	957-state-before.txt / 960-state-after-start.txt (GET /)	직접 확인	version 9.5.7 / 9.6.0	Y	rerun도 동일
+change/11-upgrade-95-96.md	36	33	여섯 항목 전환 전후 비어 있음(두 회차)	957-state-before, 960-state-after-start, rerun/957-state, rerun/960-state	recompute.py R6	4 files × 6 keys all empty	Y	-
+change/11-upgrade-95-96.md	40	37	minimum.enabled 기본 true	960-state-after-start(동작), 960-optout	—	관측: 기본에서 unmanaged TSDS가 DSL	Y	기본값 자체는 문서·소스(defaults.tsv)
+change/11-upgrade-95-96.md	48	45	9.5.7 minimum.enabled → 400 not recognized	results/957-preferfalse.txt	recompute.py R14	400 ×2 (같은 회차 내 두 요청)	Y	rerun 기록 없음 → 한 회차 자료
+change/11-upgrade-95-96.md	55	52	precheck 9.5.7 출력 발췌	results/precheck-957.txt	diff 확인	발췌 17줄 일치, 파이프라인 4줄 생략	Y	'일부'라고 밝힘
+change/11-upgrade-95-96.md	68	65	count=23, total~1.07mb	precheck-957.txt; rerun/957-precheck.txt	recompute.py R1b	두 회차 모두 count=23 total~1.07mb	Y	-
+change/11-upgrade-95-96.md	69	66	notes-big ~1074kb	precheck-957.txt	recompute.py R1b	1074.3 (생성식 compact/1024)	Y	서버 GET 응답 원본 없음, 생성식으로 재계산
+change/11-upgrade-95-96.md	85	82	(개정 전) 가상 응답 두 번, 6개 중 5개 이름	없음(저장소·작업 로그에서 원본 미발견)	precheck-96.py [:5]	코드: 크기순 상위 5개만 출력	N→개정	원본 없는 모의 시험 → 코드 사실로 축소(batch110 선례)
+change/11-upgrade-95-96.md	89	86	1,080,034 / 540,034 바이트	encoding-and-retries/compare.py, run1.log, run2.log	recompute.py R2	1080034 / 540034	Y	-
+change/11-upgrade-95-96.md	89	86	1,048,576 바이트	precheck-96.py MB	recompute.py R3	1048576	Y	-
+change/11-upgrade-95-96.md	91	88	두 노드 200→400→200, 거절 뒤 GET 이전 정의	encoding-and-retries/run1·run2/responses.jsonl.gz, run1.log, run2.log	enc.py 파싱	두 회차 PUT 200,400,200; GET 3회 저장 정의 일치	Y	로그 첫 줄(이미지) 외 동일. Trial
+change/11-upgrade-95-96.md	99	96	notes-tsds-metrics 000001 ILM, next DSL	960-state-after-start; rerun/960-state	recompute.py R7	ILM / Data stream lifecycle (두 회차)	Y	-
+change/11-upgrade-95-96.md	99	96	rollover 뒤 000002 DSL	960-dsl-rollover; rerun/960-after	recompute.py R8	000002 DSL prefer_ilm false (두 회차)	Y	-
+change/11-upgrade-95-96.md	100	97	ilmpinned ILM/ILM/ILM	957-state-before, 960-state-after-start, 960-dsl-rollover (+rerun)	recompute.py R7,R8	ILM 유지	Y	-
+change/11-upgrade-95-96.md	101	98	unmanaged 000001 즉시 DSL	960-state-after-start; rerun/960-state	recompute.py R7	DSL (두 회차)	Y	-
+change/11-upgrade-95-96.md	102	99	preferfalse 9.5.7 ILM / 9.6.0 DSL, managed:false	957-preferfalse; 960-preferfalse; rerun/960-preferfalse	recompute.py R9	ILM / DSL, explain managed:false	Y	9.5.7 쪽 rerun 없음. rerun/960-preferfalse는 첫 회차와 바이트 동일(가변값 없는 출력)
+change/11-upgrade-95-96.md	103	100	ds-standard Unmanaged	957-state-before; 960-state-after-start (+rerun)	recompute.py R7	Unmanaged	Y	-
+change/11-upgrade-95-96.md	105	102	minimum_lifecycle_enabled: true	960-dsl-rollover; rerun/960-after	recompute.py R15	true (두 회차)	Y	-
+change/11-upgrade-95-96.md	107	104	3650d	preferfalse.sh	직접 확인	min_age 3650d	Y	-
+change/11-upgrade-95-96.md	109	106	"000002 prefer_ilm ""false"" 명시"	960-dsl-rollover; rerun/960-after	recompute.py R15b	false (두 회차)	Y	-
+change/11-upgrade-95-96.md	117	114	1단계 000003 생성	960-optout; rerun/960-after	직접 확인	new_index 000003 (두 회차)	Y	-
+change/11-upgrade-95-96.md	118	115	2단계 unmanaged Unmanaged, 000003 ILM, 000002 ILM(prefer_ilm false)	960-optout; rerun/960-after	recompute.py R8	일치 (두 회차)	Y	-
+change/11-upgrade-95-96.md	119	116	3단계 null → unmanaged DSL	960-optout; rerun/960-after	recompute.py R8b	DSL (두 회차)	Y	요청 본문은 after-96.sh(두 설정 null)로 확인
+change/11-upgrade-95-96.md	121	118	preferfalse min false→ILM, null→DSL	960-preferfalse; rerun/960-preferfalse	recompute.py R9	DSL→ILM→DSL	Y	-
+change/11-upgrade-95-96.md	121	118	ECH 9.6.0 _settings 결과	labs/change/metrics-lifecycle-96.console (주석 요약)	—	주석: rollover 없이 000001 ILM	원본 없음	주석 요약뿐·반복 기록 없음 → 본문에 명시(개정)
+change/11-upgrade-95-96.md	133	130	07:18:21, 07:18:46, 25초, 404	results/957-lookup-move.txt	recompute.py R4	25 s, 404	Y	한 회차. rerun/957-state는 move 200까지만
+change/11-upgrade-95-96.md	135	132	min_age 12m	ttl-fixtures.sh	직접 확인	12m	Y	-
+change/11-upgrade-95-96.md	137	134	unmanaged_reason 문구	960-lookup; rerun/960-after	recompute.py R13	문구 일치(두 회차)	Y	-
+change/11-upgrade-95-96.md	138	135	retry·move 400 문구	960-lookup; rerun/960-after	recompute.py R13	400 ×2 (두 회차)	Y	-
+change/11-upgrade-95-96.md	139	136	07:31:31 plain-ttl 사라짐, lookup2 남음	960-lookup	recompute.py R13b,R13c	lookup2 존재, plain-ttl 404; 생성 후 12m37.7s	Y	한 회차
+change/11-upgrade-95-96.md	140	136	재실행 두 인덱스 남음	rerun/960-after	직접 확인	notes-plain-ttl, notes-lookup2	Y	-
+change/11-upgrade-95-96.md	148	144	x 1,100,000개, 1,100,097바이트	fixtures.sh 생성식	recompute.py R1	1100097	Y	print 개행 포함
+change/11-upgrade-95-96.md	148	144	_simulate msg ok 두 회차	960-pipeline-size; rerun/960-after	recompute.py R11	ok (두 회차)	Y	-
+change/11-upgrade-95-96.md	148	144	같은 본문 PUT 400 두 번	960-pipeline-size; rerun/960-after	recompute.py R11	400 (두 회차)	Y	첫 회차의 1.1mb 오류는 다른 본문(기존 검토와 같음)
+change/11-upgrade-95-96.md	151	147	오류 메시지 [1mb]/[1mb]	960-pipeline-size	직접 확인	문구 일치	Y	-
+change/11-upgrade-95-96.md	154	150	작은 정의 PUT acknowledged 두 회차	960-pipeline-count; rerun/960-after	recompute.py R11	acknowledged (두 회차)	Y	-
+change/11-upgrade-95-96.md	156	152	max_pipelines 23: notes-new 400, notes-small ok	960-pipeline-count; rerun/960-after	recompute.py R11	일치(두 회차)	Y	-
+change/11-upgrade-95-96.md	156	152	23개 / 18개	960-pipeline-count; rerun/960-after	recompute.py R12	23 / 18	Y	첫 회차 집계 방법 기록 없음(R12b)
+change/11-upgrade-95-96.md	158	154	line-a/line-b 2→1→2 두 노드	pipeline-and-outcomes/run1.json, run2.json	compare.py 오프라인 2회	[[a,b],[a],[a,b]] 두 회차, cluster_uuid 상이	Y	출력 해시 동일
+change/11-upgrade-95-96.md	161	157	max_pipelines [23] 오류 문구	960-pipeline-count	직접 확인	일치	Y	-
+change/11-upgrade-95-96.md	168	164	if_version=2 → 400, old, if_version=1 → new, 두 번	alias-and-version/run1.json, run2.json	check.py 오프라인 2회	400 version conflict, old, new (두 회차)	Y	링크 추가(개정). Trial
+change/11-upgrade-95-96.md	178	174	9.5.7 fields 결과	957-state-before; rerun/957-state	historical.py, recompute.py R10	문서1 문자열, 문서2 배열(두 회차)	Y	-
+change/11-upgrade-95-96.md	179	175	9.6.0 fields 결과	960-state-after-start; rerun/960-state	historical.py, recompute.py R10	둘 다 [1,2,3] (두 회차)	Y	-
+change/11-upgrade-95-96.md	180	176	9.6.0 binary 결과	rerun/960-after	recompute.py R10,R10b	둘 다 P4AA...	Y(1회)	업그레이드 실험에서는 재실행 1회뿐. 첫 회차 기록 없음. 별도 새 노드 시험 2회가 보완
+change/11-upgrade-95-96.md	182	178	_source 두 입력 형식 유지(재실행)	rerun/960-after	recompute.py R10	'P4AA...' / [1,2,3]	Y	본문이 '재실행'으로 한정
+change/11-upgrade-95-96.md	184	180	0/2, 2/2, 0/2, Basic, 두 회차	vector-and-exclusions/run1.json, run2.json	check.py 오프라인 2회	[0,2,0] 두 회차, license basic	Y	-
+change/11-upgrade-95-96.md	174	170	P4AAAEAAAABAQAAA = (1,2,3)	fixtures.sh B64 생성식	recompute.py R10	(1.0, 2.0, 3.0)	Y	-
+ingest/06-flow-dashboard.md	15	12	-	git fe714baa(2026-12-21 11:36 +0900)	git log -S	정정 문구 최초 커밋 2026-12-21	ok	기록 날짜 · 정정일과 커밋일 일치
+ingest/06-flow-dashboard.md	20-21	17-18	-	fe714baa; raw/16 Dashboards API	git log -S, applies-to	9.5+ GA	ok	공식 문서+기록 날짜 ·
+ingest/06-flow-dashboard.md	22	19	-	git 0bca17c:planning/captures/ingest.md	진행 상황 표	lab ECH 9.5.5	ok	labs 기록 · 화면 원본 데이터는 없음
+ingest/06-flow-dashboard.md	23	20	-	labs/replay/environment.json, results/udp-*.json	recompute.py	ES 9.6.0, filebeat/logstash 9.5.5 이미지; 회차 2	ok	labs 실측 ·
+ingest/06-flow-dashboard.md	36,61,90,94	33,58,87,91	그림1	0bca17c:planning/captures/ingest.md C-04	-	lab에 남아 있던 Agent 9.5.3 데이터로 캡처	부분	labs 기록(작성자 메모) · Agent 9.5.3의 원 지표·버전 원본 없음. 그림에 버전 표시 없음(데이터 날짜 2026-09-23). 확인 필요
+ingest/06-flow-dashboard.md	36	33	-	elastic_agent 2.9.6 zip(fields); labs/ingest/flow-dashboard/README.md P3	fields.py	filled.pct float gauge; 그림3 P3 값 0.018·0.009·0.001·0	ok	공식 패키지+labs · 0~1 범위는 lab 관찰과 그림. 문서 정의엔 범위 명시 없음
+ingest/06-flow-dashboard.md	41	38	-	raw/29(logstash integration)	grep	input_throughput·worker_utilization·worker_concurrency·queue_backpressure 각 current·last_1_minute	ok	공식 문서 ·
+ingest/06-flow-dashboard.md	50,289	47,286	-	raw/38 applies-to	badge	Stack 9.2+ GA	ok	공식 문서 ·
+ingest/06-flow-dashboard.md	51,57	48,54	-	raw/36 applies-to	badge	Serverless Beta, Stack Beta	ok	공식 문서 ·
+ingest/06-flow-dashboard.md	55	52	-	raw/29, epr logstash-2.11.3.json	grep	2.11.3, Basic, subscription basic	ok	공식 문서+패키지 ·
+ingest/06-flow-dashboard.md	56	53	-	raw/21 applies-to	badge	Stack 9.1+ GA	ok	공식 문서 ·
+ingest/06-flow-dashboard.md	64	61	그림2	src/assets/ingest/ingest-logstash-pipeline.jpg sha256 7ecb482c…	육안	23:15~23:16 상승(약 32%), 23:25~23:26 100% 봉우리	ok	labs 화면(그림 판독) · 원 시계열 없음. 그림 판독 값
+ingest/06-flow-dashboard.md	74	71	-	labs/ingest/flow-dashboard/dashboard.json	recompute.py	P1 TBUCKET/BUCKET 2 minutes	ok	labs 정의 ·
+ingest/06-flow-dashboard.md	74,103,126,142,155	71,100,123,139,152	-	본문 쿼리	-	5 minutes	ok	예시 · 설명용 예시
+ingest/06-flow-dashboard.md	78-84	75-81	-	dashboard.json grid.y 0/14/26/38	recompute.py	P1 y0, P2·P3 y14, P4·P5 y26, P6·P7 y38	ok	labs 정의 ·
+ingest/06-flow-dashboard.md	80	77	-	dashboard.json P3	recompute.py	LIMIT 20, 시간 조건 없음(대시보드 기간)	ok	labs 정의 · panels.esql P3은 NOW()-15분이라 다름(본문은 JSON 기준)
+ingest/06-flow-dashboard.md	82	79	-	dashboard.json P5	recompute.py	TBUCKET(1 minute)	ok	labs 정의 ·
+ingest/06-flow-dashboard.md	84,116,197,203	81,113,194,200	-	dashboard.json P7	recompute.py	silent_min >= 15, NOW()-1 day	ok	예시+labs 정의 · 15분은 예시 기준값
+ingest/06-flow-dashboard.md	90	87	-	labs/ingest/compose/.env.example, environment.json, 0bca17c captures	-	9.5.4(compose 기본·이미지), 9.5.3(캡처 메모), Logstash 2대(README)	부분	labs 기록 · 9.5.3 원본 없음
+ingest/06-flow-dashboard.md	94	91	-	raw/26	grep	9.2 self-monitoring OTel 기본	ok	공식 문서 ·
+ingest/06-flow-dashboard.md	95	92	-	raw/33, raw/35 applies-to	badge	Stack 9.4+ GA	ok	공식 문서 ·
+ingest/06-flow-dashboard.md	101,124	98,121	-	쿼리	-	6 hours	ok	예시 · dashboard.json 기본 now-6h와 일치
+ingest/06-flow-dashboard.md	109	106	-	editorial-103/clock-and-arrays/run1·2.json @baaf0c1	check.py x2(byte 동일)	control 00:45(15분), open [], bounded 15	ok	labs 실측 · 관측 01:00, 미래 01:00:01
+ingest/06-flow-dashboard.md	133	130	-	labs/ingest/flow-dashboard/panels.esql 주석, README P1 행	-	elasticsearch-* 이중 보고 메모	부분	labs 기록(작성자 메모) · 9.5.4 원 응답 없음. 확인 필요
+ingest/06-flow-dashboard.md	135	132	-	raw/35 Supported types(result double)	grep	result double	ok(수정 후)	공식 문서+labs 메모 · 경계 보정 문구는 근거 없음→수정. TO_LONG 비교는 원본 없음, 확인 필요
+ingest/06-flow-dashboard.md	137	134	-	raw/29, logstash-2.11.3 zip	fields.py	events.in long counter	ok	공식 문서+패키지 ·
+ingest/06-flow-dashboard.md	179,183	176,180	-	elastic_agent-2.9.6.zip sha256 990e578f…	fields.py	duplicates·toomany·dropped·acked counter 정의 있음; failure_store 없음(2.9.8도 없음)	ok	공식 패키지 ·
+ingest/06-flow-dashboard.md	185-187	182-184	-	editorial-103/objects-and-receipts/run1·2.log @9c86b0f	recompute.py x2	A·B 각 2건 08:44·08:59, 09:00 판단, partial B 16분, 수신시각 건수 2→1→0→2	ok	labs 실측 · run1.log=run2.log 바이트 동일
+ingest/06-flow-dashboard.md	191	188	-	editorial-103/visibility/run1·2.json @4082cfa	trial.py x2	1일: day 1440·edge 15; 2일: +older 1440; never 없음	ok	labs 실측 ·
+ingest/06-flow-dashboard.md	193	190	-	editorial-103/window-and-forecast/run1·2.json @b7b9c79	compare.py x2	host만 [], host+dataset a(23:45, 관측 00:00 → 15분), 추가 후 []	ok	labs 실측 ·
+ingest/06-flow-dashboard.md	195	192	-	dashboard.json time_range	recompute.py	now-6h	ok	labs 정의 ·
+ingest/06-flow-dashboard.md	197-199	194-196	-	editorial-103/basic-and-silence/run1·2/responses.jsonl @a2fb043	recompute.py x2	"A 11:45:30(15분), B 11:45:31(14분59초), 추가 12:00:29(1초 전); 경고 ""default limit of [1000]"" 8/8"	ok	labs 실측 ·
+ingest/06-flow-dashboard.md	204-206	201-203	-	raw/25	grep	90% 초과, 5% 이상, 분당 6건 이상, Default Disabled	ok	공식 문서 ·
+ingest/06-flow-dashboard.md	211	208	-	raw/28, epr elastic_agent-2.9.8.json	grep	2.9.8 Basic; 알림 Stack 9.2+ GA	ok	공식 문서+패키지 ·
+ingest/06-flow-dashboard.md	215	212	-	-	-	10시, 10시 15분	ok	예시 · 설명용 예시
+ingest/06-flow-dashboard.md	219	216	-	raw/16	grep	9.4 Experimental, 9.5 GA(breaking), Serverless 2026-07-13 breaking	ok	공식 문서 ·
+ingest/06-flow-dashboard.md	221	218	-	git 4fcd6206/d5de90e9 커밋, flow-dashboard/README.md	-	lab 9.5.5	ok	labs 기록 ·
+ingest/06-flow-dashboard.md	236-241	233-238	-	ops-checks/results/counter1·2.json, counters.py	recompute.py x2	start 2026-12-18T13:51:49Z/13:51:50Z, 5 시계열, 2 data stream, 3점 1분 간격, 시작값 10; mixed 3/2/1/100 dup_pct 3.0; retry 0/4/0/0 null	ok	labs 실측 ·
+ingest/06-flow-dashboard.md	245	242	-	counter1·2.json took	recompute.py	original 715/guarded 96; 48/49	ok	labs 실측 ·
+ingest/06-flow-dashboard.md	251	248	-	replay/results udp-*.json(12)	recompute.py	12회 모두 recv=acked(100%)	ok	labs 실측 · 3 경로×2 속도×2회
+ingest/06-flow-dashboard.md	253	250	-	udp-1/2-stop-8000.json	recompute.py	sent 64000, 약 8초	ok	labs 실측 ·
+ingest/06-flow-dashboard.md	257-258	254-255	-	udp-1/2-stop-8000.json	recompute.py	38520/40120/38520/60.1875→60.19; 50063/51663/50063/78.2234→78.22	ok	labs 실측 ·
+ingest/06-flow-dashboard.md	260	257	-	udp-1/2-stop-8000.json	recompute.py	out.duplicates 0; ID 다중도 {2:1600}; 64000-40120=23880; 누락 25480	ok	labs 실측 ·
+ingest/06-flow-dashboard.md	262	259	-	동일	recompute.py	18.0359375→18.04	ok	labs 실측(계산) ·
+ingest/06-flow-dashboard.md	264	261	-	udp-*-stop-8000/500.json	recompute.py	failed 3200·3200; 500 EPS 130·260, 누락 0	ok	labs 실측 ·
+ingest/06-flow-dashboard.md	266	263	-	editorial-103/keys-and-senders/run1·2.json @6d8116d	check.py x2	lower 4→2 미확인 []; steady 4,2,2 [3,4]; 다음 관측 []	ok	labs 실측 ·
+ingest/06-flow-dashboard.md	281	278	-	udp stop-8000	recompute.py	60.19·78.22	ok	labs 실측 · 핵심 판단 블록(수정 안 함)

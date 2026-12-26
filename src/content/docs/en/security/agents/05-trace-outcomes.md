@@ -1,7 +1,7 @@
 ---
 title: "How far can you trace an AI agent’s work?"
 description: "Match an agent’s completion claim to the tool response and business ledger."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 An agent announces a refund. There are two tool calls and no reply to the first. What evidence lets an operator say the customer was refunded exactly once?
 
-[Try the cases](#decision-30) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/plan.json)
+[Try the cases](#decision-30) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/plan.json).
 
 ## Conditions for the exercise
 
@@ -77,6 +79,8 @@ The agent and tool both reported success. The ledger showed 1 refund for the nor
 
 If the ledger is unavailable, hold the retry. If it shows zero entries, check for pending work. Match a single entry to the approved amount. For two entries, stop retries and request a correction. Confirm customer credit separately with the payment provider.
 
+Look up the original refund ID with the payment processor before resubmitting a request that timed out. Success on the second call leaves the first outcome unresolved.
+
 </aside>
 
 ```mermaid
@@ -99,6 +103,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. AU-3 and AU-6.3 address record content and correlation. IR-5 concerns incident tracking. This exercise checks the closed ledger to count the refunds actually posted.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AU-3, AU-6.3, IR-5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

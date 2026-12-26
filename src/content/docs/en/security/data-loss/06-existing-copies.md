@@ -1,7 +1,7 @@
 ---
 title: "Is revoking access enough after a file has been shared?"
 description: "Trace existing copies and onward sharing after closing a link."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 A shared link sent to the wrong recipient has been disabled. The recipient downloaded the file yesterday and forwarded it. Can the team close recovery after a failed link test?
 
-[Try the cases](#decision-33) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/33-existing-copies/plan.json)
+[Try the cases](#decision-33) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/33-existing-copies/plan.json).
 
 ## Conditions for the exercise
 
@@ -77,6 +79,8 @@ Only 2 of 6 closed links supported closure within the known scope. One had no do
 
 Record recipients and the disposition of each copy by file version. Reopen the investigation if a new recipient emerges. Keep unverified copies marked as such and document the business owner’s decision on residual risk before closing the case.
 
+Even if the original recipient confirms deletion, track the forwarded copy separately. Another person may be responsible for removing it.
+
 </aside>
 
 ```mermaid
@@ -99,6 +103,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/33-existing-copies/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/33-existing-copies/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. AC-3.8 covers revocation, AC-21 sharing permissions and IR-4 incident handling. Here the response continues after link closure until known copies and onward transfers are accounted for.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-3.8, AC-21, IR-4](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

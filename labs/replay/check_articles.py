@@ -341,14 +341,23 @@ def main():
             text = f.read_text()
             anchor = "/tree/main/labs/replay)"
             assert anchor in text, f
-            section = text.split(anchor)[0].rsplit("\n## ", 1)[1]
-            line = next(t for t in text.splitlines() if anchor in t)
-            assert all(
-                name.startswith("udp-")
-                and "/labs/replay/results)" in line
-                or "/labs/replay/results/" + name + ".json)" in line
-                for name in files
-            ), f
+            # An introductory scope note can link to the same lab. Only the
+            # evidence row names every raw result. Keep the check local to
+            # that row's section and reject missing or ambiguous evidence.
+            candidates = [
+                match for match in re.finditer(r"^.*" + re.escape(anchor) + r".*$", text, re.M)
+                if all(
+                    (name.startswith("udp-") and "/labs/replay/results)" in match[0])
+                    or "/labs/replay/results/" + name + ".json)" in match[0]
+                    for name in files
+                )
+            ]
+            assert len(candidates) == 1, (f, len(candidates))
+            evidence_row = candidates[0]
+            line = evidence_row[0]
+            before = text[:evidence_row.start() + line.index(anchor)]
+            assert "\n## " in before, f
+            section = before.rsplit("\n## ", 1)[1]
             for target in re.findall(r"/main/(labs/replay[^)]*)\)", line):
                 assert (ROOT / target).exists(), target
             body = normalized(section)

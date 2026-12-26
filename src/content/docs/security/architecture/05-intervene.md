@@ -1,6 +1,6 @@
 ---
 title: "차단해야 할까, 탐지하고 조사해야 할까?"
-description: "지급 전과 지급 후에 같은 경보가 왔을 때 대응 담당자가 할 수 있는 일을 비교합니다."
+description: "지급 경보가 울리면 원장에서 처리 상태를 확인합니다. 아직 중지할 수 있는 지급과 이미 정산돼 조사와 회수 절차가 필요한 거래를 구분합니다."
 head:
   - tag: script
     attrs:
@@ -20,7 +20,9 @@ related:
 
 이상 지급 경보가 두 건 왔습니다. 첫 건은 결재 대기 중이고 두 번째는 이미 송금이 끝났습니다. 두 건 모두 차단으로 종결하면 무엇을 놓치게 될까요?
 
-[사례별로 직접 판단하기](#decision-20) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/20-intervene/plan.json)
+[사례별로 직접 판단하기](#decision-20) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/20-intervene/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -76,6 +78,8 @@ related:
 
 위반이 확인된 대기 건은 지급 권한자에게 즉시 중단을 요청하고 적용 결과를 확인하세요. 이미 송금됐다면 회수 가능성과 후속 지급을 확인하고 차단 실적에서는 빼세요.
 
+중단을 요청한 시각과 지급 시스템이 이를 적용한 시각을 따로 적으세요. 그 사이에 송금된 건은 회수 담당자에게 넘겨야 합니다.
+
 </aside>
 
 ```mermaid
@@ -98,6 +102,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/20-intervene/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/20-intervene/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. IR-4의 사고 대응과 RA-3의 위험 평가를 지급 업무에 적용했습니다. 실제로 지급을 멈출 수 있는 마지막 단계는 결제 기관의 처리 상태와 약정에서 확인하세요.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · IR-4, RA-3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

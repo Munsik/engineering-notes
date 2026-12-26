@@ -1,7 +1,7 @@
 ---
 title: "How do you verify least privilege?"
 description: "Use task tests alongside activity history to decide which grants to retain."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 A quarter-end privilege has been idle for a month. An automated report still exercises an old department’s read grant every day. Which would you remove?
 
-[Try the cases](#decision-15) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/15-needed-rights/plan.json)
+[Try the cases](#decision-15) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/15-needed-rights/plan.json).
 
 ## Conditions for the exercise
 
@@ -71,11 +73,13 @@ A redundant grant (C) can be removed on its own. Removing both roles may still b
 <aside id="key-takeaway" data-next="Remove a single permission from a test account and run required tasks, including close and emergency recovery." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before removing a permission, identify which current tasks would fail without it.**
+**Retain access required for quarter-end close. Check whether a daily permission still serves a current duty.**
 
 The quarter-end test failed without the idle permission. The daily report belonged to the employee’s former team.
 
 List required tasks with the business owner. Remove one grant from a test account. If a required task fails, restore just that grant to check the cause. Retire grants for work already handed over.
+
+Include the next quarterly close in the review window. Omitting that task from the removal test leaves the interruption risk untested.
 
 </aside>
 
@@ -99,6 +103,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/15-needed-rights/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/15-needed-rights/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. AC-6.7 calls for reviewing whether assigned privileges are still needed. Removing a rarely used right and repeating a task or drill is the method chosen here.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-6, AC-6.7](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

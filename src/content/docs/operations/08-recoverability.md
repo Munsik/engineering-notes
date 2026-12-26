@@ -10,213 +10,173 @@ sidebar:
   order: 8
 ---
 
-장애 대응에서 가장 어려운 순간은 복사본이 없다는 것을 알게 될 때입니다. 비용을 아끼려고 replica를 0으로 둔 index가 있던 노드의 디스크가 망가지면, 남은 선택지는 snapshot 복원이나 데이터 포기뿐입니다([02의 남은 복사본이 없을 때](../02-red-yellow/#남은-복사본이-없을-때)).
-복구 가능성은 장애가 난 뒤에 만들 수 없습니다. 평소 설계와 작업 절차로 정해집니다.
+실수로 주문 A를 지웠습니다. 복제본(replica)에도 삭제가 반영됐습니다. 어제 백업을 복원했더니 현재 주문과 건수가 같습니다. 복원본으로 바꿔도 오늘 받은 주문이 남을까요? [읽을 사본이 없다면](../02-red-yellow/#남은-복사본이-없을-때) 먼저 복구에 쓸 원본을 찾으세요.
 
-:::note[기준]
-- Elasticsearch 9.x, self-managed 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- Elastic Cloud Hosted와 ECE는 zone 배치를 플랫폼이 맡고, 노드 속성을 직접 정할 수 없어 shard allocation awareness 설정을 쓰지 않습니다. Elastic Cloud Hosted에는 `cloud-snapshot-policy` SLM 정책이 기본으로 들어 있습니다.
-- 명령 모음은 [`labs/operations/recoverability.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/recoverability.console)에 있습니다.
-- 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 저장소 이름은 lab 것(`found-snapshots`)으로 바꿨고, allocation 설정은 값 대신 `null`로 보내 설정 이름만 확인했습니다. 노드 제외 설정은 존재하지 않는 노드 이름으로 넣었다가 바로 지웠습니다.
+:::note[기준과 전제]
+Elasticsearch 9.x 자체 운영 환경을 기준으로 2026년 12월 20일에 확인했습니다. 여기서 쓰는 샤드 배치와 스냅샷 수명 주기 관리(SLM)는 정식 기능입니다. [Hosted와 ECE](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/shard-allocation-awareness)는 영역 배치를 플랫폼이 맡습니다. [Hosted의 기본 정책](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)인 `cloud-snapshot-policy`와 연결된 `found-snapshots` 저장소는 그대로 두세요.
+
+[자체 운영 구독표](https://www.elastic.co/subscriptions)에서 스냅샷·복원 API와 SLM은 Basic에 포함됩니다. 여러 클러스터 간 복제(CCR)와 머신 러닝(ML) 이상 탐지는 Platinum 또는 Enterprise에 표시됩니다. 신규 자체 운영 고객에게는 Platinum을 판매하지 않으며 CCR에 참여하는 클러스터는 구독 등급이 같아야 합니다. [조회 예시](https://github.com/Munsik/engineering-notes/blob/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/recoverability.console) · [9.6.0 Basic 실험](https://github.com/Munsik/engineering-notes/tree/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/restore-gap)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 복구 목표부터 정한다
 
-설계는 두 질문에서 출발합니다.
+주문 원장과 대조해 어디까지 되살릴 수 있어야 하는지 정합니다. 복구 시점 목표(RPO)는 감수할 수 있는 데이터 손실을 시간으로 나타냅니다. 허용치가 15분이라면 사고 전 15분보다 더 오래된 주문까지 누락될 때 목표를 벗어납니다. 백업 예약 간격만 보지 말고 마지막으로 복원할 수 있는 주문과 이후 재처리할 수 있는 기록을 확인합니다.
 
-- 얼마나 잃어도 되는가: 장애가 나면 마지막 몇 분, 몇 시간치 데이터를 잃어도 되는지
-- 얼마나 빨리 돌아와야 하는가: 검색과 적재가 몇 분, 몇 시간 안에 돌아와야 하는지
+복구 시간 목표(RTO)는 업무가 중단된 뒤 다시 사용할 수 있어야 하는 시한입니다. 예를 들어 한 시간 안에 주문을 받아야 한다면 복원, 누락 주문 대조, 전환과 실제 주문 확인까지 한 시간 안에 끝나야 합니다. 두 수치는 설명용 예시입니다.
 
-| 장애 | 막는 장치 | 잃는 것 |
+| 장애 | 먼저 확인할 것 | 남는 위험 |
 | --- | --- | --- |
-| 노드 하나 | replica 1 이상 | 없음. 남은 복사본이 primary가 됨 |
-| 랙, zone 하나 | zone마다 복사본(allocation awareness), master 후보 분산 | 없음. 남은 zone의 용량만큼 성능 저하 |
-| 클러스터 전체, 사람의 실수(삭제) | snapshot | 마지막 snapshot 이후 데이터 |
-| 데이터센터 하나 | 다른 데이터센터의 클러스터(cross-cluster replication)와 snapshot | 복제 지연 또는 마지막 snapshot 이후 |
-
-replica는 노드 장애를 막지만 삭제나 잘못된 업데이트는 막지 못합니다. 복사본에도 그대로 적용되기 때문입니다. 사람의 실수에 대비하는 장치는 snapshot뿐입니다.
+| 데이터 노드 한 대 중단 | 다른 노드의 [동기화된 사본](https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents)과 마스터 선출 가능 여부 | 승격 중 재시도와 남은 노드의 부하 |
+| 랙 또는 가용 영역 상실 | [사본 위치와 투표 과반](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-larger-clusters), 남은 처리 용량 | 일부 샤드가 한 영역에만 있을 수 있음 |
+| 잘못된 삭제 | 삭제 전 [스냅샷](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)과 이후 정상 주문 원장 | 복원본으로 덮으면 새 주문이 빠질 수 있음 |
+| 데이터센터 상실 | 별도 클러스터의 [CCR 팔로워](https://www.elastic.co/docs/deploy-manage/tools/cross-cluster-replication)와 독립된 백업 | 팔로워는 읽기 전용이므로 지연과 쓰기 전환 절차 확인 |
 
 ## 최소 구성
 
-공식 문서가 말하는 장애에 견디는 클러스터의 조건입니다([Design for resilience](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience)).
+[장애에 대비한 구성](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience)은 마스터 후보가 최소 세 대이고 필요한 역할마다 최소 두 대가 있습니다. 일반 샤드는 기본 샤드와 복제본을 합쳐 최소 두 사본을 둡니다. 검색 가능한 스냅샷 인덱스는 이 사본 수 권고의 예외입니다.
 
-- master 후보 노드 3대 이상. 하나가 죽어도 남은 둘이 과반이라 선출할 수 있습니다.
-- 역할마다 노드 2대 이상
-- shard마다 복사본 2개 이상(primary와 replica 하나 이상). searchable snapshot index는 예외입니다.
+[두 데이터 노드에 투표 전용 노드를 더하는 구성](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-small-clusters)에서는 세 대 모두 마스터 후보입니다. 두 데이터 노드는 마스터가 될 수 있어야 하고, 독립된 세 번째 노드는 투표만 합니다. 이 노드에는 클라이언트 요청을 보내지 않습니다. 두 대만으로는 어느 쪽 한 대가 멈춰도 선출이 가능하다고 보장할 수 없습니다.
 
-노드 2대 구성은 운영에 권하지 않습니다. 선출이 과반으로 이뤄지므로 어느 한쪽이 죽어도 버티게 만들 수 없습니다. 운영에 쓸 수 있는 가장 작은 구성은 data 노드 2대와 tiebreaker 역할의 master 후보 노드 1대입니다. tiebreaker는 `voting_only`를 둔 전용 master 후보로 두고 client 요청을 보내지 않습니다([Resilience in small clusters](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-small-clusters)).
+### 복제본을 두지 않을 때의 비용과 위험
 
-### replica 0의 비용과 위험
+복제본이 없으면 해당 샤드의 유일한 디스크를 잃었을 때 원본 재적재나 복원이 필요합니다. 다시 넣을 수 있고 그동안 조회 공백을 감수할 때만 고려하세요. 복제본을 하나 두면 샤드 사본이 하나 더 생기고 [쓰기 작업이 전달](https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents)됩니다. 사본 수만으로 디스크 점유량이나 처리 비용이 정확히 두 배라고 계산할 수는 없습니다.
 
-| | replica 0 | replica 1 |
-| --- | --- | --- |
-| 디스크 | 1배 | 2배 |
-| 적재 비용 | 1배 | 대략 2배. primary와 replica가 같은 일을 함 |
-| 노드 하나 장애 | 그 노드의 shard가 RED. 노드가 돌아오거나 snapshot 복원까지 검색, 적재 불가 | 영향 없음 |
-| 디스크 고장 | 그 shard의 데이터 손실 | 영향 없음 |
+## 가용 영역과 랙에 나눠 두기
 
-replica 0이 적합한 경우는 소스에서 다시 넣을 수 있고, 그동안 검색이 안 돼도 되는 데이터뿐입니다. 적재 속도 때문에 replica를 0으로 둔다면, 대량 적재 동안만 0으로 두고 끝나면 1로 되돌립니다. 오래된 로그의 저장 비용이 문제라면 replica 0보다 frozen tier가 낫습니다. frozen의 searchable snapshot은 snapshot 저장소가 복사본 역할을 합니다([데이터 설계 05](../../data/05-tiers-and-retention/)).
-
-## zone과 rack에 나눠 두기
-
-노드가 전원, 스위치, 랙을 공유하면 함께 죽습니다. 같이 죽을 노드를 zone으로 묶고, shard 복사본이 zone마다 하나씩 가도록 설정합니다([Shard allocation awareness](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/shard-allocation-awareness)).
+같은 전원이나 스위치에 의존하는 노드를 묶어 장애 영역을 정합니다. 다음은 두 영역에 사본을 하나씩 두는 [강제 인식 설정](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/shard-allocation-awareness) 예시입니다. 각 노드에 실제 영역을 표시하고 마스터 후보 모두에 같은 배치 규칙을 적용합니다.
 
 ```yaml
-# elasticsearch.yml (노드마다 자기 zone)
 node.attr.zone: zone-a
 cluster.routing.allocation.awareness.attributes: zone
-# zone 하나가 죽었을 때 남은 zone에 복사본을 몰아넣지 않으려면
 cluster.routing.allocation.awareness.force.zone.values: zone-a,zone-b
 ```
 
-- forced awareness를 켜면 zone 하나가 죽을 때 그 zone 몫의 replica는 할당하지 않고 남겨 둡니다. 남은 zone의 디스크와 부하가 갑자기 두 배가 되는 것을 막는 대신, 그동안 YELLOW입니다.
-- master 후보는 zone 셋에 하나씩 둡니다. zone이 둘뿐이면 한쪽에 master 후보를 더 많이 두거나, 세 번째 위치에 tiebreaker를 둡니다. 두 zone에 같은 수를 두면 어느 쪽이 죽어도 선출할 수 없습니다([Resilience in larger clusters](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-larger-clusters)).
-- 멀리 떨어진 데이터센터에 클러스터 하나를 걸쳐 두지 않습니다. 공식 문서는 데이터센터마다 클러스터를 따로 두고 cross-cluster search나 cross-cluster replication으로 잇도록 권합니다(같은 문서).
-- zone 하나를 잃어도 남은 zone이 전체 부하를 받을 수 있어야 합니다. 평소 사용률은 그만큼 낮아야 합니다.
+두 번째 영역에서는 `zone-b`로 표시합니다. 한 영역을 잃으면 위 설정은 남은 영역에 두 번째 사본을 만들지 않습니다. 기본 샤드가 모두 살아 있어도 복제본이 비면 [yellow](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cluster-health)입니다. 남은 영역이 전체 요청을 감당할 수 있는지 따로 확인하세요.
 
-## snapshot
+[마스터 후보를 두 영역에 2대와 1대로 나누면](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-larger-clusters) 두 대가 있는 쪽을 잃을 때 과반이 사라집니다. 어느 영역을 잃어도 선출하려면 한 대씩 배치하고 독립된 세 번째 위치에 투표 전용 노드를 둡니다. 거리가 먼 데이터센터는 별도 클러스터로 운영합니다.
 
-### 복사본이 아니라 snapshot
+## 스냅샷으로 되돌릴 수 있는 범위
 
-공식 문서는 snapshot만이 믿을 수 있고 지원되는 백업 방법이라고 설명합니다. 노드의 data 디렉터리를 복사한 것으로는 복원할 수 없습니다. 한 시점의 일관된 상태가 아니고, 노드를 멈춘 상태에서 복사해도 클러스터 전체에 걸친 일관성 조건을 맞추지 못하기 때문입니다([Snapshot and restore](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)).
+[스냅샷](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)은 Elasticsearch가 지원하는 클러스터 백업 방식입니다. 노드의 데이터 디렉터리를 복사하면 클러스터 전체의 일관성을 보장할 수 없습니다. 스냅샷도 모든 샤드를 같은 순간에 찍지는 않습니다. 샤드마다 시작과 종료 사이의 서로 다른 시점이 담길 수 있어 주문과 결제 기록을 함께 대조해야 합니다.
 
 ### SLM으로 주기와 보관을 정한다
 
+클러스터와 함께 사라지지 않을 저장소를 등록합니다. [공유 파일 시스템](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/shared-file-system-repository)을 쓰면 마스터와 데이터 노드 모두 같은 위치에 마운트하고 `path.repo`를 설정합니다. 다음은 [정책 예시](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/create-snapshots)입니다. 이름이 겹치지 않는 시험 환경에서만 사용하세요.
+
 ```console
-PUT _slm/policy/nightly
+PUT _slm/policy/orders-daily
 {
   "schedule": "0 30 1 * * ?",
-  "name": "<nightly-snap-{now/d}>",
+  "name": "<orders-{now/d}>",
   "repository": "backup-repo",
-  "config": {
-    "indices": "*",
-    "include_global_state": true
-  },
-  "retention": {
-    "expire_after": "30d",
-    "min_count": 5,
-    "max_count": 50
-  }
+  "config": { "indices": ["orders-test"], "include_global_state": false },
+  "retention": { "expire_after": "30d", "min_count": 5, "max_count": 50 }
 }
+GET _slm/stats
 ```
 
-- snapshot은 증분입니다. 이전 snapshot에 이미 있는 segment는 다시 올리지 않으므로 주기를 짧게 해도 비용이 생각보다 작습니다.
-- 잃어도 되는 시간이 짧으면 하루 한 번이 아니라 몇 시간마다 찍습니다. 공식 문서는 주기가 다른 policy를 여러 개 두는 방법(예: 30분마다 짧게 보관, 하루 한 번 길게 보관)도 설명합니다([Create snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/create-snapshots)).
-- SLM은 시스템 시계로 일정과 보관 기간을 계산합니다. 노드 시계를 맞춥니다(같은 문서).
-- 실패는 `GET _slm/stats`와 health report의 `slm` indicator로 봅니다. [01의 매주 점검](../01-daily-checks/#매주)에 넣어 둡니다.
+매일 한 번 주문 인덱스만 백업합니다. [보관 규칙](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-slm-put-lifecycle)은 30일이 지난 스냅샷을 정리 대상으로 삼되 최소 5개는 남기고, 50개를 넘으면 만료 전에도 오래된 것부터 정리합니다. 보관 작업 일정은 생성 일정과 별개입니다. 노드 시계를 맞추고 실패 이력을 확인하세요. 스냅샷이 유일한 복구 수단이라면 하루 한 번으로는 15분 손실 목표를 지키기 어렵습니다.
 
 ### 저장소와 복원 연습
 
+[저장소 검증](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-verify-repository)은 흔한 구성 오류를 찾습니다. 검증에 성공해도 [스냅샷 상태](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-get), 대상 인덱스 포함 여부와 버전 호환성을 확인해야 합니다. [다른 이름으로 복원](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot)하면 두 인덱스를 함께 둘 공간이 필요합니다. 격리 환경에서 아래 `SNAPSHOT_NAME`을 확인한 이름으로 바꾸세요.
+
 ```console
 POST _snapshot/backup-repo/_verify
-GET _snapshot/backup-repo/_all?verbose=false
-POST _snapshot/backup-repo/<snapshot>/_restore
+GET _snapshot/backup-repo/_all
+POST _snapshot/backup-repo/SNAPSHOT_NAME/_restore?wait_for_completion=true
 {
-  "indices": "logs-app-2026.11.01",
+  "indices": "orders-test",
+  "include_global_state": false,
+  "include_aliases": false,
   "rename_pattern": "(.+)",
   "rename_replacement": "restored-$1"
 }
+GET _cluster/health/orders-test,restored-orders-test
 ```
 
-- snapshot 저장소는 클러스터와 다른 장애 영역에 둡니다. 같은 스토리지 장비에 있으면 그 장비와 함께 잃습니다.
-- `_verify`는 모든 노드가 저장소에 쓸 수 있는지만 확인합니다. 실제로 복원되는지는 복원해 봐야 압니다.
-- 분기마다 index 하나를 다른 이름으로 복원해 시간을 측정합니다. 이 시간이 "얼마나 빨리 돌아와야 하는가"의 실제 값입니다.
+[완료 대기](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-restore)는 기본 샤드 복구 시도가 끝날 때까지 기다립니다. 실패한 시도도 끝난 것으로 셉니다. 응답의 `shards.failed`를 확인하고 복원본으로 실제 업무 조회를 해 보세요. 위 예시는 별칭과 전역 상태를 복원하지 않으므로 서비스 전환은 별도로 연습해야 합니다.
+
+### 건수가 같은 두 주문 목록
+
+9.6.0 Basic 단일 노드에 기본 샤드 하나, 복제본 없이 가상의 주문 A와 B를 넣었습니다. 위 예약 예시와 별도로 [SLM 정책을 수동 실행](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-slm-execute-lifecycle)해 성공을 확인한 뒤 C를 추가하고 A를 삭제했습니다. 스냅샷을 새 이름으로 복원했습니다. 두 인덱스 모두 샤드가 전부 할당된 green 상태였고 금액순 조회에서 실패한 샤드는 없었습니다. 전환하면 어느 주문을 잃을까요?
+
+| 같은 입력으로 새 컨테이너에서 실측 | 백업 전 | 삭제 후 현재 인덱스 | 복원본 |
+| --- | --- | --- | --- |
+| [1회차](https://github.com/Munsik/engineering-notes/blob/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/restore-gap/raw/run1.jsonl) | A, B | B, C | A, B |
+| [2회차](https://github.com/Munsik/engineering-notes/blob/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/restore-gap/raw/run2.jsonl) | A, B | B, C | A, B |
+
+두 회차 모두 현재 인덱스와 복원본에 주문이 두 건씩 있었습니다. 단계별 건수의 회차 간 차이는 0건입니다. 두 목록에 공통으로 있는 주문은 B뿐입니다. 복원본으로 교체하면 A를 되찾지만 C가 빠집니다. 원장에서 삭제가 실수였는지 확인한 뒤 A만 복구하고 C와 각 주문 금액이 그대로인지 대조하세요. 의도한 삭제라면 A를 되살리지 않습니다. 이 실험은 예약 실행이나 업무 재개 시간을 측정하지 않았습니다. [핵심 판단](#key-takeaway)
 
 ## rolling restart
 
-설정 변경이나 업그레이드로 노드를 하나씩 재시작할 때의 공식 절차입니다([Full cluster restart and rolling restart procedures](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures)).
+[순차 재시작](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures) 전에는 디스크 사용량을 실제 low watermark 아래로 낮춥니다. 기본값은 85%이지만 [여유 공간 상한과 개별 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings)도 확인합니다. 기본적으로 데이터 노드가 떠나고 1분이 지나면 다른 노드로 복제 작업이 시작될 수 있습니다. 곧 돌아올 노드라면 새 할당을 기본 샤드로 제한해 불필요한 복제를 줄입니다.
+
+아래 예시는 기존 할당 설정이 없을 때만 씁니다. [설정 우선순위](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cluster-put-settings)에 따라 임시 설정이 영구 설정을 덮을 수 있습니다. 먼저 기존 값을 기록하고 각 단계의 결과를 확인한 뒤 다음 요청을 실행하세요.
 
 ```console
-# 1. replica 할당을 멈춘다
+GET _cluster/settings?include_defaults=true&flat_settings=true
 PUT _cluster/settings
 { "persistent": { "cluster.routing.allocation.enable": "primaries" } }
-
-# 2. 가능하면 필수가 아닌 적재를 멈추고 flush
-POST _flush
-
-# 3. (선택) ML job을 잠시 멈춘다
-POST _ml/set_upgrade_mode?enabled=true
-
-# 4. 노드 하나를 내리고 작업, 다시 올린 뒤 합류 확인
-GET _cat/nodes?v
-
-# 5. 할당을 되돌린다
-PUT _cluster/settings
-{ "persistent": { "cluster.routing.allocation.enable": null } }
-
-# 6. green이 되면 다음 노드
-GET _cat/health?v
-GET _cat/recovery?v&active_only=true
-
-# 7. 모두 끝나면 ML upgrade mode 해제
-POST _ml/set_upgrade_mode?enabled=false
 ```
 
-1단계가 필요한 이유는 `index.unassigned.node_left.delayed_timeout`(기본 1분) 때문입니다. 기본 할당을 유지하면 이 시간이 지난 뒤 다른 적격 노드가 있을 때 replica를 새로 만들 수 있습니다. 노드가 돌아온 뒤 재배치까지 겹치면 복구가 길어질 수 있습니다.
+1. 가능하면 급하지 않은 적재를 중단하고 `POST _flush`를 실행합니다. ML 작업은 다른 노드가 감당할 수 있으면 계속 실행할 수 있습니다. 잠시 멈추려면 `POST _ml/set_upgrade_mode?enabled=true`를 사용합니다.
+2. 노드 한 대만 재시작합니다. `GET _cat/nodes?v`에서 재합류를 확인한 뒤 할당 설정을 원래대로 돌립니다. 아래 `null`은 이전에 영구 설정이 없을 때만 씁니다.
 
-rolling restart가 오래 걸리는 흔한 이유입니다.
+```console
+PUT _cluster/settings
+{ "persistent": { "cluster.routing.allocation.enable": null } }
+GET _cat/health?v
+GET _cat/recovery?v&active_only=true
+```
 
-| 원인 | 확인 |
-| --- | --- |
-| 디스크가 low watermark(85%)를 넘음 | 공식 문서가 재시작 전에 85% 아래로 내리라고 경고. [04](../04-disk-full/) |
-| 할당을 멈추지 않았거나 되돌리지 않음 | `GET _cluster/settings`. 되돌리지 않으면 YELLOW가 풀리지 않음([02](../02-red-yellow/#원인별-조치)) |
-| 적재를 계속해 재시작 동안 쌓인 변경이 많음 | 적재를 줄이고 flush |
-| recovery 속도 제한 | 아래 설정 |
-| green을 기다리지 않고 다음 노드로 넘어감 | 복사본이 모두 돌아오기 전에 다음 노드를 내리면 RED가 될 수 있음 |
+설정이 복구되고 상태가 green이며 필요한 사본이 모두 활성화된 뒤 다음 노드로 넘어갑니다. 이번에 ML 업그레이드 모드를 켰다면 작업을 모두 마친 뒤 `POST _ml/set_upgrade_mode?enabled=false`로 해제합니다. 작업은 마지막으로 자동 저장한 모델 상태에서 재개합니다.
 
-### recovery 속도
+### 복구 속도
 
-| 설정 | 기본값 | 비고 |
+| 설정 | 기본값 | 적용 범위 |
 | --- | --- | --- |
-| `indices.recovery.max_bytes_per_sec` | 40MB/s(노드마다). 전용 cold, frozen 노드는 메모리에 따라 더 큼 | 동적. 노드마다 따로 적용되므로 클러스터 전체 합은 더 큼 |
-| `cluster.routing.allocation.node_concurrent_recoveries` | 2 | 공식 문서가 기본값에서 바꾸지 말라고 권함 |
-| `cluster.routing.allocation.node_initial_primaries_recoveries` | 4 | 재시작 뒤 로컬 디스크에서 primary를 여는 수. 역시 바꾸지 말라고 권함 |
+| [`indices.recovery.max_bytes_per_sec`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-recovery-settings) | 40 MiB/s | 노드별 송수신 복구 트래픽. 전용 cold·frozen 노드는 메모리에 따라 다름 |
+| [`cluster.routing.allocation.node_concurrent_recoveries`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings) | 2 | 수신과 송신에 각각 적용. 방향별 설정이 있으면 해당 값 우선 |
+| `cluster.routing.allocation.node_initial_primaries_recoveries` | 4 | 재시작 후 로컬 디스크에서 동시에 복구하는 기본 샤드 수 |
 
-근거: [Index recovery settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-recovery-settings), [Cluster-level shard allocation settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings). 디스크와 네트워크에 여유가 있을 때 `max_bytes_per_sec`를 작업 시간 동안만 올리고 끝나면 되돌립니다. 너무 높이면 recovery가 검색과 적재의 자원을 가져가고, 심하면 클러스터가 불안정해진다고 공식 문서가 설명합니다.
+동시 복구 수는 기본값을 유지하는 것이 권장됩니다. 처리량 제한을 높이기 전에는 디스크와 네트워크 여유를 확인하세요. 검색과 적재가 느려지면 원래 값으로 돌립니다.
 
-**노드 3대가 다시 보여도 다음 노드로 넘어가면 안 되는 경우.** 로컬 9.6.0에서 master 1대와 data 2대 중 data 한 대를 재시작했습니다. [할당을 primaries로 제한](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings)한 상태에서 노드 수는 3 → 2 → 3으로 돌아왔습니다. 그런데 replica 1개를 둔 index의 활성 사본은 2 → 1 → 1이었습니다. 제한을 풀어야 2개가 됐습니다. 두 회차 모두 재합류 직후에도 조회는 800/800건이었습니다.
+### 노드는 돌아왔는데 사본은 하나인 경우
 
-문서 800건을 전부 읽을 수 있었지만 복제율은 50%였습니다. 복제율은 여기서 활성 사본 수를 설정한 전체 사본 수로 나눈 값입니다. 다음 노드를 내리기 전에는 기존 설정 복원, green, 활성 사본 수를 모두 확인합니다. 같은 머신에서 프로세스만 재시작했으므로 zone 장애나 복구 시간 목표를 검증한 결과는 아닙니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+[과거 9.6.0 기록](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/local-restart.json)에서 복제본이 하나인 `protected` 인덱스를 다시 확인했습니다. [실행 코드](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/restart.py)는 같은 장비의 마스터 한 대와 데이터 두 대 중 데이터 한 대만 재시작하고 재합류 뒤에 할당 제한을 해제합니다. [두 회차](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96) 모두 노드 수는 3 → 2 → 3 → 3, 활성 사본은 2 → 1 → 1 → 2였습니다. 각 단계에서 문서 수는 800건이었고 회차 간 차이는 0건이었습니다.
+
+재합류 직후 활성 사본 비율은 설정한 두 사본 중 하나인 50%였습니다. 비율이 낮을수록 다음 장애에 대비할 사본이 적습니다. 100%여도 사본이 같은 영역에 몰렸는지 확인하세요. 이 실험에서는 영역 장애를 시험하지 않았습니다.
 
 ## 노드를 영구히 뺄 때
 
+[영구 제거 절차](https://www.elastic.co/docs/deploy-manage/maintenance/add-and-remove-elasticsearch-nodes)는 재시작과 다릅니다. 남은 노드의 용량과 할당 규칙을 먼저 확인합니다. 다른 제외 설정이 없는 데이터 전용 노드 예시입니다.
+
 ```console
-# 1. shard를 다른 노드로 옮긴다
 PUT _cluster/settings
 { "persistent": { "cluster.routing.allocation.exclude._name": "data-4" } }
-
-# 2. 그 노드의 shard가 0이 될 때까지 기다린다
 GET _cat/allocation/data-4?v
-
-# 3. 노드를 내린 뒤 exclude를 지운다
-PUT _cluster/settings
-{ "persistent": { "cluster.routing.allocation.exclude._name": null } }
 ```
 
-- master 후보 노드를 짧은 시간에 절반 이상 뺄 때만 voting configuration exclusion이 필요합니다. 예를 들어 master 후보가 2대 남은 상태에서 1대를 빼는 경우입니다. 이때는 `POST _cluster/voting_config_exclusions?node_names=<name>`을 먼저 부르고, 노드를 뺀 뒤 `DELETE _cluster/voting_config_exclusions`로 지웁니다([Add and remove nodes](https://www.elastic.co/docs/deploy-manage/maintenance/add-and-remove-elasticsearch-nodes)).
-- 노드를 내리기 전에 남은 노드의 디스크가 옮겨 올 shard를 받을 수 있는지 계산합니다. 받을 수 없으면 2단계에서 멈춥니다.
+[해당 노드의 행](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cat-allocation)에서 샤드가 0개이고 이동이 끝났는지 확인한 뒤 종료합니다. 행이 없으면 노드 이름과 연결부터 확인하세요. 종료 후 위 요청의 `"data-4"`를 `null`로 바꿔 제외 설정을 해제합니다.
+
+마스터 후보는 한 대씩 제거하고 투표 구성이 바뀔 시간을 둡니다. 절반 이상을 동시에 빼야 한다면 먼저 `POST _cluster/voting_config_exclusions?node_names=NODE_NAME`에 대상 이름을 쉼표로 구분해 넣고 성공을 기다립니다. 실패하면 중단합니다. 대상이 모두 떠난 뒤 다른 작업의 제외 항목이 없는지 확인하세요. `DELETE _cluster/voting_config_exclusions`는 목록 전체를 비웁니다.
 
 ## 판단 기준
 
-| 상황 | 권장 |
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**삭제가 replica까지 반영됐다면 삭제 전 snapshot에서 복구를 시험하세요.**
+
+별도 환경에 복원해 지운 문서가 실제로 돌아왔는지 확인하세요. 복원 시점이 너무 오래됐다면 snapshot 주기를, 업무 재개가 늦으면 복구 절차를 다시 검토하세요.
+
+</aside>
+
+| 결정 | 남길 근거 |
 | --- | --- |
-| 운영 데이터 | replica 1, master 후보 3대, snapshot 하루 이상 |
-| 다시 넣을 수 있는 대량 적재 | 적재 동안만 replica 0, 끝나면 1 |
-| 오래된 로그의 저장 비용 | replica 0보다 frozen tier |
-| 랙, zone 장애에 대비 | allocation awareness, master 후보를 세 위치에 |
-| 데이터센터 장애에 대비 | 클러스터를 걸치지 말고 데이터센터마다 클러스터 + cross-cluster replication |
-| 사람의 실수에 대비 | snapshot 주기를 잃어도 되는 시간에 맞추고 복원 연습 |
-| rolling restart가 오래 걸림 | 할당 중지, 디스크 85% 아래, green 확인 뒤 다음 노드 |
-
-## 참고 문서
-
-- [Design for resilience](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience)
-- [Resilience in small clusters](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-small-clusters)
-- [Shard allocation awareness](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/shard-allocation-awareness)
-- [Resilience in larger clusters](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-larger-clusters)
-- [Snapshot and restore](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)
-- [Create snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/create-snapshots)
-- [Full cluster restart and rolling restart procedures](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures)
-- [Index recovery settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-recovery-settings)
-- [Cluster-level shard allocation settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings)
-- [Add and remove nodes](https://www.elastic.co/docs/deploy-manage/maintenance/add-and-remove-elasticsearch-nodes)
+| 주문 한 건 복구 | 삭제 의도, 원래 금액, 원장에 남은 후속 주문 |
+| 복원 인덱스로 전환 | 주문과 결제 대조 결과, 첫 거래 성공까지 걸린 시간 |
+| 다음 노드 재시작 | 원래 할당 설정, 활성 사본 수와 영역별 위치 |

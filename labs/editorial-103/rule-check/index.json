@@ -1,0 +1,57 @@
+{
+  "settings": {
+    "analysis": {
+      "tokenizer": {
+        "ko_tok": {
+          "type": "nori_tokenizer",
+          "decompound_mode": "discard",
+          "user_dictionary_rules": [
+            "오픈서치",
+            "비급여",
+            "비정상"
+          ]
+        }
+      },
+      "filter": {
+        "ko_pos": {
+          "type": "nori_part_of_speech"
+        },
+        "ko_syn": {
+          "type": "synonym_graph",
+          "synonyms_set": "syn-validate",
+          "updateable": true,
+          "lenient": false
+        }
+      },
+      "analyzer": {
+        "ko_index": {
+          "tokenizer": "ko_tok",
+          "filter": [
+            "ko_pos",
+            "nori_readingform",
+            "lowercase"
+          ]
+        },
+        "ko_search": {
+          "tokenizer": "ko_tok",
+          "filter": [
+            "ko_pos",
+            "nori_readingform",
+            "lowercase",
+            "ko_syn"
+          ]
+        }
+      }
+    },
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "title": {
+        "type": "text",
+        "analyzer": "ko_index",
+        "search_analyzer": "ko_search"
+      }
+    }
+  }
+}

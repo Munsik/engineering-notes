@@ -1,7 +1,7 @@
 ---
 title: "Can you trust a 95% detection rate?"
-description: "Remove duplicate alerts and see how five tests with missing results change the range of possible detection rates."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+description: "The reported 95% covers 19 detections in 20 resolved tests. Include five unresolved tests to bound the detection rate across all 25."
+translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 A drill report claims 95% detection. Alerts arrived for 19 of 20 reviewed violations. Five more violation tests ran, but their alert delivery records are unavailable. What would you report?
 
-[Try the cases](#decision-17) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/17-denominator/plan.json)
+[Try the cases](#decision-17) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 5 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/17-denominator/plan.json).
 
 ## Conditions for the exercise
 
@@ -76,6 +78,8 @@ The 95% figure counts 19 alerts after deduplication across 20 violation tests wi
 
 Show all three counts. Match execution records to alerts for the 5 outstanding cases. If execution itself is uncertain, verify the denominator first.
 
+For each recovered receipt, move one case out of the unknown group and into its observed outcome. The denominator stays at 25 for tests already run.
+
 </aside>
 
 ```mermaid
@@ -97,6 +101,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/17-denominator/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/17-denominator/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. CA-2 and CA-7 cover assessment and continuous monitoring. Our denominator is 25 executed violation tests. The bounds reflect uncertainty about delivery for tests with missing receipts.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CA-2, CA-7](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

@@ -1,7 +1,7 @@
 ---
 title: "Does a successful transfer prove a data leak?"
 description: "Separate sender success from receipt, access and onward sharing."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -25,7 +25,9 @@ related:
 
 A sender reports success. The recipient has no recollection of the file. Can the first incident report claim delivery, viewing or onward sharing?
 
-[Try the cases](#decision-26) · [Follow-up exercise](#recheck-26) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/plan.json)
+[Try the cases](#decision-26) · [Follow-up exercise](#recheck-26) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/plan.json).
 
 ## Conditions for the exercise
 
@@ -70,7 +72,9 @@ The relay accepted B but the destination refused it. Sender success plus an exte
 
 Storage alone (C), a read (D) and resharing (E) receive the same storage verdict. Including G, four cases establish out-of-scope storage. Across C, D and E alone the evidence supports three stored copies, two confirmed views and one confirmed reshare. Viewing remains unknown for C.
 
-## Follow-up exercise · Does the receipt belong to this file?
+<span id="follow-up-exercise--does-the-receipt-belong-to-this-file"></span>
+
+## Follow-up exercise · Matching a receipt to a file
 
 <section id="recheck-26" data-recheck="{&quot;methods&quot;:[&quot;Sender inference&quot;,&quot;Verify receipt&quot;],&quot;outcomes&quot;:[&quot;Outside storage&quot;,&quot;Not applicable&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Matched receipt&quot;,&quot;inputs&quot;:&quot;Send succeeded 1 · Outside scope 1 · Recorded receiver 2 · Received version 7 · Intended receiver 2 · Expected version 7 · Viewed 1 · Shared 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Expected receiver and version 2 · 7 / Observed 2 · 7&quot;,&quot;reference&quot;:&quot;Outside storage&quot;,&quot;display&quot;:&quot;Send succeeded yes · Outside scope yes · Recorded receiver 2 · Received version 7 · Intended receiver 2 · Expected version 7 · Viewed yes · Shared yes&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Lost reply&quot;,&quot;inputs&quot;:&quot;Send succeeded 0 · Outside scope 1 · Recorded receiver 2 · Received version 7 · Intended receiver 2 · Expected version 7 · Viewed ? · Shared ?&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Expected receiver and version 2 · 7 / Observed 2 · 7&quot;,&quot;reference&quot;:&quot;Outside storage&quot;,&quot;display&quot;:&quot;Send succeeded no · Outside scope yes · Recorded receiver 2 · Received version 7 · Intended receiver 2 · Expected version 7 · Viewed unknown · Shared unknown&quot;,&quot;target&quot;:&quot;1&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Older version&quot;,&quot;inputs&quot;:&quot;Send succeeded 1 · Outside scope 1 · Recorded receiver 2 · Received version 6 · Intended receiver 2 · Expected version 7 · Viewed 1 · Shared 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Expected receiver and version 2 · 7 / Observed 2 · 6&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Send succeeded yes · Outside scope yes · Recorded receiver 2 · Received version 6 · Intended receiver 2 · Expected version 7 · Viewed yes · Shared no&quot;,&quot;target&quot;:&quot;?&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;Other recipient&quot;,&quot;inputs&quot;:&quot;Send succeeded 1 · Outside scope 1 · Recorded receiver 3 · Received version 7 · Intended receiver 2 · Expected version 7 · Viewed 1 · Shared 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Expected receiver and version 2 · 7 / Observed 3 · 7&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Send succeeded yes · Outside scope yes · Recorded receiver 3 · Received version 7 · Intended receiver 2 · Expected version 7 · Viewed yes · Shared no&quot;,&quot;target&quot;:&quot;?&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;No ledger&quot;,&quot;inputs&quot;:&quot;Send succeeded 1 · Outside scope 1 · Recorded receiver ? · Received version ? · Intended receiver 2 · Expected version 7 · Viewed ? · Shared ?&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Expected receiver and version 2 · 7 / Observed ? · ?&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Send succeeded yes · Outside scope yes · Recorded receiver unknown · Received version unknown · Intended receiver 2 · Expected version 7 · Viewed unknown · Shared unknown&quot;,&quot;target&quot;:&quot;?&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Within scope&quot;,&quot;inputs&quot;:&quot;Send succeeded 1 · Outside scope 0 · Recorded receiver 2 · Received version 7 · Intended receiver 2 · Expected version 7 · Viewed 1 · Shared 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Expected receiver and version 2 · 7 / Observed 2 · 7&quot;,&quot;reference&quot;:&quot;Not applicable&quot;,&quot;display&quot;:&quot;Send succeeded yes · Outside scope no · Recorded receiver 2 · Received version 7 · Intended receiver 2 · Expected version 7 · Viewed yes · Shared no&quot;,&quot;target&quot;:&quot;0&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;Stored before viewing&quot;,&quot;inputs&quot;:&quot;Send succeeded 1 · Outside scope 1 · Recorded receiver 2 · Received version 7 · Intended receiver 2 · Expected version 7 · Viewed 0 · Shared 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Expected receiver and version 2 · 7 / Observed 2 · 7&quot;,&quot;reference&quot;:&quot;Outside storage&quot;,&quot;display&quot;:&quot;Send succeeded yes · Outside scope yes · Recorded receiver 2 · Received version 7 · Intended receiver 2 · Expected version 7 · Viewed no · Shared no&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
@@ -114,6 +118,8 @@ One file was stored without a success signal from the sender. A receipt for a di
 
 Restrict further sharing of copies matched by recipient account, version and receipt ID. If policy requires reporting attempts, report promptly and update the storage status as evidence arrives.
 
+A receipt still leaves viewing and resharing unconfirmed. For each extension of the initial report, record when the supporting evidence arrived and which action it establishes.
+
 </aside>
 
 ```mermaid
@@ -136,7 +142,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. AU-3 covers audit content, AC-21 sharing permissions and IR-4 incident handling. A matching receipt in this exercise establishes storage of that version. Reading and onward sharing need separate evidence.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AU-3, IR-4, AC-21](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

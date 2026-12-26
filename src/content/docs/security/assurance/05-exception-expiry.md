@@ -20,7 +20,9 @@ related:
 
 한시적으로 야간 반출을 허용하면서 다음 날 원장을 대조하기로 했습니다. 승인 기한은 아직 사흘 남았는데 이틀째 담당자의 대조 기록이 없습니다. 오늘 밤도 예외를 유지하시겠습니까?
 
-[사례별로 직접 판단하기](#decision-32) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/32-exception-expiry/plan.json)
+[사례별로 직접 판단하기](#decision-32) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 8건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/32-exception-expiry/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -77,6 +79,8 @@ E와 F는 모두 세 번째 연장이고 기한이 닷새 남았습니다. 연�
 
 업무 책임자는 전날 거래 목록과 대조 기록을 맞춰 보세요. 기록이 없으면 예외 적용을 보류하고 복구한 뒤 다시 판단하세요. 대조를 생략했다면 누락 기간의 영향까지 확인하세요.
 
+대조를 뒤늦게 마쳤다면 실제 확인 시각도 적으세요. 밤마다 제때 점검했는지와 누락분을 나중에 정리했는지는 감사에서 서로 다른 질문입니다.
+
 </aside>
 
 ```mermaid
@@ -99,6 +103,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/32-exception-expiry/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/32-exception-expiry/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. CA-5는 개선 계획, CA-7은 지속적인 감시를 다룹니다. AC-2.2의 자동 처리 대상은 임시·긴급 계정입니다. 야간 반출 예외의 기한과 다음 날 대조 의무는 이 실습에서 정했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CA-5, CA-7, AC-2.2](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

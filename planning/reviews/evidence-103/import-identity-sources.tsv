@@ -1,0 +1,36 @@
+source_id	method	digest	detail	url
+280	sha256	74f5d682016bcd754d405349e94c0aca6044cc61d83fb8afd841801007166ead	9433 characters	https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects
+1261	github-blob	68268f4542e7d0f7a6fa3b7131d5c6876f957836	63574a4edfe8f6c0699cd9761e4ad517510ca99c	https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/README.md
+270	sha256	6cc2de75dae00d475dee1bc297fac82831d2a5066db3d973ca2252aa8c188311	7995 characters	https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code
+1262	sha256	84844741b727c5ff56dfef019d10115a290c2a1443e20b0bdecaa50b320f373d	1544 characters	https://www.elastic.co/docs/api/kibana/group/endpoint-data-views
+166	sha256	e3265004be2fa52e3c411caf4e55f561f394863e98c06a17c896ab7f1d467376	2740 characters	https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export
+1263	sha256	508be52741592bb8cc74579a21cb2f512530304e185207e80d413993ca0f4d20	2258 characters	https://www.elastic.co/docs/api/kibana/operation/operation-exportrules
+1264	sha256	6645d8028258a01803eb9c90dc009e2c6b5e7da3c1c590876b4929e0fba423e9	18806 characters	https://www.elastic.co/docs/solutions/security/detect-and-alert/manage-detection-rules
+167	sha256	9b049f6a12ec01b0753a0859a1d60678d81eda901156ee6ff1bed6e4661cdb9a	3553 characters	https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-import
+168	sha256	0612dd739076164e0ffc99891d8144c807a9f9e25570ac6e110e6fd14a680f37	2084 characters	https://www.elastic.co/docs/api/kibana/operation/operation-post-spaces-copy-saved-objects
+1265	github-blob	b9b80a709743f46d41199b5a9804a1854d3dc668	63574a4edfe8f6c0699cd9761e4ad517510ca99c	https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/kibana-objects/kibana-objects.console
+1266	sha256	28582f69fb7b0e43c866a1fb1a35da7f078bd767dc67e3c477815277566c0757	748 characters	https://www.elastic.co/docs/api/kibana/operation/operation-getalldataviewsdefault
+1267	github-blob	0a4d78a7606c62f9ab0fc1959e11440f3a46ce33	63574a4edfe8f6c0699cd9761e4ad517510ca99c	https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/README.md
+991	github-tree	a2390f48aae810e1f43a8ffc3c7da911b3a84e4a	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/change/kibana-objects
+1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
+916	github-blob	d8cacd42b2915574a769aea132c54e38b918fba4	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json
+917	github-blob	a81d5acc6ee2247bcba3c3d34da9d3457d99280f	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json
+915	github-blob	fa0e400d233076ed1fef80d954ee8a75874c558f	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json
+1268	github-blob	9bc03e7485870207afacfc949921f35d052fd442	63574a4edfe8f6c0699cd9761e4ad517510ca99c	https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/run.py
+1269	github-blob	b636284d9df83384333336ea47d1c7c334c294be	63574a4edfe8f6c0699cd9761e4ad517510ca99c	https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/sample.ndjson
+1270	github-blob	17b5c98932924c50227826a0595afdf427501e3b	63574a4edfe8f6c0699cd9761e4ad517510ca99c	https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/run1.jsonl
+1271	github-blob	bad6fb44538b997faffbcb210eec4a3fade9a994	63574a4edfe8f6c0699cd9761e4ad517510ca99c	https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/run2.jsonl
+1272	github-blob	6d63a35aef0eb443b3cde54ae6a3d775ded0ab3c	63574a4edfe8f6c0699cd9761e4ad517510ca99c	https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/check.py
+1273	sha256	aa3fbd75ac3823a7d2db6b8167b2f19b3c4fe543a31d7ca31678110daf86fef6	8319 characters	https://www.elastic.co/docs/explore-analyze/alerts-cases/alerts/alerting-setup
+165	sha256	3c007a887f39aee7aaed8447a9cc18913cb787447736676b4296d8544b0f6587	193652 characters	https://www.elastic.co/docs/api/kibana/operation/operation-patchrule
+1274	sha256	a07df19a9bbb269e67d3ae59091daf9d08e5b3c414f4ad3b78328af942542bad	5821 characters	https://www.elastic.co/docs/api/kibana/operation/operation-importrules
+566	sha256	14518387c4f3c187121d0e7320047625e05af79058e2878c65233fcab1c801dc	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	7e06628c1d8b5cc2b875a9c3228fbf6be734f23a13d6b783f82ce748d5ca2409	34237 characters	https://www.elastic.co/subscriptions/cloud
+1275	sha256	064d14eafceaf35f09e3892607526625916f5e6925616eed1428dab79e6cef9e	3319 characters	https://www.elastic.co/docs/reference/kibana/connectors-kibana/webhook-action-type
+1276	sha256	f271c692973551d3f215e64a85264ecdc9e983f60f1ebdf133b83acb48347dde	1273 characters	https://www.elastic.co/docs/reference/kibana/connectors-kibana/index-action-type
+453	sha256	0f235a5aa50f6b0935d81cc73a97c30c95b5898a6abbfe32c633c196d62fad47	46319 characters	https://www.elastic.co/docs/reference/kibana/configuration-reference/alerting-settings
+1277	sha256	174507d3c842699f5e2c79ef01cc3ddc99fc235e24adde1fd28d2a8643d51275	3698 characters	https://www.elastic.co/docs/deploy-manage/security/secure-saved-objects
+202	sha256	fbbf1c4a1c5de57d0155d97be90787bac3523cd9dfb499d2c7eb90c9390e11be	4213 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-load-balance-traffic
+1278	sha256	e657589ddac4d201743753a366e43fe6c56c63d66fb57adbfa9b2118ae748442	9767 characters	https://www.elastic.co/docs/troubleshoot/kibana/alerts
+1279	sha256	8bffd08799eaf2f53ff4c4922283b5c62c3ffdbbe5d375f2f22a425d4bf7bba8	10941 characters	https://www.elastic.co/docs/explore-analyze/alerts-cases/alerts/create-manage-rules
+272	sha256	81b53cab509c2aa169e67d30e193986a39a9bcf387d31f696ac01e9419644ed8	9917 characters	https://www.elastic.co/docs/explore-analyze/dashboards/sharing

@@ -1,147 +1,210 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 1525a0268fb5587d3410d2c555af60c324ec6cb1
 sidebar:
   label: 06. Mappings and field count
   order: 6
 ---
 
-When a "field limit exceeded" error shows up, the first fix people reach for is raising `index.mapping.total_fields.limit`.
-Indexing works again for now, but fields cannot be removed from an index once it exists. After raising the limit a few times you have hundreds of indices with tens of thousands of fields each, and at that point neither the heap nor the master node can keep up.
-When you look at why fields keep growing, the cause is usually in the data. The most common one is an ID or UUID inside the field name.
-
-This article covers what one field costs, what happens when the limit is exceeded, and how to keep field count under control from the start.
+The collector got a 201 for a log yesterday, but a search by request ID finds nothing. Each request creates a new field name under `stats.<request ID>.latency`, and the write index has reached its field limit. Will raising the limit make yesterday’s logs searchable? You need to decide which records to replay before the original logs expire.
 
 :::note[Scope]
-- Elasticsearch 9.5.5. The official documentation was rechecked in November 2026.
-- Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap) with a basic license. Experiment code and results are in [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/mappings-and-fields).
-- Follow-up on Elasticsearch 9.6.0 (local) covered first writes with dynamic and explicit mappings.
+- The tests used Elasticsearch 9.5.5 and 9.6.0. We checked the documentation on December 22, 2026, and revisited the field limit settings on December 24.
+- According to the experiment README, measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1 GB JVM heap) with a Basic license. The result files do not include version or license responses. Experiment code and results are in [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields).
+- Two local runs on Elasticsearch 9.6.0 compared index creation and write times with dynamic and explicit mappings. All tests used synthetic inputs.
+- The [self-managed subscription matrix](https://www.elastic.co/subscriptions) lists logsdb under Basic and synthetic `_source` for logsdb under Enterprise. Columnar indices are in technical preview. The exceptions for columnar indices below come from the documentation. We did not test them. The documented changes for 9.7 do not apply to the deployments covered here. See the [9.6.0 release notes](https://www.elastic.co/docs/release-notes/elasticsearch).
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## What each field costs
 
-`index.mapping.total_fields.limit` (default 1,000) does not count only leaf fields. Object mappings, multi-fields, field aliases and mapped runtime fields all count ([Mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)). A single `host.os.name` brings `host` and `os` object mappers with it.
+`index.mapping.total_fields.limit` (default 1,000) does not count only leaf fields. Object mappings, multi-fields, field aliases and mapped runtime fields all count ([Mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)). By default, `host.os.name` adds object mappers for `host` and `host.os`.
 
 | Cost | What happens | Source |
 | --- | --- | --- |
 | Cluster state | Every node holds the mappings as part of the cluster state | [Size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards) |
-| Data node heap | Nodes that hold data use extra heap for every mapped field of each index. See `indices.mappings.total_estimated_overhead` in `_nodes/stats` | Same page |
-| Segments | Each segment keeps a copy of the mapped field names. Grows with more segments and more fields | Same page |
-| Master | Every new field sends a mapping update through the master to all nodes. In an explosion, `put-mapping` tasks back up | [Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion) |
-| Kibana | Data views read the field list. With many fields, Discover gets slow or rule payloads exceed limits | Same page |
+| Data node heap | Nodes that hold data use extra heap for every mapped field of each index. See `indices.mappings.total_estimated_overhead_in_bytes` in `_nodes/stats` | Same page |
+| Segments | Each segment keeps a copy of each field name it contains. Grows with more segments and more fields | Same page |
+| Master | The master distributes mapping updates to all nodes. A surge in new fields can delay `put-mapping` tasks | [Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion) |
+| Kibana | Data views read the field list. With many fields, Discover can slow down or rule payloads can exceed limits | Same page |
 
-Fields cannot be removed from an existing index (same page). To reduce them, reindex with a new mapping, or apply a new template from the next rollover and wait for the old indices to age out of retention.
+The [update mapping API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-mapping) adds fields and changes supported parameters, and [you can’t change the mapping or field type of an existing field](https://www.elastic.co/docs/manage-data/data-store/mapping/explicit-mapping#update-mapping). To reduce the field count of an existing index, reindex with a new mapping, or apply a new template from the next rollover and wait for the old indices to age out of retention.
 
 ### Measured: heap estimate by field count
 
-I indexed documents with n numeric fields into one index and recorded how much the node's `total_estimated_overhead` increased.
+For each row, the test wrote the same content twice to a fresh index using separate autogenerated IDs. Each document had n numeric fields and `@timestamp`. The limit was n + 100, with zero replicas and `refresh=true` on both requests. The heap estimate is the change in the node’s `total_estimated_overhead_in_bytes` from index creation to the end of the second write. The client serialized the `_mapping` response again to measure JSON size. Both sizes use 1,024 bytes per KiB. Each time is a single client measurement.
 
-| Fields | Mapping JSON size | Heap estimate increase | First document (with mapping update) | Same document again |
+| Numeric fields | Mapping JSON size | Heap estimate increase | First document (with mapping update) | Same document again |
 | --- | --- | --- | --- | --- |
-| 100 | 2.9KB | 117KB | 50ms | 23ms |
-| 1,000 | 27KB | 0.99MB | 130ms | 51ms |
-| 5,000 | 137KB | 4.9MB | 363ms | 171ms |
-| 20,000 | 547KB | 19.5MB | 1,202ms | 640ms |
-| 50,000 | 1.3MB | 48.8MB | 2,764ms | 1,932ms |
+| 100 | 2.8 KiB | 117 KiB | 50 ms | 23 ms |
+| 1,000 | 27.4 KiB | 1,017 KiB | 130 ms | 51 ms |
+| 5,000 | 136.8 KiB | 5,017 KiB | 363 ms | 171 ms |
+| 20,000 | 547.0 KiB | 20,017 KiB | 1,202 ms | 640 ms |
+| 50,000 | 1,367.3 KiB | 50,017 KiB | 2,764 ms | 1,932 ms |
 
-- The heap estimate grew by 1,024 bytes per field (mapper). That is a formula, not a measurement. Elasticsearch computes `total_estimated_overhead` per index as the mapper count times 1KiB (source: `IndexService.getNodeMappingStats`). Read this column as the estimate Elasticsearch uses, not as actual heap usage.
-- The estimate applies **per index**. By the same formula, 300 backing indices of 50,000 fields each on a data node come to about 14GB of estimate alone. This test did not check whether actual heap matches that number.
+- The [9.5.5 calculation](https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/index/IndexService.java#L368-L374) multiplies the total mapper count by 1,024 bytes. Across [all five inputs](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields/results/exp_a_field_count.json), the increase in KiB equaled the number of numeric fields plus 17. For 100 numeric fields it was 117 KiB. These records do not identify every additional mapper. The estimate does not measure actual heap consumption.
+- For example, 300 backing indices like the last row on one data node would add up to an estimated 14.31 GiB (50,017 KiB × 300 ÷ 1,048,576). The test did not run that configuration.
 - The first write includes mapping updates. The gap also includes initialization and refresh effects and excludes propagation across nodes.
 
-### What happened when the limit was raised: cases from the field
+<span id="what-happened-when-the-limit-was-raised-cases-from-the-field"></span>
 
-In one cluster with the field limit raised to 300,000, indexing nodes repeatedly went down with OutOfMemory. The OOMs coincided with merges, and the analysis pointed to per-segment field information filling the heap. As the measurement above shows, one field costs little, but multiplied by field count, index count and segment count it fills the entire heap.
+### Before raising the field limit
 
-In another case, Agent 9.4.3 monitoring data produced field names containing UUIDs, and the field count kept climbing. Raising the limit to 3,000 filled up again right away. Raising the limit without fixing the cause just brings the problem back.
+A merge and a memory failure at the same time do not establish a cause. Record field counts, segment counts and heap use by node over the same interval. Repeat after changing the input structure.
+
+In the [synthetic UUID test](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields/results/exp_c_uuid_keys.json), the bulk counter classified all 2,000 logsdb items as successful, yet a search for a key and value from the last input returned zero hits. When testing a higher limit, check searchable keys from both ends of the batch.
 
 ## What happens when the limit is exceeded
 
-With the limit at 1,000, one document with 1,200 keys was sent to three targets.
+[With a limit of 1,000](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields/results/exp_b_field_limit.json), each target received one document containing `@timestamp`, `message` and 1,200 string keys from `attr.k0000` through `attr.k1199`.
 
 | Target | Response | Result |
 | --- | --- | --- |
 | standard index | 400 | `Limit of total fields [1000] has been exceeded`. Document rejected |
-| logsdb index | 201 | Only 498 keys mapped, 702 recorded in `_ignored`. Unmapped keys are not searchable |
-| standard data stream + failure store | 201 | Document went to the failure store (`document_parsing_exception`) |
+| logsdb index | 201 | 498 mapped keys under `attr`, 702 names in `_ignored`. An `exists` query on `attr.k1199` returned 0 hits |
+| standard data stream + failure store | 201 | Response included `"failure_store": "used"`. Querying `lab-limit-fs::failures` returned a `document_parsing_exception` |
 
-- logsdb and `logsdb_columnar` default `index.mapping.total_fields.ignore_dynamic_beyond_limit` to `true`. Dynamic fields beyond the limit are not mapped and are left in `_ignored`. Other index modes default to `false` and reject the document ([Mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)). The original value stays in `_source`, but you cannot search or aggregate on that key.
-- So in logsdb, exceeding the limit shows up not as an error but as **silently missing search results**. Watch the `_ignored` rate per data stream ([Ingest 06](../../ingest/06-flow-dashboard/)).
-- Only 498 of the 1,200 keys were mapped because dynamic string mapping creates two fields, `text` and `.keyword`. That is the default for an index created without an index template. In `logs-*-*` data streams using the built-in `logs` template, new string fields were mapped as a single `keyword` (measured). With the same limit, the number of keys that fit differs by a factor of two depending on mapping rules.
+After a 201, check where the document went. Match the `items` in the [bulk response](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) to inputs in submission order. Record `_index`, `_id`, `status`, `error` and `failure_store`. For items sent to the [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store), inspect `::failures` for the cause. A value of `failed` means the failure store could not save the document either. A value of `not_enabled` means redirection was off. In both cases, get the original from the sender. Version conflicts and authorization errors bypass the failure store. For regular writes, search for required values after refresh and compare the IDs with the ones you expected.
+
+- The [mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit) default `index.mapping.total_fields.ignore_dynamic_beyond_limit` to `true` in `logsdb` and in `logsdb_columnar` indices created before 9.7. The default elsewhere is `false`. Check the creation version and effective settings with `_settings?include_defaults=true` on the write index. When enabled, excess dynamic fields remain unmapped and their names appear in `_ignored`.
+- Columnar indices created before 9.7 lose values ignored this way. Check for an independent copy of the input before attempting recovery. Starting in 9.7, enabling this option when creating a columnar index produces a warning and Elasticsearch removes the setting. You cannot enable it later either. A write that exceeds the limit fails.
+- [Logsdb](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure) stores the original source without the qualifying subscription and can use [synthetic `_source`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field) with it. Compare arrays and keys with the input before replay.
+- Allow one mapper for `@timestamp`, two for `message` and its `.keyword`, and one for the `attr` object. That leaves 996 slots, enough for 498 strings if each adds `text` and `.keyword`. Capacity depends on the template and existing mappings.
+
+For the rate in [Ingest 06](../../ingest/06-flow-dashboard/), fix the target and time window. Divide the number of documents matching an `exists` query on [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field) by all documents in the regular index for that window. A document with 702 ignored names counts once. The logsdb results above give a ratio of one document out of one. The denominator excludes rejections and items redirected to the failure store. Leave the rate undefined if the denominator is zero.
+
+If the rate rises, run a `term` query on `_ignored` for the required field name. Check `ignore_malformed` and `ignore_above` in its mapping. For columnar indices, check the creation version too. The [documentation](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-above) says `ignore_above` has no effect on columnar indices created in 9.6 or later. Older indices retain the previous behavior. Even a zero rate can miss inputs that lacked the field entirely.
 
 ## Field names that contain values
 
-A common cause of field explosion is a structure that puts values in field names. Keys like `stats.<request ID>.latency` or `monitoring.dataset.<UUID>.events` keep appearing. In the test, 2,000 documents were indexed, each using 3 of 3,000 UUIDs as keys.
+The [Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion) page says a mapping explosion typically signals an upstream data formatting issue. One such format puts values in field names. Keys like `stats.<request ID>.latency` or `monitoring.dataset.<UUID>.events` keep appearing. Each configuration received the same batch of 2,000 synthetic logs once. Each log used 3 of 3,000 UUIDs as keys.
 
-| Mapping | Documents indexed | Mapped fields | Search by a key from the first document | Search by a key from the last document |
+| Mapping | Bulk items counted as successful / items sent | Entries in `properties` | Hits for first sample | Hits for last sample |
 | --- | --- | --- | --- | --- |
-| object (default, standard) | 123 / 2,000 | 997 | Works | Fails (document was rejected) |
-| object (logsdb) | 2,000 / 2,000 | 999 | Works | Fails (key went to `_ignored`) |
-| `flattened` | 2,000 / 2,000 | 4 | Works | Works |
+| object (standard) | 123 / 2,000 | 997 | 1 | 0 |
+| object (logsdb) | 2,000 / 2,000 | 999 | 1 | 0 |
+| `flattened` | 2,000 / 2,000 | 4 | 1 | 1 |
 
-`flattened` maps a whole object as one field and indexes every value inside as keyword ([Flattened](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened)). The trade-offs:
+The `bulk()` function in [Experiment C](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields/run.py) subtracted the number of items with `status` of 300 or higher from the response item count. It treated a missing `status` as 200. The first error in the standard index reported a field limit violation. The [saved results](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields/results/exp_c_uuid_keys.json) omit the remaining error details.
 
-- Every value is a keyword. Numeric range queries compare as strings, and sorting is lexicographic.
-- No wildcards in keys, and no highlighting.
-- From 9.4, `properties` can map specific keys separately with their own types (same page). Use this for the few keys you query often.
+The `properties` count includes child properties and excludes multi-fields. A count of 999 tells you little about remaining capacity. Each `term` query used the `events` value under one UUID from the first or last document. One hit means that combination matched once across the index. The test used `_count`, so it never retrieved matching IDs. It did not query the remaining keys. It also did not retain the last item’s response or its `_ignored` names, so the cause of zero hits remains unconfirmed.
 
-The best fix is to change the structure. Move the value out of the key name, as in `{"dataset_id": "<UUID>", "events": 12}`, into an array or a separate document, and the field count stays fixed. If the source cannot change, restructure it in an ingest pipeline or map it as `flattened`.
+With [`flattened`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened) on `monitoring.dataset`, that path uses one mapping by default as new UUIDs arrive.
+
+- Values without an explicit type are treated as keywords. Numeric range queries compare as strings, and sorting is lexicographic.
+- You can run a `wildcard` query on values, but you cannot use a wildcard to specify a key in a field path. Highlighting is unavailable.
+- Use `properties` for stable keys that need a type such as `long`. Those values are indexed exclusively in their typed sub-fields. Retest queries that search the parent `flattened` field.
+- The [Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion) page notes that Kibana does not yet fully support `flattened` ([related issue](https://github.com/elastic/kibana/issues/25820), open as of December 26, 2026). Check that the views you use can query the keys you need.
+
+For example, to compare counts numerically per UUID, store each pair as a separate document such as `{"dataset_id":"A","events":12}` and map `events` as a number. An [ordinary object array](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/array) with 12 events for A and 2 for B can match a query for A and 2. To preserve pairs in one document, consider a `nested` mapping with a `nested` query.
 
 ## Settings that reduce mapper count
 
 | Method | Effect | Caveat |
 | --- | --- | --- |
 | Dynamic template that maps strings as a single `keyword` | Two mappers per string key become one | Map fields that need full-text search explicitly as `text` or `match_only_text` |
-| `subobjects: false` | No intermediate object mappers. In an ECS-style document, mappers went from 37 to 30 (measured). Searching `host.os.name` still works | Objects cannot be placed under it. Cannot be changed on an existing mapping, so it applies to new indices ([subobjects](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/subobjects)) |
-| `dynamic: false` | Fields not in the mapping stay in `_source` only and are not mapped | Read them later with a runtime field or ES\|QL if needed. Search is slow |
-| `dynamic: strict` | Documents with fields not in the mapping are rejected | Use with failure store to avoid losing data |
+| `subobjects: false` | [Experiment D](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields/results/exp_d_subobjects.json) removed 7 object mappers and retained 30 leaf and multi-fields. Both queries on `host.os.name` matched once | [Compatible objects flatten automatically](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/subobjects). No `nested` below this setting. Immutable once set |
+| `dynamic: false` | On a standard index with stored source, new fields remain in `_source` and are not indexed | [Columnar indices](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dynamic) created before 9.7 lose new fields under this setting. In indices created from 9.7 on, the object ignores `false` and inherits its parent’s setting |
+| `dynamic: strict` | Rejects documents containing unknown fields | Verify redirection on streams with a failure store. Otherwise retain rejected items at the sender for correction and replay |
 
-The official documentation also notes that `subobjects: false` reduces mappers substantially for ECS-style mappings ([Mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)).
+Both indices in experiment D had 30 leaf and multi-fields combined. Including objects gave totals of 37 and 30. Removing intermediate objects in [deep field paths](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit) still leaves a new leaf for every request ID.
+
+If strings only need exact matches, a [dynamic template](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-templates) can save mapper slots. In a [separate test](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/editorial-103/review-denominators), a standard index had a field limit of four and ignored excess dynamic fields. The test used three documents with one key each, `k1`, `k2` and `k3`, all set to `green`. Would a search on the third key find a match?
+
+Both runs on local Elasticsearch 9.6.0 Basic retained all three sources. The default mapping used four slots for the first two keys with `text` and `.keyword`. The third key appeared in `_ignored`. Both the `exists` and `term` queries on `k3` returned zero hits. With only `keyword`, both queries matched the third document. This choice gives up analyzed full-text search and still hits the limit if new names keep arriving.
 
 ## Template layers and names
 
-Where you put a setting decides whether it survives an integration upgrade.
+Where you put a setting decides whether it survives an integration upgrade. According to [best practices for integration assets](https://www.elastic.co/docs/reference/fleet/integrations-assets-best-practices), an upgrade overwrites changes to the integration’s index template and `@package` component templates. `@custom` component templates are supported, but a faulty one can break indexing, lose data or block package upgrades.
 
-- Elasticsearch's built-in templates (`logs-*-*`, `metrics-*-*` and others) have priority 100, and templates created by Fleet integrations use up to 200. On a cluster with Fleet, creating your own index template for these patterns can override the integration templates ([Templates](https://www.elastic.co/docs/manage-data/data-store/templates)).
-- So put settings and mappings for integration data streams in `@custom` component templates. There are three, by scope ([Data streams](https://www.elastic.co/docs/reference/fleet/data-streams)).
+- When multiple [index templates](https://www.elastic.co/docs/manage-data/data-store/templates) match, Elasticsearch uses the one with the highest priority. Built-in templates such as `logs-*-*` have priority 100. Most Fleet integrations have a base priority of 200. Starting in Stack 9.5, enabling [namespace index templates](https://www.elastic.co/docs/reference/fleet/data-streams-namespace-custom) adds 50 to the base priority. This usually gives 250. For data streams with `dataset_is_prefix: true`, the priority rises from 150 to 200. Check which template wins before adding your own for the same pattern.
+- Check the [Fleet](https://www.elastic.co/docs/reference/fleet/data-streams) `@custom` components in the winning template’s `composed_of` list. Later components override earlier ones for the same setting. The table lists them in order of increasing precedence. Settings defined directly in the index template override component settings. Leave the integration’s default mappings intact.
 
 | Name | Scope |
 | --- | --- |
 | `<type>@custom` (for example `logs@custom`) | All data streams of that type |
-| `<package>@custom` (for example `system@custom`, GA in 9.1) | All data streams of that integration |
-| `<type>-<dataset>@custom` (for example `logs-system.auth@custom`) | That one data stream |
+| `<package>@custom` (such as `system@custom`) | The integration, if this template is present |
+| `<namespace>@custom` | The namespace, once you enable it for the installed integration and create the component template |
+| `<type>-<dataset>@custom` (such as `logs-system.auth@custom`) | Can affect multiple namespaces sharing this type and dataset |
 
 - Changing a template does not touch existing backing indices. It applies from the next rollover.
-- Namespaces are for splitting by environment, team or business unit (up to 100 bytes). Permissions can be granted by namespace pattern (same page). Split namespaces by something numerous, such as customers, and data streams and shards grow by the same factor ([04](../04-shards-and-bulk/#measured-300-per-tenant-data-streams-versus-shared-data-streams)).
+- Namespaces are for splitting by environment, team or business unit (up to 100 bytes). Permissions can be granted by namespace pattern (same page). Split namespaces by something numerous, such as customers, and you may need more data streams and shards ([04](../04-shards-and-bulk/#measured-300-per-tenant-data-streams-versus-shared-data-streams)).
 
 ## Integration upgrades and type conflicts
 
-Upgrading an integration changes its template, and the new mapping applies from the next backing index. If a field's type changes, backing indices in the same data stream end up with different types for it.
+If an integration upgrade changes a field type in the template, the next backing index uses that type. The same field may then have different types across generations of the stream.
 
-- The data view shows the field as a conflict, and aggregations or sorting on it may fail. In one case from the field, about 60 fields showed up as `keyword` versus `long` conflicts after an upgrade.
-- Values that do not fit the new type go to the failure store. In another case, millions of documents piled up in the failure store right after an upgrade.
-- On data streams already near the field limit, the upgrade can fail once the new template's fields are added.
+- Preview the next index with [`POST /_index_template/_simulate_index/logs-system.auth-prod`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-index-template).
+- For existing generations, use [`GET /logs-system.auth-prod/_field_caps?fields=rating&include_unmapped=true`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-field-caps), substituting your stream and field. The default, `false`, omits unmapped fields from the response. Identify generations marked `unmapped` first. If you see both `keyword` and `long`, check `indices` under each type and test aggregations and sorting across generations.
+- In a separate test environment, send a value that violates the new type and inspect the response. Check the failure store if enabled and inspect `_ignored` on the stored document if `ignore_malformed` applies.
+- Check whether the template alone exceeds the limit and whether dynamic fields exhaust the remaining capacity after rollover. Dynamic additions to the old index do not automatically carry over.
 
-The checks before and after an upgrade are in [Ingest 02](../../ingest/02-where-to-parse/#operations). For fields that already conflict, convert the type when reading with ES|QL, or wait for the old backing indices to age out of retention.
+See [Ingest 02](../../ingest/02-where-to-parse/#operations) for the upgrade checks. If types conflict, query each generation separately first. ES|QL [union types](https://www.elastic.co/docs/reference/query-languages/esql/esql-multi-index) are in technical preview. For `keyword` and `long`, test a conversion function that accepts both types. ES|QL automatically converts a mix of `date` and `date_nanos` to `date_nanos` (generally available since Stack 9.2). Check the original values because out-of-range dates return `null` by default.
 
 ## When to declare 50,000 fields
 
-On local 9.6.0 we created fresh indices with 100 to 50,000 fields and reversed the order in run two. At 50,000 fields the first write with `refresh=true` took 1,092.14 / 971.10 ms with dynamic mapping and 468.48 / 381.71 ms with explicit mapping. Second writes still took 463.49 / 400.96 and 433.32 / 365.78 ms respectively.
+On a single local 9.6.0 node, each fresh index received 100 to 50,000 numeric fields plus `@timestamp`. The [test script](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/storage.py) wrote the same content twice with `refresh=true`. At each size it tested dynamic mapping first in run 1 and explicit mapping first in run 2. The table shows client round trips in ms for two field counts. Each cell lists run 1 / run 2.
 
-Adding the create and first-write round trips narrows the gap to 1,131.46 / 1,037.86 versus 1,088.54 / 893.66 ms. Precreate the index if the first write is on the critical path. Include creation time when budgeting for rollover. This single node excludes cross-node propagation.
+| Numeric fields | Mapping | Create | First write | Second write | Create + first write |
+| --- | --- | --- | --- | --- | --- |
+| 50,000 | Dynamic | 39.32 / 66.76 | 1,092.14 / 971.10 | 463.49 / 400.96 | 1,131.46 / 1,037.86 |
+| 50,000 | Explicit | 620.06 / 511.95 | 468.48 / 381.71 | 433.32 / 365.78 | 1,088.54 / 893.66 |
+| 1,000 | Dynamic | 48.67 / 47.53 | 103.19 / 37.98 | 34.60 / 15.57 | 151.86 / 85.51 |
+| 1,000 | Explicit | 61.05 / 91.48 | 34.61 / 24.00 | 26.94 / 14.06 | 95.66 / 115.48 |
 
-[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-dataenv.json)
+At 50,000 numeric fields, explicit mapping had the faster first write in both runs. Including creation time narrowed the gap. At 1,000 fields, the faster option by total time changed between runs. Compare first writes if you can create the index before the first log arrives. If ingestion has to wait for creation, compare the sum of the two requests. The test measured neither rollover time nor propagation across nodes, so we cannot tell which option would complete a rollover faster.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/pilot-dataenv.json)
+
+## Finding older documents after raising the limit
+
+A standard index had one mapped field, `fixed`, a limit of 1 and a setting to ignore excess dynamic fields. Document `old` retained the value 7 for `extra` in `_source`. If we raise the limit to 2 and write the same content as `new`, how many documents will match a search for 7 in `extra`?
+
+[Two local runs on Elasticsearch 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/313d9851bc8b56ac38c3492eb34ae4cd3abbce5a/labs/editorial-103/keep-matches) used identical inputs. We ran a `term` query after each refresh with the request cache off. Raising the limit alone returned zero hits. After the second write, only `new` matched out of two documents. The `_ignored` list on `old` still included `extra`. Rewriting `old` under the same ID made both documents searchable by that field. The same IDs matched in both runs.
+
+This test rewrote an ID in a standard index. To [update a single document in a data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/use-data-stream), target the backing index that holds it. Compare the original with the latest changes first. Pass the retrieved `_seq_no` and `_primary_term` as `if_seq_no` and `if_primary_term`, respectively. If there’s a conflict, reread the document before deciding whether to proceed.
+
+This can happen below the field limit, too. In a [9.6.0 Trial test](https://github.com/Munsik/engineering-notes/tree/76bf0651044f1a70f5ec3eb8587923a0d152445c/labs/editorial-103/sequence-and-subfields), two documents in a regular index had the title `Red Cup`. After writing `old`, we added a [keyword subfield](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/multi-fields), `title.raw`, then wrote `new`. Neither document had an `_ignored` entry, yet an exact search on `title.raw` found only `new`. Running [`_update_by_query`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-update-by-query) on `old` alone made both documents searchable by that value. Both runs recorded one update and zero conflicts. Compare the time the field was added with the time each document was written.
+
+### Why did a searchable code disappear after reindexing?
+
+In [a trial deployment of Elasticsearch 9.6.0](https://github.com/Munsik/engineering-notes/tree/e7320d60df96327346a7ef111ca4080bf46b5932/labs/editorial-103/source-and-retry), we wrote the same documents to two standard indices. Document a had the code `abc` and b had `abcd`. Both indices set [`ignore_above`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-above) to 3 on the `keyword` field, so only `abc` matched. One index kept the full source. The other excluded `code` through [`_source.excludes` in the mapping](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field).
+
+If you [reindex](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) each into an empty index that allows codes up to four characters long, where will you still find `abc`?
+
+Both runs created two documents in each destination. Copying the full source made both codes searchable. The copy from the index that excluded `code` lost even the match for `abc`. Check which document IDs each required value returns in the destination. If a value is missing, postpone the switch until you recover the original data. Serverless does not support pruning the stored source this way.
+
+[Decide what to replay](#key-takeaway)
 
 ## Decision guide
+
+With a field limit of 1 and only `x` mapped, adding `y` returned 400 with `ignore_dynamic_beyond_limit` set to `false`. With it set to `true`, the write returned 201 and both values survived in the source, yet an `exists` query for `y` returned no hits. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
+
+In [two 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries), the test set `ignore_above: 3` on a keyword field and indexed four documents with `abc`, `abcd`, `null` or no field. Only `abc` matched `exists`. Only the document with `abcd` recorded the field name in [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field). Monitoring that field alone misses nulls and absent fields.
+
+In [two runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/baaf0c192708fdf424704bec0463ae8ab88dbf1e/labs/editorial-103/clock-and-arrays), we set `ignore_above: 3` on a `keyword` field named `code` in a standard index. One of the four documents contained `["abc", "abcd"]`. In both runs, that document matched `exists` and also listed `code` in `_ignored`. The length limit applies to each element, so only `abc` matched a `term` query. If you need both values, check each against the original input using the same document ID.
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**If every event introduces new field names, inspect the input before raising the field limit.** Compare the original events with the write index mapping. Move variable identifiers such as request IDs or customer numbers out of field names and into the values of fixed fields. For example, split `stats.<request ID>.latency` into `request_id` and `latency`. Test a higher limit only for a fixed set of fields.
+
+Check older documents separately. After we raised the limit, a search for 7 in `extra` found only `new`. It found `old` only after we rewrote it.
+
+After a refresh, search for each required value. Skip replay if every value, including each required array element, turns up in all expected documents. If even one required value is missing from search results, put the affected document ID on the recovery list. Hold off on resending until you’ve checked the original records and the latest changes.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |
 | Field limit exceeded error | Before raising the limit, find which keys are growing. If values are in field names, change the structure or use `flattened` |
-| The limit has to go up | Raise it gradually from 1,000. Do not jump to tens of thousands. Calculate data node heap and index count together |
-| logsdb data streams | Monitor the `_ignored` rate. Exceeding the limit does not show up as an error |
-| Objects with unpredictable keys (labels, tags, external API responses) | `flattened`. Type only frequently used keys with `properties` (9.4 and later) |
-| Indices with hand-written mappings | Map strings as a single `keyword` in the dynamic template. For deep ECS-style structures, consider `subobjects: false` |
-| Changing mappings of integration data streams | Use `@custom` component templates, not your own index template |
+| The limit has to go up | If a fixed set of fields exceeds the current limit, test the smallest increase that accommodates it. Check heap and index count per data node |
+| logsdb data streams | Check effective limits and the `_ignored` rate, then query required keys |
+| Objects with unpredictable keys | Use `flattened` and reserve `properties` for stable keys that need types |
+| Indices with hand-written mappings | Use a `keyword`-only dynamic template for strings that need only exact matching. For deep ECS-style structures, consider `subobjects: false` |
+| Changing mappings of integration data streams | Use `@custom` component templates and keep the integration’s index template |
 | Integration upgrades | Right after the upgrade, check the failure store, `_ignored` and data view conflicts |
 
 ## References

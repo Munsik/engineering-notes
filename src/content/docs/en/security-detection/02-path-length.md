@@ -1,7 +1,7 @@
 ---
 title: "Does a longer attack path mean greater risk?"
-description: "Choose between a scheduled report with four handoffs and a payroll read with just one."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+description: "For payroll exposure, check which account read the ledger and whether its duties allowed that read before prioritizing by path length."
+translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 A routine accounting report passed through four systems. A support account read payroll directly. Which alert would you take to the payroll owner first?
 
-[Try the cases](#decision-03) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/plan.json)
+[Try the cases](#decision-03) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 8 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/plan.json).
 
 ## Conditions for the exercise
 
@@ -78,6 +80,8 @@ The four-step route was approved. The support account used existing access to re
 
 Match the job ID to the ledger audit log to establish who read which fields. If the goal is to prevent the first read, review unused new grants for revocation too.
 
+Separate the number of systems traversed from the payroll fields actually read. Until you identify those fields, the extent of exposure remains unknown.
+
 </aside>
 
 ```mermaid
@@ -97,6 +101,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. RA-3 covers risk assessment and AU-6 covers audit review. We give priority to out-of-scope reads of raw payroll records. Neither control sets a hop threshold for that queue.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · RA-3, AU-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

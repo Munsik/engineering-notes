@@ -1,40 +1,42 @@
 ---
 title: "Updating Elasticsearch synonyms at search time without reindexing"
 description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 4d1eb948a57f5e91e5143ba4ce0ad13934bdf5c1
 sidebar:
   label: 05. Synonyms API
   order: 5
 ---
 
-You cannot put every word into the user dictionary in advance. New products, abbreviations, typos and industry jargon keep appearing while the service runs.
-But a dictionary change needs a reindex ([04](../04-korean-analysis/#what-happens-when-the-user-dictionary-changes)). You cannot reindex every time, so you need a separate way to make changes right away in production. That is search-time synonyms with the Synonyms API.
-With Nori, though, there are conditions where rules drop out without an error, or where one bad rule turns the index RED after a restart.
+A shopper should be able to find a product listed as 노트북 by typing 랩탑. Both terms mean laptop. Compare the [tokens at indexing time and today](../04-korean-analysis/). If the tokens look right, try a search-time synonym. Suppose the change breaks an existing query and you roll back. Has the rollback failed if the new query now misses the product?
 
 :::note[Scope]
-- Elasticsearch 9.5.x with the analysis-nori plugin. The official documentation was rechecked in November 2026. Multiple synonym sets in one filter and the rule count setting are available from 9.5.
-- Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). Test code and results are in [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/synonyms). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
-- The Dev Tools requests in this article are collected in [`labs/search/console/05-synonyms.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). I ran all of them on ECH 9.5.5.
+- These examples use [Nori](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori) on self-managed Elasticsearch 9.5.x and Elastic Cloud Hosted (ECH) 9.5.5. The [latest release](https://www.elastic.co/downloads/elasticsearch) as of December 25, 2026, is 9.6.0.
+- [Synonym management and the Kibana UI](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms) and [`synonym_graph`](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter) are generally available in Elastic Stack and Serverless Elasticsearch projects. [Serverless](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings) does not support synonym files, changing the [per-set rule limit](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter), or closing and reopening an index.
+- Measurements were taken on a local single-node Elasticsearch 9.5.7 ([Basic](https://www.elastic.co/subscriptions), 1 vCPU, 1GB JVM heap, security off). Test code and results are in [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms). Experiments A through H were each run once. Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
+- The [`05-synonyms.console`](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/console/05-synonyms.console) exercise on ECH 9.5.5 uses the `lab-syn-` prefix and one production set. The two-set example below is separate. Use a fresh test environment.
 - The analyzer is the [recommended setup from 04](../04-korean-analysis/#recommended-setup), with synonyms added only to the search analyzer.
-- Follow-up on Elasticsearch 9.6.0 (local) covered time to update and reload 20 synonym rules.
+- Two local trials on Elasticsearch 9.6.0 covered batch updates of 20 rules. On December 20, 2026 we ran two separate trials with a cache bypass control.
+- Check Dynamically updateable synonyms and Synonym management separately in the [self-managed](https://www.elastic.co/subscriptions) and [Hosted](https://www.elastic.co/subscriptions/cloud) subscription tables. Basic and Trial describe test environments. As of December 25, 2026, both features are listed starting at Basic for self-managed deployments and Standard for Hosted. The self-managed Gold tier, no longer sold to new customers, lists only dynamic updates.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Dictionary versus synonyms
 
-The two fix different things and take effect in different ways.
+A tokenizer can split 노트북 (laptop) in the wrong place. Even with the right tokens, a shopper who types 랩탑 (another word for laptop) may still miss the product.
 
 | | User dictionary | Synonyms |
 | --- | --- | --- |
 | Fixes | Wrongly split morphemes (오픈서치 split into 오픈 and 서치) | The same word written differently (노트북 and 랩탑 for laptop, 갤럭시 and galaxy), typos |
-| Applies in | The tokenizer, at both index and search time | A token filter in the search analyzer |
-| Takes effect | After reopening the index and reindexing | Right away through the Synonyms API |
+| Applies in | The tokenizer at index and search time | A token filter in the search analyzer in this example |
+| Takes effect | Reindex to change stored tokens in existing documents | Reload the search analyzer and check cached and live results |
 | Cadence | Scheduled batches (aligned with the reindex schedule) | Any time |
 
-When a search term returns nothing, this is the order I use to sort it out.
+If a query returns no hits or the wrong documents, compare the tokens you get today with the ones recorded at indexing time.
 
 ```mermaid
 flowchart TD
-  A["Search term with no results or wrong results"] --> B["Compare search term and document tokens with _analyze"]
+  A["Search term with no results or wrong results"] --> B["Compare current analysis with indexing records"]
   B --> C{"Word split wrongly?"}
   C -->|"Yes"| D["User dictionary candidate<br/>apply at the next reindex"]
   C -->|"No"| E{"Same meaning, different spelling?"}
@@ -44,22 +46,22 @@ flowchart TD
   G -->|"Many unpredictable ones"| I["fuzziness, semantic search<br/>(search quality stage)"]
 ```
 
-You can also block a word that belongs in the dictionary with a synonym for now and move it into the dictionary at the next reindex. In that case, check after the dictionary change whether the synonym rule is still needed. A dictionary change also changes how synonym rules are analyzed.
+A synonym may bridge a gap until the next reindex. After updating the dictionary, check whether you still need that rule. The new dictionary may also change how the analyzer parses the rule.
 
 ## Search-time synonyms and the Synonyms API
 
-The official documentation recommends search-time synonyms in most cases. Index-time synonyms need a reindex for every rule change and affect storage and scoring statistics ([Configure synonyms](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms#synonyms-index-search-time)).
+The official documentation recommends search-time synonyms in most cases. Expanding terms at index time affects storage and scoring statistics. To apply an updated rule to existing tokens, reindex the documents ([Configure synonyms](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms#synonyms-index-search-time)).
 
-There are four places to keep rules.
+Decide where to manage the rules. Kibana and the API work with the same set.
 
 | Method | How changes apply | Use |
 | --- | --- | --- |
-| Synonyms API (`synonyms_set`) | Analyzers using the set reload automatically when a rule changes | The default for production. Search analyzer only |
+| Synonyms API (`synonyms_set`) | By default, changing a rule reloads search analyzers using the set | Frequent changes at search time |
 | Kibana Synonyms UI | Manages the same set on screen, reloads automatically | When operators manage rules themselves |
-| File (`synonyms_path`) | Sync the file on every node, then call the reload API | Only when you really need index-time synonyms |
+| File (`synonyms_path`) | Deploy to every node. Reload only updatable search analyzers | Can also be used at index time. Reindex to change existing tokens |
 | Inline (`synonyms`) | Change the index settings | Testing. Grows the cluster state as rules increase |
 
-![The Kibana Synonyms page (Elasticsearch, Relevance, Synonyms). Rules from a set created through the API appear here, and editing them here changes the same set.](../../../../assets/search/synonyms-ui-set.jpg)
+![The Kibana Synonyms page (Elasticsearch, Relevance, Synonyms). Rules from the set appear here, and editing them here changes the same set.](../../../../assets/search/synonyms-ui-set.jpg)
 
 Sets created with the Synonyms API or the Kibana UI are for search time only. If you need index-time synonyms, put file or inline rules in a `synonym` filter ([Configure synonyms](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms#synonyms-store-synonyms)). In the test, adding a filter with `synonyms_set` and `updateable: true` to an index analyzer failed at mapping time with `analyzer [a] contains filters [s] that are not allowed to run in index time mode`.
 
@@ -108,12 +110,12 @@ PUT catalog-v2
 ```
 
 - Use `synonym_graph`. It handles multi-word synonyms correctly and is for search analyzers only ([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)).
-- With `updateable: true`, the filter becomes search-analyzer only, and the analyzer reloads when rules in the set change.
-- A `synonyms_set` array (several sets) is available from 9.5, up to 100 per filter. The official documentation advises against chaining several `synonym_graph` filters. On 9.4 and earlier, keep the rules in one set.
-- Each set holds 100,000 rules by default. From 9.5, change it with `synonyms.max_synonym_rules`.
-- The set has to exist before the index. If you create an index that references a missing set, the index ends up half-created and unusable.
-- Managing sets needs the `manage_search_synonyms` cluster privilege.
-- Check the result with `_validate/query?explain`. With the same analyzer chain as above, "겔럭시" became `title:갤럭시` and "galaxy" became `Synonym(title:galaxy title:갤럭시)` (measured on ECH 9.5.5).
+- With `updateable: true`, the filter becomes search-analyzer only, and the analyzer reloads by default when rules in the set change.
+- Starting in Stack 9.5, a `synonyms_set` array can reference up to 100 sets in one filter. Avoid chaining multiple `synonym_graph` filters. On 9.4 and earlier, keep the rules in one set.
+- [Stack 9.5](https://www.elastic.co/docs/release-notes/elasticsearch) raised the default limit from 10,000 to 100,000 rules per set. You can adjust the limit with `synonyms.max_synonym_rules`.
+- Create the set first. If the set is missing, Elasticsearch can leave the index partially created and unusable.
+- Managing sets requires the `manage_search_synonyms` cluster privilege. Manual reload and cache clearing ([Clear the cache](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-clear-cache)) require `manage` on the target index.
+- On ECH 9.5.5, `_validate/query?explain` showed that `galaxy` expanded to `Synonym(title:galaxy title:갤럭시)`, but the typo `겔럭시` became just `title:갤럭시`. If the typo should also find English titles, index a document titled `galaxy` and search for `겔럭시`.
 
 ![The result of `_validate/query?explain`. With the rule applied, the search term galaxy becomes `Synonym(title:galaxy title:갤럭시)`.](../../../../assets/search/validate-query-synonym.jpg)
 
@@ -121,19 +123,31 @@ PUT catalog-v2
 
 | Format | Example | Behavior |
 | --- | --- | --- |
-| Equivalent (both ways) | `노트북, 랩탑` | Searching either word finds both (`expand: true` is the default) |
+| Equivalent (both ways) | `노트북, 랩탑` | With the default `expand: true`, either input expands to both expressions |
 | One-way | `겔럭시 => 갤럭시` | Replaces the left side with the right side. Used for typo correction |
 | Multi-word | `무선 이어폰, 블루투스 이어폰` | `synonym_graph` handles it as a graph |
 
 ![The format choice when adding a rule in the Synonyms page. Equivalent is a two-way rule, Explicit is a one-way `=>` rule.](../../../../assets/search/synonyms-ui-rule-type.jpg)
 
-Use these requests to view and change sets and rules. Adding or deleting a single rule also reloads the analyzers that use the set.
+Product a is titled `sofa` and b is titled `couch`. You want `sofa` to find both products and `couch` to find only b. Will `sofa => couch` keep a in the results?
+
+In [two runs on self-managed 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/c49414adecd1342cb7a145c587493da91423ca7a/labs/editorial-103/ownership-and-expansion), we used the `standard` tokenizer and a search-time `synonym_graph` filter and bypassed the request cache. Both queries initially returned only b. With `sofa => sofa, couch`, searching for `sofa` returned a and b, while `couch` still returned only b. Reverting the rule dropped a again. To keep the original term in a one-way expansion, include it on the right and test both queries.
+
+What if you group the terms as `sofa, couch`? In [two runs on self-managed 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/64bca689a76b09db6bde3cb919f59162239f684b/labs/editorial-103/calendar-retry-and-direction), `sofa` found a and b with both the one-way rule `sofa => sofa, couch` and the equivalent rule. Only the reverse query exposed the change. Searching for `couch` returned b with the one-way expansion, a and b with the equivalent rule, and only b again after rollback.
+
+[Key takeaway](#key-takeaway)
+
+A set-level [PUT](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym) replaces the entire set by default. A set [GET](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-get-synonym) returns only ten rules by default. Restoring just the first page drops the rest. Pause edits while you back up all pages. Include the rule ID to edit a single rule. Starting in Stack 9.5, a set PUT with `append=true` keeps existing rules but overwrites matching IDs. The default is `false`. Stack 9.1 and later support `refresh=false` to defer the reload.
+
+Does the backup contain every rule? In [two restore tests on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/editorial-103/restore-and-scope), we paused edits to a set of 11 rules. The default GET reported a `count` of 11 but returned only 10 entries in `synonyms_set`. Copying that array to a fresh set lost `r10` in both runs. Including the next page (`from=10&size=10`) restored every ID and rule.
+
+Suppose a backup changes the text of `r10` from `pc10, computer10` to `pc10, computer1`. The count and all 11 IDs still match. Restoring with `append=true` leaves newly added IDs in place. Replace the entire set with the previous version, then compare each rule by ID and text against the backup. Hold the rollout if any rule differs. Check actual searches separately after the restore.
 
 ```console
 # List of sets and the rule count for each
 GET _synonyms
 
-# All rules in a set, and a single rule
+# First page of rules and a single rule
 GET _synonyms/ko-domain
 GET _synonyms/ko-domain/laptop
 
@@ -141,50 +155,60 @@ GET _synonyms/ko-domain/laptop
 PUT _synonyms/ko-domain/laptop
 { "synonyms": "노트북, 랩탑, 랩톱" }
 
-# Delete one rule
-DELETE _synonyms/ko-domain/laptop
+# Restore the previous laptop rule
+PUT _synonyms/ko-domain/laptop
+{ "synonyms": "노트북, 랩탑" }
+
 ```
 
-Each word in a rule is also analyzed by the chain in front of the synonym filter (Nori tokenizer, part-of-speech filter, lowercase). So whether a rule works depends on how its words come out of the analyzer. Every trap below starts here.
+Rules pass through the Nori tokenizer, `ko_pos`, `nori_readingform` and `lowercase`. Test `title` with [`match`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-match-query). It treats multi-token synonyms as phrases by default and skips fuzzy expansion for terms with synonyms. A [`term`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-term-query) query bypasses search analysis and these rules.
 
 ## Changes without reindexing
 
-I added one rule to an index holding three documents (laptop, Galaxy, Bluetooth earphones).
+We added a rule to an index with three documents (laptop, Galaxy and Bluetooth earphones).
 
 ```console
 PUT _synonyms/lab-syn-b/r2
 { "synonyms": "갤럭시, galaxy" }
 ```
 
-The response came back in 78ms, and `reload_analyzers_details` showed that `ko_search` was reloaded on the index using this set. Without a reindex, `match: galaxy` found the Galaxy document.
+In [experiment B](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_b.json) the response confirmed that `ko_search` reloaded. Yet `_count` for `galaxy` returned 0 both before and after the update. To understand why the count stayed the same, we varied how we queried the index.
 
-### Right after a change, the same request returns old results
+<span id="right-after-a-change-the-same-request-returns-old-results"></span>
 
-This test turned up a trap. Sending exactly the same `_count` request as before the rule was added kept returning 0. A `_search` with `size: 10` found 1.
+### When adding a synonym leaves the count unchanged
 
-| Request | Right after adding the rule | After clearing the request cache |
-| --- | --- | --- |
-| `_count` (same body as before the rule) | 0 | 1 |
-| `_search`, `size: 10` | 1 | 1 |
+In [experiment H](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_h.json) on ECH 9.5.5, repeating the previous `_count` immediately after the update returned 0 while a `size: 10` search found 1 document. Cache hits rose from 1 to 2 and misses stayed at 1. After clearing the request cache, `_count` returned 1 too.
 
-`_count` and `size: 0` requests go into the shard request cache. The cache key is the request body, and invalidation happens when a refresh changes the content ([Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)). Sending the same `_count` right after adding the rule raised the index's request cache `hit_count` by one (reproduced on ECH 9.5.5). Reloading the search analyzer changes neither the request body nor the index content, so the old result in the cache came back. The source says the same thing. `MapperService.reloadSearchAnalyzers`, which reloads search analyzers, has a TODO comment saying it should bust the cache, linked to [elasticsearch#66722](https://github.com/elastic/elasticsearch/issues/66722) (as of 9.5.5).
-If your search page fetches result counts or facet aggregations in separate `size: 0` requests, clear that index's request cache after changing synonyms.
+What happens if we bypass the cache? We [ran two more trials on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/synonym-cache). Each fresh container held one primary and one document containing `laptop`. We searched for `notebook`. We disabled periodic refreshes and refreshed only on insert. The standard tokenizer kept Nori out of the test. We ran these requests in order immediately after adding `laptop, notebook`.
+
+| Request | Run 1 | Run 2 |
+| --- | ---: | ---: |
+| Repeat `_count` | 0 | 0 |
+| Repeat `_search` with `size: 0` | 0 | 0 |
+| Same `size: 0` search with `request_cache=false` | 1 | 1 |
+| `_search` with `size: 10` | 1 | 1 |
+| Repeat `_count` and `size: 0` after clearing the request cache | 1 each | 1 each |
+
+In both trials, the first two requests raised the hit counter from 2 to 3 and then 4. Bypassing the cache found the match while the counter stayed at 4. The cache retained the old result in this setup. We did not measure how long it would persist.
+
+By [default](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache), `size: 0` searches can be cached. Most queries that use `now` cannot. Compare the same query with caching disabled. Follow the [analyzer reload guidance](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-reload-search-analyzers) to clear the affected index’s request cache, then retry the original request.
 
 ```console
-POST catalog/_cache/clear?request=true
+POST catalog-v2/_cache/clear?request=true
 ```
 
 ## When rules drop out with Nori
 
-A synonym map cannot take stacked positions (two tokens in the same position). If a word in a rule creates a gap or a stacked position, the rule cannot be built ([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#analysis-synonym-graph-token-order)). With Nori I found three cases.
+Elasticsearch analyzes the terms in each synonym rule. If tokens overlap at one position, the rule can fail to load ([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#analysis-synonym-graph-token-order)). In the tests below, a gap in positions also made a rule fail. We saw three cases with Nori.
 
-| Cause | Example | `lenient: true` (default) | `lenient: false` |
+| Cause | Example | `lenient: true` (tested configuration) | `lenient: false` |
 | --- | --- | --- | --- |
-| `decompound_mode: mixed` in the search analyzer | `노트북, 랩탑` (노트북 is a compound noun split into 노트 and 북) | Rule drops out silently | `term: 노트북 analyzed to a token (노트) with position increment != 1 (got: 0)` |
+| `decompound_mode: mixed` in the search analyzer | `노트북, 랩탑` (노트북 is a compound noun split into 노트 and 북) | Rule drops out silently | Index red right after creation (error text not retained) |
 | The part-of-speech filter removes the whole word | `그리고, 그러나` (conjunctive adverbs), `의, 에서` (particles) | Rule drops out silently | `term: 그리고 was completely eliminated by analyzer` |
-| The part-of-speech filter removes the middle of a word | `검증용규칙` (the suffix "용" is removed) | Rule drops out silently | `term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)` |
+| The part-of-speech filter removes the middle of a word | `검증용규칙` (the suffix "용" is removed) | Not tested | `term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)` |
 
-These are the results with the same set on each `decompound_mode`.
+We held the set constant and varied `decompound_mode`.
 
 | Search term | `discard` | `mixed` | `none` |
 | --- | --- | --- | --- |
@@ -192,86 +216,104 @@ These are the results with the same set on each `decompound_mode`.
 | 핸드폰 (cell phone) | 휴대, 스마트, 핸드, 폰 ... | 핸드폰, 핸드, 폰 (**rule dropped**) | 휴대폰, 스마트폰, 핸드폰 |
 | 갤럭시 (Galaxy) | galaxy, 갤럭시 | galaxy, 갤럭시 | galaxy, 갤럭시 |
 
-With `mixed`, only rules containing compound nouns dropped out, and rules for words that do not split, such as "갤럭시", still worked. Because some rules work and some do not, the cause is harder to find.
-The default of `lenient` follows `updateable`, so in a Synonyms API setup it defaults to `true`. Rules that could not be processed dropped out without an error and did not show up as failures in the response.
+In this test, `mixed` dropped rules with compound nouns. A query for a word that stayed intact, such as 갤럭시, still worked. Testing only those queries would miss the problem.
+`lenient` inherits `updateable`. With `updateable: true`, some rules dropped out without a reported failure. If a filter removes only some terms from an equivalent rule, the remaining terms can still expand to one another.
 
-From 9.4, building a synonym map checks the heap circuit breaker (default parent limit 95%). With `lenient: true`, hitting the limit leaves an empty synonym map with only a log entry. With `false`, the index goes RED ([circuit breaker](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#synonym-graph-tokenizer-circuit-breaker)). The more rules you have, the more you need to watch heap.
+The [synonym map breaker](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#synonym-graph-tokenizer-circuit-breaker) has been generally available since Stack 9.4. It checks heap usage while building the map. The [parent limit](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings) defaults to 95% of heap with `indices.breaker.total.use_real_memory: true` and 70% with `false`. If the breaker trips, `lenient: true` leaves an empty map and logs the error. With `false`, the affected index turns red.
 
-## The time bomb in lenient: false
+<span id="the-time-bomb-in-lenient-false"></span>
 
-With `lenient: false`, failures at least become visible. In the test, though, a different problem appeared.
+## When an index fails to reopen
+
+With `lenient: false`, a search still returned a hit after the invalid rule was saved. The index failed when we reopened it.
 
 | Step | Result |
 | --- | --- |
 | 1. `lenient: false` index, rule `노트북, 랩탑` | green, search for "노트북" returns 1 |
-| 2. PUT a rule the analyzer cannot handle (`그리고, 그러나`) | **200, `"result": "created"`**. One failure in `reload_analyzers_details`. The rule is saved in the set |
-| 3. Search as is | 1. Keeps running on the previous analyzer |
-| 4. Close and open the index (same as a restart or shard relocation) | **RED**. Search fails |
+| 2. Save a rule the analyzer cannot parse (`그리고, 그러나`) | `result: created`. The set retained the rule, but `reload_analyzers_details` reported one failure |
+| 3. Search as is | 1. Repeating `_count` alone cannot rule out a cache hit |
+| 4. Close and open the index | **RED**. Search fails |
 | 5. Delete the bad rule | Still RED |
 | 6. Close and open again | green, 1 |
 
-The bad rule stays saved in the set. Nothing happens at first, and then the index fails to open on the next node restart or shard relocation. The official documentation also says that with `lenient: false`, an invalid rule prevents the index from reopening. The API documentation's statement that invalid rules return an error seems to refer to rule format errors. A rule the analyzer could not handle was saved with a 200 (measured).
+Experiment [C](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_c.json) recorded `result: created` alongside `reload_analyzers_details._shards.failed: 1`. The set still contained the bad rule. We did not test restarts or shard relocation. Restore the rule to its last working state and check the allocation failure before considering a reopen. A closed index cannot serve searches.
 
-Both settings carry risk.
-- `lenient: true`: safe for production, but you will not know when a rule drops out.
-- `lenient: false`: failures show, but the failed rule stays in the set and later turns the index RED.
+What you check next depends on the setting.
+- With `lenient: true`, the index can stay available with a missing synonym. Check a query that needs that rule.
+- With `lenient: false`, the invalid rule prevented the index from reopening. Inspect the reload response for failures as soon as you save the rule.
 
-So keep production indices on `lenient: true`, and validate rules separately before they go into the production set.
+If availability comes first, validate with `lenient: false` in isolation, then deploy with `true`. If losing a required synonym is unacceptable, hold the change until every required query passes against the candidate set. Restore the last working set if those queries fail after rollout.
 
 ## A safe change procedure
 
-Keep a validation-only index and a validation-only set. The validation index has the same analyzer chain as production, differs only in `lenient: false`, and references only the validation set.
+Create the isolated `syn-validate` set with the valid rule `노트북, 랩탑`. Copy the `catalog-v2` settings to `syn-validator`, setting `"synonyms_set": "syn-validate"` and `"lenient": false` in `ko_syn`. Set replicas to zero for green health in a single-node lab.
+
+In the rule [PUT](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym-rule) response, require `reload_analyzers_details._shards.failed` to be zero. Check `reload_details` for the expected index, `ko_search` and reloaded nodes. Reloads run per node holding shards. For a shared set, check every affected index and node.
 
 ```mermaid
-flowchart LR
-  A["Candidate rule"] --> B["PUT to the validation set"]
-  B --> C{"Reload failure on<br/>the validation index?"}
-  C -->|"Yes"| D["Record the cause, fix the rule"]
-  C -->|"No"| E["Delete from the validation set"]
-  D --> E
-  E --> F["PUT to the production set"]
-  F --> G["Clear the request cache"]
-  G --> H["Check the result with _validate/query"]
+ flowchart TD
+  A["Test the candidate in isolation"] --> B{"Reload and search checks passed?"}
+  B -->|"No"| C["Remove candidate and fix cause"]
+  C --> A
+  B -->|"Yes"| D["Remove candidate and verify cleanup"]
+  D --> E["Deploy, check reload and clear request cache"]
+  E --> F{"Expected and excluded IDs correct?"}
+  F -->|"No"| G["Restore previous version and retest"]
+  F -->|"Yes"| H["Keep change"]
 ```
 
-Walking through the same steps by hand in Dev Tools looks like this. The validation index `syn-validator` uses the same analysis settings as the production index, except that its `ko_syn` filter has `"synonyms_set": "syn-validate"` and `"lenient": false`.
+When you first create a set, `reload_details` can be empty because no index uses it yet. If an index already using the set is missing from the list, pause the rollout and check the set name and analyzer settings.
+
+Index the test document in the validator only. Reserve unused IDs for `cand-1` and `cand-2`. Run one candidate at a time and inspect each response before proceeding.
 
 ```console
-# 1. First check that the validation index is green
 GET _cluster/health/syn-validator?wait_for_status=green&timeout=30s
 
-# 2. Put the candidate into the validation set and look only at failures
-PUT _synonyms/syn-validate/cand-1?filter_path=result,reload_analyzers_details._shards.failures
+PUT syn-validator/_doc/test-1?refresh=true
+{ "title": "무선이어폰" }
+
+PUT _synonyms/syn-validate/cand-1
 { "synonyms": "그리고, 그러나" }
 
-# 3. Delete it right away, pass or fail. If it stays, later candidates show its failure too, and the validation index goes RED on the next open
 DELETE _synonyms/syn-validate/cand-1
 
-# 4. Put only rules that passed into the production set
+GET syn-validator/_search?request_cache=false
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
+
+PUT _synonyms/syn-validate/cand-2
+{ "synonyms": "무선이어폰, 블루투스이어폰" }
+
+GET syn-validator/_search?request_cache=false
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
+
+DELETE _synonyms/syn-validate/cand-2
+```
+
+Reject `cand-1` because the part-of-speech filter removes the terms. With the default `match` operator, `or`, the shared term 이어폰 (earphones) could match `test-1` even without a synonym. Use `operator: "and"` throughout this check. Expect no `test-1` before adding `cand-2` and a hit afterward. After deleting the rule, verify the reload and repeat the search to check that `test-1` disappears again. If interrupted, inspect and clean up any remaining candidate. [`_validate/query`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-validate-query) does not run the search. Before rollout, test required queries and false positives against a copy of the full production configuration.
+
+[Two local runs with 9.6.0 Basic and Nori](https://github.com/Munsik/engineering-notes/tree/a54395b11aa69391d732864e7b221d9389ece86d/labs/editorial-103/rule-check) tested the candidates on the validation index. Both saved `cand-1` with HTTP 201 and reported one failed analyzer reload. After removing that rule, we got zero hits before adding `cand-2`, one hit (`test-1`) with it and zero after deleting it. We did not run the rollout example below.
+
+[In two Elasticsearch 9.6.0 Trial runs](https://github.com/Munsik/engineering-notes/tree/bffb67a8d01fb3ef9878284f891d0e7e215d41bf/labs/editorial-103/tier-and-synonym), we searched for `blue case` against two titles, `navy case` (a) and `red case` (b). The default query matched both products on `case` before we added `blue => navy`, while it was active and after we removed it. With `and`, only a matched while the rule was active. Neither product matched before or after. This test used the `standard` tokenizer. As in the Nori test above, `and` isolates the effect of the rule. Also test the query settings you use in production.
+
+Run all three GET requests below before the change and record the results. Apply the tested rule. This example assumes the ID `earphone` is unused. If the reload fails, stop the rollout and restore the previous version. If it succeeds, bypass the request cache for the first search, clear the cache, then repeat the search normally.
+
+```console
 PUT _synonyms/ko-domain/earphone
 { "synonyms": "무선이어폰, 블루투스이어폰" }
 
-# 5. Clear the request cache that holds old results, then check the result
-POST catalog/_cache/clear?request=true
+GET catalog-v2/_validate/query?explain
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
 
-GET catalog/_validate/query?explain
-{ "query": { "match": { "title": "블루투스이어폰" } } }
+GET catalog-v2/_search?request_cache=false
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
+
+POST catalog-v2/_cache/clear?request=true
+
+GET catalog-v2/_search
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
 ```
 
-If the response to step 2 has a failure with `"index": "syn-validator"` and `failed to build synonyms`, the rule does not go into the production set. A rule that passes leaves only `{ "result": "created" }`. In step 5, "블루투스이어폰" became `(title:"무선 이어폰" title:"블루투스 이어폰")` (ECH 9.5.5).
-
-This is the function I use to run the same steps from a script.
-
-```python
-def validate(rule_id, rule, val_set="syn-validate", val_index="syn-validator"):
-    r = es.put(f"/_synonyms/{val_set}/{rule_id}", {"synonyms": rule})
-    failures = [f for f in r["reload_analyzers_details"]["_shards"].get("failures", [])
-                if f["index"] == val_index]
-    es.delete(f"/_synonyms/{val_set}/{rule_id}")   # delete it whether it passed or failed
-    return not failures, failures
-```
-
-I filtered four candidate rules through this procedure.
+An empty `catalog-v2` returns zero hits. Compare results on an index containing both expected and excluded documents before the change. [Experiment E](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_e.json) checked analyzer compatibility only.
 
 | Rule | Validation result | Production set |
 | --- | --- | --- |
@@ -280,13 +322,13 @@ I filtered four candidate rules through this procedure.
 | `무선이어폰, 블루투스이어폰` | Passed | Added |
 | `의, 에서` | `term: 에서 was completely eliminated by analyzer` | Excluded |
 
-The validation rule is deleted right away, so the validation index does not go RED. The validation index itself, however, needs a valid seed rule when it is created. Once I used a word whose middle the part-of-speech filter removes as the seed, and the validation index failed to open. Check that the validation index is green first.
+If an invalid rule remains in the validation set, the validator itself may fail to reopen.
 
-Other rules I follow in production:
+### Frequent rule changes
 
-- Keep the source of truth for rules in a repository. Do not type rules into the Synonyms API by hand. Validate the rule file from the repository in CI, then apply it through the API. Change history and rollback become easier ([Change management 01](../../change/01-change-map/)).
-- Give rule IDs meaning. IDs such as `laptop` or `typo-galaxy` make it easy to change or delete one rule at a time.
-- Reload once for bulk changes. Add each rule with `?refresh=false` and call the reload API at the end. In the test, rules added with `refresh=false` did not apply until the reload, and applied after `POST <index>/_reload_search_analyzers`.
+- Keep the rule file in version control. Validate it in CI and use the API to apply that version. The [change history](../../change/01-change-map/) gives you a version to restore.
+- Give each rule a descriptive ID, such as `laptop` or `typo-galaxy`, so you can edit or delete it individually.
+- To apply several rules together, use `?refresh=false` for each write and reload the search analyzers on the affected indices at the end. In the test, tokenization changed only after `POST <index>/_reload_search_analyzers`.
 
 ```console
 PUT _synonyms/ko-brand/model3?refresh=false
@@ -294,23 +336,57 @@ PUT _synonyms/ko-brand/model3?refresh=false
 
 # Add each rule the same way with refresh=false
 
-POST catalog/_reload_search_analyzers
+POST catalog-v2/_reload_search_analyzers
+POST catalog-v2/_cache/clear?request=true
 ```
 
-Sending `match: model3` to `_validate/query?explain` before and after the reload shows the difference. Before the reload it was `title:model title:3`; after, `(title:"모델 3" title:"model 3")` (ECH 9.5.5).
+Send `match: model3` to `_validate/query?explain` before and after the reload to see the difference. In two local 9.6.0 runs with the same rule, `모델3` analyzed to `모델`, `3` before the reload and to `model`, `모델`, `3`, `3` after it.
 
-- Write rules in the form the analyzer leaves behind. Avoid forms with particles or suffixes attached and use the base noun. For words in the dictionary, use the dictionary form.
-- Revalidate the whole set after a dictionary change. Rules are analyzed by the same chain, so existing rules can drop out after a dictionary change.
+- In this Korean example, use the base noun without particles or suffixes. Match the spelling of any entries in the user dictionary.
+- Revalidate the full set after changing the dictionary. The new tokens may prevent existing rules from loading.
 
-## Did batching still win after reload?
+<span id="did-batching-still-win-after-reload"></span>
 
-On local 9.6.0 each condition started with a fresh index and the same initial dictionary. We added the same twenty rules, reversing condition order in run two. Summed PUT round trips with `refresh=false` took 486.400 / 448.752 ms and final reload took 14.171 / 6.057 ms. Totals of 500.571 / 454.809 ms beat per-update refresh at 582.975 / 536.212 ms in both runs.
+## Batch timing including reload
 
-For `모델3` the `model` token was absent before the batch reload. Favor individual refreshes when visibility cannot wait. For long update cycles try batching and verify tokens afterward. Totals sum API round trips and exclude analysis probes and end-user search latency.
+On local 9.6.0 each condition started with a fresh index and the same initial synonym set. We added the same twenty rules, reversing condition order in run two. Summed PUT round trips with `refresh=false` took 486.400 / 448.752 ms and final reload took 14.171 / 6.057 ms. The batches took 500.571 and 454.809 ms in total. Refreshing after each update took 582.975 and 536.212 ms, respectively.
 
-[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn2.json)
+For `모델3` the `model` token was absent before the batch reload. Favor individual refreshes when visibility cannot wait. For long update cycles try batching and verify tokens afterward. Two trials cannot predict production savings. Totals sum API round trips and exclude analysis probes and end-user search latency.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn2.json)
+
+## Keeping the original rule
+
+Product `a` has the title `laptop`. The existing rule, `old`, maps `notebook => laptop`. You want to add `new`, which maps `portable => laptop`. Before reading the results, write down which queries should find `a` after a rollback and which should find it after a successful rollout.
+
+[Two local runs on Elasticsearch 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/313d9851bc8b56ac38c3492eb34ae4cd3abbce5a/labs/editorial-103/keep-matches) used the `standard` tokenizer, lowercase filtering and a search-time `synonym_graph`. Each step included one search per term with the request cache disabled. Both runs returned the same document IDs.
+
+| Changes in order | `notebook` | `portable` |
+| --- | --- | --- |
+| 1. Start with the original rule | `a` | None |
+| 2. Replace the set with only the new rule | None | `a` |
+| 3. Replace the set with both rules | `a` | `a` |
+| 4. Restore the original rule alone | `a` | None |
+| 5. Add the new rule under a separate ID | `a` | `a` |
+
+In step 2, the `lookup` analyzer on `titles` reloaded and the two queries still returned one hit in total. Reading the set revealed the missing rule. Searching for `notebook` revealed the missing product. Compare steps 4 and 5 to [decide whether to resume the rollout](#key-takeaway).
+
+This test had no second product to check for false positives and no searches with normal cache settings. For each version, record the queries, required and excluded IDs, and how many results to inspect. Defer the decision if the [search response](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) shows `timed_out: true` or `_shards.failed` above zero. A product missing from the first page may appear on a later page.
 
 ## Decision guide
+
+Retest Korean product names with your Nori settings. If documents are still missing after you account for spelling differences, review [how you retrieve candidates](../06-retrieval-layer/).
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**If an existing query loses a required product, pause the synonym rollout.** The two queries still returned one hit in total, but only `portable` found product `a`. The original query, `notebook`, had stopped working.
+
+To check the rollback, compare the stored rule IDs and definitions with the previous version and restore that version. In this example, only `notebook` should find `a`. Zero hits for `portable` are expected. Keep the new rollout on hold.
+
+To resume the rollout, test both rules together. Both queries must find `a`. After each rollback or update, verify that the affected analyzers reloaded. Bypass the request cache, clear it, and repeat the searches normally. On the new version, both searches for each query must return every required ID and no excluded IDs. A reload failure, search timeout, or shard failure blocks the rollout.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |
@@ -318,10 +394,10 @@ For `모델3` the `model` token was absent before the batch reload. Favor indivi
 | Same meaning, different spelling | Search-time `synonym_graph` with the Synonyms API |
 | A few frequent typos | One-way rule (`typo => correct`) |
 | Unpredictable typos, words with similar meaning | fuzziness, semantic search. Measure in the search quality stage |
-| `decompound_mode` in the search analyzer | `discard` or `none`. With `mixed`, compound-noun rules drop out |
-| `lenient` | Default (`true`) on production indices. Filter rules first through a validation index (`lenient: false`) |
-| Right after applying rules | `_cache/clear?request=true`, then check with `_validate/query?explain` |
-| Thousands of rules or more | Watch heap and the 9.4 circuit breaker. Split sets by domain, and on 9.5 or later use several sets in one filter |
+| `decompound_mode` in the search analyzer | Consider `discard` or `none`. In this test, `mixed` dropped rules with compound nouns |
+| `lenient` | Validate with `false`. If serving with `true`, check required queries after reload |
+| Right after applying rules | Verify reload targets and failure count, clear the request cache and compare actual hit IDs |
+| Large rule sets | Check heap usage and the parent breaker limit. Split sets by domain and use multiple sets per filter on 9.5 and later |
 | Bulk changes | Add with `refresh=false` and reload once |
 | 9.4 or earlier | Keep rules in one set. Do not chain filters |
 
@@ -329,9 +405,9 @@ For `모델3` the `model` token was absent before the batch reload. Favor indivi
 
 - [Configure synonyms in Elasticsearch](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms)
 - [Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)
-- [Create or update synonym set API examples](https://www.elastic.co/docs/solutions/search/full-text/create-update-synonyms-api-example)
+- [Create or update synonyms set API examples](https://www.elastic.co/docs/solutions/search/full-text/create-update-synonyms-api-example)
 - [Create or update a synonym set API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym)
 - [Reload search analyzers API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-reload-search-analyzers)
 - [Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)
 - Search Labs: [Update your synonyms in Elasticsearch: Introducing the synonyms API](https://www.elastic.co/search-labs/blog/update-synonyms-elasticsearch-introducing-synonyms-api)
-- Search Labs: [Phrase synonyms like a boss with the Elasticsearch synonyms API](https://www.elastic.co/search-labs/blog/phrase-synonyms-api)
+- Search Labs: [Elasticsearch synonyms: Phrase synonyms using the synonyms API](https://www.elastic.co/search-labs/blog/phrase-synonyms-api)

@@ -1,0 +1,4 @@
+{"slug": "ingest/01-choose-collector.md", "lang": "ko", "hash": "fe0a121278a9fb4216d62b28173fdc44e4ddb448840fe1ef37fddf6abde8e2b2", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}
+{"slug": "ingest/01-choose-collector.md", "lang": "en", "hash": "edb955550891d12e605a1c626d0a1d59c3bb71642a256851e7634bfae6762dd4", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "U", "stop": "stop"}
+{"slug": "ml/anomaly-detection/01-job-design.md", "lang": "ko", "hash": "0eafe21f8369b9451d7b215aa911524b78d4ef122921546a0ef16429a32096e7", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}
+{"slug": "ml/anomaly-detection/01-job-design.md", "lang": "en", "hash": "1c25bd848dd1fedb2b41985c0d67d0b1f4617021e74b0ee28dfdee28785c902a", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}

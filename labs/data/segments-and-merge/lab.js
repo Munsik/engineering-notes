@@ -189,25 +189,38 @@ window.expForceMergeSnapshot = async (index = 'segments-lab-refresh-1s', repo = 
 };
 
 // 2) 진행 중 디스크 사용량: store 통계 캐시를 끄고(stats_refresh_interval 0s, reopen 필요)
-//    force merge가 끝날 때까지 150ms마다 store.size를 읽습니다.
+//    통계와 작업 상태를 읽은 뒤 150ms를 기다립니다. 실제 주기는 응답 시간에 따라 달라집니다.
 window.expForceMergePeak = async (index = 'segments-lab-policy-dynamic-ts') => {
-  await es('PUT', '/' + index + '/_settings?reopen=true', { index: { store: { stats_refresh_interval: '0s' } } });
-  await es('GET', '/_cluster/health/' + index + '?wait_for_status=green&timeout=60s');
+  const settings = await es('PUT', '/' + index + '/_settings?reopen=true', { index: { store: { stats_refresh_interval: '0s' } } });
+  if (settings.status !== 200 || !settings.body?.acknowledged) throw new Error('Store cache setting not acknowledged');
+  const health = await es('GET', '/_cluster/health/' + index + '?wait_for_status=green&timeout=60s');
+  if (health.status !== 200 || health.body?.status !== 'green') throw new Error('Index is not green');
   const before = await idxStats(index);
   const fm = await es('POST', `/${index}/_forcemerge?max_num_segments=1&wait_for_completion=false`);
+  if (fm.status !== 200 || !fm.body?.task) throw new Error('Force merge did not return a task ID');
   const t0 = performance.now();
   const samples = [];
   for (;;) {
-    const s = await es('GET', `/${index}/_stats/store,merge?filter_path=indices.*.primaries,indices.*.total`);
-    const ix = Object.values(s.body.indices)[0];
+    const s = await es('GET', `/${index}/_stats/store,merge?filter_path=_shards.failed,indices.*.primaries,indices.*.total`);
+    if (s.status !== 200 || s.body?._shards?.failed !== 0 || !s.body.indices?.[index]) throw new Error('Missing store statistics');
+    const ix = s.body.indices[index];
     // [경과 ms, primary store, primary+replica store, 실행 중 merge 수(primary)]
     samples.push([Math.round(performance.now() - t0), ix.primaries.store.size_in_bytes, ix.total.store.size_in_bytes, ix.primaries.merges.current]);
     const t = await es('GET', `/_tasks/${fm.body.task}`);
-    if (t.body.completed === true) break;
+    if (t.status !== 200 || typeof t.body?.completed !== 'boolean') throw new Error('Task status unavailable');
+    if (t.body.completed) {
+      if (t.body.error || t.body.response?._shards?.failed !== 0) {
+        throw new Error('Force merge failed or shard results are missing');
+      }
+      break;
+    }
     await sleep(150);
   }
-  await sleep(5000);
-  return { before, ms: Math.round(performance.now() - t0), peak: Math.max(...samples.map((x) => x[1])), peakTotal: Math.max(...samples.map((x) => x[2])), samples, after: await idxStats(index) };
+  // 작업 제출 응답부터 완료를 확인한 응답까지의 클라이언트 경과 시간입니다.
+  const ms = Math.round(performance.now() - t0);
+  const settleMs = 5000;
+  await sleep(settleMs);
+  return { before, ms, settleMs, peak: Math.max(...samples.map((x) => x[1])), peakTotal: Math.max(...samples.map((x) => x[2])), samples, after: await idxStats(index) };
 };
 
 // ---------- 실험 D: merge policy 분기 ----------

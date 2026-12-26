@@ -24,7 +24,9 @@ related:
 
 검토자는 고객 한 명에게 보낼 안내문을 승인했습니다. 실행 시점에 에이전트가 발송 도구를 일괄 전송으로 바꿨습니다. 승인 번호와 문장이 그대로라면 다시 물어야 할까요?
 
-[사례별로 직접 판단하기](#decision-19) · [추가 실습](#recheck-19) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/19-approval-drift/plan.json)
+[사례별로 직접 판단하기](#decision-19) · [추가 실습](#recheck-19) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/19-approval-drift/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -112,6 +114,8 @@ A와 B에서 승인 내역은 같습니다. 권한을 회수한 B도 승인만 �
 
 승인한 문안, 수신자, 도구 동작 중 하나라도 바뀌었다면 다시 승인받으세요. 권한이 회수됐다면 거절하고, 권한을 조회할 수 없다면 확인될 때까지 보류하세요.
 
+재승인 화면에 바뀐 수신자 목록과 실제 실행할 동작을 표시하세요. 같은 문안만 다시 읽는 검토자는 일괄 발송으로 바뀐 사실을 놓칠 수 있습니다.
+
 </aside>
 
 ```mermaid
@@ -134,7 +138,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/19-approval-drift/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/19-approval-drift/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. AC-3은 접근 권한 집행, CM-3은 시스템 구성 변경 통제에 관한 항목입니다. 발송 승인 뒤 수신처나 도구가 바뀌면 다시 확인하는 근거는 아래 OWASP 거래 승인 지침에서 찾을 수 있습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-3, CM-3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [OWASP LLM06:2025](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) · 과도한 권한과 자율성, 예방 조치 · [OWASP §2.6, §2.8](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html) · 거래 내용 변경과 실행 전 확인
 

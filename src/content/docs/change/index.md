@@ -45,7 +45,7 @@ flowchart LR
 | 플랫폼 | [08. 메이저 업그레이드](08-major-upgrade/) | 롤백할 수 없다는 전제의 대안, 준비 절차, 구성 요소 순서, 업그레이드 뒤 관찰 |
 | 플랫폼 | [09. 보안 공지 대응](09-security-advisory/) | 공지 읽는 법, 버전 인벤토리, patch 버전 선택, 보고 양식 |
 | 플랫폼 | [10. 데이터 이관](10-data-migration/) | reindex from remote, snapshot, Logstash, 재수집 비교와 검증, 전환 순서 |
-| 플랫폼 | [11. 9.6 업그레이드](11-upgrade-95-96/) | 9.5에서 9.6으로 올릴 때 바뀌는 TSDS lifecycle, lookup index ILM, pipeline 제한, `dense_vector` 결과와 업그레이드 전 점검 스크립트 |
+| 플랫폼 | [11. 9.6 업그레이드](11-upgrade-95-96/) | 경고가 없어도 첫 rollover의 보관 정책, 기존 pipeline의 재배포와 벡터 응답을 확인하고 전환 결정 |
 
 ## 자주 묻는 질문
 
@@ -53,7 +53,7 @@ flowchart LR
 | --- | --- |
 | 업그레이드했더니 직접 고친 ILM, pipeline이 사라졌다 | [03](03-managed-assets/) |
 | integration의 shard 수나 보관 기간을 바꾸고 싶다 | [03](03-managed-assets/#수정-위치-정리) |
-| template을 고쳤는데 데이터에 반영되지 않는다 | [04](04-data-definitions/#언제-반영되나) |
+| template을 고쳤는데 데이터에 반영되지 않는다 | [04](04-data-definitions/#변경-사항별-반영-시점) |
 | 필드 type을 바꿔야 한다 | [04](04-data-definitions/#breaking-change와-그렇지-않은-변경) |
 | 개발 Kibana의 dashboard를 운영으로 옮기고 싶다 | [05](05-kibana-objects/), [06](06-dashboards-as-code/) |
 | 담당자가 퇴사했더니 rule이 멈췄다 | [05](05-kibana-objects/#rule과-api-key) |
@@ -67,4 +67,4 @@ flowchart LR
 
 ## 읽는 순서
 
-처음이라면 01과 02로 전체 틀을 잡고, 지금 겪는 문제에 맞는 글로 넘어가면 됩니다. 업그레이드를 앞두고 있다면 03, 08, 09를 이어서 읽기를 권합니다. 9.5에서 9.6으로 올린다면 11을 먼저 봅니다. 업그레이드에서 가장 자주 사고가 나는 곳이 managed 자산이기 때문입니다.
+처음이라면 01과 02로 전체 틀을 잡고, 지금 겪는 문제에 맞는 글로 넘어가면 됩니다. 업그레이드를 앞두고 있다면 03, 08, 09를 이어서 읽기를 권합니다. 9.5에서 9.6으로 올린다면 11을 먼저 봅니다. 전환 기록에는 배포할 파이프라인 목록과 클라이언트가 읽은 벡터 좌표도 남기세요.

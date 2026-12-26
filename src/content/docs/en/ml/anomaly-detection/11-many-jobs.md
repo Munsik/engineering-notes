@@ -1,105 +1,119 @@
 ---
 title: "Capacity limits when running hundreds of Elasticsearch ML jobs"
-description: "Check job slots, available memory and concurrent openings separately. Compare memory usage for many jobs with one partitioned job on the same data."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+description: "Find out why 101 of 600 jobs waited on one ML node. After an upgrade, check job assignment and the return to real-time processing separately."
+translatedFrom: 6090878193f8d365ddbad22f73c84264526b0d03
 sidebar:
   label: 11. Many jobs
   order: 11
 ---
 
-Create one job per service or per machine and you soon have hundreds. From that point the number of jobs drives operations more than how well any single job is built.
-Jobs fail to open because the ML nodes have no room, it takes minutes for every job to be reassigned after a restart, and Kibana shows only some of the jobs. None of this shows up while you have a few dozen jobs.
-[03](../03-memory-and-scale/) covered the memory of a single job. This article measures what happens as the job count grows and looks at when to combine jobs and when to split them.
+Some anomaly detection jobs are still waiting after a restart. Should you stagger starts or add ML nodes? Check [estimated memory per job](../03-memory-and-scale/) and how many more jobs each node can accept. Once the jobs reopen, check whether they’re processing live data. [Key takeaway](#key-takeaway)
 
 :::note[Scope]
-- Elasticsearch and Kibana 9.x. I checked the official documentation and settings reference again in November 2026.
+- This article covers generally available anomaly detection in Elastic Stack 9.x. The December 25, 2026 review covered ML settings, job statistics, upgrade mode and the datafeed and sync APIs. The node limits and operator privileges discussed here apply to self-managed deployments and Elastic Cloud Hosted.
 - The original tests ran on Elastic Cloud Hosted 9.5.5 with one dedicated 32 GB ML node and ML autoscaling turned on. 13 other jobs were already open before the tests.
 - The test script is in [`labs/anomaly-detection/many-jobs/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/many-jobs), and the data generator is in [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop).
-- The tests cover one ML node and up to 600 jobs. I did not test anything larger.
+- The 9.5.5 allocation test covered up to 600 test jobs on one ML node. The individual console responses are unavailable. The 9.6.0 comparison below uses final statistics from separate and partitioned jobs.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) subscription tables list anomaly detection under Platinum and Enterprise. Footnote 18 of the self-managed table limits Platinum to existing subscribers, who can expand or renew. Alerting rules based on anomaly detection results also require Platinum or Enterprise on both deployments (self-managed footnote 5 and Hosted footnote 4). Use the limits below to work out how many jobs a node can accept.
 :::
 
-## The order in which limits arrive
+## Three limits to check when jobs wait
 
-A job can only open if an ML node has room for it. Room is set by these settings.
+In the [ML settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings), `xpack.ml.max_open_jobs` is a dynamic, cluster-wide setting. When nodes specify different values, the lowest value sets the limit for every node. Count jobs separately on each node.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `xpack.ml.max_open_jobs` | 512 (maximum 512) | Number of jobs that can be open on one node at the same time. Anomaly detection jobs and data frame analytics jobs count together |
-| `xpack.ml.max_machine_memory_percent` | 30 | Share of node memory that ML processes can use. Separate from the JVM heap |
-| `xpack.ml.use_auto_machine_memory_percent` | `false` | If `true`, the share is calculated from the node size and JVM heap instead of the percentage above. Turn it on only on dedicated ML nodes |
-| `xpack.ml.node_concurrent_job_allocations` | 2 | Number of jobs that can be in the `opening` state on one node at the same time |
+| `xpack.ml.max_open_jobs` | 512 (range 1–512) | Combined limit for anomaly detection and data frame analytics jobs on one node |
+| `xpack.ml.max_machine_memory_percent` | 30 (range 5–200) | Percentage of total node memory available to ML processes running outside the JVM |
+| `xpack.ml.use_auto_machine_memory_percent` | `false` | If `true`, node size and JVM heap determine the share instead of the fixed percentage. Use it only on dedicated ML nodes |
+| `xpack.ml.node_concurrent_job_allocations` | 2 | Number of jobs that can be in the `opening` state at once on one node |
 
-Distinguish the allocation requirement from model statistics after training. In the lab, a job with `model_memory_limit` set to 16 MB left the message "Job requires at least [26mb] free memory". The difference in this allocation example was about 10 MB.
+Even with open slots, a node can’t accept a job if estimated memory use would exceed its limit. If both checks show room and several jobs are opening, watch whether the queue shrinks as those jobs reach `opened`. The effect of changing the concurrent opening limit remains unverified.
 
-On Elastic Cloud Hosted you cannot change some of these. In the lab, changing `node_concurrent_job_allocations` was rejected with "Operator privileges are required", and `max_open_jobs` could not go above 512. The deployment had `use_auto_machine_memory_percent: true`, `max_lazy_ml_nodes: 1` and `max_ml_node_size: 65536Mb` set as persistent settings.
+The [9.5.5 allocation record](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/many-jobs/results/ech-9.5.5.json) reports a minimum of `26mb` for a job configured with a `model_memory_limit` of `16mb`. The 10 MiB difference in this case does not establish a fixed overhead per job.
 
-## Measured: opening more and more jobs
+When the [operator privileges feature](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings) is enabled, only operators can change `node_concurrent_job_allocations`. Our request on Elastic Cloud Hosted (ECH) 9.5.5 failed because we lacked those privileges. Setting `max_open_jobs` to 600 failed because the maximum is 512.
 
-I created 600 jobs with a single `count` detector and no datafeed, and opened them 25 at a time. The ML memory limit on the node was 23.8 GB, and the 13 existing jobs were using 9.6 GB.
+The deployment used `use_auto_machine_memory_percent: true`, `max_lazy_ml_nodes: 1` and `max_ml_node_size: 65536Mb`. With operator privileges enabled, only operators can change these three settings as well. [Operator privileges are enabled on Elastic Cloud](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/operator-privileges), so deployment administrators can’t access these settings. Who set them on this deployment, and when, remains unverified. [`max_lazy_ml_nodes`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings) defaults to 0. The existing ML node already met the configured count of 1. This setting alone wouldn’t request a second node.
 
-| Step | Jobs opened | Until all were assigned | ML memory used |
+## What happened when we tried to open 600 jobs on one node
+
+The test sent requests to open 600 jobs in four batches. Each job had one `count` detector and no datafeed. The ML memory limit was 23.8 GB and the 13 existing jobs used 9.6 GB.
+
+| Step | Job IDs requested | Observed assignment | ML memory used |
 | --- | --- | --- | --- |
-| 1 | 1 to 100 | About 16 seconds | 9.9 GB |
+| 1 | 1 to 100 | About 16 seconds | 9.93 GB |
 | 2 | 101 to 300 | All assigned at the 65 second check (intermediate times not recorded) | 17.3 GB |
-| 3 | 301 to 500 | Up to job 499 in about 56 seconds; job 500 was never assigned | 22.4 GB |
-| 4 | 501 to 600 | None assigned | 22.4 GB |
+| 3 | 301 to 500 | At about 56 seconds, 499 test jobs assigned and 1 waiting | 22.35 GB |
+| 4 | 501 to 600 | No new assignments, 101 waiting in total | Not recorded |
 
-![Machine Learning Overview in Stack Management. The Nodes section shows the memory usage bar of one 32 GB ML node, and the Anomaly Detection Jobs section below shows 562 jobs in total and 493 open.](../../../../../assets/ml-ad/many-jobs-ml-overview.jpg)
+![Machine Learning Overview. The Nodes section shows the memory usage bar of one 32 GB ML node, and the Anomaly Detection Jobs section below shows 562 jobs in total and 493 open.](../../../../../assets/ml-ad/many-jobs-ml-overview.jpg)
 
-**Machine Learning Overview** in Stack Management shows memory usage per node and the number of open jobs on one screen. The screenshot above was taken with 480 test jobs open (493 including the 13 existing jobs).
+**Machine Learning Overview** shows memory usage per node and the number of open jobs on one screen. The screenshot above shows 493 open jobs. Excluding the 13 jobs open before the test leaves 480, but we did not record when the screenshot was taken.
 
-At step 3 the node reached exactly 512 open jobs, including the 13 existing ones, and every job after that stayed in the `opening` state. 1.4 GB of memory was still free, so the limit hit first was not memory but the number of jobs per node.
+At step 3, the 13 existing jobs and 499 test jobs filled all 512 slots. That accounts for 101 of the 600 test jobs waiting at step 4. The counts cannot identify which job waited first.
 
 ### The message when there is no room
 
-The jobs that could not be assigned showed this state and message.
+The [archived summary](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/many-jobs/results/ech-9.5.5.json) includes this message for a waiting job.
 
 ```text
-assignment_explanation: persistent task is awaiting node assignment.
-
 Job requires at least [26mb] free memory on a machine learning node to run; [0b] are available.
 The current total capacity for ML [total: 23.7gb, largest node: 23.7gb].
 ```
 
-The message says no memory is free, but 1.4 GB was. The free memory in this message leaves out nodes that have reached the job count limit. It shows the largest free memory among the remaining ML nodes, and 0 when none remain (Elasticsearch 9.5.5 source `JobNodeSelector.java`, `currentCapacityAndMaxFreeMemory`). This audit message is only written while the job waits for a lazy node (`AbstractJobPersistentTasksExecutor.java`), which is the case on ECH with ML autoscaling. On a cluster without lazy nodes, `assignment_explanation` gives a reason per node, and a node at the limit shows `This node is full` (`JobNodeSelector.java`). Lowering `model_memory_limit` or adding memory because of this message will not open the jobs. Count the open jobs first.
+The displayed limit of 23.8 GB minus 22.35 GB used in step 3 gives about 1.45 GB. That arithmetic does not establish how much memory a new job could use. Reading `[0b]` alone as proof of memory exhaustion would miss the full job count. Check assignments per node and the reason for waiting.
 
-```json
-GET _ml/anomaly_detectors/_stats?filter_path=jobs.job_id,jobs.state,jobs.node.name
+Use `monitor_ml` to [retrieve anomaly detection job statistics](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats). For each job in `opening`, check the node assignment and `assignment_explanation`. If a job stays in `opening` after assignment, check the deployed version and job messages. The [Elasticsearch release notes](https://www.elastic.co/docs/release-notes/elasticsearch) for 9.2.8 and 9.3.0 describe a fix that retries the transition to `opened` (#139668). The state alone can’t tell you whether the concurrent opening limit or this bug caused the delay.
+
+```http
+GET _ml/anomaly_detectors/_stats?filter_path=jobs.job_id,jobs.state,jobs.node.id,jobs.node.name,jobs.assignment_explanation
+
+GET _ml/data_frame/analytics/_stats?from=0&size=100&filter_path=count,data_frame_analytics.id,data_frame_analytics.state,data_frame_analytics.node.id,data_frame_analytics.assignment_explanation
 ```
 
-### Autoscaling calculates in memory
+The [data frame analytics request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-data-frame-analytics-stats) returns up to 100 jobs per page. If `count` exceeds 100, increase `from` by 100 for each additional page. Count assigned jobs by node and type across all pages from both APIs. Record jobs waiting for assignment separately. If assignments change between requests, the combined counts cannot establish occupancy at a single point in time.
 
-The autoscaling decision at that point also gives memory as the reason.
+[On self-managed 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/5e814413bea8e9a95dfbc5060e506b846d96b1c6/labs/editorial-103/page-and-position), we created two data frame analytics jobs, `a` and `b`, without starting them. With one job per page, requesting `from=0` twice returned `a` both times. We found `b` at `from=1`. The response reported a `count` of 2, but both jobs were `stopped`, so neither occupied a slot. A second run on a fresh node gave the same result. Check for missing and repeated job IDs before counting assignments per node.
 
-```json
-GET _autoscaling/capacity
-```
+<span id="autoscaling-calculates-in-memory"></span>
+
+### Scaling requests and new nodes
+
+The `autoscaling_capacity` entry in the [ECH 9.5.5 record](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/many-jobs/results/ech-9.5.5.json) shows a request for more memory after the queue exceeded its limit.
 
 ```text
 [memory_decider] requesting scale up as number of jobs in queues exceeded configured limit ...
 required total memory: 35715448832 (current: 34355544064)
 ```
 
-The reason mentions the number of queued jobs, but what it asks for is memory. It adds up the memory the waiting jobs need and asks for a larger node or more total memory. If the scale-up makes the node bigger, the limit of 512 jobs per node stays the same and the job count problem is not solved. When job count is the limit, you need more ML nodes. In the lab, no new node appeared after more than 10 minutes. I did not check whether the deployment had already reached its ML autoscaling maximum.
+The queue triggered a request for more memory. No new ML node appeared within ten minutes. I did not verify whether the deployment had reached its autoscaling limit. More memory on the same node leaves its job limit unchanged.
 
-If an environment will have hundreds of jobs, spread them over several ML nodes instead of making one node bigger. One node holds at most 512 jobs, so 1,000 jobs need at least 2 nodes. To keep all jobs running after losing one node, you need 3.
+Cluster averages can hide a full node. At a limit of 512 jobs per node with no other workloads, 1,000 jobs need at least two nodes, or three to tolerate one failure. That minimum accounts for job count alone. On [dedicated, self-managed ML nodes](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale), include jobs that would move after a failure in each node’s memory estimate. The test didn’t compare autoscaling with adding nodes manually.
 
-### Reopening was slower than the first open
+<span id="reopening-was-slower-than-the-first-open"></span>
 
-After closing all jobs and opening 480 again, it took 132 seconds until all were assigned. For the first 40 seconds jobs were assigned at about one per second, then at about five per second. I did not find out why this was slower than the first open. Plan for "several minutes until hundreds of jobs are assigned again" when you schedule a restart.
+### Reopening requests and assignment
 
-## Combine or split
+The requests to reopen 480 jobs finished at 49.7 seconds. The checks showed 384 jobs assigned at 113 seconds and 480 at 132 seconds. The exact time of the last assignment is unknown. Batch sizes varied on the first run, so these results don’t tell us how much slower reopening was, if at all. [Key takeaway](#key-takeaway)
 
-The surest way to reduce the job count is to put the same analysis into one job. I built the same analysis, average latency of 50 hosts, in two ways. The data is 14 days at 5 minute intervals, about 200,000 documents.
+## When to combine hosts in one job
+
+The 9.5.5 test compared 50 separate jobs with one partitioned job tracking average latency for the same 50 hosts. It used 201,600 samples at five-minute intervals over 14 days.
 
 | Setup | Jobs | Total model_bytes |
 | --- | --- | --- |
-| One job per host (a `term` query per host) | 50 | 1,280.8 MB (25.6 MB per job) |
-| One job with `partition_field_name: host.name` | 1 | 28.0 MB |
+| One job per host (a `term` query per host) | 50 | Reported total 1,280.8 MB (one example job used 25.6 MiB) |
+| One job with `partition_field_name: host.name` | 1 | 28.0 MiB |
 
-The earlier ECH 9.5.5 comparison above ran once. On December 18 I repeated it on 9.6.0 with identical latency inputs on ECH and locally. Each run used fresh jobs for 50 hosts, 4,032 samples per host, a 15-minute `high_mean` detector and 201,600 documents. The second run reversed the order.
+The 9.5.5 summary stores the sum in a field ending in `_mb` without the 50 individual byte counts or a conversion formula. Only the example and partition have exact byte counts. The ratios below use the 9.6.0 records.
+
+The ECH 9.5.5 test ran once. On December 18 the comparison ran twice on ECH and twice locally on 9.6.0 with identical latency inputs. Each run used fresh jobs, a 15-minute `high_mean` detector and 4,032 samples per host across 50 hosts, for 201,600 documents. The second run reversed the order.
+
+In the [9.6.0 setup](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96), each per-host job requested a `16mb` [model memory limit](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) and used `service.name` as its influencer. The partitioned job requested `256mb` and added `host.name` as an influencer. Some jobs overlapped on ECH. Locally each job finished before the next one started.
 
 | Environment | Sum of 50 jobs (MiB) | One partitioned job (MiB) | Ratio |
 | --- | ---: | ---: | ---: |
@@ -107,73 +121,85 @@ The earlier ECH 9.5.5 comparison above ran once. On December 18 I repeated it on
 | ECH run 2 | 1,314.96 | 28.63 | 45.93× |
 | Local macOS arm64, each run | 2.20 | 2.02 | 1.09× |
 
-Divide the sum of the 50 closed jobs’ [`model_bytes`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats) by the partitioned job’s value before rounding. The ECH ratios differed by 0.13 using unrounded values. The local results were identical. All jobs processed the expected records and reported `ok`. **The 45× result held on ECH only.** Platform and execution schedules differed. The test cannot isolate why. These are end-of-job statistics. To size a node, measure concurrent peaks, process overhead and headroom on the target deployment. [ECH](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-split.json) · [Local](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-ml.json)
+The ratio is the sum of [`model_bytes`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats) for the 50 per-host jobs divided by the partitioned job’s value. The ratios calculated before rounding differed by 0.13 on ECH and 0 locally. Every job processed the expected number of records and reported `memory_status` of `ok` at close.
 
-You also give something up when you combine.
+In the [ECH captures](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-split.json), all 100 per-host jobs across the two runs reported `model_bytes` above the requested [`16mb` (16 MiB)](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/api-conventions). In the [local captures](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-ml.json), 0 of 100 did. Neither capture includes `model_bytes_memory_limit` or `peak_model_bytes`. Both tests omitted these fields from the statistics request’s `filter_path`. The effective limits and the reason for the difference remain unverified.
+
+Avoid sizing nodes from these ratios. The job count and configuration changed together, and the captures show only final statistics. Repeat the comparison on the target deployment under matched load. Check the effective limits, peak usage during concurrent execution, process overhead and headroom.
+
+Before combining jobs, check how you would recover a single host or handle exceptions.
 
 | When combined | Effect |
 | --- | --- |
-| Bucket span, datafeed and query must all be the same | If hosts report at different intervals, you cannot combine them |
-| Per-job operations (open, close, revert a snapshot, reset) can no longer target one host | If one host's model breaks, you have to revert the whole job |
+| Hosts share a bucket span and datafeed | If reporting intervals differ, check whether each host supplies enough data per bucket. |
+| Opening, closing, restoring a snapshot and resetting apply to the whole job | Keep separate jobs if you need to revert a single host to an earlier snapshot |
 | The memory limit applies to one job | As entities grow, a single job can hit `hard_limit`. See [03](../03-memory-and-scale/#reading-memory-status) |
-| Custom rules and calendars apply to the whole job | Handle per-host exceptions with filter lists and `scope` |
+| [Custom rules](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-detector-custom-rules) apply per detector. Assign [calendars](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-calendar-job) to jobs or groups. | For a host-specific exception, use a filter list and `scope` on the split field. |
 
-This is how I split them. Entities that are watched on the same metric at the same interval go into one partitioned job. I split jobs only when the bucket span or the collection path differs, or when a target is important enough to be reverted on its own. If the comparison is "other entities at the same moment", population analysis (`over_field_name`) is the better fit. The difference is in [01, partition, by, over](../01-job-design/#partition-by-over).
+Test a partitioned job if the hosts share a metric, bucket span and recovery plan. Keep separate jobs when individual hosts need independent recovery. To compare a host with a [group profile learned over time](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-populations), consider [population analysis in article 01](../01-job-design/#partition-by-over).
+
+[In a separate test we changed only the memory limit](https://github.com/Munsik/engineering-notes/tree/7f87c7f4f926fbdfa737292faea6613674696ec4/labs/editorial-103/forecast-and-limits) for a mean job on self-managed 9.6.0. We used the same 336 synthetic observations and read the stats just after reopening each job. Both runs reported the configured limits of 16 and 32 MiB. For the 16 MiB job, `model_bytes` reached 24,510,464 and 24,641,536 bytes. Both exceeded the displayed limit, yet `model_bytes_exceeded` was zero and `memory_status` was `ok`. That difference alone cannot establish a `hard_limit` event or tell us which limit applied to the earlier Hosted jobs.
+
+After reopening a job, capture current and peak usage, the limit, the amount exceeded and the status in one response. Mark missing fields as unknown.
+
+```http
+GET _ml/anomaly_detectors/_stats?filter_path=jobs.job_id,jobs.model_size_stats.model_bytes,jobs.model_size_stats.model_bytes_memory_limit,jobs.model_size_stats.peak_model_bytes,jobs.model_size_stats.model_bytes_exceeded,jobs.model_size_stats.memory_status
+```
 
 ## Managing jobs as code
 
-With hundreds of jobs you cannot create them by hand in Kibana. Keep the definitions in files and deploy them through the API. The part that is easy to miss is Kibana.
+If you deploy job definitions through the API, check that the same jobs are available in Kibana.
 
-### Jobs created through the API do not show up in Kibana right away
+<span id="jobs-created-through-the-api-do-not-show-up-in-kibana-right-away"></span>
 
-Jobs created with the Elasticsearch API have no Kibana saved object, so they do not appear in the Machine Learning UI. In the lab there was a bigger problem. An anomaly detection rule on an API-created job failed on every run with this error.
+### When an API-created job is missing
+
+On ECH 9.5.5, an anomaly detection rule targeting an API-created job logged this error.
 
 ```text
 No known job with id 'lab-loop-latency'
 ```
 
-Calling the Kibana sync API created saved objects for 602 jobs, and the rule worked from its next run.
+The sync record lists 602 anomaly detection objects created. It does not count failed rules. The [sync API](https://www.elastic.co/docs/api/kibana/operation/operation-mlsync) runs at Kibana startup and periodically afterward. Check access and job visibility in the intended space first. With `All` privileges for the Machine Learning feature in Kibana, preview the proposed changes in the default space.
 
 ```bash
-curl -X GET "${KIBANA_URL}/api/ml/saved_objects/sync" \
+curl -X GET "${KIBANA_URL}/api/ml/saved_objects/sync?simulate=true" \
   -H "Authorization: ApiKey ${API_KEY}" -H "kbn-xsrf: true"
 ```
 
-The official documentation says this sync runs automatically when Kibana starts and periodically after that. Rules fail while you wait for the next run, though, so it is safer to call it from the deployment script right after creating the jobs. If you use several spaces, call `/s/<space_id>/api/ml/saved_objects/sync` in the target space, or set the spaces a job appears in with the `update_jobs_spaces` API.
+`simulate=true` leaves the objects unchanged. If missing objects must be created immediately, review the list and scope, then omit that parameter. Check job visibility in the intended space and the next rule execution.
 
 ### Naming and group rules
 
-Job IDs cannot be changed, and groups are tedious to change later. Set rules up front.
+Choose the job ID before creation. Use [editable groups](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job) to track ownership and criticality.
 
 | Item | Example rule | Why |
 | --- | --- | --- |
 | Job ID | `<domain>-<target>-<metric>` (`mes-host-memory-pct`) | Easy to sort and search in lists and results indices |
-| Groups | Separate groups for owning team, domain and criticality (`team-payments`, `domain-mes`, `tier-1`) | Health rules, calendars and overall buckets can target groups |
+| Groups | Use a group for each team, domain and priority level (`team-payments`, `domain-mes`, `tier-1`) | Target groups with health rules and calendars |
 | `custom_settings` | Owner, path of the definition file, revision | You can tell where a job came from by looking at it |
 | `results_index_name` | A dedicated index per domain | Keeps any single results index from growing too large. See [03](../03-memory-and-scale/) |
 
-A job can have several groups. With groups on separate axes like these, overlapping scopes such as "health rule only for tier-1 jobs" and "maintenance calendar only for domain-mes jobs" can each be handled on their own.
+A job can belong to several groups. For example, the same job can use the `tier-1` health rule and the `domain-mes` maintenance calendar.
 
-## Monitor by group
+## Route alerts by criticality
 
-A job health rule targets job IDs, groups or `*`, and can exclude jobs separately. If you target a group, jobs added to that group later are included automatically ([06, health rule](../06-operations/#anomaly-detection-jobs-health-rule)).
-
-With hundreds of jobs, do not cover everything with one rule. Split rules by criticality group, because the people who receive the alerts and the response times differ.
+In Kibana Classic Alerting, [a job health rule](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) can target job IDs, groups or `*` and exclude specific jobs. Jobs added to a group come under the rule at the next check. Use [separate rules](../06-operations/#anomaly-detection-jobs-health-rule) when recipients and response times differ.
 
 | Rule | Target | Checks |
 | --- | --- | --- |
-| tier-1 job health | Group `tier-1` | Datafeed not started, memory limit, delayed data, errors in job messages |
-| Other job health | `*`, excluding `tier-1` | Memory limit, errors in job messages |
+| Critical jobs | Group `tier-1` | Datafeed hasn’t started for an open job, model memory limit reached, delayed data, errors in job messages |
+| Other jobs | `*`, excluding the job IDs in `tier-1` | Model memory limit reached, errors in job messages |
 
-Health rules do not watch how close the open job count is to the node limit. Count open jobs regularly and alert at around 80% of node count × 512. The number is an example.
+Review the second rule’s exclusion list when group membership changes. The memory check covers both `soft_limit` and `hard_limit`. The job message check only covers errors that occur after you create the rule. If you set up the rule after a restart, look for earlier errors in the job messages themselves.
 
 ## Upgrades and restarts
 
-The more jobs you have, the longer a restart takes. The official upgrade preparation guide lists closing ML jobs before the upgrade and opening them afterward as optional. Jobs can run during a rolling upgrade, but they add load to the cluster.
+The [upgrade guide](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade) recommends closing ML jobs before an upgrade and reopening them afterward to reduce cluster load. You can keep jobs running during a rolling upgrade. The test used upgrade mode to pause tasks.
 
-Instead of closing and opening jobs one by one, you can use upgrade mode. When it is on, all job and datafeed tasks stop and no new job can open.
+[Changing upgrade mode](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-set-upgrade-mode) requires `manage_ml`. Enabling it pauses ML jobs and datafeeds across the cluster and blocks new starts. In an isolated lab, first check [ML information](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-info) with `GET _ml/info?filter_path=upgrade_mode`. Stop if upgrade mode is already active. Run the requests individually. Disable the mode with the last request only if you enabled it for this test.
 
-```json
+```http
 POST _ml/set_upgrade_mode?enabled=true&timeout=10m
 
 GET _ml/info?filter_path=upgrade_mode
@@ -181,25 +207,64 @@ GET _ml/info?filter_path=upgrade_mode
 POST _ml/set_upgrade_mode?enabled=false&timeout=10m
 ```
 
-I measured it in the lab with different numbers of open jobs.
+The [ECH 9.5.5 record](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/many-jobs/results/ech-9.5.5.json) separates the enable request from reassignment.
 
-| Open jobs | Until the enable request returned | Until all jobs were assigned again after disabling |
+| Open jobs | Enable request | Jobs observed reassigned after disabling and elapsed time |
 | --- | --- | --- |
-| 14 | 1.5 seconds | About 4 seconds |
-| 494 | 42.9 seconds | 96 seconds, 124 seconds on a second run |
+| 14 | 1.5 s | All 14 jobs, 3.6 s |
+| 494 · run 1 | Tool timed out after 45 s, completion time unknown | 480 jobs, 96 s |
+| 494 · run 2 | 42.9 s | 480 jobs, 124 s |
 
-While upgrade mode is on, jobs stay in the `opened` state but are removed from the node. The assignment explanation reads "persistent task cannot be assigned while upgrade mode is enabled.", and ML memory use drops to 0. An attempt to open a job is rejected with "Cannot perform cluster:admin/xpack/ml/job/open action while upgrade mode is enabled".
+Whether all 494 jobs resumed processing within 124 seconds in run 2 is **unknown**. The 124-second check confirmed reassignment of 480 jobs. It gives no evidence that the other 14 failed. The earlier test with 600 jobs had no datafeeds, so it can’t fill this gap.
 
-Two things to plan for. The default timeout of the enable request is 30 seconds, so with hundreds of jobs it may not finish in time. Give it a generous timeout. And for the two minutes or so after disabling, while jobs are being reassigned, detection is stopped. No alerts in that window does not mean everything is fine. Put that window in the maintenance window and the change notice.
+The [API timeout](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-set-upgrade-mode) defaults to 30 seconds. The 45-second limit in run 1 belonged to the calling tool. Check the mode after a timeout. The check that confirmed reassignment of 480 jobs came 28 seconds later in run 2 than in run 1. The duration of any gap in detection remains unknown.
+
+### Checking for a return to real-time processing
+
+Before the change, list the jobs that should process live data and match each job ID to its datafeed ID in the [datafeed configuration](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-datafeeds). With `monitor_ml`, record the time of each [job status](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats) and [datafeed stats](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-datafeed-stats) check before and after the change. In the example below, replace `mes-host-memory-pct` in the last request with the job ID you’re checking.
+
+```http
+GET _ml/datafeeds?filter_path=datafeeds.job_id,datafeeds.datafeed_id
+
+GET _ml/anomaly_detectors/_stats?filter_path=jobs.job_id,jobs.state,jobs.node.id,jobs.assignment_explanation
+
+GET _ml/datafeeds/_stats?filter_path=datafeeds.datafeed_id,datafeeds.state,datafeeds.running_state.real_time_configured,datafeeds.running_state.real_time_running
+
+GET _ml/anomaly_detectors/mes-host-memory-pct/results/buckets?exclude_interim=true&sort=timestamp&desc=true&size=5&filter_path=buckets.timestamp,buckets.event_count,buckets.is_interim
+```
+
+| Observation | What to do |
+| --- | --- |
+| Job is `opened` | The job is ready to receive data. Check its datafeed. |
+| Datafeed is `started`, `real_time_configured` is `true` and `real_time_running` is `false` | The datafeed is still catching up on historical data. Check again for the switch to real time. |
+| Both flags are `true` | Pick an interval with known input after the change. Compare it with the timestamp and `event_count` of the [finalized bucket](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets). |
+
+Set a deadline for each job ID. If you expect two jobs to resume and both confirmations refer to the same job, the other job remains unverified. Record late evidence with its arrival time and preserve the assessment you made at the deadline. For a job covering several hosts, the bucket total alone cannot tell you which hosts resumed reporting.
+
+Hold off on restarting a job just because the latest five finalized buckets omit 10:00. [We tested two cases twice each on self-managed Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/blob/baaa30ce954b06035dc1e0de2c60be06f0eaeab5/labs/editorial-103/receipts-and-buckets/check.py). Starting at 10:00 UTC on January 1, 2026, we indexed 13 synthetic documents across six 15-minute intervals. With the datafeed set to end at 11:30, the `count` job processed all 13 documents, but we found only five finalized buckets.
+
+We added one document at 11:30 and moved the end time to 11:45. This time we found six finalized buckets. The latest five ran from 10:15 through 11:15, leaving out 10:00. Passing the 10:00 start time in epoch milliseconds to the [get buckets API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets) returned a final count of four in both cases. We changed both the input and the end time, so we cannot isolate the cause. Replace the job ID and timestamp below with your own.
+
+```http
+GET _ml/anomaly_detectors/mes-host-memory-pct/results/buckets/1767261600000?filter_path=buckets.timestamp,buckets.event_count,buckets.is_interim
+```
+
+If the target bucket has no final result, leave recovery unverified. Apply the datafeed’s query and aggregation rules to calculate the expected input count and compare it with `event_count`. A duplicate can hide a missing event. If you expected `a, b, c, d` but received `a, b, c, c`, the count is still four. Compare IDs in the source and processing records before ruling out gaps. If you didn’t retain the processed IDs, you can’t confirm that every input made it through.
+
+Exclude batch jobs with a configured end time from the real-time recovery count. Count a target job as recovered only when it has processed input for the interval. Track jobs with no input or missing responses as unknown, separately from confirmed failures. Record the bucket timestamp and the time you first observed processing separately. To check alerts, continue to the [operations checklist](../06-operations/). [Key takeaway](#key-takeaway)
 
 ## Decision guide
 
-- As jobs grow, the limit of 512 open jobs per node can arrive before memory runs out. Even when the "no room" message talks about memory, count the open jobs first.
-- When job count is the limit, add ML nodes instead of making them bigger. Size so that all jobs still fit after losing one node.
-- Put entities watched on the same metric at the same interval into one partitioned job. Measure the savings on your target deployment.
-- Call the Kibana saved objects sync right after creating jobs through the API. Until you do, anomaly detection rules cannot find the jobs.
-- Give jobs several groups along team, domain and criticality, and split health rules by criticality group.
-- Turning upgrade mode on and off takes longer as the job count grows. Give the requests a generous timeout and put the time when detection is stopped in the change plan.
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Count a real-time anomaly detection job as recovered once you verify that it processed fresh input after reassignment.**
+
+When jobs are waiting, check three things separately on each node. Count anomaly detection and data frame analytics jobs together to find the remaining slots. Check whether the next job fits in memory and whether the node has reached its concurrent opening limit. If 13 jobs stay open on a node that allows 512, only 499 slots remain. Staggering 600 starts still leaves 101 jobs waiting. Test staggered starts when the node has enough slots and memory and has reached the concurrent opening limit.
+
+The 124-second check in the upgrade test covered reassignment of 480 of 494 jobs. For each job, verify that its datafeed returned to real time and that a finalized bucket reflects input after the change. Mark recovery as unknown wherever that evidence is missing.
+
+</aside>
 
 ## References
 

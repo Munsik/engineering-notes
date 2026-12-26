@@ -1,0 +1,37 @@
+source_id	method	digest	detail	url
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
+1541	github-tree	4b6b480b77b2dc7676f8dc18e4796b5b4e5c1154	2ec3a6280cf06df1390dd62508e5f6706cc7ff9e	https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl
+1542	github-blob	c75214c2a06ef942b4a96716278557cf9723cd52	2ec3a6280cf06df1390dd62508e5f6706cc7ff9e	https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/console/02-query-dsl.console
+493	sha256	766a1d212cd54bc2ee35e82c524a54173d63a2b8295e0c69ceed47156ea63c52	4310 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-filter-context
+375	sha256	b6b0ebe46c63034b01ae9d732f2dbe58c1938119e90d364141db986bf1540900	1468 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/node-query-cache-settings
+1543	github-blob	7b1a8f0218d877e826cb2cef565d9c4c346f27b6	2ec3a6280cf06df1390dd62508e5f6706cc7ff9e	https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_a.json
+154	sha256	223a2bf74d2e02208f3d9c0bd531b5dbc430b07f91522ebbd87727f83546bb6a	67092 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-search
+1544	github-blob	d77e3ae5f0fd5bc190836b15afa5fc870ed861b1	2ec3a6280cf06df1390dd62508e5f6706cc7ff9e	https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_i_ech-9.5.5.json
+489	sha256	84775a026d128395f8d6ddb3ce726d4a6ccf86e791930aad093655abf66da4aa	7620 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-bool-query
+1545	github-blob	b1bcf01255ec20d48967dd8908d57bd4390573a6	2ec3a6280cf06df1390dd62508e5f6706cc7ff9e	https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_d.json
+1465	sha256	5eb290b2250d187495b57452f7a75431d0d553649c251d222fb53a1eadead253	1282 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-exists-query
+490	sha256	6171f82e02486783b63c2f85ea235314bddce366c4d259d68a417d032fb1d1e9	3705 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query
+335	sha256	928f86a3177752a230fd8c8b5ec7b52a03cae99844ff602648bf5726101494b5	4908 characters	https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping
+392	sha256	1f5d61682bd056e2d2a97c9cc6b14f21df3e14ae5554de716ef7c6fbfe74a8a7	14561 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword
+329	sha256	fb6e14a3198b69b0639b2c55f073f9b3cc6e79a82b305ea7858a370f50aecdde	3868 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream
+397	sha256	fca6298089e7b38c3793e4a014f901eab931b7bd040bf539756cb8ade0991ec7	1715 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text
+1546	github-blob	9cc6683dfb1b1c79f98dd20707d520cb0f234b62	2ec3a6280cf06df1390dd62508e5f6706cc7ff9e	https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_f.json
+1547	github-blob	77281c9522c06bf462602b3b3b22867c71f30c01	2ec3a6280cf06df1390dd62508e5f6706cc7ff9e	https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_e.json
+1548	github-blob	473b6a9eaf7f61601658be6cd81f8a8055b0984d	2ec3a6280cf06df1390dd62508e5f6706cc7ff9e	https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_j_numeric_id_ech-9.5.5.json
+399	sha256	6a6d8dd8ba7f84efb4a47804fe3782aa17fc2a543211690165a83c13558fedae	11861 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/number
+210	sha256	cc2f4c99b4ac343ffdd595973d7d9f8d26e228e333e86282304622a849d70dae	23527 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed
+1357	sha256	3ead1e576fc592dee9d3155f7679ea474524a63a3751c24a320f71c5f3af97f2	3546 characters	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache
+1549	github-blob	bf05fddcabbc6e237edd582e8172a30ebd198302	2ec3a6280cf06df1390dd62508e5f6706cc7ff9e	https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_b.json
+1296	sha256	4dc180a5b97101c44571be1b8ad4069637191d4289c9045db8dc17cc33dd623c	5152 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query
+1550	github-blob	2408145eba182f04d6358046c6142d2709d6a53c	2ec3a6280cf06df1390dd62508e5f6706cc7ff9e	https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_g.json
+65	sha256	3e90be7a492ea9e8f2518ce92e763bc72e05380c1722278920c977d0072d753e	5368 characters	https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/cache/query/QueryCacheStats.java
+517	sha256	31fcc0909c5425f1b18ab45f3fc3fc0f13b49cb9755df04a8f9d6f4140cf7ab3	14301 characters	https://www.elastic.co/docs/solutions/search/the-search-api
+1551	github-blob	7fe3f15d573457348879d96b95bba34bca813f0d	2ec3a6280cf06df1390dd62508e5f6706cc7ff9e	https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_c.json
+417	sha256	aa82b89b61e1802ba18348bf0b156f29562c676e1afd9d8d1e89a3494d39b486	46379 characters	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-profile
+1552	sha256	761a80f7e0271e96369540fbe06ec991242cdd87e46c066ba4c23f4dd7e77fdf	2352 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-minimum-should-match
+1553	github-tree	e5861c57540be40d88c54e8b7eb2dcb042659971	2ec3a6280cf06df1390dd62508e5f6706cc7ff9e	https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/editorial-103/query-and-rollout
+1461	github-tree	efeab9e21a2585f76ba60f9e24d71f83853a150d	229c76ac9cc0e83ec75ea5fe7003db6050172921	https://github.com/Munsik/engineering-notes/tree/229c76ac9cc0e83ec75ea5fe7003db6050172921/labs/editorial-103/series-and-filters
+1597	sha256	1e8ebf4f83423eb4bd22a488a20fae860e96ff5c881523d4d4ca3567b94e80e4	7950 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-nested-query
+1598	github-tree	aa3223474e803ef802a413806acbaffac73323fb	307b7ae28c110a10a0292dbf62b3c0e5ff2a3859	https://github.com/Munsik/engineering-notes/tree/307b7ae28c110a10a0292dbf62b3c0e5ff2a3859/labs/editorial-103/pairs-and-values
+1634	github-tree	698218461b4e6df749e5e113d8ffef6f4663a13a	447e1fb856800d1734a1dd6a976f91a98b73efa0	https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions
+957	github-tree	1dc7cebcf5be4dbc0467f56b0dae68d3660894c4	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103

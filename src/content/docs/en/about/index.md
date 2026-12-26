@@ -1,7 +1,7 @@
 ---
 title: About
 description: About Munsik Kim, the solutions architect who writes Engineering Notes, and about this site.
-translatedFrom: d21007af936f506cb907d07ee343e4f08a053a89
+translatedFrom: 1c3df75d202cdfa6f9bb74e829fc7959bff355e9
 sidebar:
   order: 1
 ---
@@ -28,7 +28,7 @@ I start by understanding the business problem and the goal a customer is working
 
 Certifications: CISSP, CISA, CKA, CKAD, Elastic Certified Engineer
 
-- GitHub: [Munsik](https://github.com/Munsik)
+- GitHub: [@Munsik](https://github.com/Munsik)
 - LinkedIn: [Munsik Kim](https://www.linkedin.com/in/munsik-kim-69a9ab144)
 
 ## About these articles

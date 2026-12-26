@@ -1,0 +1,17 @@
+{
+  "date_kst": "2026-12-20",
+  "deployment": "Elastic Cloud Hosted 9.6.0",
+  "scope": "Read-only check of the prior trial IDs. Summary transcribed from Kibana Console. No inference about the number of jobs or events in the original trial.",
+  "requests": [
+    {
+      "request": "GET _ml/anomaly_detectors/notes-96-cpu-by-host,notes-96-cpu-by-host-realtime/_stats?allow_no_match=true&filter_path=count,jobs.job_id,jobs.state,jobs.data_counts.processed_record_count,jobs.data_counts.input_record_count,jobs.data_counts.missing_field_count,jobs.data_counts.out_of_order_timestamp_count,jobs.model_size_stats.memory_status",
+      "status": 404,
+      "error_type": "resource_not_found_exception"
+    },
+    {
+      "request": "GET _ml/anomaly_detectors/notes-96-cpu-by-host*/_stats?allow_no_match=true&filter_path=count,jobs.job_id,jobs.state,jobs.data_counts.processed_record_count,jobs.data_counts.input_record_count,jobs.data_counts.missing_field_count,jobs.data_counts.out_of_order_timestamp_count,jobs.model_size_stats.memory_status",
+      "status": 200,
+      "body": {"count": 0}
+    }
+  ]
+}

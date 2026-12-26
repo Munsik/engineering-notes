@@ -1,0 +1,40 @@
+Linux x86_64 3.12.16 3.55.0
+1 summary.txt e43dd76bd3b48a0a9a56bbbc4cf1bc0b5fa8b2284980fea6d0ec724185334581
+1 results.csv 5379238de355ed80ac053c3121485b8246ccb4cd72287105ace52b1a1167f3b7
+1 Linux x86_64 3.12.16 3.55.0
+77 attempts, 48 committed rows
+1 sender.csv a188548b1ad32f7f6ed81e4a8f5ec3a4ec5753ca259cd5d0c90f16b23240fb86
+1 receiver.csv cb8891cfcbf1153edf615d4eabb1cc6aa58a81c2667b21fde3f032893372625c
+2 summary.txt e43dd76bd3b48a0a9a56bbbc4cf1bc0b5fa8b2284980fea6d0ec724185334581
+2 results.csv 5379238de355ed80ac053c3121485b8246ccb4cd72287105ace52b1a1167f3b7
+2 Linux x86_64 3.12.16 3.55.0
+77 attempts, 48 committed rows
+2 sender.csv a188548b1ad32f7f6ed81e4a8f5ec3a4ec5753ca259cd5d0c90f16b23240fb86
+2 receiver.csv cb8891cfcbf1153edf615d4eabb1cc6aa58a81c2667b21fde3f032893372625c
+intake (3, 3, 2) D1 B1 P1 D2 B2 P2 B3 P3
+source (3, 3, 2) D1 B1 P1 D2 B2 P2 B3 P3
+desk (3, 2, 2) D1 B1 P1 B2 P2 B3 P3
+shared (3, 1, 1) D1 B1 P1 P2 P3
+direct (3, 2, 1) D1 B1 P1 D2 B2 B3
+all (3, 0, 0) D1 B1 P1
+intake (3, 3, 2) D1 B1 P1 D2 B2 P2 B3 P3
+source (3, 3, 2) D1 B1 P1 D2 B2 P2 B3 P3
+desk (3, 2, 2) D1 B1 P1 B2 P2 B3 P3
+shared (3, 1, 1) D1 B1 P1 P2 P3
+direct (3, 2, 1) D1 B1 P1 D2 B2 B3
+all (3, 0, 0) D1 B1 P1
+Two identical runs. Replay verified.
+34 plans, 248 cases, 101 predicates, 1478 decisions over two runs, two restore suites matched
+04 target 1001?00 before 1111101 after 1001?00
+06 target 1001???1 before 110111?1 after 1001???1
+09 target 10010?00 before 11111100 after 10010?00
+12 target 1??10?000 before 111101000 after 1??10?000
+19 target 10?000 before 111000 after 10?000
+21 target 11111001 before 11000000 after 1110010?
+26 target 11???01 before 1011101 after 11???01
+28 target 111010010 before 1000?0?0? after 11101?1??
+29 target 10?0001 before 1111101 after 10?0001
+31 target 101 before 111 after 101
+34 target 10010? before 110111 after 10010?
+35 target 101 before 111 after 101
+36 target 10100?11 before 11100?11 after 10100?11

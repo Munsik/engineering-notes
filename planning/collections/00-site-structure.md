@@ -137,3 +137,5 @@ sidebar와 홈의 공통 규칙(2026-11-25):
 - root 파일: GitHub Pages 프로젝트 사이트라 `munsik.github.io/robots.txt`, `munsik.github.io/llms.txt`를 이 저장소에서 만들 수 없습니다. 지금 root에는 robots.txt가 없어(404) 모든 crawler가 허용된 상태입니다. root에 llms.txt를 두려면 `Munsik/munsik.github.io` 저장소를 만들어 root `llms.txt`와 `robots.txt`(Sitemap 줄 포함)를 두면 됩니다. 이 저장소를 만들면 `munsik.github.io/`에 페이지가 생기므로 `/engineering-notes/`로 넘기는 index.html도 같이 둡니다. 커스텀 도메인을 쓰기로 하면 이 문제는 함께 정리됩니다.
 - 영문판: `구현` (2026-11-29). `en` locale을 추가했고, 공개한 글과 개요를 모두 번역했습니다. 진행 규칙은 `planning/en-style-guide.md`와 스킬 10절을 따릅니다. 아래는 결정 전의 기록입니다. 지금은 locale을 추가하지 않습니다. Starlight는 번역이 없는 페이지를 기본 언어 내용으로 채워 `/en/` 아래에 만들기 때문에, 영문 글이 없을 때 locale부터 넣으면 한국어 내용이 영어 주소로 하나 더 생깁니다. 첫 영문 글을 낼 때 `en` locale을 추가하고, 그 시점에 fallback 페이지 처리와 hreflang을 같이 확인합니다. 영문으로 먼저 옮길 후보는 Segment의 생애, Merge와 force merge, 09 제조 AIOps입니다(해석: 영어권 검색 수요가 있고 실측과 소스 근거가 차별점).
 - 글별 공유 이미지: 글과 개요에는 제목으로 생성한 og:image를, 홈에는 기본 이미지를 씁니다.
+
+[이상 탐지 01 개정](../reviews/evidence-103/batch85-review.md) · 기존 주소를 유지한다. 개인별 급증과 집단 이례치를 구별하고, 사용자별 분할 작업에서 확정된 시간과 실제 값·평소 값을 기록한다. 02에서 입력 간격을, 08에서 실습 절차를 확인한다.

@@ -1,0 +1,5 @@
+{"case": "a_only", "stored": {"a": 10}, "ledger": [["A", "a", 10], ["B", "b", 25], ["B", "b", 25]], "missing": ["b"], "verify_correction": []}
+{"case": "b_only", "stored": {"b": 25}, "ledger": [["A", "a", 10], ["B", "b", 25], ["B", "b", 25]], "missing": ["a"], "verify_correction": []}
+{"case": "value_differs", "stored": {"a": 11, "b": 25}, "ledger": [["A", "a", 10], ["B", "b", 25], ["B", "b", 25]], "missing": [], "verify_correction": ["a"]}
+{"case": "both", "stored": {"a": 10, "b": 25}, "ledger": [["A", "a", 10], ["B", "b", 25], ["B", "b", 25]], "missing": [], "verify_correction": []}
+{"case": "no_ledger", "stored": {"a": 10}, "ledger": null, "missing": null, "verify_correction": null}

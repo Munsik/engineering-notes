@@ -1,7 +1,7 @@
 ---
 title: "Why block a file that was already approved?"
 description: "Compare file contents, recipient and expiry at approval and dispatch."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 A spelling correction is saved under the original audit filename. The operator retries with the old approval number. Does the unchanged name preserve approval?
 
-[Try the cases](#decision-14) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/plan.json)
+[Try the cases](#decision-14) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/plan.json).
 
 ## Conditions for the exercise
 
@@ -71,11 +73,13 @@ Content and destination checks still pass the expired retry (E). Recover the evi
 <aside id="key-takeaway" data-next="Compare the outgoing contents, recipient and dispatch time with the approval." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Record the reviewed file version on the export approval.**
+**A matching filename alone is insufficient. Hold the send until you verify the queued copy against the approved version.**
 
 A name check accepted an edited file under its old name and rejected an unchanged file under a new name.
 
 Check the outgoing copy against the approved version, recipient and expiry. If the recipient and timing still match and the filename is unrestricted, a rename is fine. Get fresh approval for any change to the contents.
+
+After renewed approval, inspect the queued copy. If it differs from the approved version, replace the queued item before release.
 
 </aside>
 
@@ -99,6 +103,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. AC-4 addresses information flows and SI-10 covers input validation. This exercise checks the approved contents and recipient. Check the actual approval to see whether it also fixes the filename.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-4, SI-10](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [OWASP §2.6, §2.8](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html) · Changes and final authorization

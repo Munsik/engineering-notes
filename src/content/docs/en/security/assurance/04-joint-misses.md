@@ -1,7 +1,7 @@
 ---
 title: "Do two security systems detecting the same threat make you safer?"
 description: "Separate duplicate hits, cases added by the second detector and joint misses."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -25,7 +25,9 @@ related:
 
 Two systems each flag four test incidents. Analysts propose acting only when both agree. What happens to cases visible to just one detector?
 
-[Try the cases](#decision-28) · [Follow-up exercise](#recheck-28) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/28-joint-misses/plan.json)
+[Try the cases](#decision-28) · [Follow-up exercise](#recheck-28) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 8 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/28-joint-misses/plan.json).
 
 ## Conditions for the exercise
 
@@ -71,7 +73,9 @@ Each system reports four alerts, three true and one false. Taking the union rais
 
 Requiring agreement eliminates these false alarms but keeps only two violations. Neither system flags the outage (E) or the post-recovery miss (F). Sharing a source alone cannot establish a common cause.
 
-## Follow-up exercise · No alert or no evidence?
+<span id="follow-up-exercise--no-alert-or-no-evidence"></span>
+
+## Follow-up exercise · A silent detector versus missing evidence
 
 <section id="recheck-28" data-recheck="{&quot;methods&quot;:[&quot;Both required&quot;,&quot;Either sufficient&quot;],&quot;outcomes&quot;:[&quot;Alert&quot;,&quot;No alert&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Test label&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Both alert&quot;,&quot;inputs&quot;:&quot;First alert 1 · Second alert 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Violation&quot;,&quot;display&quot;:&quot;First alert yes · Second alert yes&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;First only&quot;,&quot;inputs&quot;:&quot;First alert 1 · Second alert 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Violation&quot;,&quot;display&quot;:&quot;First alert yes · Second alert no&quot;,&quot;target&quot;:&quot;1&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Second only&quot;,&quot;inputs&quot;:&quot;First alert 0 · Second alert 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Violation&quot;,&quot;display&quot;:&quot;First alert no · Second alert yes&quot;,&quot;target&quot;:&quot;1&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;Neither alerts&quot;,&quot;inputs&quot;:&quot;First alert 0 · Second alert 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Normal&quot;,&quot;display&quot;:&quot;First alert no · Second alert no&quot;,&quot;target&quot;:&quot;0&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;First alert and gap&quot;,&quot;inputs&quot;:&quot;First alert 1 · Second alert ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Violation&quot;,&quot;display&quot;:&quot;First alert yes · Second alert unknown&quot;,&quot;target&quot;:&quot;1&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;First quiet and gap&quot;,&quot;inputs&quot;:&quot;First alert 0 · Second alert ?&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Recover the missing evidence to tell whether either source alerted.&quot;,&quot;reference&quot;:&quot;Normal&quot;,&quot;display&quot;:&quot;First alert no · Second alert unknown&quot;,&quot;target&quot;:&quot;0&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;Gap and second alert&quot;,&quot;inputs&quot;:&quot;First alert ? · Second alert 1&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Normal&quot;,&quot;display&quot;:&quot;First alert unknown · Second alert yes&quot;,&quot;target&quot;:&quot;0&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;Gap and second quiet&quot;,&quot;inputs&quot;:&quot;First alert ? · Second alert 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Recover the missing evidence to tell whether either source alerted.&quot;,&quot;reference&quot;:&quot;Violation&quot;,&quot;display&quot;:&quot;First alert unknown · Second alert no&quot;,&quot;target&quot;:&quot;1&quot;},&quot;I&quot;:{&quot;name&quot;:&quot;Both unknown&quot;,&quot;inputs&quot;:&quot;First alert ? · Second alert ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Recover the missing evidence to tell whether either source alerted.&quot;,&quot;reference&quot;:&quot;Normal&quot;,&quot;display&quot;:&quot;First alert unknown · Second alert unknown&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
@@ -106,16 +110,20 @@ Across nine combinations, requiring both yields one alert, five non-hits and thr
 
 In the first exercise, weigh the added detection D against the extra false alarm H. These nine combinations test missing evidence. Assign recovery of missing telemetry separately from alert review.
 
+**Can these inputs distinguish the cases?** C and G have identical values in all three columns. So do D and H. Each pair has one violation. Any deterministic binary rule using only those columns must get at least two of the eight cases wrong. In [a replay of both runs](https://github.com/Munsik/engineering-notes/blob/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/labels.py), changing only G to a violation raises true positives for either signal from four to five. Both systems still miss E and F. This bound applies only to the synthetic cases. Count deferred decisions separately.
+
 ## Applying the decision
 
 <aside id="key-takeaway" data-next="Match alerts by incident ID. If collection failed, check the source records first." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Keep incidents flagged by only one system in the investigation queue.**
+**Requiring both alerts excluded two real violations caught by only one system in this exercise.**
 
-Either signal caught 4 of 6 violations and produced 2 false positives in the first exercise. Requiring both eliminated false positives but caught only 2 violations.
+Of six violations, four triggered at least one alert and two triggered both. False positives fell from two to zero.
 
 Review what would be lost by discarding each single-system alert. Distinguish a confirmed absence of alerts from an unavailable log. If collection may have failed, match source records to receipts.
+
+In the follow-up exercise, the second alert opens an investigation for G, a false positive against the incident ledger. H is a real violation even though the available source is silent and the other record is missing.
 
 </aside>
 
@@ -137,7 +145,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/28-joint-misses/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/28-joint-misses/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. SI-4 and CA-2 cover monitoring and assessment. We use a separate incident ledger so the evaluation can include cases where both systems stayed silent.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · SI-4, CA-2](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

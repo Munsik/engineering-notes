@@ -20,7 +20,9 @@ related:
 
 장애 복구용 관리자 권한은 22시 정각에 만료됩니다. 21:59에 접속한 담당자가 22:01에도 설정을 저장할 수 있습니다. 세션을 끊으면 복구가 중단되고 그대로 두면 기한을 넘깁니다. 어느 승인을 확인해야 할까요?
 
-[사례별로 직접 판단하기](#decision-25) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/plan.json)
+[사례별로 직접 판단하기](#decision-25) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 8건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -71,11 +73,13 @@ related:
 <aside id="key-takeaway" data-next="명령 시각과 대상 서버를 최신 승인서에 대조하고 비상 작업의 추가 결재도 확인하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**임시 관리자 권한이 끝나는 시각부터는 열린 세션에서도 새 명령을 막으세요.**
+**22시 정각부터 새 변경은 거부하세요. 21시 59분에 접속했어도 승인 기한이 22시라면 새 명령에는 연장 승인이 필요합니다.**
 
 실습에서 세션만 확인하면 22시 정각의 변경과 1분 뒤 재시도까지 허용됐습니다. 반대로 승인받은 연장은 반영되지 않았습니다.
 
 변경 명령마다 대상 서버와 최신 승인 기한을 대조하고 비상 작업은 추가 결재까지 확인하세요. 연장을 확인할 수 없으면 새 명령을 보류하세요. 이미 진행 중인 복구는 담당자와 안전하게 중단하거나 인계할 시점을 정하세요.
+
+21:59에 접속해 진행하던 복구를 이어 가는 일과 22:01에 새 변경을 제출하는 일을 인계서에서 구분하세요. 전자에 대한 중단 유예가 후자의 승인을 대신할 수 없습니다.
 
 </aside>
 
@@ -99,6 +103,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. AC-2.2는 임시·긴급 계정의 자동 처리, AC-2.7은 특권 계정 관리, AC-12는 세션 종료를 다룹니다. 이미 진행 중인 복구를 어디까지 허용할지는 별도 운영 절차로 정하세요.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-2.2, AC-2.7, AC-12](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

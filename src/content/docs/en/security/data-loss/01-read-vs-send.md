@@ -1,7 +1,7 @@
 ---
 title: "Does permission to read include permission to send?"
 description: "Separate permission to view, save internally and send outside the organization."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 A reconciliation analyst can view transactions and save an internal copy. The auditor has supplied an address. Can the analyst attach the file now?
 
-[Try the cases](#decision-05) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/05-read-vs-send/plan.json)
+[Try the cases](#decision-05) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 8 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/05-read-vs-send/plan.json).
 
 ## Conditions for the exercise
 
@@ -78,13 +80,24 @@ One test allowed an internal copy without authorizing delivery to the auditor. A
 
 Verify read access and trace the delivery route. If it creates a temporary copy, check write access there too. Hold the send if you cannot verify recipient approval.
 
+Verifying the auditor’s address cannot extend an internal storage approval. Record who authorized the external transfer.
+
 </aside>
 
 ```mermaid
 flowchart TD
-  A{"What did the user request?"} -->|Read| A1["Check read access"]
-  A -->|Save internally| A2["Check read access, storage approval and version"]
-  A -->|Send externally| A3["Check read access, recipient approval and version"]
+  A{"Does the user have read access?"} -->|Yes| B
+  A -->|No| A1["Deny all operations"]
+  A -->|Unknown| A2["Hold and check read access"]
+  B{"Which operation?"} -->|Read| B1["Allow reading only"]
+  B -->|Save| C{"Storage grant and version match?"}
+  B -->|Send| D{"Recipient grant and version match?"}
+  C -->|Yes| C1["Allow storage"]
+  D -->|Yes| D1["Allow sending"]
+  C -->|No| E["Deny that operation"]
+  D -->|No| E
+  C -->|Unknown| F["Hold and recover approval records"]
+  D -->|Unknown| F
 ```
 
 Match the view log, storage location and file identifier on the send grant. Hold an unknown recipient until the grant is recovered, then check the same version again.
@@ -97,6 +110,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/05-read-vs-send/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/05-read-vs-send/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. AC-3 covers access, AC-4 covers information flows and AC-21 addresses the sharing partner’s authorization. The version check on save and send comes from this exercise’s policy.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-3, AC-4, AC-21](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

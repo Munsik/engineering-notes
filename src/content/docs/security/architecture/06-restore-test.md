@@ -24,7 +24,9 @@ related:
 
 어젯밤 백업 작업이 성공했습니다. 복구한 데이터베이스도 열립니다. 그런데 마감 직전 거래가 빠졌거나 새 주문을 받을 수 없다면 영업을 재개해도 될까요?
 
-[사례별로 직접 판단하기](#decision-35) · [추가 실습](#recheck-35) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/plan.json)
+[사례별로 직접 판단하기](#decision-35) · [추가 실습](#recheck-35) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 6건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -102,13 +104,17 @@ B의 +90과 −10은 합계가 80입니다. 시험 거래도 저장됐고 다시
 <aside id="key-takeaway" data-next="마감 명세와 거래별 금액을 대조하고 시험 거래를 저장한 뒤 원장을 다시 열어 확인하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**거래 업무를 재개하기 전에 복원한 원장을 거래 번호별로 마감 명세와 대조하세요.**
+**잔액이 같아도 거래별 금액이 다르면 쓰기 재개를 보류하세요.**
 
 추가 실습에서 +100과 −20을 +90과 −10으로 바꿔도 잔액은 80이었습니다. 두 원장 모두 5를 차감하고 다시 열어 보니 잔액이 75로 같았습니다.
 
 거래가 빠지거나 금액이 다르면 쓰기 재개를 보류하세요. 마감 내역을 담은 백업인지 확인한 뒤 다시 복원하고 시험 거래까지 재확인하세요. 거래 내역이 일치하고 쓰기만 제한된 경우에는 조회부터 열 수 있는지 별도로 판단하세요.
 
+두 거래의 합계만 다시 계산하면 서로 반대 방향으로 난 금액 차이가 상쇄됩니다. 재개 승인자에게는 차이가 난 거래 번호와 각 금액을 함께 넘기세요.
+
 </aside>
+
+첫 실습의 E는 원장이 열리지 않아 거래 내역을 몰라도 재개를 거절할 수 있습니다. 반대로 원장은 열리는데 비교할 마감 명세를 잃어버렸다면 일치 여부는 미확인입니다. 명세를 복구할 때까지 재개 결정을 미룹니다. 명세 분실은 실험 건수에 넣지 않은 가정입니다.
 
 ```mermaid
 flowchart TD
@@ -133,7 +139,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. CP-9.1은 백업의 신뢰성과 무결성 시험을, CP-10.2는 거래 복구를 다룹니다. 이 실습에서는 잔액이 같아도 거래별 금액이 바뀐 사례로 복원 검사를 시험합니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CP-9.1, CP-10.2](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

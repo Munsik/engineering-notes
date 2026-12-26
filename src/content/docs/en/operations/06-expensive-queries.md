@@ -1,190 +1,126 @@
 ---
 title: "Finding and limiting expensive Elasticsearch queries"
 description: "Inspect long-running search tasks. Choose limits and alternatives according to the cause, such as large aggregations, deep pagination or leading wildcards."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 90ac096c5e4fb3a54eccb6b81c5282cb6eab6911
 sidebar:
   label: 06. Heavy queries
   order: 6
 ---
 
-When you trace an outage on a log cluster, the cause is quite often one user's query. A terms aggregation on a field with millions of unique values over 30 days of data, or a leading wildcard that scans every index. While that one query holds search threads and heap, other users' dashboards and alerts slow down with it.
-Elasticsearch does not block these queries by default. Whether to block them, and how far, is a decision for the operator.
+You need logs from every service whose name ends in `-1`. Replacing `*-1` with the exact name `service-1` drops `api-1` from the results. Before you tune the query, decide what must be preserved. Do you need one exact name, every suffix match or a complete list of services?
+
+:::note[Correction · December 19, 2026]
+The old example passed only a timestamp to the next page. This can skip documents with the same timestamp. Omit `search_after` on the first request and copy the last hit’s entire `sort` array thereafter.
+:::
 
 :::note[Scope]
-- Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Where features went GA in different versions, the text says so.
-- Most of the cluster settings below cannot be changed on Serverless. This article is written for self-managed and Elastic Cloud Hosted.
-- The commands are in [`labs/operations/expensive-queries.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/expensive-queries.console).
-- The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. Because the lab is shared, the protection settings were sent with `null` instead of a value, to check only that the setting names are accepted.
+We [ran two trials](https://github.com/Munsik/engineering-notes/tree/1d2b9244e6ca22235fe61aa27c79d137972f3bf8/labs/operations/query-guard) on self-managed Elasticsearch 9.6.0 Basic on December 20, 2026. The [subscription matrix](https://www.elastic.co/subscriptions) includes Query DSL and the wildcard field type in Basic. You cannot configure `search.allow_expensive_queries` on [Serverless](https://www.elastic.co/docs/reference/query-languages/querydsl).
 
-December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+Kibana Query activity is in preview. The API references mark [task listing](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list) and [cancellation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-cancel) as experimental. We tested search behavior on isolated nodes with security disabled. The Kibana UI and role-specific cancellation permissions were outside the test.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Risky query types
 
-| Type | Why it is heavy | Alternative |
-| --- | --- | --- |
-| terms aggregations on high-cardinality fields, a large `size` | Each bucket uses heap, and keyword fields build global ordinals | Page through with a composite aggregation, shorten the time range |
-| Deep pagination (large `from` + `size`) | Each shard collects and sorts `from + size` hits | `search_after` with PIT |
-| Leading wildcards (`*error`), long regexps | Scans the whole term dictionary | The `wildcard` field type, a different search design |
-| `script` queries, `script_score` | Runs a script for every document | Compute the value at index time |
-| Searching or aggregating on runtime fields | Computes the value for every document | Make it an indexed field if it is used often |
-| Aggregating on text fields (`fielddata: true`) | Loads fielddata into heap | A keyword multi-field |
-| Wide time range plus many indices | Work grows with the number of target shards | Limit the time range, data views per data tier |
-
-These are the queries Elasticsearch classifies as "expensive" and can block all at once ([Limit expensive queries](https://www.elastic.co/docs/reference/query-languages/querydsl#query-dsl-allow-expensive-queries)).
-
-- Queries that need a linear scan: `script` queries, and searches on numeric, date, keyword and similar fields that are not indexed and only have doc values
-- Queries with a high up-front cost: `fuzzy`, `regexp`, `prefix`, `wildcard` (all except on the `wildcard` field type), and `range` on text and keyword fields
-- Joining queries (`nested`, `has_child` and so on), runtime field searches
-- Queries with a high per-document cost: `script_score`, `percolate`
-
-terms aggregations and deep pagination are not on this list. They are limited by the count limits below.
-
-A search on a keyword field that is not indexed and only has doc values is also an expensive query. The `logsdb_columnar` index mode (tech preview in 9.5 and 9.6) does not index non-text fields by default, so turning on `search.allow_expensive_queries: false` on a cluster that uses this mode also blocks keyword term searches ([Query DSL](https://www.elastic.co/docs/reference/query-languages/querydsl#query-dsl-allow-expensive-queries), [Data 03](../../data/03-storage-footprint/#four-structures-that-take-up-space)).
+| Clue in the request | Cost and alternatives |
+| --- | --- |
+| Large `size` in a [terms aggregation](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation) on a high-cardinality field | Check whether the user only needs the top values. For every key, page through a [composite aggregation](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-composite-aggregation). |
+| [Deep pagination](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results) | Each shard may hold hits for earlier pages in memory. Consider a PIT and `search_after` for sequential access. |
+| [Leading wildcards](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-wildcard-query) or [complex regular expressions](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-regexp-query) | The query may examine many terms or spend time processing the expression. Narrow the scope and test the actual mapping. |
+| [Script or runtime field queries](https://www.elastic.co/docs/reference/query-languages/querydsl) | If the query repeatedly computes a value for each document, compare computing it at index time. |
+| [Fielddata on text fields](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/text) | This can increase heap usage. Consider a keyword subfield to aggregate by the original value. |
 
 ## Protection settings
 
-| Setting | Default | What it limits | Dynamic |
-| --- | --- | --- | --- |
-| `search.max_buckets` | 65,536 | Aggregation buckets in one response | Yes |
-| `search.allow_expensive_queries` | `true` | All of the expensive queries above | Yes |
-| `search.default_search_timeout` | None (`-1`) | Default timeout when a request has none. The task is canceled when it is exceeded | Yes |
-| `index.max_result_window` | 10,000 | `from + size` | Index setting |
-| `index.max_inner_result_window` | 100 | `from + size` for inner hits and the top hits aggregation | Index setting |
-| `index.max_terms_count` | 65,536 | Number of terms in a terms query | Index setting |
-| `index.max_regex_length` | 1,000 | Length of the value in regexp and prefix queries | Index setting |
-| `search.max_open_scroll_context` | 500 | Concurrently open scrolls | Yes |
-| `esql.query.result_truncation_max_size` | 10,000 | Maximum ES\|QL result rows | Yes |
-
-Sources: [Search settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/search-settings), [Index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules), [The search API](https://www.elastic.co/docs/solutions/search/the-search-api#search-timeout), [ES|QL limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations).
-
-This is the combination the official high JVM memory pressure page uses as an example.
+The [example requests](https://github.com/Munsik/engineering-notes/blob/1d2b9244e6ca22235fe61aa27c79d137972f3bf8/labs/operations/expensive-queries.console) use the test index `guard` and its field names. Substitute your own. Start by checking cluster settings and active search tasks.
 
 ```console
-PUT _cluster/settings
-{
-  "persistent": {
-    "search.max_buckets": 20000,
-    "search.allow_expensive_queries": false,
-    "search.default_search_timeout": "1m"
-  }
-}
+GET _cluster/settings?include_defaults=true&filter_path=*.search.max_buckets,*.search.allow_expensive_queries,*.search.default_search_timeout
+GET _tasks?detailed=true&human=true&group_by=parents&actions=indices:data/read/search*,indices:data/read/msearch*
 ```
 
-What each setting does in practice:
+| Setting | Default on the 9.6.0 test node | Scope |
+| --- | --- | --- |
+| [`search.allow_expensive_queries`](https://www.elastic.co/docs/reference/query-languages/querydsl) | `true` | Setting this to `false` restricts specific query types across the cluster. |
+| [`search.max_buckets`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/search-settings) | 65,536 | Maximum aggregation buckets in one response. |
+| [`index.max_result_window`](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules) | 10,000 | Per-index limit on `from + size`. |
+| [`search.default_search_timeout`](https://www.elastic.co/docs/solutions/search/the-search-api) | `-1` | Fallback when the request omits the timeout. This value leaves the default timeout disabled. |
 
-- With `search.allow_expensive_queries: false`, those queries do not run and return an error that names the setting. Kibana screens that use wildcard searches or runtime fields can be blocked too, so tell users first.
-- `search.default_search_timeout` applies only when the request has no `timeout`, and when the time is exceeded it cancels the request through the task cancellation API. Its resolution follows `thread_pool.estimated_time_interval` (200ms by default), so values shorter than 200ms mean nothing ([The search API](https://www.elastic.co/docs/solutions/search/the-search-api#search-timeout)).
-- `timeout` in the request body applies to the query phase on each shard and returns partial results when exceeded. It does not end the request as a whole (same page).
-- `LIMIT` and the result cap in ES|QL only limit the rows returned. `WHERE` and `STATS` still run over all the target data. A cap does not make a heavy ES|QL query light ([ES|QL limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations)).
-- Do not raise `index.max_result_window` to allow deep pagination. The official documentation also says to use `search_after` instead of raising it.
+[A request timeout](https://www.elastic.co/docs/solutions/search/the-search-api) applies to the query phase on each shard. It cannot guarantee when the response reaches the screen. If omissions are unacceptable, consider [`allow_partial_search_results=false`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) and check `timed_out` and `_shards.failed` in the response.
 
-Aggregations with many buckets often hit the request circuit breaker before `search.max_buckets`. How to narrow down a 429 `[request]` breaker error is in [03](../03-node-failure-triage/#circuit-breaker-429).
+The [request circuit breaker](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings) limits the memory needed for operations such as aggregations. A request can stay within the bucket limit and still exceed its memory budget. For a `circuit_breaking_exception`, start with [memory diagnostics](../03-node-failure-triage/).
 
-**Which searches break?** On a separate local 9.6.0 cluster I indexed 100 documents for each of eight keyword values and set `search.allow_expensive_queries` to true, false and then null twice. The exact term `service-1` returned 100 all six times. The [wildcard](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-wildcard-query) `*-1` returned 100, then HTTP 400, then 100 each time. While restricted, success was 2/2 for term and 0/2 for wildcard. Treating the rejection as zero matches hides a failure. Replay dashboard traffic first and switch to exact terms where semantics permit. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+### Why the same query behaves differently across fields
+
+In the [new trials](https://github.com/Munsik/engineering-notes/tree/1d2b9244e6ca22235fe61aa27c79d137972f3bf8/labs/operations/query-guard), we started a fresh node for each run and indexed `service-1`, `api-1` and `service-2` on a single primary shard. We stored each name three ways. Numbers below are hit counts. HTTP 400 means the request was rejected.
+
+| Query and field | Allowed | Restricted | Restored |
+| --- | --- | --- | --- |
+| `term: service-1` on indexed keyword | 1 | 1 | 1 |
+| `term: service-1` on keyword with doc values only | 1 | HTTP 400 | 1 |
+| `wildcard: *-1` on indexed keyword | 2 | HTTP 400 | 2 |
+| `wildcard: *-1` on a wildcard field | 2 | 2 | 2 |
+
+We set `search.allow_expensive_queries` to `true`, then `false`, then `null` to clear the override. Hit counts and status codes were identical across both runs for all 12 cases. There is insufficient information to tell which query was faster. Heap usage was not measured, so whether it rose, fell or stayed the same under the restriction is unknown.
+
+The wildcard field still matched both documents under the restriction. Switching to the exact name kept only one. [Choose the field type](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword) based on cardinality, value length and common patterns. Another exception is a [prefix query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-prefix-query) on a text field when the prefix length is supported by `index_prefixes`.
+
+In the [earlier local trial](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/local-restart.json), each of eight keyword values appeared in 100 documents. In both runs, `term` returned 100 throughout and `wildcard` returned 100, HTTP 400 and then 100. The successful queries matched the same number of documents in that [dataset](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96). In the new trial a second service shares the suffix, so the counts differ.
 
 ## Limits on the Kibana side
 
-Queries from Kibana can also be reduced with Kibana settings. They are changed per space in Advanced Settings ([Kibana advanced settings](https://www.elastic.co/docs/reference/kibana/advanced-settings)).
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `search:timeout` | 600,000ms (10 minutes) on 9.0 to 9.5 | Maximum timeout of search requests Kibana sends. 0 means no limit |
-| `histogram:maxBars` | 1,000 | Maximum bars in date and number histograms. The interval widens beyond that |
-| `discover:sampleSize` | 500 | Maximum documents loaded into the Discover document table |
-| `data_views:fields_excluded_data_tiers` | None | Tiers to skip when reading the field list (for example `data_cold,data_frozen`) |
-
-Keep `histogram:maxBars` below `search.max_buckets` divided by the largest number of aggregations in one visualization (same page). A short default time range on dashboards also helps a lot. A dashboard that opens on a 30-day range aggregates 30 days of data every time it opens.
+Check `search:timeout` in milliseconds in the current space’s [Kibana advanced settings](https://www.elastic.co/docs/reference/kibana/advanced-settings). Zero disables only that Kibana timeout. For a crowded histogram, check `histogram:maxBars` and the time range. The bar count can differ from the total number of buckets in a response.
 
 ## Finding and canceling running queries
 
 ### Kibana Query activity
 
-From Stack 9.4, as a preview, the Query activity screen in Kibana shows running ES|QL, Query DSL, EQL, SQL, multi-search and async search requests in one place. You can see run time, origin (Discover, Dashboard and so on) and the query body, and cancel right there. By default it shows only queries that have run for more than 100ms. Change the value with `query_activity:minRunningTime` ([Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity)).
-
-| Action | Elasticsearch privilege | Kibana privilege |
-| --- | --- | --- |
-| View the list | `monitor` | Query activity read |
-| Cancel | `manage` | Query activity all |
+[Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity) has been in preview since Stack 9.4. Where available, the page shows requests running for more than 100 milliseconds by default. Viewing requires Elasticsearch `monitor` and Kibana Query activity read access. Cancellation requires `manage` and Query activity all access. Our Basic trials used only Elasticsearch APIs.
 
 ### Task management API
 
-On versions without Query activity, use the task management API ([Find and cancel long-running queries](https://www.elastic.co/docs/reference/query-languages/query-task-management)).
-
-```console
-GET _tasks?detailed=true&human=true&group_by=parents&actions=indices:data/read/search*,indices:data/read/esql*,indices:data/read/eql*,indices:data/read/sql*,indices:data/read/msearch*,indices:data/read/async_search*
-
-POST _tasks/<node_id>:<task_id>/_cancel
-```
-
-1. Pick the tasks with a long `running_time`. With `group_by=parents`, the per-shard child tasks are grouped under their parent.
-2. Use the query body in `description` and `X-Opaque-Id` in `headers` to see who sent the request.
-3. Check that `cancellable` is `true`, and cancel the parent task, not a child. One query creates several tasks.
-4. `cancelled: true` only means the cancel request was received. Query again until the task disappears from the list. If it does not, use hot threads to see what is stuck.
-
-The task list is a snapshot of what is running right now. Queries that already finished do not appear, so find heavy queries that keep coming back with [query logging or the slow log in 05](../05-slow-cluster/#recording-slow-requests).
+1. [Listing tasks](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list) requires the `monitor` cluster privilege. The example above filters for search and multi-search. [Other query types](https://www.elastic.co/docs/reference/query-languages/query-task-management) have different action filters.
+2. Check the running time and `description`. If the client supplied [`X-Opaque-Id`](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/api-conventions), correlate it with request logs. The identifier alone cannot establish who sent the request.
+3. Confirm that interrupting the request is acceptable and find its parent task with `cancellable: true`. Target only that task with the [cancel API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-cancel) using `POST _tasks/<node_id>:<task_id>/_cancel`. The [cluster privilege list](https://www.elastic.co/docs/reference/elasticsearch/security-privileges) and task guide describe `cancel_task`, while the API reference lists `manage`. Test a dedicated role on your version before expanding production privileges.
+4. [`cancelled: true`](https://www.elastic.co/docs/reference/query-languages/query-task-management) means the cancellation request was received. Check again to confirm the task has stopped. [Use logs](../05-slow-cluster/) for completed requests.
 
 ## Lighter ways to get the same result
 
-**For the full list of values in a high-cardinality field**, page through with a composite aggregation. It returns a fixed number of buckets at a time, and you request the next batch with `after_key`.
+**Complete key lists**. The [earlier Hosted responses](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/ech-aggregation.json) covered eight services with 25,000 documents each. In both runs [terms](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation) with `size: 3` returned only three services. The document count error bound was zero, yet omitted buckets accounted for 125,000 documents (`sum_other_doc_count`). Coverage was 3/8, or 37.5%.
+
+[Composite aggregation](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-composite-aggregation) returned 3, 3, 2 and 0 keys, covering all eight in both runs. The old requests used predetermined keys. In the new trials we copied each response’s `after_key` directly into the next request’s `after`. With a two-bucket limit, asking for three terms buckets at once returned HTTP 400 in both runs. Composite returned 2, 1 and 0 keys, covering all three. This does not establish completeness while data changes.
+
+**Documents with equal timestamps**. A [point in time (PIT)](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results) preserves a view of the index and adds `_shard_doc` to the sort. Copy the latest PIT ID and the last hit’s full sort array. The numbers below are examples.
 
 ```console
-GET logs-app-*/_search
+POST guard/_pit?keep_alive=1m
+GET _search
 {
-  "size": 0,
-  "query": { "range": { "@timestamp": { "gte": "now-1d" } } },
-  "aggs": {
-    "by_user": {
-      "composite": {
-        "size": 1000,
-        "sources": [ { "user": { "terms": { "field": "user.name" } } } ]
-      }
-    }
-  }
+  "size": 1, "pit": { "id": "<pit_id>", "keep_alive": "1m" },
+  "sort": [ { "stamp": "asc" } ]
 }
-```
-
-**Zero count error still left five services out.** On ECH 9.6.0 I indexed 25,000 documents per service for eight services. In both runs [terms](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation) with `size: 3` returned three keys. The error bound on returned counts was zero, yet `sum_other_doc_count` was 125,000. Coverage was 3 distinct keys out of 8 known services, or 37.5%.
-
-[Composite](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-composite-aggregation) returned 3, 3, 2 and then 0 buckets on each pass. Coverage was 8/8 both times. Use terms for the leaders. For an inventory, page with the returned `after_key`. This small test measures completeness only. It cannot establish heap or latency savings at high cardinality. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-aggregation.json)
-
-**For deep pagination**, use a point in time (PIT) with `search_after`. The official documentation no longer recommends scroll for deep pagination ([Paginate search results](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results)).
-
-```console
-POST logs-app-*/_pit?keep_alive=1m
 
 GET _search
 {
-  "size": 1000,
-  "pit": { "id": "<pit_id>", "keep_alive": "1m" },
-  "sort": [ { "@timestamp": "asc" } ],
-  "search_after": [ 1764000000000 ]
+  "size": 1, "pit": { "id": "<latest_pit_id>", "keep_alive": "1m" },
+  "sort": [ { "stamp": "asc" } ],
+  "search_after": [ 1764000000000, 0 ]
 }
+
+DELETE _pit
+{ "id": "<latest_pit_id>" }
 ```
 
-**For fields that often need substring search**, map them as the `wildcard` field type. wildcard, regexp, fuzzy and prefix queries on this type are not on the expensive query list.
-
-**For long-running analysis**, send it as an async search so it does not hold a connection. Background search in Kibana also runs as async search and appears in Query activity as Async search.
+In [both runs](https://github.com/Munsik/engineering-notes/tree/1d2b9244e6ca22235fe61aa27c79d137972f3bf8/labs/operations/query-guard) we read three documents with identical timestamps, one hit at a time. Passing just the first hit’s timestamp returned HTTP 200 and an empty page. Passing the complete sort array let us read all three IDs. Compare IDs across pages even when the first response succeeds.
 
 ## Decision guide
 
-| Situation | Recommendation |
-| --- | --- |
-| Starting a new production cluster | `search.default_search_timeout` between 1 and 5 minutes, keep the default `search.max_buckets` |
-| A log cluster with many users | Short default time ranges on Kibana dashboards, keep the default `histogram:maxBars` |
-| The same user keeps running heavy queries | Find them with query logging and suggest an alternative. If it continues, `search.allow_expensive_queries: false` |
-| A leading wildcard is really needed | Make only that field the `wildcard` type |
-| The cluster is slow right now | Find and cancel with Query activity or the tasks API, then fix the query that caused it |
-| Someone suggests raising breaker limits | Do not. Fix the query, or start with the heap causes in [03](../03-node-failure-triage/) |
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
 
-## References
+**Check deep pagination and large aggregations separately before imposing a common limit.**
 
-- [Limit expensive queries](https://www.elastic.co/docs/reference/query-languages/querydsl)
-- [Search settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/search-settings)
-- [Index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules)
-- [The search API](https://www.elastic.co/docs/solutions/search/the-search-api)
-- [ES|QL limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations)
-- [Kibana advanced settings](https://www.elastic.co/docs/reference/kibana/advanced-settings)
-- [Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity)
-- [Find and cancel long-running queries](https://www.elastic.co/docs/reference/query-languages/query-task-management)
-- [Paginate search results](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results)
+Match running tasks to the original requests. Change pagination and aggregation one at a time. Verify equivalent results and look for another bottleneck if latency persists.
+
+</aside>

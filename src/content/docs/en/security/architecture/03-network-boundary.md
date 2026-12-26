@@ -1,7 +1,7 @@
 ---
 title: "What does network segmentation protect?"
 description: "Separate denied direct connections from requests handled by an approved intermediary."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 A direct connection from the office network to the ledger fails. A reporting service still accepts office requests and reads the ledger. Who checks the branch requested by the employee?
 
-[Try the cases](#decision-22) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/plan.json)
+[Try the cases](#decision-22) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/plan.json).
 
 ## Conditions for the exercise
 
@@ -71,11 +73,13 @@ The reader check rejects the revoked service (D). With a missing mandate (F), al
 <aside id="key-takeaway" data-next="Use the report request ID to match the caller and branch to the data returned." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**After segmentation, test whether the permitted reporting service can read another branch’s data.**
+**Test the same caller twice. The assigned branch’s report should load and the other branch’s report should be denied.**
 
 The direct connection was denied in the exercise. Both branch reports used the same service account and network route.
 
-Link each request ID to the original caller and the branch queried. The network denial establishes that this direct request was blocked. For branch isolation, verify that only the authorized report returns data.
+Trace each request ID to the original caller and the branch requested. Check which records each response actually returned.
+
+Denying both requests also breaks legitimate work. It leaves branch isolation unproven.
 
 </aside>
 
@@ -83,10 +87,13 @@ Link each request ID to the original caller and the branch queried. The network 
 flowchart TD
   A{"Are the route and reader authorized?"} -->|Yes| D
   A -->|No| A2["Deny the read"]
-  A -->|Unknown| A3["Check the route and reader identity"]
-  D{"Is a service acting for someone else?"} -->|Yes| D1["Allow only within scope and deny out-of-scope reads"]
+  A -->|Unknown| A3["Hold and verify route and account"]
+  D{"Is a service acting for someone else?"} -->|Yes| G
   D -->|No| D2["Allow direct access"]
-  D -->|Unknown| D3["Verify the requester and scope"]
+  D -->|Unknown| D3["Hold and verify the request path"]
+  G{"Within the original requester’s delegated scope?"} -->|Yes| G1["Allow the branch read"]
+  G -->|No| G2["Deny the out-of-scope read"]
+  G -->|Unknown| G3["Hold and recover the grant"]
 ```
 
 Have network operations supply the route decision and the application owner supply request ID and branch read. Retest an assigned and an unassigned branch after joining both records.
@@ -99,6 +106,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. SC-7 concerns network boundaries, AC-3 access and AC-4 information flows. The branch restriction on a request made through a service comes from our application policy.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · SC-7, AC-3, AC-4](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
