@@ -639,3 +639,8 @@ search/07-context-assembly.md	C21,C26,C42,C43,C44,C45	E	batch123-review.md · �
 search/07-context-assembly.md	C12,C13	P	batch123-review.md · ECH 9.5.5 비교가 한 번씩이고 요약 JSON만 있으며 일부 값의 생성 코드가 없다.
 search/10-rag-evaluation.md	C21,C26,C42,C43,C44,C45	E	batch123-review.md · 링크 24개와 전 문장을 대조했다. ai.prompt 기본 모델, 단일 실행, 토큰 비교 한계, 캐시 단가 전제, 내부 표지를 바로잡았다. 31b 단답·설명형이 기대 Y와 같다.
 search/10-rag-evaluation.md	C12,C13	P	batch123-review.md · GPT-5.2·Gemini 채점이 구성마다 한 번이고 일부 실행 원본이 없다.
+ml/anomaly-detection/08-hands-on-lab.md	C06,C21,C43,C44	E	batch124-review.md · 링크 27개, 기능 단계와 구독 등급, 기본값을 대조했다. 재실험 날짜·datafeed 범위·Lab 0 귀속·화면 경로·forecast 기록을 바로잡았다.
+ml/anomaly-detection/08-hands-on-lab.md	C42,C45	P	batch124-review.md · 9.5.5 Lab 3 표 값·기여도·overall buckets 구간 수는 원 응답이 없어 대조와 추적이 남았다.
+ml/anomaly-detection/08-hands-on-lab.md	C12,C13	P	batch124-review.md · 9.5.5 값에 원본이 없고 Web logs 두 회차가 한 클러스터에서 연달아 실행됐다.
+ml/anomaly-detection/08-hands-on-lab.md	C26	P	batch124-review.md · 한영 요점은 같지만 기대 N인 질문에 31b 영어 단답이 개정 전후 두 회차 U였다.
+ingest/06-flow-dashboard.md	C45	E	batch124-review.md · 본문 수치를 UDP 12회·counter 기록으로 두 번씩 재계산했다. 그림 2 시각, 지표 위치, acked·TO_LONG 관찰을 기록 범위로 한정했다.
