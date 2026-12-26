@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: 8cdf5a5e0d12bb098cfee86c03f010971dbf9bb6
+translatedFrom: 1525a0268fb5587d3410d2c555af60c324ec6cb1
 sidebar:
   label: 06. Mappings and field count
   order: 6
@@ -79,7 +79,7 @@ If the rate rises, run a `term` query on `_ignored` for the required field name.
 
 ## Field names that contain values
 
-A common cause of field explosion is a structure that puts values in field names. Keys like `stats.<request ID>.latency` or `monitoring.dataset.<UUID>.events` keep appearing. Each configuration received the same batch of 2,000 synthetic logs once. Each log used 3 of 3,000 UUIDs as keys.
+The [Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion) page says a mapping explosion typically signals an upstream data formatting issue. One such format puts values in field names. Keys like `stats.<request ID>.latency` or `monitoring.dataset.<UUID>.events` keep appearing. Each configuration received the same batch of 2,000 synthetic logs once. Each log used 3 of 3,000 UUIDs as keys.
 
 | Mapping | Bulk items counted as successful / items sent | Entries in `properties` | Hits for first sample | Hits for last sample |
 | --- | --- | --- | --- | --- |
@@ -96,6 +96,7 @@ With [`flattened`](https://www.elastic.co/docs/reference/elasticsearch/mapping-r
 - Values without an explicit type are treated as keywords. Numeric range queries compare as strings, and sorting is lexicographic.
 - You can run a `wildcard` query on values, but you cannot use a wildcard to specify a key in a field path. Highlighting is unavailable.
 - Use `properties` for stable keys that need a type such as `long`. Those values are indexed exclusively in their typed sub-fields. Retest queries that search the parent `flattened` field.
+- The [Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion) page notes that Kibana does not yet fully support `flattened` ([related issue](https://github.com/elastic/kibana/issues/25820), open as of December 26, 2026). Check that the views you use can query the keys you need.
 
 For example, to compare counts numerically per UUID, store each pair as a separate document such as `{"dataset_id":"A","events":12}` and map `events` as a number. An [ordinary object array](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/array) with 12 events for A and 2 for B can match a query for A and 2. To preserve pairs in one document, consider a `nested` mapping with a `nested` query.
 
@@ -116,7 +117,7 @@ Both runs on local Elasticsearch 9.6.0 Basic retained all three sources. The def
 
 ## Template layers and names
 
-Where you put a setting decides whether it survives an integration upgrade.
+Where you put a setting decides whether it survives an integration upgrade. According to [best practices for integration assets](https://www.elastic.co/docs/reference/fleet/integrations-assets-best-practices), an upgrade overwrites changes to the integration’s index template and `@package` component templates. `@custom` component templates are supported, but a faulty one can break indexing, lose data or block package upgrades.
 
 - When multiple [index templates](https://www.elastic.co/docs/manage-data/data-store/templates) match, Elasticsearch uses the one with the highest priority. Built-in templates such as `logs-*-*` have priority 100. Most Fleet integrations have a base priority of 200. Starting in Stack 9.5, enabling [namespace index templates](https://www.elastic.co/docs/reference/fleet/data-streams-namespace-custom) adds 50 to the base priority. This usually gives 250. For data streams with `dataset_is_prefix: true`, the priority rises from 150 to 200. Check which template wins before adding your own for the same pattern.
 - Check the [Fleet](https://www.elastic.co/docs/reference/fleet/data-streams) `@custom` components in the winning template’s `composed_of` list. Later components override earlier ones for the same setting. The table lists them in order of increasing precedence. Settings defined directly in the index template override component settings. Leave the integration’s default mappings intact.
