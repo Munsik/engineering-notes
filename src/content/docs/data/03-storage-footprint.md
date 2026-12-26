@@ -138,7 +138,7 @@ sidebar:
 
 - `best_compression`은 stored fields만 줄였습니다(63.4MB에서 27.0MB).
 - synthetic `_source`를 켜면 stored fields가 거의 사라지고, 남은 8.6MB 대부분은 `message._original`(6.4MB)입니다. `match_only_text`의 원문 보관용 필드입니다.
-- `_source`가 빠지고 나면 가장 큰 필드는 32자리 hex인 `trace.id`였습니다(필드 합계 17.4MB). 값이 거의 모두 다른 ID 필드는 정렬과 codec이 줄여 줄 수 있는 것이 적습니다. logsdb 전환 뒤에도 크기가 기대만큼 줄지 않으면, 이런 고 cardinality keyword 필드가 색인과 doc values를 모두 갖고 있는지부터 봅니다.
+- `_source`가 빠지고 나면 가장 큰 필드는 32자리 hex인 `trace.id`였습니다(필드 합계 17.4MB). 값이 거의 모두 다른 이 필드는 `base`와 `hicard` 모두 `std`, `std-bc`, `std-syn`, `logsdb`에서 17.4MB로 같아, 이번 측정에서는 정렬과 codec을 바꿔도 줄지 않았습니다. logsdb 전환 뒤에도 크기가 기대만큼 줄지 않으면, 이런 고 cardinality keyword 필드가 색인과 doc values를 모두 갖고 있는지부터 봅니다.
 - `columnar`는 keyword 필드를 색인하지 않아서 inverted index가 5.8MB로 줄었고, points도 0이 됐습니다. `trace.id`는 4.8MB로 줄었습니다.
 
 `longmsg`에서는 `std-syn`의 `message._original`이 24.5MB로 `std-bc`의 `_source` 전체(22.0MB)보다 컸습니다. logsdb는 같은 원문을 11.1MB로 저장했습니다. 원본 표는 [`results/9.6.0/disk_usage_run2.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/disk_usage_run2.csv)에 있습니다.
