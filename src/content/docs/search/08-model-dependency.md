@@ -157,7 +157,7 @@ GET lab-md-search/_mapping/field/content
 
 ## 모델 교체와 복귀에 걸린 시간
 
-로컬 9.6.0에서 모델별로 절 65개와 질문 44개를 임베딩했습니다. [실행 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/retrieval.py)는 06의 질문 36개에 07의 질문 8개를 더했습니다. 뒤의 8개에는 정답 절 ID를 지정하지 않아 앞의 36개만 채점했습니다. Hit@3은 벡터 검색 상위 세 건에 정답 절이 하나라도 있는 질문의 비율입니다. 모든 절에 `cosineSimilarity`를 계산했습니다. 실행 코드에는 회차 사이에 모델 캐시를 비우는 단계가 없습니다.
+로컬 9.6.0에서 모델별로 절 65개와 질문 44개를 임베딩했습니다. [실행 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/retrieval.py)는 06의 질문 36개에 07의 질문 8개를 더했습니다. 뒤의 8개에는 정답 절 ID를 지정하지 않아 앞의 36개만 채점했습니다. Hit@3은 벡터 검색 상위 세 건에 정답 절이 하나라도 있는 질문의 비율입니다. 모든 절에 `cosineSimilarity`를 계산했습니다. 두 모델 모두 질문과 절에 작업 접두어를 붙이지 않았습니다. [EmbeddingGemma 2 모델 카드](https://ai.google.dev/gemma/docs/embeddinggemma/model_card_2)는 접두어를 빼도 동작하지만 정밀도가 낮아진다고 설명하므로, 이 결과로 두 모델의 품질을 비교하지 마세요. 실행 코드에는 회차 사이에 모델 캐시를 비우는 단계가 없습니다.
 
 | 측정 항목 | 1회 | 2회 |
 | --- | --- | --- |
