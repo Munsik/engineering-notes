@@ -1,7 +1,7 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: ca7bb9f2f44e422becafaebb5f981dae355fbb9a
+translatedFrom: 41be3aa9636656934747fe9d889f344274f0161a
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
@@ -100,7 +100,7 @@ For a stalled receiver with normal CPU usage, start with count drops. If mainten
 | 7 | Which alerts to pass to the workflow | Batched / one per alert | One per alert, status new | Match the analysis, Case and approval decision to each alert. [Execution unit and size](#execution-unit-and-size) | When many jobs become unusual at once and the number of runs becomes a burden |
 | 8 | How far to use AI | None / classification and summary (`ai.prompt`) / agent investigation (`ai.agent`) / automatic action | Classification and summary with `ai.prompt` | Operators can check the evidence collected by the workflow separately from the AI interpretation. [Step 4](#step-4-first-pass-ai-analysis) | Once classification is stable and deeper investigation is needed, `ai.agent` |
 | 9 | If AI fails | Fail the workflow / continue | Continue and hand it to a person as `needs_review` | An AI outage must not bury the detection itself. [Step 4](#step-4-first-pass-ai-analysis) | None |
-| 10 | Whom to call, and when | Always / based on AI classification / never | Only when AI classifies it as `service_degradation`, `line_stop_risk` or `needs_review` | Reduces alert fatigue but still hands anything unclear to a person. [Steps 6 to 9](#steps-6-to-9-branching-human-judgment-follow-up) | Call every time if AI classifications and human decisions often disagree |
+| 10 | Whom to call, and when | Always / based on AI classification / never | Only when AI classifies it as `service_degradation`, `line_stop_risk` or `needs_review` | Pages people less often but still hands anything unclear to a person. [Steps 6 to 9](#steps-6-to-9-branching-human-judgment-follow-up) | Call every time if AI classifications and human decisions often disagree |
 | 11 | How to get a decision | `waitForInput` / `waitForApproval` | `waitForInput` for the decision, `waitForApproval` only for high-impact actions | The decision has four options and needs a note and an end time. For actions that only need yes or no, approval is simpler. | On 9.4, hold the restart until you verify the approver and device |
 | 12 | Send approval links outside Kibana? | Slack links / inside Kibana only | Decision requests go to Slack, approval responses happen only inside Kibana | External response links can be clicked without signing in, and the official documentation advises against using them for high-impact actions. | Steps that only need a notification |
 | 13 | If nobody responds | Wait forever / fail after a timeout | Decision 4h, approval 1h, whole run 8h | Keeps waiting runs from piling up. Failures are reported by a separate workflow. [When nobody responds](#when-nobody-responds) | Adjust to the shift schedule |
