@@ -1,7 +1,7 @@
 ---
 title: "Kibana alert suppression and what happens after maintenance"
 description: "Choose between acknowledging one alert and snoozing a series. Check which services a maintenance window covers and who receives the first notification afterward."
-translatedFrom: b71412930fc11eca90f5c0240525723d3256fc2b
+translatedFrom: 5e557d1d49699b7c1acc259b581bbaf910a4d2f2
 sidebar:
   label: 03. Pausing notifications
   order: 3
@@ -13,7 +13,7 @@ A latency alert clears during a deployment, then the same service triggers anoth
 - The December 14, 2026 tests on Elastic Cloud Hosted (ECH) 9.6.0 started with the rule and policies from the [second experiment in 02](../02-universal-alerting/#second-experiment). Times are UTC. The December 18 local tests used different inputs and a different environment.
 - Documentation checked December 23, 2026. [Universal Alerting](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview) was experimental in Stack 9.5 and [became generally available in 9.6.0](https://www.elastic.co/docs/release-notes/kibana). The overview also lists Serverless Observability projects as generally available, but these tests did not cover Serverless. For [maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows), the Kibana Maintenance Windows privilege is `Read` for viewing and `All` for full access.
 - Classic delivery remains unverified because the rule had no connector. These tests excluded disabling rules.
-- Compare the [test code](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing) with the [ECH summary](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json). Each ECH experiment ran once, with no repeat under the same conditions. The archive lacks a complete set of requests and payloads. A receipt here means the workflow received a notification. It says nothing about whether a person read it.
+- Compare the [test code](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing) with the [ECH summary](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json). Each ECH experiment ran once, and the archive lacks a complete set of requests and payloads. On December 26 we repeated experiments 1 to 4 once each in two independent local 9.6.0 environments (new containers, empty data, trial license), using the same generators and the ECH operation times. Every behavior described below matched ECH in both runs. Receipt times differed by up to one minute and suppression counts by one or two. Locally, alert snoozes went through the internal API that the Alerts page calls instead of the page itself. A receipt here means the workflow received a notification. It says nothing about whether a person read it. [Plan, raw responses and comparison](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing/rerun-local)
 
 The [self-managed](https://www.elastic.co/subscriptions) and [ECH](https://www.elastic.co/subscriptions/cloud) subscription tables list Maintenance Windows under Platinum and Enterprise and Elastic Workflows under Enterprise. Self-managed Platinum is for existing customers only. To [invoke a workflow from a policy](https://www.elastic.co/docs/explore-analyze/alerting/esql/notifications-actions), you need a subscription that includes workflows and the appropriate role privileges. Individual entitlements remain unverified.
 :::
@@ -164,7 +164,7 @@ The next test used 14:27 as its reference time and one rule for three services. 
 | `notes96-mw2` | `data.service.name`, `group_hash` | All skipped | Skipped. No receipt through 14:47, after the window ended |
 | `notes96-out` | None | All sent | Sent |
 
-`.alert-actions` recorded six suppressions for `notes96-mw2` and five for `notes96-mw1`. The workflow received recovery notifications at 14:36:25 for both `notes96-mw1`, which matched by name alone, and `notes96-out`, which was outside the scope. No receipt for `notes96-mw2` appeared through 14:47. This single comparison varied both the service and its filter.
+`.alert-actions` recorded six suppressions for `notes96-mw2` and five for `notes96-mw1`. The workflow received recovery notifications at 14:36:25 for both `notes96-mw1`, which matched by name alone, and `notes96-out`, which was outside the scope. No receipt for `notes96-mw2` appeared through 14:47. Both local runs also showed no recovery notification only for `notes96-mw2` (five suppressions, four for `notes96-mw1`). The design changed the service and its filter together, so the difference cannot be attributed to the `group_hash` condition alone.
 
 Read `group_hash` from `.rule-events` for the rule you plan to test. Replace the placeholder with the observed value. Check for the same value in other rules before expanding the filter to match on the hash alone.
 
@@ -187,7 +187,7 @@ The Classic rule had no connector. The first entry cannot establish delivery. Co
 
 `kibana.alert.maintenance_window_ids` in the alert document (`.alerts-stack.alerts-default`) showed the last value written. `zeta`, which closed inside the window, had the window id. `theta`, which closed after the window, did not. Neither did `gamma`, which was open before its window started. If you pick alerts affected by a window from the alert documents alone, you miss some. Use the run records in the event log.
 
-A [Classic rule snooze](https://www.elastic.co/docs/api/kibana/operation/operation-post-alerting-rule-id-snooze-schedule) keeps evaluations running and pauses actions. The scheduling request on ECH returned HTTP 200. The [rule details](https://www.elastic.co/docs/api/kibana/operation/operation-get-alerting-rule-id) response showed no snooze fields. Response fields in other versions and actual delivery remain unverified.
+A [Classic rule snooze](https://www.elastic.co/docs/api/kibana/operation/operation-post-alerting-rule-id-snooze-schedule) keeps evaluations running and pauses actions. The scheduling request returned HTTP 200 on ECH and in both local runs. The [rule details](https://www.elastic.co/docs/api/kibana/operation/operation-get-alerting-rule-id) response showed no snooze fields. Locally, the internal lookup that the Kibana UI uses (`GET kbn:/internal/alerting/rule/<id>`) included `snooze_schedule`. The local lookups ran after the schedule had ended. Responses during the schedule, in other versions, and actual delivery remain unverified.
 
 ## Finding forgotten pauses
 
@@ -246,9 +246,9 @@ Check every page of the [action policy list](https://www.elastic.co/docs/api/kib
 GET kbn:/api/alerting/v2/action_policies?per_page=50
 ```
 
-According to the list API documentation, the response omits `snoozed_until` when a policy is not snoozed. The ECH 9.6.0 summary still shows `2026-12-14T08:51:00.000Z` for `rep1` after expiration and null for the other policies. Without the original responses, we cannot tell whether the summary distinguished an absent field from a null value. Compare any timestamp with the current UTC time. A past timestamp alone cannot establish an active snooze.
+According to the list API documentation, the response omits `snoozed_until` when a policy is not snoozed. The ECH 9.6.0 summary still shows `2026-12-14T08:51:00.000Z` for `rep1` after expiration. The raw responses from both local runs also kept `snoozed_until` for `rep1` 11 minutes after expiration, and the policies that were never snoozed had no such field. Compare any timestamp with the current UTC time. A past timestamp alone cannot establish an active snooze.
 
-Use `GET kbn:/api/maintenance_window/_find` to [search maintenance windows](https://www.elastic.co/docs/api/kibana/operation/operation-get-maintenance-window-find). The one-off window we checked on ECH showed `archived` after it ended.
+Use `GET kbn:/api/maintenance_window/_find` to [search maintenance windows](https://www.elastic.co/docs/api/kibana/operation/operation-get-maintenance-window-find). The one-off window we checked showed `archived` after it ended, on ECH and in both local runs.
 
 ### When a new snooze ends earlier
 
@@ -288,11 +288,18 @@ On December 18, 2026 we fed 5,000 ms samples for `west` and `east` to a one-minu
 | Scope omitted, 120 s | Each of 1 and 2 | 4 / 4 / 0 | 4 |
 | `scope.alerting_v2.enabled: true`, 90 s | Each of 1 and 2 | 2 / 2 / 2 | 2 |
 
-Using action times from the UTC start inclusive to the end exclusive, calculate `suppress ÷ (fire + suppress)`. Exclude `notified` to avoid counting the same dispatch twice. Each window yielded 0/4 with scope omitted and 2/4 with V2 enabled, a difference of zero percentage points between the two windows of each configuration. The receiver stored group keys as `[object Object]`, so only receipt totals could be compared.
+Using action times from the UTC start inclusive to the end exclusive, calculate `suppress ÷ (fire + suppress)`. Exclude `notified` to avoid counting the same dispatch twice. The result was 0/4 with scope omitted and 2/4 with V2 enabled. The receiver stored group keys as `[object Object]`, so only receipt totals could be compared. In both V2 windows, an evaluation that began about five seconds before the start logged `fire` 5.28 and 5.39 seconds after the start. Only one evaluation fell inside each window, about 55 seconds after the start, and both groups logged `suppress` together about 64 seconds after the start. Window length (120 s and 90 s) and evaluation timing differed together, so the effect of the setting alone was unknown.
 
-For the two V2 windows the preceding evaluations were 5.12 and 5.05 seconds before the start. `fire` followed 5.28 and 5.39 seconds after the start. The first evaluations inside the windows came at +54.90 and +54.94 seconds. In each window both groups logged `suppress` together, at +63.97 and +63.94 seconds. In each window, both receipt documents had an `executed_at` time six seconds after the start. The 50% figure counts two suppressions among four actions within the window. Both groups evaluated inside the window showed suppression. Different durations and evaluation offsets prevent isolating the effect of scope or recommending a lead time. Status polling started after the first unscoped window ended. Compare evaluations and receipts inside and outside the target group before applying the [Key takeaway](#key-takeaway).
+On December 26 we repeated the comparison in two independent local 9.6.0 environments, changing only the setting. With the same data, rule and policy, both configurations used 120-second windows that opened 29 to 30 seconds after the preceding evaluation, alternating omitted and V2 twice per run. Each window contained two evaluations.
 
-[Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [alerts.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/alerts.py) · [windows.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/windows.json) · [explicit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/explicit.json) · [window-status.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/window-status.json) · [alerts.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/alerts.json)
+| Window setting | Windows per run | fire / suppress per window | `scope` in the create response |
+| --- | --- | --- | --- |
+| Scope omitted, 120 s | 2 | 4 / 0 | null |
+| `scope.alerting_v2.enabled: true`, 120 s | 2 | 0 / 4 | `alerting_v2.enabled: true`, `alerting.enabled: false` |
+
+All eight windows across both runs agreed. In this test, windows with scope omitted suppressed no V2 alerts, and windows with V2 enabled suppressed every evaluation inside them with reason `maintenance_window`. We attribute the December 18 figure of 2/4 to a `fire` from the evaluation just before the window being logged inside it, plus only one evaluation inside the window. Before maintenance, check `scope` in the window's create response, then compare evaluations and receipts inside and outside the target group before applying the [Key takeaway](#key-takeaway).
+
+[December 18 setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [alerts.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/alerts.py) · [windows.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/windows.json) · [explicit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/explicit.json) · [window-status.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/window-status.json) · [alerts.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/alerts.json) · [December 26 repeat](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing/rerun-local)
 
 ## Decision guide
 
