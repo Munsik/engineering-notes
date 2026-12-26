@@ -82,7 +82,7 @@ sidebar:
 
 ## 이름에 값이 들어가는 필드
 
-필드 폭증의 흔한 원인은 필드 이름에 값이 들어가는 구조입니다. `stats.<요청 ID>.latency`, `monitoring.dataset.<UUID>.events`처럼 키가 끝없이 새로 생깁니다. UUID 3,000개 중 문서마다 3개를 키로 골라 합성 로그 2,000건을 만들었습니다. 각 설정에 같은 로그를 한 번씩 보냈습니다.
+[Mapping explosion 문서](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion)는 필드 폭증을 대개 수집 전 데이터 형식의 문제로 봅니다. 그런 형식의 하나가 필드 이름에 값이 들어가는 구조입니다. `stats.<요청 ID>.latency`, `monitoring.dataset.<UUID>.events`처럼 키가 끝없이 새로 생깁니다. UUID 3,000개 중 문서마다 3개를 키로 골라 합성 로그 2,000건을 만들었습니다. 각 설정에 같은 로그를 한 번씩 보냈습니다.
 
 | mapping | 코드가 성공으로 센 Bulk 항목 / 전송 건수 | `properties` 항목 수 | 첫 문서 표본 일치 건수 | 마지막 문서 표본 일치 건수 |
 | --- | --- | --- | --- | --- |
@@ -99,6 +99,7 @@ sidebar:
 - 타입을 따로 지정하지 않은 값은 keyword로 처리합니다. 숫자 range query도 문자열로 비교하고, 정렬도 사전순입니다.
 - 필드 경로에서 키의 일부를 wildcard로 대체할 수 없습니다. 값에 대한 `wildcard` query는 지원하지만 highlight는 지원하지 않습니다.
 - 고정된 키는 `properties`로 `long` 같은 타입을 지정할 수 있습니다. 해당 값은 이 하위 필드에만 색인됩니다. 상위 `flattened` 필드를 검색하던 query도 점검하세요.
+- [Mapping explosion 문서](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion)는 Kibana가 `flattened`를 아직 완전히 지원하지 않는다고 적습니다([관련 이슈](https://github.com/elastic/kibana/issues/25820), 2026년 12월 26일 확인 시 열림). 쓰는 화면에서 필요한 키를 조회할 수 있는지 먼저 확인하세요.
 
 예를 들어 UUID별 건수를 숫자로 비교하려면 `{"dataset_id":"A","events":12}`처럼 한 쌍씩 별도 문서로 저장하고 `events`를 숫자 타입으로 지정하세요. [일반 객체 배열](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/array)에 A의 12건과 B의 2건을 함께 두면 A와 2건을 조건으로 검색해도 일치할 수 있습니다. 한 문서 안에서 짝을 유지하려면 `nested` mapping과 `nested` query를 검토하세요.
 
@@ -119,7 +120,7 @@ sidebar:
 
 ## Template 계층과 이름
 
-설정을 어디에 넣느냐에 따라 integration 업그레이드 뒤에도 유지되는지가 달라집니다.
+설정을 어디에 넣느냐에 따라 integration 업그레이드 뒤에도 유지되는지가 달라집니다. [통합 자산 모범 사례](https://www.elastic.co/docs/reference/fleet/integrations-assets-best-practices)에 따르면 통합의 index template과 `@package` component template을 고친 내용은 업그레이드 때 덮어써집니다. `@custom` component template은 지원되지만 잘못 설정하면 색인 실패, 데이터 유실, 업그레이드 실패로 이어질 수 있습니다.
 
 - 여러 [인덱스 템플릿](https://www.elastic.co/docs/manage-data/data-store/templates)이 일치하면 우선순위가 가장 높은 하나를 씁니다. `logs-*-*` 등의 내장 템플릿은 100이고 일반적인 Fleet 통합의 기본 템플릿은 200입니다. Stack 9.5부터 [네임스페이스별 템플릿](https://www.elastic.co/docs/reference/fleet/data-streams-namespace-custom)을 켜면 기본값에 50을 더합니다. 보통 250이고, `dataset_is_prefix: true`인 데이터 스트림은 150에서 200이 됩니다. 직접 만든 템플릿을 적용하기 전에 같은 패턴에 어떤 템플릿이 선택되는지 확인하세요.
 - 선택된 템플릿의 `composed_of`에서 [Fleet](https://www.elastic.co/docs/reference/fleet/data-streams)의 `@custom` 구성 요소를 확인하세요. 같은 설정이 여러 곳에 있으면 뒤에 있는 구성 요소가 우선합니다. 아래 표는 우선순위가 낮은 것부터 나열했습니다. 인덱스 템플릿 본문에 직접 지정한 설정은 구성 요소의 설정보다 우선합니다. 통합이 정의한 기본 매핑은 그대로 두세요.
