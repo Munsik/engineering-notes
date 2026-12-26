@@ -15,7 +15,7 @@ sidebar:
 :::note[기준]
 - 대상은 자체 관리형 Elasticsearch 9.6.0입니다. 2026년 12월 24일에 [9.x API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)와 [릴리스 노트](https://www.elastic.co/docs/release-notes/elasticsearch)를 대조했습니다. Serverless는 범위에서 뺐습니다.
 - 9.6.0에서 로컬 두 클러스터 사이의 원격 복사와 Hosted 한 클러스터 안의 재시도를 따로 측정했습니다. 이 글의 수치는 이 측정과 아래 링크한 실험의 저장 응답에서 [다시 계산해](https://github.com/Munsik/engineering-notes/tree/f48e1853867dfe8d494be6361a6287fcd8bb970e/labs/editorial-103/ledger-and-migration) 같은 값을 확인했습니다. 개별 응답이 남지 않은 과거 9.5.5 점검은 근거에서 뺐습니다.
-- 아래 요청은 서울 기준 10월을 이관하는 예시입니다. [기존 Console 명령](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-migration.console)과 과거 실험의 날짜 조건은 다릅니다. 예시 요청의 실행 결과와 OpenSearch 연동은 확인이 필요합니다.
+- 아래 요청은 서울 기준 10월을 이관하는 예시입니다. [기존 Console 명령](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-migration.console)과 과거 실험의 날짜 조건은 다릅니다. 예시 요청의 실행 결과와 OpenSearch 연동은 이 글에서 확인하지 않았습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
@@ -148,7 +148,7 @@ GET logs-app-default/_search
 | 빈 index에 처음 복사 | 4,500 | 0 | 4,500 | 276 / 179 |
 | 같은 ID로 재시도 | 0 | 4,500 | 4,500 | 71 / 45 |
 
-두 회차 모두 요청 한 번에 배치 3개를 처리했습니다. 대상 건수는 매번 이관 대상 4,500건과 같았지만 재시도로 추가된 문서는 0건입니다. 로컬 루프백에서 얻은 시간으로 실제 회선 처리량을 추정할 수 없습니다. 구버전, OpenSearch와 TLS 연결은 확인이 필요합니다.
+두 회차 모두 요청 한 번에 배치 3개를 처리했습니다. 대상 건수는 매번 이관 대상 4,500건과 같았지만 재시도로 추가된 문서는 0건입니다. 로컬 루프백에서 얻은 시간으로 실제 회선 처리량을 추정할 수 없습니다. 구버전, OpenSearch와 TLS 연결은 이 글에서 확인하지 않았습니다.
 
 **대상 문서 변경.** [Hosted 9.6.0 두 회차](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-migration.json)에서는 일반 index에 합성 문서 41건을 복사한 뒤 ID `0`의 순번을 1에서 99로 바꿨습니다. `create`와 `conflicts: proceed`로 재시도하자 두 번 모두 `failures`가 비어 있었지만 41건이 충돌했습니다. 문서는 41건 그대로였고, 순번 합계는 처음 219에서 317로 바뀐 채 남았습니다(219 − 1 + 99). 기본 쓰기 방식으로 41건을 덮어쓰자 두 번 모두 합계가 219로 돌아왔습니다. 여기서 합산한 값은 실험용 순번입니다.
 
