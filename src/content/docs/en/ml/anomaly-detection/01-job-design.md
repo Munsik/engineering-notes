@@ -1,7 +1,7 @@
 ---
 title: "Designing detectors and partitions for Elasticsearch ML jobs"
-description: "Decide which entities share a baseline and which need separate models. Changing the detectors or bucket span later requires a new job."
-translatedFrom: 4d78295064fbfc56112524bb2d1a07952e97f092
+description: "Decide which entities share a baseline and which need separate models. Changing a detector’s function or split fields, or the bucket span, later requires a new job."
+translatedFrom: cb76bad2f33cc74a5d3070754389834aa021e34d
 sidebar:
   label: 01. Job design
   order: 1
@@ -16,7 +16,7 @@ This guide covers self-managed Elastic Stack and Elastic Cloud Hosted at 9.6.0. 
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
-The matrices list machine learning anomaly detection and time series forecasting under Platinum and Enterprise. Check privileges and ML capacity separately. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 25, 2026)
+The matrices list machine learning anomaly detection and time series forecasting under Platinum and Enterprise. Self-managed Platinum is closed to new customers. Check privileges and ML capacity separately. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 26, 2026)
 :::
 
 [Key takeaway](#key-takeaway)
@@ -160,7 +160,7 @@ In the [detector configuration](https://www.elastic.co/docs/api/elasticsearch/op
 
 | Setting | Role | Examples | Watch out for |
 | --- | --- | --- | --- |
-| `partition_field_name` | Splits the analysis itself. Each value gets a completely independent baseline. | Count per response code, CPU iowait per host. Useful when values differ a lot in scale | [High cardinality](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) increases memory requirements. |
+| `partition_field_name` | Splits the analysis itself. Each value gets a completely independent baseline. | Count per response code, CPU iowait per host | [High cardinality](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) increases memory requirements. |
 | `by_field_name` | Identifies the values to track. With `high_count` and no `over`, each count is compared with its own history. | Within each user’s partition, specify `file.extension` to compare Minsu’s PDF downloads with his usual PDF count. | Some functions also require `over`. |
 | `over_field_name` | Compares each entity with a profile learned from the population over time. | An IP that crawls far more URLs than other clients, a customer who spends far more than others | Forecasting is unsupported for population analysis. May not work well with a cardinality below 10. |
 
