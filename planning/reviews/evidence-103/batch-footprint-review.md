@@ -98,3 +98,7 @@ Chrome 한영 320px·1280px에서 각각 표 11개의 마지막 열과 도식 �
 
 - V07 data/03-storage-footprint.md · 입력은 `loggen.py`의 합성 데이터(seed 42, 고객 데이터 미사용)이고 파생값(`raw_run*.jsonl`, summary.csv)과 생성 코드(summarize.py, run.py, fidelity.py)가 저장소에 있다. 그림은 Mermaid뿐이고 PNG·스크린샷·제3자 화면이 없다. [111회차](batch111-review.md)
 - V09 data/03-storage-footprint.md · 한영 요점의 결정·사례·첫 기록·전환 조건이 같다. 31b 진단이 한영 Y로 두 회차 같고 31b 설명형과 gemma4:latest 자유 단답도 한영 Y다. gemma4:latest 제한 응답의 영어 N은 불일치로 기록한다. 320·1280px 일반 진입과 직행을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다.
+
+## 2026-12-26 · 효과 주장과 출처 계보 재심
+
+- V04 data/03-storage-footprint.md · 2026-12-26 Elastic 원문 15개와 v9.6.0 소스 3개를 다시 받아(모두 200, 111회차 해시 기록이 있는 13개 동일, raw 소스 L85–86·L112·L58–60 확인) 정의·의무(logsdb 8.17 GA·9.0 새 스트림 기본, columnar 9.5·9.6 preview, 구독표 각주 15·Hosted 각주 13의 synthetic Enterprise, codec LZ4·ZSTD 병합 후 적용, _disk_usage 7.15 experimental)와 구현 동작(사전 512 KiB·0.9·0.2, 생성 버전 조건, 라이선스·템플릿 정렬 소스, 9.6.0 Trial·Basic 시험)을 효과 주장과 나눴다. 공급사 절감률 60%·65%·77%(75%)·28%는 각 출처와 비교 기준에 귀속되고, 8.17·8.15 문서에는 수치가 없으며 65%(2024-12)→8.19/9.1 블로그 약 16% 추가→77%(2026-04)가 모두 Elastic 자체 벤치마크임을 확인했다. 자체 절감률·지연·CPU는 9.6.0 2회차 합성 데이터 4종에 한정되고, trace.id 문장은 base·hicard 네 설정 17.4MB 측정 범위로 맞췄다. 2023–2026 동료 심사 연구 중 LogGrep(EuroSys'23, ES 7.8.0 기본 설정)과 μSlope(OSDI'24, ES 8.6.2)는 기본 설정 기준 비교라 분모 의존과 같은 방향이고, LogShrink(ICSE'24)·LogCloud(PVLDB'25)는 범위 밖이며, logsdb·synthetic·정렬을 독립 평가한 연구와 반대 결과는 찾지 못했다. 프리프린트는 근거로 쓰지 않았다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [130회차](batch130-review.md)

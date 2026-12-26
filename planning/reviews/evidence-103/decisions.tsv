@@ -659,3 +659,5 @@ change/10-data-migration.md	V04	E	batch128-review.md · 효과 주장 9개를 �
 ingest/01-choose-collector.md	V04	E	batch128-review.md · 효과 주장 9개를 공식 원문·자체 관측·정의로 나눴고 구판 지침과 fingerprint 기본값 변경을 대조했다(일반 웹 검색 기준).
 ingest/06-flow-dashboard.md	V04	E	batch129-review.md · 효과 주장 10개를 공식 문서·lab 범위·정의로 나눴고 설명문의 과잉 단정을 한영 모두 고쳤다(일반 웹 검색 기준).
 ml/anomaly-detection/02-bucket-span-and-data.md	V04	P	batch129-review.md · 집계 단위 불일치를 다룬 2026년 동료 심사 논문(DMKD, doi 10.1007/s10618-026-01296-7)의 초록·본문을 읽지 못했다(Crossref 초록 없음, Springer 503). 공식 원문 17개, 구판 계보, 효과 주장 11개 범위는 확인했다.
+ml/anomaly-detection/01-job-design.md	V04	E	batch130-review.md · 효과 주장 16개를 나누고 구판 지침을 대조했다. 설명문 강도·partition 예시·구독 한계를 한영 모두 고쳤다(일반 웹 검색 기준).
+data/03-storage-footprint.md	V04	E	batch130-review.md · 공급사 절감률의 계보와 자체 측정 범위를 확인했고 trace.id 일반화를 9.6.0 두 회차 측정 범위로 좁혔다(일반 웹 검색 기준).

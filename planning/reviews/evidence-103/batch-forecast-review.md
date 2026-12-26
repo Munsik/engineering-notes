@@ -95,3 +95,7 @@ Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, �
 ## 106회차 후속
 
 - V09 ml/anomaly-detection/01-job-design.md 103회차 보류 사유였던 영어 추가 응답의 모순이 이번 두 회차에서는 없었다. 한영 모두 고객별 job의 이상 기록에서 actual과 typical을 비교하라고 답했고 네 형식이 기대 Y다. 320·1280px 일반 진입과 직접 진입을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다. [106회차 검토](batch106-review.md)
+
+## 2026-12-26 · 효과 주장과 출처 계보 재심
+
+- V04 ml/anomaly-detection/01-job-design.md · 2026-12-26 Elastic 문서 16개와 Hosted 구독표를 다시 받았다. 모두 HTTP 200이고 해시가 기록과 같았다(v9 latest, preview·beta 표기 없음). 자체 관리형 구독표는 해시가 바뀌었지만 이상 탐지·예측 행은 Platinum·Enterprise로 같았고, 각주에서 Platinum의 신규 고객 판매 종료를 확인했다. 실험 자료 9개의 git id가 batch103 기록과 같았다. 정의·의무(analysis_config 불변과 갱신 API의 설명·custom_rules, 예측·rare 제약, use_null), 구현 동작(partition·by·over, 마법사 경고, influencer 재평가), 효과 주장 16개를 나눴다. 집단 분석 동질성 지침은 6.8 'not useful'에서 현행 'less useful'로 표현이 약해졌고, influencer 3개 이내·rare 20 bucket·예측 제약은 7.17·8.19·현행이 같았다. 개인 이력 대 동료 비교는 Bowie 등(Computers 15(10):701, 2026)이 자기 이력 이탈의 정보 우위와 낮은 정밀도·역할 이질성을 보고해 본문의 한정과 충돌하지 않는다. 집계 유지를 보고한 SSRN 프리프린트(2026)는 설정이 달라 반증으로 쓰지 않았다. 임계값 설명 가능성·burn rate에 관한 최근 동료 심사 연구는 찾지 못했다. 설명문의 'detector 구성/the detectors'가 본문의 함수·분할 필드 한정보다 넓고, partition 예의 '규모가 크게 다를 때'에 근거가 없으며, 구독 문장에 신규 판매 종료 한계가 없음을 확인했다. 130회차에 세 가지를 한영 모두 고쳤다(설명문을 분석 함수·분할 필드·bucket span으로 좁힘, 근거 없는 partition 예시 조건 삭제, 자체 구축 Platinum 신규 판매 종료와 확인일 2026-12-26 추가). 문헌 탐색은 일반 웹 검색과 Crossref·arXiv 조회 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [130회차](batch130-review.md)
