@@ -649,3 +649,6 @@ change/06-dashboards-as-code.md	V01,V02,V03,V04,V06,V10,V11	E	batch125-review.md
 change/06-dashboards-as-code.md	V05,V07,V08,V09	P	batch125-review.md · 사전 계획 부재, 그림 배포·버전 기록 부재, 한국어 용어 혼용, C26 재개.
 change/07-cluster-config.md	V01,V02,V03,V04,V06,V09,V10,V11	E	batch125-review.md · project-v1-sample.md 근거 줄. 질문형 절 제목을 고쳤다.
 change/07-cluster-config.md	V05,V07,V08	P	batch125-review.md · 사전 계획·예비 원본 부재와 경계 조건 미시험, 그림 기록 부재, 용어 혼용.
+change/09-security-advisory.md	V01,V02,V03,V04,V07,V08,V09,V10,V11	E	batch126-review.md · project-v1-sample.md 근거 줄. 절 제목·용어·그림 환경·노드 표 한계·요점 재대조 조건을 고쳤다. 보안 v1.4 점검 batch126-security-v14.md.
+change/09-security-advisory.md	V05	P	batch126-review.md · 기대값과 결과가 한 커밋에 들어가 사전 기록·철회 기준이 없고 경계 조건을 시험하지 않았다.
+ingest/04-syslog-udp.md	V09	E	batch126-review.md · 31b 단답·설명형이 기대 N과 같고 화면을 확인했다.
