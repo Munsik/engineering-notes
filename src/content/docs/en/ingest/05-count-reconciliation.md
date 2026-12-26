@@ -1,7 +1,7 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 4d78295064fbfc56112524bb2d1a07952e97f092
+translatedFrom: 575a13a1815b1af40352ab3d0cf78278f2d51457
 sidebar:
   label: 05. Count reconciliation
   order: 5
@@ -207,7 +207,7 @@ Use a stable `_id` from the first write. For a regular log data stream, this ass
 - To generate the ID in Logstash, set `concatenate_sources => true` on the [fingerprint filter](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-fingerprint) to include all three fields. Choose one of the two configurations below. Do not assume they produce identical hashes. If a data stream [create operation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) conflicts, the [Logstash Elasticsearch output](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch) logs a warning and drops the item with status 409 without retrying. On December 25, 2026, [two local runs](https://github.com/Munsik/engineering-notes/tree/f48e1853867dfe8d494be6361a6287fcd8bb970e/labs/editorial-103/ledger-and-migration) with Logstash 9.5.5 (output 12.1.6) and Elasticsearch 9.6.0 confirmed this. An event that matched another on the three fields and differed only in `seq` was not stored, and Logstash logged one 409 warning and exited with code 0. With `seq` included in the hash, the event was stored. Before relying on three fields, check whether the source legitimately repeats identical values.
 
 ```yaml
-# processors on an Agent integration (advanced settings). Document ID link unverified
+# processors on an Agent integration (advanced settings). Document ID link not tested here
 - fingerprint:
     fields: ["message", "host.name", "@timestamp"]
     target_field: "@metadata._id"
