@@ -65,3 +65,7 @@
 
 - V07 data/06-mappings-and-fields.md · 입력은 합성 데이터(UUID는 seed 7 생성기)이고 코드와 원본이 저장소에 있다. 그림·스크린샷·제3자 화면이 없다. [112회차](batch112-review.md)
 - V09 data/06-mappings-and-fields.md · 한영 요점의 결정·사례·첫 기록·전환 조건이 같다. 31b 진단이 한영 Y로 두 회차 같고 31b 설명형과 gemma4:latest 자유 단답도 한영 Y다. gemma4:latest 제한 응답의 한국어 N은 불일치로 기록한다. 320·1280px 일반 진입과 직행을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다.
+
+## 2026-12-26 · 효과 주장과 출처 계보 재심
+
+- V04 data/06-mappings-and-fields.md · 원고 해시가 matrix와 같아 112회차 출처·기본값표를 재사용했다. 2026-12-26 출처 42개가 HTTP 200이고 해시가 바뀐 4개(9.5.5 추정식 raw L372–373, mapping 갱신 API, 기존 필드 변경 불가 절, 자체 관리형 구독표의 logsdb Basic·synthetic _source Enterprise)는 내용이 같았다. 효과 주장 13건을 정의·구현 동작과 나눴다. 한도 상향보다 입력 구조 변경을 앞세우는 권고는 Mapping explosion 문서와 2022년 Elastic 블로그로 이어지는 공급사 계보이고, 같은 문서의 '10000은 사용 사례에 따라 영향이 작다'는 고정 목록에서만 한도를 시험하라는 본문과 충돌하지 않는다. total_fields.limit 기본 1,000은 7.17~현행이 같고 ignore_dynamic_beyond_limit은 8.13에 생겨 8.x 문서는 false만, 현행은 logsdb true를 적는다. 실험 A(exp_a_field_count.json 51217408바이트=50,017 KiB)와 9.6.0 시간(replay/results/mapping.json)을 원값으로 대조했다. 일반 웹 검색 범위에서 Elasticsearch 필드 수·입력 구조 효과를 다룬 2023~2026 동료 심사 연구와 반대 결과는 찾지 못했고 μSlope(OSDI 2024)는 인접 연구다. 131회차에 출처 없는 빈도 주장('흔한 원인')을 Mapping explosion 문서 표현으로 바꾸고, flattened의 Kibana 미완전 지원과 통합 자산 덮어쓰기·@custom 위험을 공식 문서 문구로 한영 모두 더했다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [131회차](batch131-review.md)

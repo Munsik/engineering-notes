@@ -78,3 +78,7 @@ Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, �
 
 - V08 ingest/02-where-to-parse.md 파싱 위치를 정하는 도입에서 선택 필드와 필수 필드, 분류에 필요한 전제를 따라 읽었다. 두 언어에서 처리기와 파이프라인을 구별하고 절 제목과 오류 처리 표를 실제 선택 순서로 맞췄다.
 - V11 ingest/02-where-to-parse.md 정상·실패와 이름 유무, 처리 위치, 식별자, 60건 및 270/300의 의미, 재처리 후 보류 조건을 대조했다. 문단 대리 시험에서 처리 위치를 놓친 답은 별도 기록한다. 320·1280px 일반 진입과 판단 직행, 비교 절을 확인했다. V04·05·07은 변경 범위만 대조했다. 실제 독자는 미확인이고 최종 승인은 보류한다. [원문과 비교](batch83-review.md).
+
+## 2026-12-26 · 효과 주장과 출처 계보 재심
+
+- V04 ingest/02-where-to-parse.md · 원고 해시가 matrix와 같아 batch109 문장·기본값·실측표를 재사용했다. 2026-12-26 Elastic 원문 21개와 Kibana license.ts(@7cd2c77, 해시 동일)를 다시 받아(모두 200) 정의·의무(필터 Enterprise·Java 21·권한·9.2 필드, read_failure_store·30일, 롤백 구독·7일)와 구현 동작(failure store GA 9.1·logs 기본 9.2, Streams GA 9.2·wired preview 9.2, Data Set Quality beta, @custom 8.4·8.12, dead_letter_index 9.0–9.4 beta·9.5 deprecated, Logstash 무한 재시도·413 DLQ, DLQ 1024mb)를 나눴다. 효과 주장(ingest 노드 CPU 사용, Logstash의 외부 변환, ignore_failure 누락, rollover 분리, 이중 집계, 첫 filter 위치, dissect 우선)은 공식 문구 귀속·조건부 귀결이고 실측은 replay failure1/2(9.6.0, 바이트 동일)와 failure-remediation remediation.json(9.5.5) 원값의 건수에 한정되며 처리량은 측정·순위화하지 않았다. 첫 filter 문장은 공식 문서의 '위험' 표현과 대조했다. 2023–2026 동료 심사 연구에서 처리 위치·grok/dissect 비용과 같은 조건의 연구는 찾지 못했고 반대 방향 자료는 동료 심사가 아닌 Sematext 블로그뿐이라 근거로 쓰지 않았다. 인용은 공식 문서·코드·labs로 직접 이어지고 구판 단계 이력과 본문 표기가 맞는다. 131회차에 첫 filter 효과 문장을 공식 문서의 'the higher the risk' 강도로 한영 모두 낮췄다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [131회차](batch131-review.md)
