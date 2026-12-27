@@ -1,7 +1,7 @@
 ---
 title: "Updating Elasticsearch synonyms at search time without reindexing"
 description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
-translatedFrom: 8a35673f85a29692f687c3c877823f50ff927ef6
+translatedFrom: 52488548b0005cf327bb77672d1fe83aedd07306
 sidebar:
   label: 05. Synonyms API
   order: 5
@@ -12,7 +12,8 @@ A shopper should be able to find a product listed as 노트북 by typing 랩탑.
 :::note[Scope]
 - These examples use [Nori](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori) on self-managed Elasticsearch 9.5.x and Elastic Cloud Hosted (ECH) 9.5.5. The [latest release](https://www.elastic.co/downloads/elasticsearch) as of December 25, 2026, is 9.6.0.
 - [Synonym management and the Kibana UI](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms) and [`synonym_graph`](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter) are generally available in Elastic Stack and Serverless Elasticsearch projects. [Serverless](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings) does not support synonym files, changing the [per-set rule limit](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter), or closing and reopening an index.
-- Measurements were taken on a local single-node Elasticsearch 9.5.7 ([Basic](https://www.elastic.co/subscriptions), 1 vCPU, 1GB JVM heap, security off). Test code and results are in [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms). Experiments A through H were each run once. The result files keep selected response fields, and the 9.5.7 environment is described only in the README. On 2026-12-27 we reran the same code on two independent fresh local Elasticsearch 9.6.0 nodes and kept the raw responses. Every compared value matched the original results in both ([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/a04697ab63f219ea527d1c0ea99246befbf53a1f/labs/search/synonyms/rerun-local)). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
+- The [original tests](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms) ran once each. A–G used a single local Elasticsearch 9.5.7 node ([Basic](https://www.elastic.co/subscriptions), 1 vCPU, 1 GB JVM heap, security disabled). H used ECH 9.5.5. The results retain selected response fields, and only the README describes the 9.5.7 environment.
+- On December 27, 2026, [two local runs of A–H](https://github.com/Munsik/engineering-notes/tree/a04697ab63f219ea527d1c0ea99246befbf53a1f/labs/search/synonyms/rerun-local) used the same code, each on a fresh Elasticsearch 9.6.0 node with Basic and Nori on the same host. Both runs [matched the earlier results](https://github.com/Munsik/engineering-notes/blob/a04697ab63f219ea527d1c0ea99246befbf53a1f/labs/search/synonyms/rerun-local/results/compare.json) on the [preselected fields](https://github.com/Munsik/engineering-notes/blob/a04697ab63f219ea527d1c0ea99246befbf53a1f/labs/search/synonyms/rerun-local/PLAN.md). The comparison excluded elapsed time and cache memory use. Requests and responses for [run 1](https://github.com/Munsik/engineering-notes/blob/a04697ab63f219ea527d1c0ea99246befbf53a1f/labs/search/synonyms/rerun-local/results/env1/calls.jsonl) and [run 2](https://github.com/Munsik/engineering-notes/blob/a04697ab63f219ea527d1c0ea99246befbf53a1f/labs/search/synonyms/rerun-local/results/env2/calls.jsonl) are available.
 - The [`05-synonyms.console`](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/console/05-synonyms.console) exercise on ECH 9.5.5 uses the `lab-syn-` prefix and one production set. Its responses were not retained. The two-set example below is separate. Use a fresh test environment.
 - The analyzer is the [recommended setup from 04](../04-korean-analysis/#recommended-setup), with synonyms added only to the search analyzer.
 - Two local trials on one Elasticsearch 9.6.0 node covered batch updates of 20 rules. On December 20, 2026 we ran two separate trials with a cache bypass control.
@@ -61,7 +62,10 @@ Decide where to manage the rules. Kibana and the API work with the same set.
 | File (`synonyms_path`) | Deploy to every node. Reload only updatable search analyzers | Can also be used at index time. Reindex to change existing tokens |
 | Inline (`synonyms`) | Change the index settings | Testing. Grows the cluster state as rules increase |
 
-![The Kibana Synonyms page (Elasticsearch, Relevance, Synonyms). Rules from the set appear here, and editing them here changes the same set.](../../../../assets/search/synonyms-ui-set.jpg)
+Check the set name and rule IDs.
+
+- In [experiment E](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_e.json), `lab-syn-prod` held the original rule plus `갤럭시, galaxy` (`r2`) and `무선이어폰, 블루투스이어폰` (`r4`).
+- In [experiment F](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/run.py#L162-L169), `lab-syn-brand` started with one rule, `갤럭시, galaxy` (`b1`). The `ko_search` analyzer on `lab-syn-multi` used that set together with `lab-syn-domain`. [Analyzing `갤럭시`](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_f.json) produced `galaxy` and `갤럭시`.
 
 Sets created with the Synonyms API or the Kibana UI are for search time only. If you need index-time synonyms, put file or inline rules in a `synonym` filter ([Configure synonyms](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms#synonyms-store-synonyms)). In the test, adding a filter with `synonyms_set` and `updateable: true` to an index analyzer failed at mapping time with `analyzer [a] contains filters [s] that are not allowed to run in index time mode`.
 
@@ -115,9 +119,16 @@ PUT catalog-v2
 - [Stack 9.5](https://www.elastic.co/docs/release-notes/elasticsearch) raised the default limit from 10,000 to 100,000 rules per set. You can adjust the limit with `synonyms.max_synonym_rules`.
 - Create the set first. If the set is missing, Elasticsearch can leave the index partially created and unusable.
 - Managing sets requires the `manage_search_synonyms` cluster privilege. Manual reload and cache clearing ([Clear the cache](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-clear-cache)) require `manage` on the target index.
-- On ECH 9.5.5, `_validate/query?explain` showed that `galaxy` expanded to `Synonym(title:galaxy title:갤럭시)`, but the typo `겔럭시` became just `title:갤럭시`. If the typo should also find English titles, index a document titled `galaxy` and search for `겔럭시`.
+- Use [`_validate/query`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-validate-query) to check how a query is interpreted. This API does not run the search.
 
-![The result of `_validate/query?explain`. With the rule applied, the search term galaxy becomes `Synonym(title:galaxy title:갤럭시)`.](../../../../assets/search/validate-query-synonym.jpg)
+In both local 9.6.0 runs of experiment H, `_validate/query?explain=true` returned `valid: true` for both queries on `lab-syn-h-live`. The [ECH 9.5.5 summary](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_h.json) also records the two explanations below.
+
+| Search term for `title` | Query explanation |
+| --- | --- |
+| `galaxy` | `Synonym(title:galaxy title:갤럭시)` |
+| `겔럭시` | `title:갤럭시` |
+
+The explanation for the typo `겔럭시` contains no English term. If that typo must also find English titles, index a document titled `galaxy`, search for `겔럭시` and check for that document’s ID.
 
 ### Rule formats
 
@@ -127,7 +138,7 @@ PUT catalog-v2
 | One-way | `겔럭시 => 갤럭시` | Replaces the left side with the right side. Used for typo correction |
 | Multi-word | `무선 이어폰, 블루투스 이어폰` | `synonym_graph` handles it as a graph |
 
-![The format choice when adding a rule in the Synonyms page. Equivalent is a two-way rule, Explicit is a one-way `=>` rule.](../../../../assets/search/synonyms-ui-rule-type.jpg)
+Before choosing a [rule type](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms), decide whether the terms should match in both directions. In [experiment H](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/run.py#L197-L222), the Equivalent rule `갤럭시, galaxy` links both spellings. The Explicit rule `겔럭시 => 갤럭시` corrects the typo in one direction only.
 
 Product a is titled `sofa` and b is titled `couch`. You want `sofa` to find both products and `couch` to find only b. Will `sofa => couch` keep a in the results?
 
@@ -178,7 +189,7 @@ In [experiment B](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f
 
 ### When adding a synonym leaves the count unchanged
 
-In [experiment H](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_h.json) on ECH 9.5.5, repeating the previous `_count` immediately after the update returned 0 while a `size: 10` search found 1 document. Cache hits rose from 1 to 2 and misses stayed at 1. After clearing the request cache, `_count` returned 1 too.
+In [experiment H](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_h.json) on ECH 9.5.5, repeating the previous `_count` immediately after the update returned 0 while a `size: 10` search found 1 document. Cache hits rose from 1 to 2 and misses stayed at 1. After clearing the request cache, `_count` returned 1 too. Both local 9.6.0 runs returned the same counts and recorded the same cache hits and misses.
 
 What happens if we bypass the cache? We [ran two more trials on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/synonym-cache). Each fresh container held one primary and one document containing `laptop`. We searched for `notebook`. We disabled periodic refreshes and refreshed only on insert. The standard tokenizer kept Nori out of the test. We ran these requests in order immediately after adding `laptop, notebook`.
 
@@ -205,8 +216,8 @@ Elasticsearch analyzes the terms in each synonym rule. If tokens overlap at one 
 | Cause | Example | `lenient: true` (tested configuration) | `lenient: false` |
 | --- | --- | --- | --- |
 | `decompound_mode: mixed` in the search analyzer | `노트북, 랩탑` (노트북 is a compound noun split into 노트 and 북) | Rule drops out silently | Index red right after creation (9.5.7 error text not retained; in the 9.6.0 reruns the allocation failure cause was `term: 노트북 analyzed to a token (노트) with position increment != 1 (got: 0)`) |
-| The part-of-speech filter removes the whole word | `그리고, 그러나` (conjunctive adverbs), `의, 에서` (particles) | Rule drops out silently (`의, 에서` checked in the 9.6.0 reruns) | `term: 그리고 was completely eliminated by analyzer` |
-| The part-of-speech filter removes the middle of a word | `검증용규칙` (the suffix "용" is removed) | No failure reported in the 9.6.0 reruns | `term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)` |
+| The part-of-speech filter removes the whole word | `그리고, 그러나` (conjunctive adverbs), `의, 에서` (particles) | Zero reload failures. In both local 9.6.0 runs, `그리고` and `에서` each produced no tokens | `term: 그리고 was completely eliminated by analyzer` |
+| The part-of-speech filter removes the middle of a word | `검증용규칙` (the suffix "용" is removed) | Zero reload failures in both local 9.6.0 runs. Searches relying on this rule were not tested | `term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)` |
 
 We held the set constant and varied `decompound_mode`.
 
@@ -223,24 +234,26 @@ The [synonym map breaker](https://www.elastic.co/docs/reference/text-analysis/an
 
 <span id="the-time-bomb-in-lenient-false"></span>
 
-## When an index fails to reopen
+<span id="when-an-index-fails-to-reopen"></span>
 
-With `lenient: false`, a search still returned a hit after the invalid rule was saved. The index failed when we reopened it.
+## When a reopened index cannot serve searches
+
+With `lenient: false`, saving an invalid rule caused a reload failure, yet the existing query still returned one hit. The same query failed after we closed and reopened the index.
 
 | Step | Result |
 | --- | --- |
 | 1. `lenient: false` index, rule `노트북, 랩탑` | green, search for "노트북" returns 1 |
 | 2. Save a rule the analyzer cannot parse (`그리고, 그러나`) | `result: created`. The set retained the rule, but `reload_analyzers_details` reported one failure |
 | 3. Search as is | 1. Repeating `_count` alone cannot rule out a cache hit |
-| 4. Close and open the index | **RED**. Search fails |
-| 5. Delete the bad rule | Still RED after 2 s |
+| 4. Close and reopen the index | **Red**. In both local 9.6.0 runs, `_open?wait_for_active_shards=0` returned HTTP 200. After a three-second wait, there were no active primary shards and `_count` returned HTTP 503 |
+| 5. Delete the bad rule | Still red at the single check two seconds later |
 | 6. Close and open again | green, 1 |
 
 Experiment [C](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_c.json) recorded `result: created` alongside `reload_analyzers_details._shards.failed: 1`. The set still contained the bad rule. We did not test restarts or shard relocation. Restore the rule to its last working state and check the allocation failure before considering a reopen. A closed index cannot serve searches.
 
 What you check next depends on the setting.
-- With `lenient: true`, the index can stay available with a missing synonym. In the local 9.6.0 reruns, repeating experiment C with only `lenient` left at its default gave 0 reload failures, and the reopened index was green. Check a query that needs that rule.
-- With `lenient: false`, the invalid rule prevented the index from reopening. Inspect the reload response for failures as soon as you save the rule.
+- With `lenient` at its default (`true` here), the same rule caused no reload failures in either local 9.6.0 run. The reopened index was green and `노트북` returned one hit. That query uses only the old rule. Test a query that needs the new rule as well.
+- With `lenient: false`, inspect the update response immediately to identify failed reloads. Even if the [open request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-open) succeeds, check [index health](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health) for active primary shards and verify that searches work.
 
 If availability comes first, validate with `lenient: false` in isolation, then deploy with `true`. If losing a required synonym is unacceptable, hold the change until every required query passes against the candidate set. Restore the last working set if those queries fail after rollout.
 
@@ -313,9 +326,9 @@ GET catalog-v2/_search
 { "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
 ```
 
-An empty `catalog-v2` returns zero hits. Compare results on an index containing both expected and excluded documents before the change. [Experiment E](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_e.json) checked analyzer compatibility only.
+An empty `catalog-v2` returns zero hits. Compare results on an index containing both expected and excluded documents before the change. [Experiment E](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_e.json) tested four candidates and added the two that passed to the test set `lab-syn-prod`. The checks covered analyzer reloads and set contents. This experiment did not test product searches.
 
-| Rule | Validation result | Production set |
+| Rule | Validation result | Test set |
 | --- | --- | --- |
 | `갤럭시, galaxy` | Passed | Added |
 | `그리고, 그러나` | `term: 그리고 was completely eliminated by analyzer` | Excluded |
@@ -349,11 +362,11 @@ Send `match: model3` to `_validate/query?explain` before and after the reload to
 
 ## Batch timing including reload
 
-On one local 9.6.0 node, each condition started with a fresh index and the same initial synonym set. We added the same twenty rules, reversing condition order in run two. Summed PUT round trips with `refresh=false` took 486.400 / 448.752 ms and final reload took 14.171 / 6.057 ms. The batches took 500.571 and 454.809 ms in total. Refreshing after each update took 582.975 and 536.212 ms, respectively.
+This comparison included the final analyzer reload, which the batch timer in experiment F omitted. On one local 9.6.0 node, each condition started with a fresh index and the same initial synonym set. We added the same twenty rules, reversing condition order in run two. Summed PUT round trips with `refresh=false` took 486.400 / 448.752 ms and final reload took 14.171 / 6.057 ms. The batches took 500.571 and 454.809 ms in total. Refreshing after each update took 582.975 and 536.212 ms, respectively.
 
 For `모델3` the `model` token was absent before the batch reload. Favor individual refreshes when visibility cannot wait. For long update cycles try batching and verify tokens afterward. Two trials cannot predict production savings. Totals sum API round trips and exclude analysis probes and end-user search latency.
 
-[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn2.json)
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn2.json)
 
 ## Keeping the original rule
 

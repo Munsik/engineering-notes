@@ -1,7 +1,7 @@
 ---
 title: "Checking Elasticsearch ML jobs and datafeeds when alerts stop"
 description: "A restart can leave earlier gaps. Compare source records with finalized buckets to decide whether to replay data or check rule runs and delivery."
-translatedFrom: 0409055529504f57aa193a03385c4b2e7cc8cef0
+translatedFrom: 52488548b0005cf327bb77672d1fe83aedd07306
 sidebar:
   label: 06. Operations checklist
   order: 6
@@ -9,14 +9,14 @@ sidebar:
 
 Just before handoff, you find a 900 ms request in the order server logs. No notification arrived. The datafeed is running again after a stop. The source and the finalized bucket both show two requests for those five minutes. Was the slow request one of the two the job processed?
 
-First, see if you can trace the request ID in the input the job received. Check the latency for that ID. If you cannot verify processing and the missing request could change your assessment, replay the interval in a separate job. If the job processed it, check which results the alerting rule evaluated.
+Empty results do not establish normal operation. First, check the request ID and latency in the input sent to the job at the time. If processing is uncertain and the missing request could change your assessment, replay the interval in a separate job. Once you verify processing, check which results the alerting rule evaluated.
 
 :::note[Scope]
 This checklist covers real-time anomaly detection jobs and Kibana Classic Alerting on Elasticsearch and Kibana 9.x. The documentation and subscription tables for [self-managed deployments](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) were checked on December 25, 2026. Anomaly detection alerting rules require Platinum or Enterprise. Only existing self-managed Platinum customers can renew or expand that subscription. Check the subscription and permissions for your notification connector separately.
 
 [The alerting guide](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) covers the Stack and Elasticsearch, Observability and Security projects on Serverless. [Elastic’s availability guide](https://www.elastic.co/docs/get-started/versioning-availability) treats features as generally available (GA) unless it specifies another stage. For Serverless, check the project tier. Machine learning is available in [Observability](https://www.elastic.co/docs/solutions/observability/observability-serverless-feature-tiers) Complete and in [Security](https://www.elastic.co/docs/solutions/security/security-serverless-feature-tiers) Analytics Essentials and Complete. These tables alone cannot confirm the UI or behavior of either rule below.
 
-The rule execution examples come from the [Elastic Cloud Hosted 9.6.0 lab](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested) and a local replay of synthetic data on 9.6.0. On December 26, 2026, both cases were [repeated](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local) in two independent local 9.6.0 environments with the same input and operation times.
+The rule examples use [two fresh local environments](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local) running Elasticsearch and Kibana 9.6.0 with Trial licenses. Both followed a [preregistered plan](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local/PLAN.md) on December 26, 2026. The data was synthetic and the rules had no external notification actions. Only a manual summary survives from the [earlier Elastic Cloud Hosted lab](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested), which we describe separately.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -177,9 +177,7 @@ For an example of how to investigate an alert and decide what to do, see [From a
 | Include interim results | Turn it on if speed matters. When the datafeed `frequency` is shorter than the bucket span, interim results for the latest bucket come out first and are later replaced by final results. Turn it off if you want alerts only on final results. |
 | Message variables | Include `context.topInfluencers`, `context.topRecords` and `context.anomalyExplorerUrl` so the person receiving the alert can start investigating right away. |
 
-![The Create rule screen, with lab-weblogs-advanced selected as the job, Result type Record, Severity 75, an Anomaly filter field and the Include interim results toggle. A warning at the top says the datafeed has not started.](../../../../../assets/ml-ad/alert-rule.jpg)
-
-The warning “The datafeed is not started” is expected after a historical run ends. During real-time monitoring, investigate why the datafeed stopped.
+A historical datafeed can stop at its configured end time. If a feed stops during live monitoring, investigate why it stopped.
 
 <span id="how-results-are-evaluated-since-96"></span>
 
@@ -187,27 +185,27 @@ The warning “The datafeed is not started” is expected after a historical run
 
 Starting in [Kibana 9.6.0](https://www.elastic.co/docs/release-notes/kibana), anomaly detection rules query `event.ingested` when the result includes that field. The [advanced rule settings](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) distinguish the bucket start (`timestamp`) from the time the result was indexed (`event.ingested`). When the latter is present, the rule checks results indexed since the previous run. Older results without it use the lookback interval.
 
-The [December 14, 2026 Elastic Cloud Hosted 9.6.0 summary](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested/results/ech-9.6.0.json) uses UTC. It is a hand-written summary of a single session, and the raw rule execution logs were not kept. The job used five-minute buckets. The rules looked back six hours and excluded interim results. Start with the two rules that checked every minute at severity 50.
+[Test A](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local) used a job with five-minute buckets and 780 synthetic samples, followed by 15 more samples simulating spikes. All four rules used a six-hour lookback and excluded interim results. We compared bucket snapshots and rule execution logs from [run 1](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local/results/run1) and [run 2](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local/results/run2). Start with rule1 and rule2, which checked every minute at severity 50.
 
-- At 11:24:08, rule2 opened an alert on its first run for the 08:00 bucket (53.1 points). At 11:25:08, the alert changed to `recovered` while the bucket was still within the six-hour lookback.
-- The 12:00 bucket scored 56.2 and was indexed at 12:05:30. The alert for rule1 opened 13 seconds later at 12:05:43 and changed to `recovered` at 12:06:46.
-- When renormalization lowered the 08:00 bucket score from 53.1 to 35.7, `event.ingested` stayed the same. The revised score was below 50, so the absence of a new alert cannot establish whether the rule reevaluated it.
-- After several minutes of failures, rule1 opened an alert for the 08:00 bucket on its first successful run at 11:24:44.
+- In both runs, rule1 failed nine times before Kibana recognized the job. For both rules, the first successful check opened an alert on a past anomaly. The next check marked it as recovered.
+- The interim score for the second spike (spike2) rose from 35.0 to 55.9. In the four minutes between the first interim result and the final one, each rule ran four times without opening a new alert.
+- After the final result for spike2 was written, rule1 opened a new alert 13.746 seconds later in run 1 and 14.239 seconds later in run 2. We compared the finalized bucket’s `event.ingested` with the time of `new-instance` in the event log.
+- Renormalization changed the scores of 8 finalized buckets in run 1 and 9 in run 2. Their `event.ingested` values stayed the same across the saved observations. Rewriting an interim result could change this timestamp.
 
-Both runs of the December 26 [local repeat](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local) showed the same four behaviors. Bucket boundaries differed, so times and scores differ. After the finalized spike2 result was indexed, rule1 opened its alert 13.8 and 14.2 seconds later. For about four minutes before that, the same bucket's interim result (55.9 points) was rewritten every minute, each time with a new `event.ingested`. rule1 and rule2 exclude interim results, and they ran four times in that period without opening an alert. Renormalization changed the scores of 8 and 9 finalized results, and none of their `event.ingested` values changed.
+The [summary](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local/results/summary.json) uses the `execute` timestamp for the rule run reporting a new alert. It gives 13.8 and 14.2 seconds for rule1. This timestamp differs slightly from the alert event time. Neither timestamp measures delivery to a recipient.
 
 `recovered` describes the alert. To verify service recovery, check whether requests succeeded again on the affected path.
 
-Two other rules on the same job, rule3 and rule4, used severity 25 and Alert delay 2. The 12:20 and 12:25 buckets scored 56.2 and 35.7. Their results were indexed at 12:25:30 and 12:30:30.
+On the same job, rule3 and rule4 required two consecutive checks matching results at or above 25. We compared checks around the two results for the third spike (spike3).
 
-| Check interval | First runs after each write | Intervening runs | Result for this pair |
+| Rule | Check interval | New alerts in each run | Next check after a new alert |
 | --- | --- | --- | --- |
-| 1 minute (rule3) | 12:25:55, 12:30:56 | Individual run times unavailable | No new alert |
-| 5 minutes (rule4) | 12:25:42, 12:30:44 | None | Alert at 12:30:44, `recovered` at 12:35:43 |
+| rule3 | 1 minute | None | Not applicable |
+| rule4 | 5 minutes | One | `recovered` in run 1, `active` in run 2 |
 
-The one-minute rule had already opened an alert at 12:10:55. A short interval can still produce consecutive matches. Even with a five-minute interval, review execution history because result writes and checks can drift apart.
+In run 2, another finalized result scoring 35.7 appeared between the new alert and the next rule4 check. Run 1 had no new result at or above 25 in that gap. Compare result write times and execution order even when the check interval matches the bucket span.
 
-In both local runs, rule3 opened no alert, and rule4 opened one on the run after both spike3 results were indexed. The one-minute alert at 12:10:55 did not recur. On ECH, a 35.7-point result was indexed between the first two runs of rule3. Locally, no result of 25 or more arrived in that gap. On the next rule4 run, one local run showed `recovered`. In the other, one more 35.7-point result was indexed in between, and the alert stayed `active`.
+The [earlier Hosted 9.6.0 summary](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested/results/ech-9.6.0.json) reports an alert from the one-minute rule in a different interval. Neither local run reproduced it. The earlier execution logs are unavailable and the input timing differed. Check interval alone cannot predict whether an alert will open.
 
 In the lab, a rule failed with `No known job with id` before Kibana synchronized the job created through the Elasticsearch API. Follow [article 11](../11-many-jobs/) to check visibility in the intended space.
 
@@ -328,20 +326,20 @@ Check the [anomaly detection limitations](https://www.elastic.co/docs/explore-an
 
 ## A single spike under a consecutive check
 
-Two local 9.6.0 jobs analyzed the same 1,440 synthetic samples covering 24 hours. Both used `high_mean` over five-minute buckets with a 15-minute spike to 900 ms. Each job had two rules that ran every minute with a six-hour lookback and a minimum finalized bucket score of 25. One required a single match and the other required two consecutive matches.
+In [test B](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local), two jobs received the same 1,440 synthetic samples covering 24 hours in each run. Latency rose to 900 ms for 15 minutes. Both jobs used `high_mean` with five-minute buckets. Each job had two rules checking every minute with a six-hour lookback and a threshold of 25 for finalized buckets. The required number of consecutive matches was one or two.
 
-Both jobs had qualifying buckets at 12:45, 12:50 and 12:55 UTC. The highest score was 53.99. The first and last of the three writes were 4 ms apart for `timed-1` and 69 ms apart for `timed-2`. Both jobs had written all three results before the next rule runs began.
+For each job in each run, three finalized buckets exceeded the threshold, scoring 54.0, 33.8 and 33.8. Each rule ran successfully three times after the first result was written. The table measures time from the earliest `event.ingested` among those three results to the rule’s first `new-instance`.
 
-| Job | Successful runs per rule after the first result | First new alert with one match required | New alert with two matches required |
+| Job | One match, run 1 | One match, run 2 | Two consecutive matches, both runs |
 | --- | --- | --- | --- |
-| `timed-1` | 3 each | After 41.23 seconds | None |
-| `timed-2` | 3 each | After 47.26 seconds | None |
+| `timed-1` | After 42.015 s | After 40.988 s | No new alert |
+| `timed-2` | After 45.029 s | After 45.036 s | No new alert |
 
-The elapsed time runs from each job’s first `event.ingested` to the corresponding rule’s first `new-instance`. A successful run can have zero matches. The export does not list the buckets each run read. If the first anomaly warrants action, test alert volume with one match required. This replay processed historical input in a batch with no notification actions. The time from a live incident to receipt remains unknown.
+A successful check can find no matches. The logs do not list every bucket read on each check. If the first anomaly requires action, test alert volume with one match required. Replaying historical input in a batch cannot measure the time from an actual incident to delivery.
 
-Two fresh local environments (2026-12-26) [repeated](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local) the replay with the same input and rules. Three buckets again crossed the threshold. The single-match rules opened alerts after 41 to 45 seconds, and the two-match rules opened none in either run.
+The [runner](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local/run.py) did not retain Bulk request bodies or individual item responses. Separate files preserve the samples, buckets and execution logs for test B. The links below refer to an earlier test on one cluster.
 
-[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/timing.json)
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay/results/timing.json)
 
 [Key takeaway](#key-takeaway)
 
@@ -350,11 +348,13 @@ Two fresh local environments (2026-12-26) [repeated](https://github.com/Munsik/e
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Withhold the all-clear if you cannot verify processing during the incident, even when the datafeed is running again.**
+**Empty results do not prove normal operation. Withhold the all-clear until you verify that the job processed the incident interval.**
 
-As the on-call engineer, first compare the source count for each interval with the event count in the corresponding finalized bucket. Both test jobs had 12 records in the hour, but one had zero at 00:15 and two at 00:20. Even when counts agree, check the ID and latency of the 900 ms request against the original input. A restart skips documents indexed during the stop if their timestamps are at or before the last processed record’s timestamp. Replay the interval in a separate job if those documents could change your decision.
+Even if the datafeed is running again, first compare the source count for each interval with the event count in the corresponding finalized bucket. Both jobs counted 12 events in an hour, but one had zero at 00:15 and two at 00:20. Even when counts match, check the request ID and the 900 ms latency in the original job input.
 
-Once you verify the server’s input and confirm that the selected result’s score met the threshold at evaluation time, check consecutive rule matches. In a separate alerting test, three buckets per job qualified but no new alert opened with two matches required. If an alert opened, verify receipt at the destination.
+If processing cannot be verified, mark the interval as unverified in the handoff. If missing input could change the incident assessment, replay it in a separate job.
+
+Once processing is verified and the selected score meets the threshold, check consecutive matches in the rule history. If an alert opened, check the recipient’s records too.
 
 </aside>
 
