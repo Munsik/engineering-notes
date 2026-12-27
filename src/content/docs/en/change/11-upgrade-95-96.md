@@ -1,7 +1,7 @@
 ---
 title: "Five Elasticsearch upgrade checks from 9.5.7 to 9.6.0"
 description: "The six deprecation categories checked on 9.5.7 had no warnings. Check TSDS lifecycle settings, lookup indices, pipeline size and dense_vector retrieval before moving to 9.6.0."
-translatedFrom: a2dc059695389a057c2c9ff1fb26e94c9e556477
+translatedFrom: c0c01f95ff932f40a4fe0d8f45f5be70a9d00200
 sidebar:
   label: 11. 9.6 upgrade
   order: 11
@@ -10,7 +10,8 @@ sidebar:
 Can you upgrade Elasticsearch to 9.6.0 and redeploy your ingest pipeline in the next maintenance window? In our 9.5.7 test, none of the six categories we checked in `GET _migration/deprecations` showed warnings. You still need to check whether the deployment request succeeds and whether the existing policy deletes data after the first rollover.
 
 :::note[Scope]
-- Tested on December 14, 2026 on a local self-managed single node. I started Elasticsearch 9.5.7, created test objects, stopped the node and started 9.6.0 on the same data path. According to the lab README, security and ML were disabled. The result files don’t include responses for these settings. The data was synthetic. Run the lab shell scripts only in isolation because they can delete indices.
+- Tested on December 14, 2026 on a local self-managed single node. I started Elasticsearch 9.5.7, created test objects, stopped the node and started 9.6.0 on the same data path. In the first run I sent the requests by hand. The rerun bundled the same requests into scripts and started over on a new data path. According to the lab README, security and ML were disabled. The result files don’t include responses for these settings. The data was synthetic. Run the lab shell scripts only in isolation because they can delete indices.
+- On 2026-12-27 I repeated the 9.6.0 side on two fresh 9.6.0 nodes, creating the same test objects there without an upgrade ([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/b554be86a65bf68947fc5f0498af72d71897d0c4/labs/change/upgrade-95-96/rerun-local)). No 9.5.x image was available locally, so the upgrade path itself was not repeated.
 - I did not reproduce a rolling upgrade, multiple nodes, or a cluster with Kibana and integrations. The requests and summarized results from a separate check of new TSDS on the `metrics` policy on Elastic Cloud Hosted (ECH) 9.6.0 are in [`metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/change/metrics-lifecycle-96.console). The results survive only as comments above each request. The raw responses were not saved.
 - On December 25, 2026, we compared the [9.6.0 breaking changes](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes) with the two archived runs. We tested 9.6.0. Check the known issues for the exact patch you plan to deploy.
 - The upgrade records do not identify the subscription tier. We verified Basic for the separate vector test below. Check your [self-managed](https://www.elastic.co/subscriptions) or [Hosted](https://www.elastic.co/subscriptions/cloud) subscription and verify the deployment account’s API privileges separately.
@@ -42,7 +43,9 @@ In both runs, the six categories selected by `filter_path` were empty before and
 | `ingest.pipeline.max_pipelines` | `10000` |
 | `ingest.pipeline.max_total_metadata_size` | `25mb` |
 
-Setting `data_streams.lifecycle.minimum.enabled` to false on 9.5.7 returned HTTP 400 with `not recognized`.
+On 2026-12-27, `include_defaults` on two fresh 9.6.0 nodes returned the same values as the table above.
+
+In the first run, setting `data_streams.lifecycle.minimum.enabled` to false on 9.5.7 returned HTTP 400 with `not recognized`. The rerun did not send this request.
 
 ## Finding affected objects before the upgrade
 
@@ -89,7 +92,7 @@ We [sent both forms to two fresh self-managed 9.6.0 Trial nodes](https://github.
 
 ## TSDS lifecycle
 
-I upgraded three time series data streams (TSDS) and one regular stream in place. For `notes-tsds-preferfalse` alone, I compared separate creations on the two versions.
+I upgraded three time series data streams (TSDS) and one regular stream in place. For `notes-tsds-preferfalse` alone, I compared separate creations on the two versions. I created it on 9.5.7 once, in the first run. Its 9.6.0 column comes from streams newly created on 9.6.0 in both runs.
 
 | Data stream | Definition | 9.5.7 | First check on 9.6.0 | 9.6.0 after rollover |
 | --- | --- | --- | --- | --- |
@@ -105,6 +108,8 @@ The delete phase for `notes-tsds-preferfalse` had a minimum age of `3650d`. With
 
 `notes-tsds-metrics` behaved exactly as described in [03](../03-managed-assets/#when-upgrades-change-definitions). The `000002` created by rollover had the index setting `index.lifecycle.prefer_ilm: "false"` written explicitly. For `000001`, `_lifecycle/explain` identified the existing `metrics` ILM policy as the manager.
 
+Creating the stream from the same template on 9.6.0 gave a different result. On both fresh nodes on 2026-12-27, data stream lifecycle managed `notes-tsds-metrics` from `000001`, and the rolled-over `000002` was also data stream lifecycle with `prefer_ilm: false`. `notes-tsds-ilmpinned` stayed on ILM for both generations, the TSDS with no policy or lifecycle was data stream lifecycle, and the regular stream was Unmanaged. Existing generations of an upgraded stream and the first generation of a newly created stream can have different managers.
+
 ### Turning the changes back off
 
 I changed two dynamic cluster settings in sequence. The first applies only to new generations.
@@ -115,7 +120,7 @@ I changed two dynamic cluster settings in sequence. The first applies only to ne
 | 2 | `minimum.enabled: false` | `notes-tsds-unmanaged` is Unmanaged again. ILM manages `000003`. `000002`, which has `prefer_ilm: false`, shows ILM |
 | 3 | Both settings set to `null` | `notes-tsds-unmanaged` is back on data stream lifecycle |
 
-`notes-tsds-preferfalse` also went back to ILM with `minimum.enabled: false` and back to data stream lifecycle with `null`. I did not check what happens to `000002` with only step 1 applied. Changing `metrics_enabled` alone leaves existing index settings untouched. On ECH 9.6.0, setting `index.lifecycle.prefer_ilm: true` with `PUT _data_stream/<name>/_settings` on a newly created stream moved its existing `000001` to ILM without a rollover, according to the summary in [`metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/change/metrics-lifecycle-96.console). No repeat run was recorded.
+`notes-tsds-preferfalse` also went back to ILM with `minimum.enabled: false` and back to data stream lifecycle with `null`. The upgrade record did not check what happens to `000002` with only step 1 applied. In both reruns with streams newly created on 9.6.0, right after step 1 only `000003` was ILM, while `000001` and `000002` were data stream lifecycle. Changing `metrics_enabled` alone leaves existing index settings untouched. On ECH 9.6.0, setting `index.lifecycle.prefer_ilm: true` with `PUT _data_stream/<name>/_settings` on a newly created stream moved its existing `000001` to ILM without a rollover, according to the summary in [`metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/change/metrics-lifecycle-96.console). No repeat run on ECH was recorded. Sending the same requests to two fresh local 9.6.0 nodes showed `000001` as ILM without a rollover both times, and after a rollover both generations were ILM under the `metrics` policy.
 
 [Template changes](https://www.elastic.co/docs/manage-data/data-store/data-streams/modify-data-stream) apply to new backing indices. Check `indices[].managed_by` in `GET _data_stream/<name>` and `_ilm/explain` for each existing generation. Compare them with the prediction in `next_generation_managed_by`. Explicit values in stream settings or the create request also override the `metrics` default.
 
@@ -127,13 +132,14 @@ I changed two dynamic cluster settings in sequence. The first applies only to ne
 
 ## Lookup indices and ILM
 
-The index on the right side of an ES|QL `LOOKUP JOIN` uses `index.mode: lookup` ([Search 03](../../search/03-esql/#adding-the-owning-team)). On 9.5.7, I attached an ILM policy with a delete phase and sent `POST _ilm/move/notes-lookup` to move the index to that phase. It returned `acknowledged: true`. After the change to `indices.lifecycle.poll_interval: 10s`, the log shows 07:18:21 and 07:18:46, 25 seconds apart. The final lookup returned HTTP 404. The exact deletion time is unknown.
+The index on the right side of an ES|QL `LOOKUP JOIN` uses `index.mode: lookup` ([Search 03](../../search/03-esql/#adding-the-owning-team)). On 9.5.7, I attached an ILM policy with a delete phase and sent `POST _ilm/move/notes-lookup` to move the index to that phase. It returned `acknowledged: true`. After the change to `indices.lifecycle.poll_interval: 10s`, the log shows 07:18:21 and 07:18:46, 25 seconds apart. The final lookup returned HTTP 404. Only the first run confirmed this deletion. In the rerun I stopped the node before deletion. The exact deletion time is unknown.
 
 In 9.6.0, both lifecycle features skip lookup indices. In 9.5.7 I attached the same policy with a delete phase at `min_age: 12m` to the lookup index `notes-lookup2` and a regular index, `notes-plain-ttl`, then upgraded.
 
 - `_ilm/explain` showed `managed: false` and identified lookup mode as the reason.
 - Both `POST notes-lookup2/_ilm/retry` and `POST _ilm/move/notes-lookup2` returned HTTP 400 because ILM cannot manage the lookup index.
-- At 07:31:31 in the log, the regular index was gone and the lookup index remained. In the rerun both were still present when checked. There was no later confirmation of deletion in that run.
+- At 07:31:31 in the first run’s log, the regular index was gone and the lookup index remained. In the rerun both were still present when checked. There was no later confirmation of deletion in that run.
+- On two fresh 9.6.0 nodes on 2026-12-27, creating the lookup index with the policy attached was accepted. The `unmanaged_reason` and both 400 responses matched the above, and after 13 minutes 30 seconds only `notes-plain-ttl` was gone, both times.
 
 If deletion is required, assign an owner and test a separate cleanup procedure against retention requirements and dependent joins. An acknowledged `move` alone cannot confirm deletion.
 
@@ -147,9 +153,9 @@ On 9.5.7 the `set` value in `notes-big` contained 1,100,000 copies of the letter
 pipeline request body of size [1mb] exceeds the maximum allowed size of [1mb]; this limit is controlled by the [ingest.pipeline.max_pipeline_size] setting
 ```
 
-Both sizes appear as `1mb` in the error. Under the [ingest settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/ingest-settings), Elasticsearch checks the raw request including whitespace before parsing, then the serialized size of the individual definition. The exception for replacements that do not increase the total applies only to `max_total_metadata_size`. A smaller definition under the same name returned `acknowledged: true` in both runs.
+For this body, both sizes appear as `1mb` in the error. The first run’s record also has one PUT whose message showed `[1.1mb]`. When I repeated the same body on two fresh 9.6.0 nodes on 2026-12-27, both PUTs returned the message above. Under the [ingest settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/ingest-settings), Elasticsearch checks the raw request including whitespace before parsing, then the serialized size of the individual definition. The exception for replacements that do not increase the total applies only to `max_total_metadata_size`. A smaller definition under the same name returned `acknowledged: true` in both runs.
 
-With `max_pipelines` set to 23, both runs rejected a new `notes-new` and accepted an update to `notes-small`. The first count was 23 and the rerun reported 18. The rerun script uses `filter_path=*.description`, omitting definitions without descriptions. The difference cannot be attributed to installation timing alone. Count the entries in an unfiltered `GET _ingest/pipeline` response.
+With `max_pipelines` set to 23, both runs rejected a new `notes-new` and accepted an update to `notes-small`. The first count was 23 and the rerun reported 18. The rerun script uses `filter_path=*.description`, omitting definitions without descriptions. The difference cannot be attributed to installation timing alone. Count the entries in an unfiltered `GET _ingest/pipeline` response. On the two fresh 9.6.0 nodes with the same objects, the unfiltered count was 23 and only 18 definitions had a description. Setting the limit to 23 gave the same results.
 
 In a [separate test on two 9.6.0 nodes](https://github.com/Munsik/engineering-notes/tree/f95f59832597db5931dca9d899a0a9f044f76af4/labs/editorial-103/pipeline-and-outcomes), we registered `line-a` and `line-b` with identical processors. Only `line-a` had a description. Both runs returned both names for `GET _ingest/pipeline/line-*`, only `line-a` with the [response filter](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/common-options), and both names again without it. That explains how a count can fall without a deletion. We cannot reconstruct which definitions accounted for the earlier difference.
 
@@ -175,7 +181,7 @@ I indexed the same vector two ways into an index with `index.mapping.exclude_sou
 | 9.6.0 | `[1.0, 2.0, 3.0]` | `[1.0, 2.0, 3.0]` |
 | 9.6.0, `{"field": "v", "format": "binary"}` | `["P4AAAEAAAABAQAAA"]` | `["P4AAAEAAAABAQAAA"]` |
 
-In the 9.6.0 rerun, `_source` preserved both input forms. For a client that decodes strings, request `format: binary` in `fields` or accept numeric arrays and test both documents. The comparison did not cover `exclude_source_vectors: true`, the [default for new indices](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector).
+The `format: binary` row and `_source` come from the rerun only. In the 9.6.0 rerun, `_source` preserved both input forms. Indices newly created on two fresh 9.6.0 nodes on 2026-12-27 matched the table’s two 9.6.0 rows. For a client that decodes strings, request `format: binary` in `fields` or accept numeric arrays and test both documents. The comparison did not cover `exclude_source_vectors: true`, the [default for new indices](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector).
 
 In a [separate test](https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/editorial-103/vector-and-exclusions), we indexed the same two inputs on fresh self-managed 9.6.0 Basic nodes. A client expecting Base64 strings could read neither default response. With `binary`, it recovered (1, 2, 3) from both documents. Removing the format from the request left both unreadable again. Both runs agreed. If your client has this constraint, [defer cutover](#key-takeaway) until the formats match.
 
