@@ -8,3 +8,11 @@
 4. Reject partial input, failed requests, unfinished jobs, missing pages, interim records or unexpected counts. Keep unexpected results. Compare raw signatures across nodes, including the score spread. Capture the image ID, index and job settings, response bodies, and a digest of each generated bulk payload. Container deletion is automatic. Each capture directory must be new.
 
 The first node stopped after filter creation because the Python environment lacked requests. [Startup only](startup-only.jsonl) contains no measurement. The repeat uses an interpreter with requests.
+
+## Separate test after the first mismatch
+
+The original exact-set prediction failed in both runs. All three variants produced an additional orders record at 20:00 UTC even though its mean was 56.33 ms. Preserve that result. A record does not identify an injected incident by time alone. The original script at 45d1be7 fails its exact-set assertion. The updated verifier prints that failure and checks the archived discrepancy independently of matches against the incident ledger.
+
+Before collecting new results, move the second batch spike to 21:00 UTC. For the scope series only, use two new nodes, 8,064 input records each per job, and the same configuration as above. Compare the three injected host and bucket pairs separately from all other records, including any unexpected orders record at 21:00. Baseline should contain all three injected pairs. The broad rule should leave none. The host-only rule should retain the 18:00 orders incident and lose the 21:00 batch incident. Add only a time window [18:00, 18:15) UTC to the host rule. Both required incidents should now remain, while the planned batch spike should still be absent. A rejected rule, incomplete input, missing required incident or preserved planned spike invalidates the recommendation for the timed variant. Keep additional records visible, with no prediction for their count. No general detection rate is inferred.
+
+Run `python3 -B confirm.py follow` for this test. Use `python3 -B confirm.py verify` to check both series in place.

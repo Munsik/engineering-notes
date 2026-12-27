@@ -19,17 +19,18 @@ def docker(*args, data=None):
     return subprocess.check_output(["docker", *args], input=data, timeout=150).decode().strip()
 
 
-def make_sources():
+def make_sources(follow):
     sys.path.insert(0, str(HERE.parent))
     import ml
     assert (ml.start, ml.end) == (START, END)
     # Reuse the generator, without executing any of its HTTP helpers.
-    yield "h12", ml.samples(START, END), ml.properties
-    for label in ("console", "scope"):
+    if not follow:
+        yield "h12", ml.samples(START, END), ml.properties
+    for label in (["scope"] if follow else ["console", "scope"]):
         def samples(label=label):
             for i in range(4032):
                 for host in (["batch", "orders"] if label == "scope" else [None]):
-                    spike = 3960 <= i < 3963 or (host == "batch" and 3984 <= i < 3987)
+                    spike = 3960 <= i < 3963 or (host == "batch" and (3996 <= i < 3999 if follow else 3984 <= i < 3987))
                     row = {"@timestamp": START + i*300000, "latency_ms": 50+(7*i)%11+150*spike}
                     if host:
                         row["host.name"] = host
@@ -41,11 +42,11 @@ def make_sources():
         yield label, samples(), fields
 
 
-def measure(api, n):
+def measure(api, n, follow):
     api("GET", "")
     api("GET", "_license?filter_path=license.type,license.status")
     api("PUT", "_ml/filters/planned", {"items": ["batch"]})
-    for label, samples, fields in make_sources():
+    for label, samples, fields in make_sources(follow):
         api("PUT", label, {"settings": {"number_of_shards": 1, "number_of_replicas": 0,
                                         "refresh_interval": "-1"}, "mappings": {"properties": fields}})
         lines = []
@@ -59,6 +60,8 @@ def measure(api, n):
         assert not api("POST", label + "/_refresh")["_shards"]["failed"]
         assert api("GET", label + "/_count")["count"] == count
         variants = ["base", "skip"] + (["host"] if label == "scope" else [])
+        if follow:
+            variants.append("timed")
         for variant in (variants if n == 1 else reversed(variants)):
             name = label + "-" + variant
             detector = {"function": "high_mean", "field_name": "latency_ms"}
@@ -71,8 +74,12 @@ def measure(api, n):
                 feed["query"] = {"term": {"host.name": "h12"}}
             if variant != "base":
                 rule = {"actions": ["skip_result"], "conditions": [{"applies_to": "actual", "operator": "gt", "value": 120}]}
-                if variant == "host":
+                if variant in ("host", "timed"):
                     rule["scope"] = {"host.name": {"filter_id": "planned", "filter_type": "include"}}
+                if variant == "timed":
+                    rule["conditions"].extend([
+                        {"applies_to": "time", "operator": "gte", "value": T//1000},
+                        {"applies_to": "time", "operator": "lt", "value": T//1000+900}])
                 detector["custom_rules"] = [rule]
             api("PUT", ML + name, {"analysis_config": config, "analysis_limits": {
                 "model_memory_limit": "32mb" if label == "scope" else "16mb"}, "data_description": {"time_field": "@timestamp"}})
@@ -83,11 +90,11 @@ def measure(api, n):
                 stats = api("GET", ML + name + "/_stats?filter_path=jobs.state,jobs.data_counts.processed_record_count,jobs.model_size_stats.memory_status")["jobs"][0]
                 if stats["state"] == "closed":
                     break
-                if sys.argv[1] == "capture":
+                if sys.argv[1] in ("capture", "follow"):
                     time.sleep(0.5)
             assert stats["state"] == "closed" and stats["model_size_stats"]["memory_status"] == "ok"
             assert stats["data_counts"]["processed_record_count"] == (8064 if label == "scope" else 4032)
-            api("GET", ML + name + "/results/records", {"start": str(T), "end": str(T+(8100000 if label == "scope" else 3600000)),
+            api("GET", ML + name + "/results/records", {"start": str(T), "end": str(T+(11700000 if follow else 8100000 if label == "scope" else 3600000)),
                                                         "exclude_interim": True, "sort": "timestamp", "page": {"size": 100}})
 
 
@@ -95,8 +102,8 @@ def fingerprint(body):
     return {"bulk_sha256": hashlib.sha256(body.encode()).hexdigest()} if isinstance(body, str) else body
 
 
-def capture(n):
-    path = HERE / f"run{n}.jsonl"
+def capture(n, follow):
+    path = HERE / (f"follow{n}.jsonl" if follow else f"run{n}.jsonl")
     with path.open("x") as stream:
         cid = docker("run", "--pull=never", "--network=none", "-d", "--cpus=2", "--memory=3072m",
                      "-e", "ES_JAVA_OPTS=-Xms768m -Xmx768m", "-e", "discovery.type=single-node",
@@ -122,13 +129,13 @@ def capture(n):
                 print(json.dumps([method, path, fingerprint(body), int(status), result], separators=(",", ":")), file=stream, flush=True)
                 assert status in ("200", "201"), (path, status, str(result)[:300])
                 return result
-            measure(api, n)
+            measure(api, n, follow)
         finally:
             docker("rm", "-fv", cid)
 
 
-def verify(n):
-    rows = iter(map(json.loads, (HERE / f"run{n}.jsonl").read_text().splitlines()))
+def verify(n, follow):
+    rows = iter(map(json.loads, (HERE / (f"follow{n}.jsonl" if follow else f"run{n}.jsonl")).read_text().splitlines()))
     image = next(rows)["image"]
     records = {}
     cluster = []
@@ -146,23 +153,37 @@ def verify(n):
             assert all(not r["is_interim"] and r["timestamp"] in range(int(body["start"]), int(body["end"])) for r in items)
             records[p.split("/")[2]] = sorted(((r["timestamp"]-T)//60000, r.get("partition_field_value", ""), r["record_score"]) for r in items)
         return result
-    measure(check, n)
+    measure(check, n, follow)
     assert next(rows, None) is None
-    print(n, records)
-    for v, expected in [("base", (4, 1, [0], 4)), ("skip", (3, 2, [15], 0))]:
-        rows1 = records["console-"+v]
-        assert (len(rows1), sum(s >= 75 for _, _, s in rows1), [m for m, _, s in rows1 if s >= 90], len(records["h12-"+v])) == expected
-    for v, ledger in [("base", [(0,"batch"), (0,"orders"), (120,"batch")]), ("skip", []), ("host", [(0,"orders")])]:
-        assert [(m, h) for m, h, s in records["scope-"+v] if m in (0,120)] == ledger
+    if not follow:
+        for v, expected in [("base", (4, 1, [0], 4)), ("skip", (3, 2, [15], 0))]:
+            sample = records["console-"+v]
+            assert (len(sample), sum(s >= 75 for _, _, s in sample), [m for m, _, s in sample if s >= 90], len(records["h12-"+v])) == expected
+    minute = 180 if follow else 120
+    ledger = {(0, "batch"), (0, "orders"), (minute, "batch")}
+    expected = {"base": ledger, "skip": set(), "host": {(0, "orders")}}
+    if follow:
+        expected["timed"] = {(0, "orders"), (minute, "batch")}
+    for v, want in expected.items():
+        keys = [(m,h) for m,h,s in records["scope-"+v] if m in (0, minute)]
+        assert len(keys) == len(set(keys))
+        observed = set(keys)
+        print("follow" if follow else "original", n, v, "ledger", sorted(observed & ledger),
+              "additional", sorted(observed-ledger), "exact prediction", observed == want)
+        assert observed & ledger == want
+        if not follow:
+            # Freeze the observed mismatch. The first exact-set prediction failed.
+            assert observed - ledger == {(120, "orders")}
     return image, cluster, records
 
 
 if __name__ == "__main__":
-    if not __debug__ or sys.argv[1:] not in (["capture"], ["verify"]):
-        raise SystemExit("Enable assertions and select capture or verify.")
-    if sys.argv[1] == "capture":
+    if not __debug__ or sys.argv[1:] not in (["capture"], ["follow"], ["verify"]):
+        raise SystemExit("Enable assertions and select capture, follow or verify.")
+    if sys.argv[1] in ("capture", "follow"):
         for n in (1, 2):
-            capture(n)
-    runs = [verify(n) for n in (1, 2)]
-    assert runs[0][0] == runs[1][0] and runs[0][1] != runs[1][1]
-    assert runs[0][2] == runs[1][2], "Report score or membership variation"
+            capture(n, sys.argv[1] == "follow")
+    for follow in ([False, True] if sys.argv[1] == "verify" else [sys.argv[1] == "follow"]):
+        runs = [verify(n, follow) for n in (1, 2)]
+        assert runs[0][0] == runs[1][0] and runs[0][1] != runs[1][1]
+        assert runs[0][2] == runs[1][2], "Report score or membership variation"
