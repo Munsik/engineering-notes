@@ -29,3 +29,17 @@ def outstanding(matrix, entries, directory):
         if all(row[k] == "E" for k in CODES):
             pending.remove(slug)
     return pending
+
+
+def coverage_gaps(matrix, entries):
+    """Run after outstanding(). Never infer decisions for missing or stale records."""
+    by_slug = {row["slug"]: row for row in entries}
+    for pair in matrix:
+        slug = pair["slug"]
+        row = by_slug.get(slug)
+        if row is None:
+            yield slug, "missing", tuple(CODES)
+        elif any(pair[k] != row[k] for k in ("ko_sha256", "en_sha256")):
+            yield slug, "stale", tuple(CODES)
+        else:
+            yield slug, "current", tuple(k for k in CODES if row[k] == "P")

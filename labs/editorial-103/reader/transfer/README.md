@@ -6,7 +6,7 @@ These tests look for confusing wording in a single takeaway. No people took part
 
 The original reconstruction reads the [first committed response set](https://github.com/Munsik/engineering-notes/tree/4c48bfe47498a5c2ad25afca83e56d52322d1689/labs/editorial-103/reader/transfer). Four inputs changed in Operations 09 and 10. The new responses agreed with one of four labels in the single-letter test and all four with explanations. The aggregate counts stayed the same.
 
-After we clarified which timestamp to use in Operations 03, only the Korean single-letter answer matched. Current single-letter agreement is 53/103 in Korean and 54/103 in English. Both explanation sets match 103/103. The initial results below remain unchanged.
+Run `python3 -B evaluate.py` for the current per-language totals and disagreements. The three summaries cover 103 constrained answers, 103 answers with explanations and 21 follow-up cases, in that order. The table below records December 20 results. Later edits can change agreement.
 
 ## Results on December 20, 2026
 
@@ -22,7 +22,7 @@ The numerator counts exact agreement with the editorial answer. [One scenario pe
 
 The seven discrepancies concerned salary visibility, audit grants, shard distribution, rule and calendar effects, a disk write block, an exception missing from an answer, and a quarter-end screenshot. In two Korean cases the reason recognized insufficient evidence but the final letter was U instead of N. We kept that distinction in the score.
 
-The [second set](holdout.tsv) has one yes, one no and one insufficient-information case per revised note and language. It was written after inspecting the earlier failures. On first use, the Korean response missed the extra evidence supplied by an ID in the matching search response. We clarified what a returned hit establishes and why it cannot prove that a person read the contents. [Current responses](holdout.jsonl) reuse 36 unchanged inputs and include six retests. The first use is the only new-question result. The revised scores describe regression checks. They do not estimate comprehension by readers or accuracy on unseen notes.
+The [second set](holdout.tsv) has one yes, one no and one insufficient-information case per revised note and language. It was written after inspecting the earlier failures. On first use, the Korean response missed the extra evidence supplied by an ID in the matching search response. We clarified what a returned hit establishes and why it cannot prove that a person read the contents. [That retest](https://github.com/Munsik/engineering-notes/blob/4c48bfe47498a5c2ad25afca83e56d52322d1689/labs/editorial-103/reader/transfer/holdout.jsonl) reused 36 unchanged inputs and included six retests. [Current responses](holdout.jsonl) include subsequent revisions. The first use is the only new-question result. The revised scores describe regression checks. They do not estimate comprehension by readers or accuracy on unseen notes.
 
 ## Reproduction
 

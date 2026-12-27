@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from batch import reserve, check
-from project_review import outstanding, CODES
+from project_review import outstanding, CODES, coverage_gaps
 
 
 class BatchTests(unittest.TestCase):
@@ -26,6 +26,16 @@ class BatchTests(unittest.TestCase):
             for bad in ([], ["a", "a"], ["c"]):
                 with self.assertRaises(ValueError):
                     reserve(lock, "rev", bad, {"a", "b"})
+
+    def test_gap_counts_include_missing_and_stale_pairs_once(self):
+        matrix = [dict(slug=s, ko_sha256="ko", en_sha256="en") for s in "abcd"]
+        rows = [dict(pair, **dict.fromkeys(CODES, "E")) for pair in matrix[1:]]
+        rows[0].update(en_sha256="old", V05="P")
+        rows[1].update(V07="P", V09="P")
+        self.assertEqual(list(coverage_gaps(matrix, rows[::-1])), [
+            ("a", "missing", tuple(CODES)), ("b", "stale", tuple(CODES)),
+            ("c", "current", ("V07", "V09")), ("d", "current", ()),
+        ])
 
     def test_review(self):
         with TemporaryDirectory() as tmp:

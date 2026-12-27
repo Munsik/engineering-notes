@@ -6,7 +6,7 @@ import json
 import re
 import sys
 import coverage
-from project_review import outstanding
+from project_review import outstanding, coverage_gaps, CODES
 
 HERE = Path(__file__).parent
 DIR = coverage.REVIEWS / "evidence-103"
@@ -86,7 +86,24 @@ def main():
                 ensure((rec["lang"], rec["slug"]) == (lang, slug), ("response", lang, slug))
     print("103 pairs × 54 criteria", dict(counts))
     print("E = recorded evidence, N = outside scope, P = pending. No automatic editorial approval.")
-    pending = outstanding(matrix, table("project-v1"), DIR)
+    entries = table("project-v1")
+    pending = outstanding(matrix, entries, DIR)
+    gaps = list(coverage_gaps(matrix, entries))
+    ensure({s for s, _, codes in gaps if codes} == pending, "Evidence gap disagreement")
+    by_state = Counter(state for _, state, _ in gaps)
+    per_code = Counter(code for _, _, codes in gaps for code in codes)
+    cells = sum(per_code.values())
+    total = len(matrix) * len(CODES)
+    print(f"Project v1.0: {total-cells}/{total} current E, {cells} unverified "
+          f"({cells-(by_state['missing']+by_state['stale'])*len(CODES)} explicit P on current rows, "
+          f"{by_state['missing']} missing rows, {by_state['stale']} stale rows)")
+    print("Outstanding by code:", {code: per_code[code] for code in CODES})
+    if "--show-pending" in sys.argv:
+        print("slug\tC_pending\tproject_record\tV_unverified")
+        for record, (slug, state, codes) in zip(matrix, gaps, strict=True):
+            open_c = [key for key in ids if record[key] == "P"]
+            if open_c or codes:
+                print(slug, ",".join(open_c) or "-", state, ",".join(codes) or "-", sep="\t")
     print(f"Project v1.0 evidence pending or stale for {len(pending)} pairs")
     if "--require-complete" in sys.argv and (counts["P"] or pending):
         raise SystemExit("DRAFT: unresolved criteria remain")
