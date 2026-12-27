@@ -21,7 +21,7 @@ sidebar:
 :::note[기준]
 Elasticsearch와 Kibana 9.x의 자체 구축과 Elastic Cloud Hosted(ECH)를 다룹니다. 도입부는 가상 사례입니다. 2026년 12월 25일에 [Elasticsearch 9.6.0](https://www.elastic.co/docs/release-notes/elasticsearch) 실험 기록과 공식 문서를 대조했습니다. Elastic은 [이상 탐지](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection)를 Elastic Stack에서, [ML 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)을 자체 구축과 ECH에서 정식 지원(GA)으로 표시합니다.
 
-2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+2026년 12월 27일에는 [11장의 로컬 9.6.0 Trial 기록](https://github.com/Munsik/engineering-notes/blob/bf45b96eea4bedd06b2699f0bae4481dfdf044a3/labs/anomaly-detection/many-jobs/rerun-local/README.md)을 다시 대조했습니다. [12월 18일 환경과 입력](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)은 이전 시험의 기록입니다.
 
 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud)의 구독표에서 머신러닝 절의 Anomaly detection 항목(Single metric and multi-metric 등)은 Platinum과 Enterprise에 표시됩니다. 자체 구축 Platinum은 기존 고객용입니다.
 :::
@@ -88,16 +88,22 @@ GET _ml/anomaly_detectors/<job_id>/_stats
 | `soft_limit` | 공식 경보 문서의 설명은 한도의 60% 초과입니다. 오래 쓰지 않은 모델을 더 적극적으로 정리합니다. 분류 작업에서는 새 분류 예시도 저장하지 않습니다. 반복되면 분할 대상과 최고치를 점검합니다. |
 | `hard_limit` | 새 대상을 모델링하지 못합니다. 한도를 올릴 여력이 있는지 확인하거나 작업 범위를 나눕니다. 데이터 피드만 재시작해도 놓친 대상이 복구된다고 가정하지 마세요. |
 
-별도의 ECH 9.6.0 실험에서 15분 단위로 지연 시간의 평균 상승을 탐지하는 `high_mean` 단일 detector 작업에 `16mb`를 설정했습니다. [두 회차 원본](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)에서 ID가 `-15m`으로 끝나는 작업만 골랐습니다.
+마지막 상태가 `ok`라면 메모리에 여유가 있을까요? [11장의 호스트별 비교](https://github.com/Munsik/engineering-notes/blob/bf45b96eea4bedd06b2699f0bae4481dfdf044a3/labs/anomaly-detection/many-jobs/rerun-local/PLAN.md)에서 저장한 통계를 다시 살펴봤습니다. 앞의 `count` 추정과 달리 호스트마다 `high_mean` 작업 하나로 15분 구간별 지연 시간의 평균 상승을 탐지한 시험입니다.
 
-| 회차 | 처리 건수 | 종료 시점 `model_bytes` | `memory_status` |
-| --- | ---: | ---: | --- |
-| 1 | 4,032 | 27,312,128 | `ok` |
-| 2 | 4,032 | 27,570,176 | `ok` |
+독립된 Linux 환경 두 곳에서 노드 한 대씩 사용했습니다. 각 노드에서 [호스트 50대의 작업](https://github.com/Munsik/engineering-notes/blob/bf45b96eea4bedd06b2699f0bae4481dfdf044a3/labs/anomaly-detection/many-jobs/rerun-local/split.py)을 두 번 실행했습니다. 두 번째에는 순서를 뒤집었습니다. 작업마다 `16mb`를 요청하고 합성 레코드 4,032건을 처리했습니다. 작업 200개를 각각 닫은 뒤 확인한 상태는 모두 `ok`였습니다. 최고치는 마지막 `model_bytes`와 같았고 표시된 한도 16,777,216바이트보다 컸습니다.
 
-두 값의 차이는 258,048바이트입니다. 두 작업 모두 `closed`였고 사용량은 요청한 16 MiB보다 컸습니다. 그런데 당시 통계 요청의 `filter_path`는 모델 크기 통계에서 `model_bytes`와 `memory_status`만 남겼습니다. 따라서 이 응답으로는 실제 적용 한도와 최고치를 확인할 수 없습니다. 실행 중 상태 이력도 없어 한도에 도달했는지, 왜 요청값보다 큰 수치가 나왔는지는 알 수 없습니다.
+| 1회차 호스트 `h46` | 최고치(바이트) | `model_bytes_exceeded` |
+| --- | ---: | ---: |
+| [환경 1](https://github.com/Munsik/engineering-notes/blob/bf45b96eea4bedd06b2699f0bae4481dfdf044a3/labs/anomaly-detection/many-jobs/rerun-local/results/env1/split/stats-unfiltered.json) | 26,906,624 | 0 |
+| [환경 2](https://github.com/Munsik/engineering-notes/blob/bf45b96eea4bedd06b2699f0bae4481dfdf044a3/labs/anomaly-detection/many-jobs/rerun-local/results/env2/split/stats-unfiltered.json) | 25,067,520 | 0 |
 
-[별도 9.6.0 Trial 실험](https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades)에서도 `16mb`를 요청했습니다. 입력 전에는 필터를 풀어도 최고치가 없었습니다. 새 노드 두 곳에서 작업마다 합성 레코드를 두 건씩 보낸 후 닫는 과정을 반복했습니다.
+사전 예상은 편차 1% 이내였습니다. [네 쌍을 비교](https://github.com/Munsik/engineering-notes/blob/bf45b96eea4bedd06b2699f0bae4481dfdf044a3/labs/anomaly-detection/many-jobs/rerun-local/analyze.py)했을 때 같은 호스트의 상대 차이가 가장 큰 사례가 위 표입니다. 둘째 행을 분모로 계산하면 7.34%입니다. 한 번 관측한 최고치로 작업 한도를 정하지 마세요.
+
+[경보 문서](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)에서 `model_bytes_exceeded`는 마지막으로 메모리 할당에 실패했을 때 한도를 넘은 양입니다. 최고치가 한도보다 커도 이 값은 0일 수 있습니다. 이 시험은 마지막 상태가 `ok`가 아니면 멈춥니다. 실행 중 상태 변화나 실패율은 알 수 없습니다.
+
+[12월 18일 ECH 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)은 응답을 필터링해 모델 크기 통계에서 `model_bytes`와 `memory_status`만 남겼습니다. 한도와 최고치가 빠져 있어 이 기록으로는 메모리 여유를 판단할 수 없습니다.
+
+[별도 9.6.0 Trial 시험](https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades)에서는 `count` 작업에 `16mb`를 요청했습니다. 입력 전부터 한도 16,777,216과 최고치가 표시되리라 예상했지만 두 노드에서 모두 예상과 달랐습니다. 새 노드 두 곳에서 같은 초기 조회를 반복하고 작업마다 합성 레코드 두 건을 한 번에 보낸 뒤 작업을 닫았습니다.
 
 | 조회 시점 | 한도 필드의 응답값 | 최고치 |
 | --- | ---: | --- |
