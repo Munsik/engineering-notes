@@ -1,0 +1,422 @@
+path_from_src_content_docs	line	column	scan	match	category	reason
+about/principles.md	45	119	extra	힙	verb	좁히다·막히다·밝히다 등 일반 용언의 활용
+about/principles.md	54	179	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+access/01-roles-and-spaces.md	41	21	6	인덱스	id	기존 절 주소를 보존하는 빈 요소
+access/01-roles-and-spaces.md	77	371	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+access/01-roles-and-spaces.md	99	14	6	인덱스	id	기존 절 주소를 보존하는 빈 요소
+access/01-roles-and-spaces.md	103	13	6	인덱스	id	기존 절 주소를 보존하는 빈 요소
+access/02-dls-fls.md	96	39	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+access/03-audit-log.md	16	89	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+access/03-audit-log.md	44	46	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+access/03-audit-log.md	46	41	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+access/04-api-keys.md	99	201	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+access/05-security-review.md	93	69	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+change/01-change-map.md	64	11	6	대시보드	id	기존 절 주소를 보존하는 빈 요소
+change/02-change-process.md	56	24	extra	롤오버	id	기존 절 주소를 보존하는 빈 요소
+change/02-change-process.md	74	125	6	것입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+change/02-change-process.md	74	421	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+change/02-change-process.md	102	464	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/02-change-process.md	106	11	6	템플릿	id	기존 절 주소를 보존하는 빈 요소
+change/02-change-process.md	120	281	6	것입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+change/03-managed-assets.md	51	103	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+change/03-managed-assets.md	55	11	6	템플릿	id	기존 절 주소를 보존하는 빈 요소
+change/03-managed-assets.md	65	24	6	"매핑"""	id	기존 절 주소를 보존하는 빈 요소
+change/03-managed-assets.md	89	173	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/03-managed-assets.md	89	211	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/03-managed-assets.md	95	239	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/03-managed-assets.md	121	133	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/03-managed-assets.md	131	158	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/04-data-definitions.md	54	18	extra	롤오버	id	기존 절 주소를 보존하는 빈 요소
+change/05-kibana-objects.md	3	43	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/05-kibana-objects.md	39	185	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/05-kibana-objects.md	39	228	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/05-kibana-objects.md	69	102	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/05-kibana-objects.md	110	117	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/06-dashboards-as-code.md	64	53	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/07-cluster-config.md	13	95	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/07-cluster-config.md	29	9	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/07-cluster-config.md	29	118	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/07-cluster-config.md	30	143	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/07-cluster-config.md	42	435	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+change/07-cluster-config.md	43	200	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/07-cluster-config.md	51	24	extra	복제본	id	기존 절 주소를 보존하는 빈 요소
+change/07-cluster-config.md	57	87	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+change/07-cluster-config.md	67	237	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/07-cluster-config.md	75	190	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/08-major-upgrade.md	44	95	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/08-major-upgrade.md	50	192	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+change/08-major-upgrade.md	62	92	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/08-major-upgrade.md	80	151	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+change/08-major-upgrade.md	88	88	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/08-major-upgrade.md	90	11	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/08-major-upgrade.md	159	113	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/08-major-upgrade.md	266	228	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/08-major-upgrade.md	266	433	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+change/09-security-advisory.md	42	125	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+change/10-data-migration.md	3	37	extra	힙	verb	좁히다·막히다·밝히다 등 일반 용언의 활용
+data/01-segments.md	25	277	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+data/01-segments.md	109	189	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+data/01-segments.md	158	89	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+data/01-segments.md	165	27	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+data/02-merge-and-force-merge.md	71	36	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+data/02-merge-and-force-merge.md	136	134	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+data/02-merge-and-force-merge.md	147	22	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+data/03-storage-footprint.md	72	137	extra	매핑하	mapping-verb	필드와 타입 등을 연결하는 동사. 문체 기준 1절
+data/03-storage-footprint.md	107	19	extra	힙	verb	좁히다·막히다·밝히다 등 일반 용언의 활용
+data/03-storage-footprint.md	249	11	6	템플릿	id	기존 절 주소를 보존하는 빈 요소
+data/03-storage-footprint.md	262	83	extra	매핑되	mapping-verb	필드와 타입 등을 연결하는 동사. 문체 기준 1절
+data/03-storage-footprint.md	298	52	extra	매핑하	mapping-verb	필드와 타입 등을 연결하는 동사. 문체 기준 1절
+data/03-storage-footprint.md	332	39	extra	매핑돼	mapping-verb	필드와 타입 등을 연결하는 동사. 문체 기준 1절
+data/04-shards-and-bulk.md	3	99	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+data/04-shards-and-bulk.md	32	33	extra	매핑된	mapping-verb	필드와 타입 등을 연결하는 동사. 문체 기준 1절
+data/04-shards-and-bulk.md	32	70	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+data/04-shards-and-bulk.md	166	264	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+data/04-shards-and-bulk.md	168	11	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+data/04-shards-and-bulk.md	168	162	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+data/04-shards-and-bulk.md	232	14	extra	데이터-스트림	id	기존 절 주소를 보존하는 빈 요소
+data/05-tiers-and-retention.md	280	37	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+data/06-mappings-and-fields.md	27	107	extra	매핑된	mapping-verb	필드와 타입 등을 연결하는 동사. 문체 기준 1절
+data/06-mappings-and-fields.md	32	42	extra	매핑된	mapping-verb	필드와 타입 등을 연결하는 동사. 문체 기준 1절
+data/06-mappings-and-fields.md	33	36	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+data/06-mappings-and-fields.md	119	22	extra	매핑하	mapping-verb	필드와 타입 등을 연결하는 동사. 문체 기준 1절
+data/06-mappings-and-fields.md	152	207	extra	매핑되	mapping-verb	필드와 타입 등을 연결하는 동사. 문체 기준 1절
+data/index.md	49	88	extra	매핑되	mapping-verb	필드와 타입 등을 연결하는 동사. 문체 기준 1절
+detection/01-trustworthy-alerting.md	231	247	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+detection/01-trustworthy-alerting.md	231	263	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+detection/01-trustworthy-alerting.md	231	336	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+detection/02-universal-alerting.md	16	173	6	것입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+detection/02-universal-alerting.md	198	290	6	것입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+detection/02-universal-alerting.md	239	639	6	것입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+detection/02-universal-alerting.md	352	348	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+detection/02-universal-alerting.md	352	414	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+detection/03-silencing.md	105	114	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+detection/03-silencing.md	318	171	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+detection/index.md	40	116	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+ingest/01-choose-collector.md	3	65	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/01-choose-collector.md	42	107	extra	힙	verb	좁히다·막히다·밝히다 등 일반 용언의 활용
+ingest/01-choose-collector.md	86	20	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/01-choose-collector.md	165	30	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/01-choose-collector.md	169	66	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/01-choose-collector.md	171	208	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/01-choose-collector.md	171	243	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/02-where-to-parse.md	90	49	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+ingest/02-where-to-parse.md	131	211	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+ingest/03-no-gap-ingest.md	172	169	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+ingest/03-no-gap-ingest.md	322	160	6	것입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+ingest/03-no-gap-ingest.md	363	11	extra	순차-업그레이드	id	기존 절 주소를 보존하는 빈 요소
+ingest/03-no-gap-ingest.md	439	582	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/03-no-gap-ingest.md	441	236	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/03-no-gap-ingest.md	441	252	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/03-no-gap-ingest.md	441	274	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/03-no-gap-ingest.md	441	310	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/04-syslog-udp.md	93	30	extra	매핑하	mapping-verb	필드와 타입 등을 연결하는 동사. 문체 기준 1절
+ingest/04-syslog-udp.md	195	109	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+ingest/05-count-reconciliation.md	121	33	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/05-count-reconciliation.md	135	47	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/05-count-reconciliation.md	186	418	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/05-count-reconciliation.md	192	61	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+ingest/05-count-reconciliation.md	199	87	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/05-count-reconciliation.md	231	105	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/05-count-reconciliation.md	402	391	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/05-count-reconciliation.md	402	439	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/05-count-reconciliation.md	417	58	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/06-flow-dashboard.md	220	142	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+ingest/06-flow-dashboard.md	224	135	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+ingest/06-flow-dashboard.md	255	120	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/06-flow-dashboard.md	291	41	6	것입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+ingest/07-collector-sizing.md	81	11	6	파이프라인	id	기존 절 주소를 보존하는 빈 요소
+ingest/07-collector-sizing.md	97	11	extra	영속-큐	id	기존 절 주소를 보존하는 빈 요소
+ingest/07-collector-sizing.md	147	90	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/07-collector-sizing.md	147	134	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/07-collector-sizing.md	147	209	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ingest/08-fleet-at-scale.md	28	151	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+ml/anomaly-detection/01-job-design.md	89	136	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+ml/anomaly-detection/01-job-design.md	192	135	6	것입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+ml/anomaly-detection/04-reading-results.md	52	45	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+ml/anomaly-detection/06-operations.md	13	125	extra	힙	verb	좁히다·막히다·밝히다 등 일반 용언의 활용
+ml/anomaly-detection/06-operations.md	77	165	extra	힙	verb	좁히다·막히다·밝히다 등 일반 용언의 활용
+ml/anomaly-detection/06-operations.md	161	137	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+ml/anomaly-detection/06-operations.md	224	127	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+ml/anomaly-detection/06-operations.md	250	95	extra	힙	verb	좁히다·막히다·밝히다 등 일반 용언의 활용
+ml/anomaly-detection/06-operations.md	253	121	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+ml/anomaly-detection/06-operations.md	253	185	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+ml/anomaly-detection/06-operations.md	311	157	6	지도	map	위도와 경도를 표시하는 실제 지도
+ml/anomaly-detection/08-hands-on-lab.md	100	249	6	것입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+ml/anomaly-detection/08-hands-on-lab.md	156	39	extra	힙	verb	좁히다·막히다·밝히다 등 일반 용언의 활용
+ml/anomaly-detection/09-manufacturing-aiops.md	228	347	extra	힙	verb	좁히다·막히다·밝히다 등 일반 용언의 활용
+ml/anomaly-detection/09-manufacturing-aiops.md	1281	10	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+ml/anomaly-detection/09-manufacturing-aiops.md	1281	89	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+ml/anomaly-detection/09-manufacturing-aiops.md	1284	272	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+ml/anomaly-detection/09-manufacturing-aiops.md	1402	66	extra	매핑되	mapping-verb	필드와 타입 등을 연결하는 동사. 문체 기준 1절
+ml/anomaly-detection/09-manufacturing-aiops.md	1953	101	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+ml/anomaly-detection/11-many-jobs.md	13	151	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+ml/anomaly-detection/11-many-jobs.md	81	187	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+ml/anomaly-detection/11-many-jobs.md	104	147	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+ml/anomaly-detection/11-many-jobs.md	158	49	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+operations/01-daily-checks.md	35	11	extra	힙	id	기존 절 주소를 보존하는 빈 요소
+operations/01-daily-checks.md	102	121	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/01-daily-checks.md	107	298	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/01-daily-checks.md	108	160	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+operations/01-daily-checks.md	109	192	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+operations/02-red-yellow.md	13	54	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	13	85	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	25	91	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	32	63	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	34	13	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	39	20	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	41	27	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	41	144	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	43	227	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	51	23	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	54	32	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	58	80	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	58	111	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	80	16	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	110	39	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	117	15	6	사본	id	기존 절 주소를 보존하는 빈 요소
+operations/02-red-yellow.md	119	15	6	사본	id	기존 절 주소를 보존하는 빈 요소
+operations/02-red-yellow.md	121	9	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	123	35	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	127	151	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	127	271	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	131	76	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	131	277	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	140	26	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	140	77	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/02-red-yellow.md	147	32	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/03-node-failure-triage.md	71	11	extra	힙	id	기존 절 주소를 보존하는 빈 요소
+operations/03-node-failure-triage.md	85	19	extra	힙	id	기존 절 주소를 보존하는 빈 요소
+operations/04-disk-full.md	32	128	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+operations/04-disk-full.md	72	271	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/04-disk-full.md	83	243	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+operations/04-disk-full.md	84	170	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/05-slow-cluster.md	101	449	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/06-expensive-queries.md	89	114	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+operations/07-unstable-cluster.md	88	259	extra	매핑하	mapping-verb	필드와 타입 등을 연결하는 동사. 문체 기준 1절
+operations/07-unstable-cluster.md	125	211	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+operations/08-recoverability.md	3	27	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	13	98	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	13	129	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	31	33	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	32	21	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	38	189	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	38	219	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	42	11	extra	복제본	id	기존 절 주소를 보존하는 빈 요소
+operations/08-recoverability.md	46	116	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	46	244	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	50	50	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	58	58	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	146	27	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	158	21	6	사본	id	기존 절 주소를 보존하는 빈 요소
+operations/08-recoverability.md	160	16	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	164	187	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	166	30	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	166	63	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	166	117	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	187	94	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	193	94	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/08-recoverability.md	201	29	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/09-offline-diagnostics.md	36	68	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/09-offline-diagnostics.md	46	110	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/09-offline-diagnostics.md	72	199	6	것입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+operations/09-offline-diagnostics.md	113	11	extra	복제본	id	기존 절 주소를 보존하는 빈 요소
+operations/10-incident-runbook.md	107	203	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+operations/10-incident-runbook.md	110	27	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/10-incident-runbook.md	114	284	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/10-incident-runbook.md	114	346	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+operations/10-incident-runbook.md	118	118	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+operations/index.md	23	76	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+search/01-query-languages.md	188	106	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+search/01-query-languages.md	190	251	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+search/01-query-languages.md	228	38	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+search/02-query-dsl.md	64	32	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+search/02-query-dsl.md	81	106	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+search/02-query-dsl.md	439	57	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+search/04-korean-analysis.md	385	89	extra	힙	verb	좁히다·막히다·밝히다 등 일반 용언의 활용
+search/04-korean-analysis.md	413	179	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+search/04-korean-analysis.md	436	138	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+search/06-retrieval-layer.md	69	13	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+search/06-retrieval-layer.md	216	111	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+search/07-context-assembly.md	58	115	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+search/07-context-assembly.md	106	19	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+search/08-model-dependency.md	144	302	extra	힙	verb	좁히다·막히다·밝히다 등 일반 용언의 활용
+search/09-agents-in-production.md	45	90	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+search/09-agents-in-production.md	189	80	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+search/09-agents-in-production.md	226	69	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+search/10-rag-evaluation.md	177	67	6	것입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+search/10-rag-evaluation.md	239	90	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+search/10-rag-evaluation.md	350	35	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+search/10-rag-evaluation.md	391	111	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+search/11-agent-traces.md	198	17	6	대시보드	id	기존 절 주소를 보존하는 빈 요소
+search/12-context-metrics.md	133	198	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+search/12-context-metrics.md	150	24	extra	재정렬	id	기존 절 주소를 보존하는 빈 요소
+security/agents/01-agent-scope.md	33	166	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/agents/01-agent-scope.md	67	62	extra	힙	verb	좁히다·막히다·밝히다 등 일반 용언의 활용
+security/agents/01-agent-scope.md	75	131	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/agents/01-agent-scope.md	99	47	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+security/agents/02-document-boundary.md	21	51	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/agents/02-document-boundary.md	43	4	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/agents/02-document-boundary.md	66	90	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/agents/02-document-boundary.md	74	131	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/agents/02-document-boundary.md	92	13	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/agents/02-document-boundary.md	94	49	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/agents/02-document-boundary.md	96	53	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/agents/02-document-boundary.md	96	111	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+security/agents/02-document-boundary.md	98	19	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/agents/02-document-boundary.md	110	110	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/agents/03-approval-drift.md	39	29	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/agents/03-approval-drift.md	112	103	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/agents/04-delegation-chain.md	39	25	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/agents/04-delegation-chain.md	113	101	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/agents/06-agent-stop.md	39	29	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/agents/06-agent-stop.md	39	112	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/architecture/01-control-placement.md	149	35	extra	힙	verb	좁히다·막히다·밝히다 등 일반 용언의 활용
+security/architecture/01-control-placement.md	189	124	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/03-network-boundary.md	33	91	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+security/architecture/03-network-boundary.md	109	49	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/03-network-boundary.md	111	90	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/04-outage-policy.md	29	114	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	29	170	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	29	239	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	29	255	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	29	419	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	33	56	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	33	70	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	42	54	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	43	58	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	44	58	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	45	6	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	45	61	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	46	58	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	47	55	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	48	58	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	58	40	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	66	91	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	66	128	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	68	59	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	84	40	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	87	40	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	89	7	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	89	62	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	89	101	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	102	13	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	104	21	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	107	36	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	111	64	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	111	107	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	111	152	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/04-outage-policy.md	113	85	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/architecture/05-intervene.md	33	53	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/architecture/05-intervene.md	33	150	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/architecture/06-restore-test.md	3	83	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	33	147	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	33	315	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	39	46	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	39	64	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/architecture/06-restore-test.md	39	117	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	39	137	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/architecture/06-restore-test.md	39	156	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	39	181	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	65	123	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/architecture/06-restore-test.md	75	62	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	108	23	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	110	40	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	112	13	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	119	133	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+security/architecture/06-restore-test.md	130	71	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	132	6	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	132	59	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	146	11	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	151	25	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	151	64	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/architecture/06-restore-test.md	175	85	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/assurance/01-enforcement-proof.md	107	32	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+security/assurance/01-enforcement-proof.md	114	36	6	것입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/assurance/02-log-receipts.md	3	84	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+security/assurance/02-log-receipts.md	37	58	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/assurance/02-log-receipts.md	79	29	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/assurance/02-log-receipts.md	119	88	6	것입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/assurance/03-denominator.md	3	48	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/data-loss/01-read-vs-send.md	29	430	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/01-read-vs-send.md	49	11	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/01-read-vs-send.md	57	21	6	사본	id	기존 절 주소를 보존하는 빈 요소
+security/data-loss/01-read-vs-send.md	59	15	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/01-read-vs-send.md	71	69	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/01-read-vs-send.md	75	46	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/01-read-vs-send.md	80	18	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/01-read-vs-send.md	82	35	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/01-read-vs-send.md	106	41	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/03-changed-file.md	29	338	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/03-changed-file.md	72	42	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/03-changed-file.md	75	30	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/03-changed-file.md	79	12	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/03-changed-file.md	81	23	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/03-changed-file.md	89	25	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/03-changed-file.md	95	30	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/03-changed-file.md	95	64	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/03-changed-file.md	95	75	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+security/data-loss/04-receipt-evidence.md	62	27	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/04-receipt-evidence.md	118	31	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/04-receipt-evidence.md	134	73	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	3	30	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	29	75	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	29	132	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	29	297	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	29	420	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	29	1045	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	31	15	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	33	50	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	33	77	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	33	95	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	42	28	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	42	41	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	43	27	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	43	38	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	44	28	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	44	39	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	45	30	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	45	41	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	46	29	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	46	40	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	47	32	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	47	43	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	48	31	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	48	44	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	56	25	6	사본	id	기존 절 주소를 보존하는 빈 요소
+security/data-loss/06-existing-copies.md	58	19	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	60	42	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	65	6	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	68	55	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	68	74	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	77	23	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	79	64	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	79	85	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	81	15	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	81	68	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	83	31	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	83	52	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	89	18	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	90	26	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	91	28	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	99	7	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/06-existing-copies.md	107	90	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/data-loss/index.md	20	77	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security/identity/01-account-cutoff.md	79	112	6	지도	particle	어미 또는 조사. 통지·공지 등 뒤에 붙은 도 포함
+security/identity/03-combined-roles.md	58	61	6	뜻입니다	ending	관측값이나 조건을 풀이한 개별 종결 표현
+security/identity/04-service-owner.md	3	44	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/identity/04-service-owner.md	44	5	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/identity/04-service-owner.md	95	55	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/identity/04-service-owner.md	97	17	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/identity/index.md	18	80	6	증명	credential	자격 증명 또는 대체 증명 등 권한 확인에 쓰는 자료
+security/index.md	36	17	6	매핑이	technique	ATT&CK 기법과 행위의 관계. 보안 문체 기준
+security-detection/01-what-to-detect.md	265	17	6	매핑과	technique	ATT&CK 기법과 행위의 관계. 보안 문체 기준
+security-detection/02-path-length.md	93	71	6	사본	copy	복사본의 일부. 일반 복사 또는 primary까지 포함하는 개념
+security-detection/06-technique-evidence.md	2	22	6	매핑이	technique	ATT&CK 기법과 행위의 관계. 보안 문체 기준
+security-detection/06-technique-evidence.md	14	28	6	매핑이	technique	ATT&CK 기법과 행위의 관계. 보안 문체 기준
+security-detection/06-technique-evidence.md	29	864	6	매핑	technique	ATT&CK 기법과 행위의 관계. 보안 문체 기준
+security-detection/06-technique-evidence.md	33	8	6	매핑은	technique	ATT&CK 기법과 행위의 관계. 보안 문체 기준
+security-detection/06-technique-evidence.md	61	3	6	매핑	technique	ATT&CK 기법과 행위의 관계. 보안 문체 기준
+security-detection/06-technique-evidence.md	65	1	6	매핑은	technique	ATT&CK 기법과 행위의 관계. 보안 문체 기준
+security-detection/06-technique-evidence.md	96	24	6	매핑이	technique	ATT&CK 기법과 행위의 관계. 보안 문체 기준
+security-detection/06-technique-evidence.md	106	174	6	매핑을	technique	ATT&CK 기법과 행위의 관계. 보안 문체 기준
+security-detection/index.md	20	21	6	매핑이	technique	ATT&CK 기법과 행위의 관계. 보안 문체 기준
