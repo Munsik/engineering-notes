@@ -17,8 +17,8 @@ ERROR 또는 503을 찾는 검색에 결제 서비스 필터를 추가했더니 
 :::
 
 :::note[기준]
-- 2026년 12월 25일에 확인한 구독표에서 Query DSL은 [자체 관리형](https://www.elastic.co/subscriptions)의 Basic부터, [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud)의 Standard부터 사용할 수 있습니다. 실험 A~G는 로컬 9.5.7 Basic, I와 J는 Elastic Cloud Hosted(ECH) 9.5.5에서 진행했습니다. 9.6.0의 문서 ID 비교는 실험별로 Basic과 Trial을 구분했습니다. Serverless는 시험하지 않았습니다.
-- 실험 A~G는 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. A~D와 G는 합성 로그 100만 건(`lab-logs`, primary 1개, force merge 후 segment 1개), E는 숫자 ID 100만 건, F는 같은 로그 생성기로 만든 30만 건을 사용했습니다. 단일 노드라 절대 시간보다 cache 통계와 결과 건수에 의미가 있습니다. 실험 코드와 결과는 [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl)에 있습니다.
+- 2026년 12월 25일에 확인한 구독표에서 Query DSL은 [자체 관리형](https://www.elastic.co/subscriptions)의 Basic부터, [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud)의 Standard부터 사용할 수 있습니다. 실험 A~G는 로컬 9.5.7 Basic, I와 J는 Elastic Cloud Hosted(ECH) 9.5.5에서 진행했고 I·J의 실행 코드는 보관하지 않았습니다. 9.6.0의 문서 ID 비교는 실험별로 Basic과 Trial을 구분했습니다. Serverless는 시험하지 않았습니다.
+- 실험 A~G는 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. A~D와 G는 합성 로그 100만 건(`lab-logs`, primary 1개, force merge 후 segment 1개), E는 숫자 ID 100만 건, F는 같은 로그 생성기로 만든 30만 건을 사용했습니다. 단일 노드라 절대 시간보다 cache 통계와 결과 건수에 의미가 있습니다. 회차는 같은 노드에서 이어서 반복한 것이고, 결과 파일에는 중앙값과 응답 일부만 있으며 개별 응답과 시간 표본은 없습니다. 실험 코드와 결과는 [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl)에 있습니다.
 - 비용이 큰 query 유형(큰 terms 집계, 깊은 페이지, 앞이 열린 wildcard, script)과 보호 설정은 [운영 06](../../operations/06-expensive-queries/)에서 다뤘습니다.
 - [Dev Tools 예제](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/console/02-query-dsl.console)는 실습 전용 환경에서 실행하세요. 첫 검색에는 시간 조건이 있어 아래 전체 기간 집계와 건수가 다를 수 있습니다.
 :::
@@ -202,7 +202,7 @@ GET lab-map-dynamic/_count
 GET lab-map-dynamic/_mapping/field/host.*
 ```
 
-첫 요청은 0건, 두 번째는 1,499건입니다. 세 번째 응답에서 `host.ip`의 타입과 하위 필드도 확인하세요.
+실험 F의 30만 건에서는 첫 요청이 0건, 두 번째가 1,499건이었습니다. 세 번째 응답에서 `host.ip`의 타입과 하위 필드도 확인하세요.
 
 | 항목 | dynamic 기본 | 명시 mapping | logs data stream 기본 |
 | --- | --- | --- | --- |
@@ -220,7 +220,7 @@ GET lab-map-dynamic/_mapping/field/host.*
 
 저장 크기는 primary shard의 `store_bytes`를 1,000,000으로 나눠 MB 단위로 반올림했습니다. `_field_caps`에서는 이름이 밑줄로 시작하지 않는 필드만 셌습니다. `message`는 세 곳 모두 `text`로 보고됩니다. 실제 매핑 타입은 `GET <index>/_mapping/field/message`로 확인하세요.
 
-1. 기본 동적 매핑에서 날짜나 숫자로 감지되지 않은 문자열은 두 필드로 들어갑니다. `text`와 `.keyword`(`ignore_above` 256)입니다([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). 동적 매핑의 저장 크기는 명시 매핑보다 24.4% 컸습니다. 원본 바이트 수의 차이 25,171,202를 명시 매핑의 103,213,820으로 나눴습니다. 여러 필드의 타입도 함께 바뀌어 이 차이를 다중 필드 하나로 설명할 수 없습니다.
+1. 기본 동적 매핑에서 날짜나 숫자로 감지되지 않은 문자열은 두 필드로 들어갑니다. `text`와 `.keyword`(`ignore_above` 256)입니다([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). 9.5.7에서 한 번 잰 동적 매핑의 저장 크기는 명시 매핑보다 24.4% 컸습니다. 원본 바이트 수의 차이 25,171,202를 명시 매핑의 103,213,820으로 나눴습니다. 여러 필드의 타입도 함께 바뀌어 이 차이를 다중 필드 하나로 설명할 수 없습니다.
    - `host.name`에 `term`을 쓰면 0건입니다. standard analyzer가 `host`, `00007`로 나눠 저장했기 때문입니다. `host.name.keyword`를 써야 맞습니다.
    - IP는 `ip`로 잡히지 않아 CIDR 조회를 할 수 없습니다.
    - 256자를 넘는 값은 `.keyword`에 들어가지 않아 정확히 일치하는 검색에서 빠집니다.
@@ -345,7 +345,7 @@ Elasticsearch에는 검색 cache가 두 가지 있습니다.
 
 ([Shard request cache](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache))
 
-[실험 B](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_b.json)에서는 각 조건을 회차마다 20번씩 조회했습니다. 아래 수치는 1회차와 2회차의 캐시 카운터 증가분입니다. 두 요청 모두 서비스별 집계를 포함했습니다. 한쪽은 문서도 최대 10건 요청했고 다른 쪽은 집계만 요청했습니다.
+[실험 B](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_b.json)에서는 각 조건을 회차마다 20번씩 조회했습니다. 아래 수치는 1회차와 2회차의 캐시 카운터 증가분입니다. 요청 캐시는 모든 조건에서 미적중도 0이어서 조회 자체가 없었습니다. 두 요청 모두 서비스별 집계를 포함했습니다. 한쪽은 문서도 최대 10건 요청했고 다른 쪽은 집계만 요청했습니다.
 
 | 범위(`gte`, `lte`) | 쿼리 캐시 적중(`size: 10`) | 미적중(`size: 10`) | 요청 캐시 적중(`size: 0`) |
 | --- | --- | --- | --- |
