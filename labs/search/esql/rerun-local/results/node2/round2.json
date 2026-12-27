@@ -1,0 +1,235 @@
+[
+ {
+  "expect": "결과는 각 요청 위 주석에 적었습니다. 마지막 요청으로 index를 지웁니다.",
+  "method": "PUT",
+  "path": "notes-96-esql-rt",
+  "body": {
+   "mappings": {
+    "properties": {
+     "message": {
+      "type": "text"
+     },
+     "svc": {
+      "type": "keyword"
+     }
+    }
+   }
+  },
+  "status": 200,
+  "response": "{\"acknowledged\":true,\"shards_acknowledged\":true,\"index\":\"notes-96-esql-rt\"}"
+ },
+ {
+  "expect": "",
+  "method": "POST",
+  "path": "notes-96-esql-rt/_doc?refresh=true",
+  "body": {
+   "message": "connection pool exhausted",
+   "svc": "a"
+  },
+  "status": 201,
+  "response": "{\"_index\":\"notes-96-esql-rt\",\"_id\":\"1aZstqIBnhr-RMer_Dz2\",\"_version\":1,\"result\":\"created\",\"forced_refresh\":true,\"_shards\":{\"total\":2,\"successful\":1,\"failed\":0},\"_seq_no\":0,\"_primary_term\":1}"
+ },
+ {
+  "expect": "오류: indexed field를 대상으로 한 MATCH는 STATS 뒤에 쓸 수 없음",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | STATS c = COUNT(*) BY message | WHERE MATCH(message, \"pool\")"
+  },
+  "status": 400,
+  "response": "{\"error\":{\"root_cause\":[{\"type\":\"verification_exception\",\"reason\":\"Found 1 problem\\nline 1:57: [MATCH] function cannot be used after STATS when it targets an indexed field\"}],\"type\":\"verification_exception\",\"reason\":\"Found 1 problem\\nline 1:57: [MATCH] function cannot be used after STATS when it targets an indexed field\"},\"status\":400}"
+ },
+ {
+  "expect": "같은 오류",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | STATS c = COUNT(*) BY message | EVAL t = TO_TEXT(message) | WHERE MATCH(t, \"pool\")"
+  },
+  "status": 400,
+  "response": "{\"error\":{\"root_cause\":[{\"type\":\"verification_exception\",\"reason\":\"Found 1 problem\\nline 1:85: [MATCH] function cannot be used after STATS when it targets an indexed field\"}],\"type\":\"verification_exception\",\"reason\":\"Found 1 problem\\nline 1:85: [MATCH] function cannot be used after STATS when it targets an indexed field\"},\"status\":400}"
+ },
+ {
+  "expect": "1건: STATS에서 만든 text 열은 STATS 뒤에서도 찾을 수 있음",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | STATS c = COUNT(*) BY svc, m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH(m, \"pool\")"
+  },
+  "status": 200,
+  "response": "       c       |      svc      |             m             \n---------------+---------------+---------------------------\n1              |a              |connection pool exhausted a\n"
+ },
+ {
+  "expect": "0건: CONCAT 결과는 keyword라 값 전체가 같아야 맞음",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | EVAL m = CONCAT(message, \" \", svc) | WHERE MATCH(m, \"pool\") | STATS c = COUNT(*)"
+  },
+  "status": 200,
+  "response": "       c       \n---------------\n0              \n"
+ },
+ {
+  "expect": "1건: 값 전체로 찾으면 맞음",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | EVAL m = CONCAT(message, \" \", svc) | WHERE MATCH(m, \"connection pool exhausted a\") | STATS c = COUNT(*)"
+  },
+  "status": 200,
+  "response": "       c       \n---------------\n1              \n"
+ },
+ {
+  "expect": "1건: TO_TEXT로 text로 바꾸면 단어 하나로 찾음",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH(m, \"pool\") | STATS c = COUNT(*)"
+  },
+  "status": 200,
+  "response": "       c       \n---------------\n1              \n"
+ },
+ {
+  "expect": "오류: LIMIT 뒤의 indexed field",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | LIMIT 5 | WHERE MATCH(message, \"pool\") | STATS c = COUNT(*)"
+  },
+  "status": 400,
+  "response": "{\"error\":{\"root_cause\":[{\"type\":\"verification_exception\",\"reason\":\"Found 1 problem\\nline 1:35: [MATCH] function cannot be used after LIMIT when it targets an indexed field\"}],\"type\":\"verification_exception\",\"reason\":\"Found 1 problem\\nline 1:35: [MATCH] function cannot be used after LIMIT when it targets an indexed field\"},\"status\":400}"
+ },
+ {
+  "expect": "1건: LIMIT 뒤에서 만든 text 열",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | LIMIT 5 | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH(m, \"pool\") | STATS c = COUNT(*)"
+  },
+  "status": 200,
+  "response": "       c       \n---------------\n1              \n"
+ },
+ {
+  "expect": "1건: MATCH_PHRASE는 순서가 맞는 구에 맞음",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH_PHRASE(m, \"pool exhausted\") | STATS c = COUNT(*)"
+  },
+  "status": 200,
+  "response": "       c       \n---------------\n1              \n"
+ },
+ {
+  "expect": "0건: 순서가 바뀐 구",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH_PHRASE(m, \"exhausted pool\") | STATS c = COUNT(*)"
+  },
+  "status": 200,
+  "response": "       c       \n---------------\n0              \n"
+ },
+ {
+  "expect": "1건: 기본 operator OR",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH(m, \"pool missing\") | STATS c = COUNT(*)"
+  },
+  "status": 200,
+  "response": "       c       \n---------------\n1              \n"
+ },
+ {
+  "expect": "0건: operator AND",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH(m, \"pool missing\", {\"operator\":\"AND\"}) | STATS c = COUNT(*)"
+  },
+  "status": 200,
+  "response": "       c       \n---------------\n0              \n"
+ },
+ {
+  "expect": "1건: fuzziness 1이면 pol이 pool에 맞음",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH(m, \"pol\", {\"fuzziness\":1}) | STATS c = COUNT(*)"
+  },
+  "status": 200,
+  "response": "       c       \n---------------\n1              \n"
+ },
+ {
+  "expect": "_score 3.0: 맞은 query term마다 boost 1.0",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt METADATA _score | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH(m, \"pool exhausted pool\") | KEEP _score"
+  },
+  "status": 200,
+  "response": "    _score     \n---------------\n3.0            \n"
+ },
+ {
+  "expect": "1건: english analyzer가 Pools를 pool로 바꿈",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | EVAL s = TO_TEXT(CONCAT(message, \" Pools\"), {\"analyzer\":\"english\"}) | WHERE MATCH(s, \"pool\") | STATS c = COUNT(*)"
+  },
+  "status": 200,
+  "response": "       c       \n---------------\n1              \n"
+ },
+ {
+  "expect": "0건: whitespace analyzer는 소문자로 바꾸지 않음",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | EVAL w = TO_TEXT(CONCAT(message, \" Pools\"), {\"analyzer\":\"whitespace\"}) | WHERE MATCH(w, \"pools\") | STATS c = COUNT(*)"
+  },
+  "status": 200,
+  "response": "       c       \n---------------\n0              \n"
+ },
+ {
+  "expect": "오류(400): mapping된 필드에는 TO_TEXT의 analyzer option을 줄 수 없음",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | EVAL s = TO_TEXT(message, {\"analyzer\":\"english\"}) | KEEP s"
+  },
+  "status": 400,
+  "response": "{\"error\":{\"root_cause\":[{\"type\":\"verification_exception\",\"reason\":\"Found 1 problem\\nline 1:34: [analyzer] option is not supported for [TO_TEXT] on index-mapped field [message]: it would require re-analyzing values row by row rather than searching the index, likely a major and unintended performance degradation\"}],\"type\":\"verification_exception\",\"reason\":\"Found 1 problem\\nline 1:34: [analyzer] option is not supported for [TO_TEXT] on index-mapped field [message]: it would require re-analyzing values row by row rather than searching the index, likely a major and unintended performance degradation\"},\"status\":400}"
+ },
+ {
+  "expect": "",
+  "method": "DELETE",
+  "path": "notes-96-esql-rt",
+  "body": null,
+  "status": 200,
+  "response": "{\"acknowledged\":true}"
+ },
+ {
+  "expect": "control english",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | EVAL s = TO_TEXT(\"Pools\", {\"analyzer\":\"english\"}) | WHERE MATCH(s, \"pool\") | STATS c = COUNT(*)"
+  },
+  "status": 200,
+  "response": "       c       \n---------------\n0              \n"
+ },
+ {
+  "expect": "control standard",
+  "method": "POST",
+  "path": "_query?format=txt",
+  "body": {
+   "query": "FROM notes-96-esql-rt | EVAL s = TO_TEXT(\"Pools\", {\"analyzer\":\"standard\"}) | WHERE MATCH(s, \"pool\") | STATS c = COUNT(*)"
+  },
+  "status": 200,
+  "response": "       c       \n---------------\n0              \n"
+ },
+ {
+  "method": "DELETE",
+  "path": "notes-96-esql-rt",
+  "status": 200
+ }
+]

@@ -1,0 +1,2525 @@
+[
+ {
+  "at": "2026-12-27T07:34:39Z",
+  "method": "GET",
+  "path": "",
+  "status": 200,
+  "body": null,
+  "response": {
+   "name": "906e51a964a7",
+   "cluster_name": "docker-cluster",
+   "cluster_uuid": "w-NxPnt4TtahCLWJM8Tm1g",
+   "version": {
+    "number": "9.6.0",
+    "build_flavor": "default",
+    "build_type": "docker",
+    "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+    "build_date": "2026-12-01T21:35:14.664057884Z",
+    "build_snapshot": false,
+    "lucene_version": "10.5.2",
+    "minimum_wire_compatibility_version": "8.19.0",
+    "minimum_index_compatibility_version": "8.0.0"
+   },
+   "tagline": "You Know, for Search"
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:39Z",
+  "method": "GET",
+  "path": "_license",
+  "status": 200,
+  "body": null,
+  "response": {
+   "license": {
+    "status": "active",
+    "uid": "f1d94d36-4043-4bf4-9f8f-f62cef8b7947",
+    "type": "trial",
+    "issue_date": "2026-12-27T07:34:35.600Z",
+    "issue_date_in_millis": 1798356875600,
+    "expiry_date": "2027-01-26T07:34:35.600Z",
+    "expiry_date_in_millis": 1800948875600,
+    "max_nodes": 1000,
+    "max_resource_units": null,
+    "issued_to": "docker-cluster",
+    "issuer": "elasticsearch",
+    "start_date_in_millis": -1
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:39Z",
+  "method": "GET",
+  "path": "_nodes/os,jvm",
+  "status": 200,
+  "body": null,
+  "response": {
+   "_nodes": {
+    "total": 1,
+    "successful": 1,
+    "failed": 0
+   },
+   "cluster_name": "docker-cluster",
+   "nodes": {
+    "jJkIjMoGRWyAHIy-fODz9g": {
+     "name": "906e51a964a7",
+     "transport_address": "172.17.0.2:9300",
+     "host": "172.17.0.2",
+     "ip": "172.17.0.2",
+     "version": "9.6.0",
+     "transport_version": 9610006,
+     "index_version": 9127000,
+     "component_versions": {
+      "api_key_version": 8150099,
+      "ml_config_version": 12000099,
+      "transform_config_version": 10000099
+     },
+     "build_flavor": "default",
+     "build_type": "docker",
+     "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+     "roles": [
+      "data",
+      "data_cold",
+      "data_content",
+      "data_frozen",
+      "data_hot",
+      "data_warm",
+      "ingest",
+      "master",
+      "ml",
+      "remote_cluster_client",
+      "transform"
+     ],
+     "attributes": {
+      "ml.max_jvm_size": "1073741824",
+      "ml.config_version": "12.0.0",
+      "xpack.installed": "true",
+      "transform.config_version": "10.0.0",
+      "ml.machine_memory": "2147483648",
+      "ml.allocated_processors": "2",
+      "ml.allocated_processors_double": "2.0"
+     },
+     "os": {
+      "refresh_interval_in_millis": 1000,
+      "name": "Linux",
+      "pretty_name": "Red Hat Enterprise Linux 9.9 (Plow)",
+      "arch": "aarch64",
+      "version": "6.6.119-0-virt",
+      "available_processors": 2,
+      "allocated_processors": 2
+     },
+     "jvm": {
+      "pid": 53,
+      "version": "27.0.1.1",
+      "vm_name": "OpenJDK 64-Bit Server VM",
+      "vm_version": "27.0.1.1+4-22",
+      "vm_vendor": "Oracle Corporation",
+      "using_bundled_jdk": true,
+      "start_time_in_millis": 1798356866187,
+      "mem": {
+       "heap_init_in_bytes": 1073741824,
+       "heap_max_in_bytes": 1073741824,
+       "non_heap_init_in_bytes": 7667712,
+       "non_heap_max_in_bytes": 0,
+       "direct_max_in_bytes": 536870912
+      },
+      "gc_collectors": [
+       "G1 Young Generation",
+       "G1 Concurrent GC",
+       "G1 Old Generation"
+      ],
+      "memory_pools": [
+       "CodeHeap 'non-nmethods'",
+       "Metaspace",
+       "CodeHeap 'profiled nmethods'",
+       "Compressed Class Space",
+       "G1 Eden Space",
+       "G1 Old Gen",
+       "G1 Survivor Space",
+       "CodeHeap 'non-profiled nmethods'"
+      ],
+      "using_compressed_ordinary_object_pointers": "true",
+      "input_arguments": [
+       "-Des.networkaddress.cache.ttl=60",
+       "-Des.networkaddress.cache.negative.ttl=10",
+       "-XX:+AlwaysPreTouch",
+       "-Xss1m",
+       "-Djava.awt.headless=true",
+       "-Dfile.encoding=UTF-8",
+       "-Djna.nosys=true",
+       "-XX:-OmitStackTraceInFastThrow",
+       "-Dio.netty.noUnsafe=true",
+       "-Dio.netty.noKeySetOptimization=true",
+       "-Dio.netty.recycler.maxCapacityPerThread=0",
+       "--add-opens=org.apache.lucene.core/org.apache.lucene.codecs.lucene99=org.elasticsearch.server",
+       "--add-opens=org.apache.lucene.core/org.apache.lucene.codecs.hnsw=org.elasticsearch.server",
+       "--add-opens=org.apache.lucene.core/org.apache.lucene.internal.vectorization=org.elasticsearch.server",
+       "-Dlog4j.shutdownHookEnabled=false",
+       "-Dlog4j2.disable.jmx=true",
+       "-Dlog4j2.formatMsgNoLookups=true",
+       "-Djava.locale.providers=CLDR",
+       "-Dorg.apache.lucene.vectorization.upperJavaFeatureVersion=27",
+       "-Des.path.home=/usr/share/elasticsearch",
+       "-Des.distribution.type=docker",
+       "-Des.java.type=bundled JDK",
+       "--enable-native-access=org.apache.lucene.core,org.elasticsearch.foreign,org.elasticsearch.nativeaccess,org.elasticsearch.simdjson,org.elasticsearch.simdvec",
+       "--enable-native-access=ALL-UNNAMED",
+       "--illegal-native-access=deny",
+       "-Des.cgroups.hierarchy.override=/",
+       "-XX:ReplayDataFile=logs/replay_pid%p.log",
+       "-XX:CompileCommand=quiet",
+       "-XX:CompileCommand=dontinline,java.nio.*::putArray",
+       "-XX:CompileCommand=dontinline,java.nio.*::putBuffer",
+       "-XX:CompileCommand=dontinline,java.nio.*::getArray",
+       "-XX:+EnableDynamicAgentLoading",
+       "-Djdk.attach.allowAttachSelf=true",
+       "--patch-module=java.base=/usr/share/elasticsearch/lib/entitlement-bridge/elasticsearch-entitlement-bridge-9.6.0.jar",
+       "--add-exports=java.base/org.elasticsearch.entitlement.bridge=org.elasticsearch.entitlement,java.logging,java.net.http,java.naming,jdk.net,jdk.zipfs,jdk.management.agent",
+       "-XX:+UseG1GC",
+       "-Djava.io.tmpdir=/tmp/elasticsearch-16974311142525762596",
+       "--add-modules=jdk.incubator.vector",
+       "-Dorg.apache.lucene.store.defaultReadAdvice=normal",
+       "-Dorg.apache.lucene.store.MMapDirectory.sharedArenaMaxPermits=1",
+       "--add-opens=java.base/java.nio=org.apache.arrow.memory.core,ALL-UNNAMED",
+       "--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED",
+       "-XX:+HeapDumpOnOutOfMemoryError",
+       "-XX:+ExitOnOutOfMemoryError",
+       "-XX:ErrorFile=hs_err_pid%p.log",
+       "-Xlog:gc*,gc+age=trace,safepoint:file=gc.log:utctime,level,pid,tags:filecount=32,filesize=64m",
+       "-Xms1g",
+       "-Xmx1g",
+       "-XX:MaxDirectMemorySize=536870912",
+       "-XX:G1HeapRegionSize=4m",
+       "-XX:G1IHOP=30",
+       "-XX:G1ReservePercent=15",
+       "--module-path=/usr/share/elasticsearch/lib",
+       "--add-modules=jdk.net",
+       "--add-modules=jdk.management.agent",
+       "--add-modules=ALL-MODULE-PATH",
+       "-Djdk.module.main=org.elasticsearch.server"
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:39Z",
+  "method": "GET",
+  "path": "_cluster/health",
+  "status": 200,
+  "body": null,
+  "response": {
+   "cluster_name": "docker-cluster",
+   "status": "green",
+   "timed_out": false,
+   "number_of_nodes": 1,
+   "number_of_data_nodes": 1,
+   "active_primary_shards": 0,
+   "active_shards": 0,
+   "relocating_shards": 0,
+   "initializing_shards": 0,
+   "unassigned_shards": 0,
+   "unassigned_primary_shards": 0,
+   "delayed_unassigned_shards": 0,
+   "number_of_pending_tasks": 0,
+   "number_of_in_flight_fetch": 0,
+   "task_max_waiting_in_queue_millis": 0,
+   "active_shards_percent_as_number": 100.0
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:40Z",
+  "method": "PUT",
+  "path": "enfv-mes-b21c",
+  "status": 200,
+  "body": {
+   "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 1
+   },
+   "mappings": {
+    "properties": {
+     "@timestamp": {
+      "type": "date"
+     },
+     "service.name": {
+      "type": "keyword"
+     },
+     "transaction.name": {
+      "type": "keyword"
+     },
+     "doc_count": {
+      "type": "long"
+     },
+     "transaction_latency": {
+      "type": "double"
+     },
+     "transaction_throughput": {
+      "type": "double"
+     },
+     "failed_transaction_rate": {
+      "type": "double"
+     }
+    }
+   }
+  },
+  "response": {
+   "acknowledged": true,
+   "shards_acknowledged": true,
+   "index": "enfv-mes-b21c"
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:40Z",
+  "method": "POST",
+  "path": "enfv-mes-b21c/_bulk?refresh=true&filter_path=errors,items.*.error",
+  "status": 200,
+  "body": "<ndjson 2704 lines>",
+  "response": {
+   "errors": false,
+   "items": 0
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:40Z",
+  "method": "PUT",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-1?filter_path=job_id",
+  "status": 200,
+  "body": {
+   "analysis_config": {
+    "bucket_span": "15m",
+    "summary_count_field_name": "doc_count",
+    "detectors": [
+     {
+      "function": "high_mean",
+      "field_name": "transaction_latency",
+      "by_field_name": "transaction.name",
+      "partition_field_name": "service.name"
+     },
+     {
+      "function": "mean",
+      "field_name": "transaction_throughput",
+      "by_field_name": "transaction.name",
+      "partition_field_name": "service.name"
+     },
+     {
+      "function": "high_mean",
+      "field_name": "failed_transaction_rate",
+      "by_field_name": "transaction.name",
+      "partition_field_name": "service.name"
+     },
+     {
+      "function": "low_count",
+      "by_field_name": "transaction.name",
+      "partition_field_name": "service.name"
+     }
+    ],
+    "influencers": [
+     "service.name",
+     "transaction.name"
+    ]
+   },
+   "analysis_limits": {
+    "model_memory_limit": "64mb"
+   },
+   "data_description": {
+    "time_field": "@timestamp"
+   }
+  },
+  "response": {
+   "job_id": "enfv-mes-b21c-1"
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:40Z",
+  "method": "PUT",
+  "path": "_ml/datafeeds/enfv-mes-b21c-1?filter_path=datafeed_id",
+  "status": 200,
+  "body": {
+   "job_id": "enfv-mes-b21c-1",
+   "indices": [
+    "enfv-mes-b21c"
+   ]
+  },
+  "response": {
+   "datafeed_id": "enfv-mes-b21c-1"
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:41Z",
+  "method": "POST",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-1/_open?filter_path=opened",
+  "status": 200,
+  "body": null,
+  "response": {
+   "opened": true
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:41Z",
+  "method": "POST",
+  "path": "_ml/datafeeds/enfv-mes-b21c-1/_start",
+  "status": 200,
+  "body": {
+   "start": "1793491200000",
+   "end": "1794708000000"
+  },
+  "response": {
+   "started": true,
+   "node": "jJkIjMoGRWyAHIy-fODz9g"
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:41Z",
+  "method": "PUT",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-2?filter_path=job_id",
+  "status": 200,
+  "body": {
+   "analysis_config": {
+    "bucket_span": "15m",
+    "summary_count_field_name": "doc_count",
+    "detectors": [
+     {
+      "function": "high_mean",
+      "field_name": "transaction_latency",
+      "by_field_name": "transaction.name",
+      "partition_field_name": "service.name"
+     },
+     {
+      "function": "mean",
+      "field_name": "transaction_throughput",
+      "by_field_name": "transaction.name",
+      "partition_field_name": "service.name"
+     },
+     {
+      "function": "high_mean",
+      "field_name": "failed_transaction_rate",
+      "by_field_name": "transaction.name",
+      "partition_field_name": "service.name"
+     },
+     {
+      "function": "low_count",
+      "by_field_name": "transaction.name",
+      "partition_field_name": "service.name"
+     }
+    ],
+    "influencers": [
+     "service.name",
+     "transaction.name"
+    ]
+   },
+   "analysis_limits": {
+    "model_memory_limit": "64mb"
+   },
+   "data_description": {
+    "time_field": "@timestamp"
+   }
+  },
+  "response": {
+   "job_id": "enfv-mes-b21c-2"
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:41Z",
+  "method": "PUT",
+  "path": "_ml/datafeeds/enfv-mes-b21c-2?filter_path=datafeed_id",
+  "status": 200,
+  "body": {
+   "job_id": "enfv-mes-b21c-2",
+   "indices": [
+    "enfv-mes-b21c"
+   ]
+  },
+  "response": {
+   "datafeed_id": "enfv-mes-b21c-2"
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:41Z",
+  "method": "POST",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-2/_open?filter_path=opened",
+  "status": 200,
+  "body": null,
+  "response": {
+   "opened": true
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:41Z",
+  "method": "POST",
+  "path": "_ml/datafeeds/enfv-mes-b21c-2/_start",
+  "status": 200,
+  "body": {
+   "start": "1793491200000",
+   "end": "1794708000000"
+  },
+  "response": {
+   "started": true,
+   "node": "jJkIjMoGRWyAHIy-fODz9g"
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:41Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c*/_stats",
+  "status": 200,
+  "body": null,
+  "response": {
+   "count": 2,
+   "jobs": [
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "data_counts": {
+      "job_id": "enfv-mes-b21c-1",
+      "processed_record_count": 1327,
+      "processed_field_count": 7962,
+      "input_bytes": 250999,
+      "input_field_count": 7962,
+      "invalid_date_count": 0,
+      "missing_field_count": 0,
+      "out_of_order_timestamp_count": 0,
+      "empty_bucket_count": 0,
+      "sparse_bucket_count": 0,
+      "bucket_count": 999,
+      "earliest_record_timestamp": 1793491200000,
+      "latest_record_timestamp": 1794684600000,
+      "last_data_time": 1798356879341,
+      "input_record_count": 1327,
+      "log_time": 1798356879341
+     },
+     "model_size_stats": {
+      "job_id": "enfv-mes-b21c-1",
+      "result_type": "model_size_stats",
+      "model_bytes": 24641536,
+      "peak_model_bytes": 24641536,
+      "model_bytes_exceeded": 0,
+      "model_bytes_memory_limit": 67108864,
+      "total_by_field_count": 6,
+      "total_over_field_count": 0,
+      "total_partition_field_count": 5,
+      "bucket_allocation_failures_count": 0,
+      "memory_status": "ok",
+      "assignment_memory_basis": "current_model_bytes",
+      "output_memory_allocator_bytes": 0,
+      "categorized_doc_count": 0,
+      "total_category_count": 0,
+      "frequent_category_count": 0,
+      "rare_category_count": 0,
+      "dead_category_count": 0,
+      "failed_category_count": 0,
+      "categorization_status": "ok",
+      "log_time": 1798356879430,
+      "timestamp": 1793709000000
+     },
+     "forecasts_stats": {
+      "total": 0,
+      "forecasted_jobs": 0
+     },
+     "state": "opened",
+     "node": {
+      "id": "jJkIjMoGRWyAHIy-fODz9g",
+      "name": "906e51a964a7",
+      "ephemeral_id": "She9EN6pT12IEMB8FRsYOw",
+      "transport_address": "172.17.0.2:9300",
+      "attributes": {
+       "ml.max_jvm_size": "1073741824",
+       "ml.config_version": "12.0.0",
+       "xpack.installed": "true",
+       "transform.config_version": "10.0.0",
+       "ml.machine_memory": "2147483648",
+       "ml.allocated_processors": "2",
+       "ml.allocated_processors_double": "2.0"
+      }
+     },
+     "assignment_explanation": "",
+     "open_time": "0s",
+     "timing_stats": {
+      "job_id": "enfv-mes-b21c-1",
+      "bucket_count": 336,
+      "total_bucket_processing_time_ms": 119.99999999999997,
+      "minimum_bucket_processing_time_ms": 0.0,
+      "maximum_bucket_processing_time_ms": 10.0,
+      "average_bucket_processing_time_ms": 0.35714285714285704,
+      "exponential_average_bucket_processing_time_ms": 0.4214327222354975,
+      "exponential_average_bucket_processing_time_per_hour_ms": 5.289789585464301
+     }
+    },
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "data_counts": {
+      "job_id": "enfv-mes-b21c-2",
+      "processed_record_count": 0,
+      "processed_field_count": 0,
+      "input_bytes": 0,
+      "input_field_count": 0,
+      "invalid_date_count": 0,
+      "missing_field_count": 0,
+      "out_of_order_timestamp_count": 0,
+      "empty_bucket_count": 0,
+      "sparse_bucket_count": 0,
+      "bucket_count": 0,
+      "input_record_count": 0
+     },
+     "model_size_stats": {
+      "job_id": "enfv-mes-b21c-2",
+      "result_type": "model_size_stats",
+      "model_bytes": 0,
+      "model_bytes_memory_limit": 64,
+      "total_by_field_count": 0,
+      "total_over_field_count": 0,
+      "total_partition_field_count": 0,
+      "bucket_allocation_failures_count": 0,
+      "memory_status": "ok",
+      "assignment_memory_basis": "model_memory_limit",
+      "categorized_doc_count": 0,
+      "total_category_count": 0,
+      "frequent_category_count": 0,
+      "rare_category_count": 0,
+      "dead_category_count": 0,
+      "failed_category_count": 0,
+      "categorization_status": "ok",
+      "log_time": 1798356879514
+     },
+     "forecasts_stats": {
+      "total": 0,
+      "forecasted_jobs": 0
+     },
+     "state": "opened",
+     "node": {
+      "id": "jJkIjMoGRWyAHIy-fODz9g",
+      "name": "906e51a964a7",
+      "ephemeral_id": "She9EN6pT12IEMB8FRsYOw",
+      "transport_address": "172.17.0.2:9300",
+      "attributes": {
+       "ml.max_jvm_size": "1073741824",
+       "ml.config_version": "12.0.0",
+       "xpack.installed": "true",
+       "transform.config_version": "10.0.0",
+       "ml.machine_memory": "2147483648",
+       "ml.allocated_processors": "2",
+       "ml.allocated_processors_double": "2.0"
+      }
+     },
+     "assignment_explanation": "",
+     "open_time": "0s",
+     "timing_stats": {
+      "job_id": "enfv-mes-b21c-2",
+      "bucket_count": 0,
+      "total_bucket_processing_time_ms": 0.0,
+      "exponential_average_bucket_processing_time_per_hour_ms": 0.0
+     }
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:42Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c*/_stats",
+  "status": 200,
+  "body": null,
+  "response": {
+   "count": 2,
+   "jobs": [
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "data_counts": {
+      "job_id": "enfv-mes-b21c-1",
+      "processed_record_count": 1352,
+      "processed_field_count": 8112,
+      "input_bytes": 252822,
+      "input_field_count": 8112,
+      "invalid_date_count": 0,
+      "missing_field_count": 0,
+      "out_of_order_timestamp_count": 0,
+      "empty_bucket_count": 0,
+      "sparse_bucket_count": 0,
+      "bucket_count": 1351,
+      "earliest_record_timestamp": 1793491200000,
+      "latest_record_timestamp": 1794707100000,
+      "last_data_time": 1798356879629,
+      "input_record_count": 1352,
+      "log_time": 1798356879629
+     },
+     "model_size_stats": {
+      "job_id": "enfv-mes-b21c-1",
+      "result_type": "model_size_stats",
+      "model_bytes": 25296896,
+      "peak_model_bytes": 25296896,
+      "model_bytes_exceeded": 0,
+      "model_bytes_memory_limit": 67108864,
+      "total_by_field_count": 6,
+      "total_over_field_count": 0,
+      "total_partition_field_count": 5,
+      "bucket_allocation_failures_count": 0,
+      "memory_status": "ok",
+      "assignment_memory_basis": "current_model_bytes",
+      "output_memory_allocator_bytes": 3808,
+      "categorized_doc_count": 0,
+      "total_category_count": 0,
+      "frequent_category_count": 0,
+      "rare_category_count": 0,
+      "dead_category_count": 0,
+      "failed_category_count": 0,
+      "categorization_status": "ok",
+      "log_time": 1798356880399,
+      "timestamp": 1794363300000
+     },
+     "forecasts_stats": {
+      "total": 0,
+      "forecasted_jobs": 0
+     },
+     "state": "opened",
+     "node": {
+      "id": "jJkIjMoGRWyAHIy-fODz9g",
+      "name": "906e51a964a7",
+      "ephemeral_id": "She9EN6pT12IEMB8FRsYOw",
+      "transport_address": "172.17.0.2:9300",
+      "attributes": {
+       "ml.max_jvm_size": "1073741824",
+       "ml.config_version": "12.0.0",
+       "xpack.installed": "true",
+       "transform.config_version": "10.0.0",
+       "ml.machine_memory": "2147483648",
+       "ml.allocated_processors": "2",
+       "ml.allocated_processors_double": "2.0"
+      }
+     },
+     "assignment_explanation": "",
+     "open_time": "1s",
+     "timing_stats": {
+      "job_id": "enfv-mes-b21c-1",
+      "bucket_count": 970,
+      "total_bucket_processing_time_ms": 689.9999999999998,
+      "minimum_bucket_processing_time_ms": 0.0,
+      "maximum_bucket_processing_time_ms": 40.0,
+      "average_bucket_processing_time_ms": 0.7113402061855668,
+      "exponential_average_bucket_processing_time_ms": 0.7739312877904971,
+      "exponential_average_bucket_processing_time_per_hour_ms": 0.3690356128716619
+     }
+    },
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "data_counts": {
+      "job_id": "enfv-mes-b21c-2",
+      "processed_record_count": 1352,
+      "processed_field_count": 8112,
+      "input_bytes": 252822,
+      "input_field_count": 8112,
+      "invalid_date_count": 0,
+      "missing_field_count": 0,
+      "out_of_order_timestamp_count": 0,
+      "empty_bucket_count": 0,
+      "sparse_bucket_count": 0,
+      "bucket_count": 1351,
+      "earliest_record_timestamp": 1793491200000,
+      "latest_record_timestamp": 1794707100000,
+      "last_data_time": 1798356880295,
+      "input_record_count": 1352,
+      "log_time": 1798356880295
+     },
+     "model_size_stats": {
+      "job_id": "enfv-mes-b21c-2",
+      "result_type": "model_size_stats",
+      "model_bytes": 25559040,
+      "peak_model_bytes": 25559040,
+      "model_bytes_exceeded": 0,
+      "model_bytes_memory_limit": 67108864,
+      "total_by_field_count": 6,
+      "total_over_field_count": 0,
+      "total_partition_field_count": 5,
+      "bucket_allocation_failures_count": 0,
+      "memory_status": "ok",
+      "assignment_memory_basis": "current_model_bytes",
+      "output_memory_allocator_bytes": 3812,
+      "categorized_doc_count": 0,
+      "total_category_count": 0,
+      "frequent_category_count": 0,
+      "rare_category_count": 0,
+      "dead_category_count": 0,
+      "failed_category_count": 0,
+      "categorization_status": "ok",
+      "log_time": 1798356880529,
+      "timestamp": 1794147300000
+     },
+     "forecasts_stats": {
+      "total": 0,
+      "forecasted_jobs": 0
+     },
+     "state": "opened",
+     "node": {
+      "id": "jJkIjMoGRWyAHIy-fODz9g",
+      "name": "906e51a964a7",
+      "ephemeral_id": "She9EN6pT12IEMB8FRsYOw",
+      "transport_address": "172.17.0.2:9300",
+      "attributes": {
+       "ml.max_jvm_size": "1073741824",
+       "ml.config_version": "12.0.0",
+       "xpack.installed": "true",
+       "transform.config_version": "10.0.0",
+       "ml.machine_memory": "2147483648",
+       "ml.allocated_processors": "2",
+       "ml.allocated_processors_double": "2.0"
+      }
+     },
+     "assignment_explanation": "",
+     "open_time": "1s",
+     "timing_stats": {
+      "job_id": "enfv-mes-b21c-2",
+      "bucket_count": 730,
+      "total_bucket_processing_time_ms": 410.0000000000001,
+      "minimum_bucket_processing_time_ms": 0.0,
+      "maximum_bucket_processing_time_ms": 30.0,
+      "average_bucket_processing_time_ms": 0.5616438356164385,
+      "exponential_average_bucket_processing_time_ms": 0.32205874137803625,
+      "exponential_average_bucket_processing_time_per_hour_ms": 3.9346934051792064
+     }
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:43Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c*/_stats",
+  "status": 200,
+  "body": null,
+  "response": {
+   "count": 2,
+   "jobs": [
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "data_counts": {
+      "job_id": "enfv-mes-b21c-1",
+      "processed_record_count": 1352,
+      "processed_field_count": 8112,
+      "input_bytes": 252822,
+      "input_field_count": 8112,
+      "invalid_date_count": 0,
+      "missing_field_count": 0,
+      "out_of_order_timestamp_count": 0,
+      "empty_bucket_count": 0,
+      "sparse_bucket_count": 0,
+      "bucket_count": 1351,
+      "earliest_record_timestamp": 1793491200000,
+      "latest_record_timestamp": 1794707100000,
+      "last_data_time": 1798356879629,
+      "input_record_count": 1352,
+      "log_time": 1798356879629
+     },
+     "model_size_stats": {
+      "job_id": "enfv-mes-b21c-1",
+      "result_type": "model_size_stats",
+      "model_bytes": 25427968,
+      "peak_model_bytes": 25427968,
+      "model_bytes_exceeded": 0,
+      "model_bytes_memory_limit": 67108864,
+      "total_by_field_count": 6,
+      "total_over_field_count": 0,
+      "total_partition_field_count": 5,
+      "bucket_allocation_failures_count": 0,
+      "memory_status": "ok",
+      "assignment_memory_basis": "current_model_bytes",
+      "output_memory_allocator_bytes": 5989,
+      "categorized_doc_count": 0,
+      "total_category_count": 0,
+      "frequent_category_count": 0,
+      "rare_category_count": 0,
+      "dead_category_count": 0,
+      "failed_category_count": 0,
+      "categorization_status": "ok",
+      "log_time": 1798356881286,
+      "timestamp": 1794706200000
+     },
+     "forecasts_stats": {
+      "total": 0,
+      "forecasted_jobs": 0
+     },
+     "state": "closing",
+     "node": {
+      "id": "jJkIjMoGRWyAHIy-fODz9g",
+      "name": "906e51a964a7",
+      "ephemeral_id": "She9EN6pT12IEMB8FRsYOw",
+      "transport_address": "172.17.0.2:9300",
+      "attributes": {
+       "ml.max_jvm_size": "1073741824",
+       "ml.config_version": "12.0.0",
+       "xpack.installed": "true",
+       "transform.config_version": "10.0.0",
+       "ml.machine_memory": "2147483648",
+       "ml.allocated_processors": "2",
+       "ml.allocated_processors_double": "2.0"
+      }
+     },
+     "assignment_explanation": "",
+     "open_time": "2s",
+     "timing_stats": {
+      "job_id": "enfv-mes-b21c-1",
+      "bucket_count": 1351,
+      "total_bucket_processing_time_ms": 1029.999999999999,
+      "minimum_bucket_processing_time_ms": 0.0,
+      "maximum_bucket_processing_time_ms": 70.0,
+      "average_bucket_processing_time_ms": 0.7623982235381193,
+      "exponential_average_bucket_processing_time_ms": 1.5430724518828463,
+      "exponential_average_bucket_processing_time_per_hour_ms": 28.23485039614707
+     }
+    },
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "data_counts": {
+      "job_id": "enfv-mes-b21c-2",
+      "processed_record_count": 1352,
+      "processed_field_count": 8112,
+      "input_bytes": 252822,
+      "input_field_count": 8112,
+      "invalid_date_count": 0,
+      "missing_field_count": 0,
+      "out_of_order_timestamp_count": 0,
+      "empty_bucket_count": 0,
+      "sparse_bucket_count": 0,
+      "bucket_count": 1351,
+      "earliest_record_timestamp": 1793491200000,
+      "latest_record_timestamp": 1794707100000,
+      "last_data_time": 1798356880295,
+      "input_record_count": 1352,
+      "log_time": 1798356880295
+     },
+     "model_size_stats": {
+      "job_id": "enfv-mes-b21c-2",
+      "result_type": "model_size_stats",
+      "model_bytes": 25559040,
+      "peak_model_bytes": 25559040,
+      "model_bytes_exceeded": 0,
+      "model_bytes_memory_limit": 67108864,
+      "total_by_field_count": 6,
+      "total_over_field_count": 0,
+      "total_partition_field_count": 5,
+      "bucket_allocation_failures_count": 0,
+      "memory_status": "ok",
+      "assignment_memory_basis": "current_model_bytes",
+      "output_memory_allocator_bytes": 5927,
+      "categorized_doc_count": 0,
+      "total_category_count": 0,
+      "frequent_category_count": 0,
+      "rare_category_count": 0,
+      "dead_category_count": 0,
+      "failed_category_count": 0,
+      "categorization_status": "ok",
+      "log_time": 1798356881110,
+      "timestamp": 1794702600000
+     },
+     "forecasts_stats": {
+      "total": 0,
+      "forecasted_jobs": 0
+     },
+     "state": "closing",
+     "node": {
+      "id": "jJkIjMoGRWyAHIy-fODz9g",
+      "name": "906e51a964a7",
+      "ephemeral_id": "She9EN6pT12IEMB8FRsYOw",
+      "transport_address": "172.17.0.2:9300",
+      "attributes": {
+       "ml.max_jvm_size": "1073741824",
+       "ml.config_version": "12.0.0",
+       "xpack.installed": "true",
+       "transform.config_version": "10.0.0",
+       "ml.machine_memory": "2147483648",
+       "ml.allocated_processors": "2",
+       "ml.allocated_processors_double": "2.0"
+      }
+     },
+     "assignment_explanation": "",
+     "open_time": "2s",
+     "timing_stats": {
+      "job_id": "enfv-mes-b21c-2",
+      "bucket_count": 1351,
+      "total_bucket_processing_time_ms": 809.9999999999989,
+      "minimum_bucket_processing_time_ms": 0.0,
+      "maximum_bucket_processing_time_ms": 50.0,
+      "average_bucket_processing_time_ms": 0.599555884529977,
+      "exponential_average_bucket_processing_time_ms": 0.6387899847370329,
+      "exponential_average_bucket_processing_time_per_hour_ms": 7.739785020932713
+     }
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c*/_stats",
+  "status": 200,
+  "body": null,
+  "response": {
+   "count": 2,
+   "jobs": [
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "data_counts": {
+      "job_id": "enfv-mes-b21c-1",
+      "processed_record_count": 1352,
+      "processed_field_count": 8112,
+      "input_bytes": 252822,
+      "input_field_count": 8112,
+      "invalid_date_count": 0,
+      "missing_field_count": 0,
+      "out_of_order_timestamp_count": 0,
+      "empty_bucket_count": 0,
+      "sparse_bucket_count": 0,
+      "bucket_count": 1351,
+      "earliest_record_timestamp": 1793491200000,
+      "latest_record_timestamp": 1794707100000,
+      "last_data_time": 1798356879629,
+      "input_record_count": 1352,
+      "log_time": 1798356879629
+     },
+     "model_size_stats": {
+      "job_id": "enfv-mes-b21c-1",
+      "result_type": "model_size_stats",
+      "model_bytes": 25427968,
+      "peak_model_bytes": 25427968,
+      "model_bytes_exceeded": 0,
+      "model_bytes_memory_limit": 67108864,
+      "total_by_field_count": 6,
+      "total_over_field_count": 0,
+      "total_partition_field_count": 5,
+      "bucket_allocation_failures_count": 0,
+      "memory_status": "ok",
+      "assignment_memory_basis": "current_model_bytes",
+      "output_memory_allocator_bytes": 5989,
+      "categorized_doc_count": 0,
+      "total_category_count": 0,
+      "frequent_category_count": 0,
+      "rare_category_count": 0,
+      "dead_category_count": 0,
+      "failed_category_count": 0,
+      "categorization_status": "ok",
+      "log_time": 1798356881286,
+      "timestamp": 1794706200000
+     },
+     "forecasts_stats": {
+      "total": 0,
+      "forecasted_jobs": 0
+     },
+     "state": "closed",
+     "timing_stats": {
+      "job_id": "enfv-mes-b21c-1",
+      "bucket_count": 1351,
+      "total_bucket_processing_time_ms": 1029.999999999999,
+      "minimum_bucket_processing_time_ms": 0.0,
+      "maximum_bucket_processing_time_ms": 70.0,
+      "average_bucket_processing_time_ms": 0.7623982235381193,
+      "exponential_average_bucket_processing_time_ms": 1.5430724518828463,
+      "exponential_average_bucket_processing_time_per_hour_ms": 28.23485039614707
+     }
+    },
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "data_counts": {
+      "job_id": "enfv-mes-b21c-2",
+      "processed_record_count": 1352,
+      "processed_field_count": 8112,
+      "input_bytes": 252822,
+      "input_field_count": 8112,
+      "invalid_date_count": 0,
+      "missing_field_count": 0,
+      "out_of_order_timestamp_count": 0,
+      "empty_bucket_count": 0,
+      "sparse_bucket_count": 0,
+      "bucket_count": 1351,
+      "earliest_record_timestamp": 1793491200000,
+      "latest_record_timestamp": 1794707100000,
+      "last_data_time": 1798356880295,
+      "input_record_count": 1352,
+      "log_time": 1798356880295
+     },
+     "model_size_stats": {
+      "job_id": "enfv-mes-b21c-2",
+      "result_type": "model_size_stats",
+      "model_bytes": 25559040,
+      "peak_model_bytes": 25559040,
+      "model_bytes_exceeded": 0,
+      "model_bytes_memory_limit": 67108864,
+      "total_by_field_count": 6,
+      "total_over_field_count": 0,
+      "total_partition_field_count": 5,
+      "bucket_allocation_failures_count": 0,
+      "memory_status": "ok",
+      "assignment_memory_basis": "current_model_bytes",
+      "output_memory_allocator_bytes": 5989,
+      "categorized_doc_count": 0,
+      "total_category_count": 0,
+      "frequent_category_count": 0,
+      "rare_category_count": 0,
+      "dead_category_count": 0,
+      "failed_category_count": 0,
+      "categorization_status": "ok",
+      "log_time": 1798356881568,
+      "timestamp": 1794706200000
+     },
+     "forecasts_stats": {
+      "total": 0,
+      "forecasted_jobs": 0
+     },
+     "state": "closed",
+     "timing_stats": {
+      "job_id": "enfv-mes-b21c-2",
+      "bucket_count": 1351,
+      "total_bucket_processing_time_ms": 809.9999999999989,
+      "minimum_bucket_processing_time_ms": 0.0,
+      "maximum_bucket_processing_time_ms": 50.0,
+      "average_bucket_processing_time_ms": 0.599555884529977,
+      "exponential_average_bucket_processing_time_ms": 0.6387899847370329,
+      "exponential_average_bucket_processing_time_per_hour_ms": 7.739785020932713
+     }
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c*/_stats?filter_path=jobs.job_id,jobs.state,jobs.data_counts.processed_record_count,jobs.model_size_stats.memory_status",
+  "status": 200,
+  "body": null,
+  "response": {
+   "jobs": [
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "data_counts": {
+      "processed_record_count": 1352
+     },
+     "model_size_stats": {
+      "memory_status": "ok"
+     },
+     "state": "closed"
+    },
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "data_counts": {
+      "processed_record_count": 1352
+     },
+     "model_size_stats": {
+      "memory_status": "ok"
+     },
+     "state": "closed"
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c*/_stats",
+  "status": 200,
+  "body": null,
+  "response": {
+   "count": 2,
+   "jobs": [
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "data_counts": {
+      "job_id": "enfv-mes-b21c-1",
+      "processed_record_count": 1352,
+      "processed_field_count": 8112,
+      "input_bytes": 252822,
+      "input_field_count": 8112,
+      "invalid_date_count": 0,
+      "missing_field_count": 0,
+      "out_of_order_timestamp_count": 0,
+      "empty_bucket_count": 0,
+      "sparse_bucket_count": 0,
+      "bucket_count": 1351,
+      "earliest_record_timestamp": 1793491200000,
+      "latest_record_timestamp": 1794707100000,
+      "last_data_time": 1798356879629,
+      "input_record_count": 1352,
+      "log_time": 1798356879629
+     },
+     "model_size_stats": {
+      "job_id": "enfv-mes-b21c-1",
+      "result_type": "model_size_stats",
+      "model_bytes": 25427968,
+      "peak_model_bytes": 25427968,
+      "model_bytes_exceeded": 0,
+      "model_bytes_memory_limit": 67108864,
+      "total_by_field_count": 6,
+      "total_over_field_count": 0,
+      "total_partition_field_count": 5,
+      "bucket_allocation_failures_count": 0,
+      "memory_status": "ok",
+      "assignment_memory_basis": "current_model_bytes",
+      "output_memory_allocator_bytes": 5989,
+      "categorized_doc_count": 0,
+      "total_category_count": 0,
+      "frequent_category_count": 0,
+      "rare_category_count": 0,
+      "dead_category_count": 0,
+      "failed_category_count": 0,
+      "categorization_status": "ok",
+      "log_time": 1798356881286,
+      "timestamp": 1794706200000
+     },
+     "forecasts_stats": {
+      "total": 0,
+      "forecasted_jobs": 0
+     },
+     "state": "closed",
+     "timing_stats": {
+      "job_id": "enfv-mes-b21c-1",
+      "bucket_count": 1351,
+      "total_bucket_processing_time_ms": 1029.999999999999,
+      "minimum_bucket_processing_time_ms": 0.0,
+      "maximum_bucket_processing_time_ms": 70.0,
+      "average_bucket_processing_time_ms": 0.7623982235381193,
+      "exponential_average_bucket_processing_time_ms": 1.5430724518828463,
+      "exponential_average_bucket_processing_time_per_hour_ms": 28.23485039614707
+     }
+    },
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "data_counts": {
+      "job_id": "enfv-mes-b21c-2",
+      "processed_record_count": 1352,
+      "processed_field_count": 8112,
+      "input_bytes": 252822,
+      "input_field_count": 8112,
+      "invalid_date_count": 0,
+      "missing_field_count": 0,
+      "out_of_order_timestamp_count": 0,
+      "empty_bucket_count": 0,
+      "sparse_bucket_count": 0,
+      "bucket_count": 1351,
+      "earliest_record_timestamp": 1793491200000,
+      "latest_record_timestamp": 1794707100000,
+      "last_data_time": 1798356880295,
+      "input_record_count": 1352,
+      "log_time": 1798356880295
+     },
+     "model_size_stats": {
+      "job_id": "enfv-mes-b21c-2",
+      "result_type": "model_size_stats",
+      "model_bytes": 25559040,
+      "peak_model_bytes": 25559040,
+      "model_bytes_exceeded": 0,
+      "model_bytes_memory_limit": 67108864,
+      "total_by_field_count": 6,
+      "total_over_field_count": 0,
+      "total_partition_field_count": 5,
+      "bucket_allocation_failures_count": 0,
+      "memory_status": "ok",
+      "assignment_memory_basis": "current_model_bytes",
+      "output_memory_allocator_bytes": 5989,
+      "categorized_doc_count": 0,
+      "total_category_count": 0,
+      "frequent_category_count": 0,
+      "rare_category_count": 0,
+      "dead_category_count": 0,
+      "failed_category_count": 0,
+      "categorization_status": "ok",
+      "log_time": 1798356881568,
+      "timestamp": 1794706200000
+     },
+     "forecasts_stats": {
+      "total": 0,
+      "forecasted_jobs": 0
+     },
+     "state": "closed",
+     "timing_stats": {
+      "job_id": "enfv-mes-b21c-2",
+      "bucket_count": 1351,
+      "total_bucket_processing_time_ms": 809.9999999999989,
+      "minimum_bucket_processing_time_ms": 0.0,
+      "maximum_bucket_processing_time_ms": 50.0,
+      "average_bucket_processing_time_ms": 0.599555884529977,
+      "exponential_average_bucket_processing_time_ms": 0.6387899847370329,
+      "exponential_average_bucket_processing_time_per_hour_ms": 7.739785020932713
+     }
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-1/results/records?filter_path=count,records.timestamp,records.detector_index,records.actual,records.typical,records.record_score",
+  "status": 200,
+  "body": {
+   "start": "1794614400000",
+   "end": "1794615300000",
+   "exclude_interim": true
+  },
+  "response": {
+   "count": 0
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-1/results/records",
+  "status": 200,
+  "body": {
+   "start": "1794614400000",
+   "end": "1794615300000",
+   "exclude_interim": true
+  },
+  "response": {
+   "count": 0,
+   "records": []
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-1/results/records?filter_path=count,records.timestamp,records.detector_index,records.actual,records.typical,records.record_score",
+  "status": 200,
+  "body": {
+   "start": "1794700800000",
+   "end": "1794701700000",
+   "exclude_interim": true
+  },
+  "response": {
+   "count": 4,
+   "records": [
+    {
+     "record_score": 94.8922970051572,
+     "detector_index": 1,
+     "timestamp": 1794700800000,
+     "typical": [
+      100.06142404542754
+     ],
+     "actual": [
+      10.0
+     ]
+    },
+    {
+     "record_score": 94.8922970051572,
+     "detector_index": 0,
+     "timestamp": 1794700800000,
+     "typical": [
+      50539.798293923166
+     ],
+     "actual": [
+      600000.0
+     ]
+    },
+    {
+     "record_score": 94.8922970051572,
+     "detector_index": 2,
+     "timestamp": 1794700800000,
+     "typical": [
+      1.1886640798148274
+     ],
+     "actual": [
+      35.0
+     ]
+    },
+    {
+     "record_score": 94.8922970051572,
+     "detector_index": 3,
+     "timestamp": 1794700800000,
+     "typical": [
+      1497.9774959607266
+     ],
+     "actual": [
+      150.0
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-1/results/records",
+  "status": 200,
+  "body": {
+   "start": "1794700800000",
+   "end": "1794701700000",
+   "exclude_interim": true
+  },
+  "response": {
+   "count": 4,
+   "records": [
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "result_type": "record",
+     "probability": 1.1441489232626275e-159,
+     "multi_bucket_impact": -5.0,
+     "record_score": 94.8922970051572,
+     "initial_record_score": 94.8922970051572,
+     "bucket_span": 900,
+     "detector_index": 1,
+     "is_interim": false,
+     "timestamp": 1794700800000,
+     "by_field_name": "transaction.name",
+     "by_field_value": "TrackIn",
+     "partition_field_name": "service.name",
+     "partition_field_value": "mes",
+     "function": "mean",
+     "function_description": "mean",
+     "typical": [
+      100.06142404542754
+     ],
+     "actual": [
+      10.0
+     ],
+     "field_name": "transaction_throughput",
+     "influencers": [
+      {
+       "influencer_field_name": "transaction.name",
+       "influencer_field_values": [
+        "TrackIn"
+       ]
+      },
+      {
+       "influencer_field_name": "service.name",
+       "influencer_field_values": [
+        "mes"
+       ]
+      }
+     ],
+     "anomaly_score_explanation": {
+      "anomaly_type": "dip",
+      "anomaly_length": 1,
+      "single_bucket_impact": 308,
+      "anomaly_characteristics_impact": 10,
+      "lower_confidence_bound": 97.60179465625376,
+      "typical_value": 101.15984601935706,
+      "upper_confidence_bound": 104.71789738246036,
+      "high_variance_penalty": true,
+      "incomplete_bucket_penalty": true
+     },
+     "event": {
+      "ingested": 1798356880854
+     },
+     "service.name": [
+      "mes"
+     ],
+     "transaction.name": [
+      "TrackIn"
+     ]
+    },
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "result_type": "record",
+     "probability": 4.557484211774274e-156,
+     "multi_bucket_impact": -5.0,
+     "record_score": 94.8922970051572,
+     "initial_record_score": 94.8922970051572,
+     "bucket_span": 900,
+     "detector_index": 0,
+     "is_interim": false,
+     "timestamp": 1794700800000,
+     "by_field_name": "transaction.name",
+     "by_field_value": "TrackIn",
+     "partition_field_name": "service.name",
+     "partition_field_value": "mes",
+     "function": "high_mean",
+     "function_description": "mean",
+     "typical": [
+      50539.798293923166
+     ],
+     "actual": [
+      600000.0
+     ],
+     "field_name": "transaction_latency",
+     "influencers": [
+      {
+       "influencer_field_name": "transaction.name",
+       "influencer_field_values": [
+        "TrackIn"
+       ]
+      },
+      {
+       "influencer_field_name": "service.name",
+       "influencer_field_values": [
+        "mes"
+       ]
+      }
+     ],
+     "anomaly_score_explanation": {
+      "anomaly_type": "spike",
+      "anomaly_length": 1,
+      "single_bucket_impact": 308,
+      "anomaly_characteristics_impact": 3,
+      "lower_confidence_bound": 50210.85234384335,
+      "typical_value": 50489.81015482511,
+      "upper_confidence_bound": 50768.76796580687,
+      "incomplete_bucket_penalty": true
+     },
+     "event": {
+      "ingested": 1798356880854
+     },
+     "service.name": [
+      "mes"
+     ],
+     "transaction.name": [
+      "TrackIn"
+     ]
+    },
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "result_type": "record",
+     "probability": 6.545200419966952e-166,
+     "multi_bucket_impact": -5.0,
+     "record_score": 94.8922970051572,
+     "initial_record_score": 94.8922970051572,
+     "bucket_span": 900,
+     "detector_index": 2,
+     "is_interim": false,
+     "timestamp": 1794700800000,
+     "by_field_name": "transaction.name",
+     "by_field_value": "TrackIn",
+     "partition_field_name": "service.name",
+     "partition_field_value": "mes",
+     "function": "high_mean",
+     "function_description": "mean",
+     "typical": [
+      1.1886640798148274
+     ],
+     "actual": [
+      35.0
+     ],
+     "field_name": "failed_transaction_rate",
+     "influencers": [
+      {
+       "influencer_field_name": "transaction.name",
+       "influencer_field_values": [
+        "TrackIn"
+       ]
+      },
+      {
+       "influencer_field_name": "service.name",
+       "influencer_field_values": [
+        "mes"
+       ]
+      }
+     ],
+     "anomaly_score_explanation": {
+      "anomaly_type": "spike",
+      "anomaly_length": 1,
+      "single_bucket_impact": 308,
+      "anomaly_characteristics_impact": 22,
+      "lower_confidence_bound": 1.180640692789272,
+      "typical_value": 1.3036317305933416,
+      "upper_confidence_bound": 1.426622768397411,
+      "high_variance_penalty": true,
+      "incomplete_bucket_penalty": true
+     },
+     "event": {
+      "ingested": 1798356880854
+     },
+     "service.name": [
+      "mes"
+     ],
+     "transaction.name": [
+      "TrackIn"
+     ]
+    },
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "result_type": "record",
+     "probability": 2.5644437495894187e-155,
+     "multi_bucket_impact": -5.0,
+     "record_score": 94.8922970051572,
+     "initial_record_score": 94.8922970051572,
+     "bucket_span": 900,
+     "detector_index": 3,
+     "is_interim": false,
+     "timestamp": 1794700800000,
+     "by_field_name": "transaction.name",
+     "by_field_value": "TrackIn",
+     "partition_field_name": "service.name",
+     "partition_field_value": "mes",
+     "function": "low_count",
+     "function_description": "count",
+     "typical": [
+      1497.9774959607266
+     ],
+     "actual": [
+      150.0
+     ],
+     "influencers": [
+      {
+       "influencer_field_name": "transaction.name",
+       "influencer_field_values": [
+        "TrackIn"
+       ]
+      },
+      {
+       "influencer_field_name": "service.name",
+       "influencer_field_values": [
+        "mes"
+       ]
+      }
+     ],
+     "anomaly_score_explanation": {
+      "single_bucket_impact": 308,
+      "multi_bucket_impact": 197,
+      "lower_confidence_bound": 1459.7214841717637,
+      "typical_value": 1497.9774959607266,
+      "upper_confidence_bound": 1536.2335077496896,
+      "high_variance_penalty": true
+     },
+     "event": {
+      "ingested": 1798356880854
+     },
+     "service.name": [
+      "mes"
+     ],
+     "transaction.name": [
+      "TrackIn"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-2/results/records?filter_path=count,records.timestamp,records.detector_index,records.actual,records.typical,records.record_score",
+  "status": 200,
+  "body": {
+   "start": "1794614400000",
+   "end": "1794615300000",
+   "exclude_interim": true
+  },
+  "response": {
+   "count": 0
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-2/results/records",
+  "status": 200,
+  "body": {
+   "start": "1794614400000",
+   "end": "1794615300000",
+   "exclude_interim": true
+  },
+  "response": {
+   "count": 0,
+   "records": []
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-2/results/records?filter_path=count,records.timestamp,records.detector_index,records.actual,records.typical,records.record_score",
+  "status": 200,
+  "body": {
+   "start": "1794700800000",
+   "end": "1794701700000",
+   "exclude_interim": true
+  },
+  "response": {
+   "count": 4,
+   "records": [
+    {
+     "record_score": 94.8922970051572,
+     "detector_index": 1,
+     "timestamp": 1794700800000,
+     "typical": [
+      100.06142404542754
+     ],
+     "actual": [
+      10.0
+     ]
+    },
+    {
+     "record_score": 94.8922970051572,
+     "detector_index": 0,
+     "timestamp": 1794700800000,
+     "typical": [
+      50539.798293923166
+     ],
+     "actual": [
+      600000.0
+     ]
+    },
+    {
+     "record_score": 94.8922970051572,
+     "detector_index": 2,
+     "timestamp": 1794700800000,
+     "typical": [
+      1.1886640798148274
+     ],
+     "actual": [
+      35.0
+     ]
+    },
+    {
+     "record_score": 94.8922970051572,
+     "detector_index": 3,
+     "timestamp": 1794700800000,
+     "typical": [
+      1497.9774959607266
+     ],
+     "actual": [
+      150.0
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-2/results/records",
+  "status": 200,
+  "body": {
+   "start": "1794700800000",
+   "end": "1794701700000",
+   "exclude_interim": true
+  },
+  "response": {
+   "count": 4,
+   "records": [
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "result_type": "record",
+     "probability": 1.1441489232626275e-159,
+     "multi_bucket_impact": -5.0,
+     "record_score": 94.8922970051572,
+     "initial_record_score": 94.8922970051572,
+     "bucket_span": 900,
+     "detector_index": 1,
+     "is_interim": false,
+     "timestamp": 1794700800000,
+     "by_field_name": "transaction.name",
+     "by_field_value": "TrackIn",
+     "partition_field_name": "service.name",
+     "partition_field_value": "mes",
+     "function": "mean",
+     "function_description": "mean",
+     "typical": [
+      100.06142404542754
+     ],
+     "actual": [
+      10.0
+     ],
+     "field_name": "transaction_throughput",
+     "influencers": [
+      {
+       "influencer_field_name": "transaction.name",
+       "influencer_field_values": [
+        "TrackIn"
+       ]
+      },
+      {
+       "influencer_field_name": "service.name",
+       "influencer_field_values": [
+        "mes"
+       ]
+      }
+     ],
+     "anomaly_score_explanation": {
+      "anomaly_type": "dip",
+      "anomaly_length": 1,
+      "single_bucket_impact": 308,
+      "anomaly_characteristics_impact": 10,
+      "lower_confidence_bound": 97.60179465625376,
+      "typical_value": 101.15984601935706,
+      "upper_confidence_bound": 104.71789738246036,
+      "high_variance_penalty": true,
+      "incomplete_bucket_penalty": true
+     },
+     "event": {
+      "ingested": 1798356881091
+     },
+     "service.name": [
+      "mes"
+     ],
+     "transaction.name": [
+      "TrackIn"
+     ]
+    },
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "result_type": "record",
+     "probability": 4.557484211774274e-156,
+     "multi_bucket_impact": -5.0,
+     "record_score": 94.8922970051572,
+     "initial_record_score": 94.8922970051572,
+     "bucket_span": 900,
+     "detector_index": 0,
+     "is_interim": false,
+     "timestamp": 1794700800000,
+     "by_field_name": "transaction.name",
+     "by_field_value": "TrackIn",
+     "partition_field_name": "service.name",
+     "partition_field_value": "mes",
+     "function": "high_mean",
+     "function_description": "mean",
+     "typical": [
+      50539.798293923166
+     ],
+     "actual": [
+      600000.0
+     ],
+     "field_name": "transaction_latency",
+     "influencers": [
+      {
+       "influencer_field_name": "transaction.name",
+       "influencer_field_values": [
+        "TrackIn"
+       ]
+      },
+      {
+       "influencer_field_name": "service.name",
+       "influencer_field_values": [
+        "mes"
+       ]
+      }
+     ],
+     "anomaly_score_explanation": {
+      "anomaly_type": "spike",
+      "anomaly_length": 1,
+      "single_bucket_impact": 308,
+      "anomaly_characteristics_impact": 3,
+      "lower_confidence_bound": 50210.85234384335,
+      "typical_value": 50489.81015482511,
+      "upper_confidence_bound": 50768.76796580687,
+      "incomplete_bucket_penalty": true
+     },
+     "event": {
+      "ingested": 1798356881091
+     },
+     "service.name": [
+      "mes"
+     ],
+     "transaction.name": [
+      "TrackIn"
+     ]
+    },
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "result_type": "record",
+     "probability": 6.545200419966952e-166,
+     "multi_bucket_impact": -5.0,
+     "record_score": 94.8922970051572,
+     "initial_record_score": 94.8922970051572,
+     "bucket_span": 900,
+     "detector_index": 2,
+     "is_interim": false,
+     "timestamp": 1794700800000,
+     "by_field_name": "transaction.name",
+     "by_field_value": "TrackIn",
+     "partition_field_name": "service.name",
+     "partition_field_value": "mes",
+     "function": "high_mean",
+     "function_description": "mean",
+     "typical": [
+      1.1886640798148274
+     ],
+     "actual": [
+      35.0
+     ],
+     "field_name": "failed_transaction_rate",
+     "influencers": [
+      {
+       "influencer_field_name": "transaction.name",
+       "influencer_field_values": [
+        "TrackIn"
+       ]
+      },
+      {
+       "influencer_field_name": "service.name",
+       "influencer_field_values": [
+        "mes"
+       ]
+      }
+     ],
+     "anomaly_score_explanation": {
+      "anomaly_type": "spike",
+      "anomaly_length": 1,
+      "single_bucket_impact": 308,
+      "anomaly_characteristics_impact": 22,
+      "lower_confidence_bound": 1.180640692789272,
+      "typical_value": 1.3036317305933416,
+      "upper_confidence_bound": 1.426622768397411,
+      "high_variance_penalty": true,
+      "incomplete_bucket_penalty": true
+     },
+     "event": {
+      "ingested": 1798356881091
+     },
+     "service.name": [
+      "mes"
+     ],
+     "transaction.name": [
+      "TrackIn"
+     ]
+    },
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "result_type": "record",
+     "probability": 2.5644437495894187e-155,
+     "multi_bucket_impact": -5.0,
+     "record_score": 94.8922970051572,
+     "initial_record_score": 94.8922970051572,
+     "bucket_span": 900,
+     "detector_index": 3,
+     "is_interim": false,
+     "timestamp": 1794700800000,
+     "by_field_name": "transaction.name",
+     "by_field_value": "TrackIn",
+     "partition_field_name": "service.name",
+     "partition_field_value": "mes",
+     "function": "low_count",
+     "function_description": "count",
+     "typical": [
+      1497.9774959607266
+     ],
+     "actual": [
+      150.0
+     ],
+     "influencers": [
+      {
+       "influencer_field_name": "transaction.name",
+       "influencer_field_values": [
+        "TrackIn"
+       ]
+      },
+      {
+       "influencer_field_name": "service.name",
+       "influencer_field_values": [
+        "mes"
+       ]
+      }
+     ],
+     "anomaly_score_explanation": {
+      "single_bucket_impact": 308,
+      "multi_bucket_impact": 197,
+      "lower_confidence_bound": 1459.7214841717637,
+      "typical_value": 1497.9774959607266,
+      "upper_confidence_bound": 1536.2335077496896,
+      "high_variance_penalty": true
+     },
+     "event": {
+      "ingested": 1798356881091
+     },
+     "service.name": [
+      "mes"
+     ],
+     "transaction.name": [
+      "TrackIn"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-1",
+  "status": 200,
+  "body": null,
+  "response": {
+   "count": 1,
+   "jobs": [
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "job_type": "anomaly_detector",
+     "job_version": "12.0.0",
+     "create_time": 1798356878373,
+     "finished_time": 1798356881562,
+     "model_snapshot_id": "1798356881",
+     "datafeed_config": {
+      "datafeed_id": "enfv-mes-b21c-1",
+      "job_id": "enfv-mes-b21c-1",
+      "query_delay": "113574ms",
+      "chunking_config": {
+       "mode": "auto"
+      },
+      "indices_options": {
+       "ignore_unavailable": false,
+       "expand_wildcards": [
+        "open"
+       ],
+       "allow_no_indices": true,
+       "ignore_throttled": true
+      },
+      "query": {
+       "match_all": {}
+      },
+      "indices": [
+       "enfv-mes-b21c"
+      ],
+      "scroll_size": 1000,
+      "delayed_data_check_config": {
+       "enabled": true
+      }
+     },
+     "analysis_config": {
+      "bucket_span": "15m",
+      "summary_count_field_name": "doc_count",
+      "detectors": [
+       {
+        "detector_description": "high_mean(transaction_latency) by \"transaction.name\" partitionfield=\"service.name\"",
+        "function": "high_mean",
+        "field_name": "transaction_latency",
+        "by_field_name": "transaction.name",
+        "partition_field_name": "service.name",
+        "detector_index": 0
+       },
+       {
+        "detector_description": "mean(transaction_throughput) by \"transaction.name\" partitionfield=\"service.name\"",
+        "function": "mean",
+        "field_name": "transaction_throughput",
+        "by_field_name": "transaction.name",
+        "partition_field_name": "service.name",
+        "detector_index": 1
+       },
+       {
+        "detector_description": "high_mean(failed_transaction_rate) by \"transaction.name\" partitionfield=\"service.name\"",
+        "function": "high_mean",
+        "field_name": "failed_transaction_rate",
+        "by_field_name": "transaction.name",
+        "partition_field_name": "service.name",
+        "detector_index": 2
+       },
+       {
+        "detector_description": "low_count by \"transaction.name\" partitionfield=\"service.name\"",
+        "function": "low_count",
+        "by_field_name": "transaction.name",
+        "partition_field_name": "service.name",
+        "detector_index": 3
+       }
+      ],
+      "influencers": [
+       "service.name",
+       "transaction.name"
+      ],
+      "model_prune_window": "30d"
+     },
+     "analysis_limits": {
+      "model_memory_limit": "64mb",
+      "categorization_examples_limit": 4
+     },
+     "data_description": {
+      "time_field": "@timestamp",
+      "time_format": "epoch_ms"
+     },
+     "model_snapshot_retention_days": 10,
+     "daily_model_snapshot_retention_after_days": 1,
+     "results_index_name": "shared",
+     "allow_lazy_open": false
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-1/results/buckets",
+  "status": 200,
+  "body": {
+   "start": "1794614400000",
+   "end": "1794615300000",
+   "exclude_interim": true
+  },
+  "response": {
+   "count": 1,
+   "buckets": [
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "timestamp": 1794614400000,
+     "anomaly_score": 0.0,
+     "bucket_span": 900,
+     "initial_anomaly_score": 0.0,
+     "event_count": 1530,
+     "is_interim": false,
+     "bucket_influencers": [],
+     "processing_time_ms": 0,
+     "event": {
+      "ingested": 1798356880790
+     },
+     "result_type": "bucket"
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-1/results/buckets",
+  "status": 200,
+  "body": {
+   "start": "1794700800000",
+   "end": "1794701700000",
+   "exclude_interim": true
+  },
+  "response": {
+   "count": 1,
+   "buckets": [
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "timestamp": 1794700800000,
+     "anomaly_score": 94.8922970051572,
+     "bucket_span": 900,
+     "initial_anomaly_score": 94.8922970051572,
+     "event_count": 150,
+     "is_interim": false,
+     "bucket_influencers": [
+      {
+       "job_id": "enfv-mes-b21c-1",
+       "result_type": "bucket_influencer",
+       "influencer_field_name": "service.name",
+       "initial_anomaly_score": 94.8922970051572,
+       "anomaly_score": 94.8922970051572,
+       "raw_anomaly_score": 68.28957153980028,
+       "probability": 5.660652190292513e-145,
+       "timestamp": 1794700800000,
+       "bucket_span": 900,
+       "is_interim": false
+      },
+      {
+       "job_id": "enfv-mes-b21c-1",
+       "result_type": "bucket_influencer",
+       "influencer_field_name": "transaction.name",
+       "initial_anomaly_score": 94.8922970051572,
+       "anomaly_score": 94.8922970051572,
+       "raw_anomaly_score": 68.28957153980028,
+       "probability": 5.660652190292513e-145,
+       "timestamp": 1794700800000,
+       "bucket_span": 900,
+       "is_interim": false
+      },
+      {
+       "job_id": "enfv-mes-b21c-1",
+       "result_type": "bucket_influencer",
+       "influencer_field_name": "bucket_time",
+       "initial_anomaly_score": 94.8922970051572,
+       "anomaly_score": 94.8922970051572,
+       "raw_anomaly_score": 68.28957153980028,
+       "probability": 5.660652190292513e-145,
+       "timestamp": 1794700800000,
+       "bucket_span": 900,
+       "is_interim": false
+      }
+     ],
+     "processing_time_ms": 10,
+     "event": {
+      "ingested": 1798356880854
+     },
+     "result_type": "bucket"
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-1/results/influencers",
+  "status": 200,
+  "body": {
+   "start": "1794700800000",
+   "end": "1794701700000"
+  },
+  "response": {
+   "count": 2,
+   "influencers": [
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "result_type": "influencer",
+     "influencer_field_name": "service.name",
+     "influencer_field_value": "mes",
+     "service.name": "mes",
+     "influencer_score": 94.8922970051572,
+     "initial_influencer_score": 94.8922970051572,
+     "probability": 5.660652190292513e-145,
+     "bucket_span": 900,
+     "is_interim": false,
+     "timestamp": 1794700800000,
+     "event": {
+      "ingested": 1798356880854
+     }
+    },
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "result_type": "influencer",
+     "influencer_field_name": "transaction.name",
+     "influencer_field_value": "TrackIn",
+     "transaction.name": "TrackIn",
+     "influencer_score": 94.8922970051572,
+     "initial_influencer_score": 94.8922970051572,
+     "probability": 5.660652190292513e-145,
+     "bucket_span": 900,
+     "is_interim": false,
+     "timestamp": 1794700800000,
+     "event": {
+      "ingested": 1798356880854
+     }
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:44Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-1/model_snapshots",
+  "status": 200,
+  "body": null,
+  "response": {
+   "count": 1,
+   "model_snapshots": [
+    {
+     "job_id": "enfv-mes-b21c-1",
+     "min_version": "9.0.0",
+     "timestamp": 1798356881000,
+     "description": "State persisted due to job close at 2026-12-27T07:34:41+0000",
+     "snapshot_id": "1798356881",
+     "snapshot_doc_count": 1,
+     "model_size_stats": {
+      "job_id": "enfv-mes-b21c-1",
+      "result_type": "model_size_stats",
+      "model_bytes": 25427968,
+      "peak_model_bytes": 25427968,
+      "model_bytes_exceeded": 0,
+      "model_bytes_memory_limit": 67108864,
+      "total_by_field_count": 6,
+      "total_over_field_count": 0,
+      "total_partition_field_count": 5,
+      "bucket_allocation_failures_count": 0,
+      "memory_status": "ok",
+      "assignment_memory_basis": "current_model_bytes",
+      "output_memory_allocator_bytes": 5989,
+      "categorized_doc_count": 0,
+      "total_category_count": 0,
+      "frequent_category_count": 0,
+      "rare_category_count": 0,
+      "dead_category_count": 0,
+      "failed_category_count": 0,
+      "categorization_status": "ok",
+      "log_time": 1798356881315,
+      "timestamp": 1794706200000
+     },
+     "latest_record_time_stamp": 1794707100000,
+     "latest_result_time_stamp": 1794706200000,
+     "retain": false
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:45Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-2",
+  "status": 200,
+  "body": null,
+  "response": {
+   "count": 1,
+   "jobs": [
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "job_type": "anomaly_detector",
+     "job_version": "12.0.0",
+     "create_time": 1798356879190,
+     "finished_time": 1798356881848,
+     "model_snapshot_id": "1798356881",
+     "datafeed_config": {
+      "datafeed_id": "enfv-mes-b21c-2",
+      "job_id": "enfv-mes-b21c-2",
+      "query_delay": "91510ms",
+      "chunking_config": {
+       "mode": "auto"
+      },
+      "indices_options": {
+       "ignore_unavailable": false,
+       "expand_wildcards": [
+        "open"
+       ],
+       "allow_no_indices": true,
+       "ignore_throttled": true
+      },
+      "query": {
+       "match_all": {}
+      },
+      "indices": [
+       "enfv-mes-b21c"
+      ],
+      "scroll_size": 1000,
+      "delayed_data_check_config": {
+       "enabled": true
+      }
+     },
+     "analysis_config": {
+      "bucket_span": "15m",
+      "summary_count_field_name": "doc_count",
+      "detectors": [
+       {
+        "detector_description": "high_mean(transaction_latency) by \"transaction.name\" partitionfield=\"service.name\"",
+        "function": "high_mean",
+        "field_name": "transaction_latency",
+        "by_field_name": "transaction.name",
+        "partition_field_name": "service.name",
+        "detector_index": 0
+       },
+       {
+        "detector_description": "mean(transaction_throughput) by \"transaction.name\" partitionfield=\"service.name\"",
+        "function": "mean",
+        "field_name": "transaction_throughput",
+        "by_field_name": "transaction.name",
+        "partition_field_name": "service.name",
+        "detector_index": 1
+       },
+       {
+        "detector_description": "high_mean(failed_transaction_rate) by \"transaction.name\" partitionfield=\"service.name\"",
+        "function": "high_mean",
+        "field_name": "failed_transaction_rate",
+        "by_field_name": "transaction.name",
+        "partition_field_name": "service.name",
+        "detector_index": 2
+       },
+       {
+        "detector_description": "low_count by \"transaction.name\" partitionfield=\"service.name\"",
+        "function": "low_count",
+        "by_field_name": "transaction.name",
+        "partition_field_name": "service.name",
+        "detector_index": 3
+       }
+      ],
+      "influencers": [
+       "service.name",
+       "transaction.name"
+      ],
+      "model_prune_window": "30d"
+     },
+     "analysis_limits": {
+      "model_memory_limit": "64mb",
+      "categorization_examples_limit": 4
+     },
+     "data_description": {
+      "time_field": "@timestamp",
+      "time_format": "epoch_ms"
+     },
+     "model_snapshot_retention_days": 10,
+     "daily_model_snapshot_retention_after_days": 1,
+     "results_index_name": "shared",
+     "allow_lazy_open": false
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:45Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-2/results/buckets",
+  "status": 200,
+  "body": {
+   "start": "1794614400000",
+   "end": "1794615300000",
+   "exclude_interim": true
+  },
+  "response": {
+   "count": 1,
+   "buckets": [
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "timestamp": 1794614400000,
+     "anomaly_score": 0.0,
+     "bucket_span": 900,
+     "initial_anomaly_score": 0.0,
+     "event_count": 1530,
+     "is_interim": false,
+     "bucket_influencers": [],
+     "processing_time_ms": 0,
+     "event": {
+      "ingested": 1798356881030
+     },
+     "result_type": "bucket"
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:45Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-2/results/buckets",
+  "status": 200,
+  "body": {
+   "start": "1794700800000",
+   "end": "1794701700000",
+   "exclude_interim": true
+  },
+  "response": {
+   "count": 1,
+   "buckets": [
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "timestamp": 1794700800000,
+     "anomaly_score": 94.8922970051572,
+     "bucket_span": 900,
+     "initial_anomaly_score": 94.8922970051572,
+     "event_count": 150,
+     "is_interim": false,
+     "bucket_influencers": [
+      {
+       "job_id": "enfv-mes-b21c-2",
+       "result_type": "bucket_influencer",
+       "influencer_field_name": "service.name",
+       "initial_anomaly_score": 94.8922970051572,
+       "anomaly_score": 94.8922970051572,
+       "raw_anomaly_score": 68.28957153980028,
+       "probability": 5.660652190292513e-145,
+       "timestamp": 1794700800000,
+       "bucket_span": 900,
+       "is_interim": false
+      },
+      {
+       "job_id": "enfv-mes-b21c-2",
+       "result_type": "bucket_influencer",
+       "influencer_field_name": "transaction.name",
+       "initial_anomaly_score": 94.8922970051572,
+       "anomaly_score": 94.8922970051572,
+       "raw_anomaly_score": 68.28957153980028,
+       "probability": 5.660652190292513e-145,
+       "timestamp": 1794700800000,
+       "bucket_span": 900,
+       "is_interim": false
+      },
+      {
+       "job_id": "enfv-mes-b21c-2",
+       "result_type": "bucket_influencer",
+       "influencer_field_name": "bucket_time",
+       "initial_anomaly_score": 94.8922970051572,
+       "anomaly_score": 94.8922970051572,
+       "raw_anomaly_score": 68.28957153980028,
+       "probability": 5.660652190292513e-145,
+       "timestamp": 1794700800000,
+       "bucket_span": 900,
+       "is_interim": false
+      }
+     ],
+     "processing_time_ms": 20,
+     "event": {
+      "ingested": 1798356881091
+     },
+     "result_type": "bucket"
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:45Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-2/results/influencers",
+  "status": 200,
+  "body": {
+   "start": "1794700800000",
+   "end": "1794701700000"
+  },
+  "response": {
+   "count": 2,
+   "influencers": [
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "result_type": "influencer",
+     "influencer_field_name": "service.name",
+     "influencer_field_value": "mes",
+     "service.name": "mes",
+     "influencer_score": 94.8922970051572,
+     "initial_influencer_score": 94.8922970051572,
+     "probability": 5.660652190292513e-145,
+     "bucket_span": 900,
+     "is_interim": false,
+     "timestamp": 1794700800000,
+     "event": {
+      "ingested": 1798356881091
+     }
+    },
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "result_type": "influencer",
+     "influencer_field_name": "transaction.name",
+     "influencer_field_value": "TrackIn",
+     "transaction.name": "TrackIn",
+     "influencer_score": 94.8922970051572,
+     "initial_influencer_score": 94.8922970051572,
+     "probability": 5.660652190292513e-145,
+     "bucket_span": 900,
+     "is_interim": false,
+     "timestamp": 1794700800000,
+     "event": {
+      "ingested": 1798356881091
+     }
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:45Z",
+  "method": "GET",
+  "path": "_ml/anomaly_detectors/enfv-mes-b21c-2/model_snapshots",
+  "status": 200,
+  "body": null,
+  "response": {
+   "count": 1,
+   "model_snapshots": [
+    {
+     "job_id": "enfv-mes-b21c-2",
+     "min_version": "9.0.0",
+     "timestamp": 1798356881000,
+     "description": "State persisted due to job close at 2026-12-27T07:34:41+0000",
+     "snapshot_id": "1798356881",
+     "snapshot_doc_count": 1,
+     "model_size_stats": {
+      "job_id": "enfv-mes-b21c-2",
+      "result_type": "model_size_stats",
+      "model_bytes": 25559040,
+      "peak_model_bytes": 25559040,
+      "model_bytes_exceeded": 0,
+      "model_bytes_memory_limit": 67108864,
+      "total_by_field_count": 6,
+      "total_over_field_count": 0,
+      "total_partition_field_count": 5,
+      "bucket_allocation_failures_count": 0,
+      "memory_status": "ok",
+      "assignment_memory_basis": "current_model_bytes",
+      "output_memory_allocator_bytes": 5989,
+      "categorized_doc_count": 0,
+      "total_category_count": 0,
+      "frequent_category_count": 0,
+      "rare_category_count": 0,
+      "dead_category_count": 0,
+      "failed_category_count": 0,
+      "categorization_status": "ok",
+      "log_time": 1798356881613,
+      "timestamp": 1794706200000
+     },
+     "latest_record_time_stamp": 1794707100000,
+     "latest_result_time_stamp": 1794706200000,
+     "retain": false
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T07:34:45Z",
+  "method": "GET",
+  "path": "_cluster/health",
+  "status": 200,
+  "body": null,
+  "response": {
+   "cluster_name": "docker-cluster",
+   "status": "yellow",
+   "timed_out": false,
+   "number_of_nodes": 1,
+   "number_of_data_nodes": 1,
+   "active_primary_shards": 7,
+   "active_shards": 7,
+   "relocating_shards": 0,
+   "initializing_shards": 0,
+   "unassigned_shards": 1,
+   "unassigned_primary_shards": 0,
+   "delayed_unassigned_shards": 0,
+   "number_of_pending_tasks": 0,
+   "number_of_in_flight_fetch": 0,
+   "task_max_waiting_in_queue_millis": 0,
+   "active_shards_percent_as_number": 87.5
+  }
+ }
+]
