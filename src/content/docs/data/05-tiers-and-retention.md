@@ -19,7 +19,7 @@ sidebar:
 :::note[기준]
 - 티어 비교는 Elasticsearch 9.5.5에서, 닫힌 인덱스의 검색 범위는 9.6.0에서 확인했습니다. 2026년 12월 22일에 보존 기간을, 25일에 전환 조건과 구독 등급을 공식 문서에서 다시 확인했습니다.
 - [검색 가능한 스냅샷](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots)은 [자체 관리형](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted(ECH)](https://www.elastic.co/subscriptions/cloud) 모두 Enterprise 등급이 필요합니다. 이전할 배포의 구독 등급을 먼저 확인하세요. Serverless에서는 이 글의 티어 전환 절차를 적용할 수 없습니다.
-- 실측은 로컬 Elasticsearch 9.5.5 단일 노드(JVM heap 1GB, shared cache 1GB)에서 trial 라이선스로 했습니다. snapshot repository는 같은 디스크의 `fs` 타입입니다. S3 repository에서의 첫 조회는 Elastic Cloud Hosted 9.5.5에서 따로 쟀습니다(아래 "S3 repository에서 첫 조회"). 실험 코드와 결과는 [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention)에 있습니다.
+- 실측은 로컬 Elasticsearch 9.5.5 단일 노드(JVM heap 1GB, shared cache 1GB)에서 trial 라이선스로 했습니다. 이 환경은 README 기록이며 버전 응답은 결과에 저장하지 않았습니다. snapshot repository는 같은 디스크의 `fs` 타입입니다. S3 repository에서의 첫 조회는 Elastic Cloud Hosted 9.5.5에서 따로 쟀습니다(아래 "S3 repository에서 첫 조회"). 실험 코드와 결과는 [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention)에 있습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -124,7 +124,7 @@ Elastic Stack 9.5부터는 data stream lifecycle의 frozen 전환이 정식 지�
 
 ### S3 repository에서 첫 조회
 
-서울 리전 ECH 9.5.5의 frozen 노드 한 대(RAM 4GB), hot 노드 두 대와 기본 S3 저장소 `found-snapshots`를 사용했습니다. 표는 Elasticsearch의 `took`(ms)이며 각 칸은 1회차 / 2회차입니다. 2회차 전에 같은 스냅샷을 부분 마운트했습니다. 노드의 캐시 전체가 비었는지는 기록만으로 확인할 수 없습니다.
+서울 리전 ECH 9.5.5의 frozen 노드 한 대(RAM 4GB), hot 노드 두 대와 기본 S3 저장소 `found-snapshots`를 사용했습니다. 표는 Elasticsearch의 `took`(ms)이며 각 칸은 1회차 / 2회차입니다. 실행 코드에 따르면 2회차 전에 같은 스냅샷을 다시 부분 마운트하고 나머지 두 인덱스의 캐시를 비웠습니다. 실행 로그는 없습니다. 노드의 캐시 전체가 비었는지는 기록만으로 확인할 수 없습니다.
 
 | 요청 | regular 첫 실행 | regular 반복 | fully mounted 첫 실행 | fully mounted 반복 | partially mounted 첫 실행 | partially mounted 반복 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -132,7 +132,7 @@ Elastic Stack 9.5부터는 data stream lifecycle의 frozen 전환이 정식 지�
 | `service.name` term 건수 | 0 / 2 | 0.5 / 0 | 2 / 0 | 1 / 0 | 183 / 166 | 5 / 4.5 |
 | ERROR 100건, 시간순 정렬 fetch | 30 / 25 | 22 / 23 | 60 / 29 | 31.5 / 30 | 1,832 / 1,789 | 64.5 / 53 |
 
-결과 원본은 [`results/latency_ech_s3.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl)에 있습니다.
+Kibana 콘솔 출력을 옮겨 적은 요약은 [`results/latency_ech_s3.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl)에 있습니다. 응답 원문은 보존하지 않았습니다.
 
 - 부분 마운트의 첫 100건 조회에서 서버의 `took`은 1,832 / 1,789ms였습니다. 같은 요청을 Kibana 콘솔에서 잰 왕복 시간은 1,886 / 1,854ms였습니다. 로컬 클라이언트와 경로가 달라 저장소만 바꾼 대조 실험은 아닙니다.
 - ECH에서 두 회차 종료 시 누적 쓰기는 7회와 14회, 바이트는 116,895,744와 233,791,488입니다. 차이를 구하면 2회차에 7회, 116,895,744바이트가 늘었습니다. 첫 회차 직전의 카운터는 기록에 없습니다.
@@ -210,7 +210,7 @@ POST _query
 }
 ```
 
-전체 마운트 인덱스 `full-lab`의 설정은 `data_cold,data_warm,data_hot`이었습니다. 예를 들어 cold 노드가 없어 샤드가 warm에 배치되더라도 `_tier`는 `data_cold`에 일치합니다. 실제 위치를 알려면 샤드가 어느 노드에 할당됐는지 확인하세요.
+전체 마운트 인덱스 `full-lab`의 설정은 `data_cold,data_warm,data_hot`이었습니다. 예를 들어 cold 노드가 없어 샤드가 warm에 배치되더라도 `_tier`는 첫 값인 `data_cold`에 일치합니다. 이 배치는 직접 시험하지 않았습니다. 실제 위치를 알려면 샤드가 어느 노드에 할당됐는지 확인하세요.
 
 [Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/bffb67a8d01fb3ef9878284f891d0e7e215d41bf/labs/editorial-103/tier-and-synonym) 일반 인덱스에 장부 문서 `a`를 넣고 샤드가 같은 노드에 있는지 확인했습니다. `_tier_preference`를 `data_hot,data_cold`에서 `data_cold,data_hot`으로 바꿨다가 되돌렸습니다. 전체 검색은 매번 `a`를 찾았지만 `_tier`가 `data_hot`인 문서만 찾으면 순서를 바꾼 동안에는 결과가 없었습니다. 이 시험에서는 스냅샷을 마운트하거나 탐지 룰을 실행하지 않았습니다.
 
@@ -226,7 +226,7 @@ frozen node가 재시작하거나 빠지면 그 node의 partially mounted shard�
 | ES\|QL, `filter` 없음 | `is_partial: true` |
 | ES\|QL, `data_frozen` 제외 필터 | `is_partial: false` |
 
-[ECH 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl)의 마지막 행에는 HTTP 상태와 누락 건수가 없습니다. 일부 결과를 허용하면 응답이 와도 필요한 샤드가 빠질 수 있습니다. 감사 대상에 frozen이 포함된다면 필터로 빼지 마세요. [검색 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)의 `allow_partial_search_results=false`와 [ES|QL API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query)의 `allow_partial_results=false`를 구분하세요. 위 실험에서 부분 결과를 금지한 요청은 Query DSL뿐입니다. 샤드를 복구한 뒤 같은 기간을 다시 조회해 필수 인덱스와 결과를 대조하세요.
+[ECH 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl)의 마지막 행에는 HTTP 상태와 누락 건수, 코드가 조회한 샤드 상태가 없습니다. 일부 결과를 허용하면 응답이 와도 필요한 샤드가 빠질 수 있습니다. 감사 대상에 frozen이 포함된다면 필터로 빼지 마세요. [검색 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)의 `allow_partial_search_results=false`와 [ES|QL API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query)의 `allow_partial_results=false`를 구분하세요. 위 실험에서 부분 결과를 금지한 요청은 Query DSL뿐입니다. 샤드를 복구한 뒤 같은 기간을 다시 조회해 필수 인덱스와 결과를 대조하세요.
 
 ### 탐지 rule
 
