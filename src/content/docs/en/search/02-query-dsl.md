@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch bool queries and minimum_should_match defaults"
 description: "Use filter for conditions that need no score. When a bool query has must or filter, should defaults to zero required matches. Set minimum_should_match when needed."
-translatedFrom: dbd7aab424d9659699dc6a44bc123571c20347b8
+translatedFrom: 49af9a38e02d6461a1b78101ada9b9cd8987cf8f
 sidebar:
   label: 02. Query DSL
   order: 2
@@ -485,14 +485,16 @@ Now exclude any request with a recorded 503, regardless of service. Add d with a
 
 In a separate test with two synthetic documents, a `should` clause for team A returned ID `a`. Adding an `exists` filter that both documents passed returned `a` and `b`. Setting `minimum_should_match: 1` restored the original match. [Two local runs on 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
+In our three-document test, filtering for production kept the count at two. Team B’s production document `c` replaced team A’s development document `b`. If the view should include only team A’s production documents, set `minimum_should_match: 1` and check that the response contains only ID `a`. If the view covers all teams and team A just gets a score boost, leave the minimum at 0 so `c` stays in the results.
+
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**To show only suspected payment failures, put ERROR and 503 in separate `should` clauses in the same `bool` as the payment filter and set `minimum_should_match: 1`.**
+**If a hit matches none of your `should` clauses, check for a `filter` or `must` clause and inspect `minimum_should_match` in the same `bool` query.**
 
-The minimum defaults to 1 only when the same `bool` has at least one `should` clause and no `must` or `filter` clauses. Adding the payment filter changes the default to 0, so an INFO 200 log can qualify even though it matches neither condition. Have the search engineer check IDs against a fixed set of payment logs. Keep ERROR 200 and INFO 503 and exclude INFO 200. Hold the change if any of these checks fail.
+With only `should` clauses, at least one must match by default. Adding a `filter` or `must` clause changes that default to 0. A payment log with INFO and status 200 can then pass without matching either ERROR or 503.
 
-In our three-document test, filtering for production kept the count at two. Team B’s production document `c` replaced team A’s development document `b`. If the view should include only team A’s production documents, set `minimum_should_match: 1` and check that the response contains only ID `a`. If the view covers all teams and team A just gets a score boost, leave the minimum at 0 so `c` stays in the results.
+To find suspected payment failures, put ERROR and 503 in separate `should` clauses alongside the payment service filter and set `minimum_should_match: 1`. Before deployment, the search engineer should check the IDs against the same set of logs. Hold the change unless ERROR 200 and INFO 503 are both present and INFO 200 is absent.
 
 </aside>
 
