@@ -1,0 +1,454 @@
+{
+ "run1-exp5": [
+  {
+   "n": 0,
+   "condition": "name",
+   "returned_kql": {
+    "alerting": {
+     "enabled": false,
+     "query": {
+      "kql": ""
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-gh\""
+     }
+    }
+   },
+   "notes96-gh": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 0,
+    "recovery_notified": 1,
+    "notified_after_window": 0,
+    "mw_suppress": 5
+   },
+   "notes96-ref": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 5,
+    "recovery_notified": 1,
+    "notified_after_window": 0,
+    "mw_suppress": 0
+   }
+  },
+  {
+   "n": 1,
+   "condition": "name+hash",
+   "returned_kql": {
+    "alerting": {
+     "enabled": false,
+     "query": {
+      "kql": ""
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-gh\" or group_hash: \"cf80d355aeb1b24c0b3877e6dd75f539c7e57f819898f17efcac6900f357c1b4\""
+     }
+    }
+   },
+   "notes96-gh": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 0,
+    "recovery_notified": 0,
+    "notified_after_window": 0,
+    "mw_suppress": 6
+   },
+   "notes96-ref": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 5,
+    "recovery_notified": 1,
+    "notified_after_window": 0,
+    "mw_suppress": 0
+   }
+  },
+  {
+   "n": 2,
+   "condition": "name",
+   "returned_kql": {
+    "alerting": {
+     "enabled": false,
+     "query": {
+      "kql": ""
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-gh\""
+     }
+    }
+   },
+   "notes96-gh": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 0,
+    "recovery_notified": 1,
+    "notified_after_window": 0,
+    "mw_suppress": 5
+   },
+   "notes96-ref": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 5,
+    "recovery_notified": 1,
+    "notified_after_window": 0,
+    "mw_suppress": 0
+   }
+  },
+  {
+   "n": 3,
+   "condition": "name+hash",
+   "returned_kql": {
+    "alerting": {
+     "enabled": false,
+     "query": {
+      "kql": ""
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-gh\" or group_hash: \"cf80d355aeb1b24c0b3877e6dd75f539c7e57f819898f17efcac6900f357c1b4\""
+     }
+    }
+   },
+   "notes96-gh": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 0,
+    "recovery_notified": 0,
+    "notified_after_window": 0,
+    "mw_suppress": 6
+   },
+   "notes96-ref": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 5,
+    "recovery_notified": 1,
+    "notified_after_window": 0,
+    "mw_suppress": 0
+   }
+  }
+ ],
+ "run2-exp5": [
+  {
+   "n": 0,
+   "condition": "name",
+   "returned_kql": {
+    "alerting": {
+     "enabled": false,
+     "query": {
+      "kql": ""
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-gh\""
+     }
+    }
+   },
+   "notes96-gh": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 0,
+    "recovery_notified": 1,
+    "notified_after_window": 0,
+    "mw_suppress": 5
+   },
+   "notes96-ref": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 5,
+    "recovery_notified": 1,
+    "notified_after_window": 0,
+    "mw_suppress": 0
+   }
+  },
+  {
+   "n": 1,
+   "condition": "name+hash",
+   "returned_kql": {
+    "alerting": {
+     "enabled": false,
+     "query": {
+      "kql": ""
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-gh\" or group_hash: \"cf80d355aeb1b24c0b3877e6dd75f539c7e57f819898f17efcac6900f357c1b4\""
+     }
+    }
+   },
+   "notes96-gh": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 0,
+    "recovery_notified": 0,
+    "notified_after_window": 0,
+    "mw_suppress": 6
+   },
+   "notes96-ref": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 5,
+    "recovery_notified": 1,
+    "notified_after_window": 0,
+    "mw_suppress": 0
+   }
+  },
+  {
+   "n": 2,
+   "condition": "name",
+   "returned_kql": {
+    "alerting": {
+     "enabled": false,
+     "query": {
+      "kql": ""
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-gh\""
+     }
+    }
+   },
+   "notes96-gh": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 0,
+    "recovery_notified": 1,
+    "notified_after_window": 0,
+    "mw_suppress": 5
+   },
+   "notes96-ref": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 5,
+    "recovery_notified": 1,
+    "notified_after_window": 0,
+    "mw_suppress": 0
+   }
+  },
+  {
+   "n": 3,
+   "condition": "name+hash",
+   "returned_kql": {
+    "alerting": {
+     "enabled": false,
+     "query": {
+      "kql": ""
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-gh\" or group_hash: \"cf80d355aeb1b24c0b3877e6dd75f539c7e57f819898f17efcac6900f357c1b4\""
+     }
+    }
+   },
+   "notes96-gh": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 0,
+    "recovery_notified": 0,
+    "notified_after_window": 0,
+    "mw_suppress": 6
+   },
+   "notes96-ref": {
+    "episode_statuses": [
+     "active",
+     "active",
+     "active",
+     "active",
+     "active",
+     "inactive"
+    ],
+    "opened_in_window": true,
+    "closed_in_window": true,
+    "inactive_event_data": [
+     {}
+    ],
+    "active_notified_in_window": 5,
+    "recovery_notified": 1,
+    "notified_after_window": 0,
+    "mw_suppress": 0
+   }
+  }
+ ]
+}

@@ -1,0 +1,154 @@
+[
+ {
+  "n": 0,
+  "condition": "name",
+  "cycle_start": "2026-12-27T00:08:00.000Z",
+  "request": {
+   "title": "notes-96 gh 0 name",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-27T00:09:00.000Z",
+     "duration": "10m"
+    }
+   },
+   "scope": {
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-gh\""
+     }
+    }
+   }
+  },
+  "returned_scope": {
+   "alerting": {
+    "enabled": false,
+    "query": {
+     "kql": ""
+    }
+   },
+   "alerting_v2": {
+    "enabled": true,
+    "query": {
+     "kql": "data.service.name: \"notes96-gh\""
+    }
+   }
+  },
+  "id": "ba72edbb-ea30-4356-bc96-bbdc61ebc9b3"
+ },
+ {
+  "n": 1,
+  "condition": "name+hash",
+  "cycle_start": "2026-12-27T00:23:00.000Z",
+  "request": {
+   "title": "notes-96 gh 1 name+hash",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-27T00:24:00.000Z",
+     "duration": "10m"
+    }
+   },
+   "scope": {
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-gh\" or group_hash: \"cf80d355aeb1b24c0b3877e6dd75f539c7e57f819898f17efcac6900f357c1b4\""
+     }
+    }
+   }
+  },
+  "returned_scope": {
+   "alerting": {
+    "enabled": false,
+    "query": {
+     "kql": ""
+    }
+   },
+   "alerting_v2": {
+    "enabled": true,
+    "query": {
+     "kql": "data.service.name: \"notes96-gh\" or group_hash: \"cf80d355aeb1b24c0b3877e6dd75f539c7e57f819898f17efcac6900f357c1b4\""
+    }
+   }
+  },
+  "id": "ad1aa8b1-6f66-4e4d-a0e1-81bdbe3632e3"
+ },
+ {
+  "n": 2,
+  "condition": "name",
+  "cycle_start": "2026-12-27T00:38:00.000Z",
+  "request": {
+   "title": "notes-96 gh 2 name",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-27T00:39:00.000Z",
+     "duration": "10m"
+    }
+   },
+   "scope": {
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-gh\""
+     }
+    }
+   }
+  },
+  "returned_scope": {
+   "alerting": {
+    "enabled": false,
+    "query": {
+     "kql": ""
+    }
+   },
+   "alerting_v2": {
+    "enabled": true,
+    "query": {
+     "kql": "data.service.name: \"notes96-gh\""
+    }
+   }
+  },
+  "id": "c2430c52-e93f-4eed-b796-0c06e70e6100"
+ },
+ {
+  "n": 3,
+  "condition": "name+hash",
+  "cycle_start": "2026-12-27T00:53:00.000Z",
+  "request": {
+   "title": "notes-96 gh 3 name+hash",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-27T00:54:00.000Z",
+     "duration": "10m"
+    }
+   },
+   "scope": {
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-gh\" or group_hash: \"cf80d355aeb1b24c0b3877e6dd75f539c7e57f819898f17efcac6900f357c1b4\""
+     }
+    }
+   }
+  },
+  "returned_scope": {
+   "alerting": {
+    "enabled": false,
+    "query": {
+     "kql": ""
+    }
+   },
+   "alerting_v2": {
+    "enabled": true,
+    "query": {
+     "kql": "data.service.name: \"notes96-gh\" or group_hash: \"cf80d355aeb1b24c0b3877e6dd75f539c7e57f819898f17efcac6900f357c1b4\""
+    }
+   }
+  },
+  "id": "770231ec-7471-4fd4-ae0b-8f6937d90a23"
+ }
+]

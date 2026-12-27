@@ -1,4 +1,4 @@
-# 2026-12-26 · 로컬 Elasticsearch·Kibana 9.6.0 반복
+# 2026-12-26~27 · 로컬 Elasticsearch·Kibana 9.6.0 반복
 
 [detection/03](../../../../src/content/docs/detection/03-silencing.md)의 ECH 9.6.0 실험 1~4(2026-12-14, 한 번씩, [요약](../results/ech-9.6.0.json)만 보존)를 서로 독립인 로컬 환경 두 곳에서 한 번씩 반복했습니다. 실행 전에 [PLAN.md](PLAN.md)에 기대값 1~9와 철회 기준을 적었습니다. 본문 "scope를 생략했을 때의 알림 범위"의 비교는 설정 하나만 바꾸도록 다시 설계해 같은 실행 끝에 붙였습니다.
 
@@ -26,6 +26,7 @@ python3 -B analyze.py results/run1 results/run2 > results/summary.json
 - ECH에서 `eps`와 `notes96-snz`의 경보 snooze는 Alerts 화면에서 했습니다. 로컬은 화면이 부르는 내부 API `POST kbn:/internal/alerting/v2/series/{series_id}/_snooze`(`x-elastic-internal-origin: kibana`)를 썼습니다. `series_id`는 Kibana 9.6.0 소스의 구성 규칙(`1::rule::default::<rule_id>::<group_hash>`의 base64url)으로 만들었습니다. 내부 API는 공개 계약이 아닙니다.
 - 평가 시점이 ECH와 달라 분 단위 수신 목록이 ±1분, suppress 건수가 1~2건 달랐습니다. PLAN.md에 정한 대로 편차로 적었습니다.
 - 회차 폴더에 들어가지 않은 시도가 두 번 있습니다. 첫 시도는 실험 1 수집 단계에서 요청 기록 코드가 응답을 덮어써 중단했고, 두 번째 시도는 workflow 수신 index의 `executed_at`이 text 필드라 정렬 조회가 실패해 중단했습니다. 두 번 모두 드라이버만 고치고(기대값은 그대로) 새 환경에서 처음부터 다시 실행했습니다. 중단한 시도의 데이터는 결과로 쓰지 않았습니다.
+- 실험 5의 첫 시도(2026-12-27 00:00 UTC)는 `lab.sh`가 Elasticsearch 보안 준비 전에 `kibana_system` 비밀번호를 바꾸려다 조용히 실패해 Kibana가 인증 오류로 뜨지 않았습니다. 결과 폴더를 만들기 전이었습니다. `lab.sh`가 200 응답을 받을 때까지 다시 시도하도록 고치고 새 환경에서 시작했습니다.
 
 ## 결과
 
@@ -55,6 +56,17 @@ python3 -B analyze.py results/run1 results/run2 > results/summary.json
 | `scope.alerting_v2.enabled: true` | 2 | 0 / 4 (`maintenance_window`) | `alerting.enabled: false`, `alerting_v2.enabled: true` |
 
 두 회차, 여덟 구간 모두 같았습니다. 2026-12-18 비교([ops-checks](../../../ops-checks))의 V2 명시 2/4는 구간 길이(90초)와 평가 시점이 생략 조건과 달랐던 결과입니다.
+
+### 실험 5 · group_hash 조건만 바꾼 비교
+
+실험 4는 서비스와 조건을 함께 바꿨으므로, 같은 서비스 `notes96-gh`에 window의 `scope.alerting_v2.query.kql`만 번갈아 바꿔 다시 쟀습니다([PLAN.md](PLAN.md) 실험 5, `exp5.py`). 15분 주기 네 번(이름 → 이름+해시 → 이름 → 이름+해시), 10분 window 안에서 경보가 열리고 닫혔습니다. `notes96-ref`는 window 밖 대조입니다. run1 2026-12-27 00:04~01:08 UTC, run2 01:08~02:12 UTC.
+
+| 조건 | 주기 | window 안 active 통지 | 회복 통지 | window 뒤 통지 | `maintenance_window` suppress | `notes96-ref` active·회복 통지 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 이름 `data.service.name: "notes96-gh"` | 회차마다 2 | 0 | 1 | 0 | 5 | 5·1 |
+| 이름+해시 `... or group_hash: "<해시>"` | 회차마다 2 | 0 | 0 | 0 | 6 (여섯째는 회복 이벤트 7~10초 뒤) | 5·1 |
+
+두 회차, 여덟 주기 모두 같았고 기대값과 같았습니다. 회복 이벤트(`alert.status: inactive`)의 `data`는 모든 주기에서 비어 있었습니다. 이 시험에서 회복 통지가 window에 걸리는지는 `group_hash` 조건 하나로 갈렸습니다. 회복 이벤트에 서비스 이름이 없어 이름 조건과 맞지 않은 것과 일치합니다. 요약: [exp5-summary.json](results/exp5-summary.json), 원본: `results/run1-exp5`, `results/run2-exp5`.
 
 ## 파일
 
