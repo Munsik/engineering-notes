@@ -49,3 +49,5 @@ security/assurance/03-denominator.md	54b5c80e36104ff08ca8328a0e3acaecf2cf3036423
 security/assurance/04-joint-misses.md	5368af3670956c364798f7394d5e84182929a7c4817a61ffa843ade7ae80da5d	052e643b8a37b9b0cf2bb4423a3845e9cd19ba2fc469390943049036556fa39f	batch147-review.md	E	E	E	E	E	E	E	E	E	E	E
 security/assurance/05-exception-expiry.md	1d4d54c6560fc686dfe7dd1b13ce24ffcd746e9d2aad3f6ce7e9662ec195ca45	ebf48e46c27c8d55dd18e1c25a9b92bc7827e8c7aa932b944e02558243cad34a	batch148-review.md	E	E	E	E	E	E	E	E	E	E	E
 security/assurance/06-quarter-evidence.md	c38c906112812eab92fc9b384dfb4d6c50908e4407e5956559647e765abac7ea	99172253ca96820cec1f3fa40a8e1eeec416f17ef300d47ceb2f0233ec3dfc7f	batch148-review.md	E	E	E	E	E	E	E	E	E	E	E
+security/architecture/01-control-placement.md	27533cb0b84f1687ada009cf77659f4be10b514f1cf9cd9e4443bd8810e68a5d	833401db338ef1b14d28970c5463540a518ff4d6aba6950be962ab02dd053ffd	batch149-review.md	E	E	E	E	E	E	E	E	E	E	E
+security/architecture/02-second-control.md	85746a0b386144845174bfcd8ee841460bfeb48fbc52eaccfc3571f9bfa4472f	f0b0d9ddaa5b15aefaee57c66297a263ac27737ddfde1970cd6c07b42ff6c646	batch149-review.md	E	E	E	E	E	E	E	E	E	E	E

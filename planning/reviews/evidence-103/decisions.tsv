@@ -704,3 +704,5 @@ security/assurance/03-denominator.md	C25,C26,C29,C33,C39,C40,C41	E	batch147-revi
 security/assurance/04-joint-misses.md	C25,C26,C29,C33,C39,C40,C41	E	batch147-review.md · 두 시스템의 추가 미탐과 공동 미탐을 구별했다. 작은 모델 한국어 서술의 누락과 한영 31b 원응답을 보존하고 기록 복구와 조사 조건을 대조했다.
 security/assurance/05-exception-expiry.md	C25,C26,C29,C33,C39,C40,C41	E	batch148-review.md · 약속한 대조를 생략한 경우와 증빙이 없는 경우를 구분하고, 최초 승인에서 연장 검토 칸을 쓰지 않는 이유와 재검토 조건을 한영으로 대조했다.
 security/assurance/06-quarter-evidence.md	C25,C26,C29,C33,C39,C40,C41	E	batch148-review.md · 기간별 유효성과 주문별 한도를 별도로 확인했다. 성공 경로에 금액과 한도가 있는 추가 G를 사용하고 두 언어에서 조건을 바꾼 세 질문을 재검사했다.
+security/architecture/01-control-placement.md	C25,C26,C29,C33,C39,C40,C41	E	batch149-review.md · 수신 번호로 대조해 공통 서비스가 거절한 B2와 그곳을 거치지 않고 저장된 P2를 구분했다. 직접 연동을 먼저 멈출 조건, 재개 기준과 초기 서술형 오답을 검토했다.
+security/architecture/02-second-control.md	C25,C26,C29,C33,C39,C40,C41	E	batch149-review.md · 첫 실습과 별도 실습의 업무 기준, 추가 C와 F의 오차단, 누락 신호별 원장 저장과 재시도 응답을 대조했다. 한영의 비용 판단과 작은 모델의 오답도 확인했다.
