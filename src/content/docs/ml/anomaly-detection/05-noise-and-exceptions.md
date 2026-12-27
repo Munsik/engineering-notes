@@ -57,11 +57,9 @@ sidebar:
 | `conditions` | `applies_to`(`actual`, `typical`, `diff_from_typical`, `time`)를 `gt`, `gte`, `lt`, `lte`로 비교합니다. 조건이 여러 개면 모두 충족해야 합니다. 규칙에는 범위나 조건이 적어도 하나는 있어야 합니다. |
 | 함수별 제약 | [작업 생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)는 `lat_long`, `metric`, `rare`, `freq_rare`에 `time` 조건만 허용한다고 설명합니다. [rare 함수 문서](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)는 `rare`와 `freq_rare`에 조건을 추가할 수 없다고 합니다. 두 함수의 `time` 지원은 확인이 필요합니다. 두 함수에는 조건 없이 범위만 지정하세요. |
 
-Kibana의 Anomalies 표에서 해당 행의 Actions → Configure job rules를 엽니다. 화면에 보이는 이상까지 규칙에 걸릴지 먼저 예상해 보세요.
+조건을 정할 때는 경계값과 실제로 제외하려는 구간의 값을 비교하세요.
 
-![Edit job rule 화면. Skip result와 Skip model update 체크박스, "WHEN actual IS LESS THAN 20" condition이 보입니다.](../../../../assets/ml-ad/job-rule.jpg)
-
-이 화면에서 선택한 결과는 실제 값(`actual`)이 101이고 평소 값(`typical`)이 1.17입니다. 입력한 조건은 실제 값이 20 미만일 때만 맞습니다. 101은 물론 정확히 20인 값도 제외 대상이 아닙니다. 이 화면은 규칙을 편집하는 예입니다. 저장하거나 다시 분석한 결과는 보여 주지 않습니다.
+예를 들어 `actual lt 20`은 실제 값이 20 미만일 때만 맞습니다. 실제 값이 101이면 평소 값이 낮아도 규칙이 적용되지 않습니다. 정확히 20인 값도 남습니다. 이 예는 비교 연산자의 뜻을 설명합니다.
 
 ### 예외 전후의 15분 구간 비교
 
@@ -82,7 +80,7 @@ Kibana의 Anomalies 표에서 해당 행의 Actions → Configure job rules를 �
 
 2026-12-27에 [로컬 9.6.0 Trial 두 곳](https://github.com/Munsik/engineering-notes/tree/006509778ac489433ee2eb3b1d922268e236143b/labs/repeat-96/exceptions143)에서 콘솔 예제와 같은 산식으로 만든 입력과 h12 입력을 각각 다시 시험했습니다. 둘째 환경에서는 작업 순서를 뒤집었습니다. 두 환경 모두 콘솔 입력에서 75점 이상은 1건에서 2건으로 늘었고, 90점 이상인 구간은 18:00에서 18:15로 옮겨갔습니다. h12의 확정 레코드는 두 곳 모두 4건에서 0건으로 줄었습니다.
 
-점수가 바뀐 원인은 분리하지 못했습니다. 이 입력에는 호스트 구분이 없어 다른 호스트의 장애를 계속 잡는지는 알 수 없습니다. 실제 경보와 발송 건수도 측정하지 않았습니다. [핵심 판단](#key-takeaway)
+이 두 입력에서 점수가 바뀐 원인을 분리하지 못했습니다. 호스트별로 나누지 않은 이 비교만으로 같은 시간에 다른 서버의 장애가 기록되는지 알 수 없습니다. 실제 경보와 발송 건수도 측정하지 않았습니다. [핵심 판단](#key-takeaway)
 
 ### 상황별 rule 예
 
@@ -128,7 +126,7 @@ POST _ml/anomaly_detectors/<job_id>/_update
 
 [추가 시험](https://github.com/Munsik/engineering-notes/tree/006509778ac489433ee2eb3b1d922268e236143b/labs/repeat-96/exceptions143)에서는 2026-12-16 18:00 UTC에 배치 서버 점검과 주문 장애가 겹치고, 20:00에는 배치 서버에만 장애가 발생하도록 입력을 만들었습니다. 예상과 달리 20:00에 주문 서버의 레코드도 남았습니다. 두 환경 모두 이 레코드의 평균은 56.33ms였습니다. 시각만 맞춰 보면 배치 장애가 기록됐다고 잘못 판단할 수 있습니다.
 
-두 번째 장애가 21:00에 발생하도록 바꿔 새 노드 두 곳에서 다시 시험했습니다. 작업마다 호스트별 4,032건씩 총 8,064건을 처리했습니다. 표에는 원장에 미리 적은 세 사건과 호스트·구간 시작 시각이 일치하는 확정 레코드만 표시했습니다. 두 회차의 결과는 같았습니다.
+두 번째 장애가 21:00에 발생하도록 바꾸고 [비교할 사건](https://github.com/Munsik/engineering-notes/blob/006509778ac489433ee2eb3b1d922268e236143b/labs/repeat-96/exceptions143/PLAN.md)을 미리 정한 뒤 새 노드 두 곳에서 한 번씩 시험했습니다. 작업마다 호스트별로 4,032건씩 총 8,064건을 처리했습니다. [1회](https://github.com/Munsik/engineering-notes/blob/006509778ac489433ee2eb3b1d922268e236143b/labs/repeat-96/exceptions143/follow1.jsonl)와 [2회](https://github.com/Munsik/engineering-notes/blob/006509778ac489433ee2eb3b1d922268e236143b/labs/repeat-96/exceptions143/follow2.jsonl)에서 호스트와 구간 시작 시각이 원장에 적힌 세 사건과 일치하는 확정 레코드를 대조했습니다. 아래 표의 결과는 두 번 모두 같았습니다.
 
 | 예외 조건 | 18:00 배치 점검 | 18:00 주문 장애 | 21:00 배치 장애 |
 | --- | --- | --- | --- |
@@ -137,11 +135,11 @@ POST _ml/anomaly_detectors/<job_id>/_update
 | 위 조건을 배치 서버로 제한 | 빠짐 | 남음 | 빠짐 |
 | 배치 서버의 18:00 이상 18:15 미만으로 제한 | 빠짐 | 남음 | 남음 |
 
-마지막 조건에서 주문 장애는 97.34점, 배치 장애는 91.69점이었습니다. 두 회차에서 반올림 전 점수 차이는 모두 0이었습니다. 이 시험은 작업별로 규칙을 미리 설정했습니다. 실행 중 규칙 변경이나 실제 통지 여부는 확인하지 않았습니다.
+예외를 승인하기 전에 점검 중 다른 호스트의 장애와 점검 밖 같은 호스트의 장애를 모두 확인하세요. 마지막 조건에서 18:00 주문 장애는 97.34점, 21:00 배치 장애는 91.69점이었습니다. 두 회차에서 반올림 전 점수도 일치했습니다. 규칙은 작업을 열기 전에 설정했습니다. 실행 중 규칙 변경이나 실제 통지는 시험하지 않았습니다.
 
 ### 작업을 복제할 때 확인할 필터 목록
 
-[10장의 시험](../10-operating-loop/#변경-반영-시점)에서 열린 작업의 규칙이나 목록을 바꾼 뒤에도 `h07`의 앞선 이틀 결과는 남았습니다. 변경 후 11월 30일 02:00(KST)에는 두 작업 모두 `h07` 레코드가 없었습니다. 변경이 처음 반영된 구간과 02:15의 결과는 저장된 표에 없어 확인이 필요합니다. 과거 구간을 다시 분석하려면 원본을 보존하고 시험 작업을 따로 만드세요.
+[10장의 시험](../10-operating-loop/#변경-반영-시점)에서 열린 작업의 필터 목록이나 규칙을 변경한 뒤에도 `h07`의 앞선 이틀 결과는 남았습니다. [로컬 두 회차](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local)에서 12월 27일 02:00과 02:15(KST)의 `h07` 기록은 예외가 없는 작업에만 있었습니다. 변경 직후 처음 영향을 받은 구간은 알 수 없습니다. 과거 구간을 다시 분석하려면 원본을 보존하고 시험 작업을 따로 만드세요.
 
 [필터 목록 하나를 여러 작업이 참조할 수 있습니다](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-filter). 두 시험 작업에 모두 `batch`만 예외로 둔 상태에서 비교를 시작한다고 가정해 보세요. 앞서 본 15분 동안 두 호스트의 평균은 각각 203.33ms입니다. 두 작업 모두 `host`에 `include`를 쓰고 평균이 120ms를 초과하면 `skip_result`를 적용합니다. 재분석 전에 변경안의 [목록에 실수로 `orders`를 추가](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-filter)하면 기준 작업에서도 주문 장애가 예외에 들어갈까요?
 
@@ -182,9 +180,7 @@ POST _ml/calendars/planned-maintenance/events
 
 [09장](../09-manufacturing-aiops/#계획-정지-calendar)의 작업 그룹에 점검 일정을 추가해도 이미 생성한 이상은 남습니다.
 
-Kibana에서는 Machine Learning → Anomaly Detection → Settings에서 Calendars, DST Calendars, Filter Lists를 관리합니다.
-
-![Anomaly Detection Settings 화면. Calendars, DST Calendars, Filter Lists 패널이 나란히 있습니다.](../../../../assets/ml-ad/settings.jpg)
+점검 일정은 적용할 작업과 기간을, 필터 목록은 참조하는 작업과 항목을 함께 기록하세요.
 
 ## DST
 
@@ -207,13 +203,13 @@ DST calendar는 데이터가 생성된 지역의 일광 절약 시간 전환에 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**배치 서버의 급증 하나만 제외하려면 같은 시간에 발생한 주문 서버의 이상도 여전히 탐지되는지 확인하세요.**
+**한 값만 제외할 때도 같은 구간의 다른 이상이 확정 레코드에 남는지 반드시 확인하세요.**
 
-먼저 두 시험 작업의 필터 ID와 항목을 저장하고 변경안에는 별도 목록을 쓰세요. 공용 목록을 이미 바꿨다면 변경 전 항목으로 기준 작업의 목록을 복원하세요. 원래 범위를 모르면 비교를 보류하세요.
+먼저 두 시험 작업의 필터 ID와 항목을 저장하고 변경안에는 별도 목록을 쓰세요. 공용 목록을 이미 바꿨다면 기준 작업의 목록을 원래대로 복원하세요. 같은 입력을 재분석해 작업·탐지기별로 장애 원장과 호스트, 구간 시작 시각을 맞추고 점수와 누락을 기록하세요.
 
-같은 입력을 재분석해 점검 전·중·후의 확정 레코드를 장애 원장과 대조하세요. 작업·탐지기별로 호스트와 발생 시각을 맞추고 점수와 누락을 기록하세요. 합성 시험에서 15분 평균이 120ms를 넘는 결과를 모두 숨기자 주문 장애도 빠졌습니다. 배치 서버만 지정하면 점검 후 배치 장애가 빠졌고, 점검 시간까지 제한했을 때 두 장애가 모두 남았습니다.
+실습에서 15분 평균이 120ms를 넘는 결과를 모두 숨기자 같은 시각의 주문 장애도 빠졌습니다. 배치 서버의 18:00부터 18:15 직전까지만 이 조건을 적용하자 18:00 주문 장애와 21:00 배치 장애가 모두 남았습니다.
 
-주문 서버까지 예외에 포함하거나 변경안에서만 장애를 놓치면 변경안을 철회하세요. 기준 작업이 장애를 놓쳤거나 점검 밖의 장애를 시험하지 못했다면 채택을 보류하세요.
+주문 서버까지 예외에 포함하거나 기준 작업이 잡은 장애를 놓치면 변경안을 철회하세요. 원래 범위를 복원할 수 없거나 기준 작업이 장애를 놓쳤거나 점검 밖의 장애를 시험하지 못했다면 채택을 보류하세요.
 
 </aside>
 

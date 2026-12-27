@@ -31,7 +31,7 @@ sidebar:
 | [Dashboards API](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically) | Maps처럼 스키마가 없는 패널이나 검증을 통과하지 못한 설정이 누락될 수 있습니다. [예제](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/scripts/read-dashboard.sh)는 경고가 있거나 응답이 비어 있으면 파일을 교체하지 않습니다. 정상 응답의 `data`를 키 순으로 정렬해 저장합니다. |
 | [저장된 객체](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects) | 지원되지 않는 패널까지 옮겨야 하면 [이전 글](../05-kibana-objects/)의 이관 절차를 검토하세요. [NDJSON 내보내기](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export) 파일은 그대로 보관합니다. |
 
-![dashboard JSON 내보내기 화면에서 패널 설정을 읽고 복사하거나 내려받을 수 있습니다.](../../../assets/change/dashboard-export-json.jpg)
+내보낸 JSON의 `panels`에서 운영에 필요한 패널을 하나씩 찾으세요. 예를 들어 응답 크기와 방문자 수를 함께 보던 화면이라면 두 지표가 모두 있어야 합니다. 하나라도 빠졌다면 PUT을 보류하세요.
 
 Stack 9.6에서 [Dashboards 앱으로 JSON을 가져올 때](https://www.elastic.co/docs/explore-analyze/dashboards/import-dashboards)는 Dashboard의 All 권한과 1 MB 이하 파일이 필요합니다. 이 경로는 참조하는 data view, 태그와 라이브러리 시각화를 함께 설치하지 않습니다. 예를 들어 `config.ref_id`로 연결한 [라이브러리 시각화](https://www.elastic.co/docs/api/kibana/group/endpoint-visualizations)는 대상에서 해당 ID를 먼저 확인하세요.
 
@@ -85,9 +85,14 @@ flowchart TD
 
 [dashboard 시간 필터와 패널별 시간 범위](https://www.elastic.co/docs/explore-analyze/dashboards/using)를 함께 확인하세요. 운영 문서의 시각이 범위 안에 있으면 패널의 실제 요청에서 인덱스와 필터를 확인합니다. 라이브러리 패널이라면 참조한 시각화의 정의도 비교하세요.
 
-[웹 로그 예제](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/dashboards/web-logs-overview.json)는 저장된 data view ID 대신 패널 안의 `data_view_spec`으로 `kibana_sample_data_logs`와 `timestamp`를 지정합니다. 이 경우에는 [Web logs 설치 기록](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)과 대상 인덱스의 읽기 권한부터 살펴보세요. 아래는 기존 예시 화면입니다. 주문 실험과는 데이터가 다릅니다.
+[웹 로그 예제](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/dashboards/web-logs-overview.json)는 저장된 data view ID 대신 패널 안의 `data_view_spec`으로 `kibana_sample_data_logs`와 `timestamp`를 지정합니다. 이 경우에는 [Web logs 설치 기록](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)과 대상 인덱스의 읽기 권한부터 살펴보세요. 두 패널에는 예제 웹 로그를 씁니다. 앞선 시간 범위 시험에는 별도의 주문 데이터를 썼습니다.
 
-![Web logs overview dashboard에서 응답 크기 중앙값과 순 방문자 수를 보여 주는 두 패널입니다.](../../../assets/change/dashboard-deployed.jpg)
+| 패널 제목 | JSON의 연산과 필드 | 값의 의미 |
+| --- | --- | --- |
+| Median response size | `median` · `bytes` | 응답 크기의 중앙값 |
+| Unique visitors | `unique_count` · `clientip` | 서로 다른 클라이언트 IP 수의 [추정치](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-cardinality-aggregation)입니다. 여러 사람이 한 IP를 공유할 수 있습니다 |
+
+제목이 같아도 참조하는 필드가 바뀌면 지표의 의미가 달라집니다. 두 패널의 집계 방식과 필드도 승인한 정의와 대조하세요.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
