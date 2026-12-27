@@ -77,6 +77,8 @@ flowchart TD
 
 두 회차 모두 **시간을 생략하자 이전 시간 범위가 사라졌습니다.** 별도로 Elasticsearch에 [검색 요청](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-search)을 보냈습니다. [시작 포함, 끝 제외](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query)로 10:00–11:00을 조회하면 1건, 11:00–12:00은 0건이었습니다. 같은 구간의 회차 간 차이는 각각 0건입니다. 두 구간은 실험자가 직접 지정했습니다. 시간 생략 후 브라우저가 어느 시간을 선택했는지, 화면에 어떤 숫자가 표시됐는지는 측정하지 않았습니다.
 
+2026-12-27에 [같은 절차를 새 환경 두 곳에서 반복했습니다](https://github.com/Munsik/engineering-notes/tree/006509778ac489433ee2eb3b1d922268e236143b/labs/change/dashboard-time). 저장·생략·복원 순서로 `timeRestore`는 두 곳 모두 `true → false → true`였습니다. 두 시간대를 직접 검색한 결과도 각각 1건과 0건으로 같았습니다. 배포한 화면에서 주문이 보이는지는 별도로 확인해야 합니다.
+
 [핵심 판단으로 이동](#key-takeaway)
 
 ## 정의가 같은데 주문이 보이지 않는다면
@@ -90,8 +92,10 @@ flowchart TD
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**운영 환경에만 있는 문서가 배포한 dashboard에 나타나는지 확인하세요.**
+**운영 데이터를 보여 주는지는 제목만으로 알 수 없으니 운영에만 있는 주문 한 건으로 확인하세요.**
 
-문서 ID와 시각으로 조회하세요. 화면이 열려도 문서가 보이지 않으면 먼저 dashboard의 시간 필터와 패널별 시간 범위가 문서 시각을 포함하는지 확인하세요. 실험에서는 `time_range`를 빼고 다시 보내자 저장된 시간 범위가 사라졌습니다. 시간 범위가 맞으면 패널이 참조하는 data view(ID 또는 패널 안의 `data_view_spec`)와 Git에 기록한 변경분을 대조하세요.
+먼저 주문 ID와 시각을 조회하고 해당 주문이 화면에 보이는지 확인하세요. 실험에서는 같은 대시보드에서 `time_range`를 빼고 다시 저장하자 이전 시간 범위가 사라졌습니다. 주문이 보이지 않으면 대시보드와 패널의 시간 범위가 주문 시각을 포함하는지부터 살펴보세요.
+
+시간 범위가 맞으면 패널이 참조하는 데이터 뷰(ID 또는 패널 안의 `data_view_spec`)와 실제 요청의 인덱스·필터를 확인하세요. 승인한 Git 정의와 일치하고 운영 주문까지 보일 때 배포 기준 커밋을 갱신하세요.
 
 </aside>
