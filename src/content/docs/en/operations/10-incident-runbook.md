@@ -1,7 +1,7 @@
 ---
 title: "The first 30 minutes of an Elasticsearch incident"
 description: "Assess service impact and split recovery and evidence collection. If mitigation cannot wait, act first. Then check the same search for failed shards and reconcile IDs with the source."
-translatedFrom: 4946c9d56d16602fc2ead056bf63e5f15db98796
+translatedFrom: 37721be935f7e8c8451946009210cb65aaad7072
 sidebar:
   label: 10. First 30 minutes
   order: 10
@@ -21,9 +21,9 @@ Search requests are backing up and someone proposes a restart. Which evidence wo
 ```mermaid
 flowchart TD
     A["Confirm impact and start time"] --> B{"Is mitigation urgent?"}
-    B -->|Yes| C["Split recovery and evidence collection"]
+    B -->|Yes| C["Mitigate now and note gaps in evidence"]
     B -->|No| D["Save request and node state before acting"]
-    C --> E["Repeat the search and check for missing records"]
+    C --> E["Check a safe or equivalent search and compare IDs"]
     D --> E
 ```
 
@@ -61,12 +61,12 @@ GET _cluster/settings?flat_settings=true
 ```
 
 - [Running tasks](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list) and [pending cluster state updates](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-pending-tasks) answer different questions. A task can appear in both, so avoid adding the counts together. [Hot threads](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-hot-threads) sample a short interval. [A thread alone cannot identify the responsible request](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage).
-- The [collection test](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence) used the same 12 GET requests in each state, counting the initial and repeat settings checks separately. On green, 11 returned 200 in each run. Only the [allocation explanation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain) without a target returned 400 because there was no unassigned shard. With one replica unassigned, all 12 returned 200 in both runs. Follow the [reading order](../09-offline-diagnostics/#reading-order) to interpret the responses.
+- The [collection test](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence) used the same 12 GET requests in each state, counting the initial and repeat settings checks separately. With green health, 11 returned 200 in each run. Only the [allocation explanation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain) without a target returned 400 because there was no unassigned shard. With one replica unassigned, all 12 returned 200 in both runs. Follow the [reading order](../09-offline-diagnostics/#reading-order) to interpret the responses.
 - If a node is unresponsive, save its service logs, GC logs and OS records. Note any gaps in the period before the restart.
 
 ### Why only one document appeared after health returned to green
 
-The [two earlier runs](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness) used `size: 0` to count matches. In the [two separate search runs on December 20](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence/hits), we kept `auditread-*`, `match_all` and `track_total_hits: true` and changed `size` to 2 to inspect the returned IDs. Each run recorded 43 request and response pairs. We wrote ID 1 to the first index and prevented primary allocation on a second, empty index.
+The [two earlier runs](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness) used `size: 0` to count matches. In the [two separate search runs on December 20](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence/hits), we kept `auditread-*`, `match_all` and `track_total_hits: true` and changed `size` to 2 to inspect the returned IDs. Each run recorded 43 request and response pairs. Ten were searches across these indices. Each of five states was checked with partial results both allowed and disabled. We wrote ID 1 to the first index and prevented primary allocation on a second, empty index.
 
 | Stage | Partial results allowed | Search response and document IDs |
 | --- | --- | --- |
@@ -134,9 +134,11 @@ Summarize impact, start time, version, node layout, recent changes, actions and 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If recovery cannot wait, mitigate first and record what you missed. Repeat the same search afterward when safe.**
+**If recovery cannot wait, limit the damage first and record what you missed.** Decide separately whether a restart is necessary. If you can collect evidence without delaying recovery, save the failed request’s timestamp and response first, then capture running tasks and hot threads.
 
-When possible, save the failed request’s timestamp and response, running tasks and hot threads before restarting. If replay is risky, check a new equivalent request instead. Even after health turns green, check for failed shards and reconcile the returned IDs with business records at the source.
+After mitigation, repeat the same search only if it is safe. If repeating it could cause harm, check the response to a new request with the same conditions.
+
+Even after health turns green, check the number of failed shards. Compare the returned IDs with records in the source system for the same interval. If they differ, hold off on writing the records again until you understand why.
 
 </aside>
 

@@ -1,7 +1,7 @@
 ---
 title: "Collecting Elasticsearch diagnostics in an air-gapped network"
 description: "Agree on export limits and recipients before collecting diagnostics. Match responses to incident logs on site and verify service recovery separately from collection success."
-translatedFrom: 4946c9d56d16602fc2ead056bf63e5f15db98796
+translatedFrom: 37721be935f7e8c8451946009210cb65aaad7072
 sidebar:
   label: 09. Offline diagnostics
   order: 9
@@ -68,7 +68,7 @@ The cluster `monitor` privilege alone does not cover all 37 requests. For exampl
 
 The script sends all 37 requests in sequence and has no selection option. [`_cat/circuit_breaker`](https://www.elastic.co/docs/troubleshoot/elasticsearch/circuit-breaker-errors) is available from 9.3. The full list, including `_nodes/shutdown`, belongs to the isolated lab. In production, run individual requests that your version supports and your team has approved.
 
-The example assumes a lab where you have approval for all requests and for collection on the host running the script. Supply a node address that matches the certificate, a trusted CA file and a diagnostic account. The script prompts for a password. If `ES_API_KEY` is set, it takes precedence.
+This example assumes permission to run the full set in a lab and collect data from the host. Supply a node address that matches the certificate, a trusted CA file and a diagnostic account. If `ES_API_KEY` is set, the script uses it. Otherwise, it prompts for the diagnostic user’s password.
 
 ```bash
 ES_URL=https://es01.example.org:9200 CURL_CA_BUNDLE=/path/to/ca.pem \
@@ -105,7 +105,9 @@ With `include_defaults=true`, the [cluster settings API](https://www.elastic.co/
 
 On December 18, 2026, we collected data from one node in a three-node 9.6.0 cluster. The [original code](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/diagnostics.py) and [records](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/offline.json) show 37 nonempty response files in each run but only 36/37 HTTP 200 responses (97.3%). The `allocation_explain` request returned 400. Both `swap` and `dmesg` had zero lines. Without the error body or individual command exit codes, the reasons for the 400 and the empty sections remain unknown. Empty output cannot establish zero swap use or rule out memory pressure.
 
-## A higher HTTP success rate with a missing replica
+<span id="a-higher-http-success-rate-with-a-missing-replica"></span>
+
+## Why all 37 requests succeeded with an unassigned replica
 
 The [December 20 test](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence) used a fresh node for each of two runs. We collected data with one primary and no replicas on a synthetic index, requested one replica, then repeated the collection in the same order. For each state the denominator is the script’s 37 GET requests.
 
@@ -116,7 +118,7 @@ The [December 20 test](https://github.com/Munsik/engineering-notes/tree/e4fb20e6
 
 The HTTP success rates matched across runs in each state. The extra 200 on yellow came from the allocation explanation API. It found an unassigned replica and explained why placement failed. In both runs the replica of shard 0 in the `evidence` index was unassigned. Read the error body before attributing any other 400 to the same cause.
 
-On yellow, the cluster had two active primaries in the first run and one in the second. We therefore limited the comparison to the target shard and the counts by HTTP status. The 37 requests excluded user searches. Check `_cluster/health` and shard placement for an active replica. Check application responses from the same interval to determine whether user searches succeeded.
+On yellow, the cluster had two active primaries in the first run and one in the second. We limited the comparison to the target shard and the counts by HTTP status. None of the 37 requests was a user search, so we cannot tell from these records whether users’ searches succeeded. Check `_cluster/health` and shard placement for an active replica. Check application responses from the same interval to determine whether user searches succeeded.
 
 [Key takeaway](#key-takeaway)
 
@@ -125,9 +127,11 @@ On yellow, the cluster had two active primaries in the first run and one in the 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Agree on export boundaries and recipients before gathering diagnostics.**
+**Before gathering diagnostics, agree on what can leave the site and who can receive it.** If approval is unclear, withhold even the summary.
 
-If approval is unclear, withhold even the summary and review the originals on site. All 37 diagnostic requests can succeed while a replica remains unassigned. Check shard placement and user responses separately for the incident interval. If evidence is missing, leave the cause open and list what to collect next.
+If records must stay on site, match application responses to node logs at the time of the incident. Check where the affected shard was allocated.
+
+All 37 diagnostic requests can succeed while a replica remains unassigned. To tell whether users’ searches succeeded, check their actual responses. If the records for that interval are missing, leave the cause open and list what to collect next time.
 
 </aside>
 
