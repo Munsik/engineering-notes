@@ -1,7 +1,7 @@
 ---
 title: "Estimating model_memory_limit and node capacity in Elasticsearch ML"
 description: "When hosts change, count distinct names across the full period and per 15-minute bucket. Check peak memory, the effective limit and node assignment."
-translatedFrom: 91e2e3cd22713d54622ddffc4350f6a0dc96e57e
+translatedFrom: 29fadb7250f61e3d3019b93fb3c29edd956ef1cc
 sidebar:
   label: 03. Memory and scale
   order: 3
@@ -18,7 +18,7 @@ The previous explanation covered only the job’s waiting option. With no ML nod
 :::note[Scope]
 This covers self-managed Elasticsearch and Kibana 9.x and Elastic Cloud Hosted (ECH). The opening scenario is hypothetical. On December 25, 2026, we compared the [Elasticsearch 9.6.0](https://www.elastic.co/docs/release-notes/elasticsearch) test records with the documentation. Elastic lists [anomaly detection](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection) as generally available on the Elastic Stack and [ML settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings) as generally available on self-managed deployments and ECH.
 
-December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+On December 27, 2026, we rechecked the [local 9.6.0 Trial records from chapter 11](https://github.com/Munsik/engineering-notes/blob/bf45b96eea4bedd06b2699f0bae4481dfdf044a3/labs/anomaly-detection/many-jobs/rerun-local/README.md). The [December 18 setup and inputs](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96) belong to an earlier test.
 
 In the [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices, the Anomaly detection rows of the machine learning section, such as Single metric and multi-metric, are listed under Platinum and Enterprise. Self-managed Platinum is for existing customers.
 :::
@@ -85,16 +85,22 @@ For each response, save the server’s timestamp for the statistics (`log_time`)
 | `soft_limit` | The alerting guide describes usage above 60% of the limit. The job prunes older unused models more aggressively. Categorization jobs also stop storing new category examples. If this recurs, check the split and peak usage. |
 | `hard_limit` | The job stops modeling new entities. Check capacity for a higher limit or divide the workload. Restarting the datafeed alone does not establish that missed entities have been recovered. |
 
-A separate ECH 9.6.0 test set `16mb` on a job with one `high_mean` detector for latency and a 15-minute bucket span. Only IDs ending in `-15m` from the [two runs](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json) appear below.
+Does a final `ok` mean the job has memory to spare? Consider the [host comparison in chapter 11](https://github.com/Munsik/engineering-notes/blob/bf45b96eea4bedd06b2699f0bae4481dfdf044a3/labs/anomaly-detection/many-jobs/rerun-local/PLAN.md). We rechecked its saved statistics. This test used one `high_mean` job per host to track latency in 15-minute buckets, separate from the `count` estimate above.
 
-| Run | Records processed | Final `model_bytes` | `memory_status` |
-| --- | ---: | ---: | --- |
-| 1 | 4,032 | 27,312,128 | `ok` |
-| 2 | 4,032 | 27,570,176 | `ok` |
+In each of two independent Linux environments, a single node ran [jobs for 50 hosts](https://github.com/Munsik/engineering-notes/blob/bf45b96eea4bedd06b2699f0bae4481dfdf044a3/labs/anomaly-detection/many-jobs/rerun-local/split.py) twice, the second time in reverse order. Each job requested `16mb` and processed 4,032 synthetic records. All 200 closed jobs reported `ok`. Each peak matched the final `model_bytes` and exceeded the displayed limit of 16,777,216 bytes.
 
-The readings differed by 258,048 bytes. Both jobs were `closed` and reported values above the requested 16 MiB. The stats request used `filter_path` to keep only `model_bytes` and `memory_status` from the model size statistics. The response therefore cannot establish the effective limit or the peak. Without those fields or a history of status changes, we cannot tell whether the jobs hit the limit or why the readings exceeded the requested value.
+| First run, host `h46` | Peak (bytes) | `model_bytes_exceeded` |
+| --- | ---: | ---: |
+| [Environment 1](https://github.com/Munsik/engineering-notes/blob/bf45b96eea4bedd06b2699f0bae4481dfdf044a3/labs/anomaly-detection/many-jobs/rerun-local/results/env1/split/stats-unfiltered.json) | 26,906,624 | 0 |
+| [Environment 2](https://github.com/Munsik/engineering-notes/blob/bf45b96eea4bedd06b2699f0bae4481dfdf044a3/labs/anomaly-detection/many-jobs/rerun-local/results/env2/split/stats-unfiltered.json) | 25,067,520 | 0 |
 
-A [separate 9.6.0 Trial test](https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades) also requested `16mb`. Even the unfiltered response lacked a peak before any input arrived. On two fresh nodes, we repeated the check, sent two synthetic records to each job and closed it.
+The plan expected at most 1% variation. Across the [four comparisons](https://github.com/Munsik/engineering-notes/blob/bf45b96eea4bedd06b2699f0bae4481dfdf044a3/labs/anomaly-detection/many-jobs/rerun-local/analyze.py), the largest relative difference for the same host was 7.34%, using the second row as the denominator. Don't size a job from one of these peaks.
+
+The [alerting guide](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) defines `model_bytes_exceeded` as the excess at the last allocation failure. It can be zero even when the peak exceeds the limit. The test stops if the final status differs from `ok`. We cannot infer the status history or a failure rate.
+
+The [December 18 ECH records](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json) kept only `model_bytes` and `memory_status` from the model size statistics. The response filter omitted the limit and peak. We cannot use those records to judge headroom.
+
+A [separate 9.6.0 Trial test](https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades) requested `16mb` for a `count` job. We expected to see 16,777,216 and a peak before sending data. Both predictions failed on both nodes. On two fresh nodes we repeated the initial check, sent two synthetic records to each job in one batch and closed the jobs.
 
 | Observation | Limit field as returned | Peak |
 | --- | ---: | --- |

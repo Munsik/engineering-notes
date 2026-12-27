@@ -1,7 +1,7 @@
 ---
 title: "Practicing Elasticsearch anomaly detection with Kibana web logs"
 description: "Compare three separate jobs with one job running three detectors on Kibana sample logs. Test rules and calendars separately and distinguish results from notifications."
-translatedFrom: 21be7b55d1e30ec52d575d2278f70b71da1f7650
+translatedFrom: 29fadb7250f61e3d3019b93fb3c29edd956ef1cc
 sidebar:
   label: 08. Hands-on lab
   order: 8
@@ -10,13 +10,11 @@ sidebar:
 You want to exclude an anomaly in Kibana’s sample web logs. Which results disappear when you apply a rule or a calendar to the same interval? Save the original results to compare against each test.
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. The original results and screenshots came from Elastic Cloud Hosted 9.5.5. We did not rerun the revised end time or the separate exception tests on that deployment. Sample data timestamps are based on the date the data was added, so your dates will differ. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The [ES|QL `.ml-anomalies` view](../04-reading-results/#querying-results-with-esql) was checked with this lab's job results on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
+This lab covers Elasticsearch and Kibana 9.x. On December 27, 2026, we installed Web logs once in each of two independent local 9.6.0 Trial environments. The comparisons below use the [test plan](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/PLAN.md) and [saved responses](https://github.com/Munsik/engineering-notes/tree/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local). The separate synthetic tests in Labs 5 and 8 used different inputs.
 
-On December 23, 2026, we rechecked datafeed time bounds, exceptions and forecast restrictions against the official documentation.
-- Earlier, on December 18, 2026, two runs back to back on one local Elasticsearch 9.6.0 trial cluster covered Web logs forecasts and snapshot restore.
-- On 2026-12-27, we installed the sample in two independent fresh 9.6.0 environments and repeated the same checks and the Lab 2, 3 and 7 requests once in each, keeping every full response ([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local)).
+The original responses from Labs 3 and 7 on Elastic Cloud Hosted 9.5.5 are unavailable. We use only 9.6.0 records for numerical comparisons. The repeat runs did not test Kibana UI steps or notification delivery. Chapter 04 covers queries using the [ES|QL `.ml-anomalies` view](../04-reading-results/#querying-results-with-esql).
 
-Even if you can view sample data, check whether your subscription lets you run ML jobs. On self-managed deployments and Elastic Cloud Hosted, anomaly detection jobs and the alert rules in Lab 6 require Platinum or Enterprise. The separate synthetic test in Lab 5 ran under an active trial license. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 24, 2026)
+On [self-managed deployments](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), Platinum and Enterprise include anomaly detection jobs and the anomaly detection alert rules in Lab 6. You can also try ML with an [active trial](https://www.elastic.co/docs/explore-analyze/machine-learning/setting-up-machine-learning). Check permissions to view the sample and to create jobs separately.
 
 [Console commands for the exercise](https://github.com/Munsik/engineering-notes/blob/7e891b7f7c49af5a90a7c1d4f83722a606544981/labs/anomaly-detection/hands-on-lab.console)
 :::
@@ -26,13 +24,13 @@ Even if you can view sample data, check whether your subscription lets you run M
 ## Setup
 
 - Use Kibana Dev Tools Console in an isolated lab. To [create the datafeed](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed), you need the `manage_ml` cluster privilege and `read` on the sample index.
-- The data is the [Kibana sample Web logs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) (`kibana_sample_data_logs`). Add it from the sample data screen on the Kibana home page. The field names used below (`timestamp`, `clientip`, `url.keyword`, `response.keyword`, `event.dataset`) match Kibana's sample job configuration. [Keep the same Web logs installation](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md) for both trials. Each job processed 14,074 documents per run in the 9.6.0 replay (one installation, two runs on one cluster). That replay started each feed 1 ms before `min_t.value` and set the end 1 hour after `max_t.value`, which differs from the end time procedure in Lab 2. A reinstall can shift the time range even if the count stays the same. Reinstalling in two fresh environments on 2026-12-27 gave the same counts and span, with timestamps exactly 14 days later.
+- Add the [Web logs sample](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) in Kibana (`kibana_sample_data_logs`). Keep [the same installation](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md) for all comparisons. Log timestamps depend on the installation date.
 - The sample data includes future timestamps. When you start a datafeed, do not run it in real time (No end time). Always set `end`.
 - Create three sample jobs in Kibana (Lab 1). Analyze the same metrics in a single advanced job (Lab 2), then compare the results (Lab 3).
 - The Dev Tools requests on this page are collected in order in [`labs/anomaly-detection/hands-on-lab.console`](https://github.com/Munsik/engineering-notes/blob/7e891b7f7c49af5a90a7c1d4f83722a606544981/labs/anomaly-detection/hands-on-lab.console) in the repository. Run one request at a time. Adjust the end time in Lab 2 and the scheduled event in Lab 5 as described below. Its descriptions and comments are in Korean.
 
 :::note[Elastic Stack 9.6 and later, Elastic Cloud Serverless]
-Instead of the results APIs in Lab 3, you can use the [ES|QL `.ml-anomalies` view](../04-reading-results/#querying-results-with-esql).
+On Elastic Stack 9.6 and later or on Serverless, use the [ES|QL `.ml-anomalies` view](../04-reading-results/#querying-results-with-esql) to query [buckets, records and influencers](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results). You need the `read` privilege on `.ml-anomalies*`. For job statistics and overall buckets, use the `_stats` and `overall_buckets` APIs respectively.
 :::
 
 ## Lab 0. Check the data
@@ -52,19 +50,22 @@ GET kibana_sample_data_logs/_search
 ```
 
 The aggregation finds `min_t` and `max_t` across the whole index. The Lab 2 datafeed reads only documents with `event.dataset` set to `sample_web_logs`. Apply the same filter and time range when counting source documents for comparison. The cardinality values are used in Lab 2 to estimate memory.
-In the 9.6.0 replay, this aggregation returned 3 response codes, 1,001 client IPs and 448 URLs over about two months of logs.
+
+In each environment 14,074 documents matched the filter. The full index spanned about 61 days and returned 3 response codes, 1,001 client IPs and 448 URLs.
+
+To align the isolated sample with an earlier installation, the [test driver](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/run.py) moved `@timestamp` back 14 days. The first request tried to read `timestamp` from the source and failed with HTTP 400. We changed the script to read `@timestamp` and handle numbers and strings separately, then started over in two fresh environments. Leave your sample unchanged and use your own `min_t` and `max_t`. The requests and responses are available for both runs ([environment 1](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run1/requests.json) · [environment 2](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run2/requests.json)).
 
 ## Lab 1. Create the three Kibana sample jobs
 
-1. In Stack Management → Anomaly Detection Jobs, click Create job and choose Kibana Sample Data Logs as the data view.
-2. Under Use preconfigured jobs at the top, you will see "Kibana sample data web logs". Click it and click Create Jobs with the defaults. This creates three jobs and three datafeeds.
+1. In Machine Learning, create a job and select the `kibana_sample_data_logs` data view.
+2. Select the preconfigured Kibana sample data web logs jobs. Check whether datafeeds will start automatically so you can use the same time range as in Lab 2.
    - `low_request_rate`: `low_count`
    - `response_code_rates`: `count`, partitioned by `response.keyword`
    - `url_scanning`: `high_distinct_count` over `clientip`
    - All three use a 1h bucket span.
-3. In the Jobs list, expand each job, open the JSON tab and check the detector and datafeed settings. Only `low_request_rate` uses aggregated input (`summary_count_field_name: doc_count`).
+3. Check that you have three jobs and three feeds. `url_scanning` counts distinct `url.keyword` values per IP. If the feeds have not started, open the three jobs and start their feeds with the bounds from Lab 2.
 
-![The Create job screen. The Kibana sample data web logs preconfigured job is at the top, and the seven wizards are below.](../../../../../assets/ml-ad/kibana-job-wizards.jpg)
+Both environments used the Kibana sample module to create these jobs ([environment 1](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run1/e4-sample-jobs.json) · [environment 2](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run2/e4-sample-jobs.json)). Only `low_request_rate` used `summary_count_field_name: doc_count`. It processed 1,216 aggregated rows. The other two jobs processed 14,074 records each.
 
 ## Lab 2. Three detectors in one advanced job
 
@@ -91,7 +92,7 @@ POST _ml/anomaly_detectors/_estimate_model_memory
 }
 ```
 
-Now create the job and the datafeed. Set `model_memory_limit` with headroom above the estimate.
+In each environment the overall counts for response codes and IPs were 3 and 1,001. The hourly maxima were 3 and 41. The estimate was `16mb`. The example sets a lab limit of `64mb`. Check your own estimate and available node capacity before creating the job and feed.
 
 The [start datafeed API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed) includes `start` and excludes `end`. Replace the placeholders with integer millisecond values from Lab 0. Start at `min_t.value` and add one millisecond to `max_t.value` for the end so the feed includes every document at the last timestamp.
 
@@ -134,16 +135,10 @@ POST _ml/datafeeds/datafeed-lab-weblogs-advanced/_start
 Once the feed stops and the job closes, compare the same hours across the four jobs. The `low_request_rate` job uses aggregated input, so its processed row count need not match the raw document count.
 
 :::tip[Estimate versus actual usage]
-After the combined job closed in the 9.6.0 replay, [job statistics](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats) showed `model_bytes` of 25,690,112 bytes in run one and 25,165,824 in run two. The collector saved only `model_bytes`, so `peak_model_bytes` is unknown. Before choosing a limit, record the estimate request and response, peak usage and memory status for the same job.
+After the job closed, [job statistics](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats) showed 14,074 processed records and memory status `ok` in both environments. Both `model_bytes` and `peak_model_bytes` were 25,034,752 bytes. The displayed limit was 67,108,864 bytes ([environment 1](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run1/e2-lab2.json) · [environment 2](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run2/e2-lab2.json)). The estimate fell short of the observed peak. A final reading cannot tell you how the status changed during the run.
 :::
 
-Search for `groups:(lab)` to see the jobs in the `lab` group. Find any sample jobs outside the group by ID.
-
-![The Jobs list filtered by groups:(lab), showing lab-weblogs-advanced and the three sample jobs.](../../../../../assets/ml-ad/jobs-list.jpg)
-
-Expand `lab-weblogs-advanced` and open the Job config tab to see the three detectors and their split settings.
-
-![The Job config tab of lab-weblogs-advanced. Detectors lists count partition, high_distinct_count over clientip and low_count with their detector descriptions, which were written in Korean when this screenshot was taken.](../../../../../assets/ml-ad/job-config.jpg)
+Find the combined job by its ID, `lab-weblogs-advanced`, or the `lab` group. Find the sample jobs by ID. In the `lab-weblogs-advanced` configuration, note the detector indices. Detector 0 counts requests per response code, 1 tracks URL diversity per IP and 2 looks for a drop in total requests.
 
 ## Lab 3. Querying and comparing results
 
@@ -172,19 +167,20 @@ First, check in `_stats` that `model_size_stats.memory_status` is `ok` and that 
 
 Before comparing exceptions in Labs 4 and 5, [query the records](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) again. The records request above shows at most 10 records scoring 50 or higher. Once each job closes, use the same analysis window, keep `exclude_interim: true` and remove `record_score`. Save every page, starting at `page.from` 0 and advancing by 10. Check the number of records collected against the response’s `count`. Distinguish a score that fell below 50 from a record that disappeared.
 
-In the single run of the original lab on Elastic Cloud Hosted 9.5.5, two detectors reported high scores for the same one-hour bucket. The repository has no raw responses for the 9.5.5 values in this section (the table below, influencers, detector 2 and the overall bucket counts). In the 9.6.0 replay, detectors 1 and 0 also scored 99.62 and 98.81 in the bucket starting at 2027-01-16 12:00 UTC, but the collector did not save actual or typical values. On 2026-12-27 we aligned the sample timestamps with the 2026-12-18 installation and reran the analysis in two independent environments. The two records had actual values of 88 and 101 and typical values of 1 and about 1.17. The raw logs for that hour also showed 88 distinct URLs for that IP and 101 responses with a 404 status. The numbers match the 9.5.5 table, but they come from analysing the same sample on 9.6.0 and do not replace the 9.5.5 raw responses.
+Each Lab 2 job produced 118 final records. We removed the score filter and saved all 12 pages ([environment 1](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run1/e3-results.json) · [environment 2](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run2/e3-results.json)). In both environments the two highest scores fell in the hour starting at 12:00 UTC on January 16, 2027.
 
-| Detector | Entity | Actual | Typical | Record score |
-| --- | --- | --- | --- | --- |
-| 1 (URL variety per client IP) | One client IP | 88 URLs | 1 | 99 |
-| 0 (requests per response code) | 404 | 101 | about 1.2 | 98 |
+| Detector and entity | Actual | Typical | Record score |
+| --- | ---: | ---: | ---: |
+| 1 · URLs for one IP | 88 | 1 | 99.62 |
+| 0 · 404 responses | 101 | about 1.17 | 98.81 |
 
-On 9.5.5, the same IP (100) and 404 (99) led the influencer results. In the two environments they scored 99.62 and 98.81. Did that IP receive all 101 responses with a 404 status? Aggregating the raw logs for that hour by IP and response code in both environments showed 100 from that IP and 1 from another IP. Check the raw logs like this before attributing the spike to scanning.
-Total requests rose sharply that hour. In both environments that hour had 124 requests, far above the hourly median of 6. On 9.5.5, detector 2 (`low_count`), which looks for drops, reported no anomaly, and in both environments this bucket had no detector 2 record. Detector 2 peaked in another bucket (2027-01-05 12:00).
+For detector 1 the values came from `causes[0]` on that record. The same IP and 404 led the influencer results, with scores that round to 99.62 and 98.81. Did that IP receive all 101 of the 404 responses?
 
-For these one-hour buckets, [overall buckets](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-overall-buckets) averages the top `top_n` scores after taking the maximum per job. In the single 9.5.5 run, with 1, 2 and 3 jobs in the average, we saw 3, 2 and 1 intervals scoring at least 50, respectively. Running the three Kibana sample jobs over the same interval in two environments on 2026-12-27 also gave 3, 2 and 1. An average of 50 does not mean every job scored at least 50.
+In the source logs for that hour the distinct URL aggregation returned 88 for that IP. Filtering for 404 and grouping by IP yielded 100 responses for that IP and one for another. These results alone cannot establish scanning. Total requests reached 124 against an hourly median of 6. Detector 2, which looks for drops, had no record in that hour.
 
-Open `lab-weblogs-advanced` in Kibana Anomaly Explorer to see the same thing on screen (screenshots are in [article 04](../04-reading-results/)).
+For the three sample jobs, [overall buckets](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-overall-buckets) averages the highest `top_n` scores after taking each job’s maximum bucket score. Setting `top_n` to 1, 2 and 3 gave 3, 2 and 1 intervals scoring at least 50 in both environments. An average of at least 50 does not mean every job scored at least 50.
+
+We saved only the top 100 of 222 influencer results and the top 100 of 1,460 buckets. See [chapter 04](../04-reading-results/) to select the same job and time range in Anomaly Explorer.
 
 ## Lab 4. Filters and custom rules
 
@@ -218,12 +214,12 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_update
 POST _ml/anomaly_detectors/lab-weblogs-advanced/_open
 ```
 
-In Kibana’s Anomalies table, select Actions → Configure job rules to verify that only the intended detector has a rule (see [article 05](../05-noise-and-exceptions/#custom-rules)).
+Check the job configuration to make sure that only the detector under test has a custom rule (see [chapter 05](../05-noise-and-exceptions/#custom-rules)).
 Check the [rule actions](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job). With `skip_result` alone, the job skips the matching result and still updates the model. Start the feed over the same interval and compare the records with Lab 3. The rule for detector 0 applies to counts below 20. At exactly 20, the rule allows a result, but the model still has to flag an anomaly to produce a record.
 
 ## Lab 5. Calendars
 
-To test the calendar alone, restore the original rule settings first. If you keep the rule from Lab 4 and add a calendar, you can’t tell which exception changed the results. Create a fresh job and feed from the Lab 2 configuration without custom rules. Use new IDs and a separate results index.
+To isolate the calendar, return to the Lab 2 configuration without custom rules. Create a fresh job and feed with new IDs and a different results index. If you also leave the Lab 4 rule enabled, you cannot attribute a change to either exception alone.
 
 December 1 is a placeholder. The 9.6.0 replay logs start on December 6, so the example dates miss the entire sample. Set both UTC times to cover the interval you chose in Lab 3 and replace `<calendar-test-job-id>` with the new job ID. Register the event before you open the job and start the feed.
 
@@ -245,7 +241,7 @@ GET _ml/calendars/lab-maintenance/events
 Using the group name `lab` in `job_ids` applies the calendar to every job in the group. Use only the test job ID to preserve your baseline.
 The [scheduled event API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events) defaults both `skip_result` and `skip_model_update` to `true`. Replay the same data and compare results inside and outside the maintenance window with Lab 3.
 
-In a [separate synthetic test](https://github.com/Munsik/engineering-notes/blob/6f41005d0a15d2e99f619fd0abd860d9c5f7af22/labs/editorial-103/rank-and-calendar/compare.py) on Elasticsearch 9.6.0, each `high_mean` job processed 168 hourly observations. The value spiked to 150 at hour 144 and to 100 at hour 160. We treated only the first spike as maintenance. We tested a rule that skipped results for values above 125 and, separately, a calendar covering just the first spike’s hour. Would the cutoff of 50 in Lab 3 reveal the difference?
+A [separate synthetic test](https://github.com/Munsik/engineering-notes/blob/6f41005d0a15d2e99f619fd0abd860d9c5f7af22/labs/editorial-103/rank-and-calendar/compare.py) fed 168 hourly values into a 9.6.0 `high_mean` job. We injected 150 at hour 144 and 100 at hour 160. Only the first spike represented maintenance. We tested a rule that skips results above 125 and a calendar covering just the first spike, separately. Which of the two injected hours should remain? Would a cutoff of 50 reveal the difference?
 
 We [regrouped the final records](https://github.com/Munsik/engineering-notes/blob/747068ca5f8a67f6c2ea49a776639b7d440cd6cc/labs/editorial-103/context-cut/recount.py) from [run one](https://github.com/Munsik/engineering-notes/blob/c90476d77b97f189f57013325d644192a29f1c98/labs/editorial-103/rank-and-calendar/run1.json) and [run two](https://github.com/Munsik/engineering-notes/blob/c90476d77b97f189f57013325d644192a29f1c98/labs/editorial-103/rank-and-calendar/run2.json) by hours since the start.
 
@@ -254,21 +250,24 @@ We [regrouped the final records](https://github.com/Munsik/engineering-notes/blo
 | No exception | 144, 145, 146, 160 | 144, 160 |
 | Rule only | 145, 146, 160 | 160 |
 | Calendar only | 160, 161, 162 | 160 |
+| Fresh job without exceptions | 144, 145, 146, 160 | 144, 160 |
 
-In both runs, the filtered results suggest that only the maintenance hour disappeared. The full comparison shows that the calendar job also lost records at hours 145 and 146 and gained records at hours 161 and 162. You still need to check whether those differences represent missed incidents. We did not test notification delivery.
+Of the two injected hours, we expected only hour 160 to remain for each exception. Both runs matched that prediction. We noticed changes at other times after the test. With the calendar, records at hours 145 and 146 immediately after maintenance disappeared and new ones appeared at hours 161 and 162. A cutoff of 50 hides these changes. We did not establish missed incidents or a reduction in notifications.
 
 [Decide whether to keep the exception](#key-takeaway)
 
 ## Lab 6. Alert rules (Kibana UI)
 
-1. In the Jobs list, open the menu on the `lab-weblogs-advanced` row and click Create alert rule, or choose Anomaly detection under Stack Management → Rules → Create rule. Start with Result type Bucket and Severity 75.
+Before you start, check that at least one anomaly detection job is running and that you have permission to create and manage alert rules. If the historical run has ended and all jobs are closed, defer this exercise until you have a running test job. Keep the completed runs for comparison. To send notifications, configure a connector for the test destination first.
+
+1. Follow the [alert rule instructions](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts). Open Stack Management → Rules and choose Anomaly detection. Select `lab-weblogs-advanced`, choose Bucket as the result type and start with severity 75.
 2. Set the check interval to 1 hour to match the bucket span. Set Alert delay to 2 and turn on Flapping Detection. Click Test to preview how many alerts would have fired over the chosen period.
 3. Create a second rule with Result type set to Record. Enter `partition_field_value: "404"` in Anomaly filter (KQL) and verify that only records for response code 404 match.
 4. Limit the Anomaly detection jobs health rule to the jobs you created for this test. If you test an Index connector, use a dedicated index and match the rule executions to the documents written there.
 
 To compare notifications from Labs 4 and 5, target each test job in turn. Keep the alert rule type, conditions and destination the same. Comparing Bucket with Record changes the alert criteria along with the exception.
 
-After a historical run, you may see “The datafeed is not started” ([article 06](../06-operations/#anomaly-detection-rule)). The preview cannot establish delivery. Leave delivery unconfirmed without a rule execution history and receipts.
+A warning in the rule editor about a stopped datafeed does not establish that a health alert fired. The “Datafeed is not started” health check applies when the job is open but its datafeed is stopped. Check the job state and the scheduled end of the historical run ([article 06](../06-operations/#anomaly-detection-rule)). The preview cannot establish delivery. Leave delivery unconfirmed without a rule execution history and receipts.
 
 ## Lab 7. Checking forecasts
 
@@ -289,22 +288,21 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_forecast
 { "duration": "7d" }
 ```
 
-These were the results from a single run on 9.5.5. The repository has no raw responses for them. Repeating with the Kibana sample jobs in two independent environments on 2026-12-27 again gave 168 for `low_request_rate` and the same 400 error for `url_scanning`. In those two environments the combined job’s 672 forecast rows were 168 for each of the 3 response codes of detector 0 and 168 for detector 2, with none for population detector 1. The [9.6.0 replay](#repeating-forecasts-and-restore-with-fixed-web-logs) used the Lab 2 configuration and single-detector variants of it instead of the sample jobs, and both runs produced the same counts and error.
+Submit the seven-day requests one at a time. Save the `forecast_id` or error from each response. For successful requests, wait for completion and count the result documents for that ID. In both 9.6.0 environments the two sample jobs used the Lab 2 window. The combined job figures came from a [separate replay](#repeating-forecasts-and-restore-with-fixed-web-logs) with a slightly wider window.
 
-| Job | Result |
+| Job | Result in each environment |
 | --- | --- |
-| `low_request_rate` | Works. 7 days × 24 hours = 168 forecast values |
-| `url_scanning` | Error: `Forecast is not supported for population analysis` |
-| `lab-weblogs-advanced` | 672 predictions. The breakdown by detector is unknown. |
+| `low_request_rate` | 7 days × 24 hours, or 168 rows |
+| `url_scanning` | Population forecast rejected, HTTP 400 |
+| Combined `e-advanced` | Detector 0 returned 168 rows for each of 200, 404 and 503. Detector 2 returned 168, for 672 in total. Detector 1 returned none. |
 
-The [forecast API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast) does not support forecasting jobs with `over_field_name`. Even when a mixed job returns results, the total cannot tell us which detectors contributed. Use a separate job for the series you need to forecast.
-To see forecast results, click the Forecast button in Single Metric Viewer.
+The [forecast API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast) excludes jobs with `over_field_name` from support. The mixed job returned forecasts for other detectors in this version. That does not establish support for population forecasts. Put the series you intend to forecast in a separate job.
 
-![Single Metric Viewer for low_request_rate. A teal forecast continues for a week to the right of the gray model bounds.](../../../../../assets/ml-ad/smv-forecast.jpg)
+Open `low_request_rate` in Single Metric Viewer. Distinguish the seven forecast days after training from the observed values. Row counts cannot tell you how accurate a forecast is. Compare predictions with actual values for the same timestamps when they arrive.
 
 ## Lab 8. Snapshot restore and reset
 
-Close the disposable job and export its results. Choose either [revert](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-revert-model-snapshot) or [reset](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-reset-job) below. The example revert request deletes results since the snapshot so the job can accept data for that period again. Reset deletes all model state and results.
+Export the test job’s results. Stop any running feed and close the job if it is open. Choose just one of the following operations, [revert](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-revert-model-snapshot) or [reset](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-reset-job). The revert example deletes intervening results and lets the job accept data from that interval again. Reset removes model state and results. Skip the stop and close requests if the feed has stopped and the job is closed.
 
 To replay from a particular bucket, check the [`model_snapshots`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-model-snapshots) response first. The `timestamp` field gives the snapshot creation time. Check that both the last input the job processed (`latest_record_time_stamp`) and the last bucket result (`latest_result_time_stamp`) predate the start of that bucket. If you can’t verify this, hold off on the revert request below.
 
@@ -326,23 +324,31 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_reset
 
 ## Repeating forecasts and restore with fixed Web logs
 
-On 2026-12-18 we installed Kibana 9.6.0 sample logs once and ran two fresh sets of jobs back to back on the same cluster over the same 14,074 documents. Sample timestamps spanned 2026-12-06 to 2027-02-04 UTC. In each run the combined hourly job with three detectors produced 118 records and peaked at 99.62.
+The [separate replay](https://github.com/Munsik/engineering-notes/tree/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local) created a combined `e-advanced` job in each environment. It used the Lab 2 detectors but started the feed one millisecond before the first log and ended it one hour after the last log. Lab 2 ended just one millisecond after the last log. Each replay processed 14,074 records ([environment 1](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run1/e1-replay.json) · [environment 2](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run2/e1-replay.json)).
 
-In both runs, the job created its only snapshot on 2026-12-18. Yet the highest-scoring record before the revert came from the bucket starting at 12 noon UTC on January 16, 2027. The sample includes future timestamps. The saved snapshot lists contain only IDs and creation times, so we can’t tell whether either snapshot would take the model back to a point before that bucket.
+| Observation | Environment 1 | Environment 2 |
+| --- | ---: | ---: |
+| Final records | 118 | 118 |
+| Third score | 97.03 | 97.03 |
+| Fifth score | 91.92 | 77.05 |
+| Scores of 80 or higher | 5 | 4 |
+| Before revert → after revert → after reset | 118 → 118 → 0 | 118 → 118 → 0 |
 
-On 2026-12-27 we aligned the sample timestamps with the 2026-12-18 installation and [repeated](https://github.com/Munsik/engineering-notes/tree/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local) this in two independent environments. Both runs again had 118 records and the same first and second scores (99.62, 98.81). The third (detector 2, 2027-01-05 12:00) was 97.03 in both runs, unlike 97.24 on 2026-12-18, and the fifth was 91.92 and 77.05. Lower-ranked scores can vary between runs even with the same input and image. This time we kept the full snapshot response. Its latest record time matched the last log, and the count was 118 both immediately before and after the revert and 0 after the reset.
+We expected the third score to be within 0.005 of 97.24162. Both replays returned 97.02662. The jobs using the Lab 2 window returned 97.02662 and 97.24162 respectively for third place. We cannot explain the difference.
 
-**We measured zero records after the reset.** Neither run counted records immediately after the revert, so we don’t know how many it removed. Run the Lab 3 records query without the score filter for the same interval immediately before and after the revert. With 10 records per page, increase `page.from` by 10 each time. Compare all final records before replaying any data.
+**Both jobs still had 118 records immediately after the revert.** In both snapshots the latest input time was 2027-02-04 21:45:26 UTC, 749 milliseconds before the last log. The latest result time was 20:00 UTC that day. Both times were after the January 16 interval under investigation. Equal counts alone cannot establish that all results matched. Compare the final records before and after the revert before replaying data. To distinguish the two operations, the test also ran a reset after the revert.
 
-In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/1641fc77288ce03dd93e7308c55f7ec593a0eca8/labs/editorial-103/revert-and-context) on an Elasticsearch 9.6.0 trial, we took a snapshot after processing the first 168 of 192 hours. In both runs, the final 24 hours yielded four final records before the revert, zero immediately after reverting with deletion enabled, four after replaying the same data and zero after reset. All four timestamps and scores matched their original values. This result does not tell us the post-revert count for the earlier Web logs runs.
+In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/1641fc77288ce03dd93e7308c55f7ec593a0eca8/labs/editorial-103/revert-and-context), we took a snapshot after the first 168 of 192 hours. In both runs the final 24 hours yielded four final records before the revert, zero immediately after reverting with deletion enabled, four after replay and zero after reset. All four timestamps and scores matched their original values.
 
-In [run one](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json) and [run two](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json), the [collector](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/replay/hands.py) saved only the five highest-scoring records from the combined job, in descending order. If you investigate scores of 80 or higher, how many of the 118 records qualify?
+The [first](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json) and [second](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json) runs took place back to back on one cluster on 2026-12-18. The [collector](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/replay/hands.py) saved only the top five records and did not count records immediately after the revert. The two new environments cannot fill those gaps.
 
-In the first run, **exactly four** qualify. The fourth scored 94.70 and the fifth scored 77.05, so every remaining score was below 80. In the second run, **at least five** qualify. The fifth scored 84.74 and we lack the other 113 scores. In the two environments on 2026-12-27, counting with `record_score: 80` gave 5 and 4. Both fifth-place records have the same timestamp and detector index. We can’t establish whether they refer to the same entity or why the scores differed.
+If you only have the top five records and the fifth scored at least 80, at least five qualify. Query again with a score filter to get the exact count.
 
 When you repeat the test, hold the time range and interim result setting fixed. Set `record_score` to 80 in the [get records API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) and save the response’s `count`. Count notifications separately.
 
-Seven-day forecasts returned 168 prediction documents for low_count alone and 672 for the combined job in both 2026-12-18 runs and both 2026-12-27 environments. Population alone returned HTTP 400. Each row represents a series at a point in time. A higher row count alone tells you nothing about forecast accuracy. Separate forecastable series and check against actual values. Reinstalling samples shifts timestamps. UI steps and calendar setup were outside this replay.
+Both runs on 2026-12-18 produced 672 seven-day forecast rows for the combined job and 168 for the `low_count` variant. These runs were consecutive on one cluster, so we did not count them as independent environments.
+
+On 2026-12-27 we also tested single-detector variants of the combined job. The `low_count` variant returned 168 forecast rows over seven days in each environment. The population-only variant returned HTTP 400. The `low_request_rate` sample job in Lab 1 used aggregated data. The `low_count` variant here used raw logs. The two population jobs used the same data filter but covered different periods. The sample job used only `clientip` as an influencer. This variant also used `response.keyword`.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [web1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json) · [web2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json)
 
@@ -353,11 +359,13 @@ Seven-day forecasts returned 168 prediction documents for low_count alone and 67
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Hold off on rolling out an exception if you’ve compared only the top results.** In both synthetic runs, the rule and the calendar produced the same set of hours scoring 50 or higher. The calendar job also lost records in the two hours immediately after maintenance.
+**If you enabled the rule and calendar together, you cannot attribute a change to either one alone. Hold off on rollout if you have compared only the top results.**
 
-Have the ML operator save all final records from a baseline job with no exceptions. Test the rule and the calendar in separate fresh jobs over the same logs and time window. Record missing and new cases by timestamp, detector and entity. This rule skips results only. The calendar also skips model updates by default.
+First, have the ML operator save every final record from a job with no exceptions. Run two fresh jobs on the same logs and time window, one with just the rule and one with just the calendar. Compare missing and new records by timestamp, detector and entity.
 
-Reconsider rollout only when the missing cases match your predictions exactly and you can explain any new results. Check alert rule execution logs against receipts to verify delivery.
+In both runs of the synthetic test the rule and calendar produced the same set of hours scoring at least 50. The full records showed that the calendar job lost records for the two hours after maintenance and gained records in two other hours. Reconsider rollout only when the missing cases match your predictions and you can explain the new results.
+
+We did not measure notification counts. To assess changes in delivery, compare alert rule execution logs with receipts.
 
 </aside>
 
@@ -373,7 +381,7 @@ Reconsider rollout only when the missing cases match your predictions exactly an
 
 ## Lab 9. Clean up
 
-Disable the test alert rules first. Save the results and receipts, then remove the rules, jobs and feeds you created using their individual IDs. Check that you created the calendar and filter below and that no other job uses them. Stop if ownership is unclear.
+Disable the test alert rules first and save the results and receipts. The example below cleans up one baseline job. Use the IDs you created for the other jobs in Labs 4 and 5. Skip the stop and close requests if the feed has stopped and the job is closed. Check all jobs that reference the filter or calendar and delete only resources dedicated to this lab. Stop if ownership is unclear. Before [deleting the filter](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-delete-filter), remove its references from the rules in any test jobs you plan to keep. Otherwise, delete the test jobs that reference it first.
 
 ```json
 POST _ml/datafeeds/datafeed-lab-weblogs-advanced/_stop
@@ -384,4 +392,4 @@ DELETE _ml/calendars/lab-maintenance
 DELETE _ml/filters/lab-trusted-clients
 ```
 
-Remove the three sample jobs you created from the Jobs list. Delete any test jobs that reference a filter before deleting that filter.
+Remove the three sample jobs you created from the Jobs list.
