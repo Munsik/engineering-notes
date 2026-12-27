@@ -1,7 +1,7 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: 41be3aa9636656934747fe9d889f344274f0161a
+translatedFrom: 00b3be3f019f4c6abf7686b08cc5d0125ff5381b
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
@@ -14,7 +14,7 @@ Operators have stopped receiving Track-out logs from line 2, which record produc
 - We reviewed the documentation and API reference in November 2026 and rechecked the APM detectors, workflow release stages and execution privileges on December 25. The structure of Kibana's prebuilt jobs and alert documents comes from the main branch of [elastic/kibana](https://github.com/elastic/kibana), and workflow conventions follow the examples in [elastic/workflows](https://github.com/elastic/workflows).
 - The design uses a fictional production network. Index names, field names and thresholds are illustrative. The measured subset is identified below.
 - The full Workflow YAML is in [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/anomaly-detection/manufacturing) in the repository.
-- Two jobs ran the four A2 detectors on Elastic Cloud Hosted (ECH) 9.6.0. Their results supplied the inputs for six runs of a shorter approval workflow.
+- Two identically configured jobs, each with the four A2 detectors, ran on one Elastic Cloud Hosted (ECH) 9.6.0 deployment. Their results supplied the inputs for six runs of a shorter approval workflow.
 
 The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. [Elastic Workflows](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting) requires Enterprise on both deployments. Existing self-managed Platinum subscribers can renew or expand their subscriptions. New customers cannot buy that tier. (December 25, 2026)
 :::
@@ -1959,9 +1959,9 @@ Custom rules, groups, custom URLs, model plot and results retention can be chang
 
 ## A2 detection and the approval gate in a lab
 
-On December 18, 2026, two new jobs on ECH 9.6.0 (four data nodes) each processed the same 1,352 synthetic 15-minute summaries for `mes / TrackIn` and closed. Each interval contained 1,500 to 1,590 transactions for the first 14 days. We injected one incident in the first interval of day 15 and added seven normal intervals. The deployment version and number of data nodes come from the lab README; the published ML responses do not contain them.
+On December 18, 2026, two new jobs on ECH 9.6.0 (four data nodes) each processed the same 1,352 synthetic 15-minute summaries for `mes / TrackIn` and closed. Each interval contained 1,500 to 1,590 transactions for the first 14 days. We injected one incident in the first interval of day 15 and added seven normal intervals. The deployment version and number of data nodes come from the lab README; the published ML responses do not contain them. Both jobs ran on the same deployment, so they are not independent repeats.
 
-| A2 detector | Model estimate → observed during the incident | Record score at retrieval, runs 1 / 2 |
+| A2 detector | Model estimate → observed during the incident | Record score at retrieval, job 1 / job 2 |
 | --- | --- | --- |
 | Latency | 50.54 → 600 ms | 94.89 / 94.89 |
 | Transactions per minute | 100.06 → 10 | 94.89 / 94.89 |
@@ -1970,9 +1970,11 @@ On December 18, 2026, two new jobs on ECH 9.6.0 (four data nodes) each processed
 
 In the 15 minutes starting at 00:00 UTC on November 14, 2026, the input contained 1,530 `TrackIn` transactions. Neither job returned a finalized anomaly record. In the same window on November 15, each job returned four anomaly records for 150 transactions. The generator set the failure rate independently to 35%, so the number of failures is unknown.
 
+On 2026-12-27 we sent the same requests again on two independent local Elasticsearch 9.6.0 single nodes and kept the raw responses ([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/6ae484a397009ebaa9c7ce9e75d103f4b0e76d14/labs/field-validation/rerun-local)). In both environments both jobs processed 1,352 summaries, the November 14 00:00 interval returned 0 records and the November 15 00:00 interval returned one record for each of the four detectors. The observed values and scores (94.89) matched ECH, and the model estimates differed only after the tenth decimal place. The two local environments matched each other.
+
 `typical` is the model estimate. The [record score](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records) normalizes the model probability on a 0–100 scale. Higher scores indicate more unusual behavior. Here, throughput equals the 15-minute count divided by 15. A drop in both metrics does not establish two incidents. Group alerts by service and time. If a confirmed incident scores low, check the aggregation interval and missing buckets first.
 
-For each job we manually ran the workflow twice with the incident response and once with the previous day’s response. The deployed connector was `.anthropic-claude-4.8-opus-chat_completion`. The `ai.prompt` instruction specified `line_stop_risk` when failures exceeded 20% and count fell below half of typical. We answered the [approval step](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval) through the [resume API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume).
+For each job we manually ran the workflow twice with the incident response and once with the previous day’s response. The two jobs’ published responses were identical, so the four incident runs received one string and the two previous-day runs another, all on the same deployment and connector. The local reruns did not run this workflow because its AI step uses a paid inference connector on ECH. The deployed connector was `.anthropic-claude-4.8-opus-chat_completion`. The `ai.prompt` instruction specified `line_stop_risk` when failures exceeded 20% and count fell below half of typical. We answered the [approval step](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval) through the [resume API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume).
 
 | Input and decision | AI step time in ms, runs 1 / 2 | Reached approval | Wrote a simulation marker |
 | --- | --- | --- | --- |
