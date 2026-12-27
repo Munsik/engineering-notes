@@ -14,10 +14,10 @@ sidebar:
 
 :::note[기준]
 - 기본 실험은 Elasticsearch 9.5.x와 analysis-nori 기준입니다. 2026년 12월 25일에 분석기와 사전 배포 조건을 다시 확인했습니다. 자체 관리형에서는 Elasticsearch 버전에 맞는 [플러그인](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori)을 모든 노드에 설치하고 각 노드를 재시작합니다.
-- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔, Basic)에서 했습니다. 상품 카탈로그는 지어낸 브랜드로 만든 synthetic 데이터 10만 건입니다. 실험 코드와 결과는 [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
-- [Dev Tools 예시](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)의 `04-korean-analysis.console`에는 실습용 index를 만들고 삭제하는 요청도 있습니다. 격리된 환경에서 이름을 확인하고 `lab-catalog-v2`를 만든 뒤 멈추세요. 전환 전 [적용 절차](#적용-절차)를 따르세요.
+- [기존 실험](https://github.com/Munsik/engineering-notes/tree/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis) A–G는 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1개, JVM 힙 1GB, 보안 끔, Basic)에서, H는 Elastic Cloud Hosted(ECH) 9.5.5에서 각각 한 번 실행했습니다. 상품 카탈로그는 가상의 브랜드로 만든 합성 상품 10만 건입니다.
+- [Dev Tools 예시](https://github.com/Munsik/engineering-notes/tree/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/console)의 `04-korean-analysis.console`에는 실습용 index를 만들고 삭제하는 요청도 있습니다. 격리된 환경에서 이름을 확인하고 `lab-catalog-v2`를 만든 뒤 멈추세요. 전환 전 [적용 절차](#적용-절차)를 따르세요.
 - 형태소 분석 결과는 Nori가 쓰는 mecab-ko-dic 사전에 따라 정해집니다. 아래 token은 이 버전의 결과이고, 버전이 바뀌면 일부 단어의 분석이 달라질 수 있습니다.
-- 로컬 Elasticsearch 9.6.0 환경에서 분석 토큰과 색인 크기, 검색 결과도 두 차례 확인했습니다. 재색인은 9.6.0 Basic, 별칭 전환은 9.6.0 Trial에서 따로 시험했고 근거는 각 절의 실험 링크에 있습니다.
+- 로컬 9.6.0에서 두 번 반복한 범위는 A·B·C·H입니다. D–G의 결과는 9.5.7의 관찰로만 읽으세요. 전환 여부는 새 인덱스의 구문별 ID를 대조한 9.6.0 Basic 실험과 별칭 대상을 확인한 9.6.0 Trial 실험으로 판단합니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -51,7 +51,7 @@ GET _analyze
 }
 ```
 
-![`_analyze`에 `attributes`와 `explain`을 준 결과. token마다 `leftPOS`(품사)와 `posType`이 붙어, 품사 필터에서 어떤 token이 빠질지 미리 볼 수 있습니다.](../../../assets/search/analyze-nori-explain.jpg)
+위 요청을 실행하면 `detail.tokenizer.tokens`에서 각 단어의 `leftPOS`(품사)와 `posType`(형태소 유형)을 확인할 수 있습니다. [실험 A](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_a.json)에는 같은 문장의 토큰 목록이 남아 있습니다. `discard`로 나누기만 하면 ‘와’와 ‘를’이 남고, 기본 `nori`로 분석하면 둘 다 빠집니다. 이 기록에는 토큰별 품사 정보가 없습니다.
 
 ## 같은 문장을 다섯 가지로 나눠 보기
 
@@ -90,11 +90,11 @@ POST _analyze
 
 ## decompound_mode가 검색을 바꾸는 방식
 
-[실험 C](https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_c.json)에서는 합성 상품 10만 건을 Nori 세 모드와 standard로 색인했습니다. 표의 정답은 카테고리로 정했습니다. ‘폰’을 찾는 사람에게 스마트폰 7,173건과 휴대폰케이스 7,131건을 보여 주기로 했습니다. 이름에 ‘폰’이 들어간 카테고리를 전부 세면 무선이어폰 7,204건까지 들어옵니다. 검색 건수가 정답 수와 같아도 같은 상품이 나왔는지는 별도로 확인해야 합니다.
+[실험 C](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_c.json)에서는 합성 상품 10만 건을 Nori 세 모드와 standard로 색인했습니다. 표의 기대 건수는 카테고리로 정했습니다. ‘폰’을 찾는 사람에게 스마트폰 7,173건과 휴대폰케이스 7,131건을 보여 주기로 했습니다. 이름에 ‘폰’이 들어간 카테고리를 전부 세면 무선이어폰 7,204건까지 들어옵니다. 검색 건수가 정답 수와 같아도 같은 상품이 나왔는지는 별도로 확인해야 합니다.
 
-‘폰’ 행은 [실험 G](https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_g.json)에서 색인과 검색에 같은 모드를 쓴 세 조건입니다. 이 검색어의 standard 결과는 기록에 없습니다.
+‘폰’ 행은 [실험 G](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_g.json)에서 색인과 검색에 같은 모드를 쓴 세 조건입니다. 이 검색어의 standard 결과는 기록에 없습니다.
 
-| 검색어 | 정답 | standard | `discard` | `mixed` | `none` |
+| 검색어 | 기대 건수 | standard | `discard` | `mixed` | `none` |
 | --- | --- | --- | --- | --- | --- |
 | 이어폰 | 7,204 | 0 | 7,204 | 7,204 | 7,204 |
 | 무선 이어폰 | 7,204 | 0 | 7,204 | 7,204 | 7,204 |
@@ -108,13 +108,13 @@ POST _analyze
 | `title` | 0.50MB | 0.96MB | 1.08MB | 0.82MB |
 | `description` | 1.64MB | 2.12MB | 2.64MB | 1.80MB |
 
-- `discard`는 ‘휴대폰’을 `휴대`와 `폰`으로 나눕니다. 기본 OR 조건에서는 ‘스마트폰’도 `폰`으로 일치할 수 있습니다. 10만 건 중 `match`는 14,304건, `match_phrase`는 7,131건이었습니다. [실험 H](https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_h.json)에서는 휴대폰케이스와 스마트폰을 50건씩 넣었습니다. ECH 9.5.5에서 기본 `match`는 100건이었고, 두 토큰을 모두 요구하는 `operator: "and"`와 `minimum_should_match: "100%"`, 구문 검색은 각각 50건이었습니다.
+- `discard`는 ‘휴대폰’을 `휴대`와 `폰`으로 나눕니다. 기본 OR 조건에서는 ‘스마트폰’도 `폰`으로 일치할 수 있습니다. 10만 건 중 `match`는 14,304건, `match_phrase`는 7,131건이었습니다. [실험 H](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_h.json)에서는 휴대폰케이스와 스마트폰을 50건씩 넣었습니다. ECH 9.5.5에서 기본 `match`는 100건이었고, 두 토큰을 모두 요구하는 `operator: "and"`와 `minimum_should_match: "100%"`, 구문 검색은 각각 50건이었습니다.
 - `none`에서 ‘휴대폰’은 7,131건이 나왔지만 ‘폰’으로 줄이면 0건이었습니다.
 - `mixed`에서는 두 건수가 모두 예상과 같았습니다. 다만 `description` 역색인은 2,635,837바이트로 `discard`의 2,118,536바이트보다 약 24% 컸습니다(1 MB = 1,000,000바이트). 검색 분석기에 `mixed`를 쓰고 `lenient: true`로 두면 복합어가 든 동의어 규칙이 빠질 수 있습니다. [05편의 실험](../05-synonyms/#nori와-같이-쓸-때-rule이-빠지는-조건)에서 확인할 수 있습니다.
 
 ### 색인과 검색의 mode를 다르게 두면
 
-색인은 `mixed`로, 검색은 `discard`나 `none`으로 나누는 구성도 시험했습니다.
+[실험 G](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_g.json)에서 색인 분석기는 `mixed`로 고정하고 검색 분석기를 `discard`와 `none`으로 바꿨습니다. 아래는 9.5.7 한 회차의 건수입니다. 어떤 상품 ID가 빠졌는지는 기록에 없습니다.
 
 | 검색어 | 색인 `mixed` / 검색 `discard` | 색인 `mixed` / 검색 `none` |
 | --- | --- | --- |
@@ -137,7 +137,7 @@ POST _analyze
 | 비급여 항목 안내 | 급여, 항목, 안내 | 비급여, 항목, 안내 | 비, 급여, 항목, 안내 |
 | 비정상 종료와 재시작 | 정상, 종료, 시작 | 비정상, 종료, 시작 | 비, 정상, 종료, 재, 시작 |
 
-![기본 `nori` analyzer로 "비정상 종료와 재시작"을 분석한 결과. 접두사 "비"와 "재"가 빠져 `정상`, `종료`, `시작`만 남습니다.](../../../assets/search/analyze-xpn-removed.jpg)
+[실험 B](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_b.json)에서 ‘비정상 종료와 재시작’은 기본 `nori`를 거치면 ‘정상’, ‘종료’, ‘시작’만 남았습니다. [실험 H](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_h.json)에서는 사전에 ‘비정상’을 넣어 그 단어는 살렸지만 ‘재시작’의 ‘재’는 여전히 빠졌습니다. 두 단어를 모두 구분해야 한다면 ‘재시작’도 별도 검색어로 시험하세요.
 
 ‘정상 종료’를 찾을 때 ‘비정상 종료’까지 나오면 두 설정을 구분하세요.
 
@@ -149,7 +149,7 @@ POST _analyze
 ### 공식 문서의 기본 목록을 복사하면 안 된다
 
 `stoptags`를 바꾸려면 기본 목록을 복사해 일부만 빼게 됩니다. 그런데 공식 문서에 적힌 기본 목록(`IC`, `MAG`, `MAJ`, `MM`, `SP`, `SSC`, `SSO`, `SC`, `SE`, `XPN`, `XSA`, `XSN`, `XSV`, `UNA`, `NA`, `VSV`)에는 어미(`EP`, `EF`, `EC`, `ETN`, `ETM`)와 조사(`JKS`, `JKC`, `JKG`, `JKO`, `JKB`, `JKV`, `JKQ`, `JX`, `JC`)가 빠져 있습니다.
-실제 기본값은 Lucene의 `KoreanPartOfSpeechStopFilter.DEFAULT_STOP_TAGS`이고, 여기에는 어미와 조사가 들어 있습니다(apache/lucene main 브랜치 `lucene/analysis/nori/src/java/org/apache/lucene/analysis/ko/KoreanPartOfSpeechStopFilter.java`에서 확인).
+[실험 B의 설정](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/run.py#L53-L73)은 Lucene의 `KoreanPartOfSpeechStopFilter.DEFAULT_STOP_TAGS`를 기준으로 만든 목록과 위 문서 목록에서 각각 `XPN`을 빼고 비교합니다. 실험의 Lucene 목록에는 어미와 조사가 들어 있습니다.
 
 | stoptags | "비정상 종료와 재시작" |
 | --- | --- |
@@ -211,7 +211,7 @@ POST _analyze
 
 analyzer는 index를 열 때 사전을 읽고, 그 뒤에는 다시 읽지 않습니다. 사전을 바꾸면 이미 색인한 문서의 token은 그대로입니다([Dictionary update behavior for CJK analyzers](https://www.elastic.co/blog/dictionary-update-behavior-for-elasticsearch-cjk-language-analyzers)).
 
-[실험 D](https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_d.json)는 ‘오픈서치에서 이관한 사례’ 한 건을 색인했습니다. 토큰은 ‘오픈서치에서’로 확인하고 구문 검색은 ‘오픈서치’로 했습니다.
+[실험 D](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_d.json)는 ‘오픈서치에서 이관한 사례’ 한 건을 색인했습니다. 토큰은 ‘오픈서치에서’로 확인하고 구문 검색은 ‘오픈서치’로 했습니다. 이 사례는 9.5.7에서 한 번 확인했습니다. 실제 전환 판단에는 아래 ‘도시교통’ 실험처럼 문서 ID까지 확인하세요.
 
 | 단계 | ‘오픈서치에서’ 분석 결과 | `match_phrase` 결과 |
 | --- | --- | --- |
@@ -224,14 +224,16 @@ index를 다시 연 뒤 분석 결과는 바뀌었지만 기존 문서는 같은
 
 지금 [`_analyze`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-analyze)를 실행하면 현재 설정을 적용합니다. 과거 색인 상태를 보려면 당시 [저장한 단어 벡터](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/term-vector)가 있는지 먼저 확인하세요. 저장하지 않았다면 [`_termvectors`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-termvectors)가 요청 시점에 값을 다시 계산할 수 있습니다. 이때는 원문에 당시 사전과 분석 설정을 적용해 보고, 그 자료도 없다면 누락 원인 판단을 보류하세요.
 
-[별도 실험](https://github.com/Munsik/engineering-notes/tree/b03f8da93f5791b30bde6c10e269db77bb8d0471/labs/editorial-103/stored-terms)에서는 자체 관리형 Elasticsearch 9.6.0 Basic에 합성 제목 ‘도시교통’ 한 건을 색인했습니다. 새 index에 같은 문서를 다시 색인하니 두 회차 모두 `created`는 1, `version_conflicts`는 0이고 `failures`는 비어 있었습니다. 검색어를 어떻게 나누느냐에 따라 ID `a`를 찾은 쪽이 달랐습니다.
+[‘도시교통’ 실험](https://github.com/Munsik/engineering-notes/tree/b03f8da93f5791b30bde6c10e269db77bb8d0471/labs/editorial-103/stored-terms)에서는 자체 관리형 Elasticsearch 9.6.0 Basic의 새 노드마다 합성 제목 한 건을 ID `a`로 넣었습니다. [실행 전 계획](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/stored-terms/plan.ko.md)에서 기존 인덱스와 새 인덱스에 대해 각각 두 질의의 기대 ID를 정했습니다. [1회차](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/stored-terms/run1.json)와 [2회차](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/stored-terms/run2.json) 모두 재색인 응답의 `created`는 1, `version_conflicts`는 0이고 `failures`는 비어 있었습니다.
+
+각 인덱스에서 ‘도시교통’을 `splitko`로 분석하면 위치 0과 1에 각각 ‘도시’와 ‘교통’이 나왔습니다. `wholeko`로 분석하면 위치 0에 ‘도시교통’만 나왔습니다. 아래는 같은 구문을 각 인덱스에서 따로 검색한 결과입니다.
 
 | ‘도시교통’의 [`match_phrase` 분석기](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-match-query-phrase) | 기존 `before`에 ‘도시’, ‘교통’ 저장 | 새 `after`에 ‘도시교통’ 저장 |
 | --- | --- | --- |
 | `splitko`로 ‘도시’, ‘교통’ 검색 | `a` | 없음 |
 | `wholeko`로 ‘도시교통’ 검색 | 없음 | `a` |
 
-구문별 결과도 두 회차가 같았습니다. `term_vector: yes`로 저장한 단어에는 위치 정보가 없어 구문 검색을 따로 실행했습니다. 기존 index와 새 index의 결과에서 ID만 모으면 두 질의 모두 `a`를 찾은 것처럼 보입니다. 서비스가 `splitko`를 계속 지정한다면 새 index에서는 이 문서를 놓칩니다. 이때는 [전환을 보류하세요](#key-takeaway).
+구문별 결과도 두 회차가 같았습니다. `term_vector: yes`로 저장한 단어에는 위치 정보가 없어 구문 검색을 따로 실행했습니다. 기존 index와 새 index의 결과에서 ID만 모으면 두 질의 모두 `a`를 찾은 것처럼 보입니다. 서비스가 `splitko`를 계속 지정한다면 새 index에서는 이 문서를 놓칩니다. 이때는 [전환을 보류하세요](#key-takeaway). 이 실험은 새 인덱스에 복사한 한 문서를 비교했습니다. 기존 인덱스의 사전을 직접 교체하거나 복사 중 원문을 수정하지 않았습니다.
 
 ### 적용 절차
 
@@ -251,7 +253,7 @@ data stream은 [index template을 바꿔 rollover하면](https://www.elastic.co/
 
 #### 네 상품으로 전환 조건 확인하기
 
-[Dev Tools 파일](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/04-korean-analysis.console)에서 `PUT lab-catalog-v2` 요청까지만 실행하세요. `v1`에 상품 네 건을 넣고 별칭 `lab-catalog`를 연결한 뒤 사전에 ‘누리폰’을 추가한 빈 `v2`를 만드는 단계입니다. [재색인](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)에는 원본의 `_source`가 필요합니다. 대상의 설정과 mapping은 미리 준비하세요.
+[Dev Tools 파일](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/console/04-korean-analysis.console)에서 `PUT lab-catalog-v2` 요청까지만 실행하세요. `v1`에 상품 네 건을 넣고 별칭 `lab-catalog`를 연결한 뒤 사전에 ‘누리폰’을 추가한 빈 `v2`를 만드는 단계입니다. [재색인](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)에는 원본의 `_source`가 필요합니다. 대상의 설정과 mapping은 미리 준비하세요.
 
 이후에는 파일의 `match` 검색과 별칭 전환 요청을 건너뛰고 아래 요청을 한 단계씩 실행하세요. 이 실습에서는 ‘누리폰’ 구문으로 ID `4`인 ‘누리폰 전용 투명 케이스’만 찾고 `1`, `2`, `3`은 제외하기로 합니다. 이 조건의 실제 검색 결과는 미확인입니다.
 
@@ -414,11 +416,11 @@ PUT catalog-v1
 
 ## 같은 검색 결과에도 색인 크기는 달랐습니다
 
-9.6.0과 analysis-nori에서 seed 42로 상품 10만 건을 두 번 새로 색인했습니다. 분석 예시와 사용자 사전 규칙(‘비급여’, ‘비정상’)의 토큰, 검색 건수는 회차 간 동일했습니다. 실험 D~G는 이 재실행에 포함하지 않았습니다. `이어폰` match는 Nori 세 모드 모두 7,204건, standard는 0건입니다. 별도 100건에서 `휴대폰`은 OR 100건, AND 50건이었습니다.
+9.6.0과 analysis-nori에서 seed 42로 상품 10만 건을 두 번 새로 색인했습니다. 분석 예시와 사용자 사전 규칙(‘비급여’, ‘비정상’)의 토큰, 검색 건수는 회차 간 동일했습니다. 실험 D~G는 이 재실행에 포함하지 않았습니다. `이어폰` match는 Nori 세 모드 모두 7,204건, standard는 0건입니다. 별도 100건에서 `휴대폰`은 OR 100건, AND 50건이었습니다. 이 비교의 사전 합격 기준은 기록에서 확인할 수 없습니다. 아래 크기는 이 표본의 관측값이며 운영 저장 공간을 산정할 때는 실제 상품으로 다시 확인하세요.
 
 [`_disk_usage`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage)에서 `title` 역색인 크기는 `discard` 961,063 / 960,742바이트, `mixed` 1,080,039 / 1,079,628바이트, `none` 816,149 / 816,648바이트였습니다. 이 API는 7.15부터 실험 단계입니다. 위 수치는 인덱스 전체 저장량을 나타내지 않습니다. 작은 인덱스에서는 일부를 분석하지 못해 값이 부정확할 수 있습니다. 공간이 빠듯하다면 복합어와 부분어가 모두 필요한 검색에서 `mixed`로 기대한 상품을 더 찾는지 ID로 비교하세요.
 
-[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [nori1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori1.json) · [nori2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori2.json)
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/replay) · [공통 실험 안내](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [nori1.json](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/replay/results/nori1.json) · [nori2.json](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/replay/results/nori2.json)
 
 ## 판단 기준
 
@@ -436,8 +438,8 @@ Nori 토크나이저만으로 ‘가곡역’을 분석하면 `none`은 ‘가�
 | 상황 | 권장 |
 | --- | --- |
 | 한국어 `text` 필드 | Nori와 standard의 누락을 비교하고 접두사 보존 여부 점검 |
-| `decompound_mode` | 색인과 검색 모두 `discard`. 복합명사 정확도는 query 옵션과 하위 필드로 |
-| `mixed`를 쓰고 싶음 | search analyzer에 synonym이 없을 때만. index 크기 증가 확인 |
+| `decompound_mode` | 색인과 검색 모두 `discard`로 시험을 시작하고 부분어와 필수 구문의 누락·오탐을 다른 모드와 비교 |
+| `mixed` 검토 | 동의어 규칙이 누락될 수 있어 검색 분석기에 동의어가 없을 때 검토. 복합어와 부분어의 검색 결과와 역색인 크기를 함께 비교 |
 | 색인과 검색의 mode가 다름 | 전환 전 두 모드로 필수 구문을 각각 시험 |
 | 접두사가 뜻을 바꾸는 단어 | `user_dictionary_rules`에 한 단어로 등록한 뒤 원치 않는 구문도 검색되는지 확인 |
 | `stoptags`를 직접 씀 | Lucene 기본 목록을 기준으로. 공식 문서 목록에는 조사, 어미가 빠져 있음 |

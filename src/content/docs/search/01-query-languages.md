@@ -16,9 +16,9 @@ Discover에서 결제 오류 두 건을 찾았습니다. 서비스 검색창에�
 
 :::note[기준]
 - Elasticsearch와 Kibana 9.5.x를 기준으로 삼고 [Elastic Stack 9.6.0](https://www.elastic.co/docs/release-notes)에서 확인한 결과는 따로 표시했습니다. 2026년 12월 25일에 공식 문서와 구독표를 확인했습니다.
-- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, Basic, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/query-languages/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-languages)에 있습니다.
-- [Dev Tools 예제](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/01-query-languages.console)는 `lab-logs`에 실습 데이터를 넣은 뒤 실행하세요.
-- 자체 관리형 9.6.0에서는 일곱 가지 표현이 반환하는 문서 ID를 두 차례 대조했습니다. [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 SQL API는 Basic에 포함되지만 JDBC와 ODBC 클라이언트는 Basic에 포함되지 않습니다.
+- [일곱 표현의 건수](https://github.com/Munsik/engineering-notes/tree/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/query-languages)는 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1개, JVM 힙 1GB, Basic, 보안 끔)에서 한 번 기록했습니다. 9.6.0에서 같은 조건으로 두 번 모은 순번 목록은 따로 비교합니다.
+- [Dev Tools 예제](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/console/01-query-languages.console)는 `lab-logs`에 실습 데이터를 넣은 뒤 실행하세요.
+- 검색을 바꾸기 전에 원본에서 조사할 문서와 문서별 횟수를 정하세요. 자체 관리형 9.6.0에서 나온 결과로 이 대조 방법을 살펴봅니다. [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 SQL API는 Basic에 포함되지만 JDBC와 ODBC 클라이언트는 Basic에 포함되지 않습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -41,7 +41,7 @@ Discover에서 결제 오류 두 건을 찾았습니다. 서비스 검색창에�
 
 예를 들어 `payment`만 입력하면 DSL의 `kql` 쿼리는 기본 검색 필드에 따라 서비스명 외에 다른 필드까지 검색할 수 있습니다. 결제 서비스로 한정하려면 `service.name: "payment"`처럼 필드를 지정하세요. 두 방식 모두 `case_insensitive`의 기본값은 `false`입니다. DSL 문서에 따르면 이 옵션을 켰을 때 필드명과 `keyword`·`text` 검색어의 대소문자를 무시합니다. ES|QL 함수 문서가 명시한 범위는 `keyword` 필드입니다. 필드명이나 분석된 문장에서도 같은 결과가 나오는지는 ID로 확인하세요.
 
-![Discover 검색창의 언어 메뉴. 같은 화면에서 KQL과 Lucene을 고르고, 오른쪽 위 "Query in ES|QL"로 ES|QL 편집기로 바꿉니다.](../../../assets/search/discover-language-switch.jpg)
+Discover의 검색창 옆 언어 메뉴에서 KQL과 [Lucene](https://www.elastic.co/docs/explore-analyze/query-filter/languages/lucene-query-syntax)을 바꿀 수 있습니다. [ES|QL 모드](https://www.elastic.co/docs/explore-analyze/discover/try-esql)에서는 `FROM`에 조회 대상을 지정합니다. 기존 데이터 뷰와 같은 인덱스가 포함되는지 먼저 확인하세요.
 
 ## 고르는 순서
 
@@ -87,7 +87,7 @@ GET lab-logs/_eql/search
 
 ## 실측: 같은 조건을 언어별로 쓰기
 
-9.5.7의 합성 로그 100만 건에서 결제 서비스(`payment`)의 ERROR 또는 WARN 중 상태 코드가 500 이상인 로그를 찾았습니다. [한 차례의 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-languages/results/result.json)에서 아래 일곱 표현은 모두 같은 건수를 반환했습니다.
+9.5.7의 합성 로그 100만 건에서 결제 서비스(`payment`)의 ERROR 또는 WARN 중 상태 코드가 500 이상인 로그를 찾았습니다. [한 차례의 기록](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/query-languages/results/result.json)에서 아래 일곱 표현은 모두 같은 건수를 반환했습니다. 이 표로 확인할 수 있는 것은 이 입력에서 각 표현으로 센 건수까지입니다.
 
 | 방법 | 조건 | 건수 |
 | --- | --- | --- |
@@ -162,7 +162,7 @@ POST _sql/translate
 
 기존 KQL 조건은 `KQL()`로 시험하세요. Query DSL의 `match`를 옮긴다면 [`MATCH(필드, 검색어)`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/match)를 사용합니다. 두 함수의 입력 형식이 다릅니다. [검색 03의 사례](../03-esql/#text-필드에서-생기는-차이)처럼 누락되거나 새로 들어온 ID를 확인하세요.
 
-![Discover에서 ES|QL의 KQL 함수로 조건을 조회하는 예시](../../../assets/search/discover-esql-kql-function.jpg)
+위 `KQL()` 예시에서 `http.response.status_code >= 500` 조건을 빼면 결제 서비스의 WARN·ERROR 중 상태 코드가 500보다 작은 로그도 들어올 수 있습니다. Discover에서도 같은 세 조건을 유지하고, `STATS`를 하기 전에 대상 문서를 확인하세요.
 
 ## 기능별로 받는 언어
 
@@ -183,13 +183,13 @@ POST _sql/translate
 | ML anomaly detection datafeed | Query DSL | [Create datafeed API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed) |
 | Watcher | search input에 Query DSL. Serverless에서는 쓸 수 없음 | [Watcher](https://www.elastic.co/docs/explore-analyze/alerting/watcher) |
 
-대시보드 패널과 규칙에 저장된 쿼리를 각각 확인하세요. 예를 들어 Elasticsearch 쿼리 규칙에 `_search` 요청을 통째로 붙여도 위 표의 네 필드 외에 `size`나 `sort`는 적용되지 않습니다. 아래 화면에서 쿼리 유형을 고른 뒤 규칙의 시간 범위와 발송할 문서 수를 확인하세요.
+대시보드 패널과 규칙에 저장된 쿼리를 각각 확인하세요. 예를 들어 Elasticsearch 쿼리 규칙에 `_search` 요청을 통째로 붙여도 위 표의 네 필드 외에 `size`나 `sort`는 적용되지 않습니다.
 
 [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 한 클러스터의 ES|QL과 SQL API는 Basic에 포함됩니다. 이 쿼리를 어디에 쓸지도 확인하세요. Watcher는 Basic에 포함되지 않고, SLO와 이상 탐지 작업은 Platinum과 Enterprise에 표시됩니다. 자체 관리형 Platinum은 기존 고객용입니다. Elastic Workflows는 Enterprise에 표시됩니다. Elastic Cloud Hosted는 [클라우드 구독표](https://www.elastic.co/subscriptions/cloud)에서 해당 플랜을 확인하세요. 예를 들어 Basic 환경에서 ES|QL 쿼리를 실행했더라도 [Agent Builder](https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder)에서 도구로 쓰려면 Elastic Stack에서 Enterprise 구독이 필요합니다.
 
 위 표의 두 Agent Builder 도구는 Elastic Stack 9.3부터 정식 지원합니다. Workflows의 단계 유형 문서에는 9.4부터 정식 지원으로 표시됩니다. 개별 단계의 지원 버전도 확인하세요. 규칙을 저장한 뒤에는 [백그라운드 실행에 쓰는 API 키](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query)가 대상 인덱스를 읽을 수 있는지도 확인하세요.
 
-![Elasticsearch query rule을 만드는 화면. 한 rule 유형 안에서 KQL or Lucene, Query DSL, ES|QL 중 하나를 고릅니다.](../../../assets/search/es-query-rule-query-type.jpg)
+[Elasticsearch 쿼리 규칙](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query)은 쿼리 유형에 따라 경보를 만드는 단위가 달라집니다. KQL·Lucene 또는 Query DSL을 쓰면 시간 범위, 임계값과 작업에 보낼 문서 수를 확인하세요. ES|QL을 쓰면 일치하는 결과 전체에서 경보 하나를 만들지, 결과 행마다 만들지 확인하세요. 집계한 한 행이 여러 문서를 나타낼 수 있습니다.
 
 ## 옮겨 쓸 때 달라지는 점
 
@@ -217,11 +217,11 @@ POST _sql/translate
 
 ## 같은 건수에서 문서 ID 대조
 
-로컬 9.6.0에 seed 42로 로그 100만 건을 만들고 원본 순번 `seq`를 붙였습니다. 같은 인덱스에 결제 서비스의 WARN·ERROR 중 상태 코드 500 이상을 찾는 7개 표현을 각각 두 번 실행했습니다. 세 DSL query, 세 ES|QL 표현과 SQL이 모두 매회 677건을 반환했습니다.
+로컬 9.6.0에 seed 42로 로그 100만 건을 만들고 원본 순번 `seq`를 붙였습니다. 같은 인덱스에 결제 서비스의 WARN·ERROR 중 상태 코드 500 이상을 찾는 7개 표현을 각각 두 번 실행했습니다. 세 DSL query, 세 ES|QL 표현과 SQL이 모두 매회 677건을 반환했습니다. 일곱 표현을 비교하기 전에 정해 둔 판정 기준은 기록에서 확인할 수 없습니다.
 
 각 결과의 `seq`는 677개 모두 고유했고 한쪽에만 있는 순번은 매번 0개였습니다. `_search`의 `size`와 ES|QL의 `LIMIT`은 각각 5,000입니다. SQL은 `fetch_size`를 5,000으로 설정했습니다. [실행 코드](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/replay/language.py)는 SQL 응답에 다음 페이지를 가리키는 커서가 없는지 검사하고 각 검색의 순번을 정렬해 저장했습니다. 이 목록으로는 원래 응답이 일부였는지, 어떤 순서로 반환됐는지 확인할 수 없습니다. 속도와 순위는 따로 평가하세요.
 
-[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language2.json)
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/replay) · [공통 실험 안내](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/replay/results/language2.json)
 
 그런데 일곱 표현이 모두 같은 로그를 놓쳤다면 결과끼리만 비교해서는 알 수 없습니다. 그래서 [로그 생성기](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/_datagen/loggen.py)를 같은 조건으로 두 번 돌려 검색 엔진을 거치지 않고 대상 순번을 뽑았습니다. 두 번 모두 상태 코드 500이 455건, 503이 222건이었습니다. 이렇게 얻은 677개 순번은 보관한 두 회차의 일곱 목록과 각각 일치했습니다. 당시 인덱스를 다시 조회한 결과는 아닙니다.
 
@@ -260,7 +260,14 @@ FROM logs-23, logs-24 METADATA _index, _id
 
 기대하는 결과는 `(logs-23, a)`와 `(logs-24, b)`가 각각 한 번입니다. 순서가 바뀌어도 조사 대상은 같습니다. 부분 응답이라면 두 쌍이 보여도 전체 결과를 다시 받아 확인하세요.
 
-[자체 관리형 Elasticsearch 9.6.0 Trial에서 두 번 실행한 결과](https://github.com/Munsik/engineering-notes/tree/c5ffa1047b3c7a591ffa37d64ce4c331b3eeceb2/labs/editorial-103/identity-and-restart), 두 조건 모두 `a`와 `b`가 한 번씩 나왔습니다. 두 번째 조건에서는 `b`의 출처가 `logs-24`에서 `logs-23`으로 바뀌었습니다.
+[기존 실험 기록](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/identity-and-restart/README.ko.md)([영문](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/identity-and-restart/README.md))에서 두 조건이 반환한 문서의 출처를 다시 대조했습니다. 자체 관리형 Elasticsearch 9.6.0 Trial을 두 번 새로 시작해 같은 네 문서에 대해 ES|QL의 `WHERE` 조건만 바꾼 기록입니다. [1회차](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/identity-and-restart/run1.json)와 [2회차](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/identity-and-restart/run2.json) 모두 두 응답의 `is_partial`은 `false`였습니다.
+
+| 조건 | 한 번씩 나온 인덱스와 ID | 조사 대상과 대조 |
+| --- | --- | --- |
+| `service.name == "payment"` | `(logs-23, a)`, `(logs-24, b)` | 두 문서 모두 일치 |
+| `_index == "logs-23"` | `(logs-23, a)`, `(logs-23, b)` | 오늘 결제 오류 누락, 어제 주문 오류 포함 |
+
+두 번째 결과로 조사하면 오늘의 결제 오류를 놓칩니다. 여기서는 서비스명만 넣은 합성 문서로 출처를 비교했습니다. 오류 발생과 실제 조사 완료 여부는 측정하지 않았습니다.
 
 [사용자 지정 라우팅](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)을 쓰면 한 인덱스의 서로 다른 샤드에 같은 `_id`가 있을 수 있습니다. 이때는 원본에서 고유성을 확인한 이벤트 식별자로 대조하세요. 결제 한 건에 로그가 여러 개이고 결제마다 한 번만 조사한다면 결제 ID로 묶어야 합니다.
 
@@ -274,7 +281,7 @@ FROM logs-23, logs-24 METADATA _index, _id
 
 빨간 태그가 하나라도 있으면 조사 대상입니다. `keyword` 필드인 `tag`에 a는 red, b는 red와 blue, c는 blue만 넣고 d는 필드를 생략했습니다. 어떤 ID가 남아야 할까요?
 
-[격리 실험](https://github.com/Munsik/engineering-notes/tree/fb3b79906c12560bd44ba22a1a14af49544f25f7/labs/editorial-103/search-scope)에서 자체 관리형 Elasticsearch 9.6.0 Basic을 두 번 새로 구성했습니다. 두 번 모두 Query DSL의 `term`으로 red를 찾으면 a와 b가 나왔습니다. 아래 ES|QL 쿼리는 a만 반환했습니다.
+[격리 실험](https://github.com/Munsik/engineering-notes/tree/fb3b79906c12560bd44ba22a1a14af49544f25f7/labs/editorial-103/search-scope)에서 자체 관리형 Elasticsearch 9.6.0 Basic을 두 번 새로 구성했습니다. 두 번 모두 Query DSL의 `term`으로 red를 찾으면 a와 b가 나왔습니다. 아래 ES|QL 쿼리는 a만 반환했습니다. [실행 전에 정한 조사 대상](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/search-scope/plan.ko.md)은 a와 b입니다. 이 쿼리로 교체하면 b를 놓칩니다.
 
 ```esql
 FROM items METADATA _id
