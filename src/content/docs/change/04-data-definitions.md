@@ -53,7 +53,7 @@ Elasticsearch 9.6에서 `PUT _data_stream/{name}/_mappings`로 [스트림별 매
 
 ### 같은 주문을 롤오버 전후에 보내면
 
-[실행 코드](https://github.com/Munsik/engineering-notes/blob/0629984fd48e77c9dc16a32a9ef5a4037803969a/labs/change/write-generation/run.py)는 `orders-test`의 기본 파이프라인에 [`set` 처리기](https://www.elastic.co/docs/reference/enrich-processor/set-processor)를 넣어 첫 주문 `seed`의 `elapsed`를 숫자 `35`로 채웠습니다. 이때 매핑은 `long`이었습니다. 이어 템플릿의 타입을 `keyword`로 바꾸고 기본 파이프라인이 문자열 `35ms`를 넣도록 수정했습니다.
+[실행 코드](https://github.com/Munsik/engineering-notes/blob/0629984fd48e77c9dc16a32a9ef5a4037803969a/labs/change/write-generation/run.py)는 `orders-test`의 기본 파이프라인에 [`set` 처리기](https://www.elastic.co/docs/reference/enrich-processor/set-processor)를 넣어 첫 주문 `seed`의 `elapsed`를 숫자 `35`로 채웠습니다. 이때 매핑은 `long`이었습니다. 처리 시간을 파싱하지 않고 상수를 지정했습니다. 이어 템플릿의 타입을 `keyword`로 바꾸고 기본 파이프라인이 문자열 `35ms`를 넣도록 수정했습니다.
 
 두 변경을 마친 뒤 같은 합성 주문 한 건에 ID `retry`를 붙여 롤오버 전후에 한 번씩 [생성 요청](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)을 보냈습니다. 두 시점 사이에는 롤오버만 했습니다. [첫 실행](https://github.com/Munsik/engineering-notes/blob/0629984fd48e77c9dc16a32a9ef5a4037803969a/labs/change/write-generation/raw/run1.jsonl)과 [둘째 실행](https://github.com/Munsik/engineering-notes/blob/0629984fd48e77c9dc16a32a9ef5a4037803969a/labs/change/write-generation/raw/run2.jsonl)은 매번 새 노드에서 요청과 응답을 21쌍씩 기록했습니다. 아래 결과는 두 회차에서 같았습니다.
 
@@ -65,7 +65,7 @@ Elasticsearch 9.6에서 `PUT _data_stream/{name}/_mappings`로 [스트림별 매
 | 실제 쓰기 | HTTP 400, 거부 | HTTP 201, 생성 |
 | 스트림 검색 결과 | `seed` 1건 | `seed`와 `retry`, 총 2건 |
 
-롤오버 전에도 템플릿 미리 보기에는 이미 `keyword`가 나왔습니다. 하지만 수집 시뮬레이션과 실제 쓰기에서 모두 `elapsed`의 `35ms`를 `long`으로 해석하지 못했다는 오류가 났습니다. 두 시점의 변환값이 같으므로 이 사례에서 먼저 확인할 곳은 이전 매핑입니다.
+롤오버 전에도 템플릿 미리 보기에는 이미 `keyword`가 나왔습니다. 하지만 수집 시뮬레이션과 실제 쓰기에서 모두 `elapsed`의 `35ms`를 `long`으로 해석하지 못했다는 오류가 났습니다. 두 시점의 변환값이 같으므로 이 사례에서 먼저 확인할 곳은 실패 당시 쓰기 인덱스의 매핑입니다.
 
 실행 코드는 롤오버 전 쓰기에 HTTP 400을, 이후 쓰기에 2xx를 요구했습니다. 실제로 관찰한 201과 세대별 저장 위치는 [저장 기록을 읽는 검사 코드](https://github.com/Munsik/engineering-notes/blob/0629984fd48e77c9dc16a32a9ef5a4037803969a/labs/change/write-generation/check.py)로 확인할 수 있습니다. 각 회차의 롤오버 응답에 나온 인덱스 이름을 검색 결과의 인덱스 및 문서 ID와 대조하면 `seed`는 이전 세대에, `retry`는 새 세대에 있습니다. 각 시점의 검색 결과는 두 회차에서 건수가 같았습니다. 검색 응답에서 일치한 문서 목록만 저장해 시간 초과나 샤드 실패 여부는 확인할 수 없습니다. 쓰기 성능은 측정하지 않았습니다.
 
@@ -116,8 +116,10 @@ ID를 지정하고 하위 파이프라인만 대체하면 `marker`가 `original`
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**같은 값이 이전 세대에서만 거부되면 파이프라인을 되돌리기 전에 이전 매핑부터 확인하세요.**
+**이전 세대에서만 쓰기가 실패했다면 그때 쓰기를 받던 인덱스의 매핑부터 확인하세요.** 파이프라인을 되돌리기 전에 두 세대에서 같은 입력이 어떤 값으로 변환됐는지 비교하세요.
 
-변환된 값과 이전 필드 타입을 대조하세요. 두 세대가 모두 거부하면 입력 형식과 처리기 오류부터 확인하세요. 평균이 필요하다면 처리 시간은 숫자로 저장하고 단위는 화면에 붙이세요. 업무 키로 주문의 누락과 중복을 확인하세요. 쓰기가 성공하고 두 세대 전체의 집계가 예상과 맞을 때 배포를 재개하세요.
+이전 세대만 `35ms`를 거부했다면 단위가 붙은 문자열을 숫자 필드에 보냈는지 확인하세요. 두 세대 모두 실패했다면 입력 형식과 처리기 오류부터 살피세요.
+
+평균이 필요하다면 처리 시간은 숫자로 저장하고 단위는 화면에 붙이세요. 쓰기가 성공해도 업무 키로 누락과 중복을 확인하고 두 세대를 합친 평균이 예상과 맞을 때까지 배포 확대를 보류하세요.
 
 </aside>

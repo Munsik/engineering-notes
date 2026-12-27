@@ -10,7 +10,7 @@ sidebar:
   order: 8
 ---
 
-실수로 주문 A를 지웠습니다. 복제본(replica)에도 삭제가 반영됐습니다. 어제 백업을 복원했더니 현재 주문과 건수가 같습니다. 복원본으로 바꿔도 오늘 받은 주문이 남을까요? [읽을 사본이 없다면](../02-red-yellow/#남은-복사본이-없을-때) 먼저 복구에 쓸 원본을 찾으세요.
+주문 A가 삭제됐습니다. 복제본(replica)에도 삭제가 반영됐습니다. 어제 백업을 복원했더니 현재 주문과 건수가 같습니다. 복원본으로 바꿔도 오늘 받은 주문이 남을까요? [읽을 사본이 없다면](../02-red-yellow/#남은-복사본이-없을-때) 먼저 복구에 쓸 원본을 찾으세요.
 
 :::note[기준과 전제]
 직접 운영하는 Elasticsearch 9.x에서 장애 영역을 고려한 샤드 배치와 스냅샷 수명 주기 관리(SLM)를 다룹니다. 2026년 12월 28일 공식 문서를 대조했습니다. [Hosted와 ECE](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/shard-allocation-awareness)는 영역 배치를 플랫폼이 맡습니다. [Hosted의 기본 정책](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)인 `cloud-snapshot-policy`와 연결된 `found-snapshots` 저장소는 그대로 두세요.
@@ -77,7 +77,7 @@ PUT _slm/policy/orders-daily
 GET _slm/stats
 ```
 
-매일 한 번 주문 인덱스만 백업합니다. [보관 규칙](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-slm-put-lifecycle)은 30일이 지난 스냅샷을 정리 대상으로 삼되 최소 5개는 남기고, 50개를 넘으면 만료 전에도 오래된 것부터 정리합니다. 보관 작업 일정은 생성 일정과 별개입니다. 노드 시계를 맞추고 실패 이력을 확인하세요. 스냅샷이 유일한 복구 수단이라면 하루 한 번으로는 15분 손실 목표를 지키기 어렵습니다.
+이 정책은 매일 01:30 UTC에 `orders-test`의 스냅샷을 만들도록 예약합니다. [보관 규칙](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-slm-put-lifecycle)은 이 정책으로 만든 스냅샷 중 30일이 지난 것을 정리 대상으로 삼되 최소 5개는 남기고, 50개를 넘으면 만료 전에도 오래된 것부터 정리합니다. 보관 작업 일정은 생성 일정과 별개입니다. 노드 시계를 맞추고 실패 이력을 확인하세요. 스냅샷이 유일한 복구 수단이라면 하루 한 번으로는 15분 손실 목표를 지키기 어렵습니다.
 
 ### 저장소와 복원 연습
 
@@ -97,7 +97,7 @@ POST _snapshot/backup-repo/SNAPSHOT_NAME/_restore?wait_for_completion=true
 GET _cluster/health/orders-test,restored-orders-test
 ```
 
-[완료 대기](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-restore)를 지정하면 기본 샤드의 복구 시도가 끝날 때까지 기다립니다. 실패한 시도도 끝난 것으로 셉니다. 복원 응답의 `snapshot.shards.failed`를 확인한 뒤 복원본에서 실제 업무와 같은 조회를 실행하세요. 검색 응답에서는 `_shards.failed`와 `timed_out`을 확인합니다. 위 예시는 별칭과 전역 상태를 복원하지 않으므로 서비스 전환은 따로 연습해야 합니다.
+[완료 대기](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-restore)를 지정하면 기본 샤드의 복구 시도가 끝날 때까지 기다립니다. 실패한 시도도 끝난 것으로 셉니다. 복원 응답에서 `snapshot.shards.total`이 예상한 수와 같고 `snapshot.shards.failed`가 0인지 확인한 뒤 복원본에서 실제 업무와 같은 조회를 실행하세요. 검색 응답에서는 `_shards.failed`와 `timed_out`을 확인합니다. 위 예시는 별칭과 전역 상태를 복원하지 않으므로 서비스 전환은 따로 연습해야 합니다.
 
 ### 건수가 같은 두 주문 목록
 
@@ -155,11 +155,11 @@ GET _cat/recovery?v&active_only=true
 
 ### 노드는 돌아왔는데 사본은 하나인 경우
 
-스냅샷 실험과 별도로 [과거 9.6.0 기록](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/local-restart.json)에서 복제본이 하나인 `protected` 인덱스를 확인했습니다. [실행 코드](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/restart.py)는 같은 장비에서 마스터 한 대와 데이터 노드 두 대를 실행합니다. 데이터 노드 한 대만 재시작하고 그 노드가 돌아온 뒤 할당 제한을 해제합니다.
+스냅샷 실험과 별도로 [과거 9.6.0 기록](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/local-restart.json)에서 복제본이 하나인 `protected` 인덱스를 확인했습니다. [실행 코드](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/restart.py)는 같은 장비에서 마스터 한 대와 데이터 노드 두 대를 실행합니다. 같은 클러스터에서 데이터 노드 한 대를 두 차례 재시작했습니다. 매번 노드가 다시 세 대가 되고 별도 인덱스인 `single`이 green이 된 뒤, 할당 제한을 풀기 전에 `protected`를 확인했습니다.
 
-[두 회차](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96) 모두 중단 전, 중단 중, 재합류 직후, 할당 복구 후의 노드 수는 3 → 2 → 3 → 3이었습니다. 활성 사본은 2 → 1 → 1 → 2였고, 미할당 샤드는 0 → 1 → 1 → 0이었습니다. 단계마다 문서가 800건으로 같아 회차 간 차이는 0건이었습니다.
+[두 회차](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96) 모두 중단 전, 중단 중, 재합류 후 할당 제한을 풀기 전, 할당 복구 후의 노드 수는 3 → 2 → 3 → 3이었습니다. 활성 사본은 2 → 1 → 1 → 2였고, 미할당 샤드는 0 → 1 → 1 → 0이었습니다. 단계마다 문서가 800건으로 같아 회차 간 차이는 0건이었습니다.
 
-노드가 돌아온 직후에도 설정한 사본 두 개 중 하나만 활성 상태였습니다. 50%는 활성 사본의 비율입니다. 문서 절반이 사라졌다는 뜻이 아닙니다. 다음 노드를 재시작하기 전에 필요한 사본이 모두 활성화됐는지, 서로 다른 장애 영역에 배치됐는지 확인하세요. 이 실험은 영역 장애를 재현하지 않았습니다.
+재합류한 노드가 보일 때도 `protected`의 사본 두 개 중 하나만 활성 상태였습니다. 50%는 활성 사본의 비율입니다. 문서 절반이 사라졌다는 뜻이 아닙니다. 다음 노드를 재시작하기 전에 필요한 사본이 모두 활성화됐는지, 서로 다른 장애 영역에 배치됐는지 확인하세요. 이 실험은 영역 장애를 재현하지 않았습니다.
 
 ## 노드를 영구히 뺄 때
 
@@ -180,11 +180,13 @@ GET _cat/allocation/data-4?v
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**삭제가 반영된 복제본만으로는 삭제 전으로 돌아갈 수 없습니다. 삭제 전 스냅샷을 별도 이름으로 복원하고 주문 ID와 금액을 원장과 대조하세요.**
+**삭제가 반영된 복제본에서는 지운 주문을 되살릴 수 없습니다.** 삭제 로그와 승인 기록에서 삭제 이유부터 확인하세요.
 
-두 회차 모두 현재 주문은 B와 C, 복원본은 A와 B였습니다. 건수가 같아도 복원본으로 교체하면 새 주문 C가 빠집니다.
+승인된 삭제라면 주문을 되살리지 마세요. 이유를 모르면 복구를 보류하세요. 실수로 지웠다면 삭제 전 스냅샷을 별도 이름으로 복원하고 주문 ID와 금액을 원장과 대조하세요.
 
-삭제 로그와 승인 기록에서 A를 지운 이유를 확인하세요. 의도가 불분명하면 현재 인덱스를 그대로 두세요. 실수라면 A만 복구한 뒤 A의 금액이 원장과 일치하고 B와 C도 그대로 남았는지 확인하세요. 승인된 삭제라면 A를 되살리지 마세요. 복구할 수 있는 시점이 너무 오래됐다면 백업 주기를, 업무 재개가 늦다면 복구 절차를 다시 검토하세요. 다음 노드를 재시작하기 전에는 원래 할당 설정과 활성 사본의 수, 배치 위치를 확인하세요.
+두 회차 모두 현재 주문은 B와 C, 복원본은 A와 B였습니다. 현재 인덱스를 복원본으로 교체하면 새 주문 C가 빠집니다. 잘못 지운 A만 복구하고 A의 금액이 원장과 일치하고 B와 C도 그대로인지 확인하세요.
+
+복구 시점이 너무 오래됐다면 백업 주기를, 업무 재개가 늦다면 복구 절차를 검토하세요. 노드를 순차 재시작할 때는 원래 할당 설정을 복원하고 필요한 사본이 모두 지정된 영역에서 활성화될 때까지 다음 노드를 내리지 마세요.
 
 </aside>
 
