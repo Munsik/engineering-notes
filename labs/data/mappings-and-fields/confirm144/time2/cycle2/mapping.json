@@ -1,0 +1,222 @@
+[
+  {
+    "run": 1,
+    "n": 100,
+    "dynamic": true,
+    "create_first_second_ms": [
+      66.06,
+      18.83,
+      5.86
+    ],
+    "fields": 101
+  },
+  {
+    "run": 1,
+    "n": 100,
+    "dynamic": false,
+    "create_first_second_ms": [
+      37.73,
+      7.23,
+      7.5
+    ],
+    "fields": 101
+  },
+  {
+    "run": 1,
+    "n": 1000,
+    "dynamic": true,
+    "create_first_second_ms": [
+      35.48,
+      41.65,
+      13.32
+    ],
+    "fields": 1001
+  },
+  {
+    "run": 1,
+    "n": 1000,
+    "dynamic": false,
+    "create_first_second_ms": [
+      40.91,
+      10.29,
+      15.08
+    ],
+    "fields": 1001
+  },
+  {
+    "run": 1,
+    "n": 5000,
+    "dynamic": true,
+    "create_first_second_ms": [
+      68.91,
+      129.37,
+      48.2
+    ],
+    "fields": 5001
+  },
+  {
+    "run": 1,
+    "n": 5000,
+    "dynamic": false,
+    "create_first_second_ms": [
+      70.02,
+      30.52,
+      51.41
+    ],
+    "fields": 5001
+  },
+  {
+    "run": 1,
+    "n": 20000,
+    "dynamic": true,
+    "create_first_second_ms": [
+      40.41,
+      398.79,
+      158.23
+    ],
+    "fields": 20001
+  },
+  {
+    "run": 1,
+    "n": 20000,
+    "dynamic": false,
+    "create_first_second_ms": [
+      192.7,
+      133.61,
+      224.88
+    ],
+    "fields": 20001
+  },
+  {
+    "run": 1,
+    "n": 50000,
+    "dynamic": true,
+    "create_first_second_ms": [
+      44.76,
+      1033.41,
+      554.19
+    ],
+    "fields": 50001
+  },
+  {
+    "run": 1,
+    "n": 50000,
+    "dynamic": false,
+    "create_first_second_ms": [
+      649.18,
+      579.45,
+      613.34
+    ],
+    "fields": 50001
+  },
+  {
+    "run": 2,
+    "n": 100,
+    "dynamic": false,
+    "create_first_second_ms": [
+      44.05,
+      7.19,
+      7.01
+    ],
+    "fields": 101
+  },
+  {
+    "run": 2,
+    "n": 100,
+    "dynamic": true,
+    "create_first_second_ms": [
+      50.55,
+      16.75,
+      9.16
+    ],
+    "fields": 101
+  },
+  {
+    "run": 2,
+    "n": 1000,
+    "dynamic": false,
+    "create_first_second_ms": [
+      52.59,
+      10.45,
+      10.58
+    ],
+    "fields": 1001
+  },
+  {
+    "run": 2,
+    "n": 1000,
+    "dynamic": true,
+    "create_first_second_ms": [
+      38.69,
+      26.5,
+      9.61
+    ],
+    "fields": 1001
+  },
+  {
+    "run": 2,
+    "n": 5000,
+    "dynamic": false,
+    "create_first_second_ms": [
+      96.41,
+      26.47,
+      46.34
+    ],
+    "fields": 5001
+  },
+  {
+    "run": 2,
+    "n": 5000,
+    "dynamic": true,
+    "create_first_second_ms": [
+      40.3,
+      78.56,
+      50.27
+    ],
+    "fields": 5001
+  },
+  {
+    "run": 2,
+    "n": 20000,
+    "dynamic": false,
+    "create_first_second_ms": [
+      211.22,
+      151.14,
+      236.47
+    ],
+    "fields": 20001
+  },
+  {
+    "run": 2,
+    "n": 20000,
+    "dynamic": true,
+    "create_first_second_ms": [
+      45.73,
+      401.33,
+      237.63
+    ],
+    "fields": 20001
+  },
+  {
+    "run": 2,
+    "n": 50000,
+    "dynamic": false,
+    "create_first_second_ms": [
+      759.02,
+      509.23,
+      1372.77
+    ],
+    "fields": 50001
+  },
+  {
+    "run": 2,
+    "n": 50000,
+    "dynamic": true,
+    "create_first_second_ms": [
+      144.64,
+      994.46,
+      568.18
+    ],
+    "fields": 50001
+  }
+]

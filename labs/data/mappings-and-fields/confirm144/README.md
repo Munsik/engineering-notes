@@ -17,3 +17,26 @@ On December 27, 2026, two fresh single-node Elasticsearch 9.5.5 Basic containers
 Run `python3 -B verify.py` and `python3 -B controls.py` here. They use only the standard library. Each raw gzip line records method, path, SHA-256 of the serialized request body, status and decoded JSON response. The [original generator](../run.py) supplies inputs. Document IDs, timing and node identifiers vary. The verifier checks the saved observations, including the observed background counts. Review any difference in a fresh run before drawing conclusions.
 
 For a new capture, copy this directory's Python files into an empty sibling directory under the unchanged parent. Use Python with requests, Docker and the local official 9.5.5 image. Read the [plan](PLAN.md), then in the copy run `python3 -B record.py capture`, `python3 -B scope.py` and `python3 -B metadata.py` in order. The scripts create isolated loopback containers and remove only those containers and their volumes. The parent script issues deletes. Do not point it at a shared cluster.
+
+## Paired timing on 9.6.0
+
+This separate [experiment](TIMING.md) used two more clusters. We called the [original mapping function](../../../replay/storage.py) three times per node. Each call reversed the order after one pass. Each size therefore has six pairs on each node, three per order. All 120 configurations had the expected field count and two successful writes. The table gives the dynamic time minus the explicit time for each pair. Positive values favor explicit mapping. The median of paired differences can differ from the difference of the two medians.
+
+| Node | Fields | Client interval | Positive | Min ms | Median ms | Max ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1000 | first | 6/6 | 3.09 | 44.96 | 116.56 |
+| 1 | 1000 | create+first | 4/6 | -11.61 | 29.39 | 105.74 |
+| 1 | 1000 | second | 4/6 | -4.31 | 0.42 | 12.45 |
+| 1 | 50000 | first | 6/6 | 595.74 | 871.22 | 1192.28 |
+| 1 | 50000 | create+first | 6/6 | 121.83 | 169.53 | 519.20 |
+| 1 | 50000 | second | 3/6 | -105.69 | -21.11 | 71.21 |
+| 2 | 1000 | first | 6/6 | 16.05 | 28.71 | 83.36 |
+| 2 | 1000 | create+first | 6/6 | 2.15 | 25.27 | 59.23 |
+| 2 | 1000 | second | 3/6 | -2.99 | -0.12 | 54.75 |
+| 2 | 50000 | first | 6/6 | 453.96 | 598.14 | 1536.86 |
+| 2 | 50000 | create+first | 3/6 | -150.46 | 77.22 | 689.95 |
+| 2 | 50000 | second | 2/6 | -804.59 | -49.39 | 127.03 |
+
+Explicit mapping shortened the first write in all twelve 50,000-field pairs. It shortened creation plus first write in nine. The three reversals on node 2 occurred in both orders. The second write also varied in direction. We cannot infer a consistent overall speedup or the time needed for a real rollover. The clusters ran sequentially on the same host while a separate upgrade was idle between lifecycle checks. There were two independent clusters. Do not count the repeated measurements within each cluster as independent deployments.
+
+Run `python3 -B compare.py` and compare stdout with [paired.json](paired.json), including both order strata and the other three sizes. To capture again in an empty sibling, follow the 9.5.5 instructions for dependencies, use a local official 9.6.0 image and run `python3 -B timing.py`. Leave the original replay and time-series scripts in place. The wrapper assigns the disposable port before the first request.
