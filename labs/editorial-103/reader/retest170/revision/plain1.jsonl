@@ -1,0 +1,4 @@
+{"slug": "operations/03-node-failure-triage.md", "lang": "ko", "hash": "6c8c4ad311994f4d6749483b706eb3d05da514deb2235c24519f7de4cdf0ec08", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}
+{"slug": "operations/03-node-failure-triage.md", "lang": "en", "hash": "f26bed0e7cc18978e562eee5462a95963b5c3021d8262b50e52c023300747281", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}
+{"slug": "operations/05-slow-cluster.md", "lang": "ko", "hash": "ae014d97f66a6d7b42e094cfd2331ebf3e28f43d73f621e7fa0d1d3d4c397ed9", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}
+{"slug": "operations/05-slow-cluster.md", "lang": "en", "hash": "6157d7baf3a04c7e18e79a53ff17d79e52bf8e3fb95ef191b4f0416eed782bb1", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}

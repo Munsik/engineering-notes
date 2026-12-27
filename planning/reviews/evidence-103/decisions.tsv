@@ -745,3 +745,5 @@ change/02-change-process.md	C12,C13,C14,C25,C26,C27,C29,C39,C40,C41,C42,C43,C44,
 change/03-managed-assets.md	C12,C13,C14,C25,C26,C27,C29,C39,C40,C41,C42,C43,C44,C45,C49	E	batch168-review.md · 구성 요소 세 값의 명시적 재적용과 전체 응답 차이를 구분했다. 사용자 변환 호출과 이후 처리, 저장 문서의 노출 확인을 분리했다.
 operations/01-daily-checks.md	C12,C13,C14,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch169-review.md · 사용자 요청 실패 시 즉시 대응하는 조건을 분리했다. 집계 버킷 수와 문서 목록, 누계와 증가분을 대조했다.
 operations/02-red-yellow.md	C12,C13,C14,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch169-review.md · 부분 결과의 실패 샤드와 실제 쓰기 사본, 재합류 직후의 활성 사본 하나를 구분했다. 쓰기 시험의 추가 판정 V05는 보류했다.
+operations/03-node-failure-triage.md	C12,C13,C14,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch170-review.md · 137과 OOM 표시를 비교하고 JVM이 종료됐다고 볼 수 없는 경우와 보존할 증거를 분리했다.
+operations/05-slow-cluster.md	C12,C13,C14,C15,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch170-review.md · 누계 차이, 거부 시점의 대기 수, 완료된 작업 수와 실제 HTTP 성공 수의 차이를 확인했다.
