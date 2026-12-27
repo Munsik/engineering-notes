@@ -75,3 +75,5 @@ operations/01-daily-checks.md	97835e1f2d0c968a91044ae3ba2cf21e836aa046caea4d1db4
 operations/02-red-yellow.md	ca25d80c4350034d8871ef2af1a93dfeb47b6f9fdee3a0cdcf3e7b6992f5df90	f5b4ff0b2935ed6cca3c1066fd874a6474aa2e4a42471493403338daf2620fa8	batch169-review.md	E	E	E	E	P	E	E	E	E	E	E
 operations/03-node-failure-triage.md	f8405bac7edd7b9cad75d9f34317670cff1acf80adf0a3cf41bf7aebee15a918	5d8ba6eedfd1655af06131d5e8ded720927f07d2447cc7b5c647a43fd18e7a59	batch170-review.md	E	E	E	E	E	E	E	E	E	E	E
 operations/05-slow-cluster.md	5d6d1314622a60d1863301e52c12ed174f55ee330709b5834370f075e58df49c	97a76ee5d56cc35222a6e0363c76a869b856f6790ce724ed4127dcf073738110	batch170-review.md	E	E	E	E	E	E	E	E	E	E	E
+operations/09-offline-diagnostics.md	3f8cbf6aff0374dbdd606cd0f039dd36d57e355890f8eefc1ec995ac0790a5be	2f201c8e07fb59f35e30a3717ef190eacc3c059807276148c31738314825094d	batch171-review.md	E	E	E	E	E	E	E	E	E	E	E
+operations/10-incident-runbook.md	a3b1fcf428e3899e36d6486ae8a9ce3521ecf8205ef60f9b804196c4cd3b228d	763abfb1d49636c9eb3f9d17fce46d1fc2dbdceb413de1f3e6a9ec06b32be74f	batch171-review.md	E	E	E	E	P	E	E	E	E	E	E

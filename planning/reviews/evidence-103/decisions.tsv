@@ -747,3 +747,5 @@ operations/01-daily-checks.md	C12,C13,C14,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	
 operations/02-red-yellow.md	C12,C13,C14,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch169-review.md · 부분 결과의 실패 샤드와 실제 쓰기 사본, 재합류 직후의 활성 사본 하나를 구분했다. 쓰기 시험의 추가 판정 V05는 보류했다.
 operations/03-node-failure-triage.md	C12,C13,C14,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch170-review.md · 137과 OOM 표시를 비교하고 JVM이 종료됐다고 볼 수 없는 경우와 보존할 증거를 분리했다.
 operations/05-slow-cluster.md	C12,C13,C14,C15,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch170-review.md · 누계 차이, 거부 시점의 대기 수, 완료된 작업 수와 실제 HTTP 성공 수의 차이를 확인했다.
+operations/09-offline-diagnostics.md	C12,C13,C14,C15,C21,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch171-review.md · 두 회차에서 진단 요청 37건과 복제본 배치, 사용자 응답을 구분했다. 현장 수집 권한과 반출 승인, 기록 공백을 확인했다.
+operations/10-incident-runbook.md	C07,C12,C13,C14,C15,C21,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch171-review.md · 같은 검색을 안전하게 확인할 조건과 부분 결과의 샤드 실패, 후속 적재 시점을 대조했다. ID 기준의 사전 확정 여부는 추가 V05에 남겼다.

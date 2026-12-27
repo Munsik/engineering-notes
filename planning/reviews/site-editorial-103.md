@@ -125,8 +125,8 @@
 | [한](../../src/content/docs/operations/06-expensive-queries.md) · [영](../../src/content/docs/en/operations/06-expensive-queries.md) | 깊은 페이지 조회와 대규모 집계를 일괄 차단하기 전에 요청별로 병목을 확인하세요. | Check deep pagination and large aggregations separately before imposing a common limit. |
 | [한](../../src/content/docs/operations/07-unstable-cluster.md) · [영](../../src/content/docs/en/operations/07-unstable-cluster.md) | 이탈 당시 마스터의 `node-left` 사유를 먼저 읽고, 같은 노드 ID의 다음 합류 기록과 대조하세요. | For each departure, read the `node-left` reason on the node that was master at the time. Match it to the next join for the same node ID. |
 | [한](../../src/content/docs/operations/08-recoverability.md) · [영](../../src/content/docs/en/operations/08-recoverability.md) | 삭제가 반영된 복제본에서는 지운 주문을 되살릴 수 없습니다. | A replica that received the deletion cannot recover the deleted order. |
-| [한](../../src/content/docs/operations/09-offline-diagnostics.md) · [영](../../src/content/docs/en/operations/09-offline-diagnostics.md) | 폐쇄망에서는 진단을 시작하기 전에 반출 가능한 항목을 정하세요. | Agree on export boundaries before diagnosing an isolated cluster. |
-| [한](../../src/content/docs/operations/10-incident-runbook.md) · [영](../../src/content/docs/en/operations/10-incident-runbook.md) | 재시작 전에 실패한 요청의 시각과 응답, 실행 중인 task와 hot threads를 남기세요. | Before restarting, save the failed request’s time and response, running tasks and hot threads. |
+| [한](../../src/content/docs/operations/09-offline-diagnostics.md) · [영](../../src/content/docs/en/operations/09-offline-diagnostics.md) | 진단 자료를 수집하기 전에 무엇을 누구에게 보낼 수 있는지 합의하세요. | Before gathering diagnostics, agree on what can leave the site and who can receive it. |
+| [한](../../src/content/docs/operations/10-incident-runbook.md) · [영](../../src/content/docs/en/operations/10-incident-runbook.md) | 복구가 급하면 먼저 피해를 줄이고 어떤 기록을 놓쳤는지 남기세요. | If recovery cannot wait, limit the damage first and record what you missed. |
 
 ### search · 12편
 
