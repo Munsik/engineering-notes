@@ -109,7 +109,7 @@ POST _security/user/_has_privileges
 
 두 역할을 합치자 부서 0의 문서에도 `extra`가 보였습니다. 문서 네 건에 `public`과 `extra`가 모두 보였으므로 필드 수 합계는 8개였습니다. 문서 수와 필드 수 모두 회차 간 차이는 0이었습니다. 부서 0에서 `extra`를 가려야 한다면 두 역할을 함께 주는 매핑부터 검토하세요.
 
-반면 두 키의 공간 권한 검사 결과는 같았습니다. Discover 권한 이름 두 개를 함께 부여했을 때 둘 다 지정 공간에서는 참, 기본 공간에서는 거짓이었습니다. 한 이름으로 다른 이름까지 허용되는지, 실제 메뉴가 보이는지는 확인하지 않았습니다.
+두 키의 공간 권한 검사 결과는 같아도 한 키로는 문서 두 건, 다른 키로는 네 건을 읽을 수 있었습니다. Discover 권한 이름 두 개를 함께 부여했을 때 둘 다 지정 공간에서는 참, 기본 공간에서는 거짓이었습니다. 한 이름으로 다른 이름까지 허용되는지, 실제 메뉴가 보이는지는 확인하지 않았습니다.
 
 [환경과 실행 코드](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/replay) · [1회차](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access1.json) · [2회차](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access2.json)
 
