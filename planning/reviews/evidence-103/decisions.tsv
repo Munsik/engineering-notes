@@ -677,3 +677,7 @@ detection/03-silencing.md	C12	E	batch137-review.md · 사전 계획 뒤 독립 �
 detection/03-silencing.md	C13	P	batch137-review.md · 로컬 원본은 보존했지만 본문의 ECH 수치는 요약만 있고 원본이 없다.
 ml/anomaly-detection/06-operations.md	C12	E	batch137-review.md · 사전 계획 뒤 독립 로컬 9.6.0 두 곳에서 ECH 실습과 replay를 반복했다. check interval·alert delay만 다른 비교가 두 회차 같았고 편차를 기록했다.
 ml/anomaly-detection/06-operations.md	C13	P	batch137-review.md · 로컬 원본은 보존했지만 본문의 ECH 수치는 요약만 있고 원본이 없다.
+detection/02-universal-alerting.md	C12	E	batch138-review.md · 사전 계획 뒤 독립 로컬 9.6.0 두 곳에서 첫 실험 반복, 한 변수씩 바꾼 룰·정책, 정책 범위 실측을 했고 판정이 두 회차 같았다. signal 변형 미실행과 정책 생성 시각 편차를 기록했다. 두 번째 실험은 로컬 두 회 원본을 재집계했고 351행 계산을 스크립트로 재현했다.
+detection/02-universal-alerting.md	C13	P	batch138-review.md · 로컬 원본은 보존했지만 본문의 ECH 수치는 요약만 있고 원본이 없다.
+ml/anomaly-detection/10-operating-loop.md	C12	E	batch138-review.md · 사전 계획 뒤 독립 로컬 9.6.0 두 곳에서 운영 루프와 판정 집계를 반복했다. 대조 작업으로 예외 효과를 분리했고 triage 구간 수 편차를 기록했다.
+ml/anomaly-detection/10-operating-loop.md	C13	P	batch138-review.md · 로컬 원본은 보존했지만 본문의 9.5.5 수치는 요약만 있고 원본이 없다.
