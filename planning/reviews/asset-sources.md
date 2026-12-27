@@ -143,3 +143,7 @@ Git 이력에 남은 캡처 문서 세 개에서 현재 파일명 37개를 찾�
 ## 159회차 사용 위치 변경
 
 [한국어](https://github.com/Munsik/engineering-notes/commit/f751d3aeb5ea139a033dccdb971e8318b182ffb6)와 [영어](https://github.com/Munsik/engineering-notes/commit/07131dce0aeed5a17f9e08a5ee259d1ed427f6a6) 수집 06에서 `ingest-agent-dashboard.jpg`, `ingest-logstash-pipeline.jpg`, `ingest-flow-dashboard.jpg`를 점검 절차와 배포 정의로 대체했다. 70개 원본 이력은 유지한다. 21쌍에서 파일 42개를 언어별 42곳에 사용한다.
+
+## 165회차 사용 위치 변경
+
+[한국어](https://github.com/Munsik/engineering-notes/commit/50947100e2db99a05cd68f10839c58f9b2aae64f)와 [영어](https://github.com/Munsik/engineering-notes/commit/11b9e4d47885e92510ba196d261a33a2155149b2) 변경 04에서 `ingest-simulate-result.jpg`와 `ilm-explain-backing-index.jpg`를 제외했다. 이 글의 입력으로 확인한 응답과 정책 적용 여부를 읽는 절차를 본문에 담았다. 원본 70개와 사용 이력은 유지한다. 현재 20쌍에서 파일 40개를 언어별 40곳에 사용한다.

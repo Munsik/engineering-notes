@@ -63,3 +63,5 @@ security/agents/05-trace-outcomes.md	d9109a8e0301b4f6b6da64d8050585fcce7ef48e480
 security/agents/06-agent-stop.md	2fb85b57c532c24be656b7b036232ef21ac91eb37ab52928444c08ab65f4d02b	4cd484c9f5189de59b50a25818e4fed68ba96903a38744f55818bfcd5717670e	batch163-review.md	E	E	E	E	E	E	E	E	E	E	E
 operations/07-unstable-cluster.md	3f075e5a9b8bc1a6d7fdd33075d28f7b86a572c717bc3e4f8c9e83dd60f34b49	8c58de28293e4313402728ff2dc54ca05b3521fd6370457196732987bbb2297f	batch164-review.md	E	E	E	E	E	E	E	E	E	E	E
 operations/04-disk-full.md	5e5b7ffb58a7219334145184ea8533e9c8723740a5f87ab5c04de12834b94950	690fa349ef7b34493d78a2a949d4f55f109991c538304a0848456b961dedac8d	batch164-review.md	E	E	E	E	E	E	E	E	E	E	E
+operations/08-recoverability.md	0fd93e6ecc4a757a6196f2bc007c865f03a7b1c6916f570088428032c8bdafbb	b116dcadc3604a821e46521636091f6e97b60e27114d11f60a8c47345c53cd11	batch165-review.md	E	E	E	E	E	E	E	E	E	E	E
+change/04-data-definitions.md	a88c7e584bddaf1077469a47afcb8c9c42aa76ace9a4ab166e958973ea250f9b	52accfe51877e4ea1e7e73d7f31ef12a1a1911bd2ac4b12b183ce914bb58f206	batch165-review.md	E	E	E	E	E	E	E	E	E	E	E

@@ -1,0 +1,4 @@
+{"slug": "change/04-data-definitions.md", "lang": "ko", "hash": "b4ac46f007e0ef189a0b0b5e05d0d63e9cc571c38095fb4488e550ebf765b42e", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}
+{"slug": "change/04-data-definitions.md", "lang": "en", "hash": "8ee0c708c3d4d980e46e4c7f0166e76e0f6bcc77538db2d42ed44d12e95bc649", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}
+{"slug": "operations/08-recoverability.md", "lang": "ko", "hash": "a51bfcaaa5620b580112661d530bfa08124f62a7364d9ed69fff2f2ce65bbff9", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}
+{"slug": "operations/08-recoverability.md", "lang": "en", "hash": "f5d399724619aeb3e5344a64e7b37444b1621de68386bd3cbe3d48dd82f98e04", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}
