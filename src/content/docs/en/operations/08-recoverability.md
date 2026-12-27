@@ -1,7 +1,7 @@
 ---
 title: "Planning replicas and snapshots for Elasticsearch node failures"
 description: "Spread shard copies across failure domains and test a snapshot restore for accidental deletion. Compare order IDs and amounts with the ledger before switching over."
-translatedFrom: cf15ac3803dc3841b2f73b107a253f42dc36b8ba
+translatedFrom: e5c07f966c0e06a06d345ea1475c0e5ed0f00c28
 sidebar:
   label: 08. Recoverability
   order: 8
@@ -177,7 +177,7 @@ Remove master-eligible nodes one at a time and allow the voting configuration to
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**A replica cannot recover an order once the deletion has reached it.** Check the deletion log and approval record first.
+**A replica that received the deletion cannot recover the deleted order.** A running replica alone tells you nothing about whether the order still exists. Check the order ID on a readable copy. Use the deletion log and approval record to establish why it was deleted.
 
 Leave an approved deletion in place. If the reason is unclear, put recovery on hold. For an accidental deletion, restore a pre-deletion snapshot under a separate name and compare order IDs and amounts with the ledger.
 
