@@ -13,7 +13,7 @@ sidebar:
 운영 dashboard에서 방금 들어온 주문이 빠졌습니다. 배포한 파일을 다시 올릴까요, 조회 시간을 바꿔 볼까요? 먼저 운영에 남은 정의를 **직전에 배포한 커밋**과 비교하세요. 이번에 승인한 파일부터 대조하면 아직 배포하지 않은 수정도 운영에서 누군가 바꾼 것처럼 보입니다.
 
 :::note[기준]
-- 2026-12-21에 자체 관리형 Elasticsearch와 Kibana 9.6.0 Basic에서 [저장된 시간 범위](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/README.md)를 두 번 확인했습니다. [Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards)는 Stack 9.5부터 정식 지원합니다. [Terraform의 dashboard 리소스](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)는 기술 미리 보기 단계입니다. 이 글은 API로 기존 dashboard를 갱신합니다.
+- 2026-12-21에 자체 관리형 Elasticsearch와 Kibana 9.6.0 Basic에서 [저장된 시간 범위](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/README.md)를 두 번 확인했습니다. [Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards)는 Stack 9.5부터 정식 지원합니다. [Terraform의 dashboard 리소스](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)는 기술 미리 보기 단계입니다. 여기서는 API로 기존 dashboard를 갱신합니다.
 - [자체 관리형 Basic](https://www.elastic.co/subscriptions)과 [Hosted Standard](https://www.elastic.co/subscriptions/cloud)에는 Dashboards와 Kibana Spaces가 포함됩니다. 대상 공간에서의 [기능 권한](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/kibana-privileges)과 문서를 읽을 권한은 별도로 확인하세요. [예제 워크플로](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/github-actions.yml)는 별도 저장소에서 쓰는 설계 예시입니다. GitHub에서 운영 배포를 실행하지 않았습니다.
 :::
 
@@ -61,7 +61,7 @@ flowchart TD
 
 이전 Kibana 9.6.0 실험에서는 API 키로 기본 `access_control`을 명시한 예비 요청이 HTTP 500으로 끝났습니다. 응답만으로 원인을 확정할 수는 없습니다. [당시 스크립트](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/change/dashboards-as-code)는 정확히 기본값인 경우에만 이 필드를 전송에서 뺐습니다. [접근 모드 변경](https://www.elastic.co/docs/api/kibana/operation/operation-upsert-dashboard) 권한이 부족할 때 문서에 명시된 응답은 403입니다. 제한된 접근 모드를 바꾸는 시험은 하지 않았습니다.
 
-같은 Kibana의 다른 공간에 같은 ID를 쓰자 두 회차 모두 409가 나왔습니다. 독립 사본에 대상별 ID를 부여하자 201로 생성됐습니다. 두 회차 모두 배포 직후, 제목만 바꾼 뒤, 다시 PUT(200)한 뒤의 비교 종료 코드는 차례로 0, 1, 0이었습니다. 이 기록의 1은 제목 차이였습니다. 실제 배포에서는 로그에서 조회 오류와 내용 차이를 구분하세요.
+같은 Kibana의 다른 공간에 같은 ID를 쓰자 두 회차 모두 409가 나왔습니다. 독립 복사본에 대상별 ID를 부여하자 201로 생성됐습니다. 두 회차 모두 배포 직후, 제목만 바꾼 뒤, 다시 PUT(200)한 뒤의 비교 종료 코드는 차례로 0, 1, 0이었습니다. 이 기록의 1은 제목 차이였습니다. 실제 배포에서는 로그에서 조회 오류와 내용 차이를 구분하세요.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json) · [objects-conflict.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-conflict.json)
 
@@ -83,9 +83,9 @@ flowchart TD
 
 ## 정의가 같은데 주문이 보이지 않는다면
 
-[dashboard 시간 필터와 패널별 시간 범위](https://www.elastic.co/docs/explore-analyze/dashboards/using)를 함께 확인하세요. 운영 문서의 시각이 범위 안에 있으면 패널의 실제 요청에서 인덱스와 필터를 확인합니다. 라이브러리 패널이라면 참조한 시각화의 정의도 비교하세요.
+[dashboard 시간 필터와 패널별 시간 범위](https://www.elastic.co/docs/explore-analyze/dashboards/using)를 함께 확인하세요. 운영 문서의 시각이 범위 안에 있으면 패널의 실제 요청에서 index와 필터를 확인합니다. 라이브러리 패널이라면 참조한 시각화의 정의도 비교하세요.
 
-[웹 로그 예제](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/dashboards/web-logs-overview.json)는 저장된 data view ID 대신 패널 안의 `data_view_spec`으로 `kibana_sample_data_logs`와 `timestamp`를 지정합니다. 이 경우에는 [Web logs 설치 기록](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)과 대상 인덱스의 읽기 권한부터 살펴보세요. 두 패널에는 예제 웹 로그를 씁니다. 앞선 시간 범위 시험에는 별도의 주문 데이터를 썼습니다.
+[웹 로그 예제](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/dashboards/web-logs-overview.json)는 저장된 data view ID 대신 패널 안의 `data_view_spec`으로 `kibana_sample_data_logs`와 `timestamp`를 지정합니다. 이 경우에는 [Web logs 설치 기록](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)과 대상 index의 읽기 권한부터 살펴보세요. 두 패널에는 예제 웹 로그를 씁니다. 앞선 시간 범위 시험에는 별도의 주문 데이터를 썼습니다.
 
 | 패널 제목 | JSON의 연산과 필드 | 값의 의미 |
 | --- | --- | --- |
@@ -99,8 +99,8 @@ flowchart TD
 
 **운영 데이터를 보여 주는지는 제목만으로 알 수 없으니 운영에만 있는 주문 한 건으로 확인하세요.**
 
-먼저 주문 ID와 시각을 조회하고 해당 주문이 화면에 보이는지 확인하세요. 실험에서는 같은 대시보드에서 `time_range`를 빼고 다시 저장하자 이전 시간 범위가 사라졌습니다. 주문이 보이지 않으면 대시보드와 패널의 시간 범위가 주문 시각을 포함하는지부터 살펴보세요.
+먼저 주문 ID와 시각을 조회하고 해당 주문이 화면에 보이는지 확인하세요. 실험에서는 같은 dashboard에서 `time_range`를 빼고 다시 저장하자 이전 시간 범위가 사라졌습니다. 주문이 보이지 않으면 dashboard와 패널의 시간 범위가 주문 시각을 포함하는지부터 살펴보세요.
 
-시간 범위가 맞으면 패널이 참조하는 데이터 뷰(ID 또는 패널 안의 `data_view_spec`)와 실제 요청의 인덱스·필터를 확인하세요. 승인한 Git 정의와 일치하고 운영 주문까지 보일 때 배포 기준 커밋을 갱신하세요.
+시간 범위가 맞으면 패널이 참조하는 데이터 뷰(ID 또는 패널 안의 `data_view_spec`)와 실제 요청의 index·필터를 확인하세요. 승인한 Git 정의와 일치하고 운영 주문까지 보일 때 배포 기준 커밋을 갱신하세요.
 
 </aside>

@@ -13,17 +13,17 @@ sidebar:
 감사 담당자가 특정 문서를 누가 읽었는지 묻습니다. 로그인 기록은 있고 검색 요청도 남아 있습니다. 그 문서가 실제 응답에 들어갔는지까지 답할 수 있을까요? 필요한 증거부터 정해야 감사 로그의 수집 범위와 보관 기간을 고를 수 있습니다.
 
 :::note[정정 · 2026년 12월 19일]
-감사 제외 예제를 쓰기 전용으로 잘못 설명했습니다. 계정과 인덱스 조건만으로는 같은 계정의 조회 기록도 사라집니다. 본문을 기록하려면 어떤 이벤트가 필요한지도 바로잡았습니다.
+감사 제외 예제를 쓰기 전용으로 잘못 설명했습니다. 계정과 index 조건만으로는 같은 계정의 조회 기록도 사라집니다. 본문을 기록하려면 어떤 이벤트가 필요한지도 바로잡았습니다.
 :::
 
 :::note[정정 · 2026년 12월 19일]
-인덱스 이름을 펼친 뒤의 행 수를 이벤트 수로 잘못 표시했습니다. 일치하는 행과 요청 ID가 없는 행을 따로 세도록 고쳤습니다. 요청 ID가 없는 변경 기록을 다른 사람의 작업과 연결할 위험을 확인해 집계 조건을 수정했습니다. 원본이 없는 과거 계정별 비중과 실패 횟수도 삭제했습니다.
+index 이름을 펼친 뒤의 행 수를 이벤트 수로 잘못 표시했습니다. 일치하는 행과 요청 ID가 없는 행을 따로 세도록 고쳤습니다. 요청 ID가 없는 변경 기록을 다른 사람의 작업과 연결할 위험을 확인해 집계 조건을 수정했습니다. 원본이 없는 과거 계정별 비중과 실패 횟수도 삭제했습니다.
 :::
 
 :::note[기준]
 - 2026년 12월 28일에 공식 문서와 기존 시험 기록을 대조했습니다. 자체 관리형과 Elastic Cloud Hosted(ECH)의 Elasticsearch와 Kibana 9.6에서 감사 로깅은 정식 기능입니다. [Elasticsearch 감사 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/auding-settings)과 [Kibana 감사 설정](https://www.elastic.co/docs/reference/kibana/configuration-reference/security-settings)은 모두 기본값이 `false`입니다. 두 제품에서 따로 켜야 합니다.
-- 성능 분석에 쓰는 [쿼리 로깅](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs)은 Stack 9.4부터 미리 보기 기능이며 Serverless에서는 사용할 수 없습니다. 이 글에서 시험한 감사 이벤트와 구분하세요.
-- Elastic Cloud Hosted 9.5.5에서는 Elasticsearch 감사만 켰습니다. 당시 원시 이벤트는 남아 있지 않아 건수나 비율을 복원할 수 없습니다. 아래 9.6.0의 실제 감사 기록과 합성 이벤트 집계는 별도 시험입니다. [기존 쿼리 모음](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/03-audit-log.console)은 ECH 수집 경로를 사용합니다.
+- 성능 분석에 쓰는 [query 로깅](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs)은 Stack 9.4부터 미리 보기 기능이며 Serverless에서는 사용할 수 없습니다. 이 글에서 시험한 감사 이벤트와 구분하세요.
+- Elastic Cloud Hosted 9.5.5에서는 Elasticsearch 감사만 켰습니다. 당시 원시 이벤트는 남아 있지 않아 건수나 비율을 복원할 수 없습니다. 아래 9.6.0의 실제 감사 기록과 합성 이벤트 집계는 별도 시험입니다. [기존 query 모음](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/03-audit-log.console)은 ECH 수집 경로를 사용합니다.
 
 자체 관리형 [구독표](https://www.elastic.co/subscriptions)에서 Elasticsearch와 Kibana의 감사 로깅은 Basic에 포함되지 않습니다. [ECH 구독표](https://www.elastic.co/subscriptions/cloud)에는 두 기능의 최소 등급이 명시돼 있지 않습니다. [배포별 활성화 절차](https://www.elastic.co/docs/deploy-manage/security/logging-configuration/enabling-audit-logs)와 실제 구독을 확인하세요.
 :::
@@ -36,25 +36,25 @@ sidebar:
 
 | 구분 | Elasticsearch 감사 로그 | Kibana 감사 로그 |
 | --- | --- | --- |
-| 기록할 수 있는 작업 | 인증 성공과 실패, 인덱스와 API 접근 허용·거부, 사용자·역할·API 키 변경 | 로그인, 대시보드·규칙·케이스 등 저장된 객체의 조회·변경, 공간 접근 |
+| 기록할 수 있는 작업 | 인증 성공과 실패, index와 API 접근 허용·거부, 사용자·역할·API 키 변경 | 로그인, dashboard·규칙·케이스 등 저장된 객체의 조회·변경, 공간 접근 |
 | 자체 관리형 기본 출력 | 노드마다 `<clustername>_audit.json` 파일 | 인스턴스별 파일. 실제 대상은 감사 appender와 전송 설정에서 확인 |
 | 켜는 설정 | `xpack.security.audit.enabled` | `xpack.security.audit.enabled`(kibana.yml) |
 | 이벤트 목록 | [Elasticsearch 감사 이벤트](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events) | [Kibana 감사 이벤트](https://www.elastic.co/docs/reference/kibana/kibana-audit-events) |
 
-Elasticsearch의 `access_granted`는 그 작업이 허용됐다는 뜻입니다. Kibana에 대시보드 조회가 기록돼도 두 기록만으로는 어떤 문서가 반환됐는지 알 수 없습니다. 같은 검색의 응답에서 각 결과의 `_index`와 `_id`를 함께 확인하세요. 서로 다른 인덱스에 같은 ID가 있을 수 있습니다.
+Elasticsearch의 `access_granted`는 그 작업이 허용됐다는 뜻입니다. Kibana에 dashboard 조회가 기록돼도 두 기록만으로는 어떤 문서가 반환됐는지 알 수 없습니다. 같은 검색의 응답에서 각 결과의 `_index`와 `_id`를 함께 확인하세요. 서로 다른 index에 같은 ID가 있을 수 있습니다.
 
 조사할 내용이 급여 같은 특정 필드라면 그 필드가 응답에 실제로 포함됐는지도 확인하세요. 검색 결과에 문서가 포함됐는지, 클라이언트가 내용을 받았는지, 사람이 읽었는지는 각각 따로 확인해야 합니다.
 
 ### 두 요청을 구분해야 하는 이유
 
-[로컬 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/correlation)의 두 회차에서 각각 새 노드의 기본 샤드 하나에 합성 문서 7건을 넣었습니다. 복제본은 없었습니다. `_source: false`로 존재하는 ID와 없는 ID를 한 번씩 검색하고 둘째 회차에서는 순서를 바꿨습니다. 회차마다 요청과 응답 23쌍을 보관했습니다. 그중 표식을 붙인 요청 5건과 연결된 감사 이벤트는 10건이었습니다. 아래 표는 그중 검색 2건만 비교합니다.
+[로컬 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/correlation)의 두 회차에서 각각 새 노드의 primary shard 하나에 합성 문서 7건을 넣었습니다. replica는 없었습니다. `_source: false`로 존재하는 ID와 없는 ID를 한 번씩 검색하고 둘째 회차에서는 순서를 바꿨습니다. 회차마다 요청과 응답 23쌍을 보관했습니다. 그중 표식을 붙인 요청 5건과 연결된 감사 이벤트는 10건이었습니다. 아래 표는 그중 검색 2건만 비교합니다.
 
 | 시험 요청 | 허용 이벤트, 1회차 / 2회차 | 검색 결과, 1회차 / 2회차 |
 | --- | --- | --- |
 | 존재하는 ID 검색 | 2건 / 2건 | ID 0 한 건 / ID 0 한 건 |
 | 없는 ID 검색 | 2건 / 2건 | 0건 / 0건 |
 
-검색 요청 하나에 허용 이벤트가 두 건 남았습니다. 검색 작업과 쿼리 단계에서 한 건씩입니다. 결과가 한 건인 응답에는 `notes-correlation` 인덱스의 ID 0이 있었고 문서 본문은 없었습니다. 각 검색의 허용 이벤트 수와 일치 건수는 두 회차에서 같았습니다. 이 사례의 ID나 이벤트 수를 다른 검색에 적용할 수는 없습니다.
+검색 요청 하나에 허용 이벤트가 두 건 남았습니다. 검색 작업과 query 단계에서 한 건씩입니다. 결과가 한 건인 응답에는 `notes-correlation` index의 ID 0이 있었고 문서 본문은 없었습니다. 각 검색의 허용 이벤트 수와 일치 건수는 두 회차에서 같았습니다. 이 사례의 ID나 이벤트 수를 다른 검색에 적용할 수는 없습니다.
 
 시험에서는 요청별 표식으로 감사 이벤트를 찾아 같은 요청과 함께 저장한 응답을 대조했습니다. 감사 로그의 `request.id`가 검색 응답에도 자동으로 실린다고 가정하지 마세요. 재시도나 백그라운드 검색을 구별할 수 없거나 해당 응답이 없다면 어떤 문서가 반환됐는지는 미확인으로 남기세요.
 
@@ -106,11 +106,11 @@ PUT _cluster/settings
 }
 ```
 
-한 정책 안에서는 모든 조건을 만족한 이벤트가 제외됩니다. 위 예시에서 `actions`를 빼면 같은 계정이 대상 인덱스를 조회한 기록까지 사라질 수 있습니다. `security_config_change`에는 이 제외 정책이 적용되지 않습니다.
+한 정책 안에서는 모든 조건을 만족한 이벤트가 제외됩니다. 위 예시에서 `actions`를 빼면 같은 계정이 대상 index를 조회한 기록까지 사라질 수 있습니다. `security_config_change`에는 이 제외 정책이 적용되지 않습니다.
 
-[별도의 9.6.0 Trial 단일 노드 시험](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/audit)에서는 합성 계정으로 인덱스 두 곳에 각각 문서를 쓰고 다시 읽었습니다. 두 회차에서 각각 응답 22건과 허용 이벤트 34건을 확인했습니다. 각 검색은 한 건을 반환했습니다. 계정과 인덱스만 지정해 제외하자 대상 조회의 허용 기록은 사라지고 비교 인덱스의 기록은 남았습니다. 쓰기 작업 조건까지 넣자 두 조회의 허용 기록이 모두 돌아왔습니다.
+[별도의 9.6.0 Trial 단일 노드 시험](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/audit)에서는 합성 계정으로 index 두 곳에 각각 문서를 쓰고 다시 읽었습니다. 두 회차에서 각각 응답 22건과 허용 이벤트 34건을 확인했습니다. 각 검색은 한 건을 반환했습니다. 계정과 index만 지정해 제외하자 대상 조회의 허용 기록은 사라지고 비교 index의 기록은 남았습니다. 쓰기 작업 조건까지 넣자 두 조회의 허용 기록이 모두 돌아왔습니다.
 
-이때도 대상 쓰기에 인덱스 정보가 없는 `indices:data/write/bulk` 허용 기록이 회차마다 한 건씩 남았습니다. 시험에서 확인한 범위는 로컬 Elasticsearch 컨테이너 출력입니다. 제외 정책을 적용하기 전후에 필요한 조회 기록이 남는지, 수집 대상에도 도착하는지 별도로 확인하세요.
+이때도 대상 쓰기에 index 정보가 없는 `indices:data/write/bulk` 허용 기록이 회차마다 한 건씩 남았습니다. 시험에서 확인한 범위는 로컬 Elasticsearch 컨테이너 출력입니다. 제외 정책을 적용하기 전후에 필요한 조회 기록이 남는지, 수집 대상에도 도착하는지 별도로 확인하세요.
 
 ### 요청 본문
 
@@ -119,7 +119,7 @@ Elasticsearch의 `xpack.security.audit.logfile.events.emit_request_body` 기본�
 인증에 성공한 REST 요청의 본문이 필요하면 [HTTP 본문 감사 절차](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/auditing-http-request-bodies)를 따르세요. 조정 노드의 REST 계층에서 남기는 `authentication_success`는 기본 목록에 없습니다. 기존 포함 목록에 이 이벤트를 추가하고 `xpack.security.audit.logfile.events.emit_request_body: true`를 설정해야 합니다. 여기에는 요청자가 보낸 내용이 남습니다. 어떤 문서가 반환됐는지는 알 수 없습니다.
 
 - 검색어 자체가 개인정보일 수 있습니다. 공식 문서도 요청 본문에 민감한 데이터가 평문으로 남을 수 있다고 경고합니다. 감사 로그의 접근 권한을 데이터 자체만큼 좁혀야 합니다.
-- 합성 요청으로 본문 노출과 추가 저장량을 먼저 확인하세요. 인증 단계의 이벤트에 인덱스와 동작 필드가 있다고 가정하면 제외 정책이 민감한 본문을 놓칠 수 있습니다.
+- 합성 요청으로 본문 노출과 추가 저장량을 먼저 확인하세요. 인증 단계의 이벤트에 index와 동작 필드가 있다고 가정하면 제외 정책이 민감한 본문을 놓칠 수 있습니다.
 
 ## 어디에 두고 얼마나 보관할지
 
@@ -129,12 +129,12 @@ Elasticsearch의 `xpack.security.audit.logfile.events.emit_request_body` 기본�
 | 수집 | 자체 관리형은 Elastic Agent의 Elasticsearch 통합을, ECH는 로그 전송 설정과 목적지 수신을 확인합니다. |
 | 보관 | 감사 담당자와 기간을 정하고 표본으로 만료 전 조회와 만료 후 처리를 확인합니다. |
 | 접근 권한 | 감사 업무에 필요한 역할에만 읽기를 허용합니다. 일반 운영 권한과 분리합니다. |
-| 무결성 | 스냅샷을 별도 저장소에 두고 감사 담당자에게도 감사 인덱스 삭제 권한을 주지 않습니다. |
+| 무결성 | 스냅샷을 별도 저장소에 두고 감사 담당자에게도 감사 index 삭제 권한을 주지 않습니다. |
 
 ## 감사 질문을 query로
 
 아래 예제는 Elastic Agent의 Elasticsearch 통합을 기준으로 작성했습니다. [감사 이벤트 처리 코드](https://github.com/elastic/integrations/blob/main/packages/elasticsearch/data_stream/audit/elasticsearch/ingest_pipeline/pipeline-json.yml)는 버전에 따라 달라질 수 있습니다. 먼저 같은 이벤트의 원본과 설치한 통합의 수집본을 대조하세요. 입력 필드가 없거나 변환 오류가 있으면 그 필드를 쓰는 집계도 확인할 수 없습니다.
-ECH에서 아래 수집 경로와 필드 구성이 확인되면 각 쿼리의 첫 줄을 다음 두 줄로 바꾸세요.
+ECH에서 아래 수집 경로와 필드 구성이 확인되면 각 query의 첫 줄을 다음 두 줄로 바꾸세요.
 
 ```sql
 FROM elastic-cloud-logs-*
@@ -153,7 +153,7 @@ FROM elastic-cloud-logs-*
 | `put` 아래의 변경 내용 | 해당 객체 제거 | 원문이 필요하면 `message`에 남아 있는지 확인하거나 별도로 보존한 원본을 확인합니다. |
 
 ```sql
-// 지난 7일 해당 인덱스의 허용 이벤트에 나타난 요청 ID 추정 수. 쓰기 포함
+// 지난 7일 해당 index의 허용 이벤트에 나타난 요청 ID 추정 수. 쓰기 포함
 FROM logs-elasticsearch.audit-*
 | WHERE @timestamp > NOW() - 7 days AND event.action == "access_granted"
 | MV_EXPAND elasticsearch.audit.indices
@@ -162,9 +162,9 @@ FROM logs-elasticsearch.audit-*
 | SORT requests DESC
 ```
 
-`elasticsearch.audit.indices`는 요청 하나가 여러 인덱스를 건드리면 값이 여러 개입니다. ES|QL은 따로 적지 않은 함수가 다중 값에 `null`을 돌려준다고 설명하므로([Multivalued fields](https://www.elastic.co/docs/reference/query-languages/esql/esql-multivalued-fields)), `MV_EXPAND`로 펼친 뒤 거릅니다.
+`elasticsearch.audit.indices`는 요청 하나가 여러 index를 건드리면 값이 여러 개입니다. ES|QL은 따로 적지 않은 함수가 다중 값에 `null`을 돌려준다고 설명하므로([Multivalued fields](https://www.elastic.co/docs/reference/query-languages/esql/esql-multivalued-fields)), `MV_EXPAND`로 펼친 뒤 거릅니다.
 
-한 이벤트가 조건에 맞는 인덱스 두 개를 가리키면 `matched_rows`에 두 번 들어갑니다. [9.6.0에서 합성 이벤트 4건으로 두 번 시험](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting)했더니 두 회차 모두 펼친 뒤 조건에 맞는 행이 5개였습니다. 요청 ID가 없는 행은 1개, 나머지 4행에서 서로 다른 ID는 2개였습니다. 원래 이벤트 수나 검색 결과의 문서 수와 구분하세요. 쓰기 허용도 이 조건에 포함됩니다.
+한 이벤트가 조건에 맞는 index 두 개를 가리키면 `matched_rows`에 두 번 들어갑니다. [9.6.0에서 합성 이벤트 4건으로 두 번 시험](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting)했더니 두 회차 모두 펼친 뒤 조건에 맞는 행이 5개였습니다. 요청 ID가 없는 행은 1개, 나머지 4행에서 서로 다른 ID는 2개였습니다. 원래 이벤트 수나 검색 결과의 문서 수와 구분하세요. 쓰기 허용도 이 조건에 포함됩니다.
 
 [COUNT_DISTINCT](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct)의 기본 정밀도 기준은 3,000입니다. 그 아래에서도 정확한 수가 보장되지는 않습니다. 전수 감사에서는 원본 요청 ID 목록과 대조하세요. `missing_rows`는 펼친 뒤 ID가 `null`인 행만 셉니다. 빈 문자열이나 공백도 있는지 따로 확인하고 출처를 알 수 없는 행은 특정 요청에 배정하지 마세요.
 
@@ -178,11 +178,11 @@ FROM logs-elasticsearch.audit-*
 
 [9.6부터](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events) `xpack.security.audit.logfile.events.emit_security_config_change_actor`로 변경 주체를 기록할 수 있습니다. [9.6.0 두 회차](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/correlation) 모두 원본 `put_role`에서 기본 설정과 명시적인 `false`에는 `user.name`이 없었고 `true`에서만 행위자가 기록됐습니다. 세 조건 모두 대상 역할은 `put.role.name`에 있었습니다. 통합이 가공한 뒤에도 이 구분이 유지됐는지는 시험하지 않았습니다.
 
-아래 예제는 변경 주체 기록이 꺼져 있고 사용자 변경 대상이 수집 뒤 `user.name`에 남는 경우입니다. 옵션을 켜면 원본의 행위자와 변경 대상이 수집 과정에서 같은 필드로 옮겨질 수 있습니다. 실제 원본과 수집본에서 두 값과 처리 오류를 대조하기 전에는 이 쿼리로 변경자를 판단하지 마세요.
+아래 예제는 변경 주체 기록이 꺼져 있고 사용자 변경 대상이 수집 뒤 `user.name`에 남는 경우입니다. 옵션을 켜면 원본의 행위자와 변경 대상이 수집 과정에서 같은 필드로 옮겨질 수 있습니다. 실제 원본과 수집본에서 두 값과 처리 오류를 대조하기 전에는 이 query로 변경자를 판단하지 마세요.
 
 한 클러스터의 같은 수집 경로로 범위를 좁힌 뒤 요청 ID가 단일값인지 확인하세요. `IS NOT NULL`은 빈 문자열이나 공백을 걸러 내지 못합니다. 그런 값이나 재사용한 ID가 섞이면 해당 행을 분리해 원본으로 확인하세요. 같은 ID로 묶인 `access_granted`의 사용자도 변경자 후보일 뿐입니다.
 
-**아래 쿼리의 `changed_at`은 선택한 이벤트 중 가장 이른 시각입니다.** 권한 허용 기록이 변경 기록보다 앞서면 허용 시각이 표시됩니다.
+**아래 query의 `changed_at`은 선택한 이벤트 중 가장 이른 시각입니다.** 권한 허용 기록이 변경 기록보다 앞서면 허용 시각이 표시됩니다.
 
 ```sql
 // 권한 변경과 변경한 사람(request.id로 묶기)
@@ -228,7 +228,7 @@ FROM logs-elasticsearch.audit-*
 
 위의 10건은 예시 기준입니다. [합성 실패 이벤트 11건](https://github.com/Munsik/engineering-notes/tree/43d1a953f5bdc0e423e124a169bb03e4b81204f9/labs/editorial-103/grouping)을 사용자 한 명과 주소 두 개에 나눴습니다. 두 번 모두 주소까지 묶으면 6건과 5건이라 어느 쪽도 기준을 넘지 않았습니다. 사용자로만 묶으면 11건이 남았고 그중 8건에 로그인 화면을 뜻하도록 넣은 표시가 있었습니다. 실제 환경에서 같은 표시를 쓰는지는 원문에서 확인하세요.
 
-이 쿼리는 `authentication_failed`만 셉니다. `anonymous_access_denied`는 따로 확인하세요. 이 이벤트만으로 어떤 인증 수단을 썼는지 단정할 수 없습니다.
+이 query는 `authentication_failed`만 셉니다. `anonymous_access_denied`는 따로 확인하세요. 이 이벤트만으로 어떤 인증 수단을 썼는지 단정할 수 없습니다.
 
 알림 규칙으로 쓰기 전에 실제 수집 경로와 평소 실패 분포에 맞춰 기준을 점검하세요. [탐지와 알림 01](../../detection/01-trustworthy-alerting/)에서 규칙의 실행 실패를 확인하는 방법을 다룹니다.
 
@@ -252,4 +252,4 @@ FROM logs-elasticsearch.audit-*
 | 요청 본문 | 검색어까지 감사해야 할 때만 수집합니다. 원본 데이터만큼 엄격하게 접근을 제한합니다. |
 | 저장 위치 | 운영 환경과 분리하고 실제 수신 여부를 확인합니다. |
 | 보관 | 합의한 기간까지 원문을 복원할 수 있는지 확인합니다. |
-| 감사 질문 | 접근 허용, 권한 변경과 인증 실패를 구분해 쿼리와 알림 규칙을 검토합니다. |
+| 감사 질문 | 접근 허용, 권한 변경과 인증 실패를 구분해 query와 알림 규칙을 검토합니다. |

@@ -33,7 +33,7 @@ sidebar:
 | 상황 | 더 적합한 방법 | 이유 |
 | --- | --- | --- |
 | 경보 기준을 숫자로 정할 수 있다(디스크 사용률 90% 이상, 인증서 만료 7일 전) | 임계값 규칙 | 기준이 분명하면 학습이 필요 없고, 왜 울렸는지 설명하기도 쉽습니다. |
-| 계약이나 규정에 판정 기준값이 명시돼 있다 | 임계값 규칙 | 명시된 값과 관측값을 직접 비교합니다. [이상 점수](../04-reading-results/#score가-정해지는-방식)는 과거 이상에 따라 달라져 기준값 초과 여부를 알려 주지 않습니다. |
+| 계약이나 규정에 판정 기준값이 명시돼 있다 | 임계값 규칙 | 명시된 값과 관측값을 직접 비교합니다. [anomaly score](../04-reading-results/#score가-정해지는-방식)는 과거 이상에 따라 달라져 기준값 초과 여부를 알려 주지 않습니다. |
 | 사용자 영향 기준의 목표(가용성, 응답 시간)를 관리하고 싶다 | SLO | 목표 대비 error budget이 얼마나 빨리 줄어드는지(burn rate)로 판단하는 게 맞습니다. |
 | 시간대와 요일에 따라 정상 값이 달라 고정값을 정할 수 없다 | anomaly detection | [학습에 쓴 기간](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting)에 반복되는 패턴이 있는지 확인하세요. |
 | entity가 많아서 사람이 entity마다 기준을 정할 수 없다(호스트 수백 대, 설비, 사용자) | anomaly detection | `partition`으로 entity마다, `over`로 집단 대비로 봅니다. |
@@ -148,7 +148,7 @@ record 수가 많을 때는 같은 시각에 어떤 지표가 함께 반응했�
 | 지표마다 맞는 bucket span이 다를 때(예: rare는 짧게, 추세성 지표는 길게) | job을 나눕니다. |
 | 한 detector만 집계 입력이 필요하거나 집계값마다 필요한 건수 필드가 다를 때 | 원본을 함께 읽을 수 없다면 작업을 나누고 각 작업의 건수 필드를 확인하세요. |
 | 예측할 지표와 population 분석 대상이 모두 있을 때 | 예측할 지표는 별도 작업으로 분리합니다. 예측 완료 상태만으로는 필요한 시계열이 포함됐는지 알 수 없습니다. |
-| 지표마다 별도 쿼리가 필요할 때 | 작업을 나눕니다. 인덱스만 다르다면 [한 datafeed](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)의 `indices`에 여러 인덱스를 지정할 수 있습니다. |
+| 지표마다 별도 query가 필요할 때 | 작업을 나눕니다. index만 다르다면 [한 datafeed](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)의 `indices`에 여러 index를 지정할 수 있습니다. |
 | alert를 받는 팀이나 심각도 기준이 다를 때 | job을 나누거나 job group으로 묶어 관리합니다. |
 | 분할 필드의 고유 값이 많을 때 | 동료 간 비교가 목적이면 집단 분석을 검토하세요. 개인별 기준선이 필요하면 사용자 그룹별로 작업을 나눌 수 있습니다. |
 
@@ -175,13 +175,13 @@ record 수가 많을 때는 같은 시각에 어떤 지표가 함께 반응했�
 
 [`rare`와 `freq_rare`](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)에서는 `by`로 드문 값을, `over`로 비교할 대상을 지정합니다. 두 함수 모두 `by`가 필요합니다. `rare`는 `over`를 생략하면 시간에 걸쳐 드물게 나타나는 값을 찾습니다. `freq_rare`에는 `over`도 필수입니다.
 
-예를 들어 `by`를 응답 코드, `over`를 클라이언트 IP로 정하세요. 집단에서 드문 코드 한 종류가 한 구간에 같은 IP에서 20번 나왔다면 `rare`는 한 종류를, `freq_rare`는 20회를 셉니다. 이 숫자만으로 이상 점수를 알 수는 없습니다.
+예를 들어 `by`를 응답 코드, `over`를 클라이언트 IP로 정하세요. 집단에서 드문 코드 한 종류가 한 구간에 같은 IP에서 20번 나왔다면 `rare`는 한 종류를, `freq_rare`는 20회를 셉니다. 이 숫자만으로 anomaly score를 알 수는 없습니다.
 
 [드문 값의 학습](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)에는 일반적인 데이터에서 최소 20개 구간이 필요합니다. 15분씩 20개면 5시간입니다. [집단 분석에서는 구간별 참여자 수에 따라 더 빨리 학습할 수도 있습니다](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting). 5시간 뒤에 경보가 나온다는 뜻은 아닙니다. 특정 코드가 처음 나타날 때부터 대응해야 한다면 그 코드를 직접 확인하는 규칙을 두세요.
 
 [희귀 함수 안내](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)는 조건이 있는 규칙을 지원하지 않는다고 설명하지만, [작업 생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)의 `applies_to`에는 시간 조건을 허용하는 예외가 있습니다. [자체 관리형 9.6.0 Trial에서 확인했습니다](https://github.com/Munsik/engineering-notes/tree/f72ed2c811cf76d6b420bf588a6972df3c677563/labs/editorial-103/rules-and-short-files). 같은 5분 구간에 응답 코드를 `by`, IP를 `over`로 두고 `skip_result` 규칙을 추가했습니다. `actual > 1`이면 `count` 작업만 생성됐고 `rare`와 `freq_rare`는 HTTP 400을 반환했습니다. 추가 시험 두 번에서 `time > 1`로 바꾸자 세 작업 모두 생성됐습니다. 이 값은 조건의 허용 여부를 확인하기 위한 예시입니다. 실제로 결과가 제외되는지는 시험하지 않았습니다.
 
-[집단 분석](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-populations)은 집단 안의 행동이 대체로 비슷할 때 효과적입니다. 행동이 크게 다른 사용자를 한데 묶으면 효과가 떨어질 수 있습니다. 이때는 datafeed의 query로 비교 대상을 좁히거나 `partition`으로 집단을 나누세요.
+[집단 분석](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-populations)은 집단 안의 행동이 대체로 비슷한 경우에 적합합니다. 행동이 크게 다른 사용자를 한데 묶으면 효과가 떨어질 수 있습니다. 이때는 datafeed의 query로 비교 대상을 좁히거나 `partition`으로 집단을 나누세요.
 
 [`use_null`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)의 기본값은 `false`입니다. `true`로 바꾸면 `by`나 `partition` 값이 없는 데이터도 별도 시계열로 분석합니다.
 

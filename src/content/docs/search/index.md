@@ -35,7 +35,7 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | 08 | [모델 의존성과 교체](08-model-dependency/) | 필수 절의 순위로 모델 전환과 복귀 여부 결정 |
 | 09 | [Agent와 Workflow 운영](09-agents-in-production/) | 예약 시각별로 실행 계정과 수신 결과를 대조해 재실행 여부 결정 |
 | 10 | [RAG와 agent 평가](10-rag-evaluation/) | 같은 답에 대한 수동 판정과 채점 결과를 대조하고 점수 하락 경보를 조사하는 방법 |
-| 11 | [Agent trace 관측과 알림](11-agent-traces/) | 기본 trace에 남는 것, 토큰 비용, 일부러 만든 실패가 찍히는 모습, 공식 알림 예제가 놓치는 실패, rule 반복 동작, 미리 만든 대시보드의 빈 곳 |
+| 11 | [Agent trace 관측과 알림](11-agent-traces/) | 기본 trace에 남는 것, 토큰 비용, 일부러 만든 실패가 찍히는 모습, 공식 알림 예제가 놓치는 실패, rule 반복 동작, 미리 만든 dashboard의 빈 곳 |
 | 12 | [검색 지표와 context 평가](12-context-metrics/) | 같은 순위로 Precision, Recall, MRR, MAP, nDCG를 계산하고 답에 필요한 사실이 모델 입력에서 빠진 단계 찾기 |
 
 ## 자주 묻는 질문
@@ -44,20 +44,20 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | --- | --- | --- |
 | KQL로 만든 조건을 ES\|QL로 옮겼더니 건수가 줄었다 | ES\|QL의 `==`와 `LIKE`는 `text` 필드를 `keyword`처럼 다룹니다. 단어 검색이면 `MATCH`로 찾은 ID와 대조하세요. 태그가 여러 개면 값을 펼치기 전후의 ID도 비교하세요. | [01](01-query-languages/#실측-같은-조건을-언어별로-쓰기), [03](03-esql/#text-필드에서-생기는-차이) |
 | `filter`를 넣었더니 `should`가 하나도 맞지 않는 문서가 보인다 | 같은 `bool`에 `must`나 `filter`가 있으면 최소 일치 수의 기본값은 0입니다. 하나 이상 필수라면 `minimum_should_match: 1`을 지정하세요. | [02](02-query-dsl/#should와-minimum_should_match) |
-| 점수가 필요 없는 조건은 어디에 두나 | `filter`에 두면 점수를 계산하지 않습니다. 캐시 사용 여부는 쿼리 종류와 사용 이력, 세그먼트 크기 등에 따라 달라집니다. | [02](02-query-dsl/#query-context와-filter-context) |
-| mapping을 정하지 않고 넣으면 무엇이 문제인가 | 기본 동적 매핑에서는 날짜 등으로 인식되지 않은 문자열에 `text`와 `.keyword`가 생길 수 있습니다. 정확한 값으로 찾을 필드의 매핑과 색인된 값을 확인하세요. | [02](02-query-dsl/#mapping이-검색을-바꾸는-지점) |
+| 점수가 필요 없는 조건은 어디에 두나 | `filter`에 두면 점수를 계산하지 않습니다. 캐시 사용 여부는 query 종류와 사용 이력, segment 크기 등에 따라 달라집니다. | [02](02-query-dsl/#query-context와-filter-context) |
+| mapping을 정하지 않고 넣으면 무엇이 문제인가 | 기본 동적 mapping에서는 날짜 등으로 인식되지 않은 문자열에 `text`와 `.keyword`가 생길 수 있습니다. 정확한 값으로 찾을 필드의 mapping과 색인된 값을 확인하세요. | [02](02-query-dsl/#mapping이-검색을-바꾸는-지점) |
 | ES\|QL에서 `LIKE "*단어*"`를 써도 되나 | 부분 문자열과 단어는 결과가 다를 수 있습니다. 단어는 `MATCH`, 구는 `MATCH_PHRASE`로 찾고 ID를 대조하세요. | [03](03-esql/#문자열-찾기-like-대-검색-함수) |
 | 한국어는 기본 analyzer로 안 되나 | standard는 유니코드 단어 경계를 따릅니다. ‘도시,교통’에서 ‘도시’를 찾지만 ‘도시를’에서는 조사까지 한 토큰으로 남습니다. | [04](04-korean-analysis/#같은-문장을-다섯-가지로-나눠-보기) |
 | "정상 종료"를 찾았는데 "비정상 종료"가 나온다 | Nori 기본 품사 필터가 접두사 "비"를 지웁니다. 사용자 사전에 넣거나 stoptags를 조정합니다. | [04](04-korean-analysis/#품사-필터와-기본-stoptags) |
 | 사용자 사전에 단어를 추가하면 바로 적용되나 | index를 닫았다 열어야 하고, 기존 문서는 다시 색인해야 합니다. 그 전에는 오히려 검색이 안 될 수 있습니다. | [04](04-korean-analysis/#사용자-사전을-바꾸면-생기는-일) |
 | synonym을 바꿀 때마다 재색인해야 하나 | 검색 시점의 규칙만 바꾼다면 재색인은 필요 없습니다. 분석기 갱신과 요청 캐시를 확인하고 기존 표현과 새 표현으로 같은 문서를 찾아보세요. | [05](05-synonyms/#재색인-없이-바뀌는지) |
 | synonym을 넣었는데 적용되지 않는다 | Nori `mixed`와 `lenient: true`를 함께 쓰면 복합어가 든 규칙이 빠질 수 있습니다. 분석 결과의 토큰을 확인하세요. | [05](05-synonyms/#nori와-같이-쓸-때-rule이-빠지는-조건) |
-| synonym rule을 넣은 뒤 색인을 다시 열었더니 RED다 | `lenient: false`에서 처리하지 못한 규칙이 세트에 남았는지, 샤드 할당이 왜 실패했는지 확인하세요. 운영 set에 넣기 전에 검증 index로 거릅니다. | [05](05-synonyms/#lenient-false에서-생기는-시한폭탄) |
+| synonym rule을 넣은 뒤 index를 다시 열었더니 RED다 | `lenient: false`에서 처리하지 못한 규칙이 세트에 남았는지, shard 할당이 왜 실패했는지 확인하세요. 운영 set에 넣기 전에 검증 index로 거릅니다. | [05](05-synonyms/#lenient-false에서-생기는-시한폭탄) |
 | 한국어 문서를 semantic_text에 넣으면 chunk가 어떻게 되나 | 기본값(250 word)이면 짧은 문서는 통째로 한 chunk가 됩니다. 제목 구조가 있으면 `recursive` markdown이나 절 단위로 미리 잘라 넣습니다. | [06](06-retrieval-layer/#chunking) |
-| hybrid는 rrf와 linear 중 무엇으로 | 질의 세트가 없으면 rrf, 있으면 linear로 가중치를 비교합니다. reranker를 넣으면 둘의 차이가 거의 사라졌습니다. | [06](06-retrieval-layer/#hybrid-lexical과-semantic을-합치는-방법) |
-| reranker 창을 늘리려는데 오류가 난다 | 하위 RRF 창이 10이면 재정렬 창을 30으로 지정할 수 없습니다. 먼저 RRF 창만 30으로 늘려 비교한 뒤 재정렬 창을 바꾸세요. | [06](06-retrieval-layer/#rerank) |
+| hybrid는 rrf와 linear 중 무엇으로 | query 세트가 없으면 rrf, 있으면 linear로 가중치를 비교합니다. reranker를 넣으면 둘의 차이가 거의 사라졌습니다. | [06](06-retrieval-layer/#hybrid-lexical과-semantic을-합치는-방법) |
+| reranker 창을 늘리려는데 오류가 난다 | 하위 RRF 창이 10이면 reranker 창을 30으로 지정할 수 없습니다. 먼저 RRF 창만 30으로 늘려 비교한 뒤 reranker 창을 바꾸세요. | [06](06-retrieval-layer/#rerank) |
 | 검색 1등만 LLM에 넘기면 되나 | 기본 조건과 예외를 모두 담았는지 확인하세요. 빠진 절은 같은 버전에서 사용자 권한으로 조회하세요. | [07](07-context-assembly/#넘길-단위) |
-| semantic_text의 inference_id를 다른 모델로 바꾸면 | Jina v3 문서에 v5 small 질의를 쓰자 36개 질문에서 정답 절이 한 번도 1위에 오르지 못했습니다. 문서를 다시 임베딩하고 검증하세요. | [08](08-model-dependency/#같은-차원에서-달라진-순위) |
+| semantic_text의 inference_id를 다른 모델로 바꾸면 | Jina v3 문서에 v5 small query를 쓰자 36개 질문에서 정답 절이 한 번도 1위에 오르지 못했습니다. 문서를 다시 임베딩하고 검증하세요. | [08](08-model-dependency/#같은-차원에서-달라진-순위) |
 | scheduled workflow가 멈춰도 알 수 있나 | 최신 신호만 보면 중간 누락을 놓칩니다. 예정 시각별로 실행 이력과 수신처 결과를 확인하세요. | [09](09-agents-in-production/#scheduled-workflow가-조용히-멈추는-경우) |
 | LLM judge 점수를 그대로 믿어도 되나 | 같은 36개 답에서 통과 수는 20~33개였습니다. 원문을 추가할 때 지시도 바뀌었으므로 같은 기준으로 문항별 오류를 비교하세요. | [10](10-rag-evaluation/#자동-채점과-수동-판정의-일치도) |
 | 아무것도 안 바꿨는데 평가 점수 alert가 울렸다 | 답변 생성과 채점이 모두 달라질 수 있습니다. 먼저 같은 답을 다시 채점하고 실행별 오류를 비교하세요. | [10](10-rag-evaluation/#점수를-쌓고-하락에-알림-걸기) |

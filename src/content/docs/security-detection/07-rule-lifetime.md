@@ -73,7 +73,7 @@ related:
 
 ## 추가 실습 · 같은 이벤트로 수신처 필드만 바꿔 보기
 
-<section id="recheck-31" data-recheck="{&quot;methods&quot;:[&quot;정상 무경보&quot;,&quot;필드와 두 사건 대조&quot;],&quot;outcomes&quot;:[&quot;통과&quot;,&quot;재시험&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;기존 매핑&quot;,&quot;inputs&quot;:&quot;읽을 필드 dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;누락 필드 0 · 경보 ID V&quot;,&quot;reference&quot;:&quot;통과&quot;,&quot;display&quot;:&quot;읽을 필드 dest&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;잘못된 매핑&quot;,&quot;inputs&quot;:&quot;읽을 필드 recipient&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;누락 필드 2 · 경보 ID 없음&quot;,&quot;reference&quot;:&quot;재시험&quot;,&quot;display&quot;:&quot;읽을 필드 recipient&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;매핑 복원&quot;,&quot;inputs&quot;:&quot;읽을 필드 dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;누락 필드 0 · 경보 ID V&quot;,&quot;reference&quot;:&quot;통과&quot;,&quot;display&quot;:&quot;읽을 필드 dest&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-31" data-recheck="{&quot;methods&quot;:[&quot;정상 무경보&quot;,&quot;필드와 두 사건 대조&quot;],&quot;outcomes&quot;:[&quot;통과&quot;,&quot;재시험&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;기존 필드 연결&quot;,&quot;inputs&quot;:&quot;읽을 필드 dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;누락 필드 0 · 경보 ID V&quot;,&quot;reference&quot;:&quot;통과&quot;,&quot;display&quot;:&quot;읽을 필드 dest&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;잘못된 필드 연결&quot;,&quot;inputs&quot;:&quot;읽을 필드 recipient&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;누락 필드 2 · 경보 ID 없음&quot;,&quot;reference&quot;:&quot;재시험&quot;,&quot;display&quot;:&quot;읽을 필드 recipient&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;필드 연결 복원&quot;,&quot;inputs&quot;:&quot;읽을 필드 dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;누락 필드 0 · 경보 ID V&quot;,&quot;reference&quot;:&quot;통과&quot;,&quot;display&quot;:&quot;읽을 필드 dest&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
 원문 두 줄에 수신처를 담은 항목은 dest입니다. recipient는 원문에 없습니다. 정상 사건 N의 수신처는 내부(internal), 위반 사건 V는 외부(external)입니다. 읽을 항목만 바꿔 SQLite에서 외부 수신처를 찾습니다. 처음에는 N에 경보가 없는지만 봅니다. 다음에는 두 수신처가 모두 읽히고 V에만 경보가 나야 통과합니다.
 
@@ -88,9 +88,9 @@ related:
 
 | 사례 | 입력 | 두 기준의 결과 |
 | --- | --- | --- |
-| A · 기존 매핑 | 읽을 필드 dest | 통과 → 통과 |
-| B · 잘못된 매핑 | 읽을 필드 recipient | 통과 → 재시험 |
-| C · 매핑 복원 | 읽을 필드 dest | 통과 → 통과 |
+| A · 기존 필드 연결 | 읽을 필드 dest | 통과 → 통과 |
+| B · 잘못된 필드 연결 | 읽을 필드 recipient | 통과 → 재시험 |
+| C · 필드 연결 복원 | 읽을 필드 dest | 통과 → 통과 |
 
 </details>
 
@@ -98,7 +98,7 @@ related:
 
 A에서는 V 한 건을 찾았습니다. B에서 입력에 없는 recipient를 읽자 두 사건의 수신처가 모두 비었고 경보는 0건이 됐습니다. C에서 dest로 되돌리니 V가 다시 잡혔습니다. N은 세 번 모두 조용했습니다.
 
-이 결과는 로컬 SQL 조건에서 매핑 하나를 바꾼 효과입니다. 기존 예외가 어떤 영향을 주는지는 별도 시험이 필요합니다. 관제 담당자는 배포 전에 정상 ID와 위반 ID를 모두 비교하고 실제 경보 전달도 확인합니다.
+이 결과는 로컬 SQL 조건에서 필드 연결 하나를 바꾼 효과입니다. 기존 예외가 어떤 영향을 주는지는 별도 시험이 필요합니다. 관제 담당자는 배포 전에 정상 ID와 위반 ID를 모두 비교하고 실제 경보 전달도 확인합니다.
 
 ## 업무에 적용할 때
 

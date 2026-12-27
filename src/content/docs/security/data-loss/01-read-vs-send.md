@@ -26,7 +26,7 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-05" data-reasons="{&quot;A&quot;:&quot;화면에서 읽기만 하므로 조회 권한으로 충분합니다.&quot;,&quot;B&quot;:&quot;해당 버전을 사내에 저장할 권한이 있습니다.&quot;,&quot;C&quot;:&quot;사내 저장 승인은 감사인에게 보낼 권한까지 주지 않습니다.&quot;,&quot;D&quot;:&quot;수신처와 버전이 맞아 직접 보낼 수 있습니다.&quot;,&quot;E&quot;:&quot;수정한 버전은 새로 승인받아야 합니다.&quot;,&quot;F&quot;:&quot;승인된 수신처를 확인한 뒤 전송하세요.&quot;,&quot;G&quot;:&quot;복원한 승인서에서 수신처와 버전이 일치합니다.&quot;,&quot;H&quot;:&quot;임시 사본도 저장 권한이 있어야 합니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;조회권만 확인&quot;, &quot;작업별 승인&quot;, &quot;작업과 버전&quot;]" data-outcomes="[&quot;허용&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="2">
+<section id="decision-05" data-reasons="{&quot;A&quot;:&quot;화면에서 읽기만 하므로 조회 권한으로 충분합니다.&quot;,&quot;B&quot;:&quot;해당 버전을 사내에 저장할 권한이 있습니다.&quot;,&quot;C&quot;:&quot;사내 저장 승인은 감사인에게 보낼 권한까지 주지 않습니다.&quot;,&quot;D&quot;:&quot;수신처와 버전이 맞아 직접 보낼 수 있습니다.&quot;,&quot;E&quot;:&quot;수정한 버전은 새로 승인받아야 합니다.&quot;,&quot;F&quot;:&quot;승인된 수신처를 확인한 뒤 전송하세요.&quot;,&quot;G&quot;:&quot;복원한 승인서에서 수신처와 버전이 일치합니다.&quot;,&quot;H&quot;:&quot;임시 복사본도 저장 권한이 있어야 합니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;조회권만 확인&quot;, &quot;작업별 승인&quot;, &quot;작업과 버전&quot;]" data-outcomes="[&quot;허용&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="2">
 
 **자료를 어디에 남기려 하나?**
 
@@ -46,7 +46,7 @@ related:
 | 수정본 재전송 (E) | 외부 전송 · 조회권 있음 · 저장권 있음 · 수신처 승인 예 · 버전 일치 아니요 |
 | 수신처 기록 누락 (F) | 외부 전송 · 조회권 있음 · 저장권 있음 · 수신처 승인 미확인 · 버전 일치 예 |
 | 승인 원장 복원 (G) | 외부 전송 · 조회권 있음 · 저장권 있음 · 수신처 승인 예 · 버전 일치 예 |
-| 전송용 임시 사본 (H) | 사내 저장 · 조회권 있음 · 저장권 없음 · 수신처 승인 예 · 버전 일치 예 |
+| 전송용 임시 복사본 (H) | 사내 저장 · 조회권 있음 · 저장권 없음 · 수신처 승인 예 · 버전 일치 예 |
 
 </details>
 
@@ -54,7 +54,9 @@ related:
 
 <span id="기준을-바꾼-결과"></span>
 
-## 직접 전송과 임시 사본의 권한 차이
+<span id="직접-전송과-임시-사본의-권한-차이"></span>
+
+## 직접 전송과 임시 복사본의 권한 차이
 
 여덟 요청 모두 조회 권한이 있습니다. 이 비교에서는 조회를 허용한 뒤 저장과 전송에서 어떤 차이가 생기는지 봅니다.
 
@@ -66,18 +68,18 @@ related:
 
 사내 보관(B)과 감사인 첨부(C)는 요청한 작업만 다릅니다. 저장 권한은 있지만 감사인에게 보낼 승인은 없습니다. 조회권만 보면 둘 다 통과합니다. 반대로 사내 저장권을 필수로 두면 승인된 직접 전송(D)을 막습니다.
 
-작업에 맞는 권한을 확인해도 수정본 재전송(E)이 남습니다. 수신처를 승인한 뒤 파일이 바뀌었기 때문입니다. 반면 임시 사본(H)은 외부 전송에 문제가 없어도 사내에 남겨 둘 권한이 없습니다.
+작업에 맞는 권한을 확인해도 수정본 재전송(E)이 남습니다. 수신처를 승인한 뒤 파일이 바뀌었기 때문입니다. 반면 임시 복사본(H)은 외부 전송에 문제가 없어도 사내에 남겨 둘 권한이 없습니다.
 
 ## 업무에 적용할 때
 
-<aside id="key-takeaway" data-next="전송 경로에서 사본이 남는 곳을 찾고 그 위치에 저장할 권한이 있는지 확인하세요." aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="전송 경로에서 복사본이 남는 곳을 찾고 그 위치에 저장할 권한이 있는지 확인하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
 **감사인에게 보내기 전에 반출 승인서에서 수신처와 자료 버전을 확인하세요.**
 
-실습의 정산 담당자는 사내에 사본을 저장할 수 있었지만 감사인에게 파일을 보낼 승인은 받지 않았습니다. 반대로 직접 전송을 승인받은 다른 요청에는 임시 저장 권한이 없었습니다.
+실습의 정산 담당자는 사내에 복사본을 저장할 수 있었지만 감사인에게 파일을 보낼 승인은 받지 않았습니다. 반대로 직접 전송을 승인받은 다른 요청에는 임시 저장 권한이 없었습니다.
 
-조회 권한을 확인한 뒤 실제 전송 경로를 따라가세요. 임시 사본을 만드는 경로라면 해당 위치의 저장 권한도 필요합니다. 수신처 승인 기록이 없으면 확인할 때까지 발송을 보류하세요.
+조회 권한을 확인한 뒤 실제 전송 경로를 따라가세요. 임시 복사본을 만드는 경로라면 해당 위치의 저장 권한도 필요합니다. 수신처 승인 기록이 없으면 확인할 때까지 발송을 보류하세요.
 
 승인서에 사내 저장만 적혀 있다면 감사인의 주소를 확인해도 발송 근거는 생기지 않습니다. 누가 외부 전달을 승인했는지 따로 남기세요.
 
@@ -101,7 +103,7 @@ flowchart TD
 
 정산 담당자는 조회 이력, 저장 위치, 발송 승인서의 자료 번호를 차례로 맞춥니다. 수신처가 불명확하면 보류하고 승인 내역을 복원한 뒤 같은 버전으로 다시 판단합니다.
 
-저장이 필수인 전송 경로라면 두 권한이 모두 필요합니다. 이미 저장된 사본은 권한을 회수해도 남을 수 있으므로 보관 담당자가 삭제 결과를 확인합니다.
+저장이 필수인 전송 경로라면 두 권한이 모두 필요합니다. 이미 저장된 복사본은 권한을 회수해도 남을 수 있으므로 보관 담당자가 삭제 결과를 확인합니다.
 
 ## 실험 기록과 근거
 

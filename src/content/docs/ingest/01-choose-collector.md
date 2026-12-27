@@ -131,7 +131,7 @@ flowchart TD
 
 송신 목록에 `a`와 `b`가 한 번씩 있습니다. 검색 결과가 두 건이면 원본을 지워도 될까요?
 
-[별도 시험의 계획과 원본](https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets)에서 대조 기준은 송신 목록입니다. 두 ID가 한 건씩 있어야 합니다. 자체 관리형 Elasticsearch 9.6.0 Basic 단일 노드를 매번 새로 만들고 샤드 하나, 복제본 없는 일반 인덱스로 두 번 확인했습니다. `_id`는 문서 식별자, `event`는 송신 ID입니다. 두 문서를 만든 뒤 [Index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)로 `_id=2`만 바꿨다가 복원했습니다. data stream의 기존 문서는 이 방식으로 갱신할 수 없습니다. 세 단계에서 누락과 중복을 각각 0 → 1 → 0건으로 예상했습니다.
+[별도 시험의 계획과 원본](https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets)에서 대조 기준은 송신 목록입니다. 두 ID가 한 건씩 있어야 합니다. 자체 관리형 Elasticsearch 9.6.0 Basic 단일 노드를 매번 새로 만들고 shard 하나, replica 없는 일반 index로 두 번 확인했습니다. `_id`는 문서 식별자, `event`는 송신 ID입니다. 두 문서를 만든 뒤 [Index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)로 `_id=2`만 바꿨다가 복원했습니다. data stream의 기존 문서는 이 방식으로 갱신할 수 없습니다. 세 단계에서 누락과 중복을 각각 0 → 1 → 0건으로 예상했습니다.
 
 | 실험자가 한 작업 | 검색한 `event` 값(문서 1 / 2) | 송신 목록과 비교 |
 | --- | --- | --- |
@@ -147,13 +147,13 @@ flowchart TD
 
 수집 경로의 마지막 단계에서 [Bulk API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)는 요청 순서대로 항목별 결과를 돌려줍니다. [Elasticsearch 9.6.0 Trial에 직접 보낸 합성 요청](https://github.com/Munsik/engineering-notes/tree/e7320d60df96327346a7ef111ca4080bf46b5932/labs/editorial-103/source-and-retry)에서 업무 키 a와 b의 수량은 각각 1과 2입니다. 문서 ID는 자동으로 만들었습니다. 처음에 b의 수량을 정수로 읽을 수 없는 `bad`로 보내자 HTTP 200이 왔지만 `errors`는 `true`였고 a는 201, b는 400이었습니다. b의 수량을 2로 고친 뒤 두 건을 함께 보내도 될까요?
 
-회차마다 새 단일 노드에서 첫 실패를 두 인덱스에 똑같이 만들고 재전송 범위만 바꿨습니다. 두 회차 모두 예상대로 전체를 다시 보낸 쪽은 a가 두 건, b가 한 건이었고, b만 다시 보낸 쪽은 수량 1인 a와 수량 2인 b가 한 건씩이었습니다. 항목별 응답을 원본과 연결해 두세요. 첫 성공을 확인하지 못하거나 응답 순서가 원장과 맞지 않으면 선별 재전송을 미루고 저장된 업무 키와 값부터 대조하세요. 수집기의 자동 재시도는 시험하지 않았습니다.
+회차마다 새 단일 노드에서 첫 실패를 두 index에 똑같이 만들고 재전송 범위만 바꿨습니다. 두 회차 모두 예상대로 전체를 다시 보낸 쪽은 a가 두 건, b가 한 건이었고, b만 다시 보낸 쪽은 수량 1인 a와 수량 2인 b가 한 건씩이었습니다. 항목별 응답을 원본과 연결해 두세요. 첫 성공을 확인하지 못하거나 응답 순서가 원장과 맞지 않으면 선별 재전송을 미루고 저장된 업무 키와 값부터 대조하세요. 수집기의 자동 재시도는 시험하지 않았습니다.
 
 문서 ID를 직접 정했다면 충돌한 원본을 지워도 될까요?
 
-[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions) 같은 일반 인덱스에 기본 라우팅으로 ID가 `b`인 문서를 한 건씩 보냈습니다. 수량을 1, 1, 2로 바꿔 가며 Bulk API의 `create`를 요청했습니다. HTTP 응답은 모두 200이었고 항목별 상태는 201, 409, 409였습니다. 매번 GET으로 읽은 수량은 1이었습니다. 두 번의 충돌 중 마지막에만 보낸 수량과 저장된 수량이 달랐습니다. [같은 ID가 이미 있다는 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-create)만으로 실제 출고 수량은 알 수 없습니다. 원본을 보관하세요. 송신 기록과 저장된 값을 대조하고, 다르면 어느 값이 맞는지 확인한 뒤 정정하세요.
+[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions) 같은 일반 index에 기본 라우팅으로 ID가 `b`인 문서를 한 건씩 보냈습니다. 수량을 1, 1, 2로 바꿔 가며 Bulk API의 `create`를 요청했습니다. HTTP 응답은 모두 200이었고 항목별 상태는 201, 409, 409였습니다. 매번 GET으로 읽은 수량은 1이었습니다. 두 번의 충돌 중 마지막에만 보낸 수량과 저장된 수량이 달랐습니다. [같은 ID가 이미 있다는 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-create)만으로 실제 출고 수량은 알 수 없습니다. 원본을 보관하세요. 송신 기록과 저장된 값을 대조하고, 다르면 어느 값이 맞는지 확인한 뒤 정정하세요.
 
-그렇다면 `errors: false`만 확인하고 원본을 지워도 될까요? [자체 관리형 9.6.0 Basic의 두 회차 기록](https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null)에서 보관 대상은 주문 a와 점검 신호 b였습니다. 사용한 파이프라인에는 점검 신호를 버리는 [`drop` 프로세서](https://www.elastic.co/docs/reference/ingest-processor/drop-processor)만 있었습니다. 두 회차 모두 a는 201 `created`, b는 200 `noop`이었고 검색에는 a만 나왔습니다. b만 파이프라인 없이 다시 보낸 뒤에는 각각 한 건이었습니다. 이 기록으로 수집기가 자동으로 재전송한다고 판단할 수는 없습니다. 운영에서는 폐기 조건부터 확인하세요. 승인된 폐기라면 재전송하지 마세요.
+그렇다면 `errors: false`만 확인하고 원본을 지워도 될까요? [자체 관리형 9.6.0 Basic의 두 회차 기록](https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null)에서 보관 대상은 주문 a와 점검 신호 b였습니다. 사용한 pipeline에는 점검 신호를 버리는 [`drop` 프로세서](https://www.elastic.co/docs/reference/ingest-processor/drop-processor)만 있었습니다. 두 회차 모두 a는 201 `created`, b는 200 `noop`이었고 검색에는 a만 나왔습니다. b만 pipeline 없이 다시 보낸 뒤에는 각각 한 건이었습니다. 이 기록으로 수집기가 자동으로 재전송한다고 판단할 수는 없습니다. 운영에서는 폐기 조건부터 확인하세요. 승인된 폐기라면 재전송하지 마세요.
 
 [핵심 판단](#key-takeaway)
 
@@ -166,7 +166,7 @@ flowchart TD
 
 원본을 다시 읽을 수 있고 직접 연결과 기본 처리가 가능하면 Agent 직접 전송부터 시험하세요.
 
-UDP 이벤트가 수신기에 도착하기 전에 사라졌다면 뒤쪽 버퍼를 늘려도 복구할 수 없습니다. 장비가 한 번만 보내고 사본을 남기지 않는다면 재전송할 원본이 없습니다. 유실을 허용할 수 없다면 먼저 장비에서 수신 확인을 받을 때까지 원본을 보관하고 다시 보낼 수 있는지 확인하세요.
+UDP 이벤트가 수신기에 도착하기 전에 사라졌다면 뒤쪽 버퍼를 늘려도 복구할 수 없습니다. 장비가 한 번만 보내고 복사본을 남기지 않는다면 재전송할 원본이 없습니다. 유실을 허용할 수 없다면 먼저 장비에서 수신 확인을 받을 때까지 원본을 보관하고 다시 보낼 수 있는지 확인하세요.
 
 파일을 끝까지 읽었어도 미전송 로그가 교체할 수집기의 메모리에만 남았다면 원본을 지우지 마세요. 수집 담당자는 같은 시간대에 보관해야 할 송신 ID와 저장된 ID를 대조하고, ID가 충돌했다면 값도 확인하세요. 폐기가 승인된 이벤트는 재전송에서 제외하세요. `a, b` 대신 `a, a`가 보이면 원본 삭제를 보류하세요. 지연이나 재시도가 끝나도 `b`가 없으면 남은 복사본으로 복구하고 `a` 중복을 처리한 뒤 다시 대조하세요. 복사본이 없다면 누락을 기록하세요. 기대 ID를 확인할 기록이 없으면 수집 완료 여부는 미확인으로 남깁니다.
 

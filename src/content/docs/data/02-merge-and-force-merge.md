@@ -113,14 +113,14 @@ GET target-2/_stats/docs,store,merge
 
 ### 평균이 낮아져도 p99는 높아질 수 있다
 
-[기존 kNN 코드](https://github.com/Munsik/engineering-notes/blob/648301388b667c32634a42131808388fb4e445da/labs/data/segments-and-merge/lab.js)는 384차원 합성 벡터 3만 건을 넣었습니다. `segments_per_tier`를 64로 설정하고 750건마다 refresh해 segment 40개를 만들었습니다. 예열 후 같은 질의 200개를 실행했습니다(`k=10`, `num_candidates=100`). [회차별 요약](https://github.com/Munsik/engineering-notes/blob/648301388b667c32634a42131808388fb4e445da/labs/data/segments-and-merge/results/raw_run3.json)의 평균은 서버가 응답한 `took`의 합을 200으로 나눠 소수 첫째 자리로 반올림한 값입니다. 이 코드에서 p99는 작은 값부터 정렬한 199번째 값입니다. 두 값 모두 낮을수록 빠릅니다.
+[기존 kNN 코드](https://github.com/Munsik/engineering-notes/blob/648301388b667c32634a42131808388fb4e445da/labs/data/segments-and-merge/lab.js)는 384차원 합성 벡터 3만 건을 넣었습니다. `segments_per_tier`를 64로 설정하고 750건마다 refresh해 segment 40개를 만들었습니다. 예열 후 같은 query 200개를 실행했습니다(`k=10`, `num_candidates=100`). [회차별 요약](https://github.com/Munsik/engineering-notes/blob/648301388b667c32634a42131808388fb4e445da/labs/data/segments-and-merge/results/raw_run3.json)의 평균은 서버가 응답한 `took`의 합을 200으로 나눠 소수 첫째 자리로 반올림한 값입니다. 이 코드에서 p99는 작은 값부터 정렬한 199번째 값입니다. 두 값 모두 낮을수록 빠릅니다.
 
 | 회차 | 평균, 40개 → 1개 | p99, 40개 → 1개 | 병합 후 재조회 평균 / p99 |
 | --- | --- | --- | --- |
 | 1 | 3.4 → 3.1 ms | 7 → 8 ms | 3.1 / 6 ms |
 | 2 | 4.2 → 3.1 ms | 8 → 6 ms | 3.0 / 7 ms |
 
-[표시된 평균](https://github.com/Munsik/engineering-notes/blob/648301388b667c32634a42131808388fb4e445da/labs/data/segments-and-merge/results/E_knn.csv)은 0.3 ms와 1.1 ms 줄었습니다. p99는 첫 회차에 1 ms 늘고 두 번째에 2 ms 줄었습니다. 두 회차에서 모두 병합 전을 먼저 쟀고 질의별 원본은 남아 있지 않아 백분위수를 다시 계산할 수 없습니다. 대형 index에서의 효과와 검색 품질도 확인하지 못했습니다. 운영에 적용하기 전에는 같은 질의와 후보 수로 목표 백분위수와 정답 문서가 검색되는 비율을 함께 비교하세요.
+[표시된 평균](https://github.com/Munsik/engineering-notes/blob/648301388b667c32634a42131808388fb4e445da/labs/data/segments-and-merge/results/E_knn.csv)은 0.3 ms와 1.1 ms 줄었습니다. p99는 첫 회차에 1 ms 늘고 두 번째에 2 ms 줄었습니다. 두 회차에서 모두 병합 전을 먼저 쟀고 query별 원본은 남아 있지 않아 백분위수를 다시 계산할 수 없습니다. 대형 index에서의 효과와 검색 품질도 확인하지 못했습니다. 운영에 적용하기 전에는 같은 query와 후보 수로 목표 백분위수와 정답 문서가 검색되는 비율을 함께 비교하세요.
 
 [핵심 판단](#key-takeaway)
 
@@ -143,6 +143,6 @@ flowchart TD
     A -- 예 --> C{"노드에 여유 공간이 있나?"}
     C -- 아니오 --> D["먼저 공간 확보"]
     C -- 예 --> E{"ILM이 이미 처리하나?"}
-    E -- 예 --> F["중복 실행 없이 샤드별 결과 확인"]
+    E -- 예 --> F["중복 실행 없이 shard별 결과 확인"]
     E -- 아니오 --> G["복사본에서 지연·검색 품질·스냅샷 증분 비교"]
 ```

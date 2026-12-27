@@ -10,17 +10,17 @@ sidebar:
   order: 6
 ---
 
-검색 결과 맨 위에 맞는 매뉴얼이 떴는데, 답변에 필요한 절이 빠졌습니다. 재정렬 모델을 바꾸기 전에 문서를 어디서 나눴는지, 어느 검색 단계에서 그 절이 빠졌는지 확인하세요.
+검색 결과 맨 위에 맞는 매뉴얼이 떴는데, 답변에 필요한 절이 빠졌습니다. reranker를 바꾸기 전에 문서를 어디서 나눴는지, 어느 검색 단계에서 그 절이 빠졌는지 확인하세요.
 
 :::note[정정 · 2026년 12월 19일]
-질의 한 건이 바뀔 때마다 지표가 0.028씩 움직인다는 설명을 수정했습니다. 36건 중 하나가 실패에서 적중으로 바뀐 경우의 Hit@3 변화량입니다. 순위에 따라 가중치를 주는 지표에는 그대로 적용할 수 없습니다.
+query 한 건이 바뀔 때마다 지표가 0.028씩 움직인다는 설명을 수정했습니다. 36건 중 하나가 실패에서 적중으로 바뀐 경우의 Hit@3 변화량입니다. 순위에 따라 가중치를 주는 지표에는 그대로 적용할 수 없습니다.
 :::
 
 :::note[기준]
-- Elasticsearch 9.x 기준입니다. 2026년 12월 23일에 결합과 재정렬 창, EIS 이용 조건을 다시 확인했습니다.
+- Elasticsearch 9.x 기준입니다. 2026년 12월 23일에 결합과 reranker 창, EIS 이용 조건을 다시 확인했습니다.
 - 클라우드 실험에서는 한국어 문서에 Elastic Inference Service(EIS)의 Jina 모델을 썼습니다. ELSER와 자체 ML 노드 배포는 비교하지 않았습니다.
 - 실측은 Elastic Cloud Hosted 9.5.5(AWS 서울 region)에서 Kibana console proxy로 했습니다. EIS endpoint metadata에 나온 처리 region은 `ap-northeast-1`(도쿄)입니다.
-- 실험 데이터는 직접 만든 가상의 사내 IT 운영 매뉴얼 18개 문서(65개 절)와 질의 36개입니다. Hit@3에서 한 질의만 실패에서 성공으로 바뀌면 전체 비율은 1/36(약 0.028) 오릅니다. 순위별로 점수를 다르게 주는 지표에서는 이동 폭이 달라집니다. 모델 순위를 정하는 벤치마크가 아닙니다.
+- 실험 데이터는 직접 만든 가상의 사내 IT 운영 매뉴얼 18개 문서(65개 절)와 query 36개입니다. Hit@3에서 한 query만 실패에서 성공으로 바뀌면 전체 비율은 1/36(약 0.028) 오릅니다. 순위별로 점수를 다르게 주는 지표에서는 이동 폭이 달라집니다. 모델 순위를 정하는 벤치마크가 아닙니다.
 - 실험 코드, 문서 묶음, 결과는 [`labs/search/retrieval-layer/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/retrieval-layer)에 있습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
@@ -33,7 +33,7 @@ Elasticsearch의 RRF를 쓰려면 [자체 구축](https://www.elastic.co/subscri
 
 ## 검색 계층의 구성 요소
 
-RAG에서 답변에 쓸 문단을 찾으려면 먼저 원본을 정리하고 검색할 단위(chunk)로 나눠 임베딩을 만듭니다. 이미 색인한 문서에 새 분할 기준을 적용하려면 다시 색인해야 합니다. 같은 색인에서 검색 결과를 결합하고 재정렬하는 방법은 요청을 바꿔 가며 비교할 수 있습니다.
+RAG에서 답변에 쓸 문단을 찾으려면 먼저 원본을 정리하고 검색할 단위(chunk)로 나눠 임베딩을 만듭니다. 이미 색인한 문서에 새 분할 기준을 적용하려면 다시 색인해야 합니다. 같은 index에서 검색 결과를 결합하고 reranking을 수행하는 방법은 요청을 바꿔 가며 비교할 수 있습니다.
 
 ```mermaid
 flowchart LR
@@ -43,8 +43,8 @@ flowchart LR
     C --> D["embedding<br/>모델, 차원"]
     D --> E[("index<br/>text 필드 + vector")]
   end
-  subgraph QRY["질의 쪽: 요청만 바꿈"]
-    Q["질의"] --> F["lexical 검색"]
+  subgraph QRY["query 쪽: 요청만 바꿈"]
+    Q["query"] --> F["lexical 검색"]
     Q --> G["semantic 검색"]
     F --> H["결합<br/>rrf 또는 linear"]
     G --> H
@@ -66,7 +66,7 @@ context 조립(무엇을 몇 건, 어떤 형태로 LLM에 넘길지)은 [07](../
 | 항목 | 정할 것 | 놓치면 |
 | --- | --- | --- |
 | 구조 | 제목 계층(문서 제목, 절 제목), 표, 목록을 텍스트로 바꿀 때 보존 | 절 경계를 모르니 chunk가 절을 가로지릅니다 |
-| 중복과 버전 | 복제본은 합치고 이전 버전은 구분 | 이전 절차가 최신 절차보다 위에 나올 수 있습니다 |
+| 중복과 버전 | 복사본은 합치고 이전 버전은 구분 | 이전 절차가 최신 절차보다 위에 나올 수 있습니다 |
 | 권한 | 문서마다 누가 볼 수 있는지 필드로 | 권한 없는 문서가 LLM context에 들어갑니다([07](../07-context-assembly/)) |
 | 메타데이터 | 출처 URL, 갱신 날짜, 담당 조직, 문서 유형 | 출처를 밝히거나 담당 조직별로 결과를 거르기 어렵습니다 |
 
@@ -126,11 +126,11 @@ PUT lab-rl-a4b
 
 ### 실측: 같은 문서를 여섯 가지로 자르기
 
-Markdown 문서 18개와 질의 36개, `jina-embeddings-v5-text-small` 모델을 고정하고 여섯 가지 구성을 비교했습니다. 문서 전체를 색인한 경우에는 첫 번째 semantic highlight와 공백 단위로 일치하는 어절이 가장 많은 절을 택했습니다. 동점이면 먼저 나온 절을 택하므로 일치하는 어절이 없어도 첫 절을 고를 수 있습니다. 절별로 색인한 경우에는 제목도 붙였고 절 ID로 직접 채점했습니다. 마지막 행의 차이에는 제목과 채점 방식의 영향도 섞여 있습니다.
+Markdown 문서 18개와 query 36개, `jina-embeddings-v5-text-small` 모델을 고정하고 여섯 가지 구성을 비교했습니다. 문서 전체를 색인한 경우에는 첫 번째 semantic highlight와 공백 단위로 일치하는 어절이 가장 많은 절을 택했습니다. 동점이면 먼저 나온 절을 택하므로 일치하는 어절이 없어도 첫 절을 고를 수 있습니다. 절별로 색인한 경우에는 제목도 붙였고 절 ID로 직접 채점했습니다. 마지막 행의 차이에는 제목과 채점 방식의 영향도 섞여 있습니다.
 
-[당시 코드](https://github.com/Munsik/engineering-notes/blob/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/labs/search/retrieval-layer/run_in_kibana.js#L136-L140)는 정렬한 값 중 가운데 두 값의 큰 쪽만 저장했습니다. 따라서 짝수 개의 chunk는 가운데 두 관측값 중 큰 값을, 아래 시간 표는 각각 짧은 순으로 36개 중 19번째 값을 표시합니다. 18번째 값이 없어 두 값의 평균은 복원할 수 없습니다. [수정한 계산의 검증 예제](https://github.com/Munsik/engineering-notes/blob/7db0b6f1829deac822c34a46e5447f11bb010c4b/labs/search/retrieval-layer/check-summary.mjs)에서는 0~35ms의 중앙값이 17.5ms입니다. [같은 36개 질의로 진행한 후속 실험](https://github.com/Munsik/engineering-notes/blob/0746ab75ba92f75aa474564830df88f046c0ea04/labs/editorial-103/observations/README.md)에서는 가운데 두 값 모두 기록했습니다. 로컬 어휘 검색으로는 이전 EIS 실험에서 빠진 시간을 복원할 수 없습니다.
+[당시 코드](https://github.com/Munsik/engineering-notes/blob/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/labs/search/retrieval-layer/run_in_kibana.js#L136-L140)는 정렬한 값 중 가운데 두 값의 큰 쪽만 저장했습니다. 따라서 짝수 개의 chunk는 가운데 두 관측값 중 큰 값을, 아래 시간 표는 각각 짧은 순으로 36개 중 19번째 값을 표시합니다. 18번째 값이 없어 두 값의 평균은 복원할 수 없습니다. [수정한 계산의 검증 예제](https://github.com/Munsik/engineering-notes/blob/7db0b6f1829deac822c34a46e5447f11bb010c4b/labs/search/retrieval-layer/check-summary.mjs)에서는 0~35ms의 중앙값이 17.5ms입니다. [같은 36개 query로 진행한 후속 실험](https://github.com/Munsik/engineering-notes/blob/0746ab75ba92f75aa474564830df88f046c0ea04/labs/editorial-103/observations/README.md)에서는 가운데 두 값 모두 기록했습니다. 로컬 어휘 검색으로는 이전 EIS 실험에서 빠진 시간을 복원할 수 없습니다.
 
-같은 65개 절을 Nori로 분석한 후속 실험에서 절 제목 가중치만 1에서 2로 올리자 두 번 모두 정답 절이 1위인 질의가 36개 중 30개에서 31개로 늘었습니다. 19번은 2위에서 1위로 올랐지만 20번은 4위에서 5위로, 23번은 3위에서 4위로 내려갔습니다. 상위 세 절만 넘긴다면 23번에서 정답 절이 빠집니다.
+같은 65개 절을 Nori로 분석한 후속 실험에서 절 제목 가중치만 1에서 2로 올리자 두 번 모두 정답 절이 1위인 query가 36개 중 30개에서 31개로 늘었습니다. 19번은 2위에서 1위로 올랐지만 20번은 4위에서 5위로, 23번은 3위에서 4위로 내려갔습니다. 상위 세 절만 넘긴다면 23번에서 정답 절이 빠집니다.
 
 | 구성 | chunk 수 | chunk 길이(어절, 가운데 두 값 중 큰 쪽) | 절을 가로지른 chunk | 정답 절 1등 | 정답 문서 1등 |
 | --- | --- | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ Markdown 문서 18개와 질의 36개, `jina-embeddings-v5-text-small` 모델을
 
 1. 원본에 제목 구조가 있으면 구조를 따라 자릅니다. Markdown이면 `recursive`의 `markdown` group, 아니면 pipeline 밖에서 절 단위로 잘라 넣습니다.
 2. 크기는 "절 하나가 대부분 들어가는 크기"에서 시작합니다. 문서 유형별로 절 길이 분포를 먼저 봅니다.
-3. 긴 절이 나뉘면 각 조각에 문서 제목과 절 제목을 붙일지 시험하세요. 위 표의 마지막 두 행은 채점 방식도 달라 제목의 효과를 가리기 어렵습니다. 별도로 같은 65개 절을 ID로 채점한 기록(A5와 A6)을 보면 제목을 붙였을 때 36개 질의 중 정답 절이 1위인 경우는 32개에서 31개로 줄고, 상위 세 자리에 든 경우는 34개에서 36개로 늘었습니다. 실제로 몇 개의 절을 넘길지 정한 뒤 그 기준으로 비교하세요.
+3. 긴 절이 나뉘면 각 chunk에 문서 제목과 절 제목을 붙일지 시험하세요. 위 표의 마지막 두 행은 채점 방식도 달라 제목의 효과를 가리기 어렵습니다. 별도로 같은 65개 절을 ID로 채점한 기록(A5와 A6)을 보면 제목을 붙였을 때 36개 query 중 정답 절이 1위인 경우는 32개에서 31개로 줄고, 상위 세 자리에 든 경우는 34개에서 36개로 늘었습니다. 실제로 몇 개의 절을 넘길지 정한 뒤 그 기준으로 비교하세요.
 
 ## embedding 모델과 차원
 
@@ -160,12 +160,12 @@ Markdown 문서 18개와 질의 36개, `jina-embeddings-v5-text-small` 모델을
 
 | 항목 | 볼 것 |
 | --- | --- |
-| 언어 | 한국어 질의와 문서로 평가된 모델인지. 다국어 모델이라도 언어별 성능은 다릅니다 |
+| 언어 | 한국어 query와 문서로 평가된 모델인지. 다국어 모델이라도 언어별 성능은 다릅니다 |
 | 최대 입력 길이 | chunk 크기보다 충분히 긴지. 넘으면 뒷부분이 잘리거나 오류가 납니다 |
 | 차원 | 벡터 저장 공간과 검색에 필요한 메모리 |
 | quantization | 같은 차원에서 저장량을 줄이는 방법. 정확도 손실을 rerank로 메우는지 |
 | 교체 비용 | 모델을 바꾸면 모든 문서를 다시 embedding해야 합니다([08](../08-model-dependency/)) |
-| 처리 위치 | 문서와 질의가 어느 region, 어느 회사 인프라로 가는지. 보안성 심의 항목입니다 |
+| 처리 위치 | 문서와 query가 어느 region, 어느 회사 인프라로 가는지. 보안성 심의 항목입니다 |
 
 ### Elastic에서는: EIS의 Jina 모델
 
@@ -179,8 +179,8 @@ EIS는 Elastic이 운영하는 GPU에서 embedding, rerank, LLM을 제공합니�
 
 - ECH 9.4 이후에 `inference_id` 없이 만든 `semantic_text`는 `.jina-embeddings-v5-text-small`을 씁니다. 기본 endpoint는 버전과 배포 형태마다 다르므로, 운영 index에는 `inference_id`를 항상 적습니다([08](../08-model-dependency/)).
 - EIS 지원 모델 표는 v5 text small을 GA로 분류하고 Stack 버전에 9.3을 표시합니다. 실험 환경(ECH 9.5.5)의 엔드포인트 상태는 `ga`였습니다. 도입할 때는 대상 배포에서 사용할 수 있는지 확인하세요.
-- 텍스트, 이미지, PDF를 한 vector 공간에 넣는 `jina-embeddings-v5-omni-small`, `jina-embeddings-v5-omni-nano`도 있습니다. Stack GA 9.3이고, `semantic_text`에는 9.4부터 텍스트만, 9.5부터 `semantic` 필드에 모든 형식을 넣을 수 있습니다([Jina v5 omni embedding models](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#jina-embeddings-v5-omni)). 이 글은 텍스트 문서만 다뤄 쓰지 않았습니다.
-- 차원을 줄이려면 별도 엔드포인트에서 `dimensions`를 더 작게 설정하고 같은 질의의 순위 변화를 확인하세요.
+- 텍스트, 이미지, PDF를 한 vector 공간에 넣는 `jina-embeddings-v5-omni-small`, `jina-embeddings-v5-omni-nano`도 있습니다. Stack GA 9.3이고, `semantic_text`에는 9.4부터 텍스트만, 9.5부터 `semantic` 필드에 모든 형식을 넣을 수 있습니다([Jina v5 omni embedding models](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#jina-embeddings-v5-omni)). 여기서는 텍스트 문서만 다뤄 쓰지 않았습니다.
+- 차원을 줄이려면 별도 엔드포인트에서 `dimensions`를 더 작게 설정하고 같은 query의 순위 변화를 확인하세요.
 
 ```json
 PUT _inference/text_embedding/lab-jina-v5-small-d256
@@ -193,13 +193,13 @@ PUT _inference/text_embedding/lab-jina-v5-small-d256
 }
 ```
 
-이 실험에서 `semantic_text` 필드의 매핑을 `include_defaults`로 조회했을 때 `index_options.dense_vector.element_type`은 `bfloat16`이었습니다. 다른 색인에서는 매핑을 직접 확인하세요.
+이 실험에서 `semantic_text` 필드의 mapping을 `include_defaults`로 조회했을 때 `index_options.dense_vector.element_type`은 `bfloat16`이었습니다. 다른 index에서는 mapping을 직접 확인하세요.
 
 ### 실측: 모델과 차원
 
 절 단위 + 제목 구성에서 모델만 바꿨습니다. vector 크기는 force merge 뒤 `_disk_usage`로 쟀습니다.
 
-| 모델 | vector 하나당 저장(bytes) | 정답 절 1등 | 서술형 질의 1등 | 검색 took 19번째 |
+| 모델 | vector 하나당 저장(bytes) | 정답 절 1등 | 서술형 query 1등 | 검색 took 19번째 |
 | --- | --- | --- | --- | --- |
 | v5 text small 1024 | 약 2,190 | 0.861 | 0.917 | 60ms |
 | v5 text small 256 | 약 784 | 0.833 | 0.833 | 60ms |
@@ -207,13 +207,13 @@ PUT _inference/text_embedding/lab-jina-v5-small-d256
 | v3 1024 | 약 2,190 | 0.889 | 0.750 | 137ms |
 
 - v5 text small의 벡터당 저장 공간은 1024차원에서 약 2,190바이트, 256차원에서 약 784바이트였습니다. 이 측정값으로는 원본과 양자화된 값이 각각 얼마나 차지했는지 알 수 없습니다.
-- 정답 절이 1위인 질의는 36개 중 nano가 34개, small 1024가 31개였습니다. 이 세 건 차이만으로 다른 문서에서도 nano가 앞설지 알 수 없습니다.
-- 검색 시간을 경로별로 정렬했을 때 19번째 값은 키워드 검색이 1ms, v5 text small 1024가 60ms였습니다. 질의 임베딩과 서울에서 도쿄 EIS까지의 왕복 시간을 따로 재지 않아 59ms 차이 중 각 단계의 몫은 알 수 없습니다.
+- 정답 절이 1위인 query는 36개 중 nano가 34개, small 1024가 31개였습니다. 이 세 건 차이만으로 다른 문서에서도 nano가 앞설지 알 수 없습니다.
+- 검색 시간을 경로별로 정렬했을 때 19번째 값은 키워드 검색이 1ms, v5 text small 1024가 60ms였습니다. query 임베딩과 서울에서 도쿄 EIS까지의 왕복 시간을 따로 재지 않아 59ms 차이 중 각 단계의 몫은 알 수 없습니다.
 
 모델은 이렇게 고릅니다.
 
 1. v5 text small로 시작한다면 제목까지 붙인 입력이 32K 토큰 안에 드는지 확인하세요.
-2. 문서가 많아 vector 저장과 메모리가 문제가 되면 nano나 `dimensions`를 줄인 endpoint를 같은 질의 세트로 비교합니다. 줄어든 정확도를 rerank로 얼마나 되찾는지도 같이 봅니다([rerank](#rerank)).
+2. 문서가 많아 vector 저장과 메모리가 문제가 되면 nano나 `dimensions`를 줄인 endpoint를 같은 query 세트로 비교합니다. 줄어든 정확도를 rerank로 얼마나 되찾는지도 같이 봅니다([rerank](#rerank)).
 3. 모델을 바꾸면 재색인이므로, 처음부터 index 이름에 모델을 드러내고 alias로 서비스합니다([08](../08-model-dependency/)).
 
 ### EIS를 쓸 때 같이 정할 것
@@ -231,18 +231,18 @@ PUT _inference/text_embedding/lab-jina-v5-small-d256
 
 ### 정해야 하는 것
 
-lexical(형태소 분석 + BM25)과 semantic(vector)은 잘하는 질의가 다릅니다.
+lexical(형태소 분석 + BM25)과 semantic(vector)은 잘하는 query가 다릅니다.
 
-| 질의 | 잘 찾는 쪽 | 이유 |
+| query | 잘 찾는 쪽 | 이유 |
 | --- | --- | --- |
 | 오류 코드, 제품명, 설정 키, 짧은 키워드 | lexical | 정확한 문자열이 맞아야 합니다. vector는 비슷한 코드끼리 가깝게 둡니다 |
-| 상황을 풀어 쓴 질의, 문서와 다른 단어 | semantic | 같은 뜻을 다른 말로 써도 가깝게 둡니다 |
+| 상황을 풀어 쓴 query, 문서와 다른 단어 | semantic | 같은 뜻을 다른 말로 써도 가깝게 둡니다 |
 | 고유명사 + 서술 | 둘 다 필요 | 고유명사로 문서를 좁히고 서술로 절을 고릅니다 |
 
 합치는 방법은 두 가지입니다.
 
 - [순위 기반 결합(RRF)](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever)은 이 실험에서 각 목록에 절이 등장할 때마다 1을 (60 + 순위)로 나눠 더합니다. 양쪽에 나온 절은 두 번 점수를 받습니다. 각 목록에서 절반씩 뽑는 방식과 결과가 다를 수 있습니다.
-- 이 실험의 가중 합은 각 목록의 점수를 `minmax`로 0과 1 사이로 정규화하고 가중치를 곱해 더합니다. 가중치를 고를 때는 질의 유형별로 결과를 비교합니다.
+- 이 실험의 가중 합은 각 목록의 점수를 `minmax`로 0과 1 사이로 정규화하고 가중치를 곱해 더합니다. 가중치를 고를 때는 query 유형별로 결과를 비교합니다.
 
 두 검색 모두 사용자가 읽을 수 있는 문서로 범위를 제한하세요. 기간과 문서 유형도 결합 전에 양쪽에 적용하세요. 결합 후에만 거르면 상위 후보가 모두 탈락할 수 있습니다.
 
@@ -252,7 +252,7 @@ lexical(형태소 분석 + BM25)과 semantic(vector)은 잘하는 질의가 다�
 
 [자체 구축 9.6.0 Trial에서 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/blob/0e49559d8b4fa19b767e2fe071e894e707234794/labs/editorial-103/windows-and-buckets/check.py). 합성 문서 5개를 두 검색이 각각 1·2·3·4·5번과 3·2·4·1·5번 순서로 내놓게 했습니다. 반환 수는 2로 고정했습니다. **결합 창을 2로 지정하면 2번이, 창을 생략하면 3번이 1위**였습니다. 창을 10으로 지정했을 때도 3번이 1위였습니다. 이 입력으로는 기본 창이 정확히 10인지 알 수 없습니다. 창이 5 이상이면 문서가 전부 들어가기 때문입니다.
 
-[같은 버전에서 후보를 검색별로 11개씩 두고 다시 비교했습니다](https://github.com/Munsik/engineering-notes/blob/7bc4d8445d27ec9348af8d4511ab7f31762d1642/labs/editorial-103/weights-and-windows/compare.py). A는 두 목록에서 각각 1위와 11위, B는 2위와 10위였습니다. 나머지는 한쪽에만 있었습니다. 순위 상수는 60, 반환 수는 2로 고정했습니다. 창이 10이면 A의 11위가 계산에서 빠져 B가 앞섰습니다. 창을 11로 늘리면 A가 앞섰고, 10으로 되돌리면 B가 다시 1위였습니다. 두 번 모두 창을 생략한 순서는 창 10과 같았습니다. 재정렬은 하지 않았습니다.
+[같은 버전에서 후보를 검색별로 11개씩 두고 다시 비교했습니다](https://github.com/Munsik/engineering-notes/blob/7bc4d8445d27ec9348af8d4511ab7f31762d1642/labs/editorial-103/weights-and-windows/compare.py). A는 두 목록에서 각각 1위와 11위, B는 2위와 10위였습니다. 나머지는 한쪽에만 있었습니다. 순위 상수는 60, 반환 수는 2로 고정했습니다. 창이 10이면 A의 11위가 계산에서 빠져 B가 앞섰습니다. 창을 11로 늘리면 A가 앞섰고, 10으로 되돌리면 B가 다시 1위였습니다. 두 번 모두 창을 생략한 순서는 창 10과 같았습니다. reranking은 하지 않았습니다.
 
 예를 들어 두 목록에서 A절이 각각 1위와 11위, B절이 양쪽 2위, C절이 양쪽 6위이고 나머지 절은 한쪽에만 있다고 합시다. 가중치가 같고 순위 상수가 60이면 창 10에서 상위 두 절은 B와 C입니다. 창 11에서는 A가 두 번째 목록에서도 점수를 받아 B에 이어 2위가 됩니다. 단, 두 번째 검색이 10건만 넘기면 결합 창을 늘려도 A는 C를 앞서지 못합니다. 이 예는 순위를 가정한 모의 계산입니다. 창을 바꾸기 전에 각 검색이 실제로 넘긴 절 ID와 순위를 확인하세요.
 
@@ -280,16 +280,16 @@ POST lab-rl-c1/_search
 }
 ```
 
-위 예시는 Hosted 9.5.5의 [실험 코드](https://github.com/Munsik/engineering-notes/blob/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/labs/search/retrieval-layer/run_in_kibana.js#L147-L153)처럼 `semantic` 쿼리를 사용하고 별도 필터를 걸지 않았습니다. 새 프로젝트에는 Elastic이 [`match`를 권장합니다](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-semantic-query). 필터를 추가할 때는 쿼리 형태부터 확인하세요.
+위 예시는 Hosted 9.5.5의 [실험 코드](https://github.com/Munsik/engineering-notes/blob/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/labs/search/retrieval-layer/run_in_kibana.js#L147-L153)처럼 `semantic` query를 사용하고 별도 필터를 걸지 않았습니다. 새 프로젝트에는 Elastic이 [`match`를 권장합니다](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-semantic-query). 필터를 추가할 때는 query 형태부터 확인하세요.
 
-- Stack 9.3부터 밀집 벡터를 쓰는 `semantic_text` 필드에 `match`를 적용하면 상위 `bool.filter`의 일반 `term` 조건은 벡터 후보를 고를 때 [자동으로 적용됩니다](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-reference). 같은 위치의 `nested` 쿼리나 ES|QL의 `WHERE TO_LOWER(my_field) == 'a'` 같은 조건은 후보를 고른 뒤 적용됩니다.
-- 같은 필드에 `knn` 쿼리를 직접 쓰면 자동 적용을 기대할 수 없습니다. 후보를 고를 때부터 기간을 제한하려면 [`knn.filter`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-knn-query)에 기간 조건을 넣으세요. 필요한 절이 빠졌다면 결합 창을 넓히기 전에 벡터 검색만 실행해 해당 절이 후보에 있는지 확인하세요.
+- Stack 9.3부터 밀집 벡터를 쓰는 `semantic_text` 필드에 `match`를 적용하면 상위 `bool.filter`의 일반 `term` 조건은 벡터 후보를 고를 때 [자동으로 적용됩니다](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-reference). 같은 위치의 `nested` query나 ES|QL의 `WHERE TO_LOWER(my_field) == 'a'` 같은 조건은 후보를 고른 뒤 적용됩니다.
+- 같은 필드에 `knn` query를 직접 쓰면 자동 적용을 기대할 수 없습니다. 후보를 고를 때부터 기간을 제한하려면 [`knn.filter`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-knn-query)에 기간 조건을 넣으세요. 필요한 절이 빠졌다면 결합 창을 넓히기 전에 벡터 검색만 실행해 해당 절이 후보에 있는지 확인하세요.
 
 ES|QL에서는 [`FORK`](https://www.elastic.co/docs/reference/query-languages/esql/commands/fork)로 키워드 검색과 벡터 검색을 나누고 [`FUSE`](https://www.elastic.co/docs/reference/query-languages/esql/commands/fuse)로 결과를 합칠 수 있습니다. Stack에서 `FORK`는 9.4부터, `FUSE`는 9.5부터 정식 지원합니다. 아래 표는 retriever로 얻은 결과입니다.
 
 ### 실측: lexical, semantic, rrf, linear
 
-| 방법 | 정답 절 1등 | 키워드 질의 | 서술형 질의 | 혼합 질의 |
+| 방법 | 정답 절 1등 | 키워드 query | 서술형 query | 혼합 query |
 | --- | --- | --- | --- | --- |
 | lexical(Nori) | 0.833 | 1.000 | 0.583 | 0.917 |
 | semantic | 0.861 | 0.917 | 0.917 | 0.750 |
@@ -298,37 +298,37 @@ ES|QL에서는 [`FORK`](https://www.elastic.co/docs/reference/query-languages/es
 | linear 0.5 / 0.5 | 0.917 | 1.000 | 0.833 | 0.917 |
 | linear 0.7 / 0.3 | 0.861 | 1.000 | 0.667 | 0.917 |
 
-가중치는 lexical / semantic 순서입니다. 세 질의의 순위를 비교했습니다. 어떤 단어가 순위를 바꿨는지는 따로 시험하지 않았습니다.
+가중치는 lexical / semantic 순서입니다. 세 query의 순위를 비교했습니다. 어떤 단어가 순위를 바꿨는지는 따로 시험하지 않았습니다.
 
 - "SL-5010 오류": lexical은 macOS 문서의 정답 절을 1등에 올렸습니다. semantic은 SL-로 시작하는 코드가 모인 Windows 문서 절을 1등에 두었습니다. rrf도 semantic 쪽 순서를 따랐습니다.
 - "집에서 회사망 붙었는데 위키가 안 열려요": lexical은 "위키"가 제목에 있는 위키 작성 규칙 문서를 1등에 올렸습니다. semantic은 VPN 문서의 DNS 절을 찾았습니다.
 - "월말에 운영 반영이 막혀 있는 이유"에 대해 lexical 상위 3건에는 정답 절이 없었습니다. semantic은 배포 동결을 설명하는 `deploy-freeze#1`을 1위에 올렸습니다.
 
-36개 중 정답 절이 1위인 질의는 RRF 30개, semantic 31개, linear 0.3 / 0.7은 34개였습니다. 이 가중치를 고른 세트에서의 결과입니다. 새 질의에서도 같은 조합이 앞설지는 별도로 확인하세요.
+36개 중 정답 절이 1위인 query는 RRF 30개, semantic 31개, linear 0.3 / 0.7은 34개였습니다. 이 가중치를 고른 세트에서의 결과입니다. 새 query에서도 같은 조합이 앞설지는 별도로 확인하세요.
 
 제가 쓰는 순서는 이렇습니다.
 
 1. RRF로 기준선을 잡고 반환 수, 결합 창, 각 검색의 후보 수와 순위 상수를 기록합니다.
-2. 질의 세트가 생기면 linear로 바꾸고 가중치 몇 가지를 비교합니다. 사용자 질의 로그에서 키워드형과 서술형의 비율을 먼저 봅니다.
-3. 같은 질의로 가중치를 바꿔 가며 새로 찾은 절과 놓친 절을 각각 기록합니다.
+2. query 세트가 생기면 linear로 바꾸고 가중치 몇 가지를 비교합니다. 사용자 query 로그에서 키워드형과 서술형의 비율을 먼저 봅니다.
+3. 같은 query로 가중치를 바꿔 가며 새로 찾은 절과 놓친 절을 각각 기록합니다.
 
 ## rerank
 
 ### 정해야 하는 것
 
-재정렬 모델은 질의와 후보의 관련도를 다시 평가합니다. 모델에 따라 후보를 하나씩 평가하거나 여러 후보를 함께 읽습니다. 정답 절이 오히려 밀린 질의도 따로 세세요.
+reranker는 query와 후보의 관련도를 다시 평가합니다. 모델에 따라 후보를 하나씩 평가하거나 여러 후보를 함께 읽습니다. 정답 절이 오히려 밀린 query도 따로 세세요.
 
-예를 들어 결합한 후보 30개에서 필요한 절이 15위라고 가정해 보겠습니다. 첫 페이지에 10건을 요청하고 추가 필터 없이 재정렬 창만 10에서 30으로 늘리면 그 절도 평가합니다. 재정렬 후 9위라면 응답에 들어오고 11위라면 빠집니다. 두 순위는 판단을 설명하기 위한 예시입니다.
+예를 들어 결합한 후보 30개에서 필요한 절이 15위라고 가정해 보겠습니다. 첫 페이지에 10건을 요청하고 추가 필터 없이 reranker 창만 10에서 30으로 늘리면 그 절도 평가합니다. reranking 후 9위라면 응답에 들어오고 11위라면 빠집니다. 두 순위는 판단을 설명하기 위한 예시입니다.
 
-창의 효과만 보려고 [Elasticsearch 9.6.0에서 합성 문서 30건을 한 샤드에 넣고 두 번 시험했습니다](https://github.com/Munsik/engineering-notes/blob/6f41005d0a15d2e99f619fd0abd860d9c5f7af22/labs/editorial-103/rank-and-calendar/compare.py). 모델 대신 `rescore` 쿼리로 15위 문서에만 50점을 더하도록 했습니다. 두 번 모두 창이 10이면 이 문서는 상위 10건에서 빠졌고, 30이면 1위였습니다. 창을 30으로 유지하고 가산점만 1점으로 낮추자 다시 빠졌습니다. 이 실험으로는 모델이 어떤 절을 올릴지 알 수 없습니다.
+창의 효과만 보려고 [Elasticsearch 9.6.0에서 합성 문서 30건을 한 shard에 넣고 두 번 시험했습니다](https://github.com/Munsik/engineering-notes/blob/6f41005d0a15d2e99f619fd0abd860d9c5f7af22/labs/editorial-103/rank-and-calendar/compare.py). 모델 대신 `rescore` query로 15위 문서에만 50점을 더하도록 했습니다. 두 번 모두 창이 10이면 이 문서는 상위 10건에서 빠졌고, 30이면 1위였습니다. 창을 30으로 유지하고 가산점만 1점으로 낮추자 다시 빠졌습니다. 이 실험으로는 모델이 어떤 절을 올릴지 알 수 없습니다.
 
-- 재정렬 창을 넓힌 뒤 최종 응답에 새로 들어온 정답 절과 추가 비용
-- 재정렬 모델에 본문만 보낼지, 제목도 함께 보낼지
-- 재정렬을 거쳐도 목표 응답 시간을 지키는지
+- reranker 창을 넓힌 뒤 최종 응답에 새로 들어온 정답 절과 추가 비용
+- reranker에 본문만 보낼지, 제목도 함께 보낼지
+- reranking을 거쳐도 목표 응답 시간을 지키는지
 
 ### Elastic에서는
 
-[`text_similarity_reranker`](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever)가 하위 검색 결과 중 상위 몇 건을 다시 평가할지는 `rank_window_size`로 정합니다. 기본값은 10입니다. [EIS 지원 모델](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-supported-models)에서 아래 세 재정렬 모델은 GA이며 표에 적힌 Stack 버전은 9.3입니다.
+[`text_similarity_reranker`](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever)가 하위 검색 결과 중 상위 몇 건을 다시 평가할지는 `rank_window_size`로 정합니다. 기본값은 10입니다. [EIS 지원 모델](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-supported-models)에서 아래 세 reranker는 GA이며 표에 적힌 Stack 버전은 9.3입니다.
 
 | 모델 | endpoint | 방식 | 입력 |
 | --- | --- | --- | --- |
@@ -359,7 +359,7 @@ POST lab-rl-c1/_search
 }
 ```
 
-아래 오류는 9.5.5에서 하위 RRF 창이 10일 때 재정렬 창만 30으로 지정한 결과입니다.
+아래 오류는 9.5.5에서 하위 RRF 창이 10일 때 reranker 창만 30으로 지정한 결과입니다.
 
 ```text
 [text_similarity_reranker] requires [rank_window_size: 30] to be smaller than or equal to its sub retriever's rrf [rank_window_size: 10]
@@ -376,40 +376,40 @@ POST lab-rl-c1/_search
 | rrf(창 30) + reranker v3(창 30) | 0.972 | 0.986 | 225ms | 288ms |
 | linear 0.3 / 0.7 + reranker v3 | 0.972 | 0.986 | 149ms | 216ms |
 
-- RRF만 썼을 때 36개 중 30개, v3로 재정렬했을 때 35개에서 정답 절이 1위였습니다. 보관한 집계에는 질의별 순위가 없어 어떤 질의가 개선됐는지, 재정렬 전 모든 정답이 3위 안에 있었는지 확인할 수 없습니다.
-- RRF와 v3의 창을 **둘 다** 10에서 30으로 늘리자 정답 1위 비율과 MRR은 같았고, `took`의 19번째 값은 74ms, 왕복의 19번째 값은 80ms 늘었습니다. 다음 시험은 최종 반환 수 `size`를 10으로 고정하고 RRF 창과 재정렬 창을 10/10 → 30/10 → 30/30 순으로 바꿔 보세요. 가운데 조합은 이번에 측정하지 않았습니다.
+- RRF만 썼을 때 36개 중 30개, v3로 reranking을 적용했을 때 35개에서 정답 절이 1위였습니다. 집계만으로는 어떤 query에서 순위가 올랐는지, 정답 절이 여러 개일 때 reranking 전에 그 절이 모두 3위 안에 있었는지 알 수 없습니다.
+- RRF와 v3의 창을 **둘 다** 10에서 30으로 늘리자 정답 1위 비율과 MRR은 같았고, `took`의 19번째 값은 74ms, 왕복의 19번째 값은 80ms 늘었습니다. 다음 시험은 최종 반환 수 `size`를 10으로 고정하고 RRF 창과 reranker 창을 10/10 → 30/10 → 30/30 순으로 바꿔 보세요. 가운데 조합은 이번에 측정하지 않았습니다.
 - v3를 쓴 RRF와 linear의 두 품질 지표도 같았습니다. 비교한 가중치 한 쌍에 한정된 결과입니다.
 - RRF만 쓴 경우와 v3를 추가한 경우의 차이는 `took` 90ms, 왕복 97ms입니다. 두 구성에서 각각 구한 19번째 값의 차이이며, 개별 요청의 추가 처리 시간을 측정한 값은 아닙니다. [변경 판단](#key-takeaway)
 
 ## 진행 순서
 
-제가 쓰는 순서입니다. 한 번에 하나만 바꾸고, 같은 질의 세트로 비교합니다.
+제가 쓰는 순서입니다. 한 번에 하나만 바꾸고, 같은 query 세트로 비교합니다.
 
 ```mermaid
 flowchart TD
-  A["질의 세트 만들기<br/>30에서 50개, 질의 유형 표시, 정답 절"] --> B["lexical 기준선<br/>Nori + BM25"]
+  A["query 세트 만들기<br/>30에서 50개, query 유형 표시, 정답 절"] --> B["lexical 기준선<br/>Nori + BM25"]
   B --> C["chunking 정하기<br/>구조 기반, 절이 대부분 들어가는 크기"]
   C --> D["semantic 추가<br/>v5 text small 기본값"]
   D --> E["결합<br/>rrf로 시작"]
   E --> F["rerank 추가<br/>기본 창 10"]
   F --> G{"목표에 닿았나"}
-  G -->|"아니오"| H["틀린 질의를 유형별로 보고<br/>chunking, 가중치, 모델 중 하나만 바꿈"]
+  G -->|"아니오"| H["틀린 query를 유형별로 보고<br/>chunking, 가중치, 모델 중 하나만 바꿈"]
   H --> D
-  G -->|"예"| I["운영 질의 로그로 세트를 계속 늘림"]
+  G -->|"예"| I["운영 query 로그로 세트를 계속 늘림"]
 ```
 
-1. 질의마다 필요한 절과 질의 유형(키워드, 서술, 혼합)을 먼저 정합니다. 이 실험은 합성 질의 36개로 범위를 한정했습니다.
-2. 같은 질의로 키워드 검색의 적중률과 응답 시간을 재서 비교 기준으로 삼습니다.
-3. 문서 분할과 임베딩 모델을 먼저 정한 다음, 같은 색인에서 결합 방식과 재정렬 설정을 하나씩 바꿔 봅니다.
-4. 놓친 질의마다 정답보다 위에 오른 문서를 읽습니다. 예를 들어 비슷한 제품 코드나 제목의 한 단어가 순위에 영향을 줬는지 확인합니다.
+1. query마다 필요한 절과 query 유형(키워드, 서술, 혼합)을 먼저 정합니다. 이 실험은 합성 query 36개로 범위를 한정했습니다.
+2. 같은 query로 키워드 검색의 적중률과 응답 시간을 재서 비교 기준으로 삼습니다.
+3. 문서 분할과 임베딩 모델을 먼저 정한 다음, 같은 index에서 결합 방식과 reranking 설정을 하나씩 바꿔 봅니다.
+4. 놓친 query마다 정답보다 위에 오른 문서를 읽습니다. 예를 들어 비슷한 제품 코드나 제목의 한 단어가 순위에 영향을 줬는지 확인합니다.
 
-검색 순위 평가 지표는 Elasticsearch의 [`_rank_eval`](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval) API 문서를 참고하세요. 이 실험에서는 검색 구성별로 순위와 지연을 함께 비교하려고 스크립트에서 질의를 직접 보냈습니다.
+검색 순위 평가 지표는 Elasticsearch의 [`_rank_eval`](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval) API 문서를 참고하세요. 이 실험에서는 검색 구성별로 순위와 지연을 함께 비교하려고 스크립트에서 query를 직접 보냈습니다.
 
 <span id="결합하면-항상-정답을-더-많이-찾을까"></span>
 
 ## 검색 결과 결합 전후의 적중률
 
-로컬 9.6.0에서 문서 18개를 65개 절로 나눴습니다. 모델별로 두 번, 매번 새 색인을 만들어 같은 질문 중 정답 절이 지정된 36개로 적중률을 평가했습니다. 정답 절이 없는 8개는 이 지표에서 제외했습니다. Hit@3은 상위 세 절 중 정답이 하나라도 있는 질문의 비율입니다. 두 번 모두 표준 분석기 BM25는 30/36, BGE-M3 정확 코사인 검색은 36/36, 각 목록에서 최대 10개씩을 RRF(상수 60)로 합치면 **35/36**이었습니다.
+로컬 9.6.0에서 문서 18개를 65개 절로 나눴습니다. 모델별로 두 번, 매번 새 index를 만들어 같은 질문 중 정답 절이 지정된 36개로 적중률을 평가했습니다. 정답 절이 없는 8개는 이 지표에서 제외했습니다. Hit@3은 상위 세 절 중 정답이 하나라도 있는 질문의 비율입니다. 두 번 모두 표준 분석기 BM25는 30/36, 65개 절의 코사인 유사도를 모두 계산한 BGE-M3 exact kNN은 36/36, 각 목록에서 최대 10개씩을 RRF(상수 60)로 합치면 **35/36**이었습니다.
 
 EmbeddingGemma-2 270M은 벡터 검색 32/36에서 결합 후 34/36으로 올랐습니다. 어떤 질문에서 달라졌을까요? 두 회차의 저장 순위를 [질문 목록](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/search/retrieval-layer/corpus.json) 순서대로 다시 대조했습니다. 두 번 모두 17~20번은 정답이 상위 세 자리에 새로 들었고 13번과 34번은 밀려났습니다. 34번은 USB 없이 파일을 옮기는 방법을 묻습니다. 정답 절 `laptop-replace#3`은 벡터 검색 1위에서 결합 후 9위가 됐습니다.
 
@@ -422,11 +422,11 @@ EmbeddingGemma-2 270M은 벡터 검색 32/36에서 결합 후 34/36으로 올랐
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**결합 후보 30개 중 15위인 절은 재정렬 창을 10에서 30으로 늘리면 평가 대상에 들어가지만, 최종 10건에 남는지는 응답에서 확인하세요.**
+**결합 후보 30개 중 15위인 절은 reranker 창을 10에서 30으로 늘리면 평가 대상에 들어가지만, 최종 10건에 남는지는 응답에서 확인하세요.**
 
-검색 담당자는 질의별로 필요한 절의 ID와 키워드 검색, 벡터 검색, 결합, 재정렬 단계의 순위를 기록하세요. 결합 후보에 그 절이 없으면 재정렬 창은 그대로 두세요. 두 검색 모두 놓쳤다면 필터와 문서 분할을, 한쪽에서 찾았는데 결합하면서 빠졌다면 결합 창과 적용한 가중치를 확인하세요.
+검색 담당자는 query별로 필요한 절의 ID와 키워드 검색, 벡터 검색, 결합, reranking 단계의 순위를 기록하세요. 결합 후보에 그 절이 없으면 reranker 창은 그대로 두세요. 두 검색 모두 놓쳤다면 필터와 문서 분할을, 한쪽에서 찾았는데 결합하면서 빠졌다면 결합 창과 적용한 가중치를 확인하세요.
 
-결합 조건을 고정하고 재정렬 창만 넓혀 비교하세요. 최종 응답에 필요한 절의 ID가 있고 지연과 비용이 모두 예산 안에 들 때만 변경을 유지하세요.
+결합 조건을 고정하고 reranker 창만 넓혀 비교하세요. 최종 응답에 필요한 절의 ID가 있고 지연과 비용이 모두 예산 안에 들 때만 변경을 유지하세요.
 
 </aside>
 
@@ -436,6 +436,6 @@ EmbeddingGemma-2 270M은 벡터 검색 32/36에서 결합 후 34/36으로 올랐
 | chunk 크기 | 절 하나가 대부분 들어가는 크기 | 1등 chunk에 다른 주제가 섞임: 줄임. 답에 필요한 문맥이 잘림: 늘리거나 제목 붙이기 |
 | 한국어 크기 | word 수 기본값을 그대로 쓰지 않음 | 실제 chunk 길이 분포를 보고 정함 |
 | 모델 | `jina-embeddings-v5-text-small`, `inference_id` 명시 | 저장과 메모리 부담: nano나 `dimensions` 축소를 같은 세트로 비교 |
-| 결합 | `rrf` | 질의 세트가 생김: `linear`로 가중치 비교 |
-| rerank | Jina reranker, 기본 창 10 | 결합 순위가 창 밖이면 재정렬 창 확대 시험. 요청 수나 토큰 한도에 가까워지면 대상 질의를 선별 |
+| 결합 | `rrf` | query 세트가 생김: `linear`로 가중치 비교 |
+| rerank | Jina reranker, 기본 창 10 | 결합 순위가 창 밖이면 reranker 창 확대 시험. 요청 수나 토큰 한도에 가까워지면 대상 query를 선별 |
 | filter | 결합 전, 두 검색 모두에 | |

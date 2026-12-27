@@ -256,7 +256,7 @@ GET _ml/anomaly_detectors/mes-host-memory-pct/results/buckets?exclude_interim=tr
 GET _ml/anomaly_detectors/mes-host-memory-pct/results/buckets/1767261600000?filter_path=buckets.timestamp,buckets.event_count,buckets.is_interim
 ```
 
-해당 구간의 확정값이 없으면 복구 판정을 보류하세요. datafeed의 쿼리와 집계 조건에 맞춰 예상한 입력 건수를 `event_count`와 대조하세요. 건수가 같아도 누락과 중복이 겹칠 수 있습니다. 예를 들어 a·b·c·d가 들어와야 하는데 a·b·c·c가 들어와도 4건입니다. 누락이 없었는지까지 확인하려면 원본과 처리 내역을 ID별로 대조하세요. 처리한 ID가 남아 있지 않다면 개별 입력의 누락 여부는 미확인입니다.
+해당 구간의 확정값이 없으면 복구 판정을 보류하세요. datafeed의 query와 집계 조건에 맞춰 예상한 입력 건수를 `event_count`와 대조하세요. 건수가 같아도 누락과 중복이 겹칠 수 있습니다. 예를 들어 a·b·c·d가 들어와야 하는데 a·b·c·c가 들어와도 4건입니다. 누락이 없었는지까지 확인하려면 원본과 처리 내역을 ID별로 대조하세요. 처리한 ID가 남아 있지 않다면 개별 입력의 누락 여부는 미확인입니다.
 
 종료 시각을 지정한 일괄 처리 작업은 실시간 복구 대상에서 빼세요. 대상 중 해당 구간의 입력을 처리한 작업만 복구로 집계하세요. 입력이 없거나 응답이 빠진 작업은 미확인으로 남기고, 실패가 확인된 작업과 구분하세요. 버킷 시각과 처리 재개를 처음 확인한 시각은 따로 기록합니다. 경보까지 점검하려면 [운영 체크리스트](../06-operations/)로 이어가세요. [핵심 판단](#key-takeaway)
 

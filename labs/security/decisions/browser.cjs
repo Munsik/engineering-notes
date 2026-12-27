@@ -173,7 +173,7 @@ const caseLabels={
       "Contract summary"
     ],
     [
-      "사본 발송",
+      "복사본 발송",
       "Send copy"
     ],
     [

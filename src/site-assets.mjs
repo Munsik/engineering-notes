@@ -43,7 +43,7 @@ const items = [
       'Can vector search find a paper that keyword search missed?',
     ),
     koEn(
-      'SciFact 800번 질문에서 벡터 검색 2위였던 논문이 두 결과를 합치자 20위로 밀렸습니다. 재정렬하면 몇 위가 될까요?',
+      'SciFact 800번 질문에서 벡터 검색 2위였던 논문이 두 결과를 합치자 20위로 밀렸습니다. reranking을 적용하면 몇 위가 될까요?',
       'For SciFact query 800, a paper ranked second in vector search and twentieth in hybrid search. See where it lands after reranking.',
     ),
   ),
@@ -52,7 +52,7 @@ const items = [
     search,
     'reranking.html?id=800&window=30',
     [metrics, evaluation],
-    koEn('재정렬할 후보를 늘리면 항상 도움이 될까요?', 'Does reranking more papers always help?'),
+    koEn('reranking 대상 후보를 늘리면 항상 도움이 될까요?', 'Does reranking more papers always help?'),
     koEn(
       'SciFact 질문 300개에서 상위 30편과 50편을 비교합니다. BM25가 놓친 36건은 검색 지표 글의 업무용 질문 36개와 다른 표본입니다.',
       'Compare 30 and 50 candidates across 300 SciFact queries. The 36 BM25 misses are unrelated to the 36 workplace questions in the metrics article.',
@@ -76,7 +76,7 @@ const items = [
     [retrieval],
     koEn('내 검색어로 네 가지 결과 비교하기', 'Compare four rankings for your own query'),
     koEn(
-      '영어로 검색한 뒤 재정렬을 실행하세요. 처음에는 모델을 내려받습니다. 검색은 브라우저에서 실행되며 Elasticsearch에 연결하지 않습니다.',
+      '영어로 검색한 뒤 reranking을 실행하세요. 처음에는 모델을 내려받습니다. 검색은 브라우저에서 실행되며 Elasticsearch에 연결하지 않습니다.',
       'Enter a query in English and run the reranker. The first search downloads models. Inference runs in your browser without an Elasticsearch connection.',
     ),
     koEn('브라우저에서 실행', 'Live in your browser'),
@@ -364,7 +364,7 @@ const items = [
     '33-existing-copies', koEn("내부 정보 유출", "Data loss from inside the organization"), '#decision-33',
     ['security/data-loss/06-existing-copies'],
     koEn("유출된 파일의 접근 권한을 회수하면 대응이 끝날까?", "Is revoking access enough after a file has been shared?"),
-    koEn("링크를 닫은 뒤에도 남은 사본과 재공유 기록을 따라갑니다.", "Trace existing copies and onward sharing after closing a link."),
+    koEn("링크를 닫은 뒤에도 남은 복사본과 재공유 기록을 따라갑니다.", "Trace existing copies and onward sharing after closing a link."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(

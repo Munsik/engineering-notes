@@ -28,7 +28,7 @@ sidebar:
 
 ```mermaid
 flowchart LR
-  A["사용자 질문"] --> B["질의 재작성<br/>대화 맥락 반영"]
+  A["사용자 질문"] --> B["query 재작성<br/>대화 맥락 반영"]
   B --> C["권한 필터<br/>사용자 권한으로 검색"]
   C --> D["검색<br/>06의 hybrid + rerank"]
   D --> E["고르기<br/>몇 건, 앞뒤 절, 중복 제거"]
@@ -103,7 +103,7 @@ POST lab-rl-a4b/_search
 
 [diversify retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/diversify-retriever)는 Stack 9.3부터 미리보기(Preview)로 제공됩니다. 별도 환경에서 시험하세요. dense embedding을 쓰는 `semantic_text`에서는 `query_vector` 또는 `query_vector_builder`를 지정합니다. 위 실험에서는 쓰지 않았습니다. `_source`에는 필요한 필드만 요청하세요.
 
-검색 응답에서 본문을 어디로 받는지도 확인하세요. 위 예제는 `highlight`에서 본문 조각을 읽습니다. [별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/ee45ee6eb223811174e7309b184627f8afebb492/labs/editorial-103/bucket-and-source)에서는 강조 표시 없이 `apply`가 들어간 두 절을 검색했습니다. [응답 필드](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrieve-selected-fields)를 `_source: ["section"]`으로 제한하자 두 ID는 그대로였지만 월요일까지 연장할 수 있다는 문장이 빠졌습니다. `body`를 다시 포함하자 두 회차 모두 문장이 돌아왔습니다. 이 시험은 검색 응답까지만 확인했습니다.
+검색 응답에서 본문을 어디로 받는지도 확인하세요. 위 예제는 `highlight`에서 본문 일부을 읽습니다. [별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/ee45ee6eb223811174e7309b184627f8afebb492/labs/editorial-103/bucket-and-source)에서는 강조 표시 없이 `apply`가 들어간 두 절을 검색했습니다. [응답 필드](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrieve-selected-fields)를 `_source: ["section"]`으로 제한하자 두 ID는 그대로였지만 월요일까지 연장할 수 있다는 문장이 빠졌습니다. `body`를 다시 포함하자 두 회차 모두 문장이 돌아왔습니다. 이 시험은 검색 응답까지만 확인했습니다.
 
 ## 출처와 날짜
 
@@ -130,7 +130,7 @@ Hosted 실험의 지시문은 답 끝에 문서 ID를 적도록 했습니다. �
 
 자체 관리형에서는 Enterprise 라이선스에 Agent Builder가 포함됩니다. [EIS 연결](https://www.elastic.co/docs/explore-analyze/elastic-inference/connect-self-managed-cluster-to-eis)에는 Elasticsearch 9.3 이상, Enterprise 또는 유효한 체험판 라이선스, 체험 기간이 남았거나 결제 정보를 등록한 Elastic Cloud 계정이 필요합니다. Cloud Connect로 연결한 뒤 사용할 모델을 확인하세요.
 
-[자체 관리형 구독표](https://www.elastic.co/subscriptions)와 Hosted 구독표에서 DLS는 Platinum과 Enterprise에, linear 검색기와 텍스트 유사도 재정렬, Inference API, EIS는 Enterprise에 표시됩니다. 아래의 합성 필터는 Basic에서도 실행했지만 DLS를 사용하지 않았습니다.
+[자체 관리형 구독표](https://www.elastic.co/subscriptions)와 Hosted 구독표에서 DLS는 Platinum과 Enterprise에, linear 검색기와 텍스트 유사도 reranking, Inference API, EIS는 Enterprise에 표시됩니다. 아래의 합성 필터는 Basic에서도 실행했지만 DLS를 사용하지 않았습니다.
 
 ### 실측: DLS가 걸린 두 API key로 같은 질문
 
@@ -173,16 +173,16 @@ DLS와 FLS의 설계와 성능은 [보안과 접근 통제 02](../../access/02-d
 
 ### 정해야 하는 것
 
-agent가 직접 검색 질의를 만들 때는 다음 네 가지를 정하세요.
+agent가 직접 검색 query를 만들 때는 다음 네 가지를 정하세요.
 
 - 어떤 질문에 이 도구를 쓸지 설명에 명시합니다.
 - 도구가 어느 사용자의 권한으로 검색할지 정합니다.
 - 근거를 못 찾으면 언제 재검색을 멈출지 정합니다.
-- 각 호출의 질의와 결과를 어디까지 기록할지 정합니다.
+- 각 호출의 query와 결과를 어디까지 기록할지 정합니다.
 
 ### Elastic에서는: Agent Builder의 index search tool
 
-Agent Builder의 [index search 도구](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/tools/index-search-tools)는 index pattern을 받아 자연어 질의로 검색합니다. 공식 문서는 tool이 현재 사용자나 API key의 권한으로 Elasticsearch에 요청한다고 적고 있습니다([Agent Builder permissions](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/permissions)). 실제로 그런지 같은 agent를 관리자와 DLS가 걸린 API key로 불러 확인했습니다.
+Agent Builder의 [index search 도구](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/tools/index-search-tools)는 index pattern을 받아 자연어 query로 검색합니다. 공식 문서는 tool이 현재 사용자나 API key의 권한으로 Elasticsearch에 요청한다고 적고 있습니다([Agent Builder permissions](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/permissions)). 실제로 그런지 같은 agent를 관리자와 DLS가 걸린 API key로 불러 확인했습니다.
 
 ```json
 POST kbn:/api/agent_builder/tools
@@ -215,7 +215,7 @@ Agent Builder를 쓰는 사용자 권한, 스케줄, 연결 LLM 교체 같은 �
 
 | 확인할 기록 | 다음 조치 |
 | --- | --- |
-| 원래 질문과 재작성한 질의의 차이 | 대상과 날짜가 바뀌었는지 확인 |
+| 원래 질문과 재작성한 query의 차이 | 대상과 날짜가 바뀌었는지 확인 |
 | 허용된 후보 절 ID와 순위 | 필요한 절이 없으면 검색 조건 확인 |
 | 최종 입력의 절 ID, 버전, 포함한 문장 범위 | 절 ID가 있어도 끝 문장이 잘렸는지 확인 |
 | 답변의 주장과 인용 ID | 근거 문장과 수치, 예외 대조 |

@@ -83,14 +83,14 @@ Sonnet 5와 Gemini는 사람과 일치한 건수까지 같습니다. 긴급 변�
 
 | 구성 | 검색 | 답 모델 |
 | --- | --- | --- |
-| base | 키워드 검색과 의미 검색을 결합해(`FORK`, `FUSE`) 찾은 절 10개를 `.jina-reranker-v3`로 재정렬한 뒤 상위 3개 선택 | Claude Haiku 4.5 |
-| norerank | base에서 재정렬 생략 | Claude Haiku 4.5 |
+| base | 키워드 검색과 의미 검색을 결합해(`FORK`, `FUSE`) 찾은 절 10개를 `.jina-reranker-v3`로 reranking한 뒤 상위 3개 선택 | Claude Haiku 4.5 |
+| norerank | base에서 reranking 생략 | Claude Haiku 4.5 |
 | doc | 같은 방식으로 키워드와 의미를 결합해 문서 단위로 검색하고 상위 3개 문서 전체 전달 | Claude Haiku 4.5 |
 | flash | base와 같음 | Gemini 3.1 Flash-Lite |
 
-[06편](../06-retrieval-layer/#chunking)과 [07편](../07-context-assembly/#넘길-단위)을 바탕으로 문서 전체를 주면 인용이 부정확해질 수 있다고 보고 doc을 비교에 넣었습니다. base에서 doc으로 바꾸면 검색 단위와 재정렬 여부가 함께 달라집니다. 재정렬 없이 절과 문서를 비교하려면 norerank와 doc을 보세요.
+[06편](../06-retrieval-layer/#chunking)과 [07편](../07-context-assembly/#넘길-단위)을 바탕으로 문서 전체를 주면 인용이 부정확해질 수 있다고 보고 doc을 비교에 넣었습니다. base에서 doc으로 바꾸면 검색 단위와 reranking 여부가 함께 달라집니다. reranking 없이 절과 문서를 비교하려면 norerank와 doc을 보세요.
 
-첫 워크플로에서 답변 생성과 기준 답 채점을 묶었습니다. 에이전트에 질문한 뒤 답을 기준 답과 대조해 결과를 인덱스에 저장합니다. 이때 기본 수집 파이프라인이 정해진 규칙에 따라 답을 검사합니다.
+첫 워크플로에서 답변 생성과 기준 답 채점을 묶었습니다. 에이전트에 질문한 뒤 답을 기준 답과 대조해 결과를 index에 저장합니다. 이때 기본 수집 pipeline이 정해진 규칙에 따라 답을 검사합니다.
 
 ```mermaid
 flowchart TD
@@ -150,7 +150,7 @@ flowchart TD
 
 ## 결정론적 검사는 금방 포화된다
 
-[수집 파이프라인의 Painless 스크립트](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/build.py)는 답에 `찾지 못했`이 들어가거나 `found`가 `false`이면 거절로 봅니다. 답할 수 없는 질문은 거절하면서 인용이 비어 있어야 통과합니다. 답이 있는 질문은 거절하지 않고, `relevant` 중 한 절 이상을 인용하고, `must`의 각 항목을 만족해야 합니다. 항목 안의 `|`로 나눈 표현은 하나만 있으면 됩니다.
+[수집 pipeline의 Painless 스크립트](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/build.py)는 답에 `찾지 못했`이 들어가거나 `found`가 `false`이면 거절로 봅니다. 답할 수 없는 질문은 거절하면서 인용이 비어 있어야 통과합니다. 답이 있는 질문은 거절하지 않고, `relevant` 중 한 절 이상을 인용하고, `must`의 각 항목을 만족해야 합니다. 항목 안의 `|`로 나눈 표현은 하나만 있으면 됩니다.
 
 | 구성 | 결정론적 검사, 답할 수 있는 30개 | 결정론적 검사, 답할 수 없는 6개 | Sonnet 5 정답 수 |
 | --- | --- | --- | --- |
@@ -195,7 +195,7 @@ base와 flash의 답 72개를 매뉴얼 원문과 대조해 직접 라벨을 붙
 
 표는 36개 중 정답으로 판정한 수입니다. [당시 수동 판정과의 일치 건수](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/results/ech-9.6.0.json)는 base에서 Sonnet 5가 31~33건, GPT-5.2가 30건, Gemini 3.0 Flash가 21건이었습니다. flash에서는 각각 35건, 35건, 30건이었습니다. GPT-5.2와 Gemini는 보관한 문항 ID로 다시 계산했습니다. Sonnet 5는 기준 답만 준 네 회차의 문항별 판정이 모두 남아 있지 않아 요약값을 인용했습니다.
 
-기준 답으로 채점했을 때 base와 doc의 차이는 Sonnet 5에서 가장 컸습니다. base는 32~34건, doc은 28~29건이었습니다. GPT-5.2는 29건에서 28건, Gemini는 20건에서 18건으로 줄었습니다. GPT-5.2는 재정렬을 뺀 norerank를 doc보다 낮게 평가했습니다.
+기준 답으로 채점했을 때 base와 doc의 차이는 Sonnet 5에서 가장 컸습니다. base는 32~34건, doc은 28~29건이었습니다. GPT-5.2는 29건에서 28건, Gemini는 20건에서 18건으로 줄었습니다. GPT-5.2는 reranking을 뺀 norerank를 doc보다 낮게 평가했습니다.
 
 보관한 사유 요약에 따르면 Gemini는 새 비밀번호 조건(q09)을 묻는 답에 CorpPass 인증으로 초기화하는 절차를 덧붙였다는 이유로 감점했습니다. 이 요약에는 해당 절차가 매뉴얼에 있다고 적혀 있습니다. 기준 답만 받은 채점 모델은 그 절차를 원문과 대조할 수 없었습니다.
 
@@ -236,7 +236,7 @@ q17에 관한 [기록](https://github.com/Munsik/engineering-notes/blob/89735c40
 
 [합성 문항 두 개](https://github.com/Munsik/engineering-notes/blob/a0e4978968b962c597ac4a8ae0bf5e3cc7749e0f/labs/editorial-103/latest-and-cap/rag-check.py)로 이 차이를 확인했습니다. 첫 문항의 답은 “한 명이 승인하면 됩니다”로 고정했습니다. 절 ID `rule-1`은 그대로 두고 원문만 “두 명의 승인이 필요합니다”에서 “한 명의 승인이 필요합니다”로 바꿨습니다. 두 문항 중 한 건이 통과했다는 기록은 같았지만 첫 답의 근거가 바뀌었습니다. 반대로 입력을 고정하고 두 판정만 맞바꾸면 통과 수는 여전히 한 건이고 두 문항 모두 검토 대상입니다. 두 번 실행한 결과는 같았습니다. 판정은 미리 정해 두고 비교 절차만 시험했습니다.
 
-채점기 교체를 검토할 때는 답변 실행 ID와 문항 ID별로 질문, 기준 답, 실제 답, 인용 순서와 원문, 채점 지시를 함께 보관하세요. 입력이 다르면 같은 사본으로 두 모델을 다시 실행하세요. 예전 원문을 복원할 수 없다면 새 기준으로 따로 기록합니다. 실험에 쓴 채점 기준은 다음과 같습니다.
+채점기 교체를 검토할 때는 답변 실행 ID와 문항 ID별로 질문, 기준 답, 실제 답, 인용 순서와 원문, 채점 지시를 함께 보관하세요. 입력이 다르면 같은 복사본으로 두 모델을 다시 실행하세요. 예전 원문을 복원할 수 없다면 새 기준으로 따로 기록합니다. 실험에 쓴 채점 기준은 다음과 같습니다.
 
 ```text
 1. 기준 답의 핵심 사실(숫자, 이름, 절차)이 채점할 답에 들어 있어야 합니다. 빠졌거나 틀리면 incorrect입니다.
@@ -267,11 +267,11 @@ flash에서도 GPT-5.2와 사람이 각각 34개를 통과시켰습니다. 사�
 
 반대로 수동 정답 라벨을 고정하고 질문별로 두 채점 방식을 짝지어 보면 어떨까요? base에서 기준 답만 제공했을 때와 인용 원문도 제공했을 때의 일치 건수는 GPT-5.2가 30건에서 29건으로, Gemini가 21건에서 30건으로 바뀌었습니다. flash에서는 각각 35건에서 35건, 30건에서 34건이었습니다. 원문 제공 자체의 효과를 재려면 같은 답과 채점 지시, 수동 라벨을 고정하고 원문 제공 여부만 바꿔야 합니다.
 
-인용 원문을 함께 본 세 모델은 base에서 doc으로 바꾸면 각각 8건, 4건, 3건 적게 통과시켰습니다. 재정렬을 양쪽에서 뺀 norerank와 doc을 비교하면 각각 7건, 7건, 3건 줄었습니다. doc에는 독립적인 수동 라벨이 없어 실제 오류가 그만큼 늘었는지는 확인할 수 없습니다.
+인용 원문을 함께 본 세 모델은 base에서 doc으로 바꾸면 각각 8건, 4건, 3건 적게 통과시켰습니다. reranking을 양쪽에서 뺀 norerank와 doc을 비교하면 각각 7건, 7건, 3건 줄었습니다. doc에는 독립적인 수동 라벨이 없어 실제 오류가 그만큼 늘었는지는 확인할 수 없습니다.
 
 보관한 판정 요약의 q06(계정이 잠기는 조건)은 `account-lock#1`만 인용하고 셀프 초기화 방법(`account-lock#2`)을 덧붙인 사례입니다. 독자는 인용한 절에서 초기화 방법을 확인할 수 없습니다. doc과 flash에서 찾은 절은 답 하나에 평균 0.94개였고 0개인 경우는 답할 수 없는 6개뿐이었습니다. 이 집계로 개별 답의 인용이 모두 전달됐는지 확인할 수는 없습니다.
 
-재정렬을 빼면 Sonnet 5의 근거 기준 통과 건수는 31건에서 30건으로 줄고 GPT-5.2는 30건에서 33건으로 늘었습니다. Gemini는 두 구성 모두 29건이었습니다. 이 표본에서 재정렬을 유지할지는 세 모델의 합계만으로 정하기 어렵습니다.
+reranking을 빼면 Sonnet 5의 근거 기준 통과 건수는 31건에서 30건으로 줄고 GPT-5.2는 30건에서 33건으로 늘었습니다. Gemini는 두 구성 모두 29건이었습니다. 이 표본에서 reranking을 유지할지는 세 모델의 합계만으로 정하기 어렵습니다.
 
 <span id="같은-계열-모델을-더-좋게-보는가"></span>
 
@@ -331,7 +331,7 @@ Sonnet 5의 기준 답 재채점 216회와 근거 채점 291회의 평균 입력
 채점 모델을 비교할 때는 재채점 결과를 문항별로 조회하세요. 점수를 저장하기 전에 다음 세 항목을 확인합니다.
 
 1. [실행 예시](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/run.console) 3단계는 과거 Sonnet 실행인 `jg-base-s1`, `jg-doc-s1`을 만들지 않습니다. 새로 GPT-5.2로 근거를 채점했다면 4단계와 [경보 시험](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/alert.console)의 `judge_run_id`를 각각 `base-1`에는 `gd-base-gpt`, `doc-1`에는 `gd-doc-gpt`로 바꾸세요. 새 점수는 과거 Sonnet 수치와 분리합니다.
-2. [재채점 기록](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/workflows/rejudge-grounded.yaml)의 `source_run_id`가 답의 `run_id`와 같고 `rubric`이 `grounded-v2`인지 확인하세요. 집계 쿼리는 이 둘을 검사하지 않습니다. 각 문항의 실제 커넥터를 단계 기록과 대조하세요. 한 회차에서 35건은 예정한 커넥터로, 한 건은 다른 커넥터로 채점해도 판정이 같으면 집계 점수는 그대로입니다. 커넥터 기록이 빠지거나 섞인 회차는 모델 비교에서 제외하세요.
+2. [재채점 기록](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/workflows/rejudge-grounded.yaml)의 `source_run_id`가 답의 `run_id`와 같고 `rubric`이 `grounded-v2`인지 확인하세요. 집계 query는 이 둘을 검사하지 않습니다. 각 문항의 실제 커넥터를 단계 기록과 대조하세요. 한 회차에서 35건은 예정한 커넥터로, 한 건은 다른 커넥터로 채점해도 판정이 같으면 집계 점수는 그대로입니다. 커넥터 기록이 빠지거나 섞인 회차는 모델 비교에서 제외하세요.
 3. 실행마다 구성과 답변 모델이 한 조합인지 확인하세요. 답과 판정 양쪽에 `q01`부터 `q30`, `u01`부터 `u06`까지 한 번씩 있어야 합니다. 한 문항이 두 번 들어가고 다른 문항이 빠져도 합계는 36입니다. 빠진 ID와 중복 ID를 별도로 남기고 비교를 보류하세요.
 
 이 ES\|QL 규칙은 1분마다 최근 이틀의 점수 중 가장 최신 한 건만 봅니다. 실행이나 구성별로 나누지 않습니다. `actions`가 비어 있어 외부 통지는 시험하지 않았습니다.

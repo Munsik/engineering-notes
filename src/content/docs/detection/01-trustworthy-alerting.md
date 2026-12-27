@@ -62,7 +62,7 @@ flowchart LR
 
 네 개의 custom threshold 규칙은 1분마다 호스트별 최근 1분의 평균 `latency_ms`가 200을 넘는지 확인하도록 설정했습니다. 아래 두 ES query 규칙은 데이터 누락과 실행 실패를 확인하는 별도 조건입니다.
 
-설정한 주기와 실제 실행 시각을 대조하세요. [Classic Alerting](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-alerting-production-considerations)은 반복되는 규칙 확인과 알림을 보낼 때 생기는 작업이 다릅니다. 수집 지연이 작아도 실행이 늦다면 [Task Manager](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-task-manager-scaling-considerations)의 작업 적체와 실행 지연을 확인하세요. 운영에서는 `.kibana_task_manager` index의 복제본이 최소 한 개 필요합니다.
+설정한 주기와 실제 실행 시각을 대조하세요. [Classic Alerting](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-alerting-production-considerations)은 반복되는 규칙 확인과 알림을 보낼 때 생기는 작업이 다릅니다. 수집 지연이 작아도 실행이 늦다면 [Task Manager](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-task-manager-scaling-considerations)의 작업 적체와 실행 지연을 확인하세요. 운영에서는 `.kibana_task_manager` index의 replica가 최소 한 개 필요합니다.
 
 | rule | 종류 | 다른 설정 |
 | --- | --- | --- |
@@ -130,7 +130,7 @@ host-c의 400 ms 표본으로 열린 임계값 경보는 없었습니다. rule�
 
 [문서 ID로 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-get)한 결과만으로 룰이 그 문서를 검색할 수 있었다고 판단하지 마세요. [자체 관리형 Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/07f4f57c2e2744aea50cc2f1294e35722654b701/labs/editorial-103/visibility-and-rollover) 자동 refresh를 끄고 같은 ID를 조회했습니다. GET으로는 문서가 보였지만 검색 결과는 0건이었습니다. refresh 뒤에는 검색으로도 1건을 찾았습니다. 룰의 실제 실행 시각과 같은 대상에서 해당 ID를 검색으로 처음 확인한 시각을 기록하세요. 실행 뒤에 처음 찾았다면 실행 당시에도 검색됐는지는 미확인으로 남기세요.
 
-- [`event.ingested`](https://www.elastic.co/docs/reference/ecs/ecs-event)와 `@timestamp`가 모두 있으면 중앙 저장소 도착까지의 지연을 계산합니다. 아래 쿼리는 최근 한 시간에 발생해 이미 검색되는 문서만 셉니다. 정확히 한 시간 전은 제외하고 현재 시각은 포함합니다. 미도착 문서와 `event.ingested` 누락은 분모에서 빠집니다. 종료 시각을 빼면 시계가 앞서서 미래로 기록된 이벤트까지 들어옵니다.
+- [`event.ingested`](https://www.elastic.co/docs/reference/ecs/ecs-event)와 `@timestamp`가 모두 있으면 중앙 저장소 도착까지의 지연을 계산합니다. 아래 query는 최근 한 시간에 발생해 이미 검색되는 문서만 셉니다. 정확히 한 시간 전은 제외하고 현재 시각은 포함합니다. 미도착 문서와 `event.ingested` 누락은 분모에서 빠집니다. 종료 시각을 빼면 시계가 앞서서 미래로 기록된 이벤트까지 들어옵니다.
 
 ```sql
 FROM logs-*
@@ -147,7 +147,7 @@ FROM logs-*
 
 [Elasticsearch 9.6.0에서 두 번](https://github.com/Munsik/engineering-notes/tree/92c332d5ee3831033e163d797d6347004583e1fa/labs/editorial-103/windows-and-turns) 합성 문서 60건을 조회했습니다. 0초부터 59초까지 매초 한 건씩 발생하고 50초 뒤부터 검색할 수 있다고 가정했습니다. 두 시각을 정수 필드에 넣고, 0·60·120·180초에 검색 가능한 문서 중 발생 시각이 조회 시작보다 늦고 종료 시각 이하인 문서만 골랐습니다.
 
-두 회차 모두 조회 폭이 55초일 때 6~10초에 발생한 5건만 잡혔습니다. 폭만 111초로 늘리면 60건을 모두 찾지만, 10초에 발생한 문서는 60초와 120초에 모두 잡혀 합계가 61건입니다. 실제로 실행한 것은 검색 쿼리입니다. 통지가 두 번 갔는지는 룰 실행과 수신 기록을 대조해야 합니다.
+두 회차 모두 조회 폭이 55초일 때 6~10초에 발생한 5건만 잡혔습니다. 폭만 111초로 늘리면 60건을 모두 찾지만, 10초에 발생한 문서는 60초와 120초에 모두 잡혀 합계가 61건입니다. 실제로 실행한 것은 검색 query입니다. 통지가 두 번 갔는지는 룰 실행과 수신 기록을 대조해야 합니다.
 
 ## 튐과 반복
 
@@ -228,7 +228,7 @@ error calling webhook, request failed: [ENOTFOUND] getaddrinfo ENOTFOUND lab-unr
 
 07:19부터 08:10 UTC까지 `lab-es-gap-host-b`의 실행 성공은 34건, Webhook 실행 실패는 6건이었습니다. 저장된 집계에는 개별 실행을 연결할 키가 없습니다. 몇 건이 재시도였는지, 어느 알림이 도착하지 않았는지는 이 합계만으로 판정할 수 없습니다.
 
-한 사건을 메일과 Webhook 양쪽으로 보내야 한다면 수신 기록 두 건이면 충분할까요? [자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/e67fbe457b3685ec73444ee441538ada60b309d6/labs/editorial-103/identity-and-receipts) 합성 수신 기록을 조회했습니다. 사건 X에 경로별 한 건씩 넣은 사본과 메일만 두 건 넣은 사본은 모두 합계가 두 건입니다. 후자에서는 Webhook 수신을 확인할 수 없습니다. 여기에 Webhook 기록 한 건을 더한 사본은 세 건이지만 두 경로 모두 수신이 확인됩니다. 메일이 두 번 기록된 이유는 별도로 조사하세요. 실제 통지를 보내거나 과거 실패를 재현한 시험은 아닙니다.
+한 사건을 메일과 Webhook 양쪽으로 보내야 한다면 수신 기록 두 건이면 충분할까요? [자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/e67fbe457b3685ec73444ee441538ada60b309d6/labs/editorial-103/identity-and-receipts) 합성 수신 기록을 조회했습니다. 사건 X에 경로별 한 건씩 넣은 복사본과 메일만 두 건 넣은 복사본은 모두 합계가 두 건입니다. 후자에서는 Webhook 수신을 확인할 수 없습니다. 여기에 Webhook 기록 한 건을 더한 복사본은 세 건이지만 두 경로 모두 수신이 확인됩니다. 메일이 두 번 기록된 이유는 별도로 조사하세요. 실제 통지를 보내거나 과거 실패를 재현한 시험은 아닙니다.
 
 ### 감시 rule과 heartbeat
 

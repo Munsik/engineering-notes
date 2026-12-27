@@ -26,9 +26,9 @@ Elasticsearch와 Kibana 9.x를 다룹니다. 2026년 12월 27일에 독립된 �
 
 ## 준비
 
-- 격리된 실습 환경의 Kibana Dev Tools Console에서 실행하세요. [데이터 피드 생성](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)에는 클러스터의 `manage_ml`과 샘플 인덱스의 `read` 권한이 필요합니다.
+- 격리된 실습 환경의 Kibana Dev Tools Console에서 실행하세요. [datafeed 생성](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)에는 클러스터의 `manage_ml`과 샘플 index의 `read` 권한이 필요합니다.
 - Kibana에서 [샘플 Web logs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)(`kibana_sample_data_logs`)를 추가하세요. 비교가 끝날 때까지 [처음 설치한 샘플](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)을 유지하세요. 설치 날짜에 따라 로그 시각이 달라집니다.
-- 샘플에는 미래 시각의 로그도 있습니다. 데이터 피드를 시작할 때 No end time 대신 `end`로 종료 시각을 지정하세요.
+- 샘플에는 미래 시각의 로그도 있습니다. datafeed를 시작할 때 No end time 대신 `end`로 종료 시각을 지정하세요.
 - 먼저 Kibana 샘플 작업 3개를 만드세요(Lab 1). 같은 항목을 작업 하나로 분석한 뒤(Lab 2) 결과를 비교하세요(Lab 3).
 - 이 페이지의 Dev Tools 요청은 저장소의 [`labs/anomaly-detection/hands-on-lab.console`](https://github.com/Munsik/engineering-notes/blob/7e891b7f7c49af5a90a7c1d4f83722a606544981/labs/anomaly-detection/hands-on-lab.console)에 순서대로 모아 두었습니다. 요청을 하나씩 실행하세요. Lab 2의 종료 시각과 Lab 5의 점검 일정은 아래 설명에 맞춰 바꾸세요.
 
@@ -52,21 +52,21 @@ GET kibana_sample_data_logs/_search
 }
 ```
 
-이 집계의 `min_t`와 `max_t`는 인덱스 전체에서 구합니다. Lab 2의 데이터 피드는 `event.dataset`이 `sample_web_logs`인 문서만 읽습니다. 처리 건수를 비교할 때는 원본에도 같은 필터와 시간 범위를 적용하세요. cardinality 값은 Lab 2에서 메모리를 가늠할 때 씁니다.
+이 집계의 `min_t`와 `max_t`는 index 전체에서 구합니다. Lab 2의 datafeed는 `event.dataset`이 `sample_web_logs`인 문서만 읽습니다. 처리 건수를 비교할 때는 원본에도 같은 필터와 시간 범위를 적용하세요. cardinality 값은 Lab 2에서 메모리를 가늠할 때 씁니다.
 
-두 환경에서 필터에 맞는 문서는 각각 14,074건이었습니다. 전체 인덱스에서 약 61일 동안 응답 코드 3종, 클라이언트 IP 1,001개, URL 448개가 나왔습니다.
+두 환경에서 필터에 맞는 문서는 각각 14,074건이었습니다. 전체 index에서 약 61일 동안 응답 코드 3종, 클라이언트 IP 1,001개, URL 448개가 나왔습니다.
 
 [실험 코드](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/run.py)는 이전 설치 시각에 맞춰 격리된 샘플의 `@timestamp`를 14일 앞당겼습니다. 원본에서 `timestamp`를 읽으려던 첫 요청은 HTTP 400으로 중단됐습니다. `@timestamp`를 읽고 숫자와 문자열을 구분하도록 고친 뒤 새 환경 두 곳에서 처음부터 반복했습니다. 직접 실습할 때는 날짜를 옮기지 말고 자신의 `min_t`와 `max_t`를 쓰세요. 요청과 응답은 두 곳에 남아 있습니다([환경 1](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run1/requests.json) · [환경 2](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run2/requests.json)).
 
 ## Lab 1. Kibana 샘플 job 3개 만들기
 
 1. Machine Learning에서 새 작업을 만들고 데이터 뷰 `kibana_sample_data_logs`를 선택하세요.
-2. 미리 구성된 작업에서 Kibana sample data web logs를 고르세요. 작업을 만들 때 분석 기간을 Lab 2와 맞출 수 있도록 데이터 피드의 자동 시작 여부를 확인하세요.
+2. 미리 구성된 작업에서 Kibana sample data web logs를 고르세요. 작업을 만들 때 분석 기간을 Lab 2와 맞출 수 있도록 datafeed의 자동 시작 여부를 확인하세요.
    - `low_request_rate`: `low_count`
    - `response_code_rates`: `count`, partition `response.keyword`
    - `url_scanning`: `high_distinct_count` over `clientip`
    - 작업 3개 모두 1시간 단위로 분석합니다.
-3. 작업 세 개와 피드 세 개를 확인하세요. `url_scanning`은 IP별로 서로 다른 `url.keyword`를 셉니다. 데이터 피드를 아직 시작하지 않았다면 Lab 2에서 구한 시작·종료 시각으로 세 작업을 열고 피드를 실행하세요.
+3. 작업 세 개와 피드 세 개를 확인하세요. `url_scanning`은 IP별로 서로 다른 `url.keyword`를 셉니다. datafeed를 아직 시작하지 않았다면 Lab 2에서 구한 시작·종료 시각으로 세 작업을 열고 피드를 실행하세요.
 
 두 환경에서는 Kibana 샘플 모듈로 작업을 만들었습니다([환경 1](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run1/e4-sample-jobs.json) · [환경 2](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run2/e4-sample-jobs.json)). `low_request_rate`만 `summary_count_field_name: doc_count`를 써서 집계된 1,216행을 처리했습니다. 나머지 둘은 각각 14,074건을 처리했습니다.
 
@@ -75,7 +75,7 @@ GET kibana_sample_data_logs/_search
 작업 하나에서 탐지기 3개로 같은 로그를 분석합니다.
 첫 번째 탐지기는 응답 코드별로 기준을 따로 잡습니다(`partition`). 두 번째는 각 클라이언트 IP를 전체 집단과 비교하고(`over`), 세 번째는 전체 요청 수의 감소를 살핍니다.
 
-먼저 [모델 메모리 추정 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-estimate-model-memory)에 넣을 값을 구합니다. Lab 0에 데이터 피드와 같은 필터를 적용한 뒤 응답 코드와 IP의 전체 기간 고유 개수를 각각 `<codes>`와 `<ips>`에 넣으세요.
+먼저 [모델 메모리 추정 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-estimate-model-memory)에 넣을 값을 구합니다. Lab 0에 datafeed와 같은 필터를 적용한 뒤 응답 코드와 IP의 전체 기간 고유 개수를 각각 `<codes>`와 `<ips>`에 넣으세요.
 두 필드는 모두 influencer이기도 합니다. 같은 데이터를 UTC 기준 1시간씩 나눠 각 시간대의 고유 개수를 구하고, 필드마다 가장 큰 값을 `<hourly_codes>`와 `<hourly_ips>`에 넣으세요. [cardinality 집계](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-cardinality-aggregation)는 근삿값을 반환합니다.
 
 ```json
@@ -95,9 +95,9 @@ POST _ml/anomaly_detectors/_estimate_model_memory
 }
 ```
 
-두 환경에서 응답 코드와 IP의 전체 고유값 수는 각각 3과 1,001, 시간당 최대는 3과 41이었습니다. 추정값은 `16mb`였습니다. 아래의 `64mb`는 이 실습에 지정한 한도입니다. 자신의 추정값과 노드 여유를 확인한 뒤 작업과 데이터 피드를 만드세요.
+두 환경에서 응답 코드와 IP의 전체 고유값 수는 각각 3과 1,001, 시간당 최대는 3과 41이었습니다. 추정값은 `16mb`였습니다. 아래의 `64mb`는 이 실습에 지정한 한도입니다. 자신의 추정값과 노드 여유를 확인한 뒤 작업과 datafeed를 만드세요.
 
-[데이터 피드 시작 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed)는 `start`를 포함하고 `end`를 제외합니다. Lab 0에서 얻은 밀리초 정수로 아래 두 자리를 채우세요. 시작은 `min_t.value`이고 종료는 `max_t.value`에 1밀리초를 더한 값입니다. 마지막 로그와 시각이 같은 문서를 모두 포함하려는 것입니다.
+[datafeed 시작 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed)는 `start`를 포함하고 `end`를 제외합니다. Lab 0에서 얻은 밀리초 정수로 아래 두 자리를 채우세요. 시작은 `min_t.value`이고 종료는 `max_t.value`에 1밀리초를 더한 값입니다. 마지막 로그와 시각이 같은 문서를 모두 포함하려는 것입니다.
 
 ```json
 PUT _ml/anomaly_detectors/lab-weblogs-advanced
@@ -135,7 +135,7 @@ POST _ml/datafeeds/datafeed-lab-weblogs-advanced/_start
 { "start": "<min_t.value>", "end": "<max_t.value + 1>" }
 ```
 
-데이터 피드가 멈추고 작업이 닫히면 세 샘플 작업과 같은 시간대의 결과를 비교하세요. `low_request_rate`는 집계값을 받으므로 처리한 입력 행 수를 원본 로그 수와 바로 대조할 수 없습니다.
+datafeed가 멈추고 작업이 닫히면 세 샘플 작업과 같은 시간대의 결과를 비교하세요. `low_request_rate`는 집계값을 받으므로 처리한 입력 행 수를 원본 로그 수와 바로 대조할 수 없습니다.
 
 :::tip[추정값과 실제 사용량]
 두 환경 모두 작업이 닫힌 뒤 [작업 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats)에 처리 건수 14,074, 메모리 상태 `ok`가 표시됐습니다. `model_bytes`와 `peak_model_bytes`가 모두 25,034,752바이트였고 표시 한도는 67,108,864바이트였습니다([환경 1](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run1/e2-lab2.json) · [환경 2](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run2/e2-lab2.json)). 추정값은 실제 최고치보다 작았습니다. 종료 시점만으로 실행 중 상태 변화를 알 수는 없습니다.
@@ -189,7 +189,7 @@ Lab 4와 5에서 레코드가 사라졌는지 확인하려면 [레코드 조회]
 
 Lab 3에서 조사할 레코드마다 시각·탐지기·대상을 기록하세요. 어느 레코드가 빠질지 먼저 예측하세요. 탐지기 0에서 실제 요청 수가 20건이면 아래 룰에 걸릴까요?
 
-룰 하나를 시험할 때마다 Lab 2의 설정으로 새 작업과 데이터 피드를 만드세요. ID와 결과 인덱스를 바꾸고 캘린더가 연결되지 않았는지 확인하세요. 아직 작업을 열거나 데이터 피드를 시작하지 마세요. 아래 예시에서 중지와 닫기 요청은 건너뛰고 `_update`와 `_open`에 새 작업 ID를 쓰세요. `_update`의 `detectors` 배열에는 시험할 탐지기 하나만 남기세요.
+룰 하나를 시험할 때마다 Lab 2의 설정으로 새 작업과 datafeed를 만드세요. ID와 결과 index를 바꾸고 캘린더가 연결되지 않았는지 확인하세요. 아직 작업을 열거나 datafeed를 시작하지 마세요. 아래 예시에서 중지와 닫기 요청은 건너뛰고 `_update`와 `_open`에 새 작업 ID를 쓰세요. `_update`의 `detectors` 배열에는 시험할 탐지기 하나만 남기세요.
 
 ```json
 # 원래 그런 줄 아는 client를 filter list로 등록
@@ -218,13 +218,13 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_open
 ```
 
 작업의 탐지기 설정에서 시험할 탐지기에만 맞춤 룰이 있는지 확인하세요([05장](../05-noise-and-exceptions/#custom-rule) 참고).
-[규칙의 동작](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)을 확인하세요. 위의 `skip_result`만 쓰면 해당 결과는 생략하지만 모델은 계속 갱신합니다. 같은 시간 범위로 데이터 피드를 시작해 Lab 3의 결과와 대조하세요. 탐지기 0의 조건은 20건 미만입니다. 정확히 20건이면 이 룰로는 결과를 생략하지 않습니다. 그래도 모델이 이상을 감지해야 레코드가 생깁니다.
+[규칙의 동작](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)을 확인하세요. 위의 `skip_result`만 쓰면 해당 결과는 생략하지만 모델은 계속 갱신합니다. 같은 시간 범위로 datafeed를 시작해 Lab 3의 결과와 대조하세요. 탐지기 0의 조건은 20건 미만입니다. 정확히 20건이면 이 룰로는 결과를 생략하지 않습니다. 그래도 모델이 이상을 감지해야 레코드가 생깁니다.
 
 ## Lab 5. Calendar
 
-캘린더의 영향만 보려면 Lab 2의 맞춤 룰 없는 설정으로 돌아가세요. 새 작업과 데이터 피드를 만들고 ID와 결과 인덱스를 바꾸세요. Lab 4의 룰을 함께 켜면 결과가 바뀌어도 어느 예외 때문인지 판정할 수 없습니다.
+캘린더의 영향만 보려면 Lab 2의 맞춤 룰 없는 설정으로 돌아가세요. 새 작업과 datafeed를 만들고 ID와 결과 index를 바꾸세요. Lab 4의 룰을 함께 켜면 결과가 바뀌어도 어느 예외 때문인지 판정할 수 없습니다.
 
-아래 12월 1일은 예시입니다. 9.6.0 재시험 로그는 12월 6일부터여서 예시 날짜와 겹치지 않습니다. 두 UTC 시각을 Lab 3에서 고른 구간에 맞추고 `<calendar-test-job-id>`에 새 작업 ID를 넣으세요. 일정을 먼저 등록한 뒤 작업을 열고 데이터 피드를 시작하세요.
+아래 12월 1일은 예시입니다. 9.6.0 재시험 로그는 12월 6일부터여서 예시 날짜와 겹치지 않습니다. 두 UTC 시각을 Lab 3에서 고른 구간에 맞추고 `<calendar-test-job-id>`에 새 작업 ID를 넣으세요. 일정을 먼저 등록한 뒤 작업을 열고 datafeed를 시작하세요.
 
 ```json
 PUT _ml/calendars/lab-maintenance
@@ -266,11 +266,11 @@ GET _ml/calendars/lab-maintenance/events
 1. [알림 규칙 설정](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)에 따라 Stack Management → Rules에서 Anomaly detection을 고르세요. 대상은 `lab-weblogs-advanced`, Result type은 Bucket, Severity는 75로 시작하세요.
 2. Check interval을 버킷 길이와 같은 1시간으로, Alert delay를 2로 설정하세요. Flapping Detection을 켜고 Test를 눌러 선택한 기간의 예상 경보 건수를 확인하세요.
 3. Result type이 Record인 규칙을 하나 더 만드세요. Anomaly filter(KQL)에 `partition_field_value: "404"`를 넣고 응답 코드가 404인 레코드만 남는지 확인하세요.
-4. Anomaly detection jobs health rule은 이번 실습 작업만 대상으로 지정하세요. Index 커넥터를 시험한다면 전용 인덱스에 쓰고, 실행 기록과 해당 인덱스의 문서를 대조하세요.
+4. Anomaly detection jobs health rule은 이번 실습 작업만 대상으로 지정하세요. Index 커넥터를 시험한다면 전용 index에 쓰고, 실행 기록과 해당 index의 문서를 대조하세요.
 
 Lab 4와 Lab 5의 통지 내역을 비교할 때는 각각의 시험 작업을 지정하세요. 같은 유형의 알림 규칙끼리 조건과 수신처를 맞추세요. Bucket과 Record를 서로 비교하면 예외 외에 경보 기준도 달라집니다.
 
-규칙 설정 화면에 데이터 피드가 멈췄다는 경고가 보여도 상태 경보가 발생했다고 단정할 수 없습니다. “Datafeed is not started” 상태 검사는 작업이 열려 있는데 데이터 피드가 실행되지 않을 때 해당합니다. 작업 상태와 과거 분석의 종료 시각을 확인하세요([06장](../06-operations/#anomaly-detection-rule)). Test의 예상 건수만으로 실제 발송 여부를 알 수 없습니다. 규칙 실행 내역과 수신 기록이 없으면 통지 결과는 미확인으로 남기세요.
+규칙 설정 화면에 datafeed가 멈췄다는 경고가 보여도 상태 경보가 발생했다고 단정할 수 없습니다. “Datafeed is not started” 상태 검사는 작업이 열려 있는데 datafeed가 실행되지 않을 때 해당합니다. 작업 상태와 과거 분석의 종료 시각을 확인하세요([06장](../06-operations/#anomaly-detection-rule)). Test의 예상 건수만으로 실제 발송 여부를 알 수 없습니다. 규칙 실행 내역과 수신 기록이 없으면 통지 결과는 미확인으로 남기세요.
 
 ## Lab 7. Forecast 확인
 
@@ -327,7 +327,7 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_reset
 
 ## 고정한 Web logs로 예측과 복원 반복하기
 
-[별도 재생](https://github.com/Munsik/engineering-notes/tree/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local)에서는 각 환경에 통합 작업 `e-advanced`를 만들었습니다. 탐지기는 Lab 2와 같고, 데이터 피드는 첫 로그 1밀리초 전부터 마지막 로그 1시간 뒤까지였습니다. Lab 2의 마지막 로그 1밀리초 뒤 종료와 구분하세요. 두 환경에서 각각 14,074건을 처리했습니다([환경 1](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run1/e1-replay.json) · [환경 2](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run2/e1-replay.json)).
+[별도 재생](https://github.com/Munsik/engineering-notes/tree/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local)에서는 각 환경에 통합 작업 `e-advanced`를 만들었습니다. 탐지기는 Lab 2와 같고, datafeed는 첫 로그 1밀리초 전부터 마지막 로그 1시간 뒤까지였습니다. Lab 2의 마지막 로그 1밀리초 뒤 종료와 구분하세요. 두 환경에서 각각 14,074건을 처리했습니다([환경 1](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run1/e1-replay.json) · [환경 2](https://github.com/Munsik/engineering-notes/blob/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local/results/run2/e1-replay.json)).
 
 | 확인 항목 | 환경 1 | 환경 2 |
 | --- | ---: | ---: |

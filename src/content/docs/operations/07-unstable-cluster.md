@@ -20,7 +20,7 @@ sidebar:
 
 ## 통계보다 로그를 본다
 
-[현재 마스터](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-master)와 [노드별 역할과 가동 시간](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes)을 확인합니다. [상태 보고서](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report)에서 마스터의 안정성을 살피고 [클러스터 상태](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health)에서 샤드 할당 상태를 확인하세요. [조회 예제](https://github.com/Munsik/engineering-notes/blob/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/unstable-cluster.console) 중 아래 네 요청에는 클러스터 모니터링 권한(`monitor`)이 필요합니다.
+[현재 마스터](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-master)와 [노드별 역할과 가동 시간](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes)을 확인합니다. [상태 보고서](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report)에서 마스터의 안정성을 살피고 [클러스터 상태](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health)에서 shard 할당 상태를 확인하세요. [조회 예제](https://github.com/Munsik/engineering-notes/blob/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/unstable-cluster.console) 중 아래 네 요청에는 클러스터 모니터링 권한(`monitor`)이 필요합니다.
 
 ```console
 GET _cat/master?v&h=node
@@ -77,15 +77,15 @@ flowchart TD
 
 ## cluster state가 클 때
 
-[클러스터 상태](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/cluster-state-overview)에는 인덱스 매핑과 샤드 배치 정보가 들어갑니다. 보통 바뀐 부분을 전송합니다. [대기 작업](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-pending-tasks)에 `put-mapping`이 쌓이면 [클러스터 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-stats)에서 필드 수의 추세를 보고 [필드 기능 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-field-caps)로 대상 인덱스에 어떤 필드가 생겼는지 확인합니다. [설정 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings)에서 읽은 기본값과 실제 적용한 값도 구분하세요.
+[클러스터 상태](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/cluster-state-overview)에는 index mapping과 shard 배치 정보가 들어갑니다. 보통 바뀐 부분을 전송합니다. [대기 작업](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-pending-tasks)에 `put-mapping`이 쌓이면 [클러스터 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-stats)에서 필드 수의 추세를 보고 [필드 기능 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-field-caps)로 대상 index에 어떤 필드가 생겼는지 확인합니다. [설정 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings)에서 읽은 기본값과 실제 적용한 값도 구분하세요.
 
-조회 예제의 `_field_caps`에는 대상 인덱스 권한도 필요합니다. 권한을 확인할 때는 API 문서의 `view_index_metadata`와 `read` 항목을 보세요. 설정 조회 예제의 `filter_path`는 `defaults` 일부만 남깁니다. 이 응답만으로 모든 노드에 같은 설정이 적용됐다고 판단할 수 없습니다. 운영 환경에서는 명시적으로 지정한 클러스터 설정과 노드별 설정도 대조하세요.
+조회 예제의 `_field_caps`에는 대상 index 권한도 필요합니다. 권한을 확인할 때는 API 문서의 `view_index_metadata`와 `read` 항목을 보세요. 설정 조회 예제의 `filter_path`는 `defaults` 일부만 남깁니다. 이 응답만으로 모든 노드에 같은 설정이 적용됐다고 판단할 수 없습니다. 운영 환경에서는 명시적으로 지정한 클러스터 설정과 노드별 설정도 대조하세요.
 
-[매핑이 급증](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion)하면 값이 달라질 때마다 새 키가 생기는지 확인하세요. [기본 한도 1,000개](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)에는 객체 매핑과 별칭도 포함됩니다. 키를 예측하기 힘들면 [`flattened`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened)로 객체를 한 필드로 매핑할 수 있습니다. 하위 값은 키워드처럼 색인하므로 숫자 범위 검색이 필요하면 별도 숫자 필드를 검토하세요.
+[mapping이 급증](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion)하면 값이 달라질 때마다 새 키가 생기는지 확인하세요. [기본 한도 1,000개](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)에는 객체 mapping과 별칭도 포함됩니다. 키를 예측하기 힘들면 [`flattened`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened)로 객체를 한 필드로 mapping할 수 있습니다. 하위 값은 키워드처럼 색인하므로 숫자 범위 검색이 필요하면 별도 숫자 필드를 검토하세요.
 
 ### 문서를 받았는데 필드 검색이 안 되는 경우
 
-2026년 12월 20일 [두 노드 실험](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left)에서 노드를 멈추기 전에 필드 검색을 따로 확인했습니다. 각 회차에 인덱스 두 개를 만들고 기본 샤드 한 개씩을 `lead`에 배치했습니다. 복제본은 두지 않았습니다. `seq`를 미리 매핑하고 필드 한도를 1로 정한 뒤 `index.mapping.total_fields.ignore_dynamic_beyond_limit`만 다르게 설정했습니다. 두 인덱스에 같은 문서 `{"seq":1,"extra":42}`를 보냈습니다.
+2026년 12월 20일 [두 노드 실험](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left)에서 노드를 멈추기 전에 필드 검색을 따로 확인했습니다. 각 회차에 index 두 개를 만들고 primary shard 한 개씩을 `lead`에 배치했습니다. replica는 두지 않았습니다. `seq`를 미리 매핑하고 필드 한도를 1로 정한 뒤 `index.mapping.total_fields.ignore_dynamic_beyond_limit`만 다르게 설정했습니다. 두 index에 같은 문서 `{"seq":1,"extra":42}`를 보냈습니다.
 
 정식 두 회차에서는 `false`일 때 한도 초과로 문서가 거절되고, `true`일 때 문서는 저장돼도 새 필드는 검색되지 않을 것으로 예상했습니다. 두 회차의 결과는 같았습니다.
 
@@ -112,11 +112,11 @@ HTTP 400의 오류 유형은 `document_parsing_exception`이었고 원인에 필
 | `paired` 조회 성공 | 28/28 | 28/28 |
 | 재연결 후 세 노드와 green을 처음 관측 | 0.422초 | 0.863초 |
 
-[과거 원본](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/partition.json)에서 분리 중 회차별로 각 인덱스를 28번씩 읽었습니다. 시간 초과를 포함하고 분리 전과 재연결 뒤의 조회는 제외했습니다. `single`은 매회 시간 초과 26번, HTTP 502 한 번, 503 한 번 순이었습니다. HTTP 200 비율은 두 회차 모두 `single`이 0%, `paired`가 100%였습니다.
+[과거 원본](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/partition.json)에서 분리 중 회차별로 각 index를 28번씩 읽었습니다. 시간 초과를 포함하고 분리 전과 재연결 뒤의 조회는 제외했습니다. `single`은 매회 시간 초과 26번, HTTP 502 한 번, 503 한 번 순이었습니다. HTTP 200 비율은 두 회차 모두 `single`이 0%, `paired`가 100%였습니다.
 
 처음 27번은 상태 확인에서 green을 본 뒤 `single` 조회가 실패했습니다. 조회가 실패한 순간에도 여전히 green이었는지는 알 수 없습니다. 당시 마스터의 이탈 로그나 502 응답 본문이 없어 해당 이탈 사유와 502의 원인도 확정할 수 없습니다.
 
-시간은 네트워크 명령이 끝난 뒤 해당 상태를 처음 확인할 때까지입니다. 중간 조회와 대기를 포함하며 두 회차 차이는 분리 후 0.354초, 재연결 후 0.441초였습니다. 이 한 문서의 결과를 사용자 전체에 적용하지 말고 다른 샤드의 조회와 실제 사용자 요청을 확인하세요.
+시간은 네트워크 명령이 끝난 뒤 해당 상태를 처음 확인할 때까지입니다. 중간 조회와 대기를 포함하며 두 회차 차이는 분리 후 0.354초, 재연결 후 0.441초였습니다. 이 한 문서의 결과를 사용자 전체에 적용하지 말고 다른 shard의 조회와 실제 사용자 요청을 확인하세요.
 
 ## 프로세스가 멈춘 경우와 다시 시작한 경우
 
@@ -124,7 +124,7 @@ HTTP 400의 오류 유형은 `document_parsing_exception`이었고 원인에 필
 
 첫 예비 결과가 나온 뒤 정식 두 회차의 비교 기준을 정했습니다. `peer`를 일시 정지하면 확인 요청이 세 번 시간 초과되고, 재개 후 합류 기록에는 재시작 표시가 없어야 합니다. 그다음 강제 종료하면 `disconnected`가, 다시 시작하면 `joining after restart`가 있어야 합니다. 각 조치에서 한 노드로 줄었다가 두 노드와 green으로 돌아오는지도 확인했습니다.
 
-각 회차에서 같은 노드 ID로 `peer`의 이탈 두 건과 재합류 두 건을 연결했습니다. 회차가 바뀌면 노드 ID도 달라졌습니다. 두 회차 모두 조치할 때마다 노드 수가 2대에서 1대로 줄었다가 다시 2대로 돌아왔습니다. 한 대만 남았을 때도 상태는 green이었습니다. 시험 인덱스의 기본 샤드는 모두 `lead`에 있었고 복제본은 없었습니다.
+각 회차에서 같은 노드 ID로 `peer`의 이탈 두 건과 재합류 두 건을 연결했습니다. 회차가 바뀌면 노드 ID도 달라졌습니다. 두 회차 모두 조치할 때마다 노드 수가 2대에서 1대로 줄었다가 다시 2대로 돌아왔습니다. 한 대만 남았을 때도 상태는 green이었습니다. 시험 index의 primary shard는 모두 `lead`에 있었고 replica는 없었습니다.
 
 | 두 회차의 관측 | 일시 정지 후 재개 | 강제 종료 후 재시작 |
 | --- | --- | --- |
@@ -137,7 +137,7 @@ HTTP 400의 오류 유형은 `document_parsing_exception`이었고 원인에 필
 
 두 회차 모두 예상한 이탈과 재합류 기록이 남았습니다. 일시 정지만으로도 확인 요청이 시간 안에 끝나지 않았고, 네트워크를 분리하지 않아도 프로세스가 종료되자 연결이 끊겼습니다. 선출된 마스터의 상실은 시험하지 않았고, 두 회차의 이탈 기록에 `lagging`은 없었습니다.
 
-장애 대응을 마치기 전에 [조회에서 빠진 문서](../10-incident-runbook/#녹색으로-돌아온-뒤에도-문서가-한-건인-이유)를 확인하세요. 앞의 단일 문서 조회와 달리 이 절차는 검색에서 실패한 샤드와 누락된 문서 ID를 대조합니다.
+장애 대응을 마치기 전에 [조회에서 빠진 문서](../10-incident-runbook/#녹색으로-돌아온-뒤에도-문서가-한-건인-이유)를 확인하세요. 앞의 단일 문서 조회와 달리 이 절차는 검색에서 실패한 shard와 누락된 문서 ID를 대조합니다.
 
 [핵심 판단](#key-takeaway)
 

@@ -143,7 +143,7 @@ POST kbn:/s/notes-96/api/agent_builder/tools
 
 [공식 예제의 주의사항](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts)은 `execute_tool`의 Error를 매개변수·스키마 검증 오류로 한정하지만, 문서는 이 주의사항을 Stack 9.5에 적용되는 내용으로 표시합니다. 9.6.0 실험 요약에는 없는 index를 조회한 두 건에 `tool_error`가 기록됐고, 문자열 인자 두 건에는 tool span이 없었습니다. 9.6에서 어떤 오류에 Error가 기록되는지는 문서에서 확인하지 못했고, 당시 개별 span도 다시 열 수 없습니다. 같은 오류가 항상 같은 단계에 남는다고 가정하지 마세요.
 
-다음 쿼리는 대화별 오류 수도 계산하지만 마지막 줄에서 **토큰 합계만** 비교합니다. [규칙 밖에서 실행할 때](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts)는 Kibana 시간 선택기나 `@timestamp` 조건으로 조회 기간을 맞추세요.
+다음 query는 대화별 오류 수도 계산하지만 마지막 줄에서 **토큰 합계만** 비교합니다. [규칙 밖에서 실행할 때](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts)는 Kibana 시간 선택기나 `@timestamp` 조건으로 조회 기간을 맞추세요.
 
 ```esql
 FROM traces-agent_builder.otel-notes-96
@@ -158,7 +158,7 @@ FROM traces-agent_builder.otel-notes-96
 
 ### 토큰 수가 한쪽만 기록됐다면
 
-임계값을 낮추기 전에 입력과 출력 토큰 수가 모두 기록된 chat span이 몇 건인지 확인하세요. 위 규칙은 호출마다 입력과 출력을 더한 뒤 합산합니다. 출력이 [`NULL`](https://www.elastic.co/docs/reference/query-languages/esql/esql-null-values)이면 그 호출의 입력까지 합계에서 빠집니다. 앞서 사용한 진단 쿼리는 입력과 출력을 따로 합산합니다.
+임계값을 낮추기 전에 입력과 출력 토큰 수가 모두 기록된 chat span이 몇 건인지 확인하세요. 위 규칙은 호출마다 입력과 출력을 더한 뒤 합산합니다. 출력이 [`NULL`](https://www.elastic.co/docs/reference/query-languages/esql/esql-null-values)이면 그 호출의 입력까지 합계에서 빠집니다. 앞서 사용한 진단 query는 입력과 출력을 따로 합산합니다.
 
 한 대화에 속한 합성 호출 두 건으로 [Elasticsearch 9.6.0 Trial에서 두 계산식을 두 번씩 비교했습니다](https://github.com/Munsik/engineering-notes/blob/5d2d67519cfddb1da47e4d76d30069eb37827629/labs/editorial-103/policies-and-tokens/tokens.py). 첫 호출은 입력 60,000토큰과 출력 10,000토큰, 둘째 호출은 입력 40,000토큰입니다. 둘째 호출의 출력이 빠지자 규칙의 합계는 70,000토큰이었습니다. 입력과 출력을 따로 합산하면 기록된 값만으로도 110,000토큰으로 100,000토큰을 넘었습니다. 둘째 출력을 0으로 기록하면 두 합계가 모두 110,000토큰, 1로 기록하면 모두 110,001토큰이었습니다.
 

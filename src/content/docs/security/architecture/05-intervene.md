@@ -122,7 +122,7 @@ flowchart TD
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/2c5b7fb8ecc5049b3fe38c443634c3a9134ee47a/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/20-intervene/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/20-intervene/run2/observations.csv)
 
-2026년 12월 27일에는 별도의 로컬 SQLite 원장으로 두 회차를 실행했습니다. 회차마다 단계 미확인 등을 본 경계 사례 3개와 지급 번호 10개를 따로 비교했습니다. 회수 검토 표시는 담당자 수신이나 회수 성공을 증명하지 않습니다.
+2026년 12월 27일에는 별도의 로컬 SQLite 원장으로 두 회차를 실행했습니다. 회차마다 단계 미확인 등을 본 경계 사례 3개와 지급 번호 10개를 따로 비교했습니다. 회수 검토 표시는 담당자 수신이나 회수 성공까지 확인할 수는 없습니다.
 
 이 시험은 Darwin arm64에서 Python 3.15.0과 SQLite 3.54.0으로 실행했습니다. 두 회차의 JSON 기록이 바이트 단위로 같았고 사전에 정한 관측 예상과 일치했습니다. 작성자가 합성 입력과 기대값을 함께 정해 운영 환경의 지급 중단 성공률을 추정할 수 없습니다.
 

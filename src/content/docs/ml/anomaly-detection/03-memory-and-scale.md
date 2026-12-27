@@ -78,7 +78,7 @@ POST _ml/anomaly_detectors/_estimate_model_memory
 GET _ml/anomaly_detectors/<job_id>/_stats
 ```
 
-먼저 데이터 피드와 같은 기간과 조회 조건으로 입력 대상의 `host.name` 목록을 뽑아 예상 목록과 비교하세요. 같은 작업의 재생 전후 `jobs[0].data_counts.processed_record_count` 차이는 그동안 작업에 보낸 예상 레코드 수와 대조합니다. 데이터 피드에서 미리 집계했다면 [작업은 집계된 입력을 받으므로](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation) 예상 레코드 수도 집계 후 단위로 셉니다. 처리 건수가 모자라면 같은 기간의 날짜 오류(`invalid_date_count`)와 시간 순서 오류(`out_of_order_timestamp_count`) 증가분도 확인하세요.
+먼저 datafeed와 같은 기간과 조회 조건으로 입력 대상의 `host.name` 목록을 뽑아 예상 목록과 비교하세요. 같은 작업의 재생 전후 `jobs[0].data_counts.processed_record_count` 차이는 그동안 작업에 보낸 예상 레코드 수와 대조합니다. datafeed에서 미리 집계했다면 [작업은 집계된 입력을 받으므로](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation) 예상 레코드 수도 집계 후 단위로 셉니다. 처리 건수가 모자라면 같은 기간의 날짜 오류(`invalid_date_count`)와 시간 순서 오류(`out_of_order_timestamp_count`) 증가분도 확인하세요.
 
 각 응답의 `jobs[0].model_size_stats`에서 서버가 통계를 기록한 시각(`log_time`), 사용량(`model_bytes`), 한도(`model_bytes_memory_limit`), 최고치(`peak_model_bytes`)와 [메모리 상태](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)를 함께 저장하세요. 응답에 한도나 최고치가 없으면 누락으로 기록하세요. 최고치는 모델이 지금까지 사용한 메모리의 최댓값입니다. 재생 전부터 같은 최고치였다면 이번 재생에서 그만큼 썼는지는 알 수 없습니다.
 
@@ -86,7 +86,7 @@ GET _ml/anomaly_detectors/<job_id>/_stats
 | --- | --- |
 | `ok` | 조회한 상태는 정상입니다. 처리 건수와 이전 상태도 확인합니다. |
 | `soft_limit` | 공식 경보 문서의 설명은 한도의 60% 초과입니다. 오래 쓰지 않은 모델을 더 적극적으로 정리합니다. 분류 작업에서는 새 분류 예시도 저장하지 않습니다. 반복되면 분할 대상과 최고치를 점검합니다. |
-| `hard_limit` | 새 대상을 모델링하지 못합니다. 한도를 올릴 여력이 있는지 확인하거나 작업 범위를 나눕니다. 데이터 피드만 재시작해도 놓친 대상이 복구된다고 가정하지 마세요. |
+| `hard_limit` | 새 대상을 모델링하지 못합니다. 한도를 올릴 여력이 있는지 확인하거나 작업 범위를 나눕니다. datafeed만 재시작해도 놓친 대상이 복구된다고 가정하지 마세요. |
 
 마지막 상태가 `ok`라면 메모리에 여유가 있을까요? [11장의 호스트별 비교](https://github.com/Munsik/engineering-notes/blob/bf45b96eea4bedd06b2699f0bae4481dfdf044a3/labs/anomaly-detection/many-jobs/rerun-local/PLAN.md)에서 저장한 통계를 다시 살펴봤습니다. 앞의 `count` 추정과 달리 호스트마다 `high_mean` 작업 하나로 15분 구간별 지연 시간의 평균 상승을 탐지한 시험입니다.
 
@@ -132,7 +132,7 @@ GET _ml/anomaly_detectors/<job_id>/_stats
 
 자체 구축에서는 먼저 클러스터 상한을 확인하세요. 상한을 생략하면 수동 설정에서는 `0`(제한 없음), 메모리 비율을 자동으로 계산할 때는 현재 클러스터에 배정할 수 있는 가장 큰 한도가 기본값입니다. [자체 구축 Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/a0e4978968b962c597ac4a8ae0bf5e3cc7749e0f/labs/editorial-103/latest-and-cap) 상한을 `64mb`로 두고 작업을 만들었습니다. 한도를 생략한 작업과 `64mb`를 명시한 작업 모두 `64mb`로 생성됐습니다. `65mb` 요청은 HTTP 400으로 거절됐습니다. 상한을 `32mb`로 낮춰도 기존 두 작업은 `64mb`였고, 한도를 생략하고 새로 만든 작업만 `32mb`였습니다. 작업을 열지 않았으므로 노드에 배정될지는 알 수 없습니다.
 
-한도를 올릴 때는 [데이터 피드를 멈추고 작업을 닫은 뒤](../06-operations/#설정을-바꾸는-순서) 변경하세요. [Kibana 9.5.0](https://www.elastic.co/docs/release-notes/kibana)부터 작업 편집 화면에서 추정값이 현재 값과 다르면 Apply로 반영할 수 있습니다. 현재 모델 사용량보다 낮게 설정하려면 새 작업이 필요합니다. `hard_limit`으로 놓친 대상까지 분석해야 한다면 원본 보존과 가용 용량을 확인하고 한도를 높인 새 작업에서 해당 기간을 재생하세요.
+한도를 올릴 때는 [datafeed를 멈추고 작업을 닫은 뒤](../06-operations/#설정을-바꾸는-순서) 변경하세요. [Kibana 9.5.0](https://www.elastic.co/docs/release-notes/kibana)부터 작업 편집 화면에서 추정값이 현재 값과 다르면 Apply로 반영할 수 있습니다. 현재 모델 사용량보다 낮게 설정하려면 새 작업이 필요합니다. `hard_limit`으로 놓친 대상까지 분석해야 한다면 원본 보존과 가용 용량을 확인하고 한도를 높인 새 작업에서 해당 기간을 재생하세요.
 
 ## ML node 구성
 
@@ -144,7 +144,7 @@ GET _ml/anomaly_detectors/<job_id>/_stats
 
 [ML 역할이 없는 9.6.0 노드에서 두 번](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/lazy) 네 가지 조합을 시험했습니다. 두 값이 각각 `false`와 0일 때는 HTTP 429였고 작업은 `closed`였습니다. 작업 옵션만 켜거나 클러스터 값을 1로 두거나 둘 다 바꾼 세 경우는 HTTP 200과 `opened: true`가 왔지만 `node`는 빈 문자열이었습니다. 직후 `GET _ml/anomaly_detectors/<job_id>/_stats`에서 세 작업 모두 `opening`이었습니다. `state`와 `assignment_explanation`을 확인하세요. 한 회차 안에서는 앞서 배정을 기다리던 작업을 그대로 뒀습니다. 실제 노드가 추가되기까지 걸리는 시간이나 기존 ML 노드의 메모리가 부족한 경우는 시험하지 않았습니다.
 
-[열기 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-open-job)의 `node`가 비어 있으면 전환을 보류하세요. 통계에 노드가 배정되고 상태가 `opened`로 바뀐 뒤 데이터 피드를 시작해 처리 건수가 늘어나는지 확인합니다.
+[열기 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-open-job)의 `node`가 비어 있으면 전환을 보류하세요. 통계에 노드가 배정되고 상태가 `opened`로 바뀐 뒤 datafeed를 시작해 처리 건수가 늘어나는지 확인합니다.
 
 ## 판단 기준 요약
 

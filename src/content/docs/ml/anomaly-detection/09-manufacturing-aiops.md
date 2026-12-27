@@ -180,7 +180,7 @@ GET metrics-system.memory-*/_mapping/field/system.memory.actual.used.pct
 ```
 
 - **표시가 81에서 82로 바뀌어도 실제 사용률이 1%p 오른 것은 아닙니다.** [Elasticsearch 9.6.0에서 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/rounding). 같은 입력 `0.8144`와 `0.8145`를 `double`에서 정수 백분율로 바꾸면 둘 다 81입니다. 배율이 1,000인 `scaled_float`에서는 문서 값이 각각 0.814와 0.815가 돼 81과 82로 갈렸습니다. 실제 차이는 0.01%p입니다.
-- 0.8123과 0.8132는 차이가 0.09%p로 더 크지만 둘 다 81로 보였습니다. 작은 변화가 중요한 설비라면 원래 정밀도를 유지해 분석하고 화면에서만 반올림하세요. 이 시험으로 [결과 필터](#결과-필터)의 오탐 감소 효과나 이상 점수 변화를 판단할 수는 없습니다.
+- 0.8123과 0.8132는 차이가 0.09%p로 더 크지만 둘 다 81로 보였습니다. 작은 변화가 중요한 설비라면 원래 정밀도를 유지해 분석하고 화면에서만 반올림하세요. 이 시험으로 [결과 필터](#결과-필터)의 오탐 감소 효과나 anomaly score 변화를 판단할 수는 없습니다.
 - metric function은 double로 바꿀 수 없는 값만 무시하므로, `long` runtime field도 그대로 분석됩니다([metric functions](https://www.elastic.co/docs/reference/machine-learning/ml-metric-functions)).
 
 ### Influencer와 상관 분석
@@ -1185,7 +1185,7 @@ sequenceDiagram
 
 - AI는 판단을 돕고, 결정은 사람이 합니다. HITL(human-in-the-loop)을 쓸 상황으로 공식 문서가 꼽는 것도 영향이 있는 조치, AI 분류가 애매한 경우, 에스컬레이션 지점입니다([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)).
 - AI에는 workflow가 모은 근거만 넘깁니다. 근거가 없으면 "근거 없음"이라고 쓰게 합니다.
-- 담당자가 계획 정지로 판단하면 [이벤트를 등록합니다](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events). 예시의 기본 설정에서는 해당 구간의 모델 업데이트를 건너뛰고 [버킷 결과에 이상 점수 0을 남깁니다](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs). 이미 분석한 구간은 바뀌지 않습니다.
+- 담당자가 계획 정지로 판단하면 [이벤트를 등록합니다](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events). 예시의 기본 설정에서는 해당 구간의 모델 업데이트를 건너뛰고 [버킷 결과에 anomaly score 0을 남깁니다](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs). 이미 분석한 구간은 바뀌지 않습니다.
 
 ### 기능별 상태
 
@@ -1974,7 +1974,7 @@ custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중�
 
 2026년 11월 14일 00:00 UTC부터 15분간 합성 입력에는 `TrackIn` 1,530건이 있었고 두 job 모두 확정 이상 레코드를 한 건도 반환하지 않았습니다. 11월 15일 같은 시간에는 150건에 job별로 이상 레코드가 네 개씩 나왔습니다. 입력 생성기가 실패율 35%를 따로 지정했으므로 실패 건수는 알 수 없습니다.
 
-2026-12-27에는 서로 독립인 로컬 Elasticsearch 9.6.0 단일 노드 두 곳에서 같은 요청을 다시 보내고 응답 원문을 남겼습니다([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/6ae484a397009ebaa9c7ce9e75d103f4b0e76d14/labs/field-validation/rerun-local)). 두 환경 모두 두 job이 1,352건을 처리했고, 11월 14일 00:00 구간은 0건, 11월 15일 00:00 구간은 네 탐지기에 한 건씩이었습니다. 관측값과 점수(94.89)는 ECH와 같았고 예상값은 소수점 아래 열째 자리 이후만 달랐습니다. 로컬 두 환경의 결과는 서로 같았습니다.
+2026-12-27에는 서로 독립인 로컬 Elasticsearch 9.6.0 단일 노드 두 곳에서 같은 요청을 다시 보내고 응답 원문을 남겼습니다([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/6ae484a397009ebaa9c7ce9e75d103f4b0e76d14/labs/field-validation/rerun-local)). 두 환경 모두 두 job이 1,352건을 처리했고, 11월 14일 00:00 구간은 0건, 11월 15일 00:00 구간은 네 탐지기에 한 건씩이었습니다. 관측값과 점수(94.89)는 ECH와 같았고 예상값은 원본의 끝자리에서 차이가 났지만 표의 단위로 환산해 소수 둘째 자리까지 반올림하면 같았습니다. 로컬 두 환경의 결과는 서로 같았습니다.
 
 `typical`은 모델 예상값입니다. [record score](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records)는 모델이 계산한 확률을 0~100으로 정규화한 값이며 높을수록 이례적입니다. 이 입력에서 분당 처리량은 15분 건수를 15로 나눈 값입니다. 두 지표가 함께 내려갔다고 장애를 두 건으로 세지 마세요. 같은 서비스와 시간대의 경보를 묶고, 확인된 장애의 점수가 낮다면 집계 간격과 누락 구간부터 확인하세요.
 

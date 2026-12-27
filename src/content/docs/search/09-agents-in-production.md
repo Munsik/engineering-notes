@@ -36,7 +36,7 @@ sidebar:
 | alert, detection rule이 부르는 workflow | 마지막으로 rule을 저장한 사용자 | 같은 문서 |
 | event 기반 실행 | 그 event를 만든 사용자 | 같은 문서 |
 
-[07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)에서 같은 검색 도구를 관리자로 호출하면 근거 문서를 찾았지만 DLS를 적용한 API 키로는 찾지 못했습니다. 이 검색에는 대상 스페이스의 `feature_agentBuilder.read`와 대상 인덱스의 `read`를 부여합니다. 검색 도구가 인덱스 매핑을 조회하면 `view_index_metadata`도 필요합니다. Elasticsearch Inference API를 호출하면 `monitor_inference`, Kibana 커넥터를 쓰면 `feature_actions.read`도 필요합니다.
+[07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)에서 같은 검색 도구를 관리자로 호출하면 근거 문서를 찾았지만 DLS를 적용한 API 키로는 찾지 못했습니다. 이 검색에는 대상 스페이스의 `feature_agentBuilder.read`와 대상 index의 `read`를 부여합니다. 검색 도구가 index mapping을 조회하면 `view_index_metadata`도 필요합니다. Elasticsearch Inference API를 호출하면 `monitor_inference`, Kibana 커넥터를 쓰면 `feature_actions.read`도 필요합니다.
 
 **서비스 계정을 지정하지 않았다면** 전용 운영 계정으로 예약 워크플로를 저장하세요. Workflows 화면의 **Created By** 필터는 마지막으로 저장한 사용자를 가리킵니다. 최초 작성자와 다를 수 있습니다. 사용자를 비활성화하거나 역할을 변경해도 저장된 API 키는 자동 갱신되지 않습니다. 인수할 계정으로 다시 저장하거나 Enabled를 껐다 켜면 이후 실행에 쓸 키를 갱신할 수 있습니다. 규칙이 호출하는 작업이라면 규칙 자체를 마지막으로 저장한 사람을 확인하세요.
 
@@ -100,7 +100,7 @@ steps:
 
 두 보고서가 별개라면 업무 ID에 스페이스를 포함하세요. A의 중복은 조사하되 B의 수신처를 조회할 수 없다면 B는 미확인으로 남기고 재전송을 보류하세요. 늦게 도착한 B의 결과를 확인하면 다시 보낼 필요가 없습니다. 두 스페이스가 보고서 한 건을 보내는 대체 경로라면 두 경로에 같은 업무 ID를 쓰세요.
 
-수신 기록이 있어도 버전이 다를 수 있습니다. A의 09:02 UTC 보고서가 v2여야 한다고 합시다. [별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/767e85f7849a8f5fa49be314fc4d180be01ae642/labs/editorial-103/encoding-and-retries)에서 자체 관리형 Elasticsearch 9.6.0 Trial의 두 인덱스에 같은 회차 ID로 각각 v2와 v1을 미리 저장했습니다. v2를 같은 ID로 다시 [생성](https://www.elastic.co/docs/api/elasticsearch/operation/operation-create)하자 두 인덱스 모두 HTTP 409를 반환했습니다. 두 회차의 시험에서 매번 한 곳만 요구한 v2와 일치했습니다. 충돌이 나면 저장된 내용부터 대조하세요. 시험에서는 v1을 보존하고 별도 ID로 v2를 기록했습니다. 실제로 정정본을 보낼지는 수신처의 정정 절차에 따라 결정하세요. 외부 전송은 시험하지 않았습니다.
+수신 기록이 있어도 버전이 다를 수 있습니다. A의 09:02 UTC 보고서가 v2여야 한다고 합시다. [별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/767e85f7849a8f5fa49be314fc4d180be01ae642/labs/editorial-103/encoding-and-retries)에서 자체 관리형 Elasticsearch 9.6.0 Trial의 두 index에 같은 회차 ID로 각각 v2와 v1을 미리 저장했습니다. v2를 같은 ID로 다시 [생성](https://www.elastic.co/docs/api/elasticsearch/operation/operation-create)하자 두 index 모두 HTTP 409를 반환했습니다. 두 회차의 시험에서 매번 한 곳만 요구한 v2와 일치했습니다. 충돌이 나면 저장된 내용부터 대조하세요. 시험에서는 v1을 보존하고 별도 ID로 v2를 기록했습니다. 실제로 정정본을 보낼지는 수신처의 정정 절차에 따라 결정하세요. 외부 전송은 시험하지 않았습니다.
 
 | 유예 시간이 지난 뒤의 예시 | 판단 |
 | --- | --- |
@@ -124,11 +124,11 @@ FROM lab-wf-heartbeat
 
 미래 시각으로 기록된 신호가 있으면 중단을 놓칠 수 있습니다. [합성 신호 한 건](https://github.com/Munsik/engineering-notes/tree/9faa1b9253be9eaff6c6753a564e6001c6c63fe6/labs/editorial-103/restart-and-tools)으로 판정 시각을 00:03 UTC에 고정했습니다. 같은 문서의 기록 시각만 00:00에서 00:05로 바꾸자 결과가 한 행에서 0행으로 줄었습니다. 00:00으로 되돌리자 한 행이 나왔습니다. 자체 구축 Elasticsearch 9.6.0 Trial에서 두 번 모두 같았습니다. 예약 작업은 실행하지 않았습니다. 미래 시각이 보이면 시계와 시각 변환을 확인하고 수신처 기록으로 회차별 결과를 대조하세요.
 
-인덱스가 없는 경우 등 조회 자체의 오류는 별도로 감시하세요. 규칙의 작동 여부는 [알림 설계의 heartbeat](../../detection/01-trustworthy-alerting/)로 점검합니다. `workflows.failed` 처리기는 기본적으로 실패한 실행의 권한을 쓰므로 같은 권한 문제를 겪을 수 있습니다.
+index가 없는 경우 등 조회 자체의 오류는 별도로 감시하세요. 규칙의 작동 여부는 [알림 설계의 heartbeat](../../detection/01-trustworthy-alerting/)로 점검합니다. `workflows.failed` 처리기는 기본적으로 실패한 실행의 권한을 쓰므로 같은 권한 문제를 겪을 수 있습니다.
 
 대상 스페이스에서 [실행 이력 API](https://www.elastic.co/docs/api/kibana/operation/operation-get-workflows-workflow-workflowid-executions)로 모든 상태와 페이지를 확인하세요. URL에서 `space_id`를 생략하면 기본 스페이스를 조회합니다. 다른 스페이스에서 실행한 작업이라면 조회한 경로부터 확인하세요. 현행 v9 API의 `startedAfter`와 `startedBefore`는 시작 시각, `finishedAfter`와 `finishedBefore`는 종료 시각을 기준으로 합니다. 예정 시각 구간만큼만 조회하면 늦게 시작한 실행을 놓칠 수 있습니다. `executedBy`는 실행을 시작한 주체를 가리킵니다. 서비스 계정은 실행 상세의 **Run as**에서 확인하세요.
 
-[Elastic Workflows integration](https://www.elastic.co/docs/reference/integrations/elastic_workflows) 대시보드는 기술 미리 보기 단계이며 Kibana 9.6.0 이상과 Enterprise 구독이 필요합니다. 기본 화면은 `production` 실행만 보여 줍니다. 시험 이력도 보려면 `test`를 추가하세요. 9.5.5 실험에서는 이 대시보드를 쓰지 않았습니다.
+[Elastic Workflows integration](https://www.elastic.co/docs/reference/integrations/elastic_workflows) dashboard는 기술 미리 보기 단계이며 Kibana 9.6.0 이상과 Enterprise 구독이 필요합니다. 기본 화면은 `production` 실행만 보여 줍니다. 시험 이력도 보려면 `test`를 추가하세요. 9.5.5 실험에서는 이 dashboard를 쓰지 않았습니다.
 
 [수신 기록 대조 시험](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/editorial-103/arrival-and-delivery)에서 예약 A·B·C에 한 건씩 필요할 때 A·A·C 세 건을 넣었습니다. 합계는 맞아도 확인된 회차는 2/3입니다. B를 추가하면 3/3이 되지만 A의 여분 한 건은 남습니다. 자체 관리형 Elasticsearch 9.6.0 Basic에서 합성 문서로 두 번 확인했습니다. 워크플로와 외부 전송은 실행하지 않았습니다. 같은 환경에서 위 조회식의 기준 시각을 고정한 두 시험 모두 일치하는 문서가 없거나 마지막 신호가 정확히 3분 전이면 한 행이 나왔습니다. 1ms 더 최근이면 행이 없었습니다. 3분은 예시입니다.
 
@@ -170,7 +170,7 @@ key는 space 안에서 workflow가 달라도 같은 값이면 같은 그룹입�
 | 병목 | 보는 곳 |
 | --- | --- |
 | LLM connector의 요청, token 한도 | EIS rate limit 또는 외부 LLM 제공자의 한도 |
-| 검색 도구의 임베딩과 재정렬 | [EIS 한도](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)에서 Jina Reranker v3는 분당 600회와 600만 토큰 중 먼저 닿는 한도를 적용합니다. [계산 예](../06-retrieval-layer/#eis를-쓸-때-같이-정할-것) |
+| 검색 도구의 임베딩과 reranking | [EIS 한도](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)에서 Jina Reranker v3는 분당 600회와 600만 토큰 중 먼저 닿는 한도를 적용합니다. [계산 예](../06-retrieval-layer/#eis를-쓸-때-같이-정할-것) |
 | tool 재시도 | agent instructions. 결과가 없을 때 다시 검색하는 횟수 |
 | Kibana | 요청이 겹치는 시간대의 Kibana 인스턴스 수와 메모리 |
 
@@ -202,7 +202,7 @@ POST   /api/workflows/workflow { "id": "lab-wf-concurrency", ... }
 
 ## 연결 LLM을 바꿀 때
 
-agent가 쓰는 LLM을 바꾸면 같은 instructions와 tool에서도 tool을 고르는 방식, 재시도 횟수, 답의 형식이 달라질 수 있습니다. [06](../06-retrieval-layer/#진행-순서)의 질의 세트처럼 agent용 질문 세트를 두고, LLM을 바꾸기 전에 새 LLM으로 같은 질문을 돌려 아래를 비교합니다.
+agent가 쓰는 LLM을 바꾸면 같은 instructions와 tool에서도 tool을 고르는 방식, 재시도 횟수, 답의 형식이 달라질 수 있습니다. [06](../06-retrieval-layer/#진행-순서)의 query 세트처럼 agent용 질문 세트를 두고, LLM을 바꾸기 전에 새 LLM으로 같은 질문을 돌려 아래를 비교합니다.
 
 - 근거 ID를 적는지, 문서에 없는 질문에 "찾지 못했다"고 하는지
 - tool 호출 횟수와 응답 시간

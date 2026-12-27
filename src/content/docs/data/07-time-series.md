@@ -10,12 +10,12 @@ sidebar:
   order: 7
 ---
 
-수집기가 복구된 뒤 같은 시각에 측정한 디스크 사용량이 두 건 들어왔습니다. 검색하면 한 건만 보입니다. 같은 디스크가 보낸 값을 두 번 받았을까요? 디스크 두 개를 한 시계열로 묶었을까요? 밀린 메트릭을 다시 보내기 전에 원본과 시계열 데이터 스트림(TSDS)의 쓰기 응답을 나란히 놓고 어느 항목을 재처리할지 정해 봅시다.
+수집기가 복구된 뒤 같은 시각에 측정한 디스크 사용량이 두 건 들어왔습니다. 검색하면 한 건만 보입니다. 같은 디스크가 보낸 값을 두 번 받았을까요? 디스크 두 개를 한 시계열로 묶었을까요? 밀린 메트릭을 다시 보내기 전에 원본과 시계열 data stream(TSDS)의 쓰기 응답을 나란히 놓고 어느 항목을 재처리할지 정해 봅시다.
 
 :::note[기준]
 - 자체 관리형 Elasticsearch 9.5.5와 9.6.0의 합성 메트릭을 다룹니다. 2026년 12월 27일에 시계열 식별, 쓰기 범위와 다운샘플링 문서를 다시 확인했습니다.
-- 실험 노트에 따르면 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1개, JVM 힙 1GB)에서 쓰기 범위와 중복, 과거 인덱스 생성을 Basic으로 시험했습니다. 저장 크기는 Basic과 Trial에서 각각 측정했고, 다운샘플링은 Trial에서 실행했습니다. 기존 9.5.5 결과 파일에는 버전·노드 사양 응답이 없고 라이선스 기록은 저장 크기 결과에만 있습니다. 실험 코드와 결과는 [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series)에 있습니다.
-- [새 9.5.5 단일 노드 클러스터 네 곳](https://github.com/Munsik/engineering-notes/tree/445ab0604645bb71d89a52e2d7862c1077fa79e7/labs/data/time-series/confirm146)에서 Basic과 Trial을 각각 두 번 확인했습니다. 노드마다 CPU 1개와 힙 1 GiB를 사용했습니다. 버전과 라이선스, 설정, 쓰기 항목별 응답은 과거 결과와 분리해 보존했습니다. 재현할 때는 실험 전용 임시 클러스터를 사용하세요.
+- 실험 노트에 따르면 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1개, JVM heap 1GB)에서 쓰기 범위와 중복, 과거 index 생성을 Basic으로 시험했습니다. 저장 크기는 Basic과 Trial에서 각각 측정했고, 다운샘플링은 Trial에서 실행했습니다. 기존 9.5.5 결과 파일에는 버전·노드 사양 응답이 없고 라이선스 기록은 저장 크기 결과에만 있습니다. 실험 코드와 결과는 [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series)에 있습니다.
+- [새 9.5.5 단일 노드 클러스터 네 곳](https://github.com/Munsik/engineering-notes/tree/445ab0604645bb71d89a52e2d7862c1077fa79e7/labs/data/time-series/confirm146)에서 Basic과 Trial을 각각 두 번 확인했습니다. 노드마다 CPU 1개와 heap 1 GiB를 사용했습니다. 버전과 라이선스, 설정, 쓰기 항목별 응답은 과거 결과와 분리해 보존했습니다. 재현할 때는 실험 전용 임시 클러스터를 사용하세요.
 - 로컬 9.6.0에서 저장 모드별 크기와 5분 다운샘플링을 확인했습니다. 중복 쓰기는 Rancher Desktop에서 9.6.0 Basic 단일 노드를 두 번 새로 띄워 [항목별 응답과 저장 결과](https://github.com/Munsik/engineering-notes/tree/493efcdbad77984b37b2ceab10c8e56382122731/labs/editorial-103/tsds)를 대조했습니다.
 :::
 
@@ -23,7 +23,7 @@ sidebar:
 
 ## TSDS의 구조
 
-TSDS는 `index.mode`를 `time_series`로 설정한 데이터 스트림입니다. 매핑에서 시계열을 구별하는 필드(차원, dimension)와 측정값을 담는 필드(메트릭, metric)를 지정합니다([Time series data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds)).
+TSDS는 `index.mode`를 `time_series`로 설정한 data stream입니다. mapping에서 시계열을 구별하는 필드(차원, dimension)와 측정값을 담는 필드(메트릭, metric)를 지정합니다([Time series data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds)).
 
 TSDS는 Elastic Stack과 Elasticsearch, Observability, Security Serverless 프로젝트에서 정식 지원합니다. Vector Database 프로젝트에서는 사용할 수 없습니다. 아래 클러스터 설정과 강제 병합은 자체 관리형 환경을 기준으로 설명합니다.
 
@@ -33,7 +33,7 @@ TSDS는 Elastic Stack과 Elasticsearch, Observability, Security Serverless 프�
 | metric | 측정값. 이 예에서는 `time_series_metric`을 `gauge`(현재 값) 또는 `counter`(재설정 가능한 누적값)로 지정 | `cpu.pct`(gauge), `net.bytes`(counter) |
 | `@timestamp` | 측정 시각 | |
 
-같은 차원 값 조합이 한 시계열을 이룹니다. 예를 들어 호스트마다 디스크가 둘이라면 [매핑](../06-mappings-and-fields/)에서 디스크 식별자도 차원인지 확인하세요. 호스트 이름만 차원으로 쓰면 같은 호스트의 두 디스크를 구별할 수 없습니다.
+같은 차원 값 조합이 한 시계열을 이룹니다. 예를 들어 호스트마다 디스크가 둘이라면 [mapping](../06-mappings-and-fields/)에서 디스크 식별자도 차원인지 확인하세요. 호스트 이름만 차원으로 쓰면 같은 호스트의 두 디스크를 구별할 수 없습니다.
 
 ## 중복과 문서 ID
 
@@ -65,11 +65,11 @@ Elasticsearch는 TSDS의 차원 값과 `@timestamp`로 문서 ID를 만듭니다
 
 **시각이 달라도 충돌할 수 있습니다.** 자체 관리형 9.6.0 Basic에서 [두 번씩](https://github.com/Munsik/engineering-notes/tree/1b86ece444d19c4e161db9d00eccbaa5e3c7daa2/labs/editorial-103/replay-and-precision) `host=x`의 15:29:00.000100Z에 10, 15:29:00.000200Z에 25를 보내고 두 번째 측정을 그대로 재전송했습니다. `@timestamp`가 밀리초 단위인 `date`일 때 응답은 201·409·409였고 검색 결과에는 10만 남았습니다. 생산자는 두 시각을 구분해 보냈지만, 밀리초 단위로 저장하면 두 시각이 같아져 25가 처음부터 거절됐습니다.
 
-같은 입력에 [`date_nanos`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/date_nanos)를 쓰자 201·201·409가 돌아왔습니다. 10과 25가 모두 보였고 재전송만 충돌했습니다. 수집 담당자는 생산자 원본과 실제 매핑을 대조하세요. 이 시험과 달리 전송 전에 시각을 밀리초로 잘랐다면 매핑을 바꿔도 잃어버린 자릿수를 복구할 수 없습니다.
+같은 입력에 [`date_nanos`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/date_nanos)를 쓰자 201·201·409가 돌아왔습니다. 10과 25가 모두 보였고 재전송만 충돌했습니다. 수집 담당자는 생산자 원본과 실제 mapping을 대조하세요. 이 시험과 달리 전송 전에 시각을 밀리초로 잘랐다면 mapping을 바꿔도 잃어버린 자릿수를 복구할 수 없습니다.
 
 ## 쓰기 허용 시간 범위
 
-`GET _data_stream/<이름>`으로 시간 범위를 조회하세요. 데이터 스트림을 구성하는 각 인덱스(backing index)는 **시작 시각 이상, 종료 시각 미만**인 `@timestamp`를 받습니다. 이전 인덱스가 남아 있고 쓰기가 가능하면 롤오버 뒤에도 지연 데이터를 받을 수 있습니다. 첫 인덱스의 범위는 생성 시각에서 `index.look_back_time`을 빼고 `index.look_ahead_time`을 더해 정합니다. 9.5.5 실험에서 기본 `index.look_ahead_time`은 9분이었습니다. 현재 [인덱스 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/time-series) 문서는 기본값을 9.6에서 9분, 출시 예정 버전에서 4분으로 적었지만 9.0~9.5는 30분으로 적어 이 실측과 다릅니다. 기본값을 가정하지 말고 위 조회 결과와 [시간 범위](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds)를 함께 확인하세요.
+`GET _data_stream/<이름>`으로 시간 범위를 조회하세요. data stream을 구성하는 각 index(backing index)는 **시작 시각 이상, 종료 시각 미만**인 `@timestamp`를 받습니다. 이전 index가 남아 있고 쓰기가 가능하면 rollover 뒤에도 지연 데이터를 받을 수 있습니다. 첫 index의 범위는 생성 시각에서 `index.look_back_time`을 빼고 `index.look_ahead_time`을 더해 정합니다. 9.5.5 실험에서 기본 `index.look_ahead_time`은 9분이었습니다. 현재 [index 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/time-series) 문서는 기본값을 9.6에서 9분, 출시 예정 버전에서 4분으로 적었지만 9.0~9.5는 30분으로 적어 이 실측과 다릅니다. 기본값을 가정하지 말고 위 조회 결과와 [시간 범위](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds)를 함께 확인하세요.
 
 [9.5.5 실험](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series/results/exp_a_time_range.json)에서 새 TSDS 두 개에 각각 네 건을 보냈습니다. 아래는 Bulk 항목별 응답입니다.
 
@@ -77,18 +77,18 @@ Elasticsearch는 TSDS의 차원 값과 `@timestamp`로 문서 ID를 만듭니다
 | --- | --- | --- |
 | 지금 | 201 | 201 |
 | 1시간 전 | 201 | 201 |
-| 3시간 전 | 400. 쓰기 가능한 인덱스의 범위 밖 | 201, 실패 저장소에 기록 |
-| 1시간 뒤 | 400. 같은 오류 | 201, 실패 저장소에 기록 |
+| 3시간 전 | 400. 쓰기 가능한 index의 범위 밖 | 201, failure store에 기록 |
+| 1시간 뒤 | 400. 같은 오류 | 201, failure store에 기록 |
 
-- 실패 저장소를 끈 스트림에서 기준 시각은 2026년 11월 27일 03:59:15 UTC였습니다. 범위는 01:59:15부터 04:08:15 직전까지였습니다. 1시간 전 자료는 들어갔고 3시간 전 자료는 범위를 벗어났습니다.
+- failure store를 끈 스트림에서 기준 시각은 2026년 11월 27일 03:59:15 UTC였습니다. 범위는 01:59:15부터 04:08:15 직전까지였습니다. 1시간 전 자료는 들어갔고 3시간 전 자료는 범위를 벗어났습니다.
 - 미래 시각이면 수집기 시계도 확인하세요. 이 실험에서 한 시간 뒤는 종료 시각을 넘었습니다.
-- [실패 저장소](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)는 Stack 9.1부터 정식 지원합니다. 이 실험에서 실패 저장소를 켜자 범위를 벗어난 두 항목에 201과 `failure_store: used`가 함께 표시됐습니다. 두 건은 정상 시계열 집계에서 빼고 실패 원인을 확인하세요. 과부하, 보안 오류와 버전 충돌은 [별도로 추적](../../ingest/02-where-to-parse/#처리-실패-후-문서의-경로)해야 합니다.
+- [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)는 Stack 9.1부터 정식 지원합니다. 이 실험에서 failure store를 켜자 범위를 벗어난 두 항목에 201과 `failure_store: used`가 함께 표시됐습니다. 두 건은 정상 시계열 집계에서 빼고 실패 원인을 확인하세요. 과부하, 보안 오류와 버전 충돌은 [별도로 추적](../../ingest/02-where-to-parse/#처리-실패-후-문서의-경로)해야 합니다.
 
-[새 Basic 환경 두 곳](https://github.com/Munsik/engineering-notes/tree/445ab0604645bb71d89a52e2d7862c1077fa79e7/labs/data/time-series/confirm146)에서 위 표의 여덟 항목을 다시 확인했습니다. 초기 쓰기 범위는 생성 시각을 기준으로 2시간 전부터 9분 후 직전까지였습니다. 실패 저장소를 켜면 네 항목 모두 201을 받았지만 기본 스트림에 두 건, 실패 저장소에 두 건이 들어갔습니다. 이와 별도로 실패 저장소를 끄고 경계 시각 두 개를 시험했습니다. 시작 시각과 정확히 일치하면 201, 종료 시각과 일치하면 400이었습니다.
+[새 Basic 환경 두 곳](https://github.com/Munsik/engineering-notes/tree/445ab0604645bb71d89a52e2d7862c1077fa79e7/labs/data/time-series/confirm146)에서 위 표의 여덟 항목을 다시 확인했습니다. 초기 쓰기 범위는 생성 시각을 기준으로 2시간 전부터 9분 후 직전까지였습니다. failure store를 켜면 네 항목 모두 201을 받았지만 기본 스트림에 두 건, failure store에 두 건이 들어갔습니다. 이와 별도로 failure store를 끄고 경계 시각 두 개를 시험했습니다. 시작 시각과 정확히 일치하면 201, 종료 시각과 일치하면 400이었습니다.
 
 ### 늦게 온 데이터: 과거 backing index 자동 생성(9.5)
 
-[Stack 9.5부터](https://www.elastic.co/docs/manage-data/data-store/data-streams/set-up-tsds) 과거 인덱스 생성을 켜면 기존 TSDS에 빠진 인덱스를 만들 수 있습니다. 이 설정은 클러스터 전체의 TSDS에 적용되며 이미 읽기 전용인 인덱스를 다시 열어 주지는 않습니다. 보존 기한과 인덱스를 읽기 전용으로 바꾸는 첫 수명 주기 작업 중 먼저 도달하는 시점까지만 거슬러 올라갑니다. 미래 쪽 범위는 늘어나지 않습니다([시간 범위](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds)).
+[Stack 9.5부터](https://www.elastic.co/docs/manage-data/data-store/data-streams/set-up-tsds) 과거 index 생성을 켜면 기존 TSDS에 빠진 index를 만들 수 있습니다. 이 설정은 클러스터 전체의 TSDS에 적용되며 이미 읽기 전용인 index를 다시 열어 주지는 않습니다. 보존 기한과 index를 읽기 전용으로 바꾸는 첫 수명 주기 작업 중 먼저 도달하는 시점까지만 거슬러 올라갑니다. 미래 쪽 범위는 늘어나지 않습니다([시간 범위](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds)).
 
 9.5.5 실험에서는 `data_stream.past_tsdb_index_creation_enabled`를 썼습니다. 현재 [클러스터 설정 문서](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings)는 이 이름을 폐기 예정으로 표시하고 `data_streams.past_tsdb_index_creation_enabled`를 권장하지만, 복수형 이름은 Stack에서 출시 예정으로 표시합니다. 적용 전에 대상 버전이 지원하는 이름과 기존 설정값을 확인하세요.
 
@@ -101,16 +101,16 @@ Elasticsearch는 TSDS의 차원 값과 `@timestamp`로 문서 ID를 만듭니다
 | 끔(기본) | 400 | 미측정 |
 | 켬 | 201. 하루 범위의 과거 backing index 생성 | 201. 하루 범위의 과거 backing index를 하나 더 생성 |
 
-- 실험에서 만든 과거 인덱스는 각각 하루를 담당했고 `index.lifecycle.indexing_complete`는 `true`였습니다. 이 데이터 스트림에는 보존 기간을 지정하지 않았고 30일 전 문서도 들어갔습니다.
-- Elasticsearch는 과거 인덱스의 `index.lifecycle.origination_date`를 `index.time_series.end_time`에 맞춥니다. 보존 기간과 인덱스 수명 주기 관리(ILM) 단계의 기준은 해당 구간의 종료 시각입니다([시간 범위](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds)).
+- 실험에서 만든 과거 index는 각각 하루를 담당했고 `index.lifecycle.indexing_complete`는 `true`였습니다. 이 data stream에는 보존 기간을 지정하지 않았고 30일 전 문서도 들어갔습니다.
+- Elasticsearch는 과거 index의 `index.lifecycle.origination_date`를 `index.time_series.end_time`에 맞춥니다. 보존 기간과 index 수명 주기 관리(ILM) 단계의 기준은 해당 구간의 종료 시각입니다([시간 범위](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds)).
 - 설정을 켠 뒤 같은 과거 구간에 한 번 더 쓴 문서는 측정 시각이 1분 뒤였습니다. 이 201로 같은 시각의 재전송 결과를 판단할 수 없습니다.
-- `data_streams.past_tsdb_index_interval`로 과거 인덱스의 시간 간격을 조정할 수 있습니다. 재처리 기간이 길면 생성된 인덱스와 [샤드 수](../04-shards-and-bulk/)를 확인하세요.
+- `data_streams.past_tsdb_index_interval`로 과거 index의 시간 간격을 조정할 수 있습니다. 재처리 기간이 길면 생성된 index와 [shard 수](../04-shards-and-bulk/)를 확인하세요.
 
-[새 Basic 환경 두 곳](https://github.com/Munsik/engineering-notes/tree/445ab0604645bb71d89a52e2d7862c1077fa79e7/labs/data/time-series/confirm146)에서는 설정을 끈 상태에서 5시간 전 측정값을 거절했습니다. 설정을 켜고 같은 요청, 측정 시각만 1분 늦춘 요청, 30일 전 측정값을 차례로 보내자 세 건 모두 201을 받았습니다. 저장된 측정값은 세 건이었고 하루 범위의 과거 인덱스가 두 개 생겼습니다. 이 실험에는 보존 기간을 지정하지 않았습니다.
+[새 Basic 환경 두 곳](https://github.com/Munsik/engineering-notes/tree/445ab0604645bb71d89a52e2d7862c1077fa79e7/labs/data/time-series/confirm146)에서는 설정을 끈 상태에서 5시간 전 측정값을 거절했습니다. 설정을 켜고 같은 요청, 측정 시각만 1분 늦춘 요청, 30일 전 측정값을 차례로 보내자 세 건 모두 201을 받았습니다. 저장된 측정값은 세 건이었고 하루 범위의 과거 index가 두 개 생겼습니다. 이 실험에는 보존 기간을 지정하지 않았습니다.
 
 ## 저장 크기
 
-기존 9.5.5 실험에서 호스트 200대가 10초마다 보낸 메트릭 100분치는 12만 건이었습니다. 문서마다 차원 두 개와 `gauge`, `counter`가 하나씩 있습니다. 세 가지 인덱스 모드로 저장한 뒤 강제 병합(force merge)을 실행하고 크기를 측정했습니다. 아래 MB는 1,000,000바이트입니다. [Basic](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series/results/exp_d_size_basic.json)과 [trial](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series/results/exp_d_size_trial.json)에서 각각 저장 바이트를 문서 수로 나눈 뒤 반올림했습니다.
+기존 9.5.5 실험에서 호스트 200대가 10초마다 보낸 메트릭 100분치는 12만 건이었습니다. 문서마다 차원 두 개와 `gauge`, `counter`가 하나씩 있습니다. 세 가지 index 모드로 저장한 뒤 강제 병합(force merge)을 실행하고 크기를 측정했습니다. 아래 MB는 1,000,000바이트입니다. [Basic](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series/results/exp_d_size_basic.json)과 [trial](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series/results/exp_d_size_trial.json)에서 각각 저장 바이트를 문서 수로 나눈 뒤 반올림했습니다.
 
 | index mode | basic: 크기 | basic: 문서당 | trial: 크기 | trial: 문서당 |
 | --- | --- | --- | --- | --- |
@@ -120,11 +120,11 @@ Elasticsearch는 TSDS의 차원 값과 `@timestamp`로 문서 ID를 만듭니다
 
 - `time_series`의 크기는 같은 구독의 standard 대비 Basic에서 58%, trial에서 28%였습니다. 두 결과 파일은 사용한 바이트를 기록했지만 각 절감 원인의 기여도를 따로 측정하지 않았습니다. [03의 라이선스별 확인 절차](../03-storage-footprint/#라이선스가-없으면-synthetic-_source가-경고-없이-stored로-바뀐다)로 실제 `_source` 모드를 대조하세요.
 
-[자체 관리형 구독표](https://www.elastic.co/subscriptions)의 Elastic Metrics 항목을 보면 시계열 데이터베이스와 다운샘플링은 Basic에 포함됩니다. 시계열 인덱스의 [synthetic `_source`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)는 8.17부터 Enterprise 기능입니다(각주 15). 위 표는 모드마다 병합 직후에 한 번만 읽은 값입니다. 용량을 산정하려면 아래의 반복 측정 결과와 비교하고, 실제로 저장할 데이터의 필드별 값 분포를 확인하세요.
+[자체 관리형 구독표](https://www.elastic.co/subscriptions)의 Elastic Metrics 항목을 보면 시계열 데이터베이스와 다운샘플링은 Basic에 포함됩니다. 시계열 index의 [synthetic `_source`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)는 8.17부터 Enterprise 기능입니다(각주 15). 위 표는 모드마다 병합 직후에 한 번만 읽은 값입니다. 용량을 산정하려면 아래의 반복 측정 결과와 비교하고, 실제로 저장할 데이터의 필드별 값 분포를 확인하세요.
 
 ## Downsample
 
-[9.5.5 Trial 실험](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series/results/exp_e_downsample.json)에서는 호스트 200대가 10초마다 한 시간 동안 보낸 값을 5분 단위로 묶었습니다. [Downsample API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-downsample)는 Stack 8.7부터 정식 지원합니다. 이 API는 TSDS의 인덱스만 받습니다. 원본에 필드 또는 문서 수준 보안이 설정돼 있으면 사용할 수 없습니다. 실험에서는 호출 전에 원본의 쓰기를 차단했습니다(`index.blocks.write: true`). 밀린 데이터가 있다면 재처리부터 마치세요. 요청에는 `fixed_interval: 5m`만 지정해 기본 방식인 `aggregate`를 사용했습니다.
+[9.5.5 Trial 실험](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series/results/exp_e_downsample.json)에서는 호스트 200대가 10초마다 한 시간 동안 보낸 값을 5분 단위로 묶었습니다. [Downsample API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-downsample)는 Stack 8.7부터 정식 지원합니다. 이 API는 TSDS의 index만 받습니다. 원본에 필드 또는 문서 수준 보안이 설정돼 있으면 사용할 수 없습니다. 실험에서는 호출 전에 원본의 쓰기를 차단했습니다(`index.blocks.write: true`). 밀린 데이터가 있다면 재처리부터 마치세요. 요청에는 `fixed_interval: 5m`만 지정해 기본 방식인 `aggregate`를 사용했습니다.
 
 | 실측 항목 | 원본 | 5분 요약 |
 | --- | ---: | ---: |
@@ -135,13 +135,13 @@ Elasticsearch는 TSDS의 차원 값과 `@timestamp`로 문서 ID를 만듭니다
 
 **5분 동안 CPU 사용률이 얼마나 높았는지는 알 수 있지만, 어느 10초 구간에서 최고치를 찍었는지는 알 수 없습니다.** 예를 들어 `host-0001`의 요약 문서 한 건은 원본 20건을 담았습니다. `cpu.pct`의 최댓값은 0.997이고 평균은 합계 9.632를 값 개수 20으로 나눈 0.4816입니다. 여러 구간을 합치려면 각 구간의 합계를 모두 더한 뒤 전체 값 개수로 나누세요.
 
-표본 수가 다르면 평균을 어떻게 합쳐야 할까요? [9.6.0 Basic 일반 인덱스에서 두 번 계산했습니다](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/editorial-103/means-and-scores). 5분 구간 두 개에 각각 10·20·30%와 100%·결측 하나를 넣었습니다. [`avg_bucket`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-pipeline-avg-bucket-aggregation)으로 구간 평균 20%와 100%를 똑같이 반영하면 60%입니다. 유효한 측정값마다 같은 비중을 주려면 [`stats`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-stats-aggregation)의 합계 160을 값 개수 4로 나눕니다. 이때는 40%라서 두 번 모두 50% 초과 조건에 걸리지 않았습니다. 이 비교는 합성 값의 계산식만 다룹니다.
+표본 수가 다르면 평균을 어떻게 합쳐야 할까요? [9.6.0 Basic 일반 index에서 두 번 계산했습니다](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/editorial-103/means-and-scores). 5분 구간 두 개에 각각 10·20·30%와 100%·결측 하나를 넣었습니다. [`avg_bucket`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-pipeline-avg-bucket-aggregation)으로 구간 평균 20%와 100%를 똑같이 반영하면 60%입니다. 유효한 측정값마다 같은 비중을 주려면 [`stats`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-stats-aggregation)의 합계 160을 값 개수 4로 나눕니다. 이때는 40%라서 두 번 모두 50% 초과 조건에 걸리지 않았습니다. 이 비교는 합성 값의 계산식만 다룹니다.
 
 [다운샘플링 방식](https://www.elastic.co/docs/manage-data/data-store/data-streams/downsampling-concepts)에 따라 남는 정보가 달라집니다. `aggregate`는 gauge의 최솟값, 최댓값, 합계와 값 개수를 보관합니다. Stack 9.3부터 기술 미리 보기로 제공하는 `last_value`는 각 메트릭의 마지막 값만 남깁니다. [9.4부터](https://www.elastic.co/docs/release-notes/elasticsearch) `aggregate`는 누적 counter가 초기화되면 한 구간에 측정값을 두 개까지 남길 수 있습니다. 요약 문서 수만 보고 구간 수를 추정하지 마세요. 이 실험의 표본 한 건으로는 counter 초기화 처리까지 판단할 수 없습니다.
 
-[ILM의 downsample 작업](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-downsample)은 원본을 요약 인덱스로 교체하고 원본을 삭제합니다. hot 단계에서 이 작업을 쓰려면 같은 단계에 rollover 작업도 있어야 합니다. [Serverless에서는 ILM을 사용할 수 없으므로](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management) 데이터 스트림 수명 주기 설정을 확인하세요. 10초 단위 조사에 필요한 기간을 정한 뒤 [보관 정책](../05-tiers-and-retention/)에 반영하세요.
+[ILM의 downsample 작업](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-downsample)은 원본을 요약 index로 교체하고 원본을 삭제합니다. hot 단계에서 이 작업을 쓰려면 같은 단계에 rollover 작업도 있어야 합니다. [Serverless에서는 ILM을 사용할 수 없으므로](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management) data stream 수명 주기 설정을 확인하세요. 10초 단위 조사에 필요한 기간을 정한 뒤 [보관 정책](../05-tiers-and-retention/)에 반영하세요.
 
-이미 5분 단위로 요약한 인덱스를 12분 단위로 다시 묶을 수 있을까요? [다시 요약할 때의 간격](https://www.elastic.co/docs/manage-data/data-store/data-streams/downsampling-concepts)은 직전 간격의 배수여야 합니다. 15분은 이 조건을 충족하지만 12분은 충족하지 않습니다.
+이미 5분 단위로 요약한 index를 12분 단위로 다시 묶을 수 있을까요? [다시 요약할 때의 간격](https://www.elastic.co/docs/manage-data/data-store/data-streams/downsampling-concepts)은 직전 간격의 배수여야 합니다. 15분은 이 조건을 충족하지만 12분은 충족하지 않습니다.
 
 그렇다면 요약을 1분 간격으로 조회하면 어느 호스트에서 먼저 값이 치솟았는지 알 수 있을까요?
 
@@ -151,14 +151,14 @@ Elasticsearch는 TSDS의 차원 값과 `@timestamp`로 문서 ID를 만듭니다
 
 기존 실험 노트에는 디스크 사용률이 96%인 상태에서 병합 워터마크를 99%로 올렸다고 적혀 있습니다. 당시 디스크 통계와 설정 응답은 남아 있지 않습니다. [새 9.5.5 클러스터 네 곳](https://github.com/Munsik/engineering-notes/tree/445ab0604645bb71d89a52e2d7862c1077fa79e7/labs/data/time-series/confirm146)에서 확인한 병합 워터마크는 모두 95%였고 그대로 뒀습니다.
 
-flush 뒤 기본 샤드에는 각각 12만 건이 있었습니다. 샤드의 저장 크기가 디스크 분석 결과와 세 번 연속 일치할 때까지 기다렸습니다. 표는 문서당 바이트를 1회차와 2회차 순으로 표시합니다.
+flush 뒤 primary shard에는 각각 12만 건이 있었습니다. shard의 저장 크기가 디스크 분석 결과와 세 번 연속 일치할 때까지 기다렸습니다. 표는 문서당 바이트를 1회차와 2회차 순으로 표시합니다.
 
 | 9.5.5 | standard | logsdb | time_series |
 | --- | ---: | ---: | ---: |
 | Basic | 59.372 / 59.325 | 41.061 / 40.979 | 39.488 / 39.489 |
 | Trial | 59.422 / 59.964 | 25.700 / 25.749 | 16.703 / 16.703 |
 
-인덱스 설정을 조회하니 Basic의 세 모드와 Trial의 standard는 `STORED`로, Trial의 logsdb와 time_series는 `SYNTHETIC`으로 표시됐습니다. 이 차이만으로 원문 저장 방식이 용량에 미친 영향을 따로 계산할 수는 없습니다. 용량을 산정하기 전에 실제 모드를 확인하세요.
+index 설정을 조회하니 Basic의 세 모드와 Trial의 standard는 `STORED`로, Trial의 logsdb와 time_series는 `SYNTHETIC`으로 표시됐습니다. 이 차이만으로 원문 저장 방식이 용량에 미친 영향을 따로 계산할 수는 없습니다. 용량을 산정하기 전에 실제 모드를 확인하세요.
 
 로컬 9.6.0은 시작 시 약 78%가 비어 있었고 설정 변경 없이 호스트 200대 × 10초 주기 × 100분을 모드별로 두 번 적재했습니다. 아래 값은 한 segment로 병합하고 flush한 뒤 크기가 세 번 같을 때의 primary 바이트 ÷ 120,000입니다.
 
@@ -192,7 +192,7 @@ Basic 2회차에는 TSDS가 standard보다 컸습니다. Trial 예비 실험에�
 | trial logsdb | 25.66 | 25.70 |
 | trial time_series | 25.44 | 25.44 |
 
-작을수록 같은 문서를 저장하는 데 필요한 공간이 적습니다. 입력 시각과 차원 분포를 맞추고, 짧은 간격으로 같은 숫자가 반복돼도 별도 측정으로 검산하세요. [디스크 사용량 분석 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage)는 Stack에서 실험 단계입니다. 필드별 추정치의 합이 인덱스 크기보다 작을 수 있습니다. 자원 소모가 커서 격리한 단일 노드에서만 실행했습니다.
+작을수록 같은 문서를 저장하는 데 필요한 공간이 적습니다. 입력 시각과 차원 분포를 맞추고, 짧은 간격으로 같은 숫자가 반복돼도 별도 측정으로 검산하세요. [디스크 사용량 분석 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage)는 Stack에서 실험 단계입니다. 필드별 추정치의 합이 index 크기보다 작을 수 있습니다. 자원 소모가 커서 격리한 단일 노드에서만 실행했습니다.
 
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [sizes.json](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/controlled/results/sizes.json) · [settle.json](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/controlled/results/settle.json) · [modes.json](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/controlled/results/modes.json)
 

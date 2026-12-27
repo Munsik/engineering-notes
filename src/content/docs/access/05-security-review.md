@@ -92,7 +92,7 @@ DLS만 적용하면 기대한 두 건이 돌아와도 두 건 모두 연락처�
 
 B 문서가 보이면 부서 필터를, 연락처가 보이면 필드 허용 목록을 확인하세요. 어느 경우든 다른 역할이 읽기 범위를 넓히는지도 살펴봅니다. 반환이 0건이면 연락처 노출률을 계산할 수 없고 필요한 문서도 빠진 상태입니다.
 
-여덟 키 모두 검색은 200, 새 티켓 쓰기는 403, [키 무효화](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-invalidate-api-key) 후 첫 재검색은 401이었습니다. 선택한 감사 이벤트 32건 중 16건이 검색 허용 기록이었습니다. 검색 여덟 번에 각각 검색과 샤드 조회가 한 줄씩 남았습니다. 같은 키의 여러 동작에 `X-Opaque-Id`를 재사용해 동작명도 함께 대조했습니다. 허용 기록을 한 줄에 한 요청으로 세면 검색 횟수가 두 배가 됩니다.
+여덟 키 모두 검색은 200, 새 티켓 쓰기는 403, [키 무효화](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-invalidate-api-key) 후 첫 재검색은 401이었습니다. 선택한 감사 이벤트 32건 중 16건이 검색 허용 기록이었습니다. 검색 여덟 번에 각각 검색과 shard 조회가 한 줄씩 남았습니다. 같은 키의 여러 동작에 `X-Opaque-Id`를 재사용해 동작명도 함께 대조했습니다. 허용 기록을 한 줄에 한 요청으로 세면 검색 횟수가 두 배가 됩니다.
 
 격리된 HTTP 환경에서 접근 제어와 감사 기록만 확인했습니다. TLS, SSO, 장기 보존, 외부 AI 전송과 규정 준수 여부는 별도 근거가 필요합니다. [환경](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/field-validation) · [권한과 요청](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/field-validation/access.py) · [검색 응답과 감사 필드](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/field-validation/access.json)
 

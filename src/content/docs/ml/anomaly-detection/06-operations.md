@@ -54,7 +54,7 @@ GET _ml/anomaly_detectors/<job_id>/results/buckets?exclude_interim=true&sort=tim
 4. `query_delay`와 조회 주기가 지난 뒤에도 예상한 입력이 비거나 `model_size_stats.memory_status`가 `hard_limit`이면 [장애와 복구](#장애와-복구)에서 재분석 여부를 판단하세요. 원본 요청 기록에서도 해당 서버의 요청이 없었다면 0건이 맞을 수 있습니다. 예정된 요청 자체가 끊겼는지는 서비스 담당자와 확인하세요.
 5. 해당 서버의 처리 내역이 맞으면 규칙이 선택한 결과 유형과 필터, 당시 점수와 임계값을 대조하세요. 조건에 맞았다면 규칙 실행의 성공 여부와 연속 일치 횟수를 봅니다. 경보가 열렸다면 커넥터 실행과 수신처 기록을 확인하세요. 인계할 때는 구간, job ID, 마지막 확정 버킷, 점수와 임계값, 실행 시각, 경보 생성과 알림 수신 여부를 적고 근거가 없는 항목은 미확인으로 남깁니다.
 
-처음의 주문 요청을 놓고 두 경우를 가정해 보겠습니다. 00:20 UTC부터 5분 동안 A(100ms)와 B(900ms)를 처리하면 평균은 500ms입니다. 같은 구간에 B 대신 C(100ms)가 들어가면 평균은 100ms입니다. 건수는 둘 다 두 건이지만 평균은 400ms 차이가 납니다. 이 계산으로 실제 job의 이상 점수를 알 수는 없습니다.
+처음의 주문 요청을 놓고 두 경우를 가정해 보겠습니다. 00:20 UTC부터 5분 동안 A(100ms)와 B(900ms)를 처리하면 평균은 500ms입니다. 같은 구간에 B 대신 C(100ms)가 들어가면 평균은 100ms입니다. 건수는 둘 다 두 건이지만 평균은 400ms 차이가 납니다. 이 계산으로 실제 job의 anomaly score를 알 수는 없습니다.
 
 [5분 구간을 나눈 검색 시험](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/editorial-103/arrival-and-delivery)에서 합성 문서 B는 첫 구간이 끝나기 1ms 전에 발생했고 다음 구간이 시작할 때 도착했습니다. 각 구간의 시작은 포함하고 끝은 제외했습니다. 발생 시각으로 나누면 A·B와 C, 도착 시각으로 나누면 A와 B·C였습니다. 자체 관리형 Elasticsearch 9.6.0 Basic에서 두 번 모두 같았습니다. 첫 구간의 한 건 차이를 유실로 판단하기 전에 같은 ID를 다음 구간에서 찾아보세요. 이 시험에서는 datafeed를 실행하지 않았습니다.
 
@@ -158,7 +158,7 @@ GET .ml-anomalies-*/_search
 
 detector나 bucket span을 바꿀 때는 job을 복제하고 같은 기간을 다시 분석하세요. 기존 결과와 비교하려면 [모델 복구와 재실행](../05-noise-and-exceptions/#모델-복구와-재실행) 전에 보존할 범위를 정합니다.
 
-기존 job의 [reset](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-reset-job)은 닫힌 job의 모델 상태와 결과를 모두 지웁니다. 이력을 보존하려면 복제본에서 검증하세요. 검증이 끝나면 대상 job을 열고 datafeed를 `end` 없이 시작한 뒤 아래 규칙을 설정합니다.
+기존 job의 [reset](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-reset-job)은 닫힌 job의 모델 상태와 결과를 모두 지웁니다. 이력을 보존하려면 복사본에서 검증하세요. 검증이 끝나면 대상 job을 열고 datafeed를 `end` 없이 시작한 뒤 아래 규칙을 설정합니다.
 
 ## Alert 설계
 

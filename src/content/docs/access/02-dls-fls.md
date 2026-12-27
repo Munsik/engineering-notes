@@ -1,6 +1,6 @@
 ---
 title: "Elasticsearch DLS·FLS로 문서와 필드 접근 제한하기"
-description: "DLS는 읽을 수 있는 문서를, FLS는 읽을 수 있는 필드를 정합니다. 같은 인덱스에 적용되는 읽기 권한을 모두 합친 뒤 허용된 문서와 실제로 보이는 필드를 대조합니다."
+description: "DLS는 읽을 수 있는 문서를, FLS는 읽을 수 있는 필드를 정합니다. 같은 index에 적용되는 읽기 권한을 모두 합친 뒤 허용된 문서와 실제로 보이는 필드를 대조합니다."
 related:
   - access/01-roles-and-spaces
   - access/05-security-review
@@ -10,7 +10,7 @@ sidebar:
   order: 2
 ---
 
-두 부서가 인덱스를 공유합니다. 다른 부서의 문서는 숨기고, 자기 부서 문서에서도 급여는 숨겨야 합니다. 문서 수준 보안(DLS)과 필드 수준 보안(FLS)을 함께 적용할 때 조회 결과와 응답 시간은 어떻게 달라질까요?
+두 부서가 index를 공유합니다. 다른 부서의 문서는 숨기고, 자기 부서 문서에서도 급여는 숨겨야 합니다. 문서 수준 보안(DLS)과 필드 수준 보안(FLS)을 함께 적용할 때 조회 결과와 응답 시간은 어떻게 달라질까요?
 
 :::note[기준]
 2026년 12월 28일에 공식 문서와 기존 시험 기록을 대조했습니다. Stack 9.6의 [DLS와 FLS](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)는 정식 기능입니다. [자체 관리형](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표 모두 Platinum과 Enterprise에 표시됩니다. 아래 성능 표는 [로컬 9.6.0 Trial의 요청별 결과](https://github.com/Munsik/engineering-notes/tree/3d8a83328dbc1b5ed922994ec6f7f03a99588762/labs/access)를 집계했습니다.
@@ -47,11 +47,11 @@ POST _security/role/data-payment-logs-read
 
 ## 성능
 
-측정에는 설정 예시의 `logs-app-*`와 별개인 `sample` 인덱스를 썼습니다. 기본 샤드 하나에 복제본 없이 합성 문서 20,000건을 넣었습니다. 0부터 19,999까지 문서 번호를 20으로 나눈 나머지가 부서 번호입니다. 급여는 문서 번호를 7,000으로 나눈 나머지에 3,000을 더한 값입니다.
+측정에는 설정 예시의 `logs-app-*`와 별개인 `sample` index를 썼습니다. primary shard 하나에 replica 없이 합성 문서 20,000건을 넣었습니다. 0부터 19,999까지 문서 번호를 20으로 나눈 나머지가 부서 번호입니다. 급여는 문서 번호를 7,000으로 나눈 나머지에 3,000을 더한 값입니다.
 
-`all`은 전체 읽기, `department`는 3번 부서만 읽기, `masked`는 급여 필드만 숨기는 조건입니다. `both`는 두 제한을 함께 적용합니다. `both_plus_read`는 같은 인덱스의 제한 없는 읽기 권한을 하나 더 부여합니다. 각 조건은 API 키의 역할 정의로 구성했습니다.
+`all`은 전체 읽기, `department`는 3번 부서만 읽기, `masked`는 급여 필드만 숨기는 조건입니다. `both`는 두 제한을 함께 적용합니다. `both_plus_read`는 같은 index의 제한 없는 읽기 권한을 하나 더 부여합니다. 각 조건은 API 키의 역할 정의로 구성했습니다.
 
-회차마다 새 노드에서 다섯 조건을 각각 13회씩 검색했습니다. 둘째 회차는 조건 순서를 뒤집었습니다. 각 조건을 시작할 때 쿼리 캐시와 요청 캐시를 비우도록 요청했습니다. 캐시 삭제 응답은 보관하지 않았습니다. 모든 검색 요청에서 요청 캐시를 껐습니다. 총 130개 응답에서 일치한 문서의 정확한 수와 급여 평균, 표본 문서 한 건의 필드를 확인했습니다. 표의 일치 건수와 평균은 두 회차에서 같았습니다.
+회차마다 새 노드에서 다섯 조건을 각각 13회씩 검색했습니다. 둘째 회차는 조건 순서를 뒤집었습니다. 각 조건을 시작할 때 query 캐시와 요청 캐시를 비우도록 요청했습니다. 캐시 삭제 응답은 보관하지 않았습니다. 모든 검색 요청에서 요청 캐시를 껐습니다. 총 130개 응답에서 일치한 문서의 정확한 수와 급여 평균, 표본 문서 한 건의 필드를 확인했습니다. 표의 일치 건수와 평균은 두 회차에서 같았습니다.
 
 [검색 응답의 `took`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)은 서버가 보고한 처리 시간입니다. 클라이언트가 응답을 받기까지의 전체 시간은 측정하지 않았습니다.
 
@@ -81,23 +81,23 @@ POST _security/role/data-payment-logs-read
 
 ## 새는 정보
 
-[보안 제약](https://www.elastic.co/docs/deploy-manage/security/limitations)에 따르면 DLS는 점수 계산에 쓰는 인덱스 전체의 통계를 바꾸지 않습니다. 집계에서도 접근할 수 없는 문서에 관한 정보가 드러날 수 있습니다. 다른 부서의 데이터 규모나 필드 이름까지 민감하다면 인덱스를 분리하는 방안을 검토하고 각각의 읽기 권한도 확인하세요. 앞의 급여 평균 시험으로 이런 정보까지 차단됐다고 판단할 수 없습니다.
+[보안 제약](https://www.elastic.co/docs/deploy-manage/security/limitations)에 따르면 DLS는 점수 계산에 쓰는 index 전체의 통계를 바꾸지 않습니다. 집계에서도 접근할 수 없는 문서에 관한 정보가 드러날 수 있습니다. 다른 부서의 데이터 규모나 필드 이름까지 민감하다면 index를 분리하는 방안을 검토하고 각각의 읽기 권한도 확인하세요. 앞의 급여 평균 시험으로 이런 정보까지 차단됐다고 판단할 수 없습니다.
 
 ## 여러 role이 합쳐질 때
 
-같은 인덱스에 여러 역할이 읽기 권한을 주면 [문서 조건은 OR로 합치고 허용하는 필드는 합집합으로 계산합니다](../01-roles-and-spaces/#여러-role이-합쳐질-때). 제한이 없는 역할 하나로 다른 역할의 제한이 풀릴 수 있습니다.
+같은 index에 여러 역할이 읽기 권한을 주면 [문서 조건은 OR로 합치고 허용하는 필드는 합집합으로 계산합니다](../01-roles-and-spaces/#여러-role이-합쳐질-때). 제한이 없는 역할 하나로 다른 역할의 제한이 풀릴 수 있습니다.
 
 [별도 시험](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review)에서는 합성 티켓 네 건으로 두 회차 모두 반환된 모든 문서의 필드를 확인했습니다. A 부서만 허용하면 ID 0과 2가 보였고 급여 평균은 4,000이었습니다. 급여와 연락처까지 숨기면 같은 두 건에서 부서와 티켓 번호만 보이고 급여 평균은 `null`이었습니다. 여기에 전체 읽기를 추가하자 두 부서 네 건의 급여와 연락처가 모두 보였고 평균은 4,500이었습니다.
 
 ## 운영에서 같이 볼 것
 
 - 부서가 누락된 문서로도 위 조건을 확인하세요. 특정 부서만 제외하는 설계와 허용할 부서를 지정하는 설계는 누락값을 다르게 처리할 수 있습니다.
-- [요청 캐시](https://www.elastic.co/docs/deploy-manage/security/limitations)는 DLS 조건에 저장 스크립트 템플릿을 쓰거나 로컬과 원격 인덱스를 섞어 검색할 때 비활성화됩니다. 별개인 [노드 쿼리 캐시](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/node-query-cache-settings)에는 `term` 쿼리가 캐시되지 않습니다. 위 측정에서 각 캐시의 효과를 분리하지 않았습니다.
+- [요청 캐시](https://www.elastic.co/docs/deploy-manage/security/limitations)는 DLS 조건에 저장 스크립트 template을 쓰거나 로컬과 원격 index를 섞어 검색할 때 비활성화됩니다. 별개인 [노드 query 캐시](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/node-query-cache-settings)에는 `term` query가 캐시되지 않습니다. 위 측정에서 각 캐시의 효과를 분리하지 않았습니다.
 - 검색 도구를 호출하는 애플리케이션이라면 실제 조회에 사용한 자격 증명으로 같은 검사를 반복하세요. [검색 결과를 답변에 넣기 전 권한 확인](../../search/07-context-assembly/#권한)도 참고하세요.
 
 ## 판단 기준 요약
 
-[또 다른 로컬 9.6.0 시험](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)에서는 각각 `team`과 `private`이 있는 문서 두 건을 썼습니다. 두 회차 모두 제한된 역할로는 A팀 문서의 `team`만 보였고, 같은 인덱스에 전체 읽기 권한을 더하자 두 팀 문서에서 두 필드가 모두 보였습니다. 이 비교에서는 응답 시간을 평가하지 않았습니다.
+[또 다른 로컬 9.6.0 시험](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)에서는 각각 `team`과 `private`이 있는 문서 두 건을 썼습니다. 두 회차 모두 제한된 역할로는 A팀 문서의 `team`만 보였고, 같은 index에 전체 읽기 권한을 더하자 두 팀 문서에서 두 필드가 모두 보였습니다. 이 비교에서는 응답 시간을 평가하지 않았습니다.
 
 [핵심 판단](#key-takeaway)
 
@@ -112,9 +112,9 @@ POST _security/role/data-payment-logs-read
 
 | 결정 | 기준 |
 | --- | --- |
-| 인덱스 분리와 DLS | 부서별로 공개할 필드가 다르거나 규모까지 민감하면 인덱스 분리를 검토합니다. |
+| index 분리와 DLS | 부서별로 공개할 필드가 다르거나 규모까지 민감하면 index 분리를 검토합니다. |
 | 문서 조건 | `keyword` 필드에 `term`이나 `terms`를 사용합니다. 복잡한 권한 조건을 수집할 때 계산한다면 권한 변경도 반영해야 합니다. |
 | 필드 제한 | 허용 목록을 먼저 검토합니다. `except`로 숨긴다면 민감 필드와 그 하위 필드를 함께 확인합니다. |
-| 여러 역할 | 같은 인덱스에 제한 없는 읽기를 주는 다른 역할이 있는지 확인합니다. |
+| 여러 역할 | 같은 index에 제한 없는 읽기를 주는 다른 역할이 있는지 확인합니다. |
 | 성능 | 같은 업무 결과에서 첫 요청과 반복 요청을 구분합니다. |
 | 운영 감시 | 권한 판단에 필요한 필드가 빠진 문서 수를 추적합니다. |

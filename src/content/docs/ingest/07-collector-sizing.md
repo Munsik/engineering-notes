@@ -74,11 +74,13 @@ Elastic Agent의 프리셋을 바꿨더니 평균 CPU 사용률이 올랐습니�
 - 문서에서 제시한 물리 메모리의 50~75%는 환경에 맞춰 정할 상한의 범위입니다.
 - `Xms`와 `Xmx`를 같은 값으로 둡니다.
 
-영속 큐(persistent queue, PQ)를 쓸 때는 메모리에 올릴 큐 파일의 페이지를 위해 JVM heap 외에 여유 공간을 남겨 두세요.
+persistent queue(PQ)를 쓸 때는 메모리에 올릴 큐 파일의 페이지를 위해 JVM heap 외에 여유 공간을 남겨 두세요.
 
-<span id="pipeline-설정"></span>
 
-### 파이프라인 설정
+
+<span id="파이프라인-설정"></span>
+
+### pipeline 설정
 
 [Logstash 설정 문서](https://www.elastic.co/docs/reference/logstash/logstash-settings-file)에서 기본값을 확인했습니다. `pipeline.batch.metrics.sampling_mode`는 9.2부터 제공하는 기술 미리 보기 기능입니다. 기본값 `minimal`은 일부 배치만 표본으로 삼습니다. 이 글의 처리량과 CPU 시간은 외부 카운터에서 계산했고 이 기능의 오버헤드는 측정하지 않았습니다.
 
@@ -92,9 +94,11 @@ Elastic Agent의 프리셋을 바꿨더니 평균 CPU 사용률이 올랐습니�
 
 <span id="persistent-queue-디스크"></span>
 
-### 영속 큐(PQ)의 디스크 용량
+<span id="영속-큐pq의-디스크-용량"></span>
 
-[Logstash 영속 큐 문서](https://www.elastic.co/docs/reference/logstash/persistent-queues)에 따르면 PQ는 기본적으로 꺼져 있습니다. `queue.type: persisted`로 켜면 `queue.max_bytes`는 pipeline별 한도입니다. 문서는 직렬화 배수의 시작값으로 1.10을 제시합니다.
+### persistent queue(PQ)의 디스크 용량
+
+[Logstash persistent queue 문서](https://www.elastic.co/docs/reference/logstash/persistent-queues)에 따르면 PQ는 기본적으로 꺼져 있습니다. `queue.type: persisted`로 켜면 `queue.max_bytes`는 pipeline별 한도입니다. 문서는 직렬화 배수의 시작값으로 1.10을 제시합니다.
 
 다음은 1 KB를 1,000바이트, 1 GB를 10억 바이트로 놓고 직접 계산한 예입니다. 건당 1 KB인 이벤트를 초당 1,000건씩 받으면서 12시간(43,200초) 동안 출력이 완전히 멈추면 원본은 43.2 GB입니다. 1.10을 곱하면 47.52 GB입니다. 기존 적체와 운영 여유 공간은 따로 잡으세요.
 
@@ -161,7 +165,7 @@ queue.max_bytes ≈ 초당 이벤트 수 × 이벤트당 원본 바이트 × 중
 - CPU는 Agent 컨테이너의 CPU 사용 시간 증가량을 경과 시간으로 나눈 백분율입니다. 한 코어가 100%입니다. 건수를 조회한 뒤 CPU 카운터를 읽어 두 측정의 종료 시점은 조금 다릅니다. RSS는 매번 컨테이너 안 프로세스의 `VmRSS`를 합산한 뒤 가장 큰 값을 골랐습니다. 공유 페이지가 중복될 수 있고 조회 사이의 순간 피크는 빠집니다.
 - `throughput`은 두 회차 모두 평균 CPU 사용률과 관측 최대 RSS가 가장 높았습니다. 같은 16,000건에 쓴 [컨테이너 CPU 시간](https://docs.kernel.org/admin-guide/cgroup-v2.html)은 `throughput`이 399.024 / 363.814 ms, `balanced`가 420.825 / 380.311 ms였습니다. 1회차 CPU 시간을 16,000으로 나누면 각각 건당 약 24.94 µs와 26.30 µs입니다. 프리셋을 바꾸면 여러 설정이 함께 바뀝니다. 두 회차로 장기 비용이나 개별 설정의 효과를 추정하기는 어렵습니다.
 
-같은 크기와 건수의 합성 로그를 Logstash 9.5.5(시험용 JVM heap 512 MiB, 작업 스레드 2개)로 보냈습니다. 전량이 검색된 첫 관측 시각까지 메모리 큐는 6.59 / 3.70초, [영속 큐](https://www.elastic.co/docs/reference/logstash/persistent-queues)는 4.78 / 3.79초가 걸렸습니다. 영속 큐에서 전량을 먼저 확인한 것은 첫 회차뿐입니다. 두 번째는 0.09초 더 걸렸지만 두 큐의 마지막 조회 구간이 겹쳐 어느 쪽에서 먼저 검색 가능해졌는지 알 수 없습니다.
+같은 크기와 건수의 합성 로그를 Logstash 9.5.5(시험용 JVM heap 512 MiB, 작업 스레드 2개)로 보냈습니다. 전량이 검색된 첫 관측 시각까지 메모리 큐는 6.59 / 3.70초, [persistent queue](https://www.elastic.co/docs/reference/logstash/persistent-queues)는 4.78 / 3.79초가 걸렸습니다. persistent queue에서 전량을 먼저 확인한 것은 첫 회차뿐입니다. 두 번째 회차에서는 어느 쪽이 먼저 검색 가능해졌는지 알 수 없습니다. 전량이 검색되기 시작한 시점은 메모리 큐에서 3.2600~3.7025초 사이, persistent queue에서 3.3213~3.7918초 사이입니다. 두 구간이 겹칩니다. 약 0.09초는 전량을 처음 확인한 두 조회 시각의 차이입니다.
 
 큐 종류를 바꿀 때마다 새 JVM을 시작했고 작업 스레드 수와 체크포인트 설정은 고정했습니다. 이 비교로는 디스크 쓰기 비용, 코어당 처리량이나 매번 체크포인트를 남기는 비용을 따로 계산할 수 없습니다. 운영 크기와 같은 큐로 장시간 안정적으로 처리하는 속도를 따로 재세요.
 
@@ -200,7 +204,7 @@ Agent는 대표 시험 서버에서 통합을 켜기 전후의 CPU, 메모리와
 | --- | --- | --- |
 | Agent | 공식 측정값을 참고해 `balanced` 또는 `scale`부터 시험 | 같은 입력에서 CPU 시간과 업무 지연 확인 |
 | Logstash | JVM heap 4~8 GB, JVM이 인식한 프로세서 수만큼의 작업 스레드, 고가용성 구성은 최소 2대 | 대표 표본으로 장애 시 처리량 확인 |
-| Logstash 영속 큐 | 중단 시간(초) × 초당 원본 바이트 × 직렬화 배수 | 실제 표본으로 배수 검증 |
+| Logstash persistent queue | 중단 시간(초) × 초당 원본 바이트 × 직렬화 배수 | 실제 표본으로 배수 검증 |
 | Fleet Server | 공식 최소 사양표와 이중화 구성 확인 | Agent 수에 맞춰 정책 변경 후 상태 확인 |
 
 ## 참고 문서

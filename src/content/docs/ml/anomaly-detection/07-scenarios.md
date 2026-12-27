@@ -15,7 +15,7 @@ sidebar:
 [06의 운영 점검](../06-operations/)에서 해당 시간의 입력과 분석 완료 여부를 먼저 확인하세요. 아래 12가지 구성 중 [호스트 사례](#호스트-자원-지표와-기본-noise-rule)에서 같은 시간에 예외를 켜고 끄면 어떤 결과가 남을지 예상해 보세요. [핵심 판단](#key-takeaway)
 
 :::note[기준]
-Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9.6.0의 [작업 18개와 데이터 피드 18개](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)를 버전별로 대조했습니다. 아래 점수 비교에는 별도로 생성한 입력을 썼습니다. 화면은 Kibana 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 배포 형태는 기록하지 않았습니다. 로컬 Elasticsearch 9.6.0 Trial의 합성 입력 실측과 제공 작업의 설정을 구분합니다. 아래 수치는 저장된 두 회차를 재검산한 값입니다.
+Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9.6.0의 [작업 18개와 datafeed 18개](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)를 버전별로 대조했습니다. 아래 점수 비교에는 별도로 생성한 입력을 썼습니다. 화면은 Kibana 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 배포 형태는 기록하지 않았습니다. 로컬 Elasticsearch 9.6.0 Trial의 합성 입력 실측과 제공 작업의 설정을 구분합니다. 아래 수치는 저장된 두 회차를 재검산한 값입니다.
 
 2026년 12월 23일 [작업 생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)와 [결과 조회 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)를 확인했습니다. [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 이상 탐지와 사전 구성 작업은 모두 Platinum과 Enterprise에 표시됩니다. 자체 구축 Platinum은 기존 고객용입니다. Trial에서 작업을 실행한 결과만으로 운영 환경의 사용 권한을 판단할 수 없습니다. [이상 탐지 문서](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection)는 이 기능을 Elastic Stack과 Serverless의 Elasticsearch·Observability·Security 프로젝트에서 정식 기능(GA)으로 표시합니다. Serverless에서 제공 작업을 실행하지는 않았습니다.
 
@@ -208,11 +208,11 @@ Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9
 
 ## DNS tunneling 의심
 
-DNS 질의 이름의 정보량이 높으면 원본 질의와 요청한 프로세스를 확인하세요. 이 지표만으로 데이터 유출을 확정할 수 없습니다.
+DNS query 이름의 정보량이 높으면 원본 query와 요청한 프로세스를 확인하세요. 이 지표만으로 데이터 유출을 확정할 수 없습니다.
 
 | 항목 | 내용 |
 | --- | --- |
-| 보려는 것 | 다른 도메인(eTLD)보다 정보량이 높은 DNS 질의 |
+| 보려는 것 | 다른 도메인(eTLD)보다 정보량이 높은 DNS query |
 | detector | `high_info_content(dns.question.name)`, over `dns_question_etld` |
 | custom rule | `actual`이 350보다 작으면 `skip_result` |
 | influencer | `destination.ip`, `host.name`, `host.id`, `dns_question_etld`, `dns.question.type`, `dns.question.name`, `source.ip` |
@@ -270,7 +270,7 @@ Kibana 샘플 웹 로그 module은 세 가지 관점을 job 3개로 나눠서 �
 | 구성 | `low_request_rate`(`low_count`), `response_code_rates`(`count` partition 응답코드), `url_scanning`(`high_distinct_count` over client IP). 모두 1h | 같은 detector 3개를 한 job에. bucket span 1h 공유 |
 | 결과 보기 | job마다 swim lane이 따로 나옵니다. | overall score 하나와, detector를 가로지르는 top influencer(client IP, 응답코드)를 봅니다. |
 | aggregation | `low_request_rate`만 aggregation 입력(`summary_count_field_name: doc_count`)을 씁니다. | `summary_count_field_name`은 모든 detector에 걸려서 그대로 옮길 수 없습니다. 원본 문서를 읽습니다. |
-| forecast | `low_request_rate`와 `response_code_rates`에서 예측합니다. `url_scanning`은 지원하지 않습니다. | 실습 기록에는 예측 결과가 남았지만 어느 detector의 값인지는 확인하지 않았습니다. 공식 API는 `over_field_name`이 있는 작업의 예측을 지원하지 않으므로 예측할 지표는 분리하세요. |
+| forecast | `low_request_rate`와 `response_code_rates`에서 예측합니다. `url_scanning`은 지원하지 않습니다. | 이전 Hosted 요약만으로는 어떤 detector가 예측값을 냈는지 알 수 없습니다. 08편의 별도 로컬 시험에서는 detector 0과 2의 결과만 확인했습니다. 공식 API는 `over_field_name`이 있는 작업의 예측을 지원하지 않으므로 예측할 지표는 분리하세요. |
 | model plot | job마다 켜고 끌 수 있습니다. | job 단위로 한 번에 정합니다. |
 | alert | rule 3개, 또는 job group 하나로 관리합니다. | rule 하나로 전체를 봅니다. detector마다 다르게 보내고 싶다면 record 결과와 KQL filter를 씁니다. |
 | 변경 | 바꿀 job 하나만 다시 만들면 됩니다. | detector 하나만 바꿔도 job 전체를 다시 만들고 학습시켜야 합니다. |

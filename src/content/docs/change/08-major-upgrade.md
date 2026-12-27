@@ -14,7 +14,7 @@ sidebar:
 
 :::note[기준]
 - 자체 관리형 Elasticsearch 8.19.x에서 9.5.x 또는 9.6.0으로 올릴 때의 복구 계획입니다. 2026년 12월 21일에 지원 경로와 snapshot 복원 조건을, 12월 26일에 알려진 문제를 다시 확인했습니다.
-- [2026년 11월 30일 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md)에 따르면 Elastic Cloud Hosted 9.5.5에서는 [점검 예시](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console)의 백업 범위를 실습용 데이터 스트림과 기능 상태로 좁혔습니다. 공용 Kibana를 덮어쓸 수 있어 복원은 생략했습니다. 개별 응답은 남아 있지 않습니다.
+- [2026년 11월 30일 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md)에 따르면 Elastic Cloud Hosted 9.5.5에서는 [점검 예시](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console)의 백업 범위를 실습용 data stream과 기능 상태로 좁혔습니다. 공용 Kibana를 덮어쓸 수 있어 복원은 생략했습니다. 개별 응답은 남아 있지 않습니다.
 - [분석기 점검](#9x에서-알려진-문제)과 별개로 로컬에서 8.19.10의 스냅샷을 같은 버전으로 복원한 뒤 9.6.0으로 올리는 과정을 두 번 시험했습니다. 전환 뒤 들어온 주문을 이전 버전에서 복구하는 과정은 시험하지 않았습니다.
 :::
 
@@ -59,7 +59,7 @@ Kafka를 쓴다면 snapshot을 시작하기 전에 [파티션별 재생 위치�
 
 ## 업그레이드 전용 snapshot
 
-변경 담당자는 스냅샷 이름과 완료 상태, 필요한 기능 상태, 보관 만료 시각을 변경 계획과 대조하세요. 복구 기한보다 먼저 스냅샷이 만료되면 장애가 났을 때 쓸 사본이 없을 수 있습니다.
+변경 담당자는 스냅샷 이름과 완료 상태, 필요한 기능 상태, 보관 만료 시각을 변경 계획과 대조하세요. 복구 기한보다 먼저 스냅샷이 만료되면 장애가 났을 때 쓸 복사본이 없을 수 있습니다.
 
 [SLM 보관 규칙](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/create-snapshots)과 별도로 수동 snapshot을 만드는 예시입니다. 아래 세 기능만 지정했으므로 필요한 다른 기능이 있으면 목록에 추가하세요. 예시 이름의 버전 조합은 업그레이드 경로를 보증하지 않습니다.
 
@@ -77,17 +77,17 @@ PUT _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7?wait_for_completion=false
 GET _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7?filter_path=snapshots.state,snapshots.indices,snapshots.data_streams,snapshots.feature_states,snapshots.shards,snapshots.failures
 ```
 
-[`wait_for_completion=false`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-create)일 때 첫 응답의 `accepted: true`는 요청을 접수했다는 뜻입니다. [스냅샷 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-get)에서 `SUCCESS`를 확인하고 필요한 인덱스, 데이터 스트림과 기능 상태가 모두 있는지 대조하세요. `PARTIAL`이거나 필수 항목이 빠졌다면 업그레이드를 보류하세요. 복구 기한까지 정리 스크립트의 삭제 대상에서도 제외하세요.
+[`wait_for_completion=false`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-create)일 때 첫 응답의 `accepted: true`는 요청을 접수했다는 뜻입니다. [스냅샷 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-get)에서 `SUCCESS`를 확인하고 필요한 index, data stream과 기능 상태가 모두 있는지 대조하세요. `PARTIAL`이거나 필수 항목이 빠졌다면 업그레이드를 보류하세요. 복구 기한까지 정리 스크립트의 삭제 대상에서도 제외하세요.
 
 리허설에서 운영 클러스터가 스냅샷 저장소에 계속 쓸 수 있다면 복구 클러스터에는 그 저장소를 [읽기 전용으로 등록](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot)하세요. 두 클러스터가 동시에 쓰면 저장소가 손상될 수 있습니다. 등록 후 복구 클러스터에서 업그레이드 전 스냅샷이 보이는지 확인하세요.
 
 **스냅샷 여덟 개가 모두 성공했는데 네 개에는 필수 데이터가 빠져 있었습니다.**
 
-[12월 27일 격리 시험](https://github.com/Munsik/engineering-notes/tree/ed10811f664e73fa8008bfc004dc72a549298267/labs/change/restore-gate/confirm151)에서는 자체 관리형 Elasticsearch 9.5.5와 9.6.0을 각각 두 번씩 시험했습니다. 매번 Basic 라이선스를 쓰는 새 단일 노드를 준비했습니다. 복구에 필요한 항목은 합성 주문 인덱스와 접수 기록 데이터 스트림입니다. 쓰기를 멈춘 채 주문만 선택한 스냅샷과 둘 다 선택한 스냅샷을 하나씩 만들었습니다. 전역 상태와 기능 상태는 제외했습니다.
+[12월 27일 격리 시험](https://github.com/Munsik/engineering-notes/tree/ed10811f664e73fa8008bfc004dc72a549298267/labs/change/restore-gate/confirm151)에서는 자체 관리형 Elasticsearch 9.5.5와 9.6.0을 각각 두 번씩 시험했습니다. 매번 Basic 라이선스를 쓰는 새 단일 노드를 준비했습니다. 복구에 필요한 항목은 합성 주문 index와 접수 기록 data stream입니다. 쓰기를 멈춘 채 주문만 선택한 스냅샷과 둘 다 선택한 스냅샷을 하나씩 만들었습니다. 전역 상태와 기능 상태는 제외했습니다.
 
-예상대로 두 스냅샷 모두 매번 `SUCCESS`였습니다. 주문만 지정하면 샤드 하나, 스트림까지 지정하면 샤드 두 개가 백업됐습니다. 첫 번째 사본으로는 접수 기록을 복구할 수 없습니다.
+예상대로 두 스냅샷 모두 매번 `SUCCESS`였습니다. 주문만 지정하면 shard 하나, 스트림까지 지정하면 shard 두 개가 백업됐습니다. 첫 번째 복사본으로는 접수 기록을 복구할 수 없습니다.
 
-두 항목이 담긴 사본에서 주문 인덱스만 이름을 바꿔 같은 노드에 복원했습니다. 마감 원장에는 A의 취소와 B의 결제가 남아 있어 결제 주문을 조회하면 B만 나와야 합니다. 네 회차의 결과는 같았습니다.
+두 항목이 담긴 복사본에서 주문 index만 이름을 바꿔 같은 노드에 복원했습니다. 마감 원장에는 A의 취소와 B의 결제가 남아 있어 결제 주문을 조회하면 B만 나와야 합니다. 네 회차의 결과는 같았습니다.
 
 | 복원본에 반영한 변경 | 전체 주문 | 결제 상태인 주문 |
 | --- | --- | --- |
@@ -95,7 +95,7 @@ GET _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7?filter_path=snapshots.state
 | B의 결제만 추가 | A, B | A, B |
 | A의 취소도 반영 | A, B | B |
 
-B를 추가하면 건수는 맞지만 A가 여전히 결제 상태입니다. A에 업무 순번 2의 취소를 반영한 뒤에야 상태와 조회 결과가 원장과 일치했습니다. 이 시험에서는 데이터 스트림을 복원하거나 버전을 바꾸지 않았습니다.
+B를 추가하면 건수는 맞지만 A가 여전히 결제 상태입니다. A에 업무 순번 2의 취소를 반영한 뒤에야 상태와 조회 결과가 원장과 일치했습니다. 이 시험에서는 data stream을 복원하거나 버전을 바꾸지 않았습니다.
 
 ## 준비 절차
 
@@ -114,8 +114,8 @@ B를 추가하면 건수는 맞지만 A가 여전히 결제 상태입니다. A�
 - [7.x 이하에서 만든 index](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)를 찾아 용도별로 분류하세요. 쓰기가 필요하면 reindex하고, 과거 조회만 필요하면 읽기 전용 전환 가능 여부를 확인하세요. 삭제는 보관 의무와 복원 가능성을 확인한 뒤에만 검토합니다. transform 대상 index에는 별도 절차가 있습니다.
 - [과거 snapshot의 archive 조회](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions)에는 자체 관리형 [구독표 3쪽](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)의 Enterprise가 필요합니다. 검색은 되더라도 `GET /orders/_doc/42`처럼 ID로 문서 한 건을 읽거나 취소 상태를 쓸 수 없습니다. 복구 후 이 작업이 필요하면 업그레이드 전에 reindex하고 같은 요청으로 검증하세요. reindex로 이름이 바뀌면 기존 이름을 참조하는 알림, transform과 코드를 점검하세요.
 - deprecation log에서 애플리케이션이 9.x에서 지원되지 않거나 다르게 동작하는 기능을 쓰는지 봅니다. 목표 버전까지의 모든 9.x release의 breaking changes를 확인합니다.
-- 8.19의 Upgrade Assistant에서 이전이 필요한 시스템 인덱스를 확인하고 옮기세요. 화면이 멈춘 듯해도 상태를 확인하려고 POST를 보내지 마세요. [`GET /_migration/system_features`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-get-feature-upgrade-status)는 기능별 진행 상태를 조회합니다. [`POST /_migration/system_features`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-post-feature-upgrade)는 이전을 시작하며, 그동안 일부 기능이 일시적으로 중단될 수 있습니다.
-- 데이터 스트림의 오래된 백킹 인덱스를 옮길 때 8.19에서 기술 미리 보기로 제공하는 [`POST /_migration/reindex`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-indices-migrate-reindex)는 `upgrade` 모드만 지원합니다. 작업이 백그라운드에서 진행되므로 응답을 받은 뒤에도 완료 여부를 확인하세요. 매핑을 바꿔야 한다면 [04의 절차](../04-data-definitions/#type을-바꿔야-할-때)를 따르세요.
+- 8.19의 Upgrade Assistant에서 이전이 필요한 시스템 index를 확인하고 옮기세요. 화면이 멈춘 듯해도 상태를 확인하려고 POST를 보내지 마세요. [`GET /_migration/system_features`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-get-feature-upgrade-status)는 기능별 진행 상태를 조회합니다. [`POST /_migration/system_features`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-post-feature-upgrade)는 이전을 시작하며, 그동안 일부 기능이 일시적으로 중단될 수 있습니다.
+- data stream의 오래된 백킹 index를 옮길 때 8.19에서 기술 미리 보기로 제공하는 [`POST /_migration/reindex`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-indices-migrate-reindex)는 `upgrade` 모드만 지원합니다. 작업이 백그라운드에서 진행되므로 응답을 받은 뒤에도 완료 여부를 확인하세요. mapping을 바꿔야 한다면 [04의 절차](../04-data-definitions/#type을-바꿔야-할-때)를 따르세요.
 - 이전 업그레이드에서 남은 archived setting이 있으면 지웁니다([Archived settings](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/archived-settings)).
 
 변경 요청서에 Elasticsearch 경고와 [Kibana 8.19의 준비 상태(기술 미리 보기)](https://www.elastic.co/docs/api/kibana/v8/operation/operation-get-upgrade-status)를 함께 남기려면 Kibana Dev Tools에서 두 응답을 저장하세요.
@@ -149,24 +149,24 @@ GET kbn:/api/upgrade_assistant/status
 | integration | 자동 업그레이드되는 integration과 index mode 변경 여부 |
 | Kibana 디스크 | `.kibana`, `.kibana_task_manager` 크기의 두 배 이상 여유 |
 
-[Kibana 운영 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-in-production-environments)에 따라 자체 관리 환경에서는 Kibana의 서로 다른 버전을 동시에 실행하지 마세요. [자체 관리형 구독표 25·38쪽](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)에서 PDF·PNG 보고서는 기존 Gold 계약과 Platinum, Enterprise에 포함됩니다. 업무에 필요하면 업그레이드 후 대시보드를 열고 실제 보고서까지 생성해 보세요. [PDF·PNG 보고서](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-reporting-production-considerations)는 서버에서 Chromium을 실행하므로 운영체제 의존성과 샌드박스도 확인해야 합니다.
+[Kibana 운영 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-in-production-environments)에 따라 자체 관리 환경에서는 Kibana의 서로 다른 버전을 동시에 실행하지 마세요. [자체 관리형 구독표 25·38쪽](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)에서 PDF·PNG 보고서는 기존 Gold 계약과 Platinum, Enterprise에 포함됩니다. 업무에 필요하면 업그레이드 후 dashboard를 열고 실제 보고서까지 생성해 보세요. [PDF·PNG 보고서](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-reporting-production-considerations)는 서버에서 Chromium을 실행하므로 운영체제 의존성과 샌드박스도 확인해야 합니다.
 
 ### 9.x에서 알려진 문제
 
 목표 패치의 [알려진 문제](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)를 복구 리허설에 반영하세요.
 
 - **9.6.0의 snapshot 저장소.** Amazon S3와 완전히 호환되지 않는 외부 저장소를 `s3` 유형으로 쓰면 업그레이드 후 snapshot 생성이나 저장소 분석이 실패할 수 있습니다. 해당 환경에서는 대상 버전에서 새 snapshot 생성과 시험 복원까지 확인하세요.
-- **Azure 저장소에서 성공으로 표시된 스냅샷.** 9.5.5~9.5.8의 `azure` 저장소에서는 드물게 데이터가 잘못 저장돼 복원할 때 실패할 수 있습니다. 9.5.9에서 수정됐지만 기존 사본까지 고쳐지지는 않습니다. 저장소 무결성을 점검하고 필요한 스냅샷을 따로 복원해 보세요.
-- **`simple_pattern` tokenizer.** 공식 문서는 9.6.0에서 `ab|ac`와 두 날짜 형식을 조합한 식이 실패할 수 있다고 경고합니다. [12월 14일 Hosted 9.6.0 점검](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console)에는 한 회차의 주석만 남았습니다. 두 식 모두 분석에 성공했다고 적혀 있지만 새 인덱스를 만들고 열린 상태까지 확인한 기록은 문자식에만 있습니다. 공식 문서는 이 문제의 수정 버전으로 9.5.7, 9.6.1, 9.7.0을 안내합니다.
+- **Azure 저장소에서 성공으로 표시된 스냅샷.** 9.5.5~9.5.8의 `azure` 저장소에서는 드물게 데이터가 잘못 저장돼 복원할 때 실패할 수 있습니다. 9.5.9에서 수정됐지만 기존 복사본까지 고쳐지지는 않습니다. 저장소 무결성을 점검하고 필요한 스냅샷을 따로 복원해 보세요.
+- **`simple_pattern` tokenizer.** 공식 문서는 9.6.0에서 `ab|ac`와 두 날짜 형식을 조합한 식이 실패할 수 있다고 경고합니다. [12월 14일 Hosted 9.6.0 점검](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console)에는 한 회차의 주석만 남았습니다. 두 식 모두 분석에 성공했다고 적혀 있지만 새 index를 만들고 열린 상태까지 확인한 기록은 문자식에만 있습니다. 공식 문서는 이 문제의 수정 버전으로 9.5.7, 9.6.1, 9.7.0을 안내합니다.
 
-  [앞선 로컬 9.6.0 시험](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis)에서는 두 회차 모두 같은 입력과 정규식을 쓰면 단독 분석과 새 인덱스에서 같은 토큰이 나왔습니다.
+  [앞선 로컬 9.6.0 시험](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis)에서는 두 회차 모두 같은 입력과 정규식을 쓰면 단독 분석과 새 index에서 같은 토큰이 나왔습니다.
 
   [12월 27일의 네 노드](https://github.com/Munsik/engineering-notes/tree/ed10811f664e73fa8008bfc004dc72a549298267/labs/change/restore-gate/confirm151/raw)에서는 `[a-z]+`가 모두 정상 작동했습니다. `POST _analyze`로 단독 분석을 요청하자 9.5.5 두 노드는 문자식과 날짜식 모두 HTTP 400과 `please determinize the incoming automaton first`를 반환했습니다. 9.6.0 두 노드는 두 식 모두 HTTP 200을 반환했습니다. `abac xx ab`에서는 `ab`, `ac`, `ab`가 나왔고 날짜는 `12/14/2026`, `2026-12-14` 순으로 나왔습니다.
 
-  이번에 두 패턴을 시험할 분석기 인덱스는 9.6.0에서만 만들었습니다. 두 노드 모두 문자식과 날짜식을 설정한 인덱스가 각각 green이었습니다. 짧은 입력 `abac`에는 `ab`와 `ac`가, 같은 날짜 입력에는 앞과 같은 두 토큰이 나왔습니다.
+  이번에 두 패턴을 시험할 분석기 index는 9.6.0에서만 만들었습니다. 두 노드 모두 문자식과 날짜식을 설정한 index가 각각 green이었습니다. 짧은 입력 `abac`에는 `ab`와 `ac`가, 같은 날짜 입력에는 앞과 같은 두 토큰이 나왔습니다.
 
-  공개 소스에서도 차이가 보입니다. [9.5.5 태그](https://raw.githubusercontent.com/elastic/elasticsearch/v9.5.5/modules/analysis-common/src/main/java/org/elasticsearch/analysis/common/SimplePatternTokenizerFactory.java)는 패턴 문자열을 그대로 전달합니다. [9.6.0 태그](https://raw.githubusercontent.com/elastic/elasticsearch/v9.6.0/modules/analysis-common/src/main/java/org/elasticsearch/analysis/common/SimplePatternTokenizerFactory.java)는 정규식을 결정적 유한 자동자로 변환해 전달합니다. 이 차이만으로 실제 배포의 호환성을 확정할 수 없습니다. 대상 빌드에서 기존 인덱스의 샤드가 열리고 예상한 토큰이 나오는지 확인하기 전까지 전환을 보류하세요.
-- **`term` filter와 무거운 절의 조합**: bool query의 `term` filter 값이 segment에 없지만 있는 값들 사이에 정렬되는 경우, 9.x는 그 segment의 다른 필수 절을 건너뛰지 못합니다. 앞에 wildcard가 붙은 `wildcard`나 `query_string`처럼 비싼 절이 함께 있으면 8.19보다 크게 느려질 수 있습니다. 값 하나짜리 `terms` query로 바꾸면 8.19처럼 건너뜁니다. 이것도 Lucene 10 업그레이드로 생긴 결함입니다. 리허설에서 대표 query의 지연을 비교할 때 이 모양의 query를 꼭 넣습니다.
+  공개 소스에서도 차이가 보입니다. [9.5.5 태그](https://raw.githubusercontent.com/elastic/elasticsearch/v9.5.5/modules/analysis-common/src/main/java/org/elasticsearch/analysis/common/SimplePatternTokenizerFactory.java)는 패턴 문자열을 그대로 전달합니다. [9.6.0 태그](https://raw.githubusercontent.com/elastic/elasticsearch/v9.6.0/modules/analysis-common/src/main/java/org/elasticsearch/analysis/common/SimplePatternTokenizerFactory.java)는 정규식을 결정적 유한 자동자로 변환해 전달합니다. 이 차이만으로 실제 배포의 호환성을 확정할 수 없습니다. 대상 빌드에서 기존 index의 shard가 열리고 예상한 토큰이 나오는지 확인하기 전까지 전환을 보류하세요.
+- **`term` filter와 무거운 절의 조합**: bool query의 `term` filter 값이 segment에 없지만 있는 값들 사이에 정렬되는 경우, 9.x는 그 segment의 다른 필수 절을 건너뛰지 못합니다. 앞에 wildcard가 붙은 `wildcard`나 `query_string`처럼 비용이 큰 절이 함께 있으면 8.19보다 크게 느려질 수 있습니다. 값 하나짜리 `terms` query로 바꾸면 8.19처럼 건너뜁니다. 이것도 Lucene 10 업그레이드로 생긴 결함입니다. 리허설에서 대표 query의 지연을 비교할 때 이 구조의 query를 꼭 넣습니다.
 - **cluster state 암호화 password**: 9.5.0부터 올라 있고 9.5.9와 9.6.1에서 수정됐습니다. 암호화 key가 만들어진 뒤에는 password(`cluster.state.encryption.active_password_id`와 짝이 맞는 `cluster.state.encryption.password.<id>`)가 없는 노드가 cluster state를 디스크에 쓰지 못합니다. 모든 노드의 keystore에 password를 넣기 전에 `POST _nodes/reload_secure_settings`를 실행하면 생길 수 있습니다. 오류 메시지에 `cannot wrap PEK for disk`가 나옵니다.
 
 ### 리허설
@@ -251,9 +251,9 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 
 [실험 코드](https://github.com/Munsik/engineering-notes/blob/1bcd54f87ec8da86243e94378eee06c1a1b1e7a8/labs/replay/major.py)는 스냅샷 생성과 복원 모두 `include_global_state: false`로 실행했습니다. 전역 상태와 라이선스 복원은 시험하지 않았습니다.
 
-회차마다 새 볼륨 한 쌍에 문서 12건과 Kibana 기능 상태를 백업했습니다. Data View를 지우고 Kibana를 내린 뒤 인덱스도 삭제했습니다. 8.19.10에서 복원 요청은 각각 0.50초와 0.61초가 걸렸습니다. 두 번 모두 샤드 11개를 빠짐없이 복원했고 문서 수는 12건이었습니다. 같은 데이터 볼륨에서 9.6.0으로 올린 뒤 클러스터 UUID가 유지됐고 순번 0~11과 `fixture*` Data View를 확인했습니다.
+회차마다 새 볼륨 한 쌍에 문서 12건과 Kibana 기능 상태를 백업했습니다. Data View를 지우고 Kibana를 내린 뒤 index도 삭제했습니다. 8.19.10에서 복원 요청은 각각 0.50초와 0.61초가 걸렸습니다. 두 번 모두 shard 11개를 빠짐없이 복원했고 문서 수는 12건이었습니다. 같은 데이터 볼륨에서 9.6.0으로 올린 뒤 클러스터 UUID가 유지됐고 순번 0~11과 `fixture*` Data View를 확인했습니다.
 
-9.6.0에서 각 컨테이너를 시작한 뒤 Elasticsearch 상태 확인까지 12.22초와 10.83초, Kibana가 사용 가능해질 때까지 16.16초와 12.96초가 걸렸습니다. [예비 실행 설명](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/README.md)에는 인덱스 생성 중 시간 초과가 있었다고 적혀 있습니다. JSON에는 8.19.10 시작 정보만 남아 원인을 확인할 수 없습니다. 이 시도는 완료한 두 회차에서 제외했습니다. 누락이나 지연이 있으면 샤드 복구와 저장 객체 이전 로그를 확인하세요. 보안을 끈 단일 노드에서 운영 중단 시간, 롤링 업그레이드나 전환 뒤 이전 버전으로 복귀하는 과정은 측정하지 않았습니다.
+9.6.0에서 각 컨테이너를 시작한 뒤 Elasticsearch 상태 확인까지 12.22초와 10.83초, Kibana가 사용 가능해질 때까지 16.16초와 12.96초가 걸렸습니다. [예비 실행 설명](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/README.md)에는 index 생성 중 시간 초과가 있었다고 적혀 있습니다. JSON에는 8.19.10 시작 정보만 남아 원인을 확인할 수 없습니다. 이 시도는 완료한 두 회차에서 제외했습니다. 누락이나 지연이 있으면 shard 복구와 저장 객체 이전 로그를 확인하세요. 보안을 끈 단일 노드에서 운영 중단 시간, rolling upgrade나 전환 뒤 이전 버전으로 복귀하는 과정은 측정하지 않았습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [major1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major1.json) · [major2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major2.json) · [major-timeout.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major-timeout.json)
 
@@ -263,9 +263,9 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 
 C만 추가한 복원본에는 A·B·C가 남았습니다. 빠진 삭제까지 반영하자 처음부터 두 변경을 모두 재생한 복원본과 같은 B·C가 보였습니다. 전환 담당자는 마감 시점의 원장과 대조해 삭제한 주문이 사라지고 새 주문이 조회될 때까지 읽기 전환을 보류하세요. 여기서는 취소를 문서 삭제로 표현했습니다. 취소 상태를 저장하는 시스템이라면 같은 ID의 상태까지 대조해야 합니다.
 
-[같은 버전에서 복원과 재생을 두 번 시험했습니다](https://github.com/Munsik/engineering-notes/tree/bae74f4be812fa78e124ebe0a38acf9731c6423d/labs/editorial-103/recovery-and-arrays). 자체 관리형 Elasticsearch 9.6.0 Trial에서 주문 A의 순번 1을 두 인덱스로 복원했습니다. 각 사본에 순번 2(결제)와 3(취소)을 [일반 PUT](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)으로 썼습니다. 순서대로 쓰면 취소가 남았지만, 3 다음에 2가 도착하면 결제로 돌아갔습니다. 문서에 넣은 업무 순번만으로는 오래된 쓰기를 막지 못했습니다. 다른 쓰기를 차단한 시험 사본에 원장의 최신 변경인 3을 다시 적용하니 취소가 보였습니다. 주문 ID가 같아도 순번과 상태가 원장과 다르면 전환을 보류하세요.
+[같은 버전에서 복원과 재생을 두 번 시험했습니다](https://github.com/Munsik/engineering-notes/tree/bae74f4be812fa78e124ebe0a38acf9731c6423d/labs/editorial-103/recovery-and-arrays). 자체 관리형 Elasticsearch 9.6.0 Trial에서 주문 A의 순번 1을 두 index로 복원했습니다. 각 복사본에 순번 2(결제)와 3(취소)을 [일반 PUT](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)으로 썼습니다. 순서대로 쓰면 취소가 남았지만, 3 다음에 2가 도착하면 결제로 돌아갔습니다. 문서에 넣은 업무 순번만으로는 오래된 쓰기를 막지 못했습니다. 다른 쓰기를 차단한 시험 복사본에 원장의 최신 변경인 3을 다시 적용하니 취소가 보였습니다. 주문 ID가 같아도 순번과 상태가 원장과 다르면 전환을 보류하세요.
 
-**409가 오면 원장과 일치할까요?** 자체 관리형 9.6.0 Basic의 [빈 인덱스에서 두 번](https://github.com/Munsik/engineering-notes/tree/1b86ece444d19c4e161db9d00eccbaa5e3c7daa2/labs/editorial-103/replay-and-precision) 주문 A에 취소(3), 결제(2), 취소(3), 결제(3)를 차례로 썼습니다. 일반 PUT에서는 마지막 결제가 남았습니다. 매번 업무 순번을 [외부 버전](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)으로 지정하자 현재 버전보다 크지 않은 뒤의 세 요청이 모두 409로 거절돼 첫 취소가 남았습니다.
+**409가 오면 원장과 일치할까요?** 자체 관리형 9.6.0 Basic의 [빈 index에서 두 번](https://github.com/Munsik/engineering-notes/tree/1b86ece444d19c4e161db9d00eccbaa5e3c7daa2/labs/editorial-103/replay-and-precision) 주문 A에 취소(3), 결제(2), 취소(3), 결제(3)를 차례로 썼습니다. 일반 PUT에서는 마지막 결제가 남았습니다. 매번 업무 순번을 [외부 버전](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)으로 지정하자 현재 버전보다 크지 않은 뒤의 세 요청이 모두 409로 거절돼 첫 취소가 남았습니다.
 
 순번 3을 결제로 잘못 쓴 뒤 취소 3에 409가 오면 전환을 보류하세요. 두 번 모두 GET으로 읽은 주문 A는 원장과 달리 결제 상태였습니다. 원장의 새 정정 기록인 순번 4를 적용해 취소로 바로잡았습니다. 복구 담당자는 충돌한 주문을 다시 읽어 순번과 상태가 모두 원장과 맞는지 확인하세요.
 

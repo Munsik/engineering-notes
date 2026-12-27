@@ -102,7 +102,7 @@ FROM .ml-anomalies-*
 | SORT max_score DESC
 ```
 
-실습에서는 위 쿼리의 `NOW()`를 데이터 종료 시각으로 고정했습니다. 두 회차 모두 한 행이 나왔습니다. 예시 기준표에 따라 등급을 붙였습니다.
+실습에서는 위 query의 `NOW()`를 데이터 종료 시각으로 고정했습니다. 두 회차 모두 한 행이 나왔습니다. 예시 기준표에 따라 등급을 붙였습니다.
 
 | host.name | max_score | buckets | criticality | 등급 |
 | --- | --- | --- | --- | --- |
@@ -124,7 +124,7 @@ Elastic 안에서 판정을 남길 수 있는 곳은 네 군데입니다.
 | 판정 index | 필드를 정해 두므로 집계가 쉬움. alert와 `LOOKUP JOIN` 가능 | 쓰는 방법을 만들어야 함 |
 | annotation | Single Metric Viewer와 Anomaly Explorer 차트에 보임 | Elasticsearch, Kibana 공개 API reference에서 annotation을 만드는 API를 찾지 못함. Kibana 화면에서 만듦 |
 
-판정 인덱스에는 판정과 응답자를, Case에는 조사 과정을, annotation에는 차트 메모를 남기세요. 로컬 실험은 합성 판정을 직접 저장했습니다. 화면에서 담당자를 기록하거나 태그를 편집하는 과정은 시험하지 않았습니다. 이전 Hosted 9.5.5 요약에서는 확인 처리 뒤 조사 상태가 바뀌었지만 태그 편집 요청은 HTTP 404로 실패했습니다.
+판정 index에는 판정과 응답자를, Case에는 조사 과정을, annotation에는 차트 메모를 남기세요. 로컬 실험은 합성 판정을 직접 저장했습니다. 화면에서 담당자를 기록하거나 태그를 편집하는 과정은 시험하지 않았습니다. 이전 Hosted 9.5.5 요약에서는 확인 처리 뒤 조사 상태가 바뀌었지만 태그 편집 요청은 HTTP 404로 실패했습니다.
 
 판정 index는 lookup 모드로 만듭니다. alert 문서와 붙여 보려면 `LOOKUP JOIN`의 오른쪽에 와야 하기 때문입니다.
 
@@ -281,7 +281,7 @@ FROM .alerts-ml.anomaly-detection.alerts-default
 
 [이전 Hosted 9.5.5 요약](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json)에는 점수별 구간 시각이 없습니다. 운영에서는 규칙의 조회 범위와 실행 이력을 확인하고 장애 원장의 사건별로 경보 UUID와 통지 내역을 대조하세요. 경보 문서에 점수가 여러 개라면 `MV_MAX(kibana.alert.anomaly_score)`로 최고 점수를 구합니다.
 
-로컬 두 회차 모두 `.alerts-ilm-policy`의 hot 단계에는 30일 또는 기본 샤드 50GB에 도달하면 롤오버하는 조건이 있었고 삭제 단계는 없었습니다. 대상 환경의 보존 정책을 따로 확인하고 관리형 정책은 직접 수정하지 마세요([변경 관리 03](../../../change/03-managed-assets/)).
+로컬 두 회차 모두 `.alerts-ilm-policy`의 hot 단계에는 30일 또는 primary shard 50GB에 도달하면 rollover하는 조건이 있었고 삭제 단계는 없었습니다. 대상 환경의 보존 정책을 따로 확인하고 관리형 정책은 직접 수정하지 마세요([변경 관리 03](../../../change/03-managed-assets/)).
 
 마감 뒤에 들어온 판정도 확인하세요. [별도 합성 실험](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/editorial-103/review-denominators)에서 경보 세 건의 ID는 A, B, C입니다. 같은 기준점에서 1,000ms까지 접수한 판정만 센다면, 정확히 1,000ms에 정탐으로 판정한 A, 1,001ms에 오탐으로 판정한 B, 응답 없는 C 중 몇 건이 완료일까요?
 

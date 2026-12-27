@@ -1,6 +1,6 @@
 ---
 title: "Kibana saved objects와 rule을 다른 환경으로 옮기기"
-description: "Kibana 객체를 다시 가져올 때 대상 ID와 사본 수를 대조합니다. 알림 룰은 대상에서 실행한 기록과 당직자의 시험 통지 수신 결과로 이관 여부를 판단합니다."
+description: "Kibana 객체를 다시 가져올 때 대상 ID와 복사본 수를 대조합니다. 알림 룰은 대상에서 실행한 기록과 당직자의 시험 통지 수신 결과로 이관 여부를 판단합니다."
 related:
   - change/06-dashboards-as-code
   - access/04-api-keys

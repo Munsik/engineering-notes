@@ -25,7 +25,9 @@ sidebar:
 
 실습은 브라우저에서 가상 데이터로 실행합니다. 로그인이나 별도 클러스터가 필요하지 않습니다. [재현 코드와 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/security-detection)도 함께 공개합니다.
 
-## 자주 받는 질문
+<span id="자주-받는-질문"></span>
+
+## 자주 묻는 질문
 
 ### 기본 제공 룰부터 적용해도 될까요?
 

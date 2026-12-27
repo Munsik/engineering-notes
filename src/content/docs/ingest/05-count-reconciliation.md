@@ -98,9 +98,9 @@ FROM logs-lab.syslog-*
 
 순번 범위를 제한하기 전에 같은 실행에서 `WHERE labels.seq IS NULL OR MV_COUNT(labels.seq) > 1`로 두 문서를 찾으세요. [`MV_COUNT`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/mv-functions/mv_count)는 문서마다 해당 필드에 값이 몇 개 있는지 셉니다. 원문과 순번 추출 결과를 대조한 뒤 다시 집계하세요. 처음부터 여러 이벤트를 문서 하나에 모으는 경로라면 이벤트별로 대조해야 합니다.
 
-[9.6.0 Trial에서 같은 숫자 배열을 두 번 비교했습니다](https://github.com/Munsik/engineering-notes/tree/76bf0651044f1a70f5ec3eb8587923a0d152445c/labs/editorial-103/sequence-and-subfields). 원문 순번이 `[7, 7]`인 문서에서 `MV_COUNT`는 `long`이면 2, `keyword`이면 1이었습니다. `[7, 8]`은 양쪽 모두 2였습니다. [doc values](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/doc-values)에 같은 키워드가 한 번만 남기 때문입니다. 원문을 `[7]`로 고쳐 다시 쓰자 두 매핑 모두 1이 나왔습니다. 따라서 키워드의 값 수가 1이어도 원래 순번이 하나였는지는 송신 원문을 열어 확인하세요.
+[9.6.0 Trial에서 같은 숫자 배열을 두 번 비교했습니다](https://github.com/Munsik/engineering-notes/tree/76bf0651044f1a70f5ec3eb8587923a0d152445c/labs/editorial-103/sequence-and-subfields). 원문 순번이 `[7, 7]`인 문서에서 `MV_COUNT`는 `long`이면 2, `keyword`이면 1이었습니다. `[7, 8]`은 양쪽 모두 2였습니다. [doc values](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/doc-values)에 같은 키워드가 한 번만 남기 때문입니다. 원문을 `[7]`로 고쳐 다시 쓰자 두 mapping 모두 1이 나왔습니다. 따라서 키워드의 값 수가 1이어도 원래 순번이 하나였는지는 송신 원문을 열어 확인하세요.
 
-`duplicated`는 여러 번 온 순번의 수입니다. 한 순번이 세 번 오면 이 값은 1이고 초과 사본은 2건입니다. [9.6.0 Trial 단일 노드의 두 회차 기록](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation)에서 다시 세어 보겠습니다. 1~20,000에서 5,001~5,300을 빼고 12,001~12,050을 두 번씩 넣었습니다. 두 회차 모두 저장 문서는 19,750건, 고유 순번은 19,700개, 중복된 순번은 50개입니다. 송신 목록에서는 300개가 빠졌지만 문서 수만 빼면 250개로 보입니다.
+`duplicated`는 여러 번 온 순번의 수입니다. 한 순번이 세 번 오면 이 값은 1이고 중복 문서는 2건입니다. [9.6.0 Trial 단일 노드의 두 회차 기록](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation)에서 다시 세어 보겠습니다. 1~20,000에서 5,001~5,300을 빼고 12,001~12,050을 두 번씩 넣었습니다. 두 회차 모두 저장 문서는 19,750건, 고유 순번은 19,700개, 중복된 순번은 50개입니다. 송신 목록에서는 300개가 빠졌지만 문서 수만 빼면 250개로 보입니다.
 
 ### 10건을 보내고 10건을 받아도 2건이 빠지는 경우
 
@@ -116,7 +116,7 @@ FROM logs-lab.syslog-*
 | KEEP received, stored, duplicated, missing, extra
 ```
 
-[로컬 시험의 계획과 원본](https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts)에서는 한 소스의 한 실행에서 성공한 순번을 1~10으로 고정했습니다. 매회 새 Elasticsearch 9.6.0 단일 노드에 정상 입력과 양끝이 빠진 입력을 서로 다른 일반 인덱스에 넣었습니다. 실행기에서 Trial을 지정했습니다. 매 단계 `_refresh` 후 `STATS copies = COUNT(*) BY seq`로 읽었습니다. 위 예제의 `labels.seq`에 해당하는 필드가 시험에서는 `seq`입니다. 아래 수치는 반환된 순번별 건수로 계산했습니다.
+[로컬 시험의 계획과 원본](https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts)에서는 한 소스의 한 실행에서 성공한 순번을 1~10으로 고정했습니다. 매회 새 Elasticsearch 9.6.0 단일 노드에 정상 입력과 양끝이 빠진 입력을 서로 다른 일반 index에 넣었습니다. 실행기에서 Trial을 지정했습니다. 매 단계 `_refresh` 후 `STATS copies = COUNT(*) BY seq`로 읽었습니다. 위 예제의 `labels.seq`에 해당하는 필드가 시험에서는 `seq`입니다. 아래 수치는 반환된 순번별 건수로 계산했습니다.
 
 | 단계 | 저장 문서 | 고유 순번 | 누락 | 초과 복사본 |
 | --- | ---: | ---: | ---: | ---: |
@@ -124,11 +124,11 @@ FROM logs-lab.syslog-*
 | 1과 10 누락, 4가 세 번 | 10 | 8 | 2 | 2 |
 | 누락된 1과 10 보충 | 12 | 10 | 0 | 2 |
 | 보충한 두 건을 같은 문서 ID로 다시 쓰기 | 12 | 10 | 0 | 2 |
-| 미리 표시한 4의 초과 사본 두 건 제거 | 10 | 10 | 0 | 0 |
+| 미리 표시한 4의 중복 문서 두 건 제거 | 10 | 10 | 0 | 0 |
 
 두 회차 모두 다섯 단계의 값이 같았습니다. 보충과 재시도 후에도 12건 중 고유 순번은 10개라는 예상과 일치했습니다. 한 번이라도 부분 결과가 나오거나 순번별 건수가 예상과 다르면 이 결과로 마감할 수 없습니다. 누락과 중복은 입력에 넣었습니다. 이 시험으로 전송 중 유실량이나 유실 지점은 알 수 없습니다.
 
-`received`는 송신 범위 안의 고유 순번 수입니다. 4번이 세 번이면 중복된 순번(`duplicated`)은 1개, 초과 사본(`extra`)은 2건입니다. 양끝 누락 사례의 수집률은 8/10, **80%**입니다.
+`received`는 송신 범위 안의 고유 순번 수입니다. 4번이 세 번이면 중복된 순번(`duplicated`)은 1개, 중복 문서(`extra`)는 2건입니다. 양끝 누락 사례의 수집률은 8/10, **80%**입니다.
 
 누락된 순번까지 알 수 있을까요? [이전 ECH 응답](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-sequence.json) 두 회차에서 송신 성공 목록을 1~10으로 고정하고 관측 범위와 비교해 보겠습니다. 두 회차의 계산값은 같았습니다.
 
@@ -147,12 +147,12 @@ FROM logs-lab.syslog-*
 
 [보관한 UDP 기록](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled)에서 누락과 중복을 다시 세어 보겠습니다. Logstash 두 대 중 한 대에 종료를 요청한 두 회차에서 각각 순번 0~63,999의 64,000건을 기준으로 삼았습니다.
 
-| 회차 | 저장 문서 | 고유 ID | 누락 | 초과 사본 |
+| 회차 | 저장 문서 | 고유 ID | 누락 | 중복 문서 |
 | --- | ---: | ---: | ---: | ---: |
 | [1회](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/path-1-stop-256.json) | 63,706 | 63,706 | 294 | 0 |
 | [2회](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/path-2-stop-256.json) | 53,306 | 51,706 | 12,294 | 1,600 |
 
-2회차에 저장 문서 수만 빼면 10,694건이 모자라 보입니다. 64,000에서 고유 ID 51,706개를 빼면 누락은 12,294건입니다. 그 차이는 초과 사본 1,600건입니다. 보관된 ID로 계산한 값이라 종료 요청의 영향이나 유실 지점, 일반적인 손실률을 추정할 수 없습니다. 경로와 수신기 카운터는 [04](../04-syslog-udp/#lab에서-본-것)에서 비교합니다.
+2회차에 저장 문서 수만 빼면 10,694건이 모자라 보입니다. 64,000에서 고유 ID 51,706개를 빼면 누락은 12,294건입니다. 그 차이는 중복 문서 1,600건입니다. 보관된 ID로 계산한 값이라 종료 요청의 영향이나 유실 지점, 일반적인 손실률을 추정할 수 없습니다. 경로와 수신기 카운터는 [04](../04-syslog-udp/#lab에서-본-것)에서 비교합니다.
 
 아래는 순번과 시각이 있는 별도 예시입니다. 분별로 조사할 구간을 좁힌 뒤 송신한 순번 목록과 다시 대조합니다.
 
@@ -204,7 +204,7 @@ FROM logs-lab.syslog-*
 
 [IPv4 루프백 시험](https://github.com/Munsik/engineering-notes/tree/3b2e86b36a6b2c281aa28abbcb77e6cdf39aa63b/labs/editorial-103/ids-and-source)에서는 1초 동안 1~5번을 보내되 정상 대조군과 2번 또는 4번 메시지만 너무 큰 경우를 구분했습니다. 두 회차 모두 수신 소켓에서 정상은 5개, 오류 조건별로는 성공한 4개를 모두 확인했습니다. 송신 성공 목록과 소켓의 순번이 다르거나 다른 오류가 났다면 이 비교를 중단할 조건이었습니다.
 
-저장과 복구는 모의 계산입니다. 두 오류 조건에 같은 저장 목록 `1, 3, 5, 5`를 대입했습니다. 예상대로 2번 송신이 실패하면 4번, 4번 송신이 실패하면 2번만 보충 대상입니다. 각각 그 번호를 추가하면 다섯 건 중 고유 ID가 네 개가 되고 5번의 초과 사본은 남습니다. 실제 저장소에 재전송하지는 않았습니다.
+저장과 복구는 모의 계산입니다. 두 오류 조건에 같은 저장 목록 `1, 3, 5, 5`를 대입했습니다. 예상대로 2번 송신이 실패하면 4번, 4번 송신이 실패하면 2번만 보충 대상입니다. 각각 그 번호를 추가하면 다섯 건 중 고유 ID가 네 개가 되고 5번의 중복 문서는 남습니다. 실제 저장소에 재전송하지는 않았습니다.
 
 ## 순번이 없을 때: 건수 대조
 
@@ -308,7 +308,7 @@ FROM logs-*::failures
 - **요청 전체가 HTTP 413으로 거절됐다면** 기본 설정에서는 요청을 계속 재시도합니다. DLQ가 비어 있어도 출력 로그와 요청 크기를 확인하세요. DLQ를 켜고 출력에 `dlq_custom_codes => [413]`을 지정하면 해당 이벤트를 DLQ로 보낼 수 있습니다.
 - **HTTP 200 응답에서 개별 항목이 400·404라면** [Logstash DLQ](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)를 켠 경우 기본 정책으로 보관합니다. 꺼져 있으면 로그를 남기고 해당 이벤트를 버립니다. 조건식 평가 오류도 DLQ를 켜면 보관 대상입니다.
 
-원인을 고친 뒤 별도 파이프라인에서 DLQ를 읽어 재처리하세요. 아래 실험에 사용한 Logstash 버전과 설치된 플러그인의 버전은 별도로 확인해야 합니다.
+원인을 고친 뒤 별도 pipeline에서 DLQ를 읽어 재처리하세요. 아래 실험에 사용한 Logstash 버전과 설치된 플러그인의 버전은 별도로 확인해야 합니다.
 
 [Logstash 설정](https://www.elastic.co/docs/reference/logstash/logstash-settings-file)과 [DLQ input](https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-dead_letter_queue)의 기본값입니다.
 
@@ -317,11 +317,11 @@ FROM logs-*::failures
 | `dead_letter_queue.enable` | `false` | 켜야 쌓임 |
 | `dead_letter_queue.max_bytes` | 1024mb | pipeline마다 최대 크기 |
 | `dead_letter_queue.storage_policy` | `drop_newer` | 가득 차면 새로 거부된 이벤트를 버림. `drop_older`는 오래된 것부터 버림 |
-| `dead_letter_queue.retain.age` | 없음 | 쓰기 시점과 파이프라인 종료 시점에 만료 여부를 확인하므로 기한이 지난 이벤트도 읽힐 수 있음 |
+| `dead_letter_queue.retain.age` | 없음 | 쓰기 시점과 pipeline 종료 시점에 만료 여부를 확인하므로 기한이 지난 이벤트도 읽힐 수 있음 |
 | input의 `commit_offsets` | `true` | 읽은 위치를 저장함 |
 | input의 `clean_consumed` | `false` | `true`면 다 읽은 segment를 지움. `commit_offsets => true` 필요 |
 
-[DLQ 입력이 읽을 수 있는 시점](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)도 고려하세요. 임시 파일이 가득 차거나 마지막 기록 뒤 `dead_letter_queue.flush_interval`(기본 5,000ms)이 지나 세그먼트로 전환돼야 읽을 수 있습니다. 오류가 난 직후 조회한 0건은 마감 수치로 쓰지 마세요.
+[DLQ 입력이 읽을 수 있는 시점](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)도 고려하세요. 임시 파일이 가득 차거나 마지막 기록 뒤 `dead_letter_queue.flush_interval`(기본 5,000ms)이 지나 segment로 전환돼야 읽을 수 있습니다. 오류가 난 직후 조회한 0건은 마감 수치로 쓰지 마세요.
 
 아래 구성은 단위가 붙은 `qty`만 [변환](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-mutate)하고 [세 필드로 ID를 만드는](#중복-찾기와-막기) 예시입니다. 이 조합이 실제 이벤트를 구분하는지 먼저 확인하세요. `drop`으로 이번 처리에서 제외한 이벤트도 읽기 위치는 전진합니다. 다른 오류의 원본과 복구할 ID 목록을 먼저 보존하세요. 아래 실험의 `dlq.py`는 모든 항목을 기록하고 대상만 출력으로 보냅니다. 경로와 인증도 이 예시와 다릅니다.
 
@@ -380,7 +380,7 @@ failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-
 
 ## DLQ가 비어 있어도 필드가 빠질 수 있습니다
 
-문서 8건을 모두 찾으면 필드도 모두 검색할 수 있을까요? 2026년 12월 18일 로컬 Elasticsearch 9.6.0과 Logstash 9.5.5의 기록을 다시 집계했습니다. 각 입력은 정상 2건, 정수 `qty`에 단위가 붙은 4건, `code`가 잘못된 2건입니다. `logs-ops.dlq-default` 전용 템플릿과 Logstash DLQ를 사용했습니다. [`ignore_malformed`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-malformed) 설정별로 새 data stream과 빈 DLQ에서 시작한 두 회차의 건수는 같았습니다. 다음 표는 회차당 건수입니다. 기본 `logs` 템플릿의 failure store 동작은 확인하지 않았습니다.
+문서 8건을 모두 찾으면 필드도 모두 검색할 수 있을까요? 2026년 12월 18일 로컬 Elasticsearch 9.6.0과 Logstash 9.5.5의 기록을 다시 집계했습니다. 각 입력은 정상 2건, 정수 `qty`에 단위가 붙은 4건, `code`가 잘못된 2건입니다. `logs-ops.dlq-default` 전용 template과 Logstash DLQ를 사용했습니다. [`ignore_malformed`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-malformed) 설정별로 새 data stream과 빈 DLQ에서 시작한 두 회차의 건수는 같았습니다. 다음 표는 회차당 건수입니다. 기본 `logs` template의 failure store 동작은 확인하지 않았습니다.
 
 | 8건을 보낸 뒤 실측 | 실험 index에서 조회한 설정값(`true`) | `ignore_malformed: false` |
 | --- | ---: | ---: |
@@ -389,7 +389,7 @@ failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-
 | DLQ에서 읽은 문서 | 0 | 6 |
 | 첫 재처리 후 → 같은 DLQ를 다시 읽은 후 | 8 → 8 | 6 → 6 |
 
-`true`가 기록된 인덱스에서는 문서 기준으로 8/8건(100%)을 찾았지만 6/8건(75%)에서 정수 필드 하나가 검색 대상에서 빠졌습니다. [무시된 필드](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)를 원본 형식과 매핑에 대조하세요. DLQ가 받지 않은 문서는 DLQ를 다시 읽어도 복구되지 않습니다.
+`true`가 기록된 index에서는 문서 기준으로 8/8건(100%)을 찾았지만 6/8건(75%)에서 정수 필드 하나가 검색 대상에서 빠졌습니다. [무시된 필드](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)를 원본 형식과 mapping에 대조하세요. DLQ가 받지 않은 문서는 DLQ를 다시 읽어도 복구되지 않습니다.
 
 `false` 쪽의 DLQ `TRACE` 6건은 모두 상태가 400이었고 기존 `cannot be changed from type` 조건과 일치한 건은 없었습니다. 단위를 제거한 `qty` 네 건이 재처리 뒤 저장 목록에 있었습니다. 수정 대상만 세면 4/4건이지만 전체 실패를 분모로 삼으면 4/6건입니다. `code` 오류 두 건은 남아 있었습니다.
 
@@ -399,7 +399,7 @@ failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-
 
 ## 판단 기준
 
-[앞선 10건 예제](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)와 [복구 시험](https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts)에서 구분할 것은 도착과 정리입니다. 빠진 1번과 10번을 보충하면 송신 목록의 열 번호를 모두 찾을 수 있습니다. 그래도 4번이 세 건 남으므로 순번마다 한 건을 요구하는 경로라면 아직 마감할 수 없습니다. 시험에서는 어떤 사본이 초과분인지 미리 표시했습니다. 운영에서는 원문과 재처리 이력을 대조하기 전에 사본을 지우지 마세요.
+[앞선 10건 예제](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)와 [복구 시험](https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts)에서 구분할 것은 도착과 정리입니다. 빠진 1번과 10번을 보충하면 송신 목록의 열 번호를 모두 찾을 수 있습니다. 그래도 4번이 세 건 남으므로 순번마다 한 건을 요구하는 경로라면 아직 마감할 수 없습니다. 시험에서는 어떤 복사본이 초과분인지 미리 표시했습니다. 운영에서는 원문과 재처리 이력을 대조하기 전에 복사본을 지우지 마세요.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
@@ -408,7 +408,7 @@ failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-
 
 한 이벤트를 한 문서로 저장하는 경로라면 원문과 대조해 문서마다 순번이 하나인지 먼저 확인하세요. 같은 소스와 실행에서 성공한 순번별로 저장 건수를 셉니다. 0건은 누락 후보, 두 건 이상은 중복입니다. 송신 성공 목록이나 검색 결과가 불완전하거나 순번이 모호하면 수집률과 복구 대상 확정을 미루세요.
 
-마감 때 다시 조회해 늦게 도착한 순번을 빼세요. 나머지는 원문과 재처리 이력을 대조해 재전송 여부를 정합니다. 복구 후에는 모든 성공 순번을 다시 찾고 초과 사본을 어떻게 처리했는지 기록하세요.
+마감 때 다시 조회해 늦게 도착한 순번을 빼세요. 나머지는 원문과 재처리 이력을 대조해 재전송 여부를 정합니다. 복구 후에는 모든 성공 순번을 다시 찾고 중복 문서를 어떻게 처리했는지 기록하세요.
 
 </aside>
 

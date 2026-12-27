@@ -32,11 +32,11 @@ sidebar:
 | Logstash | Elasticsearch 또는 OpenSearch | 원본을 읽을 수 있는 input 필요 | 전송 중 변환 가능 | 플러그인 호환성과 처리량 확인 필요 |
 | 재수집 | 로그, DB, 메시지 큐 | 원본과 재처리 경로가 남아 있어야 함 | 새 mapping과 pipeline을 적용 | 보관 기간에 따라 복구 범위가 달라짐 |
 
-[원격 재색인](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices)은 쿼리를 원본에 그대로 전달하므로 원본이 지원하는 문법을 쓰세요. 9.6.0은 원본이 Elasticsearch 7.10 이상이면 PIT(point in time)로 문서를 나눠 읽습니다. 이때 요청의 `scroll`은 무시되고 [`cluster.reindex.pit.keep_alive`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-management-settings)가 PIT 유지 시간을 정합니다(기본 15분). 7.10 미만의 원본에서만 `scroll`로 검색 상태 유지 시간을 조정하세요.
+[원격 재색인](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices)은 query를 원본에 그대로 전달하므로 원본이 지원하는 문법을 쓰세요. 9.6.0은 원본이 Elasticsearch 7.10 이상이면 PIT(point in time)로 문서를 나눠 읽습니다. 이때 요청의 `scroll`은 무시되고 [`cluster.reindex.pit.keep_alive`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-management-settings)가 PIT 유지 시간을 정합니다(기본 15분). 7.10 미만의 원본에서만 `scroll`로 검색 상태 유지 시간을 조정하세요.
 
 [snapshot 호환성 표](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)에서 snapshot을 만든 버전이 대상보다 높지 않은지 먼저 확인하세요. 그다음 index 생성 버전을 확인합니다. 9.6.0에서 5.x와 6.x index를 읽을 때는 archive 기능을, 7.x는 archive 또는 searchable snapshot을 검토합니다. 두 기능 모두 [자체 관리형 구독표 3쪽](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)에서 Enterprise에 해당합니다.
 
-[아카이브 인덱스](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions)에서는 검색과 필드 기능 조회가 가능하지만 ID로 문서 한 건을 읽는 GET과 쓰기는 지원하지 않습니다. 쓰기가 필요하고 `_source`를 읽을 수 있다면 새 인덱스로 재색인하세요.
+[아카이브 index](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions)에서는 검색과 필드 기능 조회가 가능하지만 ID로 문서 한 건을 읽는 GET과 쓰기는 지원하지 않습니다. 쓰기가 필요하고 `_source`를 읽을 수 있다면 새 index로 재색인하세요.
 
 Logstash로 옮길 때는 원본에 따라 [Elasticsearch input](https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-elasticsearch) 또는 [OpenSearch input](https://docs.opensearch.org/latest/tools/logstash/read-from-opensearch/)을 고릅니다. [Elasticsearch output](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch)과 함께 사용할 버전을 정하고, 표본의 ID와 필드가 보존되는지 먼저 시험하세요. 각 플러그인 문서만으로 조합의 호환성을 판단할 수는 없습니다.
 
@@ -56,13 +56,13 @@ flowchart TB
   I -- 아니오 --> K["복사 보류 후 원본 확보 또는 연결 점검"]
 ```
 
-- 매핑을 바꿔야 해도 원본에서 `_source`를 비활성화했다면 [원격 재색인](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)을 할 수 없습니다. 원본 로그나 DB에서 문서를 다시 만들 수 있는지 확인하세요. 일반 스냅샷 복원은 기존 매핑을 유지합니다.
+- mapping을 바꿔야 해도 원본에서 `_source`를 비활성화했다면 [원격 재색인](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)을 할 수 없습니다. 원본 로그나 DB에서 문서를 다시 만들 수 있는지 확인하세요. 일반 스냅샷 복원은 기존 mapping을 유지합니다.
 - 보관 기간이 얼마 남지 않은 로그는 소스 클러스터를 읽기 전용으로 유지하는 편이 나을 수도 있습니다. 두 클러스터를 함께 검색하려면 [08의 버전 조건](../08-major-upgrade/#함께-확인할-것)을 확인하세요.
 - 데이터가 많다면 최근 자료는 재수집이나 reindex로 옮기고, 가끔만 조회할 과거 자료에는 호환되는 snapshot이나 archive를 검토하세요.
 
 ## mapping과 수명주기 정책 옮기기
 
-[재색인](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)은 원본의 매핑이나 샤드 수, 복제본 수를 복사하지 않습니다. 대상 설정을 먼저 준비하세요. 원본에서 이미 변환한 문서라면 [같은 파이프라인을 다시 적용](https://www.elastic.co/docs/manage-data/migrate/migrate-data-using-reindex-api)해도 값이 유지되는지 확인하세요. 예를 들어 금액을 100배로 바꿔 저장했다면 과거 자료를 복사할 때는 이 변환을 건너뛰세요.
+[재색인](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)은 원본의 mapping이나 shard 수, replica 수를 복사하지 않습니다. 대상 설정을 먼저 준비하세요. 원본에서 이미 변환한 문서라면 [같은 pipeline을 다시 적용](https://www.elastic.co/docs/manage-data/migrate/migrate-data-using-reindex-api)해도 값이 유지되는지 확인하세요. 예를 들어 금액을 100배로 바꿔 저장했다면 과거 자료를 복사할 때는 이 변환을 건너뛰세요.
 
 1. Elasticsearch 원본에서는 index template, mapping, analyzer, ingest pipeline과 ILM 정책을 확보하세요. 다른 플랫폼이라면 각 설정이 하는 일을 먼저 기록하세요.
 2. 대상 버전에서 지원하는 설정과 비교하고 폐기 예정이거나 삭제된 옵션을 확인하세요. 이름이 같아도 실제 동작을 대조해야 합니다.
@@ -82,7 +82,7 @@ reindex.remote.whitelist: ["old-es-01:9200", "old-es-02:9200"]
 
 Elastic Cloud Hosted와 ECE의 [기본 허용 목록](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-management-settings)은 `["*.io:*", "*.com:*"]`입니다. 예시의 `old-es-01:9200`은 여기에 없습니다. [사용자 설정에서 목록을 지정하면 기본값을 대체](https://www.elastic.co/docs/manage-data/migrate/migrate-data-using-reindex-api)하므로 계속 사용할 원본도 함께 넣으세요. 대상에서 원본에 실제로 접속할 수 있어야 합니다. 원본이 사설 인증 기관을 쓴다면 대상에서 해당 기관을 신뢰하도록 설정하세요([Hosted 절차](https://www.elastic.co/docs/manage-data/migrate/migrate-from-a-self-managed-cluster-with-a-self-signed-certificate-using-remote-reindex)).
 
-아래 요청은 대상 클러스터에서 실행합니다. 원본 `app-logs`가 10월 거래를 모두 포함하고 대상 `logs-app-default`는 이미 만든 일반 데이터 스트림이라고 가정합니다. 여러 원본 인덱스에서 ID가 겹치는지, 각 문서의 [`@timestamp`를 대상의 `date` 또는 `date_nanos`로 읽을 수 있는지](https://www.elastic.co/docs/manage-data/data-store/data-streams) 확인하세요. 보안 기능을 사용하면 [원격 사용자에게 클러스터 `monitor`와 원본 `read`, 대상 사용자에게 `write`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)가 필요합니다.
+아래 요청은 대상 클러스터에서 실행합니다. 원본 `app-logs`가 10월 거래를 모두 포함하고 대상 `logs-app-default`는 이미 만든 일반 data stream이라고 가정합니다. 여러 원본 index에서 ID가 겹치는지, 각 문서의 [`@timestamp`를 대상의 `date` 또는 `date_nanos`로 읽을 수 있는지](https://www.elastic.co/docs/manage-data/data-store/data-streams) 확인하세요. 보안 기능을 사용하면 [원격 사용자에게 클러스터 `monitor`와 원본 `read`, 대상 사용자에게 `write`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)가 필요합니다.
 
 ```console
 POST _reindex?wait_for_completion=false
@@ -109,7 +109,7 @@ GET _reindex/<task_id>
 
 - [Reindex API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)는 data stream에 쓸 때 `op_type: create`를 요구합니다. 위 요청은 버전 충돌이 나면 중단됩니다. 뒤의 일반 index 실험에서는 `conflicts: proceed`로 충돌을 세면서 복사를 계속했습니다.
 - **재시도 전에 거래가 이미 복사됐는지 확인하세요.** 일반 [data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams)은 rollover 때 쓰기 대상이 새 index로 바뀝니다. 이전 index에만 있는 `_id`로 다시 쓰면 충돌 없이 같은 거래가 한 번 더 들어갈 수 있습니다. 첫 복사분이 [검색에 반영된 뒤](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-refresh) `logs-app-default` 전체에서 거래 ID별로 [`_index`와 `_id`](https://www.elastic.co/docs/manage-data/data-store/data-streams/use-data-stream)를 대조하세요. 누락을 확인한 건만 다시 보내세요.
-- [원격 복사](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices)는 slicing을 지원하지 않습니다. 병렬 처리가 필요하면 범위를 나누고 양쪽 부하를 관찰하세요. 문서가 크면 기본 최대 100 MB인 힙 버퍼에 맞게 배치당 문서 수(`size`)를 줄입니다.
+- [원격 복사](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices)는 slicing을 지원하지 않습니다. 병렬 처리가 필요하면 범위를 나누고 양쪽 부하를 관찰하세요. 문서가 크면 기본 최대 100 MB인 heap 버퍼에 맞게 배치당 문서 수(`size`)를 줄입니다.
 - 9.5부터 [작업 ID로 상태를 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-get-reindex)할 수 있습니다. 조회에는 `monitor`, `monitor_reindex`, `manage_reindex` 중 하나가 필요합니다. 완료 후 `error`와 `response`를 구분하고, 응답에서 시간 초과, `failures`, `version_conflicts`와 생성 건수를 확인하세요. 작업을 찾을 수 없어도 일부 문서는 이미 기록됐을 수 있습니다.
 
 ## 검증
@@ -137,7 +137,7 @@ GET logs-app-default/_search
 
 [`range`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query)는 서울 시각 10월 1일 0시를 포함하고 11월 1일 0시는 제외합니다. [`date_histogram`의 `time_zone`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-datehistogram-aggregation)은 조회된 문서를 어느 날짜에 묶을지 정합니다. 조회 범위는 바꾸지 않습니다. 위 요청은 일별 건수만 셉니다. 기본 설정에서는 첫 문서가 잡힌 날부터 마지막 문서가 잡힌 날까지만 집계 결과에 나옵니다. 원본에 10월 1일과 31일 거래가 한 건씩 있고 대상에는 31일 거래만 있다고 가정해 보세요. 양쪽에 나온 날짜만 비교하면 31일 건수는 일치하지만 1일 거래가 빠진 사실은 알 수 없습니다. 양쪽 응답이 완전한지 확인한 뒤 10월 1일부터 31일까지 날짜별 건수를 원장과 대조하세요. 한쪽이라도 응답이 불완전하면 전환을 보류하고 다시 조회하세요. 매출은 같은 기간의 거래별 금액과 통화, 취소 내역을 원장과 대조하세요. 누락과 중복은 [수집 05](../../ingest/05-count-reconciliation/)처럼 따로 셉니다.
 
-[별도 로컬 시험](https://github.com/Munsik/engineering-notes/tree/7718abae8c1f2081a7f6dd7d3ae8150034641787/labs/editorial-103/udp-and-cutover)에서 10월의 시작과 끝을 전후로 합성 주문 네 건을 넣었습니다. 두 번 모두 UTC와 서울 기준으로 각각 두 건이 조회됐지만 금액 합계는 12와 6이었습니다. 조회 범위만 서울에 맞추자 10월 1일 0시 주문이 UTC 집계에서 9월 30일로 잡혔습니다. 조회와 일별 집계를 모두 서울에 맞춘 뒤에야 10월 1일에 2, 31일에 4가 잡혔습니다. 이 시험은 일반 인덱스에서 날짜 경계를 확인한 것으로 위 원격 복사 요청은 실행하지 않았습니다.
+[별도 로컬 시험](https://github.com/Munsik/engineering-notes/tree/7718abae8c1f2081a7f6dd7d3ae8150034641787/labs/editorial-103/udp-and-cutover)에서 10월의 시작과 끝을 전후로 합성 주문 네 건을 넣었습니다. 두 번 모두 UTC와 서울 기준으로 각각 두 건이 조회됐지만 금액 합계는 12와 6이었습니다. 조회 범위만 서울에 맞추자 10월 1일 0시 주문이 UTC 집계에서 9월 30일로 잡혔습니다. 조회와 일별 집계를 모두 서울에 맞춘 뒤에야 10월 1일에 2, 31일에 4가 잡혔습니다. 이 시험은 일반 index에서 날짜 경계를 확인한 것으로 위 원격 복사 요청은 실행하지 않았습니다.
 
 ### 건수가 같아도 다시 읽어야 하는 이유
 
@@ -156,23 +156,23 @@ GET logs-app-default/_search
 
 **일부 ID만 겹칠 때.** [9.6.0 단일 노드 실험](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries)에서 원본 3건 중 ID `1`만 대상에 있었고, 값은 원본 1, 대상 99였습니다. 두 회차 모두 `create`와 `conflicts: proceed`는 2건을 추가하고 1건이 충돌해 99가 남았습니다. 같은 초기 상태에서 기본 쓰기는 2건을 추가하고 1건을 갱신해 값이 1로 바뀌었습니다. 이 실험에서 확인한 것은 생성·갱신·충돌 건수와 ID `1`을 다시 읽은 값입니다.
 
-여러 인덱스를 하나로 합친다면 [같은 ID](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices)가 같은 거래인지 먼저 확인하세요. 서로 다른 거래라면 복사 전에 대상 ID가 겹치지 않게 정하세요. 한 거래의 여러 판본이라면 원장에서 확인한 최신 상태를 남기세요.
+여러 index를 하나로 합친다면 [같은 ID](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices)가 같은 거래인지 먼저 확인하세요. 서로 다른 거래라면 복사 전에 대상 ID가 겹치지 않게 정하세요. 한 거래의 여러 판본이라면 원장에서 확인한 최신 상태를 남기세요.
 
-[자체 관리형 9.6.0 Trial 시험](https://github.com/Munsik/engineering-notes/tree/1529192e3647b7408def5ec0ba0f0e2ff0a3f4d6/labs/editorial-103/routing-and-identity)에서는 동부와 서부가 각각 ID 1과 2를 서로 다른 거래에 썼습니다. 동부의 금액은 10과 40, 서부는 20과 30입니다. 미리 만들지 않은 대상에 원천별로 `_reindex`를 한 번씩 실행해 첫 요청이 일반 인덱스를 만들었습니다. 기본 쓰기로 동부를 먼저 복사하면 20과 30, 서부를 먼저 복사하면 10과 40이 남았습니다. 두 대상 모두 두 건에 합계 50으로 원장의 네 건, 합계 100에 못 미쳤습니다. 새 대상에 원천 이름을 ID 앞에 붙여 복사하자 네 건의 금액이 모두 맞았습니다. 합성 거래로 두 번 실행해 같은 결과를 얻었습니다. 이 비교는 요청 두 개를 순서대로 실행한 경우에만 해당합니다.
+[자체 관리형 9.6.0 Trial 시험](https://github.com/Munsik/engineering-notes/tree/1529192e3647b7408def5ec0ba0f0e2ff0a3f4d6/labs/editorial-103/routing-and-identity)에서는 동부와 서부가 각각 ID 1과 2를 서로 다른 거래에 썼습니다. 동부의 금액은 10과 40, 서부는 20과 30입니다. 미리 만들지 않은 대상에 소스별로 `_reindex`를 한 번씩 실행해 첫 요청이 일반 index를 만들었습니다. 기본 쓰기로 동부를 먼저 복사하면 20과 30, 서부를 먼저 복사하면 10과 40이 남았습니다. 두 대상 모두 두 건에 합계 50으로 원장의 네 건, 합계 100에 못 미쳤습니다. 새 대상에 소스 이름을 ID 앞에 붙여 복사하자 네 건의 금액이 모두 맞았습니다. 합성 거래로 두 번 실행해 같은 결과를 얻었습니다. 이 비교는 요청 두 개를 순서대로 실행한 경우에만 해당합니다.
 
 ### 취소된 거래를 다시 복사하면
 
-[자체 관리형 Elasticsearch 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/5c5ffec1949a5d381d1f446d4ae4f1127a0808ad/labs/editorial-103/retries-and-revisions) A는 취소, B는 결제로 원장 기준을 정했습니다. 과거 자료에는 두 거래 모두 결제로 남아 있고, 대상에는 취소된 A만 있습니다. 같은 초기 상태에서 일반 인덱스 두 곳에 과거 자료를 복사했습니다.
+[자체 관리형 Elasticsearch 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/5c5ffec1949a5d381d1f446d4ae4f1127a0808ad/labs/editorial-103/retries-and-revisions) A는 취소, B는 결제로 원장 기준을 정했습니다. 과거 자료에는 두 거래 모두 결제로 남아 있고, 대상에는 취소된 A만 있습니다. 같은 초기 상태에서 일반 index 두 곳에 과거 자료를 복사했습니다.
 
 기본 쓰기는 A를 결제로 되돌렸습니다. `create`와 `conflicts: proceed`를 쓰면 A에서 한 번 충돌해 취소가 남았습니다. 두 방식 모두 B를 추가해 문서는 두 건이었습니다. 이 사례에서는 취소가 최신이라서 충돌한 값을 보존하는 쪽이 맞습니다. 어느 값이 최신인지 원장으로 확인할 수 없으면 전환을 미루세요.
 
-일반 데이터 스트림에는 A 한 건을 따로 복사했습니다. 같은 ID로 다시 복사하자 한 번 충돌했습니다. rollover 뒤 같은 요청은 충돌 없이 성공했고 전체 검색에서 서로 다른 인덱스에 A가 한 건씩 나왔습니다. 두 실험 모두 새 노드에서 한 번 더 실행해 같은 결과를 얻었습니다. 모두 한 노드 안에서 합성 자료를 복사했습니다.
+일반 data stream에는 A 한 건을 따로 복사했습니다. 같은 ID로 다시 복사하자 한 번 충돌했습니다. rollover 뒤 같은 요청은 충돌 없이 성공했고 전체 검색에서 서로 다른 index에 A가 한 건씩 나왔습니다. 두 실험 모두 새 노드에서 한 번 더 실행해 같은 결과를 얻었습니다. 모두 한 노드 안에서 합성 자료를 복사했습니다.
 
 [검증 결과로 전환 결정하기](#key-takeaway)
 
 ## 전환 순서
 
-**조회에서 빠진 거래를 지우기 전에 변경 기록을 확인하세요.** [자체 관리형 Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/5887aeb18e2809af14e3e919a5596d9f726f864f/labs/editorial-103/bulk-and-deletes) 같은 클러스터의 일반 인덱스 사이에 2026년 1월 1일(UTC) 거래 A와 C를 복사했습니다. 한쪽은 원본에서 C를 삭제하고 다른 쪽은 C의 날짜를 1월 2일로 정정했습니다. 1일 범위로 다시 `_reindex`를 실행하니 두 경우 모두 A만 갱신됐고 삭제는 0건이었습니다. 대상에는 A와 C가 남았습니다. 원본에서 삭제를 확인한 경우에만 대상의 C를 지우고 양쪽에 A만 남았는지 확인했습니다. 날짜를 정정했다면 새 날짜의 C까지 대조한 뒤 읽기를 전환하세요.
+**조회에서 빠진 거래를 지우기 전에 변경 기록을 확인하세요.** [자체 관리형 Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/5887aeb18e2809af14e3e919a5596d9f726f864f/labs/editorial-103/bulk-and-deletes) 같은 클러스터의 일반 index 사이에 2026년 1월 1일(UTC) 거래 A와 C를 복사했습니다. 한쪽은 원본에서 C를 삭제하고 다른 쪽은 C의 날짜를 1월 2일로 정정했습니다. 1일 범위로 다시 `_reindex`를 실행하니 두 경우 모두 A만 갱신됐고 삭제는 0건이었습니다. 대상에는 A와 C가 남았습니다. 원본에서 삭제를 확인한 경우에만 대상의 C를 지우고 양쪽에 A만 남았는지 확인했습니다. 날짜를 정정했다면 새 날짜의 C까지 대조한 뒤 읽기를 전환하세요.
 
 ```mermaid
 flowchart TB

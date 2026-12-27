@@ -15,9 +15,9 @@ sidebar:
 :::note[기준]
 - Elasticsearch 9.5.5와 9.6.0 실험을 기준으로 2026년 12월 22일에 공식 문서를 대조하고 24일에 필드 한도 설정을 다시 확인했습니다.
 - 실험 README에 따르면 기존 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1 GB)에서 Basic 라이선스로 했습니다. 당시 결과 파일에는 버전과 라이선스 응답이 남아 있지 않습니다. 실험 코드와 결과는 [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields)에 있습니다.
-- 2026년 12월 27일에는 새 9.5.5 Basic 노드 두 곳에서 [실험 A~D를 반복](https://github.com/Munsik/engineering-notes/tree/b4b69da913d6f2d52ecadb4907046c24b4da3854/labs/data/mappings-and-fields/confirm144)하고 환경 응답과 Bulk 항목을 모두 저장했습니다. 각 노드는 CPU 1개, JVM 힙 1 GiB로 구성했습니다. 아래 표는 기존 수치입니다. 두 가지 보충 시험도 각각 두 번씩 진행했습니다.
+- 2026년 12월 27일에는 새 9.5.5 Basic 노드 두 곳에서 [실험 A~D를 반복](https://github.com/Munsik/engineering-notes/tree/b4b69da913d6f2d52ecadb4907046c24b4da3854/labs/data/mappings-and-fields/confirm144)하고 환경 응답과 Bulk 항목을 모두 저장했습니다. 각 노드는 CPU 1개, JVM heap 1 GiB로 구성했습니다. 아래 표는 기존 수치입니다. 두 가지 보충 시험도 각각 두 번씩 진행했습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 동적 mapping과 사전 정의한 mapping의 생성·쓰기 시간을 두 차례 비교했습니다. 아래 실험은 모두 합성 입력을 썼습니다.
-- [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 logsdb는 Basic에 포함되고 logsdb의 synthetic `_source`는 Enterprise에 표시됩니다. columnar 인덱스는 기술 미리 보기 단계입니다. 아래 columnar 예외는 문서로만 확인했습니다. 문서의 9.7 경계는 [9.6.0 릴리스 노트](https://www.elastic.co/docs/release-notes/elasticsearch)와 구분해 읽으세요. 이 글에서 다룬 배포에는 9.7 이후 동작을 적용하지 않습니다.
+- [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 logsdb는 Basic에 포함되고 logsdb의 synthetic `_source`는 Enterprise에 표시됩니다. columnar index는 기술 미리 보기 단계입니다. 아래 columnar 예외는 문서로만 확인했습니다. 문서의 9.7 경계는 [9.6.0 릴리스 노트](https://www.elastic.co/docs/release-notes/elasticsearch)와 구분해 읽으세요. 이 글에서 다룬 배포에는 9.7 이후 동작을 적용하지 않습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -52,9 +52,9 @@ sidebar:
 - 계산 예로, 한 data node에 마지막 행과 같은 backing index가 300개라면 추정치의 합은 약 14.31 GiB입니다(50,017 KiB × 300 ÷ 1,048,576). 이 구성은 실행하지 않았습니다.
 - 첫 쓰기에 mapping 갱신이 포함됩니다. 두 요청의 시간 차이에는 초기화와 refresh 비용도 섞이고 단일 노드라 노드 간 전파는 빠집니다.
 
-**어느 인덱스에서 늘었는지 확인하세요.** 숫자 필드 5만 개를 넣은 새 두 회차에서 노드 전체 추정치는 각각 50,063 KiB와 50,017 KiB 늘었습니다. 쓰기 후 매퍼 수는 둘 다 50,063개였지만 시작할 때는 0개와 46개였습니다. 이때 저장한 응답만으로는 다른 인덱스를 구분할 수 없습니다.
+**어느 index에서 늘었는지 확인하세요.** 숫자 필드 5만 개를 넣은 새 두 회차에서 노드 전체 추정치는 각각 50,063 KiB와 50,017 KiB 늘었습니다. 쓰기 후 매퍼 수는 둘 다 50,063개였지만 시작할 때는 0개와 46개였습니다. 이때 저장한 응답만으로는 다른 index를 구분할 수 없습니다.
 
-[별도 시험 두 번](https://github.com/Munsik/engineering-notes/tree/b4b69da913d6f2d52ecadb4907046c24b4da3854/labs/data/mappings-and-fields/confirm144)에서는 [노드 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-stats)에 `level=indices`를 지정했습니다. 두 번 모두 대상 인덱스가 50,017 KiB, 지원 중단 경고와 ILM 이력 인덱스가 각각 46 KiB와 34 KiB를 차지했습니다. 대상 인덱스를 지우면 전체 추정치가 다시 80 KiB로 돌아왔습니다. 작은 인덱스 두 곳에서는 숫자 필드 하나와 `@timestamp`를 넣었을 때 매퍼가 18개였고, 필드 정보 조회에서 메타데이터 필드가 16개 나왔습니다. 숫자 필드를 하나 더 넣자 매퍼가 19개가 됐습니다. 이 통계를 보고 필드 한도에서 16개를 빼면 안 됩니다.
+[별도 시험 두 번](https://github.com/Munsik/engineering-notes/tree/b4b69da913d6f2d52ecadb4907046c24b4da3854/labs/data/mappings-and-fields/confirm144)에서는 [노드 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-stats)에 `level=indices`를 지정했습니다. 두 번 모두 대상 index가 50,017 KiB, 지원 중단 경고와 ILM 이력 index가 각각 46 KiB와 34 KiB를 차지했습니다. 대상 index를 지우면 전체 추정치가 다시 80 KiB로 돌아왔습니다. 작은 index 두 곳에서는 숫자 필드 하나와 `@timestamp`를 넣었을 때 매퍼가 18개였고, 필드 정보 조회에서 메타데이터 필드가 16개 나왔습니다. 숫자 필드를 하나 더 넣자 매퍼가 19개가 됐습니다. 이 통계를 보고 필드 한도에서 16개를 빼면 안 됩니다.
 
 <span id="한도를-올린-결과-현장-사례"></span>
 
@@ -77,13 +77,13 @@ sidebar:
 201을 받으면 먼저 문서가 어디로 갔는지 확인하세요. [Bulk 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)의 `items`를 보낸 순서대로 입력과 짝지어 `_index`, `_id`, `status`, `error`, `failure_store`를 기록하세요. [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)를 쓴 항목은 `::failures`에서 원인을 찾습니다. `failed`이면 이곳에도 저장하지 못했고, `not_enabled`이면 이 기능이 꺼져 있습니다. 두 경우 모두 발신 측 원문을 확보하세요. 버전 충돌이나 권한 오류는 failure store로 가지 않습니다. 일반 index에 들어간 항목은 refresh 뒤 필수 값으로 검색해 예상 ID와 대조하세요.
 
 - [한도 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)에서 `index.mapping.total_fields.ignore_dynamic_beyond_limit`의 기본값이 `logsdb`와 9.7 이전에 생성한 `logsdb_columnar`에서는 `true`이고 그 외에는 `false`입니다. 쓰기 index의 `_settings?include_defaults=true`에서 생성 버전과 실제 설정을 확인하세요. `true`이면 한도 밖의 동적 필드는 mapping에서 빠지고 이름이 `_ignored`에 남습니다.
-- 9.7 이전에 생성한 columnar 인덱스에서 이렇게 무시된 값은 유실됩니다. 재처리하려면 인덱스 밖에 보관한 원문을 확인하세요. 9.7부터는 columnar 인덱스를 만들 때 초과 필드를 무시하도록 지정해도 경고와 함께 설정이 제거됩니다. 생성 후에도 이 설정을 켤 수 없으며 한도를 넘는 쓰기는 실패합니다.
+- 9.7 이전에 생성한 columnar index에서 이렇게 무시된 값은 유실됩니다. 재처리하려면 index 밖에 보관한 원문을 확인하세요. 9.7부터는 columnar index를 만들 때 초과 필드를 무시하도록 지정해도 경고와 함께 설정이 제거됩니다. 생성 후에도 이 설정을 켤 수 없으며 한도를 넘는 쓰기는 실패합니다.
 - [logsdb](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure)는 필요한 구독이 없으면 원본을 저장하고, 구독에 따라 [synthetic `_source`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)를 쓸 수 있습니다. 재처리 전에 배열과 키가 원문과 같은지 확인하세요.
-- [새 두 회차](https://github.com/Munsik/engineering-notes/tree/b4b69da913d6f2d52ecadb4907046c24b4da3854/labs/data/mappings-and-fields/confirm144)의 mapping에서 `@timestamp`, `message`, `message.keyword`, `attr` 객체가 네 자리를 썼습니다. 등록된 문자열 키 498개가 각각 `text`와 `keyword` 두 자리를 써서 나머지 996자리를 모두 채웠습니다. 실제 수용량은 사용하는 템플릿과 기존 mapping에서 확인하세요.
+- [새 두 회차](https://github.com/Munsik/engineering-notes/tree/b4b69da913d6f2d52ecadb4907046c24b4da3854/labs/data/mappings-and-fields/confirm144)의 mapping에서 `@timestamp`, `message`, `message.keyword`, `attr` 객체가 네 자리를 썼습니다. 등록된 문자열 키 498개가 각각 `text`와 `keyword` 두 자리를 써서 나머지 996자리를 모두 채웠습니다. 실제 수용량은 사용하는 template과 기존 mapping에서 확인하세요.
 
 [수집 06](../../ingest/06-flow-dashboard/)의 지표를 볼 때는 대상과 시간대를 고정하세요. 여기서는 일반 색인 대상에서 [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)에 `exists`로 일치한 문서 수를 같은 구간의 전체 문서 수로 나눕니다. 한 문서에 이름이 702개여도 한 건으로 셉니다. 위 logsdb 실험 기록으로 계산하면 1건 중 1건입니다. 거부되거나 failure store로 간 문서는 분모에서 빠집니다. 분모가 0이면 비율을 계산하지 않습니다.
 
-비율이 오르면 `_ignored`에서 필수 필드명을 `term`으로 찾고 매핑의 `ignore_malformed`와 `ignore_above`를 확인하세요. [공식 문서](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-above)에 따르면 9.6부터 생성한 columnar 인덱스에서는 `ignore_above`가 적용되지 않습니다. 이전에 생성한 인덱스는 기존 동작을 유지하므로 생성 버전도 확인하세요. 비율이 0이어도 처음부터 필드가 빠진 입력은 놓칠 수 있습니다.
+비율이 오르면 `_ignored`에서 필수 필드명을 `term`으로 찾고 mapping의 `ignore_malformed`와 `ignore_above`를 확인하세요. [공식 문서](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-above)에 따르면 9.6부터 생성한 columnar index에서는 `ignore_above`가 적용되지 않습니다. 이전에 생성한 index는 기존 동작을 유지하므로 생성 버전도 확인하세요. 비율이 0이어도 처음부터 필드가 빠진 입력은 놓칠 수 있습니다.
 
 ## 이름에 값이 들어가는 필드
 
@@ -131,8 +131,8 @@ sidebar:
 
 설정을 어디에 넣느냐에 따라 integration 업그레이드 뒤에도 유지되는지가 달라집니다. [통합 자산 모범 사례](https://www.elastic.co/docs/reference/fleet/integrations-assets-best-practices)에 따르면 통합의 index template과 `@package` component template을 고친 내용은 업그레이드 때 덮어써집니다. `@custom` component template은 지원되지만 잘못 설정하면 색인 실패, 데이터 유실, 업그레이드 실패로 이어질 수 있습니다.
 
-- 여러 [인덱스 템플릿](https://www.elastic.co/docs/manage-data/data-store/templates)이 일치하면 우선순위가 가장 높은 하나를 씁니다. `logs-*-*` 등의 내장 템플릿은 100이고 일반적인 Fleet 통합의 기본 템플릿은 200입니다. Stack 9.5부터 [네임스페이스별 템플릿](https://www.elastic.co/docs/reference/fleet/data-streams-namespace-custom)을 켜면 기본값에 50을 더합니다. 보통 250이고, `dataset_is_prefix: true`인 데이터 스트림은 150에서 200이 됩니다. 직접 만든 템플릿을 적용하기 전에 같은 패턴에 어떤 템플릿이 선택되는지 확인하세요.
-- 선택된 템플릿의 `composed_of`에서 [Fleet](https://www.elastic.co/docs/reference/fleet/data-streams)의 `@custom` 구성 요소를 확인하세요. 같은 설정이 여러 곳에 있으면 뒤에 있는 구성 요소가 우선합니다. 아래 표는 우선순위가 낮은 것부터 나열했습니다. 인덱스 템플릿 본문에 직접 지정한 설정은 구성 요소의 설정보다 우선합니다. 통합이 정의한 기본 매핑은 그대로 두세요.
+- 여러 [index template](https://www.elastic.co/docs/manage-data/data-store/templates)이 일치하면 우선순위가 가장 높은 하나를 씁니다. `logs-*-*` 등의 내장 template은 100이고 일반적인 Fleet 통합의 기본 template은 200입니다. Stack 9.5부터 [네임스페이스별 template](https://www.elastic.co/docs/reference/fleet/data-streams-namespace-custom)을 켜면 기본값에 50을 더합니다. 보통 250이고, `dataset_is_prefix: true`인 data stream은 150에서 200이 됩니다. 직접 만든 template을 적용하기 전에 같은 패턴에 어떤 template이 선택되는지 확인하세요.
+- 선택된 template의 `composed_of`에서 [Fleet](https://www.elastic.co/docs/reference/fleet/data-streams)의 `@custom` 구성 요소를 확인하세요. 같은 설정이 여러 곳에 있으면 뒤에 있는 구성 요소가 우선합니다. 아래 표는 우선순위가 낮은 것부터 나열했습니다. index template 본문에 직접 지정한 설정은 구성 요소의 설정보다 우선합니다. 통합이 정의한 기본 mapping은 그대로 두세요.
 
 | 이름 | 범위 |
 | --- | --- |
@@ -146,9 +146,9 @@ sidebar:
 
 ## Integration 업그레이드와 타입 충돌
 
-통합 업그레이드로 템플릿의 필드 타입이 바뀌면 다음에 만드는 backing index부터 새 타입을 씁니다. 기존 인덱스와 새 인덱스에서 같은 이름의 필드를 서로 다른 타입으로 검색하게 될 수 있습니다.
+통합 업그레이드로 template의 필드 타입이 바뀌면 다음에 만드는 backing index부터 새 타입을 씁니다. 기존 index와 새 index에서 같은 이름의 필드를 서로 다른 타입으로 검색하게 될 수 있습니다.
 
-- [`POST /_index_template/_simulate_index/logs-system.auth-prod`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-index-template)로 다음 인덱스의 설정과 매핑을 확인하세요.
+- [`POST /_index_template/_simulate_index/logs-system.auth-prod`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-index-template)로 다음 index의 설정과 mapping을 확인하세요.
 - 기존 세대에는 [`GET /logs-system.auth-prod/_field_caps?fields=rating&include_unmapped=true`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-field-caps)처럼 실제 대상과 필드명을 넣어 조회하세요. 기본값 `false`에서는 매핑되지 않은 필드가 응답에 나오지 않습니다. `unmapped`인 세대를 먼저 구분하세요. `keyword`와 `long`이 섞였으면 타입별 `indices`를 보고 두 세대에 걸친 집계와 정렬을 시험하세요.
 - 별도 테스트 환경에서 새 타입에 맞지 않는 값을 넣어 응답을 확인하세요. failure store가 켜져 있다면 그쪽도 조회하고, `ignore_malformed`가 적용됐다면 저장된 문서의 `_ignored`를 확인합니다.
 - 새 template 자체가 한도를 넘는 경우와 새 index에서 동적 필드가 다시 늘어나는 경우를 구분하세요. 기존 index의 동적 필드가 다음 세대에 자동으로 합산되지는 않습니다.
@@ -170,42 +170,42 @@ sidebar:
 
 5만 개에서는 첫 쓰기만 보면 두 번 모두 사전 정의가 빨랐습니다. 생성 시간까지 더하면 차이가 줄었습니다. 1,000개에서는 합계가 더 짧은 쪽이 회차마다 달랐습니다. 첫 로그를 받기 전에 index를 만들 수 있다면 첫 쓰기 시간을 비교하세요. 생성까지 기다려야 한다면 두 요청의 합을 비교하세요. 실제 rollover 시간과 노드 간 전파 비용은 측정하지 않았으므로 어느 쪽이 rollover를 더 빨리 마칠지는 알 수 없습니다.
 
-이후 [새 9.6.0 Basic 노드 두 곳](https://github.com/Munsik/engineering-notes/tree/5a7f6746e9617b5df5fe0d88c6a05fb583530360/labs/data/mappings-and-fields/confirm144)에서 실행 순서를 바꿔 가며 필드 수별로 노드당 여섯 쌍씩 비교했습니다. 5만 개에서는 첫 쓰기만 보면 사전 정의가 12쌍 모두 빨랐습니다. 생성 시간까지 더하면 첫 번째 노드에서 6쌍 모두, 두 번째 노드에서는 6쌍 중 3쌍만 빨랐습니다. 두 번째 노드에서는 동적 매핑이 150.46ms 빠른 경우도, 사전 정의가 689.95ms 빠른 경우도 있었습니다. 1,000개에서는 사전 정의가 12쌍 중 10쌍에서 전체 시간을 줄였습니다. 두 노드에서 반복 측정한 결과이므로 실제 서비스가 기다리는 구간을 정해 직접 비교하세요.
+이후 [새 9.6.0 Basic 노드 두 곳](https://github.com/Munsik/engineering-notes/tree/5a7f6746e9617b5df5fe0d88c6a05fb583530360/labs/data/mappings-and-fields/confirm144)에서 실행 순서를 바꿔 가며 필드 수별로 노드당 여섯 쌍씩 비교했습니다. 5만 개에서는 첫 쓰기만 보면 사전 정의가 12쌍 모두 빨랐습니다. 생성 시간까지 더하면 첫 번째 노드에서 6쌍 모두, 두 번째 노드에서는 6쌍 중 3쌍만 빨랐습니다. 두 번째 노드에서는 동적 mapping이 150.46ms 빠른 경우도, 사전 정의가 689.95ms 빠른 경우도 있었습니다. 1,000개에서는 사전 정의가 12쌍 중 10쌍에서 전체 시간을 줄였습니다. 두 노드에서 반복 측정한 결과이므로 실제 서비스가 기다리는 구간을 정해 직접 비교하세요.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/pilot-dataenv.json)
 
 ## 한도를 높인 뒤 기존 문서 찾기
 
-`fixed`만 매핑한 standard index에서 필드 한도를 1로 두고 초과 필드를 무시하도록 설정했습니다. 문서 `old`의 `_source`에 `extra` 값 7이 남았습니다. 한도를 2로 높인 뒤 같은 내용을 `new`로 쓰면 `extra`가 7인 문서를 몇 건 찾을까요?
+`fixed`만 mapping한 standard index에서 필드 한도를 1로 두고 초과 필드를 무시하도록 설정했습니다. 문서 `old`의 `_source`에 `extra` 값 7이 남았습니다. 한도를 2로 높인 뒤 같은 내용을 `new`로 쓰면 `extra`가 7인 문서를 몇 건 찾을까요?
 
 [로컬 Elasticsearch 9.6.0 Basic에서 같은 입력으로 두 번](https://github.com/Munsik/engineering-notes/tree/313d9851bc8b56ac38c3492eb34ae4cd3abbce5a/labs/editorial-103/keep-matches) 시험했습니다. 매번 refresh 뒤 요청 캐시를 끄고 `term`으로 확인했습니다. 한도만 높였을 때는 0건, `new`를 쓴 뒤에는 두 건 중 `new`만 검색됐습니다. 이때 `old`의 `_ignored`에 `extra`가 남았습니다. 같은 ID로 `old`를 다시 쓰자 두 건 모두 검색됐습니다. 두 회차의 ID가 일치했습니다.
 
 위 실험은 일반 index에서 같은 ID를 다시 썼습니다. [data stream의 단건 갱신](https://www.elastic.co/docs/manage-data/data-store/data-streams/use-data-stream)은 문서가 있는 backing index를 지정해야 합니다. 원문과 최신 변경 내역을 먼저 대조하고, 조회한 `_seq_no`와 `_primary_term`을 각각 `if_seq_no`와 `if_primary_term`에 넣으세요. 충돌하면 문서를 다시 읽고 판단하세요.
 
-한도를 넘지 않아도 같은 현상이 생깁니다. [9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/76bf0651044f1a70f5ec3eb8587923a0d152445c/labs/editorial-103/sequence-and-subfields) 제목이 `Red Cup`인 문서 두 건을 일반 인덱스에 썼습니다. `old`를 쓴 뒤 `title`에 [정확 일치용 하위 필드](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/multi-fields) `title.raw`를 추가하고 `new`를 썼습니다. `_ignored`가 있는 문서는 0건이었지만 `title.raw`로 검색하면 `new`만 나왔습니다. [`_update_by_query`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-update-by-query)로 `old`만 다시 색인하자 두 건 모두 검색됐습니다. 두 번 모두 갱신 한 건, 충돌 0건이었습니다. 누락을 조사할 때는 필드가 추가된 시점과 문서가 쓰인 시점도 대조하세요.
+한도를 넘지 않아도 같은 현상이 생깁니다. [9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/76bf0651044f1a70f5ec3eb8587923a0d152445c/labs/editorial-103/sequence-and-subfields) 제목이 `Red Cup`인 문서 두 건을 일반 index에 썼습니다. `old`를 쓴 뒤 `title`에 [정확 일치용 하위 필드](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/multi-fields) `title.raw`를 추가하고 `new`를 썼습니다. `_ignored`가 있는 문서는 0건이었지만 `title.raw`로 검색하면 `new`만 나왔습니다. [`_update_by_query`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-update-by-query)로 `old`만 다시 색인하자 두 건 모두 검색됐습니다. 두 번 모두 갱신 한 건, 충돌 0건이었습니다. 누락을 조사할 때는 필드가 추가된 시점과 문서가 쓰인 시점도 대조하세요.
 
 ### 복사한 문서는 두 건인데 코드는 왜 사라졌을까?
 
-[Elasticsearch 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/e7320d60df96327346a7ef111ca4080bf46b5932/labs/editorial-103/source-and-retry) 일반 인덱스 두 곳에 같은 문서를 넣었습니다. a의 `code`는 `abc`, b의 값은 `abcd`입니다. 두 인덱스 모두 `keyword`의 [`ignore_above`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-above)가 3이라 `abc`만 검색됐습니다. 한쪽은 원문 전체를 저장하고 다른 쪽은 [매핑의 `_source.excludes`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)로 `code`를 뺐습니다.
+[Elasticsearch 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/e7320d60df96327346a7ef111ca4080bf46b5932/labs/editorial-103/source-and-retry) 일반 index 두 곳에 같은 문서를 넣었습니다. a의 `code`는 `abc`, b의 값은 `abcd`입니다. 두 index 모두 `keyword`의 [`ignore_above`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-above)가 3이라 `abc`만 검색됐습니다. 한쪽은 원문 전체를 저장하고 다른 쪽은 [mapping의 `_source.excludes`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)로 `code`를 뺐습니다.
 
-코드 길이 제한을 4자로 늘린 빈 인덱스로 각각 [재색인](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)하면 어디에서 `abc`를 다시 찾을 수 있을까요?
+코드 길이 제한을 4자로 늘린 빈 index로 각각 [재색인](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)하면 어디에서 `abc`를 다시 찾을 수 있을까요?
 
-두 번 모두 각 대상에 문서가 두 건씩 생겼습니다. 원문 전체를 복사한 곳에서는 두 코드가 모두 검색됐습니다. 원문에서 `code`를 뺀 쪽은 이전에 찾던 `abc`까지 검색되지 않았습니다. 전환 전에 대상에서 필수 값별로 문서 ID를 확인하세요. 값이 빠졌다면 원본을 확보할 때까지 전환을 보류하세요. Serverless에서는 매핑으로 원문 일부를 제외할 수 없습니다.
+두 번 모두 각 대상에 문서가 두 건씩 생겼습니다. 원문 전체를 복사한 곳에서는 두 코드가 모두 검색됐습니다. 원문에서 `code`를 뺀 쪽은 이전에 찾던 `abc`까지 검색되지 않았습니다. 전환 전에 대상에서 필수 값별로 문서 ID를 확인하세요. 값이 빠졌다면 원본을 확보할 때까지 전환을 보류하세요. Serverless에서는 mapping으로 원문 일부를 제외할 수 없습니다.
 
 [재처리 판단](#key-takeaway)
 
 ## 판단 기준
 
-필드 한도를 1로 두고 `x`만 매핑한 뒤 `y`도 보냈습니다. `ignore_dynamic_beyond_limit`을 끄면 400으로 거부됐습니다. 켜면 201을 받았고 두 값이 원문에 남았지만 `exists`로 `y`를 찾은 결과는 0건이었습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
+필드 한도를 1로 두고 `x`만 mapping한 뒤 `y`도 보냈습니다. `ignore_dynamic_beyond_limit`을 끄면 400으로 거부됐습니다. 켜면 201을 받았고 두 값이 원문에 남았지만 `exists`로 `y`를 찾은 결과는 0건이었습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 검색되지 않는 이유도 구별해야 합니다. [9.6.0에서 두 번](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries) `keyword`에 `ignore_above: 3`을 두고 `abc`, `abcd`, `null`, 필드가 없는 문서를 하나씩 넣었습니다. `exists`는 `abc`만 찾았습니다. [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)에는 `abcd`가 들어간 문서에서만 해당 필드명이 남았습니다. `_ignored`만 세면 `null`과 필드 누락을 놓칩니다.
 
-[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/baaf0c192708fdf424704bec0463ae8ab88dbf1e/labs/editorial-103/clock-and-arrays) 일반 인덱스에 `keyword` 필드 `code`를 만들고 `ignore_above: 3`을 설정했습니다. 네 문서 중 배열 `["abc", "abcd"]`를 넣은 문서는 두 번 모두 `exists`로 찾을 수 있었고 `_ignored`에도 `code`가 남았습니다. 길이 제한이 원소마다 적용돼 `term`으로는 `abc`만 검색됐습니다. 두 값이 모두 필요하다면 같은 문서 ID에서 각각 검색한 결과를 원문과 대조하세요.
+[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/baaf0c192708fdf424704bec0463ae8ab88dbf1e/labs/editorial-103/clock-and-arrays) 일반 index에 `keyword` 필드 `code`를 만들고 `ignore_above: 3`을 설정했습니다. 네 문서 중 배열 `["abc", "abcd"]`를 넣은 문서는 두 번 모두 `exists`로 찾을 수 있었고 `_ignored`에도 `code`가 남았습니다. 길이 제한이 원소마다 적용돼 `term`으로는 `abc`만 검색됐습니다. 두 값이 모두 필요하다면 같은 문서 ID에서 각각 검색한 결과를 원문과 대조하세요.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**문서마다 필드 이름이 늘어나면 한도를 올리기 전에 입력 구조를 확인하세요.** 원문과 쓰기 인덱스의 매핑을 대조하세요. 요청 ID나 고객 번호처럼 매번 달라지는 식별자는 고정된 필드의 값으로 옮기세요. 예를 들어 `stats.<요청 ID>.latency`를 `request_id`와 `latency`로 나눕니다. 필드 목록이 고정돼 있을 때만 한도를 높여 시험하세요.
+**문서마다 필드 이름이 늘어나면 한도를 올리기 전에 입력 구조를 확인하세요.** 원문과 쓰기 index의 mapping을 대조하세요. 요청 ID나 고객 번호처럼 매번 달라지는 식별자는 고정된 필드의 값으로 옮기세요. 예를 들어 `stats.<요청 ID>.latency`를 `request_id`와 `latency`로 나눕니다. 필드 목록이 고정돼 있을 때만 한도를 높여 시험하세요.
 
 이미 쓴 문서는 따로 확인해야 합니다. 한도를 높인 뒤 `extra`가 7인 문서를 검색하자 `new`만 나왔습니다. `old`는 다시 쓴 뒤에야 검색됐습니다.
 

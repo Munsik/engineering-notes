@@ -14,10 +14,10 @@ sidebar:
 
 :::note[기준]
 - 기본 실험은 Elasticsearch 9.5.x와 analysis-nori 기준입니다. 2026년 12월 25일에 분석기와 사전 배포 조건을 다시 확인했습니다. 자체 관리형에서는 Elasticsearch 버전에 맞는 [플러그인](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori)을 모든 노드에 설치하고 각 노드를 재시작합니다.
-- [기존 실험](https://github.com/Munsik/engineering-notes/tree/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis) A–G는 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1개, JVM 힙 1GB, 보안 끔, Basic)에서, H는 Elastic Cloud Hosted(ECH) 9.5.5에서 각각 한 번 실행했습니다. 상품 카탈로그는 가상의 브랜드로 만든 합성 상품 10만 건입니다.
+- [기존 실험](https://github.com/Munsik/engineering-notes/tree/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis) A–G는 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1개, JVM heap 1GB, 보안 끔, Basic)에서, H는 Elastic Cloud Hosted(ECH) 9.5.5에서 각각 한 번 실행했습니다. 상품 카탈로그는 가상의 브랜드로 만든 합성 상품 10만 건입니다.
 - [Dev Tools 예시](https://github.com/Munsik/engineering-notes/tree/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/console)의 `04-korean-analysis.console`에는 실습용 index를 만들고 삭제하는 요청도 있습니다. 격리된 환경에서 이름을 확인하고 `lab-catalog-v2`를 만든 뒤 멈추세요. 전환 전 [적용 절차](#적용-절차)를 따르세요.
 - 형태소 분석 결과는 Nori가 쓰는 mecab-ko-dic 사전에 따라 정해집니다. 아래 token은 이 버전의 결과이고, 버전이 바뀌면 일부 단어의 분석이 달라질 수 있습니다.
-- 로컬 9.6.0에서 두 번 반복한 범위는 A·B·C·H입니다. D–G의 결과는 9.5.7의 관찰로만 읽으세요. 전환 여부는 새 인덱스의 구문별 ID를 대조한 9.6.0 Basic 실험과 별칭 대상을 확인한 9.6.0 Trial 실험으로 판단합니다.
+- 로컬 9.6.0에서 두 번 반복한 범위는 A·B·C·H입니다. D–G의 결과는 9.5.7의 관찰로만 읽으세요. 전환 여부는 새 index의 구문별 ID를 대조한 9.6.0 Basic 실험과 별칭 대상을 확인한 9.6.0 Trial 실험으로 판단합니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -68,7 +68,7 @@ GET _analyze
 - `discard`는 사전에 복합명사로 등록된 단어(삼성전자, 휴대폰, 가곡역)를 나누고 원형을 버립니다. `none`은 나누지 않고, `mixed`는 원형과 나눈 것을 모두 냅니다.
 - 품사 필터 없이 tokenizer만 쓰면 "를", "와", "았" 같은 조사와 어미가 token으로 남습니다. 품사 필터를 적용하기 전에 접두사가 뜻을 바꾸는 예를 확인하세요.
 
-공개 가능한 합성 문장으로 세 모드를 비교하세요. 아래 요청은 색인을 만들지 않고 `_analyze`로 토큰을 확인합니다.
+공개 가능한 합성 문장으로 세 모드를 비교하세요. 아래 요청은 index를 만들지 않고 `_analyze`로 토큰을 확인합니다.
 
 ```console
 POST _analyze
@@ -203,7 +203,7 @@ POST _analyze
 - 자체 관리형에서는 모든 노드의 config 디렉터리에 같은 파일을 둡니다. 파일을 바꾸면 노드마다 맞춰야 합니다.
 - ECH에서는 사전 파일을 bundle extension으로 올립니다. mapping이 참조하는 bundle을 업그레이드 때 빼면, 쓰지 않는 빈 index가 참조하고 있어도 새 노드가 cluster state를 복구하지 못한다고 공식 문서가 경고합니다([Upload custom plugins and bundles](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/upload-custom-plugins-bundles)).
 - Elastic Cloud Enterprise(ECE)에서는 번들로 올리고, Elastic Cloud on Kubernetes(ECK)에서는 ConfigMap이나 Secret을 마운트합니다.
-- Serverless에는 [핵심 분석 플러그인](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-plugins)인 Nori가 포함됩니다. 사용자 플러그인과 번들, 사전 파일은 올릴 수 없습니다. [인덱스 생성 API](https://www.elastic.co/docs/api/elasticsearch-serverless/operation/operation-indices-create)의 `nori_tokenizer`에서 `user_dictionary_rules`로 필요한 단어를 직접 지정하고, 별도 인덱스에서 토큰과 구문별 결과를 확인하세요. 이 글에서는 Serverless로 시험하지 않았습니다.
+- Serverless에는 [핵심 분석 플러그인](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-plugins)인 Nori가 포함됩니다. 사용자 플러그인과 번들, 사전 파일은 올릴 수 없습니다. [index 생성 API](https://www.elastic.co/docs/api/elasticsearch-serverless/operation/operation-indices-create)의 `nori_tokenizer`에서 `user_dictionary_rules`로 필요한 단어를 직접 지정하고, 별도 index에서 토큰과 구문별 결과를 확인하세요. 이 글에서는 Serverless로 시험하지 않았습니다.
 
 자체 관리형 9.6.0 Basic에서는 제목 세 개를 비교할 때 Nori를 설치해 사용했습니다. Hosted에서는 해당 버전의 플러그인 목록에 Nori가 있으면 거기서 활성화하세요. [Gold·Platinum·Enterprise 조건](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/add-plugins-extensions)은 직접 플러그인을 업로드할 때 적용됩니다. 사전 번들은 Standard를 포함한 모든 등급에서 올릴 수 있습니다. 위 업로드 안내에 따르면 압축 파일 한도는 Platinum과 Enterprise가 8 GB, 그 외 등급은 20 MB입니다. 한도 안에서도 200 MB를 넘으면 API로 올려야 합니다.
 
@@ -224,16 +224,16 @@ index를 다시 연 뒤 분석 결과는 바뀌었지만 기존 문서는 같은
 
 지금 [`_analyze`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-analyze)를 실행하면 현재 설정을 적용합니다. 과거 색인 상태를 보려면 당시 [저장한 단어 벡터](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/term-vector)가 있는지 먼저 확인하세요. 저장하지 않았다면 [`_termvectors`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-termvectors)가 요청 시점에 값을 다시 계산할 수 있습니다. 이때는 원문에 당시 사전과 분석 설정을 적용해 보고, 그 자료도 없다면 누락 원인 판단을 보류하세요.
 
-[‘도시교통’ 실험](https://github.com/Munsik/engineering-notes/tree/b03f8da93f5791b30bde6c10e269db77bb8d0471/labs/editorial-103/stored-terms)에서는 자체 관리형 Elasticsearch 9.6.0 Basic의 새 노드마다 합성 제목 한 건을 ID `a`로 넣었습니다. [실행 전 계획](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/stored-terms/plan.ko.md)에서 기존 인덱스와 새 인덱스에 대해 각각 두 질의의 기대 ID를 정했습니다. [1회차](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/stored-terms/run1.json)와 [2회차](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/stored-terms/run2.json) 모두 재색인 응답의 `created`는 1, `version_conflicts`는 0이고 `failures`는 비어 있었습니다.
+[‘도시교통’ 실험](https://github.com/Munsik/engineering-notes/tree/b03f8da93f5791b30bde6c10e269db77bb8d0471/labs/editorial-103/stored-terms)에서는 자체 관리형 Elasticsearch 9.6.0 Basic의 새 노드마다 합성 제목 한 건을 ID `a`로 넣었습니다. [실행 전 계획](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/stored-terms/plan.ko.md)에서 기존 index와 새 index에 대해 각각 두 query의 기대 ID를 정했습니다. [1회차](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/stored-terms/run1.json)와 [2회차](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/stored-terms/run2.json) 모두 재색인 응답의 `created`는 1, `version_conflicts`는 0이고 `failures`는 비어 있었습니다.
 
-각 인덱스에서 ‘도시교통’을 `splitko`로 분석하면 위치 0과 1에 각각 ‘도시’와 ‘교통’이 나왔습니다. `wholeko`로 분석하면 위치 0에 ‘도시교통’만 나왔습니다. 아래는 같은 구문을 각 인덱스에서 따로 검색한 결과입니다.
+각 index에서 ‘도시교통’을 `splitko`로 분석하면 위치 0과 1에 각각 ‘도시’와 ‘교통’이 나왔습니다. `wholeko`로 분석하면 위치 0에 ‘도시교통’만 나왔습니다. 아래는 같은 구문을 각 index에서 따로 검색한 결과입니다.
 
 | ‘도시교통’의 [`match_phrase` 분석기](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-match-query-phrase) | 기존 `before`에 ‘도시’, ‘교통’ 저장 | 새 `after`에 ‘도시교통’ 저장 |
 | --- | --- | --- |
 | `splitko`로 ‘도시’, ‘교통’ 검색 | `a` | 없음 |
 | `wholeko`로 ‘도시교통’ 검색 | 없음 | `a` |
 
-구문별 결과도 두 회차가 같았습니다. `term_vector: yes`로 저장한 단어에는 위치 정보가 없어 구문 검색을 따로 실행했습니다. 기존 index와 새 index의 결과에서 ID만 모으면 두 질의 모두 `a`를 찾은 것처럼 보입니다. 서비스가 `splitko`를 계속 지정한다면 새 index에서는 이 문서를 놓칩니다. 이때는 [전환을 보류하세요](#key-takeaway). 이 실험은 새 인덱스에 복사한 한 문서를 비교했습니다. 기존 인덱스의 사전을 직접 교체하거나 복사 중 원문을 수정하지 않았습니다.
+구문별 결과도 두 회차가 같았습니다. `term_vector: yes`로 저장한 단어에는 위치 정보가 없어 구문 검색을 따로 실행했습니다. 기존 index와 새 index의 결과에서 ID만 모으면 두 query 모두 `a`를 찾은 것처럼 보입니다. 서비스가 `splitko`를 계속 지정한다면 새 index에서는 이 문서를 놓칩니다. 이때는 [전환을 보류하세요](#key-takeaway). 이 실험은 새 index에 복사한 한 문서를 비교했습니다. 기존 index의 사전을 직접 교체하거나 복사 중 원문을 수정하지 않았습니다.
 
 ### 적용 절차
 
@@ -320,7 +320,7 @@ PUT lab-catalog-v1/_settings
 
 POST lab-catalog-v1/_open
 
-# 갱신 전후에 같은 질의로 검색된 ID 비교
+# 갱신 전후에 같은 query로 검색된 ID 비교
 GET lab-catalog-v1/_search
 { "query": { "match_phrase": { "title": "누리폰" } } }
 
@@ -410,15 +410,17 @@ PUT catalog-v1
   }
   ```
 
-  Dev Tools 예시의 상품 네 건으로 기본 `match`와 위 질의를 비교하세요. ‘투명 휴대폰케이스’와 ‘휴대폰 거치대’를 찾고 ‘5G 스마트폰 128GB’와 ‘누리폰 전용 투명 케이스’를 제외하는 것이 목표입니다. `should`만 뺀 결과와 비교하면 어떤 문서가 `must`를 통과하고 점수가 달라지는지도 확인할 수 있습니다.
+  Dev Tools 예시의 상품 네 건으로 기본 `match`와 위 query를 비교하세요. ‘투명 휴대폰케이스’와 ‘휴대폰 거치대’를 찾고 ‘5G 스마트폰 128GB’와 ‘누리폰 전용 투명 케이스’를 제외하는 것이 목표입니다. `should`만 뺀 결과와 비교하면 어떤 문서가 `must`를 통과하고 점수가 달라지는지도 확인할 수 있습니다.
 - `ko_index`와 `ko_search`는 지금은 같지만 처음부터 나눠 둡니다. 나중에 search analyzer에만 synonym을 붙일 때 mapping을 바꾸지 않아도 됩니다.
 - index 이름에 버전을 붙이고 alias로 검색합니다(`catalog` → `catalog-v1`). 사전을 바꿀 때 새 index로 옮기기 쉽습니다.
 
-## 같은 검색 결과에도 색인 크기는 달랐습니다
+<span id="같은-검색-결과에도-색인-크기는-달랐습니다"></span>
+
+## 같은 검색 결과에도 index 크기는 달랐습니다
 
 9.6.0과 analysis-nori에서 seed 42로 상품 10만 건을 두 번 새로 색인했습니다. 분석 예시와 사용자 사전 규칙(‘비급여’, ‘비정상’)의 토큰, 검색 건수는 회차 간 동일했습니다. 실험 D~G는 이 재실행에 포함하지 않았습니다. `이어폰` match는 Nori 세 모드 모두 7,204건, standard는 0건입니다. 별도 100건에서 `휴대폰`은 OR 100건, AND 50건이었습니다. 이 비교의 사전 합격 기준은 기록에서 확인할 수 없습니다. 아래 크기는 이 표본의 관측값이며 운영 저장 공간을 산정할 때는 실제 상품으로 다시 확인하세요.
 
-[`_disk_usage`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage)에서 `title` 역색인 크기는 `discard` 961,063 / 960,742바이트, `mixed` 1,080,039 / 1,079,628바이트, `none` 816,149 / 816,648바이트였습니다. 이 API는 7.15부터 실험 단계입니다. 위 수치는 인덱스 전체 저장량을 나타내지 않습니다. 작은 인덱스에서는 일부를 분석하지 못해 값이 부정확할 수 있습니다. 공간이 빠듯하다면 복합어와 부분어가 모두 필요한 검색에서 `mixed`로 기대한 상품을 더 찾는지 ID로 비교하세요.
+[`_disk_usage`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage)에서 `title` 역색인 크기는 `discard` 961,063 / 960,742바이트, `mixed` 1,080,039 / 1,079,628바이트, `none` 816,149 / 816,648바이트였습니다. 이 API는 7.15부터 실험 단계입니다. 위 수치는 index 전체 저장량을 나타내지 않습니다. 작은 index에서는 일부를 분석하지 못해 값이 부정확할 수 있습니다. 공간이 빠듯하다면 복합어와 부분어가 모두 필요한 검색에서 `mixed`로 기대한 상품을 더 찾는지 ID로 비교하세요.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/replay) · [공통 실험 안내](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [nori1.json](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/replay/results/nori1.json) · [nori2.json](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/replay/results/nori2.json)
 
@@ -431,7 +433,7 @@ Nori 토크나이저만으로 ‘가곡역’을 분석하면 `none`은 ‘가�
 
 **새 index만 검색해 필수 구문마다 예상한 ID가 나올 때까지 기존 별칭을 유지하세요.**
 
-‘도시교통’ 실험에서 재색인은 성공했지만 검색어를 둘로 나눈 질의는 기존 index에서만 ID `a`를 찾았습니다. 같은 복합명사를 색인 분석기와 실제 검색 분석기로 각각 분석해 단어와 위치를 대조하세요. 기존 문서에는 어떤 단어가 저장됐는지도 확인하세요. 당시 기록도 재현할 자료도 없으면 원인 판단을 보류하세요. 검색 설정만 바뀌었다면 이전 분석기로 먼저 시험합니다. 기존 문서에 저장된 단어까지 바꿔야 한다면 재색인하세요. 구문별 `_index`와 `_id`를 기록하고 복사 중 변경분까지 대조한 뒤 전환하세요. 전환 뒤에는 별칭으로 같은 검사를 반복하세요.
+‘도시교통’ 실험에서 재색인은 성공했지만 검색어를 둘로 나눈 query는 기존 index에서만 ID `a`를 찾았습니다. 같은 복합명사를 색인 분석기와 실제 검색 분석기로 각각 분석해 단어와 위치를 대조하세요. 기존 문서에는 어떤 단어가 저장됐는지도 확인하세요. 당시 기록도 재현할 자료도 없으면 원인 판단을 보류하세요. 검색 설정만 바뀌었다면 이전 분석기로 먼저 시험합니다. 기존 문서에 저장된 단어까지 바꿔야 한다면 재색인하세요. 구문별 `_index`와 `_id`를 기록하고 복사 중 변경분까지 대조한 뒤 전환하세요. 전환 뒤에는 별칭으로 같은 검사를 반복하세요.
 
 </aside>
 

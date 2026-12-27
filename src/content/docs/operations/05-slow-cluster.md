@@ -10,7 +10,7 @@ sidebar:
   order: 5
 ---
 
-대시보드가 느려졌는데 클러스터 평균 CPU는 낮고 점검할 때는 검색 대기열도 비어 있습니다. 방금 끝난 요청이 오래 기다렸는지, 특정 노드에서만 거부됐는지 어떻게 확인할까요?
+dashboard가 느려졌는데 클러스터 평균 CPU는 낮고 점검할 때는 검색 대기열도 비어 있습니다. 방금 끝난 요청이 오래 기다렸는지, 특정 노드에서만 거부됐는지 어떻게 확인할까요?
 
 :::note[기준과 전제]
 2026년 12월 28일에 자체 운영 Elasticsearch 9.x 문서와 기존 기록을 대조했습니다. 12월 20일의 [조회 명령 여덟 개](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/slow-cluster.console)는 [9.6.0 Basic 격리 실험](https://github.com/Munsik/engineering-notes/tree/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst)에서 예열과 부하 시험 전에 실행했습니다. 실험 노드는 보안을 껐으므로 운영 계정의 권한까지 확인한 결과는 아닙니다. 정식 기능과 미리 보기 기능은 아래에서 구분합니다.
@@ -20,13 +20,13 @@ sidebar:
 
 ## 범위부터 구분한다
 
-느린 패널에서 [Inspect](https://www.elastic.co/docs/explore-analyze/dashboards/using)를 열어 대상 인덱스, 시간 범위와 요청을 기록합니다. 같은 조건에서 검색 자체가 느리면 [검색과 적재 부하](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance)를 살핍니다. 검색이 빨라도 화면이 늦게 뜨면 [Kibana의 트래픽과 응답 처리](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-traffic-scaling-considerations)도 확인하세요. 검색 응답의 [`took`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)은 조정 노드가 요청을 받은 뒤 응답을 보낼 준비가 될 때까지의 시간입니다. 검색 풀 대기는 포함하지만 응답 직렬화와 클라이언트까지의 전송은 빠집니다. 따라서 왕복 시간에서 `took`을 빼도 네트워크 지연만 따로 구할 수는 없습니다.
+느린 패널에서 [Inspect](https://www.elastic.co/docs/explore-analyze/dashboards/using)를 열어 대상 index, 시간 범위와 요청을 기록합니다. 같은 조건에서 검색 자체가 느리면 [검색과 적재 부하](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance)를 살핍니다. 검색이 빨라도 화면이 늦게 뜨면 [Kibana의 트래픽과 응답 처리](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-traffic-scaling-considerations)도 확인하세요. 검색 응답의 [`took`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)은 조정 노드가 요청을 받은 뒤 응답을 보낼 준비가 될 때까지의 시간입니다. 검색 풀 대기는 포함하지만 응답 직렬화와 클라이언트까지의 전송은 빠집니다. 따라서 왕복 시간에서 `took`을 빼도 네트워크 지연만 따로 구할 수는 없습니다.
 
 ```mermaid
 flowchart TD
     A["같은 시간대의 노드별 CPU와 대기열"] --> B{"어디에 부하가 몰렸나?"}
     B -->|전체| C["공통 요청과 처리량 변화 확인"]
-    B -->|일부| D["샤드 배치와 노드별 작업 비교"]
+    B -->|일부| D["shard 배치와 노드별 작업 비교"]
     B -->|관측되지 않음| E["거부 누계의 변화와 요청 기록 대조"]
     E --> F["클라이언트 시간과 서버 시간 비교"]
 ```
@@ -41,7 +41,7 @@ GET _cluster/pending_tasks
 
 ## CPU가 높을 때
 
-[`GET _nodes/hot_threads?threads=5`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-hot-threads)로 CPU를 많이 쓴 스레드의 호출 경로를 확인합니다. 기본 측정 간격은 500 ms입니다. [호출 경로](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage)에 `org.elasticsearch.search`가 보이면 검색을, `GlobalOrdinalsBuilder.build`는 전역 순번 생성을, `org.elasticsearch.ingest.Pipeline`은 적재 전 처리를 조사합니다. 같은 경로가 반복돼도 동일 작업이 멈췄다고 단정하지 마세요. 작업 ID와 경과 시간을 함께 기록하고 가비지 컬렉션(GC)이 길었다면 [힙 점검](../01-daily-checks/)을 이어갑니다.
+[`GET _nodes/hot_threads?threads=5`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-hot-threads)로 CPU를 많이 쓴 스레드의 호출 경로를 확인합니다. 기본 측정 간격은 500 ms입니다. [호출 경로](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage)에 `org.elasticsearch.search`가 보이면 검색을, `GlobalOrdinalsBuilder.build`는 전역 순번 생성을, `org.elasticsearch.ingest.Pipeline`은 적재 전 처리를 조사합니다. 같은 경로가 반복돼도 동일 작업이 멈췄다고 단정하지 마세요. 작업 ID와 경과 시간을 함께 기록하고 가비지 컬렉션(GC)이 길었다면 [heap 점검](../01-daily-checks/)을 이어갑니다.
 
 ## thread pool과 거부
 
@@ -61,7 +61,7 @@ GET _cluster/pending_tasks
 
 ### 대기열이 비었던 두 시점 사이의 검색 거부
 
-12월 20일의 별도 시험에서는 매회 새 9.6.0 Basic 노드에서 검색 스레드를 한 개, 대기열을 네 칸으로 제한했습니다. 기본 샤드 하나에 합성 문서 3만 건을 넣고 요청 캐시를 끈 채 같은 합계 집계로 다섯 번 예열했습니다. 열 건씩 순차, 동시, 다시 순차로 보냈습니다. 각 구간 직전과 직후에 조회한 대기 작업 수는 모두 0이었습니다.
+12월 20일의 별도 시험에서는 매회 새 9.6.0 Basic 노드에서 검색 스레드를 한 개, 대기열을 네 칸으로 제한했습니다. primary shard 하나에 합성 문서 3만 건을 넣고 요청 캐시를 끈 채 같은 합계 집계로 다섯 번 예열했습니다. 열 건씩 순차, 동시, 다시 순차로 보냈습니다. 각 구간 직전과 직후에 조회한 대기 작업 수는 모두 0이었습니다.
 
 | 구간 | 429 / 전체 요청 | 검색 풀 거부 누계 (전 → 후) |
 | --- | --- | --- |
@@ -90,42 +90,42 @@ GET _tasks?detailed=true&group_by=none&actions=indices:data/read/search*,indices
 GET _tasks?detailed=true&group_by=none&actions=indices:*write*
 ```
 
-[작업 목록 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list)는 실험 단계입니다. [실행 중인 쿼리 조회](https://www.elastic.co/docs/reference/query-languages/query-task-management)에는 클러스터 `monitor` 권한이 필요합니다. 첫 요청은 일반 검색과 ES|QL을 골라 봅니다. EQL과 SQL 등은 별도 필터를 추가하세요. `running_time_in_nanos`는 작업 시작 후 경과한 나노초입니다. CPU 사용 시간과 구분하세요. `description`과 호출자가 남긴 `X-Opaque-Id`가 있으면 대상과 출처를 대조합니다. 하위 작업도 있어 작업 수를 사용자 요청 수로 해석할 수 없습니다. 짧은 작업은 조회 사이에 끝날 수 있습니다. 취소 전에는 [업무 영향](../06-expensive-queries/)을 먼저 확인하세요.
+[작업 목록 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list)는 실험 단계입니다. [실행 중인 query 조회](https://www.elastic.co/docs/reference/query-languages/query-task-management)에는 클러스터 `monitor` 권한이 필요합니다. 첫 요청은 일반 검색과 ES|QL을 골라 봅니다. EQL과 SQL 등은 별도 필터를 추가하세요. `running_time_in_nanos`는 작업 시작 후 경과한 나노초입니다. CPU 사용 시간과 구분하세요. `description`과 호출자가 남긴 `X-Opaque-Id`가 있으면 대상과 출처를 대조합니다. 하위 작업도 있어 작업 수를 사용자 요청 수로 해석할 수 없습니다. 짧은 작업은 조회 사이에 끝날 수 있습니다. 취소 전에는 [업무 영향](../06-expensive-queries/)을 먼저 확인하세요.
 
 ## cluster 작업이 쌓일 때
 
-[`GET _cluster/pending_tasks`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-pending-tasks)는 클러스터 상태 변경을 보여 줍니다. 검색 대기열과 따로 봅니다. [밀린 작업](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)에 `put-mapping`이 반복되면 신규 필드 증가를, `shard-started`가 많으면 복구 진행을 확인합니다. 인덱스 수명 주기 관리(ILM) 작업은 [기본 점검 간격 10분](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-lifecycle-management-settings)과 실제 설정을 비교합니다. 이름만으로 원인을 확정하지 않습니다.
+[`GET _cluster/pending_tasks`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-pending-tasks)는 클러스터 상태 변경을 보여 줍니다. 검색 대기열과 따로 봅니다. [밀린 작업](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)에 `put-mapping`이 반복되면 신규 필드 증가를, `shard-started`가 많으면 복구 진행을 확인합니다. index 수명 주기 관리(ILM) 작업은 [기본 점검 간격 10분](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-lifecycle-management-settings)과 실제 설정을 비교합니다. 이름만으로 원인을 확정하지 않습니다.
 
 ## 일부 노드만 느릴 때: 쏠림
 
-[쏠림 진단](https://www.elastic.co/docs/troubleshoot/elasticsearch/hotspotting)에서는 같은 계층에서 CPU, 힙, 디스크 사용률이 반복해서 튀거나 오래 높은 노드를 찾습니다. 문서에 나온 30초는 예시입니다. [할당 현황](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-allocation)과 쓰기 대기열을 나란히 보고 [쓰기 집중](../../data/04-shards-and-bulk/)이 있는지 확인합니다. [인덱스별 노드당 샤드 상한](https://www.elastic.co/docs/reference/elasticsearch/index-settings/total-shards-per-node)을 정하기 전에 노드가 빠져도 남은 자리에 모든 사본이 들어갈지 계산하세요.
+[쏠림 진단](https://www.elastic.co/docs/troubleshoot/elasticsearch/hotspotting)에서는 같은 계층에서 CPU, heap, 디스크 사용률이 반복해서 튀거나 오래 높은 노드를 찾습니다. 문서에 나온 30초는 예시입니다. [할당 현황](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-allocation)과 쓰기 대기열을 나란히 보고 [쓰기 집중](../../data/04-shards-and-bulk/)이 있는지 확인합니다. [index별 노드당 shard 상한](https://www.elastic.co/docs/reference/elasticsearch/index-settings/total-shards-per-node)을 정하기 전에 노드가 빠져도 남은 자리에 모든 복사본이 들어갈지 계산하세요.
 
 ## 느린 요청을 기록해 두기
 
 | 확인할 것 | 도구와 범위 |
 | --- | --- |
-| 샤드별 query·fetch 시간, 문서별 색인 시간 | [Slow log](https://www.elastic.co/docs/reference/elasticsearch/index-settings/slow-log)는 정식 기능입니다. 인덱스별 임계값 기본값은 `-1`로 기록이 꺼져 있습니다. |
-| Elasticsearch에서 본 쿼리 전체 시간 | [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs)은 Stack 9.4에서 미리 보기로 도입돼 9.6부터 정식입니다. Serverless는 지원하지 않고 ECE는 4.2 이상이 필요합니다. 과부하 때 일부 기록이 누락될 수 있습니다. |
-| 검색 도중의 스레드 상태 | [Search task watchdog](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/search-settings)은 9.4부터 정식이며 기본은 꺼져 있습니다. 데이터 노드와 조정 노드의 기준은 각각 3초입니다. 조정 노드에서는 미완료 샤드 하위 요청이 없어야 기록합니다. |
-| 지금 실행 중인 쿼리 | [Kibana Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity)는 Stack 9.4부터 미리 보기입니다. 조회에는 클러스터 monitor와 해당 기능의 읽기 권한이 필요합니다. |
+| shard별 query·fetch 시간, 문서별 색인 시간 | [Slow log](https://www.elastic.co/docs/reference/elasticsearch/index-settings/slow-log)는 정식 기능입니다. index별 임계값 기본값은 `-1`로 기록이 꺼져 있습니다. |
+| Elasticsearch에서 본 query 전체 시간 | [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs)은 Stack 9.4에서 미리 보기로 도입돼 9.6부터 정식입니다. Serverless는 지원하지 않고 ECE는 4.2 이상이 필요합니다. 과부하 때 일부 기록이 누락될 수 있습니다. |
+| 검색 도중의 스레드 상태 | [Search task watchdog](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/search-settings)은 9.4부터 정식이며 기본은 꺼져 있습니다. 데이터 노드와 조정 노드의 기준은 각각 3초입니다. 조정 노드에서는 미완료 shard 하위 요청이 없어야 기록합니다. |
+| 지금 실행 중인 query | [Kibana Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity)는 Stack 9.4부터 미리 보기입니다. 조회에는 클러스터 monitor와 해당 기능의 읽기 권한이 필요합니다. |
 
-**쿼리 로그의 `-1`은 어떻게 읽어야 할까요?** 검토 당시 [공식 문서](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs)는 `elasticsearch.querylog.threshold`의 기본값을 0으로 설명했습니다. 9.6.0 Basic의 [첫 번째](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/settings/run1.jsonl)와 [두 번째](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/settings/run2.jsonl) 설정 시험에서 조회한 기본값은 모두 `-1`이었습니다. 해당 버전의 [기본값 선언](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/common/logging/activity/QueryLogger.java)과 [실행 시간 비교](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/common/logging/activity/ActivityLogger.java)를 보면 쿼리 로깅을 켰을 때 0과 음수는 모두 실행 시간으로 걸러내지 않습니다. 로깅 자체는 기본적으로 꺼져 있습니다.
+**query 로그의 `-1`은 어떻게 읽어야 할까요?** 검토 당시 [공식 문서](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs)는 `elasticsearch.querylog.threshold`의 기본값을 0으로 설명했습니다. 9.6.0 Basic의 [첫 번째](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/settings/run1.jsonl)와 [두 번째](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/settings/run2.jsonl) 설정 시험에서 조회한 기본값은 모두 `-1`이었습니다. 해당 버전의 [기본값 선언](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/common/logging/activity/QueryLogger.java)과 [실행 시간 비교](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/common/logging/activity/ActivityLogger.java)를 보면 query 로깅을 켰을 때 0과 음수는 모두 실행 시간으로 걸러내지 않습니다. 로깅 자체는 기본적으로 꺼져 있습니다.
 
-설정 시험은 앞의 부하 시험과 다른 노드 두 대에서 각각 요청 19건으로 진행했습니다. 두 회차 모두 쿼리 로깅을 켜고 임계값을 2초로 설정한 뒤 재정의를 지우자 로깅은 다시 꺼지고 임계값도 `-1`로 돌아왔습니다. 반면 샤드별 느린 검색 로그에서 `-1`은 해당 수준의 기록을 끕니다.
+설정 시험은 앞의 부하 시험과 다른 노드 두 대에서 각각 요청 19건으로 진행했습니다. 두 회차 모두 query 로깅을 켜고 임계값을 2초로 설정한 뒤 재정의를 지우자 로깅은 다시 꺼지고 임계값도 `-1`로 돌아왔습니다. 반면 shard별 느린 검색 로그에서 `-1`은 해당 수준의 기록을 끕니다.
 
-이 시험은 설정 반영을 확인했습니다. 실제 로그 전달이나 누락률은 측정하지 않았습니다. 쿼리 본문과 사용자 정보가 기록될 수 있으므로 접근 범위와 보관 기간을 먼저 정하고 조사가 끝나면 원래 설정으로 돌리세요.
+이 시험은 설정 반영을 확인했습니다. 실제 로그 전달이나 누락률은 측정하지 않았습니다. query 본문과 사용자 정보가 기록될 수 있으므로 접근 범위와 보관 기간을 먼저 정하고 조사가 끝나면 원래 설정으로 돌리세요.
 
 검색 하나를 더 자세히 보려면 [Profile API](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-profile)나 [Kibana Search Profiler](https://www.elastic.co/docs/explore-analyze/query-filter/tools/search-profiler)를 사용합니다. [자체 운영 구독표](https://www.elastic.co/subscriptions)의 Query profiler는 Basic에 포함됩니다. 프로파일링은 실행 비용을 늘리고 네트워크, 대기열, 조정 노드의 결과 병합 시간은 측정하지 않습니다. 재현 환경에서 병목 구간을 찾는 데 쓰세요.
 
 ## 클러스터는 정상인데 클라이언트만 느릴 때
 
-[검색 본문의 timeout](https://www.elastic.co/docs/solutions/search/the-search-api)은 샤드마다 query 단계가 시작될 때부터 적용됩니다. 전체 요청의 마감 시각을 보장하지 않습니다. 부분 응답을 받으면 `timed_out`과 실패한 샤드 수를 확인합니다. HTTP 연결이 닫히면 Elasticsearch가 검색을 취소합니다. 클라이언트가 대기를 중단했을 때 실제로 연결을 닫는지, 첫 작업이 남았는지 재시도 전에 확인하세요.
+[검색 본문의 timeout](https://www.elastic.co/docs/solutions/search/the-search-api)은 shard마다 query 단계가 시작될 때부터 적용됩니다. 전체 요청의 마감 시각을 보장하지 않습니다. 부분 응답을 받으면 `timed_out`과 실패한 shard 수를 확인합니다. HTTP 연결이 닫히면 Elasticsearch가 검색을 취소합니다. 클라이언트가 대기를 중단했을 때 실제로 연결을 닫는지, 첫 작업이 남았는지 재시도 전에 확인하세요.
 
 한동안 사용하지 않은 연결을 재사용할 때만 실패하면 새 연결과 비교합니다. 중간 장비의 유휴 제한과 탐사 패킷이 타이머를 초기화하는지 확인합니다. [Linux 기본값](https://docs.kernel.org/networking/ip-sysctl.html)은 TCP keepalive를 켜고 별도로 덮어쓰지 않았을 때 첫 탐사까지 7,200초입니다. [Elasticsearch HTTP 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings)에서 `http.tcp.keep_idle`과 `http.tcp.keep_interval`은 각각 첫 탐사까지의 대기와 이후 간격입니다. Linux와 macOS에서 명시하는 값은 각각 최대 300초입니다. 장비가 탐사를 무시한다면 클라이언트 연결 풀에서 유휴 제한 전에 연결을 교체하는 방법을 시험하세요.
 
 ## 동시 요청 수에 따른 거부율과 응답 시간
 
-[2026년 12월 18일 시험](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks)은 열 건씩 보낸 앞의 시험과 구성이 다릅니다. [기존 실행기](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/load.py)는 2 vCPU를 공유하는 [9.6.0 노드 세 대](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/cluster.py) 중 n2에 기본 샤드 하나를 뒀습니다. 검색 스레드는 한 개, 대기열은 네 칸입니다. 같은 합성 문서 3만 건과 스크립트 집계로 요청 캐시를 끄고 다섯 번 예열했습니다.
+[2026년 12월 18일 시험](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks)은 열 건씩 보낸 앞의 시험과 구성이 다릅니다. [기존 실행기](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/load.py)는 2 vCPU를 공유하는 [9.6.0 노드 세 대](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/cluster.py) 중 n2에 primary shard 하나를 뒀습니다. 검색 스레드는 한 개, 대기열은 네 칸입니다. 같은 합성 문서 3만 건과 스크립트 집계로 요청 캐시를 끄고 다섯 번 예열했습니다.
 
 같은 클러스터에서 클라이언트 수를 1개, 10개, 1개, 10개 순으로 바꿨습니다. 각 구간에서 6초 동안 요청을 보냈고, 클라이언트마다 응답을 받은 뒤 40 ms를 기다렸다가 다시 요청했습니다. 네 구간에서 모두 1,513건을 보냈습니다.
 
@@ -167,5 +167,5 @@ CPU는 n2의 프로세스 CPU 시간 증가분을 관측 시간으로 나눈 값
 | 관찰한 상황 | 다음 확인 |
 | --- | --- |
 | 대기열이 비었지만 거부 누계가 늘어남 | 오류 유형과 요청이 몰린 시각 |
-| 일부 노드만 바쁨 | 노드별 샤드 배치와 작업량 |
+| 일부 노드만 바쁨 | 노드별 shard 배치와 작업량 |
 | 서버 시간은 짧지만 사용자는 오래 기다림 | 클라이언트 측 시간, 연결 재사용과 패널별 요청 |

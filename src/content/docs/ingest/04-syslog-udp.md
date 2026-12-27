@@ -77,9 +77,9 @@ grep '^Udp6RcvbufErrors' /proc/net/snmp6
 
 `system_packet_drops`는 조회 시점의 집계값(gauge)입니다. 값이 0이어도 해당 소켓의 드롭이 0이라고 단정할 수 없습니다. 같은 구간의 [수신 소켓별 드롭 증가량](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/controlled/kernel.py)과 대조하세요.
 
-Fleet에서 [Agent 모니터링](https://www.elastic.co/docs/reference/integrations/elastic_agent)을 켰다면 먼저 입력 지표가 어느 데이터 스트림에 저장되는지 확인하세요. 아래 예시와 같은 이름을 쓴다면 `GET metrics-elastic_agent.filebeat_input-*/_mapping`으로 [필드 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping)을 확인하세요.
+Fleet에서 [Agent 모니터링](https://www.elastic.co/docs/reference/integrations/elastic_agent)을 켰다면 먼저 입력 지표가 어느 data stream에 저장되는지 확인하세요. 아래 예시와 같은 이름을 쓴다면 `GET metrics-elastic_agent.filebeat_input-*/_mapping`으로 [필드 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping)을 확인하세요.
 
-아래 예시는 `TS`와 `INCREASE`가 정식 지원되는 Elastic Stack 9.4 이상을 기준으로 합니다. [시계열 데이터 스트림](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds)에서 `filebeat_input.system_packet_drops`의 `time_series_metric`이 `counter`일 때만 사용하세요. [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts)는 와일드카드에 일치해도 시계열이 아닌 인덱스를 건너뜁니다. [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)는 시계열별 증가량을 계산합니다. 필드가 없거나 `gauge`로 저장됐다면 이 쿼리를 건너뛰세요. 매핑이 `counter`여도 수집한 표본이 실제 누적값인지는 별도로 확인하세요. 결과가 비어 있어도 드롭 0건으로 집계하지 마세요.
+아래 예시는 `TS`와 `INCREASE`가 정식 지원되는 Elastic Stack 9.4 이상을 기준으로 합니다. [시계열 data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds)에서 `filebeat_input.system_packet_drops`의 `time_series_metric`이 `counter`일 때만 사용하세요. [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts)는 와일드카드에 일치해도 시계열이 아닌 index를 건너뜁니다. [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)는 시계열별 증가량을 계산합니다. 필드가 없거나 `gauge`로 저장됐다면 이 query를 건너뛰세요. mapping이 `counter`여도 수집한 표본이 실제 누적값인지는 별도로 확인하세요. 결과가 비어 있어도 드롭 0건으로 집계하지 마세요.
 
 ```sql
 TS metrics-elastic_agent.filebeat_input-*
@@ -88,9 +88,9 @@ TS metrics-elastic_agent.filebeat_input-*
 | SORT t
 ```
 
-이 쿼리의 증가량을 유실 건수로 보고해도 될까요? [자체 관리형 Elasticsearch 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/ec7ed0cbb70c20b4269c04e19328614ac64eb23f/labs/editorial-103/counters-and-partitions) 수신기 한 대의 누적값을 3, 5, 9로 고정하고 00:00부터 00:05 직전까지 조회했습니다. 1분, 2분, 3분에 기록하면 첫값과 끝값의 차이는 6인데 쿼리 결과는 8이었습니다. 같은 값을 00:00:00, 00:02:00, 00:04:59.999에 기록하면 약 6.00002가 나왔습니다. 두 조건을 각각 두 번 실행해 같은 결과를 얻었습니다.
+이 query의 증가량을 유실 건수로 보고해도 될까요? [자체 관리형 Elasticsearch 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/ec7ed0cbb70c20b4269c04e19328614ac64eb23f/labs/editorial-103/counters-and-partitions) 수신기 한 대의 누적값을 3, 5, 9로 고정하고 00:00부터 00:05 직전까지 조회했습니다. 1분, 2분, 3분에 기록하면 첫값과 끝값의 차이는 6인데 query 결과는 8이었습니다. 같은 값을 00:00:00, 00:02:00, 00:04:59.999에 기록하면 약 6.00002가 나왔습니다. 두 조건을 각각 두 번 실행해 같은 결과를 얻었습니다.
 
-같은 필드를 `counter` 대신 `gauge`로 매핑하면 네 번 모두 HTTP 400으로 쿼리가 거부됐습니다. 이 비교에는 직접 만든 시계열 인덱스를 썼습니다. 실제 수신기의 드롭 건수를 확인하려면 조회 경계와 원본 표본 시각을 함께 남기고 소켓 카운터와 대조하세요.
+같은 필드를 `counter` 대신 `gauge`로 매핑하면 네 번 모두 HTTP 400으로 query가 거부됐습니다. 이 비교에는 직접 만든 시계열 index를 썼습니다. 실제 수신기의 드롭 건수를 확인하려면 조회 경계와 원본 표본 시각을 함께 남기고 소켓 카운터와 대조하세요.
 
 [수집 흐름 dashboard](../06-flow-dashboard/)에 패널을 추가한다면 수신기와 조회 구간을 송신 기록에 맞추세요.
 
@@ -226,13 +226,13 @@ stream {
 
 ## 네 건을 보냈는데 네 건이 저장됐다면
 
-같은 장비의 한 전송 구간에서 저장된 순번이 1, 2, 2, 3입니다. 송신에 성공한 순번이 1부터 4까지라면 4번이 빠져 누락률은 25%입니다. 2번의 추가 사본 한 건이 차이를 가렸습니다. 송신에 성공한 순번이 1부터 3까지라면 같은 저장 기록에서 누락률은 0%입니다.
+같은 장비의 한 전송 구간에서 저장된 순번이 1, 2, 2, 3입니다. 송신에 성공한 순번이 1부터 4까지라면 4번이 빠져 누락률은 25%입니다. 2번의 중복 한 건이 차이를 가렸습니다. 송신에 성공한 순번이 1부터 3까지라면 같은 저장 기록에서 누락률은 0%입니다.
 
-첫 경우에 4번이 늦게 도착하자 누락률은 0%로 바뀌었고 추가 사본은 그대로 남았습니다. 두 번 모두 같은 결과였습니다. 수집 담당자는 대사를 마친 시각도 함께 기록하세요. 여기서는 합성 문서를 Elasticsearch 9.6.0에서 순번별로 집계하고 Python에서 송신 원장과 대조했습니다. 실제 UDP 전송은 아래에서 따로 다룹니다.
+첫 경우에 4번이 늦게 도착하자 누락률은 0%로 바뀌었고 중복은 그대로 남았습니다. 두 번 모두 같은 결과였습니다. 수집 담당자는 대사를 마친 시각도 함께 기록하세요. 여기서는 합성 문서를 Elasticsearch 9.6.0에서 순번별로 집계하고 Python에서 송신 원장과 대조했습니다. 실제 UDP 전송은 아래에서 따로 다룹니다.
 
 [두 회차의 입력과 응답](https://github.com/Munsik/engineering-notes/tree/c35de1f71f6539e941513ad238ddea80c027bb9e/labs/editorial-103/receipt-and-silence)
 
-장비가 재시작할 때 순번을 1부터 다시 쓴다면 송신 기록에 실행 ID도 남기세요. [Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/e0fa29f9a35e1881437fb5ded15e7da89109c349/labs/editorial-103/window-and-restart) 한 장비가 재시작 전후에 각각 1번과 2번을 보냈다고 가정하고 합성 문서를 조회했습니다. 순번만 세면 1번과 2번이 두 건씩입니다. 실행 ID까지 나누자 재시작 전 2번은 두 건이고 재시작 후 2번은 없었습니다. 뒤늦게 후자의 문서를 추가하니 네 건이 모두 확인됐고 추가 사본 한 건은 남았습니다. 이 비교에서는 UDP로 전송하지 않았습니다.
+장비가 재시작할 때 순번을 1부터 다시 쓴다면 송신 기록에 실행 ID도 남기세요. [Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/e0fa29f9a35e1881437fb5ded15e7da89109c349/labs/editorial-103/window-and-restart) 한 장비가 재시작 전후에 각각 1번과 2번을 보냈다고 가정하고 합성 문서를 조회했습니다. 순번만 세면 1번과 2번이 두 건씩입니다. 실행 ID까지 나누자 재시작 전 2번은 두 건이고 재시작 후 2번은 없었습니다. 뒤늦게 후자의 문서를 추가하니 네 건이 모두 확인됐고 중복 한 건은 남았습니다. 이 비교에서는 UDP로 전송하지 않았습니다.
 
 ## 같은 송신량에서 경로별로 빠진 순번
 
@@ -252,7 +252,7 @@ stream {
 
 같은 브리지에서 8,000 EPS로 8초간 64,000건씩 다시 보내면서 Filebeat 컨테이너의 Linux UDP 통계와 5514번 소켓의 드롭 수를 전후로 읽었습니다. 숫자는 요청한 수신 버퍼 크기(KiB)입니다. Elasticsearch 직결, Logstash 두 대 분산, 송신 시작 약 2초 뒤 한 대 중지를 비교했습니다. 2회차는 순서를 뒤집었습니다.
 
-표의 값은 **누락 / RcvbufErrors 증가 / 추가 사본**입니다. 누락은 64,000에서 저장된 고유 순번 수를 뺀 값이고 추가 사본은 저장 건수에서 고유 순번 수를 뺀 값입니다.
+표의 값은 **누락 / RcvbufErrors 증가 / 중복**입니다. 누락은 64,000에서 저장된 고유 순번 수를 뺀 값이고 중복은 저장 건수에서 고유 순번 수를 뺀 값입니다.
 
 | 경로와 버퍼 | 1회 | 2회 |
 | --- | --- | --- |
@@ -261,7 +261,7 @@ stream {
 | 두 대 256 | 1,144 / 1,144 / 0 | 8,734 / 8,734 / 0 |
 | 한 대 중지 256 | 294 / 294 / 0 | 12,294 / 12,294 / 1,600 |
 
-여덟 조건 모두에서 소켓 drop과 커널 수신 버퍼 오류가 각각 누락 수와 일치했습니다. [Filebeat 입력 지표](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 `system_packet_drops` 표본은 모두 0이었습니다. Filebeat가 읽은 건수와 출력에서 확인 응답을 받은 건수도 같았습니다. 한 대 중지 2회차에서는 51,706개 순번이 저장됐지만 추가 사본 1,600건 때문에 문서 수는 53,306건이었습니다.
+여덟 조건 모두에서 소켓 drop과 커널 수신 버퍼 오류가 각각 누락 수와 일치했습니다. [Filebeat 입력 지표](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 `system_packet_drops` 표본은 모두 0이었습니다. Filebeat가 읽은 건수와 출력에서 확인 응답을 받은 건수도 같았습니다. 한 대 중지 2회차에서는 51,706개 순번이 저장됐지만 중복 1,600건 때문에 문서 수는 53,306건이었습니다.
 
 64 KiB에서 회차 간 누락 수 차이가 27,128건이었습니다. 256 KiB로 늘리면 1회차에는 누락이 줄고 2회차에는 늘었습니다. 수신 소켓에서 버려진 사실은 확인했지만 하류 처리 지연과 공유 VM의 영향을 분리하지 못했습니다. 버퍼를 결정하기 전에 처리 대기열과 소켓을 함께 관찰하고 부하를 길게 유지해 보세요.
 
@@ -276,7 +276,7 @@ stream {
 
 **UDP 수신 건수만으로는 전체 유실률을 계산할 수 없습니다. 송신 기록이 없으면 유실률 보고와 버퍼 변경을 모두 보류하세요. 송신 기록을 확보한 뒤 같은 부하에서 버퍼만 바꿔 누락이 반복해서 줄어들 때 적용하세요.**
 
-수집 담당자는 같은 시간대의 송신 성공 순번과 저장된 고유 순번을 대조하세요. 송신한 순번 중 저장되지 않은 비율이 전체 유실률입니다. 중복 사본은 따로 세세요.
+수집 담당자는 같은 시간대의 송신 성공 순번과 저장된 고유 순번을 대조하세요. 송신한 순번 중 저장되지 않은 비율이 전체 유실률입니다. 중복은 따로 세세요.
 
 소켓을 계측한 두 번째 중지 시험에서 송신한 64,000개 중 12,294개가 저장되지 않았습니다. 입력 드롭 지표의 표본은 모두 0이었지만 소켓 드롭은 12,294건 늘었습니다. 누락 수와 소켓 드롭 증가량이 다르면 구간별 기록부터 확인하세요. 두 수가 같아도 버퍼를 늘리면 해결된다는 보장은 없습니다.
 

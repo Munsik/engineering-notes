@@ -14,7 +14,7 @@ sidebar:
 
 :::note[기준]
 - 2026년 12월 14일 Elastic Cloud Hosted(ECH) 9.6.0에서 [02의 두 번째 실험](../02-universal-alerting/#두-번째-실험)에 쓴 규칙과 정책으로 시작했습니다. 시각은 UTC입니다. 12월 18일 로컬 실험과는 환경과 입력이 다릅니다.
-- 2026년 12월 23일 공식 문서 확인. [Kibana Universal Alerting](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)은 Stack 9.5에서 실험 단계였고 [9.6.0부터 정식 출시](https://www.elastic.co/docs/release-notes/kibana)됐습니다. 개요에는 Serverless Observability 프로젝트도 정식 지원으로 표시되지만 이 글은 Serverless에서 시험하지 않았습니다. [점검 구간 관리](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)에는 Kibana의 Maintenance Windows 권한이 필요합니다. 조회는 `Read`, 전체 관리는 `All`입니다.
+- 2026년 12월 23일 공식 문서 확인. [Kibana Universal Alerting](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)은 Stack 9.5에서 실험 단계였고 [9.6.0부터 정식 출시](https://www.elastic.co/docs/release-notes/kibana)됐습니다. 개요에는 Serverless Observability 프로젝트도 정식 지원으로 표시되지만 여기서는 Serverless에서 시험하지 않았습니다. [점검 구간 관리](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)에는 Kibana의 Maintenance Windows 권한이 필요합니다. 조회는 `Read`, 전체 관리는 `All`입니다.
 - 확인 필요. Classic 규칙에는 connector를 연결하지 않아 실제 전달 여부는 확인하지 못했습니다. 규칙을 끄는 방법은 비교에서 제외했습니다.
 - [생성 코드](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing)와 [ECH 실험 요약](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json)을 대조했습니다. ECH의 각 실험은 한 번씩만 실행했고 전체 요청과 수신 원문이 남아 있지 않습니다. 12월 26일 서로 독립인 로컬 9.6.0 환경 두 곳(새 컨테이너, 빈 데이터, trial 라이선스)에서 같은 생성기와 ECH의 조작 시각으로 실험 1~4를 한 번씩 반복했습니다. 아래에 적은 동작은 두 번 모두 ECH와 같았고 수신 시각은 ±1분, 건너뛴 건수는 1~2건 달랐습니다. 로컬에서는 경보 중지를 화면 대신 화면이 부르는 내부 API로 했습니다. 아래 수신 기록은 workflow에 도달한 내역입니다. 당직자가 실제로 읽었는지는 알 수 없습니다. [사전 계획·원 응답·비교표](https://github.com/Munsik/engineering-notes/tree/6a598610d33301cafa17af45c9c0febd6672dace/labs/detection/silencing/rerun-local)
 
@@ -196,7 +196,7 @@ alert 문서(`.alerts-stack.alerts-default`)의 `kibana.alert.maintenance_window
 
 ## 잊은 멈춤 찾기
 
-확인 처리한 경보와 무기한 중지한 그룹에는 만료 시각이 없습니다. 아래 두 쿼리의 결과는 다시 확인할 후보입니다. 이력 누락과 50행 제한 때문에 결과가 비어도 현재 중지가 모두 풀렸다고 판단할 수 없습니다.
+확인 처리한 경보와 무기한 중지한 그룹에는 만료 시각이 없습니다. 아래 두 query의 결과는 다시 확인할 후보입니다. 이력 누락과 50행 제한 때문에 결과가 비어도 현재 중지가 모두 풀렸다고 판단할 수 없습니다.
 
 ack와 alert snooze는 `.alert-actions`에서 찾습니다. 처음에는 ack가 unack보다 많거나 snooze의 `expiry`가 아직 지나지 않은 series를 골랐습니다.
 
@@ -215,15 +215,15 @@ POST _query
 
 마지막 `WHERE`를 빼고 실행하면 처음 실험의 두 series가 나왔습니다. `alpha`는 ack 1건, unack 1건이었고, `eps`는 `snooze_until`이 08:50:11.334였습니다. `WHERE`를 넣으면 둘 다 이미 풀려서 결과가 비었습니다. `.alert-actions`의 `actor`는 객체이고, 이번에 본 `actor.type`에는 `user`가 들어 있었습니다.
 
-`notes-96-ua3-main`에서 이 쿼리는 무기한 중지를 놓치고 이미 해제한 중지를 후보로 남겼습니다.
+`notes-96-ua3-main`에서 이 query는 무기한 중지를 놓치고 이미 해제한 중지를 후보로 남겼습니다.
 
-| 시각 | 한 일 | `.alert-actions` 기록 | 첫 쿼리 | 두 번째 쿼리 |
+| 시각 | 한 일 | `.alert-actions` 기록 | 첫 query | 두 번째 query |
 | --- | --- | --- | --- | --- |
 | 11:57:15 | `notes96-ctl`을 Indefinitely로 snooze | `snooze`, `expiry` null | 안 나옴(틀림) | 나옴 |
 | 12:01:03 | `notes96-ctl` Unsnooze | `unsnooze`, `expiry` null | 안 나옴 | 안 나옴 |
 | 12:03:33 | `notes96-snz`(12:34까지 snooze)를 Unsnooze | `unsnooze`, `expiry` null | 12:05에도 나옴(틀림) | 안 나옴 |
 
-무기한 snooze는 `expiry`가 null이라 첫 쿼리가 놓칩니다. 반대로 미리 해제해도 과거의 만료 시각은 남습니다. 아래 쿼리는 마지막 중지와 해제 순서를 추가로 확인합니다.
+무기한 snooze는 `expiry`가 null이라 첫 query가 놓칩니다. 반대로 미리 해제해도 과거의 만료 시각은 남습니다. 아래 query는 마지막 중지와 해제 순서를 추가로 확인합니다.
 
 ```
 POST _query
@@ -243,7 +243,7 @@ POST _query
 | LIMIT 50"""}
 ```
 
-두 그룹의 중지를 모두 해제한 뒤 첫 쿼리는 한 행을, 두 번째는 0행을 반환했습니다. 그래도 두 번째 식의 `MAX(expiry)`는 마지막 snooze의 만료 시각과 다를 수 있습니다. 50행 제한과 이력 누락도 있으니 후보별로 마지막 동작과 그때의 만료 시각을 다시 보세요. ack 건수 차이도 닫힌 경보를 제외해 주지 않습니다.
+두 그룹의 중지를 모두 해제한 뒤 첫 query는 한 행을, 두 번째는 0행을 반환했습니다. 그래도 두 번째 식의 `MAX(expiry)`는 마지막 snooze의 만료 시각과 다를 수 있습니다. 50행 제한과 이력 누락도 있으니 후보별로 마지막 동작과 그때의 만료 시각을 다시 보세요. ack 건수 차이도 닫힌 경보를 제외해 주지 않습니다.
 
 [정책 목록](https://www.elastic.co/docs/api/kibana/operation/operation-get-alerting-v2-action-policies)의 모든 페이지를 확인합니다. 아래 요청은 첫 페이지입니다.
 
@@ -265,7 +265,7 @@ Elasticsearch 9.6.0에서 고정 시각과 합성 이력으로 ES|QL을 실행�
 
 ### 같은 서비스에서 경보가 다시 열린 경우
 
-[확인 처리](https://www.elastic.co/docs/api/kibana/operation/operation-post-alerting-v2-alerts-id-ack)와 [해제](https://www.elastic.co/docs/api/kibana/operation/operation-post-alerting-v2-alerts-id-unack)는 경보 ID를 지정합니다. 두 쿼리의 `acks > unacks`는 같은 규칙과 그룹의 이력을 합칩니다. 현재 경보의 확인 여부를 판단하려면 Alerts 화면에서 해당 경보의 상태와 조작 이력을 대조하세요.
+[확인 처리](https://www.elastic.co/docs/api/kibana/operation/operation-post-alerting-v2-alerts-id-ack)와 [해제](https://www.elastic.co/docs/api/kibana/operation/operation-post-alerting-v2-alerts-id-unack)는 경보 ID를 지정합니다. 두 query의 `acks > unacks`는 같은 규칙과 그룹의 이력을 합칩니다. 현재 경보의 확인 여부를 판단하려면 Alerts 화면에서 해당 경보의 상태와 조작 이력을 대조하세요.
 
 09:44 UTC에 인계한다고 가정한 합성 예시입니다. 같은 규칙과 그룹에서 09:33에 경보 A가 열렸고 09:34에 A를 확인 처리했습니다. 아래 네 경우에는 모두 확인 해제 이력이 없습니다. 11:43에 재발한 ECH 실험은 그룹 snooze를 시험했습니다.
 
@@ -327,6 +327,6 @@ Universal Alerting에서 `theta`는 점검이 끝난 09:33 첫 평가에서 활�
 | --- | --- | --- |
 | 배포나 점검처럼 시작과 끝이 정해져 있다 | maintenance window. scope KQL로 대상만 | 종료 후 첫 실행에 `theta` 통지를 확인했습니다. 점검 중 회복한 경보는 `data` 필드만 쓴 경우와 `group_hash`를 포함한 경우를 나눠 시험하세요. |
 | 누군가 이미 보고 있다는 것을 알리고 반복 알림만 끄고 싶다 | acknowledge | alert 하나에만 걸립니다. 만료가 없으니 그룹별 조회에서 후보를 추려 현재 경보 ID와 대조합니다 |
-| 알고 있는 문제라 몇 시간만 조용히 하고 싶다 | alert snooze, 시간을 정해서 | `expiry`가 기록되고 저절로 풀립니다. Indefinitely는 쓰지 않고, 썼다면 위 쿼리로 후보를 찾아 이력을 확인합니다 |
+| 알고 있는 문제라 몇 시간만 조용히 하고 싶다 | alert snooze, 시간을 정해서 | `expiry`가 기록되고 저절로 풀립니다. Indefinitely는 쓰지 않고, 썼다면 위 query로 후보를 찾아 이력을 확인합니다 |
 | 받는 쪽(메신저, 티켓 시스템)이 점검 중이다 | action policy snooze | 그 경로만 멈춥니다. 중지 사유를 로그에서 찾기 어려우니 언제 왜 멈췄는지 따로 적어 둡니다 |
 | 문제가 끝났는데 경보가 열려 있다 | resolve | 조건이 계속 맞으면 다음 평가에서 새 alert가 열리고 정책에 따라 통지가 갈 수 있습니다. 알림을 끄는 용도로 쓰지 않습니다 |

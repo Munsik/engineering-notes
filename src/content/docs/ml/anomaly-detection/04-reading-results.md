@@ -10,7 +10,7 @@ sidebar:
   order: 4
 ---
 
-야간 경보를 인계받아 보니 이상 점수(anomaly score)가 어젯밤보다 낮아졌습니다. 오탐으로 처리해도 될까요? 당시 규칙이 평가한 결과와 지금 화면에 보이는 결과가 같은지부터 확인하세요.
+야간 경보를 인계받아 보니 anomaly score가 어젯밤보다 낮아졌습니다. 오탐으로 처리해도 될까요? 당시 규칙이 평가한 결과와 지금 화면에 보이는 결과가 같은지부터 확인하세요.
 
 :::note[기준]
 Elasticsearch와 Kibana 9.x를 대상으로 2026년 12월 25일 공식 문서를 확인했습니다. [실습](../08-hands-on-lab/) 화면은 Elastic Cloud Hosted(ECH) 9.5.5, [ES|QL 조회](#esql로-결과-조회하기) 화면은 ECH 9.6.0입니다.
@@ -152,7 +152,7 @@ API에서는 `detector_index`를 작업 설정의 탐지기 목록과 대조하�
 | Machine Learning → Anomaly Detection → [Anomaly Explorer](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results) | 작업별 시간대, Top influencers, Anomalies 표. 작업에 적용한 규칙에서 경보가 발생했다면 Alerts 패널에서 시각을 대조합니다. |
 | Machine Learning → Anomaly Detection → [Single Metric Viewer](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) | 시계열 하나의 실제 값과 model bounds(95% 신뢰구간). 음영은 model plot을 켠 job에서만 보입니다. |
 | Anomalies 표에서 행 펼치기 → Anomaly explanation | 이상 유형, 영향을 준 요인, score를 깎은 요인 |
-| Anomalies 표 → Actions → [Raw data](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) | Discover에서 관련 문서를 찾는 쿼리를 엽니다. 여러 프로젝트를 검색하는 작업이라면 작업의 프로젝트 범위가 자동으로 넘어가지 않으므로 Discover에서 같은 범위를 선택하세요. |
+| Anomalies 표 → Actions → [Raw data](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) | Discover에서 관련 문서를 찾는 query를 엽니다. 여러 프로젝트를 검색하는 작업이라면 작업의 프로젝트 범위가 자동으로 넘어가지 않으므로 Discover에서 같은 범위를 선택하세요. |
 
 ![Single Metric Viewer. 회색 음영이 model bounds이고, 오른쪽 청록색 구간이 forecast입니다.](../../../../assets/ml-ad/smv-forecast.jpg)
 
@@ -173,13 +173,13 @@ FROM .ml-anomalies
 | SORT max_score DESC NULLS LAST
 ```
 
-[실습](../08-hands-on-lab/)에서 이 쿼리는 확정된 record의 현재 점수를 10분씩 묶고 최댓값이 양수인 구간만 남깁니다. 같은 구간에 속한 낮은 점수는 보이지 않습니다. 아래 화면은 단일 조회 기록입니다.
+[실습](../08-hands-on-lab/)에서 이 query는 확정된 record의 현재 점수를 10분씩 묶고 최댓값이 양수인 구간만 남깁니다. 같은 구간에 속한 낮은 점수는 보이지 않습니다. 아래 화면은 단일 조회 기록입니다.
 
 첫 행의 점수를 소수 첫째 자리까지 반올림하면 앞의 404 응답과 같은 98.8점입니다. 하지만 여기서 조회한 작업은 `response_code_rates`이고 404 응답을 펼친 화면의 작업은 `lab-weblogs-advanced`입니다. 두 행을 같은 경보의 근거로 합치지 마세요.
 
 ![Dev Tools Console에서 `.ml-anomalies` view query를 실행한 화면. 왼쪽이 query, 오른쪽이 결과이고 맨 위 행의 max_score가 약 98.8입니다.](../../../../assets/ml-ad/esql-ml-anomalies-view.jpg)
 
-최댓값이 그대로여도 조사할 기록이 늘 수 있습니다. [Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/e0fa29f9a35e1881437fb5ded15e7da89109c349/labs/editorial-103/window-and-restart) 일반 인덱스에 합성 점수를 넣고 10분씩 묶었습니다. 18:00 UTC의 95점은 그대로 두고 18:05의 점수만 89에서 90으로 바꿨습니다. 두 번 모두 첫 구간의 최댓값은 95점이었지만 90점 이상인 확정 record는 한 건에서 두 건으로 늘었습니다. 18:10의 91점은 다음 구간에 들어갔습니다. 이 비교에서는 이상 탐지 작업이나 경보 규칙을 실행하지 않았습니다.
+최댓값이 그대로여도 조사할 기록이 늘 수 있습니다. [Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/e0fa29f9a35e1881437fb5ded15e7da89109c349/labs/editorial-103/window-and-restart) 일반 index에 합성 점수를 넣고 10분씩 묶었습니다. 18:00 UTC의 95점은 그대로 두고 18:05의 점수만 89에서 90으로 바꿨습니다. 두 번 모두 첫 구간의 최댓값은 95점이었지만 90점 이상인 확정 record는 한 건에서 두 건으로 늘었습니다. 18:10의 91점은 다음 구간에 들어갔습니다. 이 비교에서는 이상 탐지 작업이나 경보 규칙을 실행하지 않았습니다.
 
 ## 판단 기준 요약
 

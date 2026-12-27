@@ -19,7 +19,7 @@ sidebar:
 :::note[기준]
 - 2026년 12월 21일 무수신 조건, Agent 내장 알림과 Dashboards API를 다시 확인했습니다.
 - Dashboards API는 Stack 9.5에서 정식 출시됐습니다.
-- 패널 정의는 Stack 9.5.5 실습 자료입니다. 아래에서 설명하는 집계 간격과 필터는 저장한 JSON과 쿼리 파일을 기준으로 합니다.
+- 패널 정의는 Stack 9.5.5 실습 자료입니다. 아래에서 설명하는 집계 간격과 필터는 저장한 JSON과 query 파일을 기준으로 합니다.
 - Elasticsearch 9.6.0에서 합성한 송신·수신·저장 기록을 대조했습니다. Filebeat와 Logstash 9.5.5를 쓴 과거 UDP 시험의 ACK와 도착률은 별도 자료입니다.
 
 [수집 환경 구성 파일](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose)
@@ -53,22 +53,22 @@ sidebar:
 화면을 고를 때는 수집 방식과 실패 기록이 남는 조건을 확인하세요.
 
 - [Logstash integration 2.11.3](https://www.elastic.co/docs/reference/integrations/logstash)은 Basic에서 사용할 수 있습니다. 위 표의 integration dashboard에는 `Metrics (Elastic Agent)`를 선택하세요. Kibana의 Stack Monitoring UI가 필요하면 이 옵션을 끄고 `Metrics (Stack Monitoring)`을 선택하세요.
-- [Streams](https://www.elastic.co/docs/solutions/observability/streams/streams)에서 실패 문서가 보이지 않으면 해당 데이터 스트림의 [failure store 설정과 조회 권한](https://www.elastic.co/docs/solutions/observability/streams/manage-data-quality)을 확인하세요. [Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)는 Stack 9.1부터 정식 지원합니다. 켜 두어도 과부하로 거절된 요청이나 문서 버전 충돌은 여기에 남지 않습니다. 전송 측의 쓰기 응답을 확인하세요.
+- [Streams](https://www.elastic.co/docs/solutions/observability/streams/streams)에서 실패 문서가 보이지 않으면 해당 data stream의 [failure store 설정과 조회 권한](https://www.elastic.co/docs/solutions/observability/streams/manage-data-quality)을 확인하세요. [Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)는 Stack 9.1부터 정식 지원합니다. 켜 두어도 과부하로 거절된 요청이나 문서 버전 충돌은 여기에 남지 않습니다. 전송 측의 쓰기 응답을 확인하세요.
 - [Data Set Quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring)는 Stack과 Serverless 모두 베타입니다. 이 화면에서 실패 문서를 Discover로 바로 여는 기능은 Serverless에서만 지원합니다. [Streams Map](https://www.elastic.co/docs/manage-data/ingest/streams/streams-map)은 Serverless 미리보기 기능으로 이 예제에서는 쓰지 않습니다.
 
-Fleet의 Agent 상세에서 `View more agent metrics`를 열고 `[Elastic Agent] Agent metrics`에서 한 대를 선택하세요. elastic_agent 2.9.6에는 UDP·TCP 입력별 대시보드도 있습니다. 송신과 저장 사이에서 처음 수치가 달라진 지점을 찾을 때는 다음 순서로 좁혀 보세요.
+Fleet의 Agent 상세에서 `View more agent metrics`를 열고 `[Elastic Agent] Agent metrics`에서 한 대를 선택하세요. elastic_agent 2.9.6에는 UDP·TCP 입력별 dashboard도 있습니다. 송신과 저장 사이에서 처음 수치가 달라진 지점을 찾을 때는 다음 순서로 좁혀 보세요.
 
 | 확인 위치 | 같은 구간에서 비교할 값 | 추가로 필요한 기록 |
 | --- | --- | --- |
 | Agent 한 대 | 입력 건수와 출력 ACK, 큐 사용률 | 해당 소스의 송신 성공 목록 |
-| `[Metrics Logstash] Pipelines Overview` | 노드별 입력량과 worker 사용률 | 같은 노드와 파이프라인의 평소 값 |
+| `[Metrics Logstash] Pipelines Overview` | 노드별 입력량과 worker 사용률 | 같은 노드와 pipeline의 평소 값 |
 | Elasticsearch | 저장 문서 수와 수집 지연 | 같은 송신 구간의 고유 ID |
 
 [Logstash 한 대가 멈췄을 때](../03-no-gap-ingest/#패턴-1-agent에서-logstash-여러-대로) 다른 노드가 처리한 입력이 늘었는지 같은 구간에서 비교하세요. worker 사용률만으로는 어느 노드에 몇 건이 더 들어왔는지 알 수 없습니다.
 
 ## 직접 만드는 흐름 dashboard
 
-첫 번째 패널(P1)에서 세 선이 처음 벌어진 시각을 찾으세요. 예제 쿼리는 여러 소스의 건수를 합칩니다. 한 소스의 감소가 다른 소스의 증가에 가려지지 않도록 각 단계에서 같은 소스와 경로를 구분할 수 있는지 먼저 확인하세요. 여러 소스가 하나의 출력 카운터를 공유한다면 그 합계로 개별 소스의 누락 건수를 계산할 수 없습니다.
+첫 번째 패널(P1)에서 세 선이 처음 벌어진 시각을 찾으세요. 예제 query는 여러 소스의 건수를 합칩니다. 한 소스의 감소가 다른 소스의 증가에 가려지지 않도록 각 단계에서 같은 소스와 경로를 구분할 수 있는지 먼저 확인하세요. 여러 소스가 하나의 출력 카운터를 공유한다면 그 합계로 개별 소스의 누락 건수를 계산할 수 없습니다.
 
 이 예제의 ES|QL 패널은 data view ID에 의존하지 않습니다. [다른 환경으로 옮긴 뒤](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)에는 대상 index 이름과 필드 타입, 읽기 권한이 query와 맞는지 확인하세요.
 
@@ -79,7 +79,7 @@ Fleet의 Agent 상세에서 `View more agent metrics`를 열고 `[Elastic Agent]
 | 패널 | 배포용 JSON | `panels.esql` |
 | --- | --- | --- |
 | P1 단계별 처리량 | 2분 단위 | 5분 단위 |
-| P3 Agent 큐 | `*monitoring*` component 제외, 쿼리에 15분 제한 없음 | 최근 15분, 해당 component 제외 조건 없음 |
+| P3 Agent 큐 | `*monitoring*` component 제외, query에 15분 제한 없음 | 최근 15분, 해당 component 제외 조건 없음 |
 | P5 UDP | 1분 단위 | 5분 단위 |
 
 먼저 같은 조회 구간과 component를 선택하세요. 같은 양이 들어와도 5분 합계와 1분 합계를 그대로 비교하면 차이가 생깁니다.
@@ -89,21 +89,21 @@ Fleet의 Agent 상세에서 `View more agent metrics`를 열고 `[Elastic Agent]
 | 1행 | P1 단계별 처리량 | Agent ACK와 Logstash `events.in`의 증가량, `event.ingested` 기준 저장 문서 수 |
 | 2행 | P2 수집 지연 | 이벤트 발생 시각별 지연의 p50과 p95(초) |
 | 2행 | P3 Agent 큐 | 조회 기간 중 최대 사용률이 높은 Agent와 component 조합 20개까지 |
-| 3행 | P4 Logstash | 노드별 worker 사용률. 쿼리가 계산한 backpressure는 차트에 표시되지 않음 |
+| 3행 | P4 Logstash | 노드별 worker 사용률. query가 계산한 backpressure는 차트에 표시되지 않음 |
 | 3행 | P5 UDP | Agent별 `system_packet_drops`의 1분 증가량 |
 | 4행 | P6 실패 문서 | `document.index`와 오류 유형별 failure store 건수 |
 | 4행 | P7 마지막 수신 | 마지막 수신 후 15분 이상 지난 dataset과 호스트 조합 |
 
-[Logstash의 초당 입력량](https://www.elastic.co/docs/api/logstash/operation/operation-nodestats)(`input_throughput`)에는 큐에 들어가기를 기다리는 이벤트도 포함됩니다. P1에서 저장 완료 건수로 읽지 마세요. [Filebeat UDP 입력](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)은 `system_packet_drops`를 Linux 전용 gauge로 설명합니다. P5를 옮길 때는 대상 데이터 스트림에서 이 필드가 [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)에 필요한 counter로 매핑됐는지 확인하세요.
+[Logstash의 초당 입력량](https://www.elastic.co/docs/api/logstash/operation/operation-nodestats)(`input_throughput`)에는 큐에 들어가기를 기다리는 이벤트도 포함됩니다. P1에서 저장 완료 건수로 읽지 마세요. [Filebeat UDP 입력](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)은 `system_packet_drops`를 Linux 전용 gauge로 설명합니다. P5를 옮길 때는 대상 data stream에서 이 필드가 [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)에 필요한 counter로 설정됐는지 확인하세요.
 
 ### ES|QL 예시
 
-아래 쿼리는 [실습 환경](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose)의 패널을 응용한 예입니다. Stack 9.5.5에서 Agent 9.5.3과 9.5.4, Logstash 두 대를 사용했습니다. 설치한 패키지에서 필드 이름과 타입을 확인하세요.
+아래 query는 [실습 환경](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose)의 패널을 응용한 예입니다. Stack 9.5.5에서 Agent 9.5.3과 9.5.4, Logstash 두 대를 사용했습니다. 설치한 패키지에서 필드 이름과 타입을 확인하세요.
 
-먼저 지표가 들어오는 위치와 쿼리가 읽는 범위를 확인하세요.
+먼저 지표가 들어오는 위치와 query가 읽는 범위를 확인하세요.
 
 - [Agent 9.2](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)에서 Elasticsearch 출력으로 자체 모니터링 데이터를 보낼 때는 기본으로 내장 OpenTelemetry Collector를 사용합니다. [elastic_agent 패키지](https://www.elastic.co/docs/reference/integrations/elastic_agent) 2.9.6은 `beat.stats.*` 필드를 `elastic_agent.elastic_agent`와 `elastic_agent.filebeat` 두 데이터셋에 정의합니다. 아래 예제도 두 패턴을 함께 조회합니다. 사용 중인 버전과 출력별로 어느 데이터셋과 `component.id`에 지표가 기록되는지 확인하세요.
-- [`TS`](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts)와 [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)는 Stack 9.4에서 정식 출시됐습니다. `TS`에서 와일드카드를 쓰면 이름이 맞아도 `time_series` 모드가 아닌 인덱스는 결과에서 빠집니다. 대상 인덱스가 모두 포함됐는지 확인한 뒤 누적 카운터 `acked`의 구간별 증가량을 추정하세요. 재시작 전후에 표본이 빠졌다면 송신 원장과 대조하세요.
+- [`TS`](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts)와 [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)는 Stack 9.4에서 정식 출시됐습니다. `TS`에서 와일드카드를 쓰면 이름이 맞아도 `time_series` 모드가 아닌 index는 결과에서 빠집니다. 대상 index가 모두 포함됐는지 확인한 뒤 누적 카운터 `acked`의 구간별 증가량을 추정하세요. 재시작 전후에 표본이 빠졌다면 송신 원장과 대조하세요.
 
 P2는 이벤트 발생 시각(`@timestamp`)으로 묶어 지연 분포를 구합니다. 뒤늦게 저장된 문서는 P1의 저장 선에는 수집 시각(`event.ingested`)에, P2에는 원래 발생 시각에 반영됩니다. 아직 도착하지 않은 이벤트는 지연 계산에서 빠지므로 p95가 낮아도 무수신 여부는 P7에서 따로 확인하세요.
 
@@ -128,7 +128,7 @@ FROM logs-*
 | SORT silent_min DESC
 ```
 
-아래 쿼리는 P1의 Agent 선에 쓸 [출력 대상이 확인 응답(ACK)을 보낸 이벤트 수](https://www.elastic.co/docs/reference/beats/filebeat/understand-filebeat-logs)를 5분 단위로 추정합니다. Logstash가 응답했다면 Elasticsearch 저장 여부는 따로 확인하세요. UDP 수신량은 [Filebeat 입력](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 `received_events_total`에서 같은 구간의 증가량을 확인하세요.
+아래 query는 P1의 Agent 선에 쓸 [출력 대상이 확인 응답(ACK)을 보낸 이벤트 수](https://www.elastic.co/docs/reference/beats/filebeat/understand-filebeat-logs)를 5분 단위로 추정합니다. Logstash가 응답했다면 Elasticsearch 저장 여부는 따로 확인하세요. UDP 수신량은 [Filebeat 입력](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 `received_events_total`에서 같은 구간의 증가량을 확인하세요.
 
 ```sql
 TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
@@ -156,7 +156,7 @@ TS metrics-logstash.pipeline-*
 
 P4는 호스트별로 5분 동안의 worker 사용률과 입력이 큐에 이벤트를 넣으려 시도한 시간(`queue_backpressure`)을 평균냅니다. 차트에는 사용률만 표시됩니다.
 
-한 호스트에서 여러 파이프라인이 실행되면 이 평균에 다른 파이프라인의 표본도 섞입니다. 파이프라인별로 나눠 보려면 아래 쿼리의 `BY` 끝에 `, logstash.pipeline.name`을 추가하세요. [같은 파이프라인의 평소 값](https://www.elastic.co/docs/reference/logstash/tuning-logstash)보다 `queue_backpressure`가 계속 오르면 해당 파이프라인의 필터와 출력부터 점검하세요.
+한 호스트에서 여러 pipeline이 실행되면 이 평균에 다른 pipeline의 표본도 섞입니다. pipeline별로 나눠 보려면 아래 query의 `BY` 끝에 `, logstash.pipeline.name`을 추가하세요. [같은 pipeline의 평소 값](https://www.elastic.co/docs/reference/logstash/tuning-logstash)보다 `queue_backpressure`가 계속 오르면 해당 pipeline의 필터와 출력부터 점검하세요.
 
 ```sql
 FROM metrics-logstash.pipeline-*
@@ -178,7 +178,7 @@ P1에서 세 선이 겹쳐도 Agent에 오기 전의 누락은 드러나지 않�
 
 두 번 모두 새 Elasticsearch 9.6.0 Trial 단일 노드에서 ES|QL로 각 시점까지의 기록을 읽었습니다. 매 분 순번을 새로 매겼으므로 송신 구간과 순번을 함께 비교했습니다. 두 번째 경우에는 3번과 4번의 수신·저장 기록이 다음 조회에 보이도록 입력했습니다. 두 회차 모두 예상과 같았습니다. 응답이 일부만 오거나 송신 구간을 구분하지 못하면 대조를 중단하세요. 이 사례는 실제 전송 지연이나 증설 효과를 측정하지 않습니다.
 
-다음 쿼리는 Agent 출력에서 중복, 과다 요청, 폐기 중 하나라도 증가한 경우를 보여 줍니다. Elasticsearch로 직접 보낼 때는 아래 해석을 적용하세요. Logstash를 거친다면 Elasticsearch의 쓰기 응답은 Logstash 출력에서 확인하세요.
+다음 query는 Agent 출력에서 중복, 과다 요청, 폐기 중 하나라도 증가한 경우를 보여 줍니다. Elasticsearch로 직접 보낼 때는 아래 해석을 적용하세요. Logstash를 거친다면 Elasticsearch의 쓰기 응답은 Logstash 출력에서 확인하세요.
 
 ```sql
 TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
@@ -198,9 +198,9 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 
 - `duplicates`가 늘면 같은 문서 ID를 다시 보낸 경로를 확인하세요. 재시도와 원본 재생 모두 같은 ID를 다시 만들 수 있습니다. 같은 시간의 출력 응답 지연과 재시도 기록, 송신 원장을 맞춰 보기 전에는 원인을 확정하지 마세요.
 - `toomany`가 늘면 같은 시간대에 HTTP 429 응답이 있었는지 확인하세요. [거절 사유](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests)와 쓰기 대기열, 색인 부하를 대조한 뒤 처리 용량을 늘릴지 결정하세요.
-- `dropped`는 재시도할 수 없는 오류로 Agent가 전송을 포기한 이벤트 수입니다. failure store가 없는 data stream에 직접 쓸 때 생긴 mapping 충돌이 한 예입니다([02](../02-where-to-parse/#처리-실패-후-문서의-경로)). beats는 failure store로 간 수를 `output.events.failure_store`로도 세지만, 패키지 2.9.6에는 이 필드 정의가 없습니다. failure store 건수는 패널 정의 파일의 `::failures` 쿼리로 셉니다.
+- `dropped`는 재시도할 수 없는 오류로 Agent가 전송을 포기한 이벤트 수입니다. failure store가 없는 data stream에 직접 쓸 때 생긴 mapping 충돌이 한 예입니다([02](../02-where-to-parse/#처리-실패-후-문서의-경로)). beats는 failure store로 간 수를 `output.events.failure_store`로도 세지만, 패키지 2.9.6에는 이 필드 정의가 없습니다. failure store 건수는 패널 정의 파일의 `::failures` query로 셉니다.
 
-수신 시각이 빠지면 어떤 일이 생길까요? [별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/9c86b0f0067b5e6ea42123b8637f2a9cf3454768/labs/editorial-103/objects-and-receipts)에서 같은 dataset의 호스트 A와 B에 각각 08:44와 08:59 UTC에 도착한 문서 두 건을 배정했습니다. 관측 시각은 09:00 UTC입니다. 위 예제처럼 하루 전부터 관측 시각까지로 제한하고 15분 이상 조용한 호스트를 찾았습니다. 실제 대시보드 필터와 알림 실행은 시험하지 않았습니다.
+수신 시각이 빠지면 어떤 일이 생길까요? [별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/9c86b0f0067b5e6ea42123b8637f2a9cf3454768/labs/editorial-103/objects-and-receipts)에서 같은 dataset의 호스트 A와 B에 각각 08:44와 08:59 UTC에 도착한 문서 두 건을 배정했습니다. 관측 시각은 09:00 UTC입니다. 위 예제처럼 하루 전부터 관측 시각까지로 제한하고 15분 이상 조용한 호스트를 찾았습니다. 실제 dashboard 필터와 알림 실행은 시험하지 않았습니다.
 
 | B 문서에서 바꾼 값 | B 전체 / 유효한 수신 시각 | 표에 나온 호스트 | B의 무수신 판단 |
 | --- | --- | --- | --- |
@@ -213,7 +213,7 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 
 ## 끊김 알림
 
-[같은 합성 입력으로 P7을 두 번 실행했습니다](https://github.com/Munsik/engineering-notes/tree/4082cfa8d1cd5db7f245c0f2c23eb53931a65f6e/labs/editorial-103/visibility). 관측 시각을 고정하고 인덱스를 시험용으로 바꿨습니다. 최근 하루를 조회하면 마지막 수신이 15분 전이거나 정확히 하루 전인 두 대상이 표시됩니다. 하루보다 1초 더 오래된 대상은 이틀로 넓혀야 나타납니다. 한 번도 수신하지 않은 대상은 두 조회에서 모두 빠졌습니다. 등록 목록과 대조하세요.
+[같은 합성 입력으로 P7을 두 번 실행했습니다](https://github.com/Munsik/engineering-notes/tree/4082cfa8d1cd5db7f245c0f2c23eb53931a65f6e/labs/editorial-103/visibility). 관측 시각을 고정하고 index를 시험용으로 바꿨습니다. 최근 하루를 조회하면 마지막 수신이 15분 전이거나 정확히 하루 전인 두 대상이 표시됩니다. 하루보다 1초 더 오래된 대상은 이틀로 넓혀야 나타납니다. 한 번도 수신하지 않은 대상은 두 조회에서 모두 빠졌습니다. 등록 목록과 대조하세요.
 
 한 호스트가 두 데이터셋을 보낸다면 어떻게 될까요? [별도 시험](https://github.com/Munsik/engineering-notes/tree/b7b9c79ae4aa55d10c129bb453689c947e81e0a3/labs/editorial-103/window-and-forecast)에서 호스트 h의 a는 15분 전, b는 1분 전에 마지막으로 들어왔습니다. 호스트로만 묶으면 표가 비었고 데이터셋까지 나누면 a가 보였습니다. a의 수신 기록을 1분 전으로 추가하자 표가 다시 비었습니다. 두 번 모두 같았습니다. 이때도 그 사이에 빠진 이벤트가 있는지는 송신 ID로 확인해야 합니다.
 
@@ -230,7 +230,7 @@ A에 관측 시각 1초 전의 기록을 추가하자 두 번 모두 표가 다�
 | Agent drop | 확인 응답 건수 대비 폐기 건수 5% 이상 | Agent 내장 규칙 "Dropped events" |
 | Agent 출력 오류 | 분당 오류 6건 이상 | Agent 내장 규칙 "Output errors" |
 | 실패 문서 | failure store 건수 증가 | `::failures` query로 ES\|QL rule |
-| Agent가 버린 문서 | `output.events.dropped` 증가 | 출력 이상 징후 쿼리의 마지막 필터를 `WHERE dropped > 0`으로 변경 |
+| Agent가 버린 문서 | `output.events.dropped` 증가 | 출력 이상 징후 query의 마지막 필터를 `WHERE dropped > 0`으로 변경 |
 | UDP drop | `system_packet_drops` 증가 | ES\|QL rule |
 
 [Elastic Agent integration 2.9.8](https://www.elastic.co/docs/reference/integrations/elastic_agent)의 Basic 표시는 지표 패키지에 적용됩니다. [Agent 내장 알림](https://www.elastic.co/docs/reference/fleet/alert-templates)은 Stack 9.2부터 정식 지원하며 별도 구독 조건이 있습니다. Agent를 설치하거나 업그레이드하기 전에 해당 기능이 포함된 구독 또는 평가판이 있어야 합니다. 위 세 규칙은 이때 자동으로 생성되며 기본값은 꺼짐입니다. Kibana에서 규칙을 찾아 활성화하고 실행 결과까지 확인하세요.
@@ -252,13 +252,13 @@ curl -X PUT "$KIBANA_URL/api/dashboards/lab-ingest-flow" \
   -d @dashboard.json
 ```
 
-예제 JSON에서 ES|QL 표의 `type`은 `data_table`, 선 차트는 `xy`입니다. Logstash 지표를 수집하지 않는다면 P1-b와 P4에서 참조하는 필드를 확인하고 쓰지 않는 패널은 배포용 사본에서 빼세요.
+예제 JSON에서 ES|QL 표의 `type`은 `data_table`, 선 차트는 `xy`입니다. Logstash 지표를 수집하지 않는다면 P1-b와 P4에서 참조하는 필드를 확인하고 쓰지 않는 패널은 배포용 복사본에서 빼세요.
 
 <span id="acked가-0이면-패널에-무엇이-보일까"></span>
 
 ## acked가 0일 때의 패널 표시
 
-2026년 12월 18일 로컬 Elasticsearch 9.6.0에서 [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) query를 실행했습니다. 매회 새 시계열 데이터 스트림 두 개에 5개 시계열을 1분 간격으로 3점씩 넣었습니다. 누적 카운터의 시작값은 모두 10입니다.
+2026년 12월 18일 로컬 Elasticsearch 9.6.0에서 [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) query를 실행했습니다. 매회 새 시계열 data stream 두 개에 5개 시계열을 1분 간격으로 3점씩 넣었습니다. 누적 카운터의 시작값은 모두 10입니다.
 
 | component | duplicates / toomany / dropped / acked 증가량 | 1차와 2차 dup_pct |
 | --- | --- | --- |
@@ -267,7 +267,7 @@ curl -X PUT "$KIBANA_URL/api/dashboards/lab-ingest-flow" \
 
 두 번 모두 정상 계열과 제외 조건에 걸린 두 계열은 나오지 않았습니다. 중복 비율은 `100 × Δduplicates ÷ Δacked`입니다. 값이 높으면 재전송과 ID 충돌을 확인하세요. `null`은 정상 0%로 표시하면 안 됩니다. 여기서는 성공이 없는데 거부가 4건이므로 `toomany`도 따로 경보에 넣어야 합니다.
 
-분모가 양수일 때만 나누는 `CASE(acked > 0, ROUND(dup * 100.0 / acked, 1), null)`도 두 번 모두 같은 행을 반환했습니다. 합성 카운터로 계산한 값이라 실제 Agent 유실이나 패널 렌더링, 쿼리 속도에 대한 근거로 쓰지 않습니다.
+분모가 양수일 때만 나누는 `CASE(acked > 0, ROUND(dup * 100.0 / acked, 1), null)`도 두 번 모두 같은 행을 반환했습니다. 합성 카운터로 계산한 값이라 실제 Agent 유실이나 패널 렌더링, query 속도에 대한 근거로 쓰지 않습니다.
 
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [counters.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/counters.py) · [counter1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/counter1.json) · [counter2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/counter2.json)
 

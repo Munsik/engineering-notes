@@ -13,9 +13,9 @@ sidebar:
 수집기 한 대를 멈추자 다른 경로로 새 로그가 들어옵니다. 멈춘 수집기의 큐에 남아 있던 로그도 모두 도착했을까요? 업그레이드 절차에는 전환 시점과 복구 후 대기열을 비운 시점의 대조가 모두 필요합니다.
 
 :::note[기준]
-- 2026년 12월 25일에 Elastic Stack 9.x의 출력 전환과 영속 큐, 재시도 관련 문서를 대조했습니다. 아래의 구성 예와 실제로 시험한 경로를 구분했습니다.
+- 2026년 12월 25일에 Elastic Stack 9.x의 출력 전환과 persistent queue, 재시도 관련 문서를 대조했습니다. 아래의 구성 예와 실제로 시험한 경로를 구분했습니다.
 - [Fleet 설정 변경 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap)은 Elastic Cloud Hosted 9.5.5에 등록한 Elastic Agent 9.5.5 한 대로 진행했습니다. 파일을 다시 읽는 조건을 확인했습니다.
-- 2026년 12월 20일에는 UDP → Filebeat 9.5.5 → Logstash 9.5.5 두 대 → Elasticsearch 9.6.0 경로에서 정상 종료와 응답 지연을 따로 시험했습니다. 초당 500건(500 EPS)의 합성 메시지를 보냈습니다. 이 시험에서는 영속 큐를 쓰지 않았고 재시작 뒤 복구까지 확인하지 않았습니다.
+- 2026년 12월 20일에는 UDP → Filebeat 9.5.5 → Logstash 9.5.5 두 대 → Elasticsearch 9.6.0 경로에서 정상 종료와 응답 지연을 따로 시험했습니다. 초당 500건(500 EPS)의 합성 메시지를 보냈습니다. 이 시험에서는 persistent queue를 쓰지 않았고 재시작 뒤 복구까지 확인하지 않았습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -95,7 +95,7 @@ flowchart LR
 3. 큰 정책은 여러 정책으로 나눠 두고 정책 단위로 순서대로 바꿉니다.
 4. 남는 중복은 fingerprint `_id`로 막습니다([05](../05-count-reconciliation/#중복-찾기와-막기)). 다만 이 방법은 바꾸기 전부터 fingerprint가 켜져 있어야 효과가 있습니다. 이전 문서가 자동 생성 ID로 저장돼 있으면 같은 이벤트가 다른 `_id`로 다시 들어옵니다. 같은 `_id`도 다른 backing index에 있으면 막지 못합니다.
 
-[기존 Fleet 시험](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/ingest/no-gap/results/fleet-output-change.csv)은 Agent 한 대와 1,000줄짜리 파일 하나로 진행했습니다. 각 단계에서 같은 데이터 스트림의 누적 문서 수를 셌습니다. [실험 코드](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/ingest/no-gap/fleet-output-change.js)의 [`COUNT_DISTINCT(message, 40000)`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct)는 매번 1,000을 반환했습니다. 이 값은 추정치이므로 모든 줄의 일치 여부는 알 수 없습니다. 한 번의 순차 시험이라 다른 조건에서 같은 결과가 나올지는 미확인입니다.
+[기존 Fleet 시험](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/ingest/no-gap/results/fleet-output-change.csv)은 Agent 한 대와 1,000줄짜리 파일 하나로 진행했습니다. 각 단계에서 같은 data stream의 누적 문서 수를 셌습니다. [실험 코드](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/ingest/no-gap/fleet-output-change.js)의 [`COUNT_DISTINCT(message, 40000)`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct)는 매번 1,000을 반환했습니다. 이 값은 추정치이므로 모든 줄의 일치 여부는 알 수 없습니다. 한 번의 순차 시험이라 다른 조건에서 같은 결과가 나올지는 미확인입니다.
 
 | 순서 | 바꾼 것 | 문서 수 | 다시 읽음 |
 | --- | --- | --- | --- |
@@ -334,7 +334,7 @@ input {
 
 ## Logstash persistent queue
 
-[영속 큐(PQ)](https://www.elastic.co/docs/reference/logstash/persistent-queues)는 Logstash 입력과 필터 사이에서 이벤트를 디스크에 기록합니다. 입력은 큐 쓰기에 성공하면 송신자에게 확인 응답(ACK)을 보낼 수 있습니다. 큐 안에서는 필터와 출력 처리가 끝나야 해당 이벤트를 처리 완료로 표시합니다. 송신자가 받은 ACK만으로 Elasticsearch 저장을 확인할 수는 없습니다.
+[persistent queue(PQ)](https://www.elastic.co/docs/reference/logstash/persistent-queues)는 Logstash 입력과 필터 사이에서 이벤트를 디스크에 기록합니다. 입력은 큐 쓰기에 성공하면 송신자에게 확인 응답(ACK)을 보낼 수 있습니다. 큐 안에서는 필터와 출력 처리가 끝나야 해당 이벤트를 처리 완료로 표시합니다. 송신자가 받은 ACK만으로 Elasticsearch 저장을 확인할 수는 없습니다.
 
 | 설정 | 기본값 | 의미 |
 | --- | --- | --- |
@@ -360,16 +360,18 @@ PQ를 쓸 때 주의할 점입니다.
 
 PQ 크기 산정은 [07](../07-collector-sizing/#persistent-queue-디스크)에서 다룹니다.
 
-## 순차 업그레이드 절차
+<span id="순차-업그레이드-절차"></span>
+
+## rolling upgrade 절차
 
 정지할 노드의 입력을 다른 경로로 넘길 수 있고 남은 노드에 처리 여력이 있는지 먼저 확인하세요.
 
 ### Logstash N대
 
 1. 업그레이드할 노드를 정하고, 앞단이 부하 분산기면 그 노드를 drain 상태로 바꿉니다. Agent에서만 부하를 나누는 구성이라면 점검 대상에 새 요청이 가지 않도록 송신 경로를 조정하세요.
-2. 해당 노드에서 `GET _node/stats/pipelines`를 두 시점에 실행하세요. 같은 파이프라인의 `events.in` 증가가 멎고 다른 경로에서 수신이 이어지는지 확인하세요.
+2. 해당 노드에서 `GET _node/stats/pipelines`를 두 시점에 실행하세요. 같은 pipeline의 `events.in` 증가가 멎고 다른 경로에서 수신이 이어지는지 확인하세요.
 3. [PQ 압축](https://www.elastic.co/docs/reference/logstash/persistent-queues)을 지원하지 않는 버전으로 되돌릴 가능성이 있고 압축된 이벤트가 남아 있다면, 현재 버전에서 `queue.drain: true`로 큐를 비운 뒤 종료하세요. 출력 장애 때문에 큐가 줄지 않으면 전환을 보류합니다.
-4. 업그레이드 후 노드를 시작하고 파이프라인이 준비되면 입력 경로에 다시 넣으세요.
+4. 업그레이드 후 노드를 시작하고 pipeline이 준비되면 입력 경로에 다시 넣으세요.
 5. 입출력 건수가 다시 늘고 적체가 해소되면 대조할 송신 구간을 고정하세요. 마지막 쓰기가 [새로 고침(refresh)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-refresh)으로 검색에 반영된 뒤 같은 구간의 송신 순번과 저장 기록을 대조하세요. 누락이나 설명되지 않은 중복이 남으면 다음 노드에서 작업을 시작하지 않습니다.
 
 빠진 순번이 있다면 Logstash의 Elasticsearch 출력 로그를 확인하세요. [Bulk 요청이 HTTP 200으로 끝나도](https://www.elastic.co/docs/reference/logstash/dead-letter-queues) 개별 문서의 색인은 실패할 수 있습니다. [출력 플러그인](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch)은 문서별 400·404 오류가 나면 실패한 이벤트를 데드 레터 큐(DLQ)에 보냅니다. DLQ가 꺼져 있으면 로그를 남기고 이벤트를 버립니다. 재전송 전에 해당 순번의 원본이 어디에 남아 있는지 확인하세요.
@@ -422,21 +424,21 @@ PQ 크기 산정은 [07](../07-collector-sizing/#persistent-queue-디스크)에�
 
 누락과 반복은 동시에 일어날 수 있습니다. 가령 1, 2, 3번을 한 번씩 보냈는데 저장소에 1, 1, 1번이 있다면 총량은 같습니다. 빠진 순번은 2개(2번과 3번), 반복된 순번은 1개(1번), 그 순번의 초과 문서는 2건입니다. 송신 목록에 없는 순번이 섞였다면 해당 실행의 결과와 분리하세요.
 
-여기서는 순번이 들어 있는 256바이트 합성 메시지 전체를 고정 키로 썼습니다. 실무에서는 정상적으로 반복되는 로그가 합쳐지지 않도록 소스와 실행 구간을 포함한 이벤트 키를 정하세요. 데이터 스트림의 `create`는 같은 대상에 같은 ID가 있으면 충돌할 수 있고, rollover로 대상이 바뀌면 같은 ID가 다른 index에 남을 수 있습니다. [전송·저장 대조와 실행 기록](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/delivery) · [Filebeat 중복 처리](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication) · [색인 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)
+여기서는 순번이 들어 있는 256바이트 합성 메시지 전체를 고정 키로 썼습니다. 실무에서는 정상적으로 반복되는 로그가 합쳐지지 않도록 소스와 실행 구간을 포함한 이벤트 키를 정하세요. data stream의 `create`는 같은 대상에 같은 ID가 있으면 충돌할 수 있고, rollover로 대상이 바뀌면 같은 ID가 다른 index에 남을 수 있습니다. [전송·저장 대조와 실행 기록](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/delivery) · [Filebeat 중복 처리](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication) · [Index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)
 
-기존 8,000 EPS 시험은 별도입니다. 64,000건 중 두 대 가동 시 48,298 / 53,475개, 중지 시 38,520 / 50,063개의 순번이 남았습니다. 중지 때 저장된 40,120 / 51,663건에서 회차마다 1,600개 순번이 두 번 나왔습니다. 이 결과로 강제 종료나 영속 큐(PQ)의 내구성을 판단할 수 없습니다.
+기존 8,000 EPS 시험은 별도입니다. 64,000건 중 두 대 가동 시 48,298 / 53,475개, 중지 시 38,520 / 50,063개의 순번이 남았습니다. 중지 때 저장된 40,120 / 51,663건에서 회차마다 1,600개 순번이 두 번 나왔습니다. 이 결과로 강제 종료나 persistent queue(PQ)의 내구성을 판단할 수 없습니다.
 
-[같은 순번을 두 번 쓰는 실험](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis)도 따로 했습니다. 격리한 Elasticsearch 9.6.0에서 순번 42를 같은 일반 인덱스에 두 번 보냈습니다. 자동 ID를 쓰면 문서 두 건이 남았고 ID를 고정하면 두 번째 쓰기가 첫 문서를 갱신했습니다. 새 노드에서 반복해도 같았습니다. 수집기를 거치지 않았으므로 과거의 중복 원인은 이 결과로 알 수 없습니다.
+[같은 순번을 두 번 쓰는 실험](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis)도 따로 했습니다. 격리한 Elasticsearch 9.6.0에서 순번 42를 같은 일반 index에 두 번 보냈습니다. 자동 ID를 쓰면 문서 두 건이 남았고 ID를 고정하면 두 번째 쓰기가 첫 문서를 갱신했습니다. 새 노드에서 반복해도 같았습니다. 수집기를 거치지 않았으므로 과거의 중복 원인은 이 결과로 알 수 없습니다.
 
 ### 순번이 다시 시작될 때
 
-[자체 관리형 Elasticsearch 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/5c5ffec1949a5d381d1f446d4ae4f1127a0808ad/labs/editorial-103/retries-and-revisions) 한 소스가 실행 a와 b에서 각각 42번을 보냈다고 가정했습니다. 두 로그는 서로 다른 사건입니다. 같은 일반 인덱스에 a, b 순으로 쓴 뒤 b만 다시 썼습니다. 문서 ID가 `42`이면 b만 남았습니다. `a-42`와 `b-42`로 구분하면 두 로그가 한 건씩 남았습니다. 새 노드에서 같은 합성 입력으로 반복해도 결과는 같았습니다.
+[자체 관리형 Elasticsearch 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/5c5ffec1949a5d381d1f446d4ae4f1127a0808ad/labs/editorial-103/retries-and-revisions) 한 소스가 실행 a와 b에서 각각 42번을 보냈다고 가정했습니다. 두 로그는 서로 다른 사건입니다. 같은 일반 index에 a, b 순으로 쓴 뒤 b만 다시 썼습니다. 문서 ID가 `42`이면 b만 남았습니다. `a-42`와 `b-42`로 구분하면 두 로그가 한 건씩 남았습니다. 새 노드에서 같은 합성 입력으로 반복해도 결과는 같았습니다.
 
 송신자가 순번을 다시 쓸 수 있다면 실행 구분값도 ID에 넣으세요. 재시도할 때는 원래 실행 구분값을 유지해야 합니다. 이 비교는 수집기를 거치지 않아 앞선 중지 시험의 중복 원인은 알 수 없습니다.
 
-[데이터 스트림](https://www.elastic.co/docs/manage-data/data-store/data-streams)에서는 쓰기 인덱스도 확인하세요. [자체 관리형 Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/07f4f57c2e2744aea50cc2f1294e35722654b701/labs/editorial-103/visibility-and-rollover) 한 사건을 `a-42`로 저장하고 같은 내용을 다시 보냈습니다. [Bulk의 `create` 항목](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)은 처음에 201, 재시도에서 409였습니다. 롤오버로 쓰기 인덱스를 바꾼 뒤 다시 보내자 201이었고, 서로 다른 인덱스에 한 건씩 남았습니다. 항목의 상태 코드가 409여도 기존 문서와 내용이 같은지는 알 수 없습니다. 수집 담당자는 응답의 인덱스 이름과 ID를 남기고, 스트림 전체에서 찾은 각 사본을 송신 원본과 대조하세요.
+[data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams)에서는 쓰기 index도 확인하세요. [자체 관리형 Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/07f4f57c2e2744aea50cc2f1294e35722654b701/labs/editorial-103/visibility-and-rollover) 한 사건을 `a-42`로 저장하고 같은 내용을 다시 보냈습니다. [Bulk의 `create` 항목](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)은 처음에 201, 재시도에서 409였습니다. rollover로 쓰기 index를 바꾼 뒤 다시 보내자 201이었고, 서로 다른 index에 한 건씩 남았습니다. 항목의 상태 코드가 409여도 기존 문서와 내용이 같은지는 알 수 없습니다. 수집 담당자는 응답의 index 이름과 ID를 남기고, 스트림 전체에서 찾은 각 복사본을 송신 원본과 대조하세요.
 
-저장 건수가 송신 건수와 같을 때도 같은 대조가 필요합니다. [자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/e67fbe457b3685ec73444ee441538ada60b309d6/labs/editorial-103/identity-and-receipts) 한 소스의 실행 a와 b가 42번을 한 번씩 보냈다고 가정했습니다. 정상 사본에는 a와 b를, 비교 사본에는 a만 두 번 넣었습니다. 두 사본 모두 42번이 두 건이었습니다. 실행별로 나눠 보니 비교 사본에서는 b가 한 건 빠지고 a가 한 건 더 있었습니다. 이때는 b의 42번만 복구 대상으로 남기고 a의 중복 원인을 따로 조사하세요. 이 비교는 합성 기록을 검색한 결과입니다.
+저장 건수가 송신 건수와 같을 때도 같은 대조가 필요합니다. [자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/e67fbe457b3685ec73444ee441538ada60b309d6/labs/editorial-103/identity-and-receipts) 한 소스의 실행 a와 b가 42번을 한 번씩 보냈다고 가정했습니다. 정상 복사본에는 a와 b를, 비교 복사본에는 a만 두 번 넣었습니다. 두 복사본 모두 42번이 두 건이었습니다. 실행별로 나눠 보니 비교 복사본에서는 b가 한 건 빠지고 a가 한 건 더 있었습니다. 이때는 b의 42번만 복구 대상으로 남기고 a의 중복 원인을 따로 조사하세요. 이 비교는 합성 기록을 검색한 결과입니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results) · [핵심 판단](#key-takeaway)
 
@@ -449,7 +451,7 @@ PQ 크기 산정은 [07](../07-collector-sizing/#persistent-queue-디스크)에�
 
 이 시험으로 평상시 중복률을 추정할 수 없습니다. 초당 500건을 보내며 수집기를 멈춘 두 번째 시험에서는 송신 순번 4,000개가 모두 저장됐고 그중 130개는 두 번씩 저장됐습니다. 후속 정상 종료 시험 10회에서는 중복이 한 건도 없었습니다.
 
-적체가 해소되고 마지막 쓰기가 검색에 반영되면 같은 구간에서 빠진 순번과 초과 사본을 따로 세세요. 여러 소스나 실행에서 순번을 다시 쓴다면 소스와 실행별로 대조하세요. 누락분은 원본에서 복구한 뒤 다시 확인하고, 중복은 경로별 ACK 시각과 문서 ID로 원인을 조사하세요.
+적체가 해소되고 마지막 쓰기가 검색에 반영되면 같은 구간에서 빠진 순번과 중복 문서를 따로 세세요. 여러 소스나 실행에서 순번을 다시 쓴다면 소스와 실행별로 대조하세요. 누락분은 원본에서 복구한 뒤 다시 확인하고, 중복은 경로별 ACK 시각과 문서 ID로 원인을 조사하세요.
 
 송신 목록이 없거나 누락이 남았거나 차이를 설명할 수 없으면 다음 수집기를 멈추지 마세요.
 

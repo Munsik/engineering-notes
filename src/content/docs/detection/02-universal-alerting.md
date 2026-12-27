@@ -55,7 +55,7 @@ Classic rule을 Universal Alerting rule로 바꿔 주는 기능은 9.6 문서에
 ## 실험 구성
 
 :::caution[Console 파일을 실행하기 전에]
-아래 생성 코드는 첫 줄이 `DELETE notes-96-ua-lat`인 파일을 만듭니다. 파일을 실행하면 해당 [인덱스와 그 안의 문서가 삭제](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-delete)됩니다. [Kibana 공간](https://www.elastic.co/docs/deploy-manage/manage-spaces)을 따로 만들어도 같은 클러스터에서는 삭제 대상이 같습니다. 시험용 클러스터에서 지워도 되는 인덱스인지 확인하고 [알림 경로](#옮기는-순서)를 먼저 준비하세요.
+아래 생성 코드는 첫 줄이 `DELETE notes-96-ua-lat`인 파일을 만듭니다. 파일을 실행하면 해당 [index와 그 안의 문서가 삭제](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-delete)됩니다. [Kibana 공간](https://www.elastic.co/docs/deploy-manage/manage-spaces)을 따로 만들어도 같은 클러스터에서는 삭제 대상이 같습니다. 시험용 클러스터에서 지워도 되는 index인지 확인하고 [알림 경로](#옮기는-순서)를 먼저 준비하세요.
 :::
 
 입력은 서비스 세 개의 합성 응답 시간입니다. 기준 시각(T0)은 07:08이고 샘플 간격은 10초입니다. [생성 코드](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/detection/universal-alerting/gen.py)의 시간 범위로 계산하면 270 + 270 + 102 = 642건입니다. [당시 요약](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/detection/universal-alerting/results/ech-9.6.0.json)에는 643건으로 적혀 있습니다. 당시 입력 원본이 없어 한 건 차이의 원인은 확인하지 못했습니다. 아래 표는 입력 구간이며 종료 시각은 제외합니다.
@@ -95,7 +95,7 @@ PUT kbn:/api/alerting/v2/rules/notes-96-ua-keep
 }
 ```
 
-알림 정책의 `matcher.tags`를 룰의 `metadata.routing_tags`와 대조하세요. 여기서는 둘 다 `notes-96-route`입니다. 룰을 분류하는 `metadata.tags`에 같은 값을 넣어도 라우팅 태그를 대신할 수 없습니다. 이 정책이 호출한 Workflow는 받은 내용을 `notes-96-ua-notify` 인덱스에 그대로 기록했습니다.
+알림 정책의 `matcher.tags`를 룰의 `metadata.routing_tags`와 대조하세요. 여기서는 둘 다 `notes-96-route`입니다. 룰을 분류하는 `metadata.tags`에 같은 값을 넣어도 라우팅 태그를 대신할 수 없습니다. 이 정책이 호출한 Workflow는 받은 내용을 `notes-96-ua-notify` index에 그대로 기록했습니다.
 
 ```json
 PUT kbn:/api/alerting/v2/action_policies/notes-96-ua-policy
@@ -114,7 +114,7 @@ PUT kbn:/api/alerting/v2/action_policies/notes-96-ua-policy
 
 ## 상태 전이: pending과 recovering
 
-ECH의 `checkout` 상태는 Universal Alerting의 `.rule-events`와 Classic의 경보 문서에서 대조했습니다. ECH 집계에 사용한 필드는 `episode.status`입니다. 뒤에서 다루는 로컬 원본에는 `alert.status`로 저장돼 있어 재집계 전에 필드명을 확인해야 합니다. Kibana v9.6.0 [매핑](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/alerting_v2/server/resources/datastreams/alert_events.ts#L37-L55)은 새 문서를 `alert.*`에 쓰고 `episode.*`를 조회 시 `alert.*`로 해석되는 별칭으로 둡니다.
+ECH의 `checkout` 상태는 Universal Alerting의 `.rule-events`와 Classic의 경보 문서에서 대조했습니다. ECH 집계에 사용한 필드는 `episode.status`입니다. 뒤에서 다루는 로컬 원본에는 `alert.status`로 저장돼 있어 재집계 전에 필드명을 확인해야 합니다. Kibana v9.6.0 [mapping](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/alerting_v2/server/resources/datastreams/alert_events.ts#L37-L55)은 새 문서를 `alert.*`에 쓰고 `episode.*`를 조회 시 `alert.*`로 해석되는 별칭으로 둡니다.
 
 | 시각 | `notes-96-ua-keep`(pending 1, recovering 1) | `notes-96-ua-ignore`(0, 0) | Classic(`alert_delay.active: 2`) |
 | --- | --- | --- | --- |
@@ -146,7 +146,7 @@ severity는 같은 alert 안에서 바뀝니다. ECH 한 번의 요약에서 `ch
 
 - 기본값인 `ignore`는 데이터 유무를 따로 확인하지 않습니다. 이번처럼 기본 회복 조건을 쓰면 더 이상 일치하지 않는 그룹은 회복 처리됩니다. Classic ES query 룰에서도 `inventory` 경보가 닫혔습니다. 두 기록만으로 서비스 정상 여부를 판단할 수는 없습니다.
 - `keep_last`는 group이 사라지면 presence query로 데이터가 있는지 다시 보고, 없으면 마지막 상태를 유지합니다([No-data handling](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-no-data-handling)). 실측에서 `inventory` alert는 07:22의 `no_data` 기록 한 건 뒤로 새 rule event가 없었고, 요약을 남길 때까지 Alerts 화면에 Active로 남았습니다. 로컬 반복 두 번에서는 입력이 끊긴 뒤 마지막 수집까지 18분 동안 새 이벤트 없이 열려 있었고, `no_data`만 `keep_last`로 바꾼 룰도 같았습니다.
-- [두 번째 실험](#두-번째-실험)의 `delta`는 08:38에 수집이 끊겼습니다. `resolve`를 설정한 룰은 08:40:32에 `status: no_data`를 남기고 경보를 즉시 inactive로 전환했습니다. `rep1`과 `pst3`의 수신 요약에 모두 08:40 inactive가 있습니다. 수집이 끊겨 경보가 닫혔습니다. 문서상 [회복 지연](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-rule-recovery)을 설정해도 `resolve`는 데이터가 없음을 처음 확인할 때 바로 닫습니다. 이 실험의 지연 설정은 0이었습니다. 로컬에서 `resolve`에 recovering 1을 더한 룰도 `no_data`를 기록한 평가에서 바로 inactive가 됐습니다. 같은 입력을 로컬에서 두 번 돌린 기록에서도 `delta`는 수집이 끊기고 2분 30초~2분 50초 뒤 `no_data`와 함께 닫혔습니다.
+- [두 번째 실험](#두-번째-실험)의 `delta`는 08:38에 수집이 끊겼습니다. `resolve`를 설정한 룰은 08:40:32에 `status: no_data`를 남기고 경보를 즉시 inactive로 전환했습니다. `rep1`과 `pst3`의 수신 요약에 모두 08:40 inactive가 있습니다. 수집이 끊겨 경보가 닫혔습니다. 문서상 [회복 지연](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-rule-recovery)을 설정해도 `resolve`는 데이터가 없음을 처음 확인할 때 바로 닫습니다. 이 실험의 지연 설정은 0이었습니다. 로컬에서 `resolve`에 recovering 1을 더한 룰도 `no_data`를 기록한 평가에서 바로 inactive가 됐습니다. 같은 입력을 로컬에서 두 번 돌린 기록에서도 `delta`는 예정된 입력 중단 시각부터 1회차에 약 170초, 2회차에 약 149초 뒤 `no_data`와 함께 닫혔습니다.
 
 `keep_last`가 거짓 회복은 막지만, 수집이 끊겼다는 사실을 따로 알려 주지는 않습니다. alert 상태가 active에 머물러 있고 status 변화가 없으니, 아래 알림 절의 `on_status_change` policy는 이 alert에 대해 더 이상 아무것도 보내지 않았습니다. 이때는 `no_data` 기록을 따로 봅니다. [데이터 유무 확인](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-no-data-handling)은 조건을 위반하던 그룹이 더 이상 일치하지 않을 때 이뤄집니다. 정상 상태에서 수집이 끊기는 경우도 잡으려면 서비스별 마지막 입력 시각을 별도로 감시하세요. 실측에서 조회한 필드(`type`, `status`)로 만든 query입니다.
 
@@ -193,7 +193,7 @@ FROM .kibana-event-log-*
 | STATS n = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY event.action
 ```
 
-ECH 한 번의 경보별 Policy history에서 Throttled는 `checkout`에 10번, `inventory`에 8번 표시됐습니다. 위 쿼리로 센 `throttled`는 10건입니다. 로컬 반복 두 번에서도 10건이었고, 같은 기간 `.alert-actions`의 throttled `suppress`는 18건이었습니다. 두 경보에 같은 시각의 이력이 보여서 표시 횟수를 더한 18건과 로그 10건의 차이를 알림 누락으로 볼 수 없습니다. 알림을 받았는지는 수신처에서 확인하세요.
+ECH 한 번의 경보별 Policy history에서 Throttled는 `checkout`에 10번, `inventory`에 8번 표시됐습니다. 위 query로 센 `throttled`는 10건입니다. 로컬 반복 두 번에서도 10건이었고, 같은 기간 `.alert-actions`의 throttled `suppress`는 18건이었습니다. 두 경보에 같은 시각의 이력이 보여서 표시 횟수를 더한 18건과 로그 10건의 차이를 알림 누락으로 볼 수 없습니다. 알림을 받았는지는 수신처에서 확인하세요.
 
 07:13:31부터 07:25:32까지 `unmatched`가 13건이었습니다. 라우팅 태그가 없는 `notes-96-ua-ignore`의 경보 시간대와 겹치지만, 이 집계에는 룰 ID가 없어 13건을 모두 그 룰에 귀속할 수 없습니다. 로컬 반복에서는 이벤트 로그의 `unmatched`가 13건과 14건이었고, 같은 기간 `.alert-actions`에는 ignore 룰의 `unmatched`가 그룹 둘을 합쳐 23건 남았습니다. 두 번째 환경의 2건은 keep 룰이 정책이 생기기 4초 전에 처음 평가돼 나온 것입니다. 이벤트 로그의 건수는 경보 수가 아니라 실행 단위로 보입니다. 해당 룰의 이벤트 로그 원본에서 `unmatched`를 찾았다면 라우팅 태그와 정책의 KQL 조건을 확인하세요.
 
@@ -349,7 +349,7 @@ Universal Alerting을 켜면 Observability의 Alerts 화면이 두 시스템의 
 
 [수신 내역을 한 건씩 가려 봤습니다](https://github.com/Munsik/engineering-notes/tree/f9c62329b732990173fb51b71840e2089eb98558/labs/editorial-103/labels-and-events). 발송 동작과 룰 이벤트를 먼저 연결하면 매번 수신을 확인할 수 없는 전환이 한 건 남습니다. 실제로 전송이 실패했는지, 수신 기록만 빠졌는지는 구분할 수 없습니다. 기존 기록을 대조한 이 시험과 별도로, 시각을 고정해 합성 입력을 두 번 생성했습니다. 두 번 모두 642건이었습니다.
 
-수신 기록이 12건이면 전환 12건을 모두 확인한 걸까요? [계산 스크립트](https://github.com/Munsik/engineering-notes/blob/bad136f1ac24ca598809cc163ead56033f76536f/labs/detection/universal-alerting/rerun-local/copy_check.py)로 두 번 다시 계산했습니다. [수신 원본](https://github.com/Munsik/engineering-notes/blob/cdaecbfdaf6ba485a8e9818e210b2f49bc356507/labs/controlled/results/events.json)의 사본에서 같은 그룹의 서로 다른 두 룰이 보낸 `active` 기록을 골랐습니다. 다섯 번째 수신을 두 번째 수신의 복사본으로 바꿔도 그룹별·상태별 건수는 그대로였습니다. 전환별로 맞추면 한 건은 수신을 확인할 수 없고 다른 한 건은 두 번 나옵니다. 실제 재전송이 있었다는 뜻은 아닙니다.
+수신 기록이 12건이면 전환 12건을 모두 확인한 걸까요? [계산 스크립트](https://github.com/Munsik/engineering-notes/blob/bad136f1ac24ca598809cc163ead56033f76536f/labs/detection/universal-alerting/rerun-local/copy_check.py)로 두 번 다시 계산했습니다. [수신 원본](https://github.com/Munsik/engineering-notes/blob/cdaecbfdaf6ba485a8e9818e210b2f49bc356507/labs/controlled/results/events.json)의 복사본에서 같은 그룹의 서로 다른 두 룰이 보낸 `active` 기록을 골랐습니다. 다섯 번째 수신을 두 번째 수신의 복사본으로 바꿔도 그룹별·상태별 건수는 그대로였습니다. 전환별로 맞추면 한 건은 수신을 확인할 수 없고 다른 한 건은 두 번 나옵니다. 실제 재전송이 있었다는 뜻은 아닙니다.
 
 [기존 룰을 중지할 조건](#key-takeaway)
 

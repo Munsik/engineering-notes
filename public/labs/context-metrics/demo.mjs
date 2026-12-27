@@ -23,7 +23,7 @@ put('rubric', t('평점 기준','Judgments'));
 $('mode').options[0].textContent = t('원래 평점 · 0 / 1','Original grades · 0 / 1');
 $('mode').options[1].textContent = t('등급 연습 · 0 / 2 / 3','Practice · 0 / 2 / 3');
 const names = ['',t('접근 방식 · DBGate','Access via DBGate'),t('신청 방법 · 기본 4시간','Request access · 4 hours by default'),t('접속 오류 코드','Error codes'),t('조회 결과 반출','Export results')];
-const labels = t(['실측 · RRF','실측 · 재정렬','연습 · 접근 먼저','연습 · 시간 먼저'],
+const labels = t(['실측 · RRF','실측 · reranking','연습 · 접근 먼저','연습 · 시간 먼저'],
   ['Measured · RRF','Measured · Rerank','Practice · Access first','Practice · Duration first']);
 let order = [...presets[0]];
 labels.forEach((label,i) => {
