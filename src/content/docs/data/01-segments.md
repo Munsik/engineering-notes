@@ -85,6 +85,8 @@ flowchart TD
 
 아래는 [첫 회차](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/data/segments-and-merge/results/raw.json)와 [둘째 회차](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/data/segments-and-merge/results/raw_run2.json)의 저장된 요약입니다. 적재를 마치고 15초 기다린 뒤 수동 갱신 전에 읽은 값입니다. MB는 100만 바이트입니다.
 
+100만 건을 보냈다고 해서 표를 읽은 시점의 문서 통계까지 모두 100만 건이었던 것은 아닙니다. 수동 갱신 전 기본 샤드의 `docs.count`는 주기 미설정에서 968,000건과 972,000건, `-1`에서 741,901건과 744,000건이었습니다. `1s`와 `30s`에서는 두 회차 모두 100만 건이었습니다. 수동 갱신 뒤에는 네 조건 모두 100만 건으로 집계됐습니다. 갱신 전 통계만으로 누락을 판단하거나 문서당 저장 비용을 비교하지 마세요.
+
 | 주기와 회차 | 세그먼트 수, 검색용 / 커밋 | 기본 샤드 용량(MB) |
 | --- | ---: | ---: |
 | 미설정 1회차 | 0 / 3 | 159.9 |
