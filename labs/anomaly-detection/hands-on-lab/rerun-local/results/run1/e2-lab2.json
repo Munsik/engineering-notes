@@ -1,0 +1,106 @@
+{
+ "cardinality": {
+  "codes": {
+   "value": 3
+  },
+  "ips": {
+   "value": 1001
+  }
+ },
+ "estimate_request": {
+  "analysis_config": {
+   "bucket_span": "1h",
+   "detectors": [
+    {
+     "function": "count",
+     "partition_field_name": "response.keyword"
+    },
+    {
+     "function": "high_distinct_count",
+     "field_name": "url.keyword",
+     "over_field_name": "clientip"
+    },
+    {
+     "function": "low_count"
+    }
+   ],
+   "influencers": [
+    "clientip",
+    "response.keyword"
+   ]
+  },
+  "overall_cardinality": {
+   "response.keyword": 3,
+   "clientip": 1001
+  },
+  "max_bucket_cardinality": {
+   "response.keyword": 3,
+   "clientip": 41
+  }
+ },
+ "estimate": {
+  "model_memory_estimate": "16mb"
+ },
+ "stats": {
+  "job_id": "e-lab2",
+  "data_counts": {
+   "job_id": "e-lab2",
+   "processed_record_count": 14074,
+   "processed_field_count": 42222,
+   "input_bytes": 2265334,
+   "input_field_count": 42222,
+   "invalid_date_count": 0,
+   "missing_field_count": 0,
+   "out_of_order_timestamp_count": 0,
+   "empty_bucket_count": 244,
+   "sparse_bucket_count": 103,
+   "bucket_count": 1461,
+   "earliest_record_timestamp": 1796517542912,
+   "latest_record_timestamp": 1801777526749,
+   "last_data_time": 1798351824472,
+   "latest_empty_bucket_timestamp": 1801713600000,
+   "latest_sparse_bucket_timestamp": 1801771200000,
+   "input_record_count": 14074,
+   "log_time": 1798351824472
+  },
+  "model_size_stats": {
+   "job_id": "e-lab2",
+   "result_type": "model_size_stats",
+   "model_bytes": 25034752,
+   "peak_model_bytes": 25034752,
+   "model_bytes_exceeded": 0,
+   "model_bytes_memory_limit": 67108864,
+   "total_by_field_count": 7,
+   "total_over_field_count": 1001,
+   "total_partition_field_count": 6,
+   "bucket_allocation_failures_count": 0,
+   "memory_status": "ok",
+   "assignment_memory_basis": "current_model_bytes",
+   "output_memory_allocator_bytes": 0,
+   "categorized_doc_count": 0,
+   "total_category_count": 0,
+   "frequent_category_count": 0,
+   "rare_category_count": 0,
+   "dead_category_count": 0,
+   "failed_category_count": 0,
+   "categorization_status": "ok",
+   "log_time": 1798351824849,
+   "timestamp": 1801771200000
+  },
+  "forecasts_stats": {
+   "total": 0,
+   "forecasted_jobs": 0
+  },
+  "state": "closed",
+  "timing_stats": {
+   "job_id": "e-lab2",
+   "bucket_count": 1460,
+   "total_bucket_processing_time_ms": 960.0000000000025,
+   "minimum_bucket_processing_time_ms": 0.0,
+   "maximum_bucket_processing_time_ms": 30.0,
+   "average_bucket_processing_time_ms": 0.6575342465753442,
+   "exponential_average_bucket_processing_time_ms": 0.6354394954719521,
+   "exponential_average_bucket_processing_time_per_hour_ms": 0.0
+  }
+ }
+}

@@ -1,0 +1,853 @@
+{
+ "setup": {
+  "status": 200,
+  "response": {
+   "jobs": [
+    {
+     "id": "low_request_rate",
+     "success": true
+    },
+    {
+     "id": "response_code_rates",
+     "success": true
+    },
+    {
+     "id": "url_scanning",
+     "success": true
+    }
+   ],
+   "datafeeds": [
+    {
+     "id": "datafeed-low_request_rate",
+     "success": true,
+     "started": false,
+     "awaitingMlNodeAllocation": false
+    },
+    {
+     "id": "datafeed-response_code_rates",
+     "success": true,
+     "started": false,
+     "awaitingMlNodeAllocation": false
+    },
+    {
+     "id": "datafeed-url_scanning",
+     "success": true,
+     "started": false,
+     "awaitingMlNodeAllocation": false
+    }
+   ],
+   "kibana": {}
+  }
+ },
+ "jobs": {
+  "count": 3,
+  "jobs": [
+   {
+    "job_id": "low_request_rate",
+    "job_type": "anomaly_detector",
+    "job_version": "12.0.0",
+    "create_time": 1798351891843,
+    "custom_settings": {
+     "created_by": "ml-module-sample",
+     "custom_urls": [
+      {
+       "url_name": "Raw data",
+       "url_value": "discover#/?_g=(time:(from:'$earliest$',mode:absolute,to:'$latest$'))&_a=(index:'90943e30-9a47-11e8-b64d-95841ca0b247')"
+      },
+      {
+       "url_name": "Data dashboard",
+       "url_value": "dashboards#/view/edf84fe0-e1a0-11e7-b6d5-4dc382ef7f5b?_g=(time:(from:'$earliest$',mode:absolute,to:'$latest$'))&_a=(filters:!(),query:(language:kuery,query:''))"
+      }
+     ]
+    },
+    "datafeed_config": {
+     "datafeed_id": "datafeed-low_request_rate",
+     "job_id": "low_request_rate",
+     "authorization": {
+      "roles": [
+       "superuser"
+      ]
+     },
+     "query_delay": "118804ms",
+     "chunking_config": {
+      "mode": "manual",
+      "time_span": "3600000000ms"
+     },
+     "indices_options": {
+      "ignore_unavailable": false,
+      "expand_wildcards": [
+       "open"
+      ],
+      "allow_no_indices": true,
+      "ignore_throttled": true
+     },
+     "query": {
+      "bool": {
+       "filter": [
+        {
+         "term": {
+          "event.dataset": "sample_web_logs"
+         }
+        }
+       ]
+      }
+     },
+     "indices": [
+      "kibana_sample_data_logs"
+     ],
+     "aggregations": {
+      "buckets": {
+       "date_histogram": {
+        "field": "timestamp",
+        "fixed_interval": "1h"
+       },
+       "aggregations": {
+        "timestamp": {
+         "max": {
+          "field": "timestamp"
+         }
+        }
+       }
+      }
+     },
+     "scroll_size": 1000,
+     "delayed_data_check_config": {
+      "enabled": true
+     }
+    },
+    "description": "Find unusually low request rates",
+    "analysis_config": {
+     "bucket_span": "1h",
+     "summary_count_field_name": "doc_count",
+     "detectors": [
+      {
+       "detector_description": "Low request rates",
+       "function": "low_count",
+       "detector_index": 0
+      }
+     ],
+     "influencers": [],
+     "model_prune_window": "30d"
+    },
+    "analysis_limits": {
+     "model_memory_limit": "11mb",
+     "categorization_examples_limit": 4
+    },
+    "data_description": {
+     "time_field": "timestamp",
+     "time_format": "epoch_ms"
+    },
+    "model_plot_config": {
+     "enabled": true,
+     "annotations_enabled": true
+    },
+    "model_snapshot_retention_days": 10,
+    "daily_model_snapshot_retention_after_days": 1,
+    "results_index_name": "shared",
+    "allow_lazy_open": false
+   },
+   {
+    "job_id": "response_code_rates",
+    "job_type": "anomaly_detector",
+    "job_version": "12.0.0",
+    "create_time": 1798351891843,
+    "custom_settings": {
+     "created_by": "ml-module-sample",
+     "custom_urls": [
+      {
+       "url_name": "Raw data",
+       "url_value": "discover#/?_g=(time:(from:'$earliest$',mode:absolute,to:'$latest$'))&_a=(index:'90943e30-9a47-11e8-b64d-95841ca0b247',query:(language:kuery,query:'response.keyword:\"$response.keyword$\"'),sort:!('@timestamp',desc))"
+      },
+      {
+       "url_name": "Data dashboard",
+       "url_value": "dashboards#/view/edf84fe0-e1a0-11e7-b6d5-4dc382ef7f5b?_g=(filters:!(),time:(from:'$earliest$',mode:absolute,to:'$latest$'))&_a=(filters:!(('$state':(store:appState),meta:(alias:!n,disabled:!f,index:'90943e30-9a47-11e8-b64d-95841ca0b247',key:response.keyword,negate:!f,params:(query:'$response.keyword$'),type:phrase,value:'$response.keyword$'),query:(match:(response.keyword:(query:'$response.keyword$',type:phrase))))),query:(language:kuery,query:''))"
+      }
+     ]
+    },
+    "datafeed_config": {
+     "datafeed_id": "datafeed-response_code_rates",
+     "job_id": "response_code_rates",
+     "authorization": {
+      "roles": [
+       "superuser"
+      ]
+     },
+     "query_delay": "72552ms",
+     "chunking_config": {
+      "mode": "auto"
+     },
+     "indices_options": {
+      "ignore_unavailable": false,
+      "expand_wildcards": [
+       "open"
+      ],
+      "allow_no_indices": true,
+      "ignore_throttled": true
+     },
+     "query": {
+      "bool": {
+       "filter": [
+        {
+         "term": {
+          "event.dataset": "sample_web_logs"
+         }
+        }
+       ]
+      }
+     },
+     "indices": [
+      "kibana_sample_data_logs"
+     ],
+     "scroll_size": 1000,
+     "delayed_data_check_config": {
+      "enabled": true
+     }
+    },
+    "description": "Find unusual event rates by HTTP response code (high and low)",
+    "analysis_config": {
+     "bucket_span": "1h",
+     "detectors": [
+      {
+       "detector_description": "Event rate by response code",
+       "function": "count",
+       "partition_field_name": "response.keyword",
+       "detector_index": 0
+      }
+     ],
+     "influencers": [
+      "clientip",
+      "response.keyword"
+     ],
+     "model_prune_window": "30d"
+    },
+    "analysis_limits": {
+     "model_memory_limit": "11mb",
+     "categorization_examples_limit": 4
+    },
+    "data_description": {
+     "time_field": "timestamp",
+     "time_format": "epoch_ms"
+    },
+    "model_plot_config": {
+     "enabled": true,
+     "annotations_enabled": true
+    },
+    "model_snapshot_retention_days": 10,
+    "daily_model_snapshot_retention_after_days": 1,
+    "results_index_name": "shared",
+    "allow_lazy_open": false
+   },
+   {
+    "job_id": "url_scanning",
+    "job_type": "anomaly_detector",
+    "job_version": "12.0.0",
+    "create_time": 1798351891844,
+    "custom_settings": {
+     "created_by": "ml-module-sample",
+     "custom_urls": [
+      {
+       "url_name": "Raw data",
+       "url_value": "discover#/?_g=(time:(from:'$earliest$',mode:absolute,to:'$latest$'))&_a=(index:'90943e30-9a47-11e8-b64d-95841ca0b247')"
+      },
+      {
+       "url_name": "Data dashboard",
+       "url_value": "dashboards#/view/edf84fe0-e1a0-11e7-b6d5-4dc382ef7f5b?_g=(time:(from:'$earliest$',mode:absolute,to:'$latest$'))&_a=(filters:!(),query:(language:kuery,query:''))"
+      }
+     ]
+    },
+    "datafeed_config": {
+     "datafeed_id": "datafeed-url_scanning",
+     "job_id": "url_scanning",
+     "authorization": {
+      "roles": [
+       "superuser"
+      ]
+     },
+     "query_delay": "68521ms",
+     "chunking_config": {
+      "mode": "auto"
+     },
+     "indices_options": {
+      "ignore_unavailable": false,
+      "expand_wildcards": [
+       "open"
+      ],
+      "allow_no_indices": true,
+      "ignore_throttled": true
+     },
+     "query": {
+      "bool": {
+       "filter": [
+        {
+         "term": {
+          "event.dataset": "sample_web_logs"
+         }
+        }
+       ]
+      }
+     },
+     "indices": [
+      "kibana_sample_data_logs"
+     ],
+     "scroll_size": 1000,
+     "delayed_data_check_config": {
+      "enabled": true
+     }
+    },
+    "description": "Find client IPs accessing an unusually high distinct count of URLs",
+    "analysis_config": {
+     "bucket_span": "1h",
+     "detectors": [
+      {
+       "detector_description": "High distinct count of URLs for a client IPs",
+       "function": "high_distinct_count",
+       "field_name": "url.keyword",
+       "over_field_name": "clientip",
+       "detector_index": 0
+      }
+     ],
+     "influencers": [
+      "clientip"
+     ],
+     "model_prune_window": "30d"
+    },
+    "analysis_limits": {
+     "model_memory_limit": "16mb",
+     "categorization_examples_limit": 4
+    },
+    "data_description": {
+     "time_field": "timestamp",
+     "time_format": "epoch_ms"
+    },
+    "model_plot_config": {
+     "enabled": true,
+     "annotations_enabled": true
+    },
+    "model_snapshot_retention_days": 10,
+    "daily_model_snapshot_retention_after_days": 1,
+    "results_index_name": "shared",
+    "allow_lazy_open": false
+   }
+  ]
+ },
+ "feeds": {
+  "count": 3,
+  "datafeeds": [
+   {
+    "datafeed_id": "datafeed-low_request_rate",
+    "job_id": "low_request_rate",
+    "authorization": {
+     "roles": [
+      "superuser"
+     ]
+    },
+    "query_delay": "118804ms",
+    "chunking_config": {
+     "mode": "manual",
+     "time_span": "3600000000ms"
+    },
+    "indices_options": {
+     "ignore_unavailable": false,
+     "expand_wildcards": [
+      "open"
+     ],
+     "allow_no_indices": true,
+     "ignore_throttled": true
+    },
+    "query": {
+     "bool": {
+      "filter": [
+       {
+        "term": {
+         "event.dataset": "sample_web_logs"
+        }
+       }
+      ]
+     }
+    },
+    "indices": [
+     "kibana_sample_data_logs"
+    ],
+    "aggregations": {
+     "buckets": {
+      "date_histogram": {
+       "field": "timestamp",
+       "fixed_interval": "1h"
+      },
+      "aggregations": {
+       "timestamp": {
+        "max": {
+         "field": "timestamp"
+        }
+       }
+      }
+     }
+    },
+    "scroll_size": 1000,
+    "delayed_data_check_config": {
+     "enabled": true
+    }
+   },
+   {
+    "datafeed_id": "datafeed-response_code_rates",
+    "job_id": "response_code_rates",
+    "authorization": {
+     "roles": [
+      "superuser"
+     ]
+    },
+    "query_delay": "72552ms",
+    "chunking_config": {
+     "mode": "auto"
+    },
+    "indices_options": {
+     "ignore_unavailable": false,
+     "expand_wildcards": [
+      "open"
+     ],
+     "allow_no_indices": true,
+     "ignore_throttled": true
+    },
+    "query": {
+     "bool": {
+      "filter": [
+       {
+        "term": {
+         "event.dataset": "sample_web_logs"
+        }
+       }
+      ]
+     }
+    },
+    "indices": [
+     "kibana_sample_data_logs"
+    ],
+    "scroll_size": 1000,
+    "delayed_data_check_config": {
+     "enabled": true
+    }
+   },
+   {
+    "datafeed_id": "datafeed-url_scanning",
+    "job_id": "url_scanning",
+    "authorization": {
+     "roles": [
+      "superuser"
+     ]
+    },
+    "query_delay": "68521ms",
+    "chunking_config": {
+     "mode": "auto"
+    },
+    "indices_options": {
+     "ignore_unavailable": false,
+     "expand_wildcards": [
+      "open"
+     ],
+     "allow_no_indices": true,
+     "ignore_throttled": true
+    },
+    "query": {
+     "bool": {
+      "filter": [
+       {
+        "term": {
+         "event.dataset": "sample_web_logs"
+        }
+       }
+      ]
+     }
+    },
+    "indices": [
+     "kibana_sample_data_logs"
+    ],
+    "scroll_size": 1000,
+    "delayed_data_check_config": {
+     "enabled": true
+    }
+   }
+  ]
+ },
+ "stats": {
+  "low_request_rate": {
+   "job_id": "low_request_rate",
+   "data_counts": {
+    "job_id": "low_request_rate",
+    "processed_record_count": 1216,
+    "processed_field_count": 1216,
+    "input_bytes": 51679,
+    "input_field_count": 1216,
+    "invalid_date_count": 0,
+    "missing_field_count": 0,
+    "out_of_order_timestamp_count": 0,
+    "empty_bucket_count": 242,
+    "sparse_bucket_count": 0,
+    "bucket_count": 1457,
+    "earliest_record_timestamp": 1796529459612,
+    "latest_record_timestamp": 1801774169440,
+    "last_data_time": 1798351894097,
+    "latest_empty_bucket_timestamp": 1801713600000,
+    "input_record_count": 1216,
+    "log_time": 1798351894097
+   },
+   "model_size_stats": {
+    "job_id": "low_request_rate",
+    "result_type": "model_size_stats",
+    "model_bytes": 24117248,
+    "peak_model_bytes": 24117248,
+    "model_bytes_exceeded": 0,
+    "model_bytes_memory_limit": 11534336,
+    "total_by_field_count": 3,
+    "total_over_field_count": 0,
+    "total_partition_field_count": 2,
+    "bucket_allocation_failures_count": 0,
+    "memory_status": "ok",
+    "assignment_memory_basis": "current_model_bytes",
+    "output_memory_allocator_bytes": 0,
+    "categorized_doc_count": 0,
+    "total_category_count": 0,
+    "frequent_category_count": 0,
+    "rare_category_count": 0,
+    "dead_category_count": 0,
+    "failed_category_count": 0,
+    "categorization_status": "ok",
+    "log_time": 1798351895271,
+    "timestamp": 1801767600000
+   },
+   "forecasts_stats": {
+    "total": 0,
+    "forecasted_jobs": 0
+   },
+   "state": "closed",
+   "timing_stats": {
+    "job_id": "low_request_rate",
+    "bucket_count": 1456,
+    "total_bucket_processing_time_ms": 680.0000000000007,
+    "minimum_bucket_processing_time_ms": 0.0,
+    "maximum_bucket_processing_time_ms": 140.0,
+    "average_bucket_processing_time_ms": 0.4670329670329675,
+    "exponential_average_bucket_processing_time_ms": 0.7271580032108759,
+    "exponential_average_bucket_processing_time_per_hour_ms": 20.0
+   }
+  },
+  "response_code_rates": {
+   "job_id": "response_code_rates",
+   "data_counts": {
+    "job_id": "response_code_rates",
+    "processed_record_count": 14074,
+    "processed_field_count": 28148,
+    "input_bytes": 1130379,
+    "input_field_count": 28148,
+    "invalid_date_count": 0,
+    "missing_field_count": 0,
+    "out_of_order_timestamp_count": 0,
+    "empty_bucket_count": 244,
+    "sparse_bucket_count": 103,
+    "bucket_count": 1461,
+    "earliest_record_timestamp": 1796517542912,
+    "latest_record_timestamp": 1801777526749,
+    "last_data_time": 1798351896833,
+    "latest_empty_bucket_timestamp": 1801713600000,
+    "latest_sparse_bucket_timestamp": 1801771200000,
+    "input_record_count": 14074,
+    "log_time": 1798351896833
+   },
+   "model_size_stats": {
+    "job_id": "response_code_rates",
+    "result_type": "model_size_stats",
+    "model_bytes": 24772608,
+    "peak_model_bytes": 24772608,
+    "model_bytes_exceeded": 0,
+    "model_bytes_memory_limit": 11534336,
+    "total_by_field_count": 5,
+    "total_over_field_count": 0,
+    "total_partition_field_count": 4,
+    "bucket_allocation_failures_count": 0,
+    "memory_status": "ok",
+    "assignment_memory_basis": "current_model_bytes",
+    "output_memory_allocator_bytes": 0,
+    "categorized_doc_count": 0,
+    "total_category_count": 0,
+    "frequent_category_count": 0,
+    "rare_category_count": 0,
+    "dead_category_count": 0,
+    "failed_category_count": 0,
+    "categorization_status": "ok",
+    "log_time": 1798351897066,
+    "timestamp": 1801771200000
+   },
+   "forecasts_stats": {
+    "total": 0,
+    "forecasted_jobs": 0
+   },
+   "state": "closed",
+   "timing_stats": {
+    "job_id": "response_code_rates",
+    "bucket_count": 1460,
+    "total_bucket_processing_time_ms": 1310.0000000000014,
+    "minimum_bucket_processing_time_ms": 0.0,
+    "maximum_bucket_processing_time_ms": 40.0,
+    "average_bucket_processing_time_ms": 0.8972602739726037,
+    "exponential_average_bucket_processing_time_ms": 0.5584084635344974,
+    "exponential_average_bucket_processing_time_per_hour_ms": 0.0
+   }
+  },
+  "url_scanning": {
+   "job_id": "url_scanning",
+   "data_counts": {
+    "job_id": "url_scanning",
+    "processed_record_count": 14074,
+    "processed_field_count": 28148,
+    "input_bytes": 1913484,
+    "input_field_count": 28148,
+    "invalid_date_count": 0,
+    "missing_field_count": 0,
+    "out_of_order_timestamp_count": 0,
+    "empty_bucket_count": 244,
+    "sparse_bucket_count": 103,
+    "bucket_count": 1461,
+    "earliest_record_timestamp": 1796517542912,
+    "latest_record_timestamp": 1801777526749,
+    "last_data_time": 1798351896432,
+    "latest_empty_bucket_timestamp": 1801713600000,
+    "latest_sparse_bucket_timestamp": 1801771200000,
+    "input_record_count": 14074,
+    "log_time": 1798351896432
+   },
+   "model_size_stats": {
+    "job_id": "url_scanning",
+    "result_type": "model_size_stats",
+    "model_bytes": 24379392,
+    "peak_model_bytes": 24379392,
+    "model_bytes_exceeded": 0,
+    "model_bytes_memory_limit": 16777216,
+    "total_by_field_count": 3,
+    "total_over_field_count": 1001,
+    "total_partition_field_count": 2,
+    "bucket_allocation_failures_count": 0,
+    "memory_status": "ok",
+    "assignment_memory_basis": "current_model_bytes",
+    "output_memory_allocator_bytes": 0,
+    "categorized_doc_count": 0,
+    "total_category_count": 0,
+    "frequent_category_count": 0,
+    "rare_category_count": 0,
+    "dead_category_count": 0,
+    "failed_category_count": 0,
+    "categorization_status": "ok",
+    "log_time": 1798351896749,
+    "timestamp": 1801771200000
+   },
+   "forecasts_stats": {
+    "total": 0,
+    "forecasted_jobs": 0
+   },
+   "state": "closed",
+   "timing_stats": {
+    "job_id": "url_scanning",
+    "bucket_count": 1460,
+    "total_bucket_processing_time_ms": 710.0000000000009,
+    "minimum_bucket_processing_time_ms": 0.0,
+    "maximum_bucket_processing_time_ms": 30.0,
+    "average_bucket_processing_time_ms": 0.4863013698630143,
+    "exponential_average_bucket_processing_time_ms": 0.5326322444898745,
+    "exponential_average_bucket_processing_time_per_hour_ms": 30.0
+   }
+  }
+ },
+ "overall": {
+  "1": {
+   "count": 3,
+   "overall_buckets": [
+    {
+     "timestamp": 1797688800000,
+     "bucket_span": 3600,
+     "overall_score": 73.06829,
+     "jobs": [
+      {
+       "job_id": "low_request_rate",
+       "max_anomaly_score": 73.06829
+      },
+      {
+       "job_id": "response_code_rates",
+       "max_anomaly_score": 0.0
+      },
+      {
+       "job_id": "url_scanning",
+       "max_anomaly_score": 0.0
+      }
+     ],
+     "is_interim": false,
+     "result_type": "overall_bucket"
+    },
+    {
+     "timestamp": 1799150400000,
+     "bucket_span": 3600,
+     "overall_score": 95.1880084439435,
+     "jobs": [
+      {
+       "job_id": "low_request_rate",
+       "max_anomaly_score": 95.1880084439435
+      },
+      {
+       "job_id": "response_code_rates",
+       "max_anomaly_score": 7.702798
+      },
+      {
+       "job_id": "url_scanning",
+       "max_anomaly_score": 0.0
+      }
+     ],
+     "is_interim": false,
+     "result_type": "overall_bucket"
+    },
+    {
+     "timestamp": 1800100800000,
+     "bucket_span": 3600,
+     "overall_score": 96.47751845914152,
+     "jobs": [
+      {
+       "job_id": "low_request_rate",
+       "max_anomaly_score": 0.0
+      },
+      {
+       "job_id": "response_code_rates",
+       "max_anomaly_score": 96.47751845914152
+      },
+      {
+       "job_id": "url_scanning",
+       "max_anomaly_score": 95.7885338342199
+      }
+     ],
+     "is_interim": false,
+     "result_type": "overall_bucket"
+    }
+   ]
+  },
+  "2": {
+   "count": 2,
+   "overall_buckets": [
+    {
+     "timestamp": 1799150400000,
+     "bucket_span": 3600,
+     "overall_score": 51.44540322197175,
+     "jobs": [
+      {
+       "job_id": "low_request_rate",
+       "max_anomaly_score": 95.1880084439435
+      },
+      {
+       "job_id": "response_code_rates",
+       "max_anomaly_score": 7.702798
+      },
+      {
+       "job_id": "url_scanning",
+       "max_anomaly_score": 0.0
+      }
+     ],
+     "is_interim": false,
+     "result_type": "overall_bucket"
+    },
+    {
+     "timestamp": 1800100800000,
+     "bucket_span": 3600,
+     "overall_score": 96.13302614668072,
+     "jobs": [
+      {
+       "job_id": "low_request_rate",
+       "max_anomaly_score": 0.0
+      },
+      {
+       "job_id": "response_code_rates",
+       "max_anomaly_score": 96.47751845914152
+      },
+      {
+       "job_id": "url_scanning",
+       "max_anomaly_score": 95.7885338342199
+      }
+     ],
+     "is_interim": false,
+     "result_type": "overall_bucket"
+    }
+   ]
+  },
+  "3": {
+   "count": 1,
+   "overall_buckets": [
+    {
+     "timestamp": 1800100800000,
+     "bucket_span": 3600,
+     "overall_score": 64.08868409778715,
+     "jobs": [
+      {
+       "job_id": "low_request_rate",
+       "max_anomaly_score": 0.0
+      },
+      {
+       "job_id": "response_code_rates",
+       "max_anomaly_score": 96.47751845914152
+      },
+      {
+       "job_id": "url_scanning",
+       "max_anomaly_score": 95.7885338342199
+      }
+     ],
+     "is_interim": false,
+     "result_type": "overall_bucket"
+    }
+   ]
+  }
+ },
+ "forecast": {
+  "low_request_rate": {
+   "status": 200,
+   "response": {
+    "acknowledged": true,
+    "forecast_id": "cmwgtqIB2dv2wqLVRg8K"
+   },
+   "count": 168,
+   "breakdown": {
+    "d": {
+     "doc_count_error_upper_bound": 0,
+     "sum_other_doc_count": 0,
+     "buckets": [
+      {
+       "key": 0,
+       "doc_count": 168,
+       "p": {
+        "doc_count_error_upper_bound": 0,
+        "sum_other_doc_count": 0,
+        "buckets": [
+         {
+          "key": "(none)",
+          "doc_count": 168
+         }
+        ]
+       }
+      }
+     ]
+    }
+   }
+  },
+  "url_scanning": {
+   "status": 400,
+   "response": {
+    "error": {
+     "root_cause": [
+      {
+       "type": "status_exception",
+       "reason": "Cannot run forecast: Forecast is not supported for population analysis"
+      }
+     ],
+     "type": "status_exception",
+     "reason": "Cannot run forecast: Forecast is not supported for population analysis",
+     "caused_by": {
+      "type": "status_exception",
+      "reason": "Cannot run forecast: Forecast is not supported for population analysis"
+     }
+    },
+    "status": 400
+   }
+  }
+ }
+}
