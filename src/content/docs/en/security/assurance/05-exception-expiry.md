@@ -1,7 +1,7 @@
 ---
 title: "When does a security exception become a risk?"
 description: "Identify when an exception must stop before expiry and what a renewal requires."
-translatedFrom: fbec951d708f7024c623ebf51b2dc59ce3361665
+translatedFrom: ddf06fe8780627ea0daecc8193f7d9a1bed947f4
 head:
   - tag: script
     attrs:
@@ -74,13 +74,13 @@ Both E and F have five days left on a third renewal. Only F qualifies because on
 <aside id="key-takeaway" data-next="Match yesterday’s transactions to the reconciliation record and check the review behind any renewal." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Restore standard approval for tonight’s export if the owner skipped the required ledger check, even if the exception is still in effect.**
+**If the required reconciliation was skipped, restore standard approval. The exception cannot cover tonight’s export even if it has days left.**
 
-Three exceptions had three days left. Only A had evidence that the owner had checked the previous day’s transactions. B lacked a record. In C the owner skipped the check.
+First, the export owner should match the previous day’s transactions to the reconciliation log. In the exercise, A, B and C were all in scope with three days left.
 
-As the export owner, match yesterday’s transactions to the reconciliation record. If the record is missing, put the exception on hold until you recover the evidence and reassess it. If the check was skipped, trace the exports and their impact over the gap.
+A has a record of the check and qualifies for the exception. B has no record. Put B on hold and verify the dates and scope again after recovering the evidence. In C the owner skipped reconciliation. Use standard approval for C and investigate exports during the gap and their impact.
 
-Record when you actually completed any late check. For a renewal, also verify that someone reviewed the reason for the extension.
+Record the actual completion time of any late check. For a renewal, also verify that someone reviewed the reason for the extension.
 
 </aside>
 

@@ -1,7 +1,7 @@
 ---
 title: "How can you demonstrate that a control worked last quarter?"
 description: "Reconcile the quarter-end screen with changes, exceptions and missing transaction records."
-translatedFrom: fbec951d708f7024c623ebf51b2dc59ce3361665
+translatedFrom: ddf06fe8780627ea0daecc8193f7d9a1bed947f4
 head:
   - tag: script
     attrs:
@@ -112,13 +112,13 @@ The system approved and saved A, which was below the limit, and H, which equaled
 <aside id="key-takeaway" data-next="Split the timeline at deployments and exceptions. Compare each order’s applicable limit, decision and final write." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**A quarter-end screenshot cannot establish that the control worked throughout the quarter.** For each interval, compare the applicable limit, decision and final write for every order.
+**Two orders for the same amount can have different approval limits. Check the limit that applied to each order.**
 
-In the follow-up, the system approved and saved both B and G for 120 each. It should have denied B under the standard limit of 100. G qualified under the approved alternative limit of 150.
+In the follow-up, both orders were approved and saved for 120. Approving B was an error because it exceeded the standard limit of 100. Approving G was correct because it fell within the approved alternative limit of 150.
 
-As the auditor, request corrections for incorrectly processed orders and list missing decisions separately. Leave those decisions unresolved until you recover the records and check them against orders from the same interval.
+A quarter-end screenshot cannot establish that the control worked throughout the quarter. For each interval, the auditor should compare the limit, decision and final write. Request corrections for errors. If a decision is missing, leave it unresolved until you recover the record and match it to the order.
 
-Report the failed May deployment and the June extension separately. Even if you recover the May records, you still need to verify the dates and scope of the June exception.
+Report the failed May deployment and the June extension separately. Recovering May’s records still leaves the dates and scope of the June exception to verify.
 
 </aside>
 
