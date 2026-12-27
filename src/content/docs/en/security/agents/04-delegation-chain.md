@@ -1,7 +1,7 @@
 ---
 title: "How should agents pass authority to one another?"
 description: "For a contract lookup, check scope, expiry and revocation across the original, intermediate and final grants."
-translatedFrom: 714ab193a2ae662a615fd3b927ab2eeeb03f3395
+translatedFrom: 0534aaa8fd2386c4d0c6a32ca92fc688b0dc0dd8
 head:
   - tag: script
     attrs:
