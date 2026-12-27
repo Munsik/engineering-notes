@@ -1,7 +1,7 @@
 ---
 title: "The first 30 minutes of an Elasticsearch incident"
-description: "Establish service impact and capture transient evidence such as hot threads and running tasks before restarting. Choose mitigation based on the symptoms."
-translatedFrom: 66a3f654ff3fd984d37697a1f905481420c44561
+description: "Assess service impact and split recovery and evidence collection. If mitigation cannot wait, act first. Then check the same search for failed shards and reconcile IDs with the source."
+translatedFrom: 4946c9d56d16602fc2ead056bf63e5f15db98796
 sidebar:
   label: 10. First 30 minutes
   order: 10
@@ -10,8 +10,8 @@ sidebar:
 Search requests are backing up and someone proposes a restart. Which evidence would disappear? If the impact leaves no time to wait, assign one responder to recovery and another to capture what is still available.
 
 :::note[Scope and assumptions]
-- This guide covers self-managed Elasticsearch 9.x on Linux. On December 20, 2026, I checked the official documentation and the [12 console requests](https://github.com/Munsik/engineering-notes/blob/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-first-30min.console). The [two isolated 9.6.0 Basic trials](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence) each started a fresh node. Security was off, so these trials did not test account recovery or Hosted privileges.
-- The times illustrate an order of work. Start urgent mitigation immediately. Elastic describes the [task management API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list) as beta.
+- This guide covers self-managed Elasticsearch 9.x on Linux. The documentation review was on December 28, 2026. The [12 console requests](https://github.com/Munsik/engineering-notes/blob/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-first-30min.console) and search results come from the [December 20 tests on 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence). Each run used a fresh isolated node with security disabled. We did not test account recovery or Hosted permissions.
+- The times illustrate an order of work. Start urgent mitigation immediately. The [task management API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list) is experimental. The response format may change.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -29,7 +29,7 @@ flowchart TD
 
 ## Confirm impact in minutes 0 to 5
 
-The incident lead assigns recovery and logging duties. Tell the service owner what is affected and when to expect the next update. If you are on your own, record the time and response of a failed request. Start mitigation first if waiting would make the impact worse.
+The incident lead assigns recovery and evidence collection to separate responders. Tell the service owner what is affected and when to expect the next update. If you are on your own, save the time and response of a failed request when possible. If waiting would worsen the impact, mitigate first and record which evidence and time intervals you missed.
 
 | Question | Evidence to record |
 | --- | --- |
@@ -47,7 +47,7 @@ GET _cat/nodes?v&h=name,node.role,master,heap.percent,cpu,disk.used_percent,upti
 
 ## Capture state before restarting in minutes 5 to 10
 
-Save the target indices, request parameters, time, HTTP status, `timed_out`, `_shards` and response body in a restricted location. Use the original response if replay would add load. As time permits, select the requests you need below.
+Once a node restarts, a fresh sample cannot reconstruct the tasks and threads that were running before it stopped. Save the target indices, request parameters, time, HTTP status, `timed_out`, `_shards` and response body in a restricted location. Use the original response if replay would add load. As time permits, select the requests you need below.
 
 ```console
 GET _health_report
@@ -60,24 +60,26 @@ GET _nodes/stats/jvm,breaker,indexing_pressure?human
 GET _cluster/settings?flat_settings=true
 ```
 
-- Distinguish [running tasks](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list) from [pending cluster state updates](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-pending-tasks). [Hot threads](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-hot-threads) sample a short interval. [A thread alone cannot identify the responsible request](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage).
-- Each [collection trial](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence) ran the same 12 GETs, including a second settings check. With green health, 11 returned 200 in each run. Only the [allocation explanation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain) without a target returned 400 because there were no unassigned shards. Once a replica was unassigned, all 12 returned 200 in both runs. See [how to read the results](../09-offline-diagnostics/#reading-order).
+- [Running tasks](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list) and [pending cluster state updates](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-pending-tasks) answer different questions. A task can appear in both, so avoid adding the counts together. [Hot threads](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-hot-threads) sample a short interval. [A thread alone cannot identify the responsible request](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage).
+- The [collection test](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence) used the same 12 GET requests in each state, counting the initial and repeat settings checks separately. On green, 11 returned 200 in each run. Only the [allocation explanation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain) without a target returned 400 because there was no unassigned shard. With one replica unassigned, all 12 returned 200 in both runs. Follow the [reading order](../09-offline-diagnostics/#reading-order) to interpret the responses.
 - If a node is unresponsive, save its service logs, GC logs and OS records. Note any gaps in the period before the restart.
 
 ### Why only one document appeared after health returned to green
 
-The [earlier two runs](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness) used `size: 0` to count matches. In [two new runs](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence/hits), I kept `auditread-*`, `match_all` and `track_total_hits: true` and changed `size` to 2 to see the actual IDs. I wrote ID 1 to the first index and prevented allocation of the primary of a second, empty index.
+The [two earlier runs](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness) used `size: 0` to count matches. In the [two separate search runs on December 20](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence/hits), we kept `auditread-*`, `match_all` and `track_total_hits: true` and changed `size` to 2 to inspect the returned IDs. Each run recorded 43 request and response pairs. We wrote ID 1 to the first index and prevented primary allocation on a second, empty index.
 
-| Stage | Partial results allowed | HTTP response and document IDs |
+| Stage | Partial results allowed | Search response and document IDs |
 | --- | --- | --- |
 | Second primary unassigned | Yes | 200, one failed shard, ID 1 |
 | Same state | No | 503, search failed |
 | Allocation constraint removed, health green | No | 200, zero failed shards, ID 1 |
-| ID 2 written to the second index for the first time | No | 200, zero failed shards, IDs 1 and 2 |
+| After the first write of ID 2 to the second index | No | 200, zero failed shards, IDs 1 and 2 |
 
-Both runs agreed on HTTP status, reported shard failures and IDs. ID 2 had never been written when health returned to green. No document was lost in this test. Check the [partial results setting](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) and compare returned IDs with the business records at the source. In production, search scope and page size can also leave an ID off the page. Confirm the gap before replaying writes.
+Both runs agreed on search statuses, returned IDs and failed shard counts in the 200 responses. Both primaries were active when health returned to green, but ID 2 had yet to be written. Its first write returned 201. The final 200 in the table came from the subsequent search. This test measured neither document loss nor recovery time.
 
-[Return to the key takeaway](#key-takeaway)
+In an incident, check the [partial results setting](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) and reconcile returned IDs with the source records for the same interval. Index selection and page size can also leave an ID off the page. Establish why it is absent before replaying any write.
+
+[Key takeaway](#key-takeaway)
 
 ## Narrow down the cause in minutes 10 to 20
 
@@ -91,18 +93,20 @@ Both runs agreed on HTTP status, reported shard failures and IDs. ID 2 had never
 | Repeated node departures, master changes, `master_not_discovered_exception` | [07. Unstable cluster](../07-unstable-cluster/) |
 | The cluster is fine but ingest has stopped | The [Ingest series](../../ingest/), especially [03 Gap-free ingest](../../ingest/03-no-gap-ingest/) and [05 Count reconciliation](../../ingest/05-count-reconciliation/) |
 
-If nodes keep leaving, match departures and returns in the [elected master’s logs](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster). Revisit other symptoms once the master and cluster membership are stable. Check the error type on a 429. Both [circuit breakers](https://www.elastic.co/docs/troubleshoot/elasticsearch/circuit-breaker-errors) and [rejected executions](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests) can produce it.
+If nodes keep leaving, match departures and returns in the [elected master’s logs](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster). Revisit other symptoms once the master and cluster membership are stable. Check the type and reason on a 429. Both [circuit breakers](https://www.elastic.co/docs/troubleshoot/elasticsearch/circuit-breaker-errors) and [rejected executions](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests) can produce it.
 
 ## Reduce the impact in minutes 20 to 30
 
-Choose an action that matches the symptom. Record the prior setting, the owner and the conditions for restoring it.
+Choose an action that matches the symptom. Record the owner, prior setting, next impact check and conditions for reversing the change. If the impact persists or errors rise elsewhere, revisit the cause and scope before repeating the action.
 
 | Situation | First action | Follow-up |
 | --- | --- | --- |
-| A specific search is using substantial resources | Check the owner, task ID and `cancellable` flag. [Cancellation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-cancel) requires the cluster `manage` privilege. | `cancelled: true` means Elasticsearch processed the request. Check whether the task finished and whether requests are piling up again. |
+| A specific search uses substantial resources | Check the owner and impact of interruption. Confirm the target task ID and `cancellable: true` before requesting [cancellation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-cancel). | `cancelled: true` means the request was received. Verify that the task ended and check whether requests are piling up again. |
 | Indexing is falling behind | Check how long the [collector](../../ingest/03-no-gap-ingest/) can retain queued data before throttling input. | Check the oldest queued event and replay count before restoring the rate. |
 | Disk pressure blocks writes | [Free up capacity](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) and check the write block. | Restoring the replica count cannot recover a [deleted index](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-delete). Review retention and recovery requirements separately before deletion. |
 | A node needs a restart | Check which shard copies will remain available and whether the cluster can elect a master. Follow the [restart procedure](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures). | Check that the node rejoined, allocation recovered and the service responds before proceeding to another node. |
+
+Before canceling a search, verify the dedicated role on your version. The [query task guide](https://www.elastic.co/docs/reference/query-languages/query-task-management) and [cluster privilege list](https://www.elastic.co/docs/reference/elasticsearch/security-privileges) describe `cancel_task`, while the cancellation API reference lists `manage`. Avoid expanding production privileges solely on the basis of that discrepancy.
 
 Avoid raising circuit breaker limits as a first response. Leave files in the [data directory](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/important-settings-configuration) alone. [Promoting a stale primary or allocating an empty primary](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-reroute) can cause data loss even if a good copy returns later. Review [other recovery options](../02-red-yellow/#when-no-copy-is-left) first.
 
@@ -130,13 +134,13 @@ Summarize impact, start time, version, node layout, recent changes, actions and 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before restarting, save the failed request’s time and response, running tasks and hot threads.**
+**If recovery cannot wait, mitigate first and record what you missed. Repeat the same search afterward when safe.**
 
-If recovery cannot wait, mitigate first and note any missing evidence. Repeat the same search afterward when safe. In the test, only ID 1 appeared even after health turned green. Check failed shards and reconcile IDs with the source before declaring recovery.
+When possible, save the failed request’s timestamp and response, running tasks and hot threads before restarting. If replay is risky, check a new equivalent request instead. Even after health turns green, check for failed shards and reconcile the returned IDs with business records at the source.
 
 </aside>
 
-Repeat the original [cluster settings request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings) and compare the responses for temporary changes left in place. If replay is risky, verify the result of a new, equivalent request arriving at the service.
+Repeat the original [cluster settings request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings) to check for temporary changes left in place. Record when normal responses resumed and when you confirmed the expected business data separately.
 
 ```console
 GET _cluster/settings?flat_settings=true
