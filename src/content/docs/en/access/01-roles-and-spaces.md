@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch roles and Kibana spaces for multi-team access"
 description: "Check access after a team transfer. Review Kibana space privileges separately from the documents and fields visible under all assigned roles."
-translatedFrom: 9876ec0fd3a528fc65308fe47e37a3eccbeb6d50
+translatedFrom: 18d4859bfdb9c427d9c222abb48b49baa799b4bd
 sidebar:
   label: 01. Roles and spaces
   order: 1
@@ -100,7 +100,7 @@ In each of two local 9.6.0 Trial runs on December 18, 2026, we used two document
 
 With both roles, even department 0’s documents exposed `extra`. Each of the four documents returned both `public` and `extra`, giving eight fields in total. Both counts matched across runs. If policy hides `extra` in department 0, review the mappings that grant both roles together.
 
-The space checks gave identical results for the two keys. With both Discover privilege names granted together, both checks returned true in the assigned space and false in the default space. This does not establish whether one name implies the other or whether a menu was visible.
+The two keys gave identical results on the space checks, yet one returned two documents and the other returned four. With both Discover privilege names granted together, both checks returned true in the assigned space and false in the default space. This does not establish whether one name implies the other or whether a menu was visible.
 
 [Setup and code](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/replay) · [Run one](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access1.json) · [Run two](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access2.json)
 

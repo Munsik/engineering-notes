@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch API key expiry and rotation when owners change"
 description: "For routine API key rotation, verify actual workload completion before invalidating the old key. If exposure is suspected, contain it first and restore affected jobs."
-translatedFrom: 9876ec0fd3a528fc65308fe47e37a3eccbeb6d50
+translatedFrom: 18d4859bfdb9c427d9c222abb48b49baa799b4bd
 sidebar:
   label: 04. API key lifecycle
   order: 4
@@ -100,9 +100,13 @@ That day a separate comparison sampled a four-second key about every half second
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Keep the old key during routine rotation until every scheduled job has completed with the new key.**
+**During routine rotation, keep the old key even if a manual search with the new key succeeds.**
 
-A manual search succeeded with the new key, but the simulated job still used the old one and received a 401 after invalidation. Check the key ID in each job’s execution history and verify the output for a full cycle. Then invalidate the old key. Keep the handover open if a safe read still succeeds with the old key or fails with the new one. If you suspect exposure, contain it immediately without waiting for a scheduled run.
+Our simulated job still used the old key and got a 401. For each scheduled job, check the new key ID in the execution log and verify the expected output for a full cycle. Then invalidate the old key.
+
+Make the same safe read with both keys. Sign off only if the old key is denied and the new key succeeds. If both succeed or both fail, keep the handover open.
+
+If you suspect exposure, block access immediately without waiting for a scheduled run.
 
 </aside>
 
