@@ -14,7 +14,8 @@ sidebar:
 
 :::note[기준]
 - Elasticsearch 9.5.5와 9.6.0 실험을 기준으로 2026년 12월 22일에 공식 문서를 대조하고 24일에 필드 한도 설정을 다시 확인했습니다.
-- 실험 README에 따르면 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1 GB)에서 Basic 라이선스로 했습니다. 결과 파일에는 버전과 라이선스 응답이 남아 있지 않습니다. 실험 코드와 결과는 [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields)에 있습니다.
+- 실험 README에 따르면 기존 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1 GB)에서 Basic 라이선스로 했습니다. 당시 결과 파일에는 버전과 라이선스 응답이 남아 있지 않습니다. 실험 코드와 결과는 [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields)에 있습니다.
+- 2026년 12월 27일에는 새 9.5.5 Basic 노드 두 곳에서 [실험 A~D를 반복](https://github.com/Munsik/engineering-notes/tree/b4b69da913d6f2d52ecadb4907046c24b4da3854/labs/data/mappings-and-fields/confirm144)하고 환경 응답과 Bulk 항목을 모두 저장했습니다. 각 노드는 CPU 1개, JVM 힙 1 GiB로 구성했습니다. 아래 표는 기존 수치입니다. 두 가지 보충 시험도 각각 두 번씩 진행했습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 동적 mapping과 사전 정의한 mapping의 생성·쓰기 시간을 두 차례 비교했습니다. 아래 실험은 모두 합성 입력을 썼습니다.
 - [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 logsdb는 Basic에 포함되고 logsdb의 synthetic `_source`는 Enterprise에 표시됩니다. columnar 인덱스는 기술 미리 보기 단계입니다. 아래 columnar 예외는 문서로만 확인했습니다. 문서의 9.7 경계는 [9.6.0 릴리스 노트](https://www.elastic.co/docs/release-notes/elasticsearch)와 구분해 읽으세요. 이 글에서 다룬 배포에는 9.7 이후 동작을 적용하지 않습니다.
 :::
@@ -51,6 +52,10 @@ sidebar:
 - 계산 예로, 한 data node에 마지막 행과 같은 backing index가 300개라면 추정치의 합은 약 14.31 GiB입니다(50,017 KiB × 300 ÷ 1,048,576). 이 구성은 실행하지 않았습니다.
 - 첫 쓰기에 mapping 갱신이 포함됩니다. 두 요청의 시간 차이에는 초기화와 refresh 비용도 섞이고 단일 노드라 노드 간 전파는 빠집니다.
 
+**어느 인덱스에서 늘었는지 확인하세요.** 숫자 필드 5만 개를 넣은 새 두 회차에서 노드 전체 추정치는 각각 50,063 KiB와 50,017 KiB 늘었습니다. 쓰기 후 매퍼 수는 둘 다 50,063개였지만 시작할 때는 0개와 46개였습니다. 이때 저장한 응답만으로는 다른 인덱스를 구분할 수 없습니다.
+
+[별도 시험 두 번](https://github.com/Munsik/engineering-notes/tree/b4b69da913d6f2d52ecadb4907046c24b4da3854/labs/data/mappings-and-fields/confirm144)에서는 [노드 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-stats)에 `level=indices`를 지정했습니다. 두 번 모두 대상 인덱스가 50,017 KiB, 지원 중단 경고와 ILM 이력 인덱스가 각각 46 KiB와 34 KiB를 차지했습니다. 대상 인덱스를 지우면 전체 추정치가 다시 80 KiB로 돌아왔습니다. 작은 인덱스 두 곳에서는 숫자 필드 하나와 `@timestamp`를 넣었을 때 매퍼가 18개였고, 필드 정보 조회에서 메타데이터 필드가 16개 나왔습니다. 숫자 필드를 하나 더 넣자 매퍼가 19개가 됐습니다. 이 통계를 보고 필드 한도에서 16개를 빼면 안 됩니다.
+
 <span id="한도를-올린-결과-현장-사례"></span>
 
 ### 한도를 올리기 전에 확인할 것
@@ -74,7 +79,7 @@ sidebar:
 - [한도 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)에서 `index.mapping.total_fields.ignore_dynamic_beyond_limit`의 기본값이 `logsdb`와 9.7 이전에 생성한 `logsdb_columnar`에서는 `true`이고 그 외에는 `false`입니다. 쓰기 index의 `_settings?include_defaults=true`에서 생성 버전과 실제 설정을 확인하세요. `true`이면 한도 밖의 동적 필드는 mapping에서 빠지고 이름이 `_ignored`에 남습니다.
 - 9.7 이전에 생성한 columnar 인덱스에서 이렇게 무시된 값은 유실됩니다. 재처리하려면 인덱스 밖에 보관한 원문을 확인하세요. 9.7부터는 columnar 인덱스를 만들 때 초과 필드를 무시하도록 지정해도 경고와 함께 설정이 제거됩니다. 생성 후에도 이 설정을 켤 수 없으며 한도를 넘는 쓰기는 실패합니다.
 - [logsdb](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure)는 필요한 구독이 없으면 원본을 저장하고, 구독에 따라 [synthetic `_source`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)를 쓸 수 있습니다. 재처리 전에 배열과 키가 원문과 같은지 확인하세요.
-- 이 예에서 `@timestamp` 1개, `message`와 `.keyword` 2개, `attr` object 1개를 가정하면 996개가 남습니다. 문자열마다 `text`와 `.keyword`를 만들 때 498개가 들어가는 계산입니다. 실제 수용량은 template과 기존 mapping에 따라 달라집니다.
+- [새 두 회차](https://github.com/Munsik/engineering-notes/tree/b4b69da913d6f2d52ecadb4907046c24b4da3854/labs/data/mappings-and-fields/confirm144)의 mapping에서 `@timestamp`, `message`, `message.keyword`, `attr` 객체가 네 자리를 썼습니다. 등록된 문자열 키 498개가 각각 `text`와 `keyword` 두 자리를 써서 나머지 996자리를 모두 채웠습니다. 실제 수용량은 사용하는 템플릿과 기존 mapping에서 확인하세요.
 
 [수집 06](../../ingest/06-flow-dashboard/)의 지표를 볼 때는 대상과 시간대를 고정하세요. 여기서는 일반 색인 대상에서 [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)에 `exists`로 일치한 문서 수를 같은 구간의 전체 문서 수로 나눕니다. 한 문서에 이름이 702개여도 한 건으로 셉니다. 위 logsdb 실험 기록으로 계산하면 1건 중 1건입니다. 거부되거나 failure store로 간 문서는 분모에서 빠집니다. 분모가 0이면 비율을 계산하지 않습니다.
 
@@ -93,6 +98,10 @@ sidebar:
 [실험 C](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields/run.py)의 `bulk()`는 응답 항목 수에서 `status`가 300 이상인 항목 수를 뺐습니다. `status`가 없으면 200으로 간주합니다. standard의 첫 오류는 필드 한도 초과입니다. [결과 파일](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields/results/exp_c_uuid_keys.json)에 나머지 오류 내역은 없습니다.
 
 표의 `properties` 수는 하위 항목까지 세고 multi-field는 제외한 값입니다. 따라서 999를 보고 한 자리가 남았다고 판단할 수 없습니다. 첫 문서와 마지막 문서에서 각각 UUID 하나의 `events` 값으로 `term` 검색을 했습니다. 표의 1은 전체 index에서 그 조합이 한 번 일치한 결과입니다. `_count`로 건수만 조회했으므로 해당 문서가 맞는지, 나머지 키까지 검색되는지는 알 수 없습니다. 마지막 항목의 응답과 `_ignored`도 남아 있지 않아 0건의 원인을 단정할 수 없습니다.
+
+[새 두 회차](https://github.com/Munsik/engineering-notes/tree/b4b69da913d6f2d52ecadb4907046c24b4da3854/labs/data/mappings-and-fields/confirm144)에서는 Bulk 항목 12,000개에 모두 상태 코드가 있었습니다. 매번 standard는 123건을 저장했고 마지막 문서를 포함해 1,877건을 필드 한도 초과로 거부했습니다. logsdb와 `flattened`는 각각 2,000건을 모두 저장했습니다.
+
+마지막 문서의 응답에 있는 ID로 조회한 뒤, 표본 UUID의 `events` 값이 570이라는 `term` 조건을 추가했습니다. logsdb에서는 두 번 모두 ID만으로 문서를 찾았습니다. 원문에 값은 남았지만 UUID 경로 세 개가 모두 `_ignored`에 들어가 있었고, 조건을 더하자 0건이었습니다. `flattened`에서는 두 번 모두 그 ID가 검색됐습니다. 필수 값이 검색되는지 검증하려면 ID와 그 값을 함께 조회하세요.
 
 [`flattened`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened)를 `monitoring.dataset`에 적용하면 기본적으로 UUID가 늘어도 그 경로의 mapping은 하나입니다.
 
