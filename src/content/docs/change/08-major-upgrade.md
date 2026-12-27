@@ -163,7 +163,7 @@ GET kbn:/api/upgrade_assistant/status
 
   [12월 27일의 네 노드](https://github.com/Munsik/engineering-notes/tree/ed10811f664e73fa8008bfc004dc72a549298267/labs/change/restore-gate/confirm151/raw)에서는 `[a-z]+`가 모두 정상 작동했습니다. `POST _analyze`로 단독 분석을 요청하자 9.5.5 두 노드는 문자식과 날짜식 모두 HTTP 400과 `please determinize the incoming automaton first`를 반환했습니다. 9.6.0 두 노드는 두 식 모두 HTTP 200을 반환했습니다. `abac xx ab`에서는 `ab`, `ac`, `ab`가 나왔고 날짜는 `12/14/2026`, `2026-12-14` 순으로 나왔습니다.
 
-  새 인덱스는 이번에 9.6.0에서만 만들었습니다. 두 노드 모두 문자식과 날짜식을 설정한 인덱스가 각각 green이었습니다. 짧은 입력 `abac`에는 `ab`와 `ac`가, 같은 날짜 입력에는 앞과 같은 두 토큰이 나왔습니다.
+  이번에 두 패턴을 시험할 분석기 인덱스는 9.6.0에서만 만들었습니다. 두 노드 모두 문자식과 날짜식을 설정한 인덱스가 각각 green이었습니다. 짧은 입력 `abac`에는 `ab`와 `ac`가, 같은 날짜 입력에는 앞과 같은 두 토큰이 나왔습니다.
 
   공개 소스에서도 차이가 보입니다. [9.5.5 태그](https://raw.githubusercontent.com/elastic/elasticsearch/v9.5.5/modules/analysis-common/src/main/java/org/elasticsearch/analysis/common/SimplePatternTokenizerFactory.java)는 패턴 문자열을 그대로 전달합니다. [9.6.0 태그](https://raw.githubusercontent.com/elastic/elasticsearch/v9.6.0/modules/analysis-common/src/main/java/org/elasticsearch/analysis/common/SimplePatternTokenizerFactory.java)는 정규식을 결정적 유한 자동자로 변환해 전달합니다. 이 차이만으로 실제 배포의 호환성을 확정할 수 없습니다. 대상 빌드에서 기존 인덱스의 샤드가 열리고 예상한 토큰이 나오는지 확인하기 전까지 전환을 보류하세요.
 - **`term` filter와 무거운 절의 조합**: bool query의 `term` filter 값이 segment에 없지만 있는 값들 사이에 정렬되는 경우, 9.x는 그 segment의 다른 필수 절을 건너뛰지 못합니다. 앞에 wildcard가 붙은 `wildcard`나 `query_string`처럼 비싼 절이 함께 있으면 8.19보다 크게 느려질 수 있습니다. 값 하나짜리 `terms` query로 바꾸면 8.19처럼 건너뜁니다. 이것도 Lucene 10 업그레이드로 생긴 결함입니다. 리허설에서 대표 query의 지연을 비교할 때 이 모양의 query를 꼭 넣습니다.
@@ -259,7 +259,7 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 
 ### 복원 건수는 맞는데 취소한 주문이 보이면
 
-[별도 시험](https://github.com/Munsik/engineering-notes/tree/368e4b1be414ebf05c3e0bf93bbe98cba033243e/labs/editorial-103/routing-and-restore)에서는 자체 관리형 9.6.0 Trial에서 주문 A와 B를 백업한 뒤 A를 삭제하고 C를 추가했습니다. 두 번 모두 같은 버전으로 복원한 직후에는 두 건이 보였습니다. 마감 원장에는 B와 C가 있는데 복원본에는 A와 B가 있었습니다.
+[별도 시험](https://github.com/Munsik/engineering-notes/tree/368e4b1be414ebf05c3e0bf93bbe98cba033243e/labs/editorial-103/routing-and-restore)에서는 자체 관리형 9.6.0 Trial에서 주문 A와 B를 백업한 뒤 A를 삭제하고 C를 추가했습니다. 두 회차 모두 같은 버전에서 복원본을 두 개씩 만들었습니다. 복원 직후에는 각 복원본에서 두 건이 보였습니다. 마감 원장에는 B와 C가 있는데 복원본에는 A와 B가 있었습니다.
 
 C만 추가한 복원본에는 A·B·C가 남았습니다. 빠진 삭제까지 반영하자 처음부터 두 변경을 모두 재생한 복원본과 같은 B·C가 보였습니다. 전환 담당자는 마감 시점의 원장과 대조해 삭제한 주문이 사라지고 새 주문이 조회될 때까지 읽기 전환을 보류하세요. 여기서는 취소를 문서 삭제로 표현했습니다. 취소 상태를 저장하는 시스템이라면 같은 ID의 상태까지 대조해야 합니다.
 
@@ -280,7 +280,7 @@ C만 추가한 복원본에는 A·B·C가 남았습니다. 빠진 삭제까지 �
 
 격리 시험에서 주문만 담은 스냅샷 네 개는 모두 성공했지만 필요한 접수 기록이 빠졌습니다. 주문을 복원한 뒤에도 누락된 결제만 추가하자 건수는 맞았지만 취소된 주문이 결제 목록에 남았습니다.
 
-변경 담당자는 이전 버전에서 복구 기한 안에 주문 ID별 상태가 마감 원장과 일치하고 대표 업무 조회도 성공할 때만 전환하세요. 하나라도 확인하지 못하면 전환을 보류하고 다시 시험하세요.
+대표 업무 조회가 실패하면 주문 건수가 맞아도 전환을 보류하세요. 변경 담당자는 복구 기한 안에 이전 버전에서 두 가지를 확인해야 합니다. 모든 주문의 최신 상태가 마감 원장과 일치하고 대표 업무 조회도 성공해야 전환할 수 있습니다.
 
 </aside>
 
