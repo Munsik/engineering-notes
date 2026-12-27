@@ -18,7 +18,7 @@ ml/anomaly-detection/11-many-jobs.md	3f9a048e5224f0b1bcf73825a96add40631618632e5
 search/07-context-assembly.md	ba9062789e126b1e4c84f3b041373c74e46f1a5c0da75f82b5f78139acca5099	2f21d7d393d7c570c5c7451d3118091be85dd783af5d0b9155583b1c1fba952d	batch-context-review.md	E	E	E	E	P	E	P	E	E	E	E
 data/07-time-series.md	da82cac6b7b480022c9a99313be2bdddb90f4b5fed2abd6c7c6f5cb578dbb7ed	2a37d38a5f4b9c37393157af68ab733732b350dcede6ba8ffe271d32ab759221	batch-gauges-review.md	E	E	E	E	E	E	E	E	E	E	E
 ml/anomaly-detection/04-reading-results.md	976f5b1b5688962f513cf49e241d29a37e84f75e722208982d8139eb5ea88340	fac471a3f0fa72b2f5983cdf38cb1c61ffd2c8e6d2bbabac0ad8611e6af235ba	batch-rescore-review.md	E	E	E	E	P	E	P	E	E	E	E
-search/05-synonyms.md	a0fc51a9666da0cd315e012d30705a28ceb6792ed312febf7f11744f8544b85c	56dce18897995fa0f9e7b3b7c17e018460abf1a28f15815d4c1b47272241af5d	batch-syn05-review.md	E	E	E	E	E	E	E	E	E	E	E
+search/05-synonyms.md	564163dec3c9b74d1cc22cd79cccacd024031257de64461d42b7e71a5b42b022	0dea26ca572fd02e5d80c4ba3987f7261c2506d0b54c547a255b00a9cb0dbcc5	batch-syn05-review.md	E	E	E	E	E	E	E	E	E	E	E
 ml/anomaly-detection/05-noise-and-exceptions.md	c4b6de229bd40b640ec651b73addb9d2ff55ac1cfb058428c5eb028320f58529	084d3b3b993bfe33bb55a11cc3f5caca986ec29a46bb19c207807f1e122fa61f	batch-scoped-review.md	E	E	E	E	E	E	E	E	E	E	E
 data/06-mappings-and-fields.md	c5a84734174ff1c195803f66fad1439674d02fe082743f77d362c421003d9202	771823c34eaf3f577072cf5fca91167aeee1487202c23c9cfff1d5775840c15a	batch-fieldcopy-review.md	E	E	E	E	E	E	E	E	E	E	E
 ingest/01-choose-collector.md	bbbfce2d976c3e683db47190ec5e1988864d4d1d718b779f9d89681c74f4f1e7	1d3e373f5088ee8bb196e3a09b43a1ed22c24f7a2c7b64edfb71630b87dbaaa8	batch-retryitem-review.md	E	E	E	E	P	E	E	E	E	E	E
@@ -28,7 +28,7 @@ change/11-upgrade-95-96.md	5d0da85f96dea3d13560a2983af77f98ddc051b53178c04266da7
 ml/anomaly-detection/09-manufacturing-aiops.md	4bcc336e8e4b05a8da4c3046e3476e25a61b69ca80978fe2f94370fd3be6be32	3edfb78501006c7aa02444012e9390b4d338ef2265430e805f4766f51f694ac8	batch-runmatch-review.md	E	E	E	E	P	E	P	E	P	E	E
 ml/anomaly-detection/03-memory-and-scale.md	148e58a9f526969afba4ee01a7c3302c17b6bd7ad1fc0d6394ec9dba60849dd8	b3f5d774b3332d2f684cbd49c5417260b93e8b34cc5c87e788c4f55a1ff5e588	batch-limitview-review.md	E	E	E	E	P	E	E	E	E	E	E
 search/10-rag-evaluation.md	682bb56015458ead4339a39b991bafed57dca8a040e20c54556303488e23b184	c76e8368aeb15545f11a72c73549268cfec5db3b388168118f4a563d70ba6eea	batch-gradepairs-review.md	E	E	E	E	P	E	P	E	E	E	E
-ml/anomaly-detection/06-operations.md	04cde349a6f56d1f5d2157aec8be924184ba211ace5ff0a58ed48b350ed1269c	181b4885832815952331c63c5f1f03042e73e542b06fc17785a440fc2e6aca6d	batch-resumejob-review.md	E	E	E	E	E	E	E	E	E	E	E
+ml/anomaly-detection/06-operations.md	5a2d79e1e9a1baf82a208c5fee62dd6e807a054510451dcc1a01f3e96676bde3	8b0535d2ad51616705ae9c9c07323ab9bdf57232224530f65f48203ec15abe37	batch-resumejob-review.md	E	E	E	E	E	E	E	E	E	E	E
 search/09-agents-in-production.md	ba455288776bfae3994114af5a016c519f57b8e3245493001463707853da0029	dda60bef79607de45920bbe2c1eb53901112f038319061e441f59f5b47f0f1d2	batch-toolscope-review.md	E	E	E	E	P	E	P	E	E	E	E
 data/05-tiers-and-retention.md	bd0a7ce00e90ed065058a26390a00bca906dc167355354ff08906ae17745049e	401ebb55973a593bae82077cbfb70d6f34d0167862c0db2222e1fbea139d31f2	batch-retcheck-review.md	E	E	E	E	E	E	E	E	E	E	E
 search/01-query-languages.md	e4a20125df8733105f6b3b4c1e3e8bfb48406410134b8ca805a9326adc5ef8fc	865899dbd60b083850ef5f85e8339085e04e21d8f1fddc5445836e524398b6fc	batch-langcheck-review.md	E	E	E	E	P	E	P	E	E	E	E
