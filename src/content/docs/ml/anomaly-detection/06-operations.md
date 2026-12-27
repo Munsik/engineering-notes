@@ -340,9 +340,11 @@ job이 `failed` 상태라면 job ID, 노드, 실패 시각과 메시지를 기�
 
 실행 성공과 조건 일치는 다릅니다. 기록에는 매 실행에서 읽은 버킷 목록이 없습니다. 첫 이상부터 대응해야 한다면 1회 조건으로 경보량을 먼저 시험하세요. 과거 입력을 한꺼번에 분석했으므로 실제 장애부터 알림 수신까지의 시간은 알 수 없습니다.
 
-[실행기](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local/run.py)는 Bulk 요청 본문과 항목별 응답을 저장하지 않았습니다. 실험 B의 입력 표본, 버킷과 실행 기록은 별도 파일에 있습니다. 아래 링크는 이전 단일 클러스터에서 실행한 별도 사례입니다.
+[실행기](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local/run.py)는 Bulk 요청 본문과 항목별 응답을 저장하지 않았습니다. 실험 B의 입력 표본, 버킷과 실행 기록은 별도 파일에 있습니다.
 
-[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay/results/timing.json)
+아래는 이전에 한 클러스터에서 실행한 별도 사례입니다. 각 작업의 첫 `event.ingested`부터 1회 일치 규칙이 경보를 열기까지 `timed-1`은 41.23초, `timed-2`는 47.26초가 걸렸습니다. 한 클러스터의 작업 두 개이므로 위 두 환경의 결과와 합치지 않았습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [당시 코드](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay/results/timing.json)
 
 [핵심 판단](#key-takeaway)
 
