@@ -10,10 +10,10 @@ sidebar:
   order: 1
 ---
 
-아침에 보니 검색 요청이 HTTP 429로 실패했습니다. 같은 시각 JVM 힙 사용률은 높았지만 검색 스레드 풀에서 거부한 작업은 0건입니다. 당직자를 호출하기 전에 어떤 기록으로 원인을 좁힐 수 있을까요?
+아침 점검 중 검색이 HTTP 429로 실패했다고 가정해 보겠습니다. JVM 힙 사용률은 높은데 검색 스레드 풀에서 거부한 작업은 0건입니다. 사용자 요청도 실패하고 있다면 즉시 장애 대응을 시작하세요. 원인을 좁히려면 어떤 기록을 봐야 할까요?
 
 :::note[기준과 전제]
-2026년 12월 28일에 자체 관리형 Elasticsearch 9.x 문서와 기존 시험 기록을 대조했습니다. [상태 보고 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report)는 정식 기능이며 클러스터의 `monitor` 권한이 필요합니다. [점검 파일의 조회 명령 12개](https://github.com/Munsik/engineering-notes/blob/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/daily-checks.console)는 [9.6.0 Basic 실험](https://github.com/Munsik/engineering-notes/tree/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/breaker-check) 두 회차에서 모두 200을 반환했습니다. 격리 노드에서는 보안을 껐으므로 실제 계정의 접근 권한은 별도로 확인하세요.
+2026년 12월 28일에 자체 관리형 Elasticsearch 9.x 문서와 기존 시험 기록을 대조했습니다. [상태 보고 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report)는 정식 기능이며 클러스터의 `monitor` 권한이 필요합니다. [점검 파일의 조회 명령 12개](https://github.com/Munsik/engineering-notes/blob/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/daily-checks.console)는 [9.6.0 Basic 실험](https://github.com/Munsik/engineering-notes/tree/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/breaker-check) 두 회차에서 모두 200을 반환했습니다. 격리 노드에서는 보안을 껐으므로 실제 계정의 권한을 요청별로 확인하세요. 클러스터의 `monitor` 권한만으로 점검표의 모든 요청을 실행할 수는 없습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -97,10 +97,12 @@ GET _slm/stats
 GET */_ilm/explain?only_errors=true
 ```
 
+위 필터로는 노드별 통계 수집 실패가 보이지 않습니다. 어느 노드가 응답했는지 확인하세요. 한 노드가 여러 역할을 맡을 수 있어 역할별 수를 더하면 중복될 수 있습니다. 샤드 생성 여력을 계산할 때는 미할당 사본도 따로 세세요.
+
 | 점검 대상 | 다음 판단 |
 | --- | --- |
 | [클러스터 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-stats)와 [개별 샤드](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-shards) | [크기 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)은 샤드당 10~50GB와 문서 2억 건 미만입니다. 마스터 후보별 힙 1GB당 인덱스 3,000개 미만도 계획용 기준입니다. 실제 데이터로 검색과 복구 시간을 확인합니다. |
-| [샤드 생성 한도](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings) | 일반 샤드는 frozen 전용이 아닌 데이터 노드 수에 1,000을 곱하고 frozen은 해당 노드 수에 3,000을 곱하는 것이 기본입니다. 열린 인덱스의 미할당 사본까지 포함합니다. 노드 한 대에 배치할 수 있는 최대치로 쓰지 마세요. |
+| [샤드 생성 한도](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings) | 일반 샤드는 frozen 전용이 아닌 데이터 노드 수에 1,000을 곱하고 frozen은 해당 노드 수에 3,000을 곱하는 것이 기본입니다. 데이터 노드가 없으면 일반 샤드 한도가, frozen 데이터 노드가 없으면 frozen 샤드 한도가 적용되지 않습니다. 열린 인덱스의 미할당 사본까지 포함합니다. 노드 한 대에 배치할 수 있는 최대치로 쓰지 마세요. |
 | [인덱스 수명 주기 관리(ILM)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ilm-explain-lifecycle) | 오류가 난 관리 대상만 조회합니다. 결과가 비었을 때는 대상에 정책이 붙어 있는지도 확인합니다. |
 | [스냅샷 수명 주기 관리(SLM)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-slm-get-stats) | 정책별 생성 실패와 보관 작업 실패를 나눕니다. 마지막으로 복원할 수 있는 데이터가 [허용 손실 범위](../08-recoverability/) 안에 있는지도 확인합니다. |
 
@@ -123,9 +125,11 @@ GET */_ilm/explain?only_errors=true
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**힙 사용률이 한 번 급등했다는 이유만으로 당직자를 호출하지 마세요.** 사용자 요청이 실패하고 있다면 즉시 장애 대응을 시작하세요.
+**힙 사용률이 한 번 높았다는 사실만으로는 당직자를 호출할 근거가 부족합니다.**
 
-429 응답의 오류 유형과 사유를 같은 노드의 차단·거부 횟수 증가분과 대조하세요. 최근 여러 차례 GC 직후의 힙 사용량과 상태 보고서의 영향 항목도 확인합니다. 사용량이 계속 높고 업무 지연도 커진 노드부터 조사하세요.
+먼저 사용자의 요청이 실패하는지 확인하세요. 실패하고 있다면 다음 GC를 기다리지 말고 즉시 장애 대응을 시작하세요. 사용자 영향이 없다면 최근 여러 차례 GC 직후의 힙 사용률과 상태 보고서를 대조합니다. 사용률이 계속 높고 서비스 지연도 늘어난 노드부터 조사하세요.
+
+429 응답이 나오면 오류 유형과 사유를 읽고, 같은 노드에서 해당 시간대에 차단기 작동 횟수와 스레드 풀 거부 횟수가 각각 얼마나 늘었는지 확인하세요.
 
 </aside>
 

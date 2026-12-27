@@ -100,19 +100,19 @@ GET _cluster/allocation/explain
 
 ## 원인별 조치
 
-[노드별 결정과 설명](https://www.elastic.co/docs/troubleshoot/elasticsearch/cluster-allocation-api-examples)을 함께 읽습니다. 한 노드에서 거절했다고 해서 모든 노드가 같은 이유로 거절한 것은 아닙니다.
+[노드별 결정과 설명](https://www.elastic.co/docs/troubleshoot/elasticsearch/cluster-allocation-api-examples)을 함께 읽습니다. 한 노드에서 거절했다고 해서 모든 노드가 같은 이유로 거절한 것은 아닙니다. 아래 표에서 `NODE_LEFT`는 과거에 일어난 사건이고 나머지는 할당 여부를 판단하는 규칙의 이름입니다.
 
 | 관측 | 먼저 확인할 것 |
 | --- | --- |
 | `NODE_LEFT` | 노드 복귀 여부와 [복제본 재할당 지연](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch)을 확인합니다. `index.unassigned.node_left.delayed_timeout`의 기본값 1분은 복구 완료 기한이 아닙니다. |
 | `disk_threshold` | [디스크 할당 기준](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings)의 기본 하한은 사용률 85%입니다. 실제 설정과 여유 공간 상한을 확인하세요. 하한은 새 인덱스의 기본 샤드에는 적용되지 않고 복제본에는 적용됩니다. [디스크 부족 대응](../04-disk-full/) |
 | `filter`, `data_tier` | 인덱스의 할당 필터와 노드 속성, [선호 데이터 티어](https://www.elastic.co/docs/reference/elasticsearch/index-settings/data-tier-allocation)와 노드 역할을 대조합니다. |
-| `same_shard` | 해당 노드에 이미 같은 샤드의 사본이 있습니다. 다른 노드가 할당 조건에 맞는지 확인합니다. |
+| `same_shard` | 해당 노드에 이미 같은 샤드의 사본이 있는지 봅니다. `cluster.routing.allocation.same_shard.host`가 true라면 같은 호스트의 다른 노드도 확인합니다. |
 | `max_retry` | `index.allocation.max_retries`의 기본값은 연속 5회입니다. 실패 원인을 고친 뒤 [재시도](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-reroute)가 필요하면 `POST _cluster/reroute?retry_failed=true`로 실패한 샤드에 한 차례 더 할당을 시도합니다. |
 | `shards_limit` | [노드당 샤드 한도](https://www.elastic.co/docs/reference/elasticsearch/index-settings/total-shards-per-node)를 인덱스와 클러스터 양쪽에서 확인합니다. |
 | `throttling` | 동시 복구 제한에 걸렸다면 [진행 중인 복구](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-recovery)를 여러 번 조회해 실제로 진전이 있는지 확인합니다. |
 
-[순차 재시작](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures) 후에도 복제본이 돌아오지 않으면 [현재 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings)에서 `cluster.routing.allocation.enable`을 확인합니다. `primaries`는 새 할당을 기본 샤드로 제한하며 `none`은 새 할당을 막습니다. 재시작한 노드에서 로컬 기본 샤드를 복구할 때는 예외가 있습니다. 작업 전 값을 복원하세요. [설정에 `null`을 넣으면](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings) 해당 단계의 재정의를 지웁니다. 기존에 별도 값이 있었다면 그 값을 복원해야 합니다.
+[순차 재시작](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures) 후에도 복제본이 돌아오지 않으면 [현재 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings)에서 `cluster.routing.allocation.enable`을 확인합니다. `primaries`는 새 할당을 기본 샤드로 제한하며 `none`은 새 할당을 막습니다. 재시작한 노드에 남은 기본 샤드의 할당 ID가 클러스터 상태에 기록된 해당 샤드의 활성 할당 ID 중 하나와 일치하면 로컬에서 복구할 수 있습니다. 작업 전 값을 복원하세요. [설정에 `null`을 넣으면](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings) 해당 단계의 재정의를 지웁니다. 기존에 별도 값이 있었다면 그 값을 복원해야 합니다.
 
 <span id="남은-복사본이-없을-때"></span>
 
@@ -131,9 +131,11 @@ GET _cluster/allocation/explain
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**복제본만 미할당이면 기본 샤드가 읽기를 처리할 수 있습니다.** 다음 노드 정비는 남을 사본의 위치와 수를 확인할 때까지 미루세요.
+**복제본만 미할당이면 기본 샤드로 읽을 수 있습니다. 그래도 다음 노드 정비는 일단 미루세요.**
 
-`_cat/shards`에서 미할당 행의 `prirep`이 `p`이면 기본 샤드, `r`이면 복제본입니다. 기본 샤드가 빠지면 읽기가 실패하거나 일부 결과만 반환될 수 있습니다. 할당 설명에서 확인한 제약을 해소하고 필요한 사본이 다시 활성화됐는지 확인하세요. 정비할 노드를 제외하고도 각 샤드에 읽을 수 있는 사본이 남고 필요한 쓰기 조건을 충족해야 합니다. 마스터 후보 노드를 멈춘다면 [현재 투표 구성의 과반](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/modules-discovery-quorums)도 유지해야 합니다. 조건을 확인하고 클러스터가 안정된 뒤에만 정비를 진행하세요.
+먼저 `_cat/shards`에서 미할당 행의 `prirep`을 확인하세요. `r`은 복제본, `p`는 기본 샤드입니다. 기본 샤드가 빠지면 검색이 실패하거나 일부 결과만 돌아올 수 있습니다.
+
+할당 설명에서 찾은 제약을 해소하고 필요한 사본이 다시 활성화됐는지 확인하세요. 정비할 노드를 멈춰도 각 샤드에 읽을 수 있는 사본이 남고 쓰기 조건도 충족돼야 합니다. 마스터 후보 노드라면 [현재 투표 구성의 과반](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/modules-discovery-quorums)도 유지해야 합니다. 이 조건을 확인하고 클러스터가 안정된 뒤에만 정비를 진행하세요.
 
 </aside>
 
