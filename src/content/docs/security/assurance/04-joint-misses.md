@@ -15,14 +15,14 @@ head:
       rel: stylesheet
       href: /engineering-notes/labs/security-decisions/compare.css
 sidebar:
-  label: "04. 보안 시스템 두 개가 같은 위협을 탐지하면 더 안전할까?"
+  label: "04. 단독 경보와 공동 미탐"
   order: 4
 related:
   - security-detection/05-alert-exceptions
   - security/assurance/03-denominator
 ---
 
-한 시스템은 시험 사건 네 건을 잡았고 다른 시스템도 네 건을 잡았습니다. 관제팀은 두 곳에서 모두 경보가 온 사건만 조사하자고 합니다. 한쪽에만 기록이 남는 사건은 어떻게 될까요?
+모의훈련에서 두 보안 시스템이 각각 네 건의 사건에 경보를 냈습니다. 관제팀은 두 시스템 모두 경보를 낸 사건만 조사하자고 합니다. 한쪽에서만 경보가 온 사건을 빼면 무엇을 놓칠까요?
 
 [사례별로 직접 판단하기](#decision-28) · [추가 실습](#recheck-28) · [핵심 판단](#key-takeaway)
 
@@ -34,7 +34,7 @@ related:
 
 **두 시스템이 같은 사건을 가리키나?**
 
-첫 실습은 별도 기록으로 확인한 위반 6건과 정상 업무 2건을 다룹니다. 같은 시스템에서 같은 사건에 경보가 여러 번 와도 한 건으로 셉니다. 두 시스템의 기록은 모두 있습니다. 기록이 빠진 경우는 추가 실습에서 다룹니다.
+별도 원장으로 확인한 위반 6건과 정상 업무 2건을 비교합니다. 두 시스템의 경보 기록은 모두 있습니다. 같은 시스템이 한 사건에 경보를 여러 번 보내도 한 건으로 셉니다. 선택한 기준에 따라 어느 사건이 조사 대상에 드는지 예상해 보세요.
 
 <div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
 
@@ -43,14 +43,14 @@ related:
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 공통 탐지 (A) | 첫 경보 있음 · 둘째 경보 있음 · 공통 수집원 예 |
-| 재시도 통합 (B) | 첫 경보 있음 · 둘째 경보 있음 · 공통 수집원 예 |
-| 첫 시스템 전용 기록 (C) | 첫 경보 있음 · 둘째 경보 없음 · 공통 수집원 아니요 |
-| 둘째 시스템 전용 기록 (D) | 첫 경보 없음 · 둘째 경보 있음 · 공통 수집원 아니요 |
-| 공통 수집 중단 (E) | 첫 경보 없음 · 둘째 경보 없음 · 공통 수집원 예 |
-| 복구 뒤에도 미탐 (F) | 첫 경보 없음 · 둘째 경보 없음 · 공통 수집원 아니요 |
-| 정상 대량 조회 (G) | 첫 경보 있음 · 둘째 경보 없음 · 공통 수집원 아니요 |
-| 승인된 변경 (H) | 첫 경보 없음 · 둘째 경보 있음 · 공통 수집원 아니요 |
+| 경보 대조 (A) | 첫 경보 있음 · 둘째 경보 있음 · 공통 수집원 예 |
+| 재시도 대조 (B) | 첫 경보 있음 · 둘째 경보 있음 · 공통 수집원 예 |
+| 첫 시스템 기록 (C) | 첫 경보 있음 · 둘째 경보 없음 · 공통 수집원 아니요 |
+| 둘째 시스템 기록 (D) | 첫 경보 없음 · 둘째 경보 있음 · 공통 수집원 아니요 |
+| 공통 수집원 점검 (E) | 첫 경보 없음 · 둘째 경보 없음 · 공통 수집원 예 |
+| 복구 후 점검 (F) | 첫 경보 없음 · 둘째 경보 없음 · 공통 수집원 아니요 |
+| 대량 조회 (G) | 첫 경보 있음 · 둘째 경보 없음 · 공통 수집원 아니요 |
+| 변경 작업 (H) | 첫 경보 없음 · 둘째 경보 있음 · 공통 수집원 아니요 |
 
 </details>
 
@@ -60,7 +60,7 @@ related:
 
 ## 두 시스템이 함께 놓친 사건과 한쪽만 찾은 사건
 
-첫 실습의 여덟 사건은 두 시스템의 경보 이력을 모두 확인할 수 있습니다. 마지막 열은 별도 조사 결과와 대조한 오탐과 미탐입니다.
+첫 실습에서 각 기준이 골라낸 사건을 원장과 대조했습니다. 마지막 열은 정상 업무를 조사 대상으로 고른 오탐과 위반을 놓친 미탐의 사건 번호입니다.
 
 | 비교 기준 | 판정 결과 (8건) | 오탐과 미탐 |
 | --- | --- | --- |
@@ -68,9 +68,13 @@ related:
 | 둘 중 하나 | 경보 6 · 제외 2 · 판단 보류 0 | E, F, G, H |
 | 두 곳 모두 | 경보 2 · 제외 6 · 판단 보류 0 | C, D, E, F |
 
-각 시스템의 경보 네 건에는 위반 세 건과 정상 한 건이 섞여 있습니다. 첫 시스템에 둘째를 더하면 위반 여섯 건 중 탐지한 사건이 세 건에서 네 건으로 늘어납니다. 동시에 정상 경보도 한 건에서 두 건으로 늘어납니다.
+첫 시스템은 위반 A·B·C와 정상 업무 G에 경보를 냈습니다. 둘째 시스템은 위반 A·B·D와 정상 업무 H에 경보를 냈습니다. 한쪽에서만 경보가 와도 조사하면 첫 시스템만 볼 때보다 위반 D를 하나 더 찾고 오탐 H도 한 건 늘어납니다.
 
-두 곳 모두 울린 사건만 조사하면 오탐은 사라지지만 위반도 두 건만 남습니다. 공통 수집 중단(E)과 복구 뒤 미탐(F)은 어느 쪽에서도 경보가 없었습니다. 수집원 공유 여부만으로 두 미탐의 원인이 같다고 할 수 없습니다.
+두 시스템 모두 경보를 낸 A와 B만 조사하면 오탐은 없지만 C와 D도 빠집니다. 위반 E와 F는 어느 시스템도 잡지 못했습니다. E에서는 수집원을 공유했고 F에서는 공유하지 않았습니다. 이 차이만으로 두 미탐의 원인을 확정할 수 없습니다.
+
+첫 실습에서 경보 두 열과 공통 수집원 열이 같은 사건끼리 비교해 보세요. C와 G는 세 값이 같지만 C만 위반입니다. D와 H도 세 값이 같고 D만 위반입니다. 이 세 값이 같으면 항상 같은 결론을 내리는 이진 규칙은 여덟 건 중 적어도 두 건을 틀립니다. 판단 보류는 따로 셉니다.
+
+[기존 두 회차의 결과](https://github.com/Munsik/engineering-notes/blob/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/labels.py)에서 G의 분류만 정상에서 위반으로 바꿔 다시 계산하면 한 곳 이상에서 경보가 온 위반은 4건에서 5건으로 늘어납니다. E와 F는 여전히 미탐입니다. 이 계산에서는 원장의 분류만 바꿨고 경보는 새로 발생시키지 않았습니다.
 
 <span id="추가-실습--경보가-없었던-걸까-기록을-잃은-걸까"></span>
 
@@ -78,9 +82,9 @@ related:
 
 <section id="recheck-28" data-recheck="{&quot;methods&quot;:[&quot;두 곳 모두&quot;,&quot;한 곳 이상&quot;],&quot;outcomes&quot;:[&quot;경보&quot;,&quot;경보 없음&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;시험 원장&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;두 경보&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 있음 · 둘째 경보 있음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;첫 경보만&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 있음 · 둘째 경보 없음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;둘째 경보만&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 없음 · 둘째 경보 있음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;두 곳 모두 무경보&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 없음 · 둘째 경보 없음&quot;,&quot;target&quot;:&quot;0&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;첫 경보와 누락&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 있음 · 둘째 경보 미확인&quot;,&quot;target&quot;:&quot;1&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;첫 무경보와 누락&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한쪽에서라도 경보가 울렸는지 확인하려면 누락된 기록이 필요합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 없음 · 둘째 경보 미확인&quot;,&quot;target&quot;:&quot;0&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;누락과 둘째 경보&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 1&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 미확인 · 둘째 경보 있음&quot;,&quot;target&quot;:&quot;0&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;누락과 둘째 무경보&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한쪽에서라도 경보가 울렸는지 확인하려면 누락된 기록이 필요합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 미확인 · 둘째 경보 없음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;I&quot;:{&quot;name&quot;:&quot;모두 미확인&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한쪽에서라도 경보가 울렸는지 확인하려면 누락된 기록이 필요합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 미확인 · 둘째 경보 미확인&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
-첫 실습의 사건 8건과 별도로 경보가 울림, 울리지 않음, 기록 미확인을 두 시스템에 조합해 9가지 경우를 만들었습니다. 두 곳 모두 경보가 필요한 기준과 한 곳만 울려도 되는 기준을 비교합니다.
+이번에는 두 시스템의 경보 기록을 각각 ‘있음’, ‘없음’, ‘미확인’으로 나눠 아홉 가지 조합을 비교합니다. ‘없음’은 기록을 확인했지만 경보가 없었던 경우입니다. ‘미확인’은 기록을 읽을 수 없는 경우입니다.
 
-추가 시험 9건입니다. 사례 번호는 A부터 다시 시작합니다.
+첫 실습과 다른 사건입니다. 사례 번호는 A부터 다시 시작합니다. 한 곳 이상에서 경보가 오면 조사하는 두 번째 기준의 결과를 예상해 보세요.
 
 **두 곳 모두 → 한 곳 이상**
 
@@ -105,24 +109,24 @@ related:
 
 </section>
 
-아홉 조합에서 두 곳 모두 요구하면 경보 1건, 무경보 5건, 보류 3건입니다. 한 곳 이상이면 각각 5건, 1건, 3건입니다. 보류 건수는 같아도 어떤 조합에서 판단을 미루는지는 달라집니다. E에서는 한 곳의 경보로 충분하지만 F에서는 나머지 기록이 필요합니다.
+추가 실습에서 두 경보를 모두 요구하면 경보 1건, 무경보 5건, 보류 3건입니다. 한 곳 이상이면 경보 5건, 무경보 1건, 보류 3건입니다. 보류한 사례는 첫 기준에서 E·G·I, 둘째 기준에서 F·H·I입니다.
 
-앞 실습에서 첫 시스템에 둘째를 더해 새로 찾은 위반 D와 새 오탐 H의 비용을 따져 봅니다. 이번 아홉 조합은 누락 처리 방식을 비교하기 위한 입력입니다. 관제팀은 증거 복구 작업도 별도로 배정합니다.
+추가 실습 E에서 둘째 시스템의 기록은 없지만 첫 시스템에서 경보가 왔습니다. F에서는 첫 시스템에 경보가 없었고 둘째 기록이 빠졌습니다. 두 경보를 모두 요구하면 F는 무경보로 판정되지만, 한 곳의 경보로 충분한 기준에서는 둘째 기록을 찾아야 합니다.
 
-**같은 입력으로 다른 판단을 할 수 있을까요?** C와 G의 세 입력은 서로 같고 D와 H도 마찬가지입니다. 각 쌍에서 한 건만 위반입니다. 따라서 세 입력만으로 매번 같은 답을 내는 이진 규칙은 여덟 건 중 적어도 두 건을 틀립니다. [두 회차를 다시 계산해](https://github.com/Munsik/engineering-notes/blob/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/labels.py) G만 위반이라고 가정하면 한쪽 경보라도 받는 방식의 적중은 4건에서 5건으로 늘지만, 두 시스템이 함께 놓친 E와 F는 그대로입니다. 이 한계는 합성 사례에만 적용됩니다. 판정을 보류한 사건은 별도로 세세요.
+결과 첫 줄에서 두 번째 기준의 판정을 시험 원장과 대조할 수 있습니다. 사례별로 조사할 일과 누락된 기록을 복구할 일을 따로 배정하세요.
 
 ## 업무에 적용할 때
 
 <aside id="key-takeaway" data-next="사건 번호로 두 경보 목록을 맞추고 수집 장애가 있었다면 원본부터 확인하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**양쪽 경보를 모두 요구했더니 한쪽에서만 잡은 실제 위반 두 건이 조사에서 빠졌습니다.**
+**한쪽에서만 경보가 온 사건도 조사하세요.**
 
-위반 6건 중 한쪽이라도 경보를 낸 건은 4건, 양쪽 모두 경보를 낸 건은 2건이었습니다. 오탐은 2건에서 0건으로 줄었습니다.
+첫 실습에서 한쪽 경보만으로도 조사하면 위반 6건 중 4건을 찾았습니다. 두 경보를 모두 요구하면 오탐은 2건에서 0건으로 줄지만 위반 C와 D를 놓쳐 2건만 찾습니다. E와 F에는 어느 쪽도 경보를 내지 않았습니다.
 
-관제팀은 한쪽에서만 잡힌 사건을 추려 놓치면 어떤 피해가 생길지 확인하세요. 한쪽에서 경보가 없었다는 사실과 그쪽 기록을 열 수 없는 상황을 구분하세요. 수집 장애가 의심되면 원본과 수신 기록을 대조하세요.
+관제 담당자는 사건 번호로 양쪽 경보를 원장과 대조하세요. 한쪽에서 경보가 왔다면 조사를 시작하세요. 어느 쪽에서도 경보를 확인하지 못했고 기록이 빠졌다면 원본과 수신 기록을 복구한 뒤 경보 여부를 다시 판정하세요.
 
-추가 실습에서 G는 두 번째 경보로 조사를 시작할 수 있지만 원장과 대조하면 오탐입니다. 반대로 H는 확인한 쪽에 경보가 없고 다른 기록이 빠졌지만 실제 위반입니다.
+추가 실습 G는 둘째 경보로 조사를 시작할 수 있지만 원장에서는 정상입니다. H는 첫 시스템의 기록이 없고 둘째는 경보를 내지 않았습니다. 원장이 위반으로 확인한 H는 기록 복구를 기다리지 말고 조사하세요.
 
 </aside>
 
@@ -134,9 +138,9 @@ flowchart TD
   D -->|아니요| D2["누락된 기록 복구 전 판단 보류"]
 ```
 
-관제 담당자는 원장에만 있는 사건부터 찾아 수집 누락, 룰 조건, 경보 전달을 따로 확인합니다. 복구 후 첫 시스템만 잡은 사건과 둘째만 잡은 사건도 다시 실행합니다.
+그림에서 첫 실습의 C·D와 추가 실습의 G는 경보가 확인된 경로로 갑니다. 첫 실습의 E·F는 양쪽 무경보가 확인된 경로입니다. 추가 실습의 H에서 보류하는 것은 경보 여부입니다. 원장의 위반 기록은 유효합니다.
 
-비용이 큰 자동차단은 두 신호를 요구하더라도 단독 신호의 조사 경로를 남길 수 있습니다. 여덟 건은 결과를 알고 있는 비교용 입력으로, 두 시스템의 통계적 독립성을 보여 주지 않습니다.
+원장에만 남은 사건은 수집, 룰 조건, 경보 전달을 차례로 점검하세요. 복구 뒤 같은 시험을 반복해 빠졌던 경보가 도착하는지 확인하세요. 자동 차단으로 정상 업무가 중단될 위험이 크면 차단에 두 신호를 요구하더라도 단독 경보를 조사할 경로는 유지하세요. 첫 실습의 여덟 건으로는 두 시스템이 통계적으로 독립적인지 판단할 수 없습니다.
 
 ## 실험 기록과 근거
 

@@ -10,6 +10,88 @@ for (const f of fs.readdirSync(src).filter(f=>/^\d\d-/.test(f))) {
 const root='http://127.0.0.1:4719/engineering-notes/';
 const start=Number(process.argv[2] || 3),end=Number(process.argv[3] || 36);
 const files=fs.readdirSync(src).filter(s=>parseInt(s)>=start && parseInt(s)<=end);
+// Keep descriptive case names in the historical plans. A choice in the
+// exercise must not give away the verdict before a reader inspects the inputs.
+const caseLabels={
+  "17": [
+    [
+      "일괄 시험",
+      "Batch tests"
+    ],
+    [
+      "재시도 시험",
+      "Retry test"
+    ],
+    [
+      "단일 시험",
+      "Single test"
+    ],
+    [
+      "수신 이력 대조",
+      "Delivery review"
+    ],
+    [
+      "대조 시험",
+      "Control tests"
+    ]
+  ],
+  "28": [
+    [
+      "경보 대조",
+      "Alert comparison"
+    ],
+    [
+      "재시도 대조",
+      "Retry review"
+    ],
+    [
+      "첫 시스템 기록",
+      "First system log"
+    ],
+    [
+      "둘째 시스템 기록",
+      "Second system log"
+    ],
+    [
+      "공통 수집원 점검",
+      "Shared source check"
+    ],
+    [
+      "복구 후 점검",
+      "Recovery check"
+    ],
+    [
+      "대량 조회",
+      "Bulk read"
+    ],
+    [
+      "변경 작업",
+      "Change request"
+    ]
+  ]
+};
+function evidence(plan,key,en){
+  const values=plan.inputs[key];
+  const columns=plan.columns[+en];
+  assert.equal(values.length,columns.length);
+  return columns.map((name,i)=>{
+    const value=values[i];
+    const field=plan.fields[i];
+    if(value===null)return name+(en?' unknown':' 미확인');
+    if(field==='violation'){
+      assert([0,1].includes(value));
+      return en?(value?'Violation tests':'Normal controls'):(value?'위반 시험':'정상 대조군');
+    }
+    if(['tests','alerts','confirmed'].includes(field)){
+      assert(Number.isInteger(value)&&value>=0);
+      return name+' '+value;
+    }
+    assert([0,1].includes(value));
+    if(en)return name+(value?' yes':' no');
+    if(['det_a','det_b'].includes(field))return name+(value?' 있음':' 없음');
+    return name+(value?' 예':' 아니요');
+  }).join(' · ');
+}
 async function inspect(browser,lang,width){
   const mobile=width<800,en=lang==='en',prefix=en?'en/':'',u=root+prefix;
   const p=await browser.newPage({viewport:{width,height:width===320?660:850},isMobile:mobile,hasTouch:mobile,colorScheme:width===390?'dark':'light'});
@@ -56,8 +138,20 @@ async function inspect(browser,lang,width){
       assert.equal(data[id][Number(rule)],value);
       assert.equal(data[id][0],plan.answers[id]);
     }
-    for(const [i,key] of Object.keys(data).entries()){
-      assert((await rows.nth(i).innerText()).includes(plan.cases[key][+en]));
+    const keys=Object.keys(data);
+    assert.deepEqual(keys,Object.keys(plan.inputs));
+    const choices=await fields.first().locator('option').allTextContents();
+    assert.equal(choices.length,keys.length);
+    for(const [i,key] of keys.entries()){
+      const row=rows.nth(i);
+      if(caseLabels[plan.sequence]){
+        const label=caseLabels[plan.sequence][i][+en]+' ('+key+')';
+        assert.equal(choices[i],label);
+        assert.equal((await row.locator('td').nth(0).innerText()).trim(),label);
+        assert.equal((await row.locator('td').nth(1).innerText()).trim(),evidence(plan,key,en));
+      }else{
+        assert((await row.innerText()).includes(plan.cases[key][+en]));
+      }
     }
     await more.click();
     const chosen=await fields.first().inputValue();
