@@ -46,7 +46,7 @@
 | [한](../../src/content/docs/access/02-dls-fls.md) · [영](../../src/content/docs/en/access/02-dls-fls.md) | 자기 부서의 급여도 비공개라면 금액이 보이는 순간 접근 승인을 보류하세요. | If a team member can see a salary that policy keeps private, put approval on hold. |
 | [한](../../src/content/docs/access/03-audit-log.md) · [영](../../src/content/docs/en/access/03-audit-log.md) | 검색 허용 기록 두 건으로 문서 두 건이 반환됐다고 판단할 수 없습니다. | Two search grants do not prove that two documents were returned. |
 | [한](../../src/content/docs/access/04-api-keys.md) · [영](../../src/content/docs/en/access/04-api-keys.md) | 정기 교체 때는 모든 예약 작업을 확인할 때까지 이전 키를 유지하세요. | During routine rotation, keep the old key until you have verified every scheduled job. |
-| [한](../../src/content/docs/access/05-security-review.md) · [영](../../src/content/docs/en/access/05-security-review.md) | 심의 답변에는 설정마다 운영 환경에서 확인한 기록을 붙이세요. | Pair each review answer with evidence from the running system. |
+| [한](../../src/content/docs/access/05-security-review.md) · [영](../../src/content/docs/en/access/05-security-review.md) | 로그인 기록만 있다면 외부 AI 전송 심의를 보류하세요. | Keep the outbound AI data review open when the only evidence is a sign-in record. |
 
 ### change · 11편
 
@@ -56,7 +56,7 @@
 | [한](../../src/content/docs/change/02-change-process.md) · [영](../../src/content/docs/en/change/02-change-process.md) | 템플릿 변경 직후에는 배포 확대를 보류하세요. | Do not expand the rollout just because a template change produced no errors. |
 | [한](../../src/content/docs/change/03-managed-assets.md) · [영](../../src/content/docs/en/change/03-managed-assets.md) | 업데이트 뒤 필수 마스킹이 빠지면 배포를 멈추고 진입 파이프라인이 `@custom`을 호출하는지부터 확인하세요. | If required masking disappears after an upgrade, pause the rollout and first check whether the entry pipeline calls `@custom`. |
 | [한](../../src/content/docs/change/04-data-definitions.md) · [영](../../src/content/docs/en/change/04-data-definitions.md) | 이전 세대에서만 쓰기가 실패했다면 당시 쓰기 인덱스의 매핑부터 확인하세요. | If writes fail only on the older generation, check its mapping first. |
-| [한](../../src/content/docs/change/05-kibana-objects.md) · [영](../../src/content/docs/en/change/05-kibana-objects.md) | 시험 경보를 당직자가 받기 전까지 룰 이관은 미완료입니다. | Keep the migration open until the on-call engineer receives the test notification. |
+| [한](../../src/content/docs/change/05-kibana-objects.md) · [영](../../src/content/docs/en/change/05-kibana-objects.md) | 당직자가 시험 알림을 받았는지 확인할 때까지 이관을 보류하세요. | Keep the migration open until you can verify that the on-call engineer received the test notification. |
 | [한](../../src/content/docs/change/06-dashboards-as-code.md) · [영](../../src/content/docs/en/change/06-dashboards-as-code.md) | 운영 데이터를 보여 주는지는 제목만으로 알 수 없으니 운영에만 있는 주문 한 건으로 확인하세요. | Matching titles alone cannot establish that a dashboard shows production data, so check an order unique to production. |
 | [한](../../src/content/docs/change/07-cluster-config.md) · [영](../../src/content/docs/en/change/07-cluster-config.md) | 다음 노드를 내리기 전에 남은 노드로 선출과 할당이 가능한지 다시 판단하세요. | Recheck election capacity and shard placement before taking the next node out of service. |
 | [한](../../src/content/docs/change/08-major-upgrade.md) · [영](../../src/content/docs/en/change/08-major-upgrade.md) | 스냅샷이 성공해도 이전 버전으로 돌아갈 수 있다는 보장은 없습니다. | A successful snapshot does not guarantee a return to the previous version. |
