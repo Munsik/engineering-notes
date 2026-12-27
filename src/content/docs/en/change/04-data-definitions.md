@@ -1,7 +1,7 @@
 ---
 title: "When Elasticsearch template, mapping and pipeline changes apply"
 description: "Templates apply when an index is created. A pipeline change affects the next document that uses it. Test index creation and ingestion separately."
-translatedFrom: e5c07f966c0e06a06d345ea1475c0e5ed0f00c28
+translatedFrom: 60af5477751f97348efa6d3ed6223f9c4ef11475
 sidebar:
   label: 04. Data definitions
   order: 4
@@ -112,9 +112,9 @@ Pause the rollout if the current index rejects the new value. Save the input, tr
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If writes fail only on the older generation, check its mapping first.** If the same input produces `35ms` in both generations, check whether the old field expects a number. If both reject it, start with the input format and processor errors.
+**If writes fail only on the older generation, check its mapping first.** This symptom alone is no reason to roll back the new pipeline. If the same input produces `35ms` in both generations, check whether the old field expects a number. If both reject it, start with the input format and processor errors.
 
-In either case, stop the rollout while writes fail. To calculate average duration, store a number and display the unit separately.
+Pause the rollout while writes fail. If writes succeed but the combined average is missing, use `_field_caps` to compare the type of `elapsed` across both generations. To calculate average duration, store a number and display the unit separately.
 
 Resume the rollout only when all three checks pass. The same input must write successfully. A check by business key must show no missing or duplicate orders. The average duration across both generations must match the expected value.
 
