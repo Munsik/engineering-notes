@@ -1,5 +1,5 @@
 slug	ko_sha256	en_sha256	evidence	V01	V02	V03	V04	V05	V06	V07	V08	V09	V10	V11
-change/06-dashboards-as-code.md	aa33b8d0fc80cc9548e78aa2ea8a7358447eb24dbab46defb4ca1944bf00024e	92ab32cc47ba988d345a949a988306de857cfb6f0c47ed889428f56dc1d49dd4	project-v1-sample.md	E	E	E	E	P	E	P	E	P	E	E
+change/06-dashboards-as-code.md	3e38315e03307277ed825ecc33ebc875f821978154eb0dc8a1736fa8b62cec32	f5b843cc15fc7f7df1e8659ebdf3cba2e73354dcb83437f14be5e288b7818a71	project-v1-sample.md	E	E	E	E	E	E	P	E	E	E	E
 change/07-cluster-config.md	b23e4fbf400b022827166b11f5022a063e60c24f5f864d8e20010b7d9a19d5fc	ae65653e0f9676f983c8a17816a372012cf1a1906a37caeb4895e79d35179105	project-v1-sample.md	E	E	E	E	P	E	P	E	E	E	E
 change/09-security-advisory.md	9762f0fa11d9cbebdaef12def37f75b87623c647859be70fde26fa48dc23082b	75665a893c471d558db174af725b0a2c8107a9b8ec1916eaba15fee5bec82888	project-v1-sample.md	E	E	E	E	P	E	P	E	E	E	E
 ingest/05-count-reconciliation.md	6fdb5d226065ed0e474c21520f7808339930b1166f2fcefe93e05eead9d41b07	b5ca0894333f10b5ccdf304704cdfda91bf22b6bba26cea6a2123e96a05007fc	batch-ledger-review.md	E	E	E	E	P	E	E	E	E	E	E
@@ -19,7 +19,7 @@ search/07-context-assembly.md	ba9062789e126b1e4c84f3b041373c74e46f1a5c0da75f82b5
 data/07-time-series.md	ec131dc3046c08fcb601cf11cbd31cfb38812383870f2b1248b41371ed531fdf	794ae794bf37ee185cd1b6fe8247767ab3bc755a9f118335601aee7ae61d1270	batch-gauges-review.md	E	E	E	E	P	E	E	E	E	E	E
 ml/anomaly-detection/04-reading-results.md	976f5b1b5688962f513cf49e241d29a37e84f75e722208982d8139eb5ea88340	fac471a3f0fa72b2f5983cdf38cb1c61ffd2c8e6d2bbabac0ad8611e6af235ba	batch-rescore-review.md	E	E	E	E	P	E	P	E	E	E	E
 search/05-synonyms.md	1f6d20abc2e86756f51724b67c57f4eb72462c6b9854a7b68b45b51ac6385e21	c9caf498150e13bc4c75d97b0553ddfc5283926581872c48c6c19ee47a74d626	batch-syn05-review.md	E	E	E	E	P	E	P	E	E	E	E
-ml/anomaly-detection/05-noise-and-exceptions.md	4fc0b208da95bcc6dd31bfcb4998a20bc194a826dee7771aa53a8c8ce74873f0	1920834ce1ef9ddd1f5f5ec904602facb9afc776b879a8a461925a505c7b58c2	batch-scoped-review.md	E	E	E	E	P	E	P	E	P	E	E
+ml/anomaly-detection/05-noise-and-exceptions.md	e1e9d56764be7281464d098947e4785561b44ddfcb6116a7144cf9fea0e02bba	ac4c8754c5a312fa575ebd5dd179a4579baa1a31c1579efe385dbfb7f472bfdc	batch-scoped-review.md	E	E	E	E	E	E	P	E	P	E	E
 data/06-mappings-and-fields.md	531809201ede0cb91388cbf12183a77e9a61a4f837910ef6007d404e9ad8dd12	66e4bef002c4d006b5e3acea70d216ffb0adcb221492651237d40193bad533d5	batch-fieldcopy-review.md	E	E	E	E	P	E	E	E	E	E	E
 ingest/01-choose-collector.md	bbbfce2d976c3e683db47190ec5e1988864d4d1d718b779f9d89681c74f4f1e7	1d3e373f5088ee8bb196e3a09b43a1ed22c24f7a2c7b64edfb71630b87dbaaa8	batch-retryitem-review.md	E	E	E	E	P	E	E	E	E	E	E
 search/02-query-dsl.md	55a32c7b1035b1d3b326184d8eb87a081cb24e4d8b5d36efa66925b6db3fa4e0	a0ca26b146790a71e0e897080304108a748b7da850c5436cedb134f68072d13d	batch-pairing-review.md	E	E	E	E	P	E	P	E	E	E	E
