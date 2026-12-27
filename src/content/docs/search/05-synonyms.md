@@ -15,10 +15,10 @@ sidebar:
 :::note[기준]
 - 자체 관리형 Elasticsearch 9.5.x와 Elastic Cloud Hosted(ECH) 9.5.5에서 [Nori](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori)를 쓰는 예입니다. 2026년 12월 25일 기준 [최신 배포판](https://www.elastic.co/downloads/elasticsearch)은 9.6.0입니다.
 - [동의어 관리와 Kibana 화면](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms), [`synonym_graph`](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)는 Elastic Stack과 Serverless의 Elasticsearch 프로젝트에서 정식 지원됩니다. [Serverless](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)에서는 동의어 파일, [세트별 규칙 한도 변경](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter), 색인 닫기와 다시 열기를 지원하지 않습니다.
-- 실측은 로컬 Elasticsearch 9.5.7 단일 노드([Basic](https://www.elastic.co/subscriptions), vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms)에 있습니다. 실험 A부터 H까지는 실험마다 한 번 실행한 기록입니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
-- ECH 9.5.5에서 실행한 [`05-synonyms.console`](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/console/05-synonyms.console)은 `lab-syn-` 이름과 운영 세트 한 개를 씁니다. 아래는 세트 두 개를 쓰는 별도 예입니다. 새 실습 환경에서 실행하세요.
+- 실측은 로컬 Elasticsearch 9.5.7 단일 노드([Basic](https://www.elastic.co/subscriptions), vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms)에 있습니다. 실험 A부터 H까지는 실험마다 한 번 실행한 기록입니다. 결과 파일은 응답 일부만 뽑은 요약이고 9.5.7 환경은 README에만 적혀 있습니다. 2026-12-27에는 같은 코드를 서로 독립인 로컬 Elasticsearch 9.6.0 새 노드 두 곳에서 다시 실행해 응답 원문을 남겼습니다. 비교한 값은 두 곳 모두 원래 결과와 같았습니다([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/a04697ab63f219ea527d1c0ea99246befbf53a1f/labs/search/synonyms/rerun-local)). 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
+- ECH 9.5.5에서 실행한 [`05-synonyms.console`](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/console/05-synonyms.console)은 `lab-syn-` 이름과 운영 세트 한 개를 씁니다. 응답은 보존하지 않았습니다. 아래는 세트 두 개를 쓰는 별도 예입니다. 새 실습 환경에서 실행하세요.
 - [04의 권장 구성](../04-korean-analysis/#권장-구성)을 그대로 쓰고 검색 분석기에만 동의어를 추가했습니다.
-- 로컬 Elasticsearch 9.6.0에서 동의어 20개의 일괄 반영을 두 차례 확인했습니다. 2026년 12월 20일에는 별도로 요청 캐시를 우회하는 조건을 추가해 두 번 시험했습니다.
+- 로컬 Elasticsearch 9.6.0 노드 하나에서 동의어 20개의 일괄 반영을 두 차례 확인했습니다. 2026년 12월 20일에는 별도로 요청 캐시를 우회하는 조건을 추가해 두 번 시험했습니다.
 - [자체 관리형](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 동적 갱신(Dynamically updateable synonyms)과 세트 관리(Synonym management)를 각각 확인하세요. 아래 Basic과 Trial은 시험 환경입니다. 2026년 12월 25일 기준 두 기능 모두 자체 관리형 Basic과 Hosted Standard부터 표시됩니다. 신규 고객에게 판매하지 않는 자체 관리형 Gold에는 동적 갱신만 표시됩니다.
 :::
 
@@ -203,13 +203,13 @@ POST catalog-v2/_cache/clear?request=true
 
 ## Nori와 같이 쓸 때 rule이 빠지는 조건
 
-동의어 규칙도 먼저 토큰으로 나뉩니다. 이때 한 위치에 토큰이 둘 이상 겹치면 규칙을 만들지 못할 수 있습니다([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#analysis-synonym-graph-token-order)). 아래 실험에서는 중간 위치가 비어도 규칙이 실패했습니다. Nori에서 확인한 세 가지 사례입니다.
+동의어 규칙도 먼저 토큰으로 나뉩니다. 이때 한 위치에 토큰이 둘 이상 겹치면 규칙을 만들지 못할 수 있습니다([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#analysis-synonym-graph-token-order)). ECH 9.5.5의 실험 H와 로컬 9.6.0 반복에서는 중간 위치가 비어도 규칙이 실패했습니다. Nori에서 확인한 세 가지 사례입니다.
 
 | 원인 | 예 | `lenient: true`(실험 설정) | `lenient: false` |
 | --- | --- | --- | --- |
-| 검색 분석기가 `decompound_mode: mixed` | `노트북, 랩탑`(노트북은 노트, 북으로 나뉘는 복합명사) | 오류 없이 규칙 누락 | 색인 생성 직후 red(오류 원문은 보존하지 않음) |
-| 품사 필터가 단어를 모두 지움 | `그리고, 그러나`(접속부사), `의, 에서`(조사) | 오류 없이 규칙 누락 | `term: 그리고 was completely eliminated by analyzer` |
-| 품사 필터가 단어 가운데를 지움 | `검증용규칙`(접미사 "용"이 빠짐) | 시험하지 않음 | `term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)` |
+| 검색 분석기가 `decompound_mode: mixed` | `노트북, 랩탑`(노트북은 노트, 북으로 나뉘는 복합명사) | 오류 없이 규칙 누락 | 색인 생성 직후 red(9.5.7 오류 원문은 보존하지 않음. 9.6.0 반복의 할당 실패 원인은 `term: 노트북 analyzed to a token (노트) with position increment != 1 (got: 0)`) |
+| 품사 필터가 단어를 모두 지움 | `그리고, 그러나`(접속부사), `의, 에서`(조사) | 오류 없이 규칙 누락(`의, 에서`는 9.6.0 반복에서 확인) | `term: 그리고 was completely eliminated by analyzer` |
+| 품사 필터가 단어 가운데를 지움 | `검증용규칙`(접미사 "용"이 빠짐) | 9.6.0 반복에서 실패 표시 없음 | `term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)` |
 
 같은 세트로 `decompound_mode`만 바꿨을 때의 결과입니다.
 
@@ -220,7 +220,7 @@ POST catalog-v2/_cache/clear?request=true
 | 갤럭시 | galaxy, 갤럭시 | galaxy, 갤럭시 | galaxy, 갤럭시 |
 
 이 실험에서 `mixed`를 쓰자 복합명사가 든 규칙이 빠졌습니다. “갤럭시”처럼 나뉘지 않는 단어는 여전히 검색됐습니다. 이런 단어만 확인하면 누락을 놓칠 수 있습니다.
-`lenient`의 기본값은 `updateable`을 따릅니다. 여기서는 `updateable: true`로 설정했습니다. 위 사례에서는 일부 규칙이 빠져도 실패가 표시되지 않았습니다. 필터가 동의어 중 일부만 지우면 남은 표현끼리는 연결될 수도 있습니다.
+`lenient`의 기본값은 `updateable`을 따릅니다. 여기서는 `updateable: true`로 설정했습니다. 위 사례에서는 일부 규칙이 빠져도 실패가 표시되지 않았습니다. 필터가 동의어 중 일부만 지우면 남은 표현끼리는 연결될 수도 있습니다. 이 경우는 시험하지 않았습니다.
 
 [동의어 맵을 만들 때](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#synonym-graph-tokenizer-circuit-breaker)는 Stack 9.4부터 정식 지원되는 회로 차단기가 힙 사용량을 확인합니다. [상위 circuit breaker 한도](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings)의 기본값은 `indices.breaker.total.use_real_memory: true`이면 heap의 95%, `false`이면 70%입니다. 한도에 걸리면 `lenient: true`에서는 빈 동의어 맵을 쓰고 오류를 로그에 남깁니다. `false`에서는 해당 색인이 red 상태가 됩니다.
 
@@ -236,13 +236,13 @@ POST catalog-v2/_cache/clear?request=true
 | 2. 분석할 수 없는 규칙 `그리고, 그러나` 저장 | `result: created`. 세트에는 규칙이 남았지만 `reload_analyzers_details`에는 실패 1건이 기록됨 |
 | 3. 그대로 검색 | 1건. 같은 `_count`만으로는 캐시 영향을 배제할 수 없음 |
 | 4. 색인을 닫았다가 다시 열기 | **RED**. 검색 실패 |
-| 5. 잘못된 규칙 삭제 | 여전히 RED |
+| 5. 잘못된 규칙 삭제 | 2초 뒤에도 RED |
 | 6. 다시 닫고 열기 | green, 검색 1건 |
 
 실험 [C](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_c.json)에서는 `result: created`와 함께 `reload_analyzers_details._shards.failed: 1`이 기록됐고, 세트 조회에도 문제 규칙이 남았습니다. 재시작과 샤드 이동은 별도로 시험하지 않았습니다. 운영에서는 문제 규칙을 먼저 복구하고 할당 실패 원인을 확인하세요. 색인을 닫으면 그동안 검색할 수 없습니다.
 
 설정에 따라 점검할 항목이 달라집니다.
-- `lenient: true`에서는 규칙이 누락돼도 색인이 열릴 수 있습니다. 해당 규칙이 필요한 검색어로 확인하세요.
+- `lenient: true`에서는 규칙이 누락돼도 색인이 열릴 수 있습니다. 로컬 9.6.0 반복에서 실험 C와 같은 순서로 `lenient`만 기본값으로 두자 갱신 실패는 0건이었고 다시 연 색인은 green이었습니다. 해당 규칙이 필요한 검색어로 확인하세요.
 - `lenient: false`에서는 규칙이 남아 색인을 다시 열지 못했습니다. 저장 직후 갱신 응답에서 실패한 대상부터 확인하세요.
 
 가용성이 우선이면 격리한 환경에서 `lenient: false`로 검증한 뒤 운영에는 `true`로 반영합니다. 필수 동의어가 하나라도 빠지면 안 되는 서비스라면 새 세트로 필수 검색어가 모두 통과할 때까지 변경을 보류하세요. 반영 후에 깨지면 직전 세트로 복구합니다.
@@ -352,7 +352,7 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내 차이�
 
 ## 다시 불러오는 시간을 포함한 일괄 반영 속도
 
-로컬 9.6.0에서 같은 초기 동의어 세트로 조건마다 새 색인을 만들고 동일한 규칙 20개를 추가했습니다. 두 번째는 순서를 뒤집었습니다. `refresh=false` PUT 왕복 시간의 합은 486.400 / 448.752ms, 마지막 reload는 14.171 / 6.057ms였습니다. 합계 500.571 / 454.809ms로 매번 갱신한 582.975 / 536.212ms보다 두 번 모두 짧았습니다.
+로컬 9.6.0 노드 하나에서 같은 초기 동의어 세트로 조건마다 새 색인을 만들고 동일한 규칙 20개를 추가했습니다. 두 번째는 순서를 뒤집었습니다. `refresh=false` PUT 왕복 시간의 합은 486.400 / 448.752ms, 마지막 reload는 14.171 / 6.057ms였습니다. 합계 500.571 / 454.809ms로 매번 갱신한 582.975 / 536.212ms보다 두 번 모두 짧았습니다.
 
 `모델3`에 대한 `model` 토큰은 일괄 방식에서 reload 전에는 나오지 않았습니다. 반영 대기 시간이 길면 개별 갱신을, 처리 시간이 길면 일괄 갱신과 마지막 토큰 확인을 고려하세요. 두 번의 비교로 운영 환경의 절감률은 예측할 수 없습니다. 합계는 API 왕복의 합이며 검사용 분석 요청과 실제 사용자 검색 지연은 제외했습니다.
 
