@@ -1,0 +1,11 @@
+[
+  "GET",
+  "/_license?filter_path=license.status,license.type",
+  200,
+  {
+    "license": {
+      "status": "active",
+      "type": "basic"
+    }
+  }
+]

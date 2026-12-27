@@ -1,0 +1,183 @@
+[
+  "GET",
+  "/lab-fields-tiny/_field_caps?fields=*&include_empty_fields=true",
+  200,
+  {
+    "indices": [
+      "lab-fields-tiny"
+    ],
+    "fields": {
+      "_routing": {
+        "_routing": {
+          "type": "_routing",
+          "metadata_field": true,
+          "searchable": true,
+          "aggregatable": false,
+          "inference": false
+        }
+      },
+      "_doc_count": {
+        "integer": {
+          "type": "integer",
+          "metadata_field": true,
+          "searchable": false,
+          "aggregatable": false,
+          "inference": false
+        }
+      },
+      "_inference_fields": {
+        "_inference_fields": {
+          "type": "_inference_fields",
+          "metadata_field": true,
+          "searchable": false,
+          "aggregatable": false,
+          "inference": false
+        }
+      },
+      "_ignored_source": {
+        "_ignored_source": {
+          "type": "_ignored_source",
+          "metadata_field": true,
+          "searchable": false,
+          "aggregatable": false,
+          "inference": false
+        }
+      },
+      "_index": {
+        "_index": {
+          "type": "_index",
+          "metadata_field": true,
+          "searchable": true,
+          "aggregatable": true,
+          "inference": false
+        }
+      },
+      "_feature": {
+        "_feature": {
+          "type": "_feature",
+          "metadata_field": true,
+          "searchable": false,
+          "aggregatable": false,
+          "inference": false
+        }
+      },
+      "f1": {
+        "long": {
+          "type": "long",
+          "metadata_field": false,
+          "searchable": true,
+          "aggregatable": true,
+          "inference": false
+        }
+      },
+      "_index_mode": {
+        "_index_mode": {
+          "type": "_index_mode",
+          "metadata_field": true,
+          "searchable": true,
+          "aggregatable": true,
+          "inference": false
+        }
+      },
+      "f2": {
+        "long": {
+          "type": "long",
+          "metadata_field": false,
+          "searchable": true,
+          "aggregatable": true,
+          "inference": false
+        }
+      },
+      "_tier": {
+        "keyword": {
+          "type": "keyword",
+          "metadata_field": true,
+          "searchable": true,
+          "aggregatable": true,
+          "inference": false
+        }
+      },
+      "_ignored": {
+        "_ignored": {
+          "type": "_ignored",
+          "metadata_field": true,
+          "searchable": true,
+          "aggregatable": true,
+          "inference": false
+        }
+      },
+      "_seq_no": {
+        "_seq_no": {
+          "type": "_seq_no",
+          "metadata_field": true,
+          "searchable": true,
+          "aggregatable": true,
+          "inference": false
+        }
+      },
+      "@timestamp": {
+        "date": {
+          "type": "date",
+          "metadata_field": false,
+          "searchable": true,
+          "aggregatable": true,
+          "inference": false
+        }
+      },
+      "_nested_path": {
+        "_nested_path": {
+          "type": "_nested_path",
+          "metadata_field": true,
+          "searchable": true,
+          "aggregatable": false,
+          "inference": false
+        }
+      },
+      "_data_stream_timestamp": {
+        "_data_stream_timestamp": {
+          "type": "_data_stream_timestamp",
+          "metadata_field": true,
+          "searchable": false,
+          "aggregatable": false,
+          "inference": false
+        }
+      },
+      "_field_names": {
+        "_field_names": {
+          "type": "_field_names",
+          "metadata_field": true,
+          "searchable": true,
+          "aggregatable": false,
+          "inference": false
+        }
+      },
+      "_source": {
+        "_source": {
+          "type": "_source",
+          "metadata_field": true,
+          "searchable": false,
+          "aggregatable": false,
+          "inference": false
+        }
+      },
+      "_id": {
+        "_id": {
+          "type": "_id",
+          "metadata_field": true,
+          "searchable": true,
+          "aggregatable": false,
+          "inference": false
+        }
+      },
+      "_version": {
+        "_version": {
+          "type": "_version",
+          "metadata_field": true,
+          "searchable": false,
+          "aggregatable": true,
+          "inference": false
+        }
+      }
+    }
+  }
+]
