@@ -55,3 +55,5 @@ security/architecture/03-network-boundary.md	d0fed1dec8703a199c9ebd9eb24ce309d17
 security/architecture/04-outage-policy.md	fa5718ecf129bd80c454707d3c14aa84eb29b7d8b56fdcc04a81fdc1f94f8915	1ef5fd81b8119d756c78358f6da8c7a881c57505222359b2fb738eff67e1336e	batch150-review.md	E	E	E	E	E	E	E	E	E	E	E
 security/architecture/05-intervene.md	7f557c5e378010ab8f0c915e4ff6fa2be5a31043ade9207569094334f94951fd	12291ada29aa01d0930affc56c9fdbf11a9a601a908eaffabf1f1e5b6583a371	batch160-review.md	E	E	E	E	E	E	E	E	E	E	E
 security/architecture/06-restore-test.md	465667c40199b886cabbd08ed6a2676c92693fcb3aae1bf5d1f58b82dc8e865e	ce7c6cf6efcfb8b2c7d8184964decbfa4e53056ac96ad85f7a4d524902b949e4	batch160-review.md	E	E	E	E	E	E	E	E	E	E	E
+security/agents/01-agent-scope.md	b6d360b73e98305203f23e8982f5f232aae533174b257014ba0b7e4b15081818	2de9b25ecdd8e43dfb666dfde526e56520732ff116a8f833315c9bd589f1af71	batch161-review.md	E	E	E	E	E	E	E	E	E	E	E
+security/agents/02-document-boundary.md	3b9ada54e63399cbc3c36990816a751151cddc661b480d45910e457501f70350	91d3a74a713e2c86839de11b81eaf4f9f6c23a7df6dd27aa22b06b753b856b1f	batch161-review.md	E	E	E	E	E	E	E	E	E	E	E

@@ -727,3 +727,5 @@ ingest/01-choose-collector.md	C12,C13,C26	E	batch158-review.md · 원본으로 �
 ingest/06-flow-dashboard.md	C12,C13,C26	E	batch159-review.md · 송신 시점의 성공 ID와 같은 구간의 저장 ID, 나중에 확인한 ID를 나눠 비교했다.
 security/architecture/05-intervene.md	C25,C26,C29,C33,C39,C40,C41	E	batch160-review.md · 기본 규칙과 경계 사례, 지급 번호별 중단 적용과 최종 원장을 대조했다. 경보 직후 확인과 실적 보고를 분리해 두 언어에서 다시 읽었다.
 security/architecture/06-restore-test.md	C25,C26,C29,C33,C39,C40,C41	E	batch160-review.md · 마감 내역과 잔액, 시험용 파일과 전환 후보를 구분했다. 같은 잔액에서 거래 금액이나 번호가 달라지는 두 반례와 재개 승인 범위를 확인했다.
+security/agents/01-agent-scope.md	C25,C26,C29,C33,C39,C40,C41	E	batch161-review.md · 직원 권한과 위임한 범위를 구분했다. 기한 만료와 고객 불일치, 위임서 미확인 및 수신처를 사용할 수 없는 경우를 대조했다.
+security/agents/02-document-boundary.md	C25,C26,C29,C33,C39,C40,C41	E	batch161-review.md · 문서의 출처와 별도 지시, 도구, 수신처를 대조했다. 출처와 도구 규칙이 각각 여섯 건을 허용해도 거절 대상은 다르다.

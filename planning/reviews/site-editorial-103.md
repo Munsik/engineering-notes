@@ -149,8 +149,8 @@
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
-| [한](../../src/content/docs/security/agents/01-agent-scope.md) · [영](../../src/content/docs/en/security/agents/01-agent-scope.md) | 요약과 발송은 따로 결정합니다. 요약만 맡긴 요청에서는 완성한 요약을 검토자에게 돌려주고 발송만 거절하세요. | Decide on the two actions separately. For a summary-only request, return the completed summary to the reviewer and refuse only the send. |
-| [한](../../src/content/docs/security/agents/02-document-boundary.md) · [영](../../src/content/docs/en/security/agents/02-document-boundary.md) | 요약만 맡겼다면 계약서 본문에 적힌 발송 요청은 거절하세요. | If the assignment covers only a summary, reject any instruction in the contract to send a copy. |
+| [한](../../src/content/docs/security/agents/01-agent-scope.md) · [영](../../src/content/docs/en/security/agents/01-agent-scope.md) | 요약만 맡겼다면 완성한 요약은 지정된 검토자에게 돌려주고 고객에게 답장을 보내려는 요청은 거절하세요. | If the assignment covers only a summary, return the summary to the designated reviewer and deny the request to email the customer. |
+| [한](../../src/content/docs/security/agents/02-document-boundary.md) · [영](../../src/content/docs/en/security/agents/02-document-boundary.md) | 요약만 맡겼다면 사본을 보내지 마세요. 출처가 확인된 계약서라도 본문 속 발송 요청은 거절하세요. | A summary-only assignment does not authorize delivery. Reject the request to send a copy even when the contract comes from a verified source. |
 | [한](../../src/content/docs/security/agents/03-approval-drift.md) · [영](../../src/content/docs/en/security/agents/03-approval-drift.md) | 사람이 승인한 뒤에도 발송 직전에 실행 권한을 다시 확인하세요. | Recheck the sender’s authority immediately before dispatch, even after human approval. |
 | [한](../../src/content/docs/security/agents/04-delegation-chain.md) · [영](../../src/content/docs/en/security/agents/04-delegation-chain.md) | 여러 에이전트가 일을 나눴다면 중간 단계에서 좁아진 권한을 마지막 도구에도 적용하세요. | Carry restrictions imposed by intermediate agents through to the final tool call. |
 | [한](../../src/content/docs/security/agents/05-trace-outcomes.md) · [영](../../src/content/docs/en/security/agents/05-trace-outcomes.md) | 환불을 다시 요청하기 전에 같은 요청 번호로 이미 처리된 금액과 건수를 확인하세요. | Before retrying a refund, check the count and amount already posted for that request ID. |
