@@ -1,7 +1,7 @@
 ---
 title: "When should you block an action and when should you investigate?"
 description: "Check the payment ledger and the stop record. Identify which payments you can still stop and which have settled and need a recovery review."
-translatedFrom: 2dbd2032c1dab1f4768176a0e17ede6132f0d34f
+translatedFrom: f0ae9dcd2404ef2803bd455e760f86e008f9de44
 head:
   - tag: script
     attrs:
@@ -78,10 +78,11 @@ Both P1 and P2 had stop requests at time 10. The stop on P1 took effect at 12, p
 
 The six payments marked for a stop in advance were P1, P2, P4, P7, P8 and P9. The alert rule also stopped six payments. Only P1, P7 and P9 matched the target list. The other three were legitimate.
 
-| Policy | Stops in the ledger | Missed stops | Valid payments stopped |
-| --- | --- | --- | --- |
-| Alert only | 6 | P2, P4, P8 | P5, P6, P10 |
-| Check stage, then violation | 4 | P2, P8 | None |
+| Outcome | Alert only | Stage, then violation |
+| --- | --- | --- |
+| Stops in the ledger | 6 | 4 |
+| Missed stops | P2, P4, P8 | P2, P8 |
+| Valid payments stopped | P5, P6, P10 | None |
 
 Consider the two payments that followed the settled transfer P3. Using alerts alone let the confirmed violation P4 settle and stopped the valid payment P5. P4 had no recovery review marker either. Checking the stage and evidence stopped only P4 of the two.
 
@@ -92,13 +93,13 @@ In P7 and P8, only the order of events at time 12 changed. The stop came first i
 <aside id="key-takeaway" data-next="Use the payment ID to verify when the stop took effect and how the payment ended." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before counting a payment as blocked, match its ID to the ledger and the stop record.**
+**When a payment alert arrives, check the ledger first. Look up the payment ID to see whether you can still stop the transfer.**
 
-When a violation is confirmed and the payment can still be stopped, ask the authorized operator to stop it immediately. Check the request time, effective time and final status.
+If the payment is pending and you have confirmed a violation, ask the authorized operator to stop it immediately. If evidence is missing, hold the payment until you can verify its status and authorization.
 
-P2 settled after the request but before the stop could take effect. Count a stop only if the ledger shows it took effect. For a settled payment, confirm that the recovery team received the case and check the outcome of any follow-up payments.
+Count a payment as blocked only when the stop record for that ID shows when the stop took effect and the ledger confirms that the payment did not settle. P1 met both conditions. P2 settled before the stop took effect, so the request alone did not count.
 
-If the payment is pending and the violation is uncertain, keep it on hold. Recover the evidence, recheck the current stage and authorization, and release the hold only for a legitimate payment.
+For settled payments, confirm that the recovery team received the case. Check each follow-up payment separately.
 
 </aside>
 
