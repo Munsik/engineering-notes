@@ -302,7 +302,9 @@ FROM lab-logs
   BY service.name
 ```
 
-[기존 D](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_d.json)에 남은 표본은 `auth` 한 그룹입니다. 12월 27일에는 위 예시의 상대 시각을 C와 같은 고정 구간으로 바꿔 전체 85건의 ID를 확인했습니다. `CASE`와 `SUM` 조합, 집계별 `WHERE`, 원래 조합으로 돌아간 뒤의 값이 모두 같았습니다. 전체·오류·경고 순서로 `auth`는 2·0·0건, `cart`는 38·37·1건, `payment`는 45·44·1건입니다.
+[기존 D](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_d.json)에서는 9.5.7에서 두 식을 회차마다 각각 10번 실행했습니다. 서버 처리 시간(`took`)의 회차별 중앙값은 `CASE`와 `SUM` 조합이 193 / 121ms, 집계별 `WHERE`가 111.5 / 84ms였습니다. 저장한 표본은 `auth` 한 그룹뿐입니다. 두 식 모두 전체 125,099건, 오류 7,589건, 경고 15,078건을 셌습니다. 시간 차이만으로 다른 그룹의 결과까지 같았는지는 알 수 없습니다.
+
+12월 27일에는 위 예시의 상대 시각을 C와 같은 고정 구간으로 바꿔 전체 85건의 ID를 확인했습니다. `CASE`와 `SUM` 조합, 집계별 `WHERE`, 원래 조합으로 돌아간 뒤의 값이 모두 같았습니다. 전체·오류·경고 순서로 `auth`는 2·0·0건, `cart`는 38·37·1건, `payment`는 45·44·1건입니다.
 
 [9.6.0 trial 단일 노드 두 회차](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation)에서는 500, 503, 200과 코드가 없는 문서 한 건을 넣었습니다. 그룹 없이 500 이상을 세자 두 식 모두 2건이었습니다. 200만 남기거나 코드 없는 문서만 남기면 두 식 모두 0이었습니다. 404만 남겨 입력이 비면 `SUM(CASE(...))`은 `null`, 조건부 `COUNT(*)`는 0이었습니다.
 
@@ -310,7 +312,9 @@ FROM lab-logs
 
 ### DISSECT 대 GROK
 
-[기존 G](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_g.json)에서는 상태가 있는 행 수만 비교했고 필드를 읽는 시간과 파싱 시간을 분리하지 않았습니다. 12월 27일에는 같은 시간 구간에 별도의 `payment` 로그 네 건을 넣었습니다. `DISSECT`와 `GROK` 모두 두 메시지에서 메서드·경로·상태·소요 시간(ms)·사용자를 각각 `GET /p 200 31 uma`, `POST /cart 503 7 jin`으로 읽었습니다.
+[기존 G](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_g.json)에서는 9.5.7에서 파서별로 회차당 8번 실행했습니다. `took`의 회차별 중앙값은 `DISSECT`가 1,764 / 1,714.5ms, `GROK`이 1,891.5 / 2,141ms였습니다. 필드를 읽는 시간도 포함합니다. 저장한 집계에서 상태 값이 있는 행은 모두 12,536건이었습니다. 추출한 값이 같은지는 이 건수로 알 수 없습니다.
+
+12월 27일에는 같은 시간 구간에 별도의 `payment` 로그 네 건을 넣었습니다. `DISSECT`와 `GROK` 모두 두 메시지에서 메서드·경로·상태·소요 시간(ms)·사용자를 각각 `GET /p 200 31 uma`, `POST /cart 503 7 jin`으로 읽었습니다.
 
 첫 메시지의 상태만 `BAD`로 바꾸면 `DISSECT`는 문자열을 그대로 읽지만 상태에 숫자를 요구한 `GROK`은 다섯 값이 모두 `null`이었습니다. 형식 밖의 네 번째 메시지는 두 패턴 모두 다섯 값이 `null`이었습니다. `DISSECT`, `GROK`, `DISSECT` 순으로 상태가 있는 행은 3·2·3건입니다. 필요한 형식과 값부터 확인하세요.
 
