@@ -1,7 +1,7 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: 5781594611315663f19ab608b754abe36a7dcfb4
+translatedFrom: 78c2fd4262d9ec85401b6cff86407e10033a1872
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -277,7 +277,7 @@ Hold the cutover if you mistakenly wrote paid at revision 3 and the cancellation
 
 All four orders-only snapshots in the isolated tests succeeded even though the required intake records were missing. After restoring orders, replaying just the missing payment brought the count back in line but left a canceled order on the list of paid orders.
 
-Before the recovery deadline, the change owner must confirm that the latest status of each order on the previous version matches the closing ledger and that the business query succeeds. If either check is incomplete, postpone cutover and repeat the test.
+If the business query fails, postpone cutover even when the order count matches. Before the recovery deadline, the change owner must verify two things on the previous version. Proceed only if the latest status of every order matches the closing ledger and the business query succeeds.
 
 </aside>
 
