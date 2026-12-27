@@ -19,7 +19,7 @@ Elasticsearch와 Kibana 9.x의 실시간 이상 탐지 job과 Kibana Classic Ale
 
 [경보 설정 문서](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)는 Stack과 Serverless의 Elasticsearch, Observability, Security 프로젝트를 다룹니다. [Elastic의 기능 표시 기준](https://www.elastic.co/docs/get-started/versioning-availability)에서 별도 단계 표시가 없으면 정식 출시(GA)로 봅니다. Serverless에서는 프로젝트별 요금제를 확인하세요. [Observability](https://www.elastic.co/docs/solutions/observability/observability-serverless-feature-tiers)는 Complete에서, [Security](https://www.elastic.co/docs/solutions/security/security-serverless-feature-tiers)는 Security Analytics Essentials와 Complete에서 머신 러닝을 제공합니다. 이 표만으로 아래 두 규칙의 설정 화면과 동작까지 확인할 수는 없습니다.
 
-규칙 실행 사례는 [Elastic Cloud Hosted 9.6.0 실습](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested)과 로컬 9.6.0 합성 데이터 재생 기록에서 가져왔습니다. 2026년 12월 26일에는 서로 독립인 로컬 9.6.0 환경 두 곳에서 같은 입력과 조작 시각으로 두 실습을 [반복](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested/rerun-local)했습니다.
+규칙 실행 사례는 [Elastic Cloud Hosted 9.6.0 실습](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested)과 로컬 9.6.0 합성 데이터 재생 기록에서 가져왔습니다. 2026년 12월 26일에는 서로 독립인 로컬 9.6.0 환경 두 곳에서 같은 입력과 조작 시각으로 두 실습을 [반복](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local)했습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -197,7 +197,7 @@ Kibana의 Stack Management → Rules에서 [두 가지 규칙](https://www.elast
 - 재정규화로 08:00 버킷의 점수가 53.1에서 35.7로 떨어졌을 때 `event.ingested`는 그대로였습니다. 변경된 점수는 기준 50보다 낮아서, 새 경보가 없었다는 사실만으로 재평가 여부를 알 수 없습니다.
 - rule1도 몇 분간 실패한 뒤 처음 성공한 11:24:44에 08:00 버킷으로 경보를 열었습니다.
 
-12월 26일 [로컬 반복](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested/rerun-local) 두 회차에서도 네 동작이 같았습니다. 버킷 경계가 달라 시각과 점수는 다릅니다. spike2의 확정 결과가 기록된 뒤 rule1은 13.8초와 14.2초 뒤에 경보를 열었습니다. 확정 전 약 4분 동안 같은 버킷의 임시 결과(55.9점)가 1분마다 다시 기록됐고 그때마다 `event.ingested`도 바뀌었습니다. 임시 결과를 제외한 rule1과 rule2는 그동안 네 번 실행했지만 경보를 열지 않았습니다. 재정규화로 점수가 바뀐 확정 결과 8개와 9개에서는 `event.ingested`가 바뀌지 않았습니다.
+12월 26일 [로컬 반복](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local) 두 회차에서도 네 동작이 같았습니다. 버킷 경계가 달라 시각과 점수는 다릅니다. spike2의 확정 결과가 기록된 뒤 rule1은 13.8초와 14.2초 뒤에 경보를 열었습니다. 확정 전 약 4분 동안 같은 버킷의 임시 결과(55.9점)가 1분마다 다시 기록됐고 그때마다 `event.ingested`도 바뀌었습니다. 임시 결과를 제외한 rule1과 rule2는 그동안 네 번 실행했지만 경보를 열지 않았습니다. 재정규화로 점수가 바뀐 확정 결과 8개와 9개에서는 `event.ingested`가 바뀌지 않았습니다.
 
 `recovered`는 해당 경보의 상태입니다. 서비스가 복구됐는지는 장애가 발생한 경로에서 요청이 다시 성공했는지 확인하세요.
 
@@ -342,7 +342,7 @@ job이 `failed` 상태라면 job ID, 노드, 실패 시각과 메시지를 기�
 
 표의 시간은 job별 첫 `event.ingested`부터 해당 규칙의 첫 `new-instance`까지입니다. 실행 성공은 조건 일치와 다릅니다. 이 기록에는 각 실행이 읽은 버킷 목록이 없습니다. 첫 이상부터 대응해야 한다면 1회 조건으로 경보량을 먼저 시험하세요. 과거 입력을 한꺼번에 분석했고 규칙에 통지 작업을 설정하지 않았으므로 실제 장애부터 알림 수신까지 걸리는 시간은 별도 확인이 필요합니다.
 
-12월 26일 새 로컬 환경 두 곳에서 같은 입력과 규칙으로 [반복](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested/rerun-local)했을 때도 세 버킷이 기준을 넘었습니다. 연속 1회 조건은 41~45초 뒤 경보를 열었고 2회 조건은 두 회차 모두 경보가 없었습니다.
+새 로컬 환경 두 곳에서(2026-12-26) 같은 입력과 규칙으로 [반복](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local)했을 때도 세 버킷이 기준을 넘었습니다. 연속 1회 조건은 41~45초 뒤 경보를 열었고 2회 조건은 두 회차 모두 경보가 없었습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/timing.json)
 
