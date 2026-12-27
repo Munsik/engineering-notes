@@ -36,6 +36,11 @@ async function exercise(browser,width,lang) {
       for(const [k,r] of Object.entries(raw)){
         await picker.selectOption(k);
         const data=conf.rows[k];
+        if(n==='21'){
+          const caption=k+' · '+(lang==='ko'?'전송':'Transfer');
+          assert.equal(await picker.locator('option:checked').textContent(),caption);
+          assert.equal(await box.locator('tbody tr').nth(Object.keys(raw).indexOf(k)).locator('td').first().textContent(),caption);
+        }
         if(n==='36'){
           const parts=data.display.split(' · ');
           const caption=k+' · '+parts[0]+' · '+parts.at(-1);

@@ -35,6 +35,40 @@ const caseLabels={
       "Control tests"
     ]
   ],
+  "21": [
+    [
+      "업무 화면",
+      "Application screen"
+    ],
+    [
+      "예약 전송",
+      "Scheduled transfer"
+    ],
+    [
+      "구형 연동",
+      "Legacy integration"
+    ],
+    [
+      "신규 연동",
+      "New integration"
+    ],
+    [
+      "장애 중 재시도",
+      "Retry during outage"
+    ],
+    [
+      "전송 형식 확인",
+      "Format review"
+    ],
+    [
+      "둘째 장치 점검",
+      "Second device check"
+    ],
+    [
+      "기록 복구 뒤 확인",
+      "Check after recovery"
+    ]
+  ],
   "28": [
     [
       "경보 대조",
