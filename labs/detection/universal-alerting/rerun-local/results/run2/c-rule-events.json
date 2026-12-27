@@ -1,0 +1,242 @@
+[
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-27T05:05:00.937649166Z",
+  "data": {
+   "severity": "high",
+   "docs": 4,
+   "service.name": "west",
+   "p95_latency_ms": 3039.6
+  },
+  "group_hash": "6d841bf02ff37828482356774037c57f8fdce6094d7cbb2b88eb3b5bb37df68c",
+  "alert": {
+   "id": "133347b2-6a65-5dc4-b141-44a237d76b39",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-27T05:05:00.871Z",
+  "rule": {
+   "id": "notes-96-pc-label",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-27T05:05:00.953098666Z",
+  "data": {
+   "severity": "high",
+   "docs": 4,
+   "service.name": "west",
+   "p95_latency_ms": 3039.6
+  },
+  "group_hash": "6d841bf02ff37828482356774037c57f8fdce6094d7cbb2b88eb3b5bb37df68c",
+  "alert": {
+   "id": "f090dbfe-165c-5e5a-bad0-424c9801ece1",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-27T05:05:00.871Z",
+  "rule": {
+   "id": "notes-96-pc-route",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-27T05:06:00.972702694Z",
+  "data": {
+   "severity": "high",
+   "docs": 10,
+   "service.name": "west",
+   "p95_latency_ms": 3061.25
+  },
+  "group_hash": "6d841bf02ff37828482356774037c57f8fdce6094d7cbb2b88eb3b5bb37df68c",
+  "alert": {
+   "id": "133347b2-6a65-5dc4-b141-44a237d76b39",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-27T05:06:00.893Z",
+  "rule": {
+   "id": "notes-96-pc-label",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-27T05:06:00.972126486Z",
+  "data": {
+   "severity": "high",
+   "docs": 10,
+   "service.name": "west",
+   "p95_latency_ms": 3061.25
+  },
+  "group_hash": "6d841bf02ff37828482356774037c57f8fdce6094d7cbb2b88eb3b5bb37df68c",
+  "alert": {
+   "id": "f090dbfe-165c-5e5a-bad0-424c9801ece1",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-27T05:06:00.893Z",
+  "rule": {
+   "id": "notes-96-pc-route",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-27T05:07:00.969001556Z",
+  "data": {
+   "severity": "high",
+   "docs": 12,
+   "service.name": "west",
+   "p95_latency_ms": 3047.85
+  },
+  "group_hash": "6d841bf02ff37828482356774037c57f8fdce6094d7cbb2b88eb3b5bb37df68c",
+  "alert": {
+   "id": "f090dbfe-165c-5e5a-bad0-424c9801ece1",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-27T05:07:00.906Z",
+  "rule": {
+   "id": "notes-96-pc-route",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-27T05:07:00.973073806Z",
+  "data": {
+   "severity": "high",
+   "docs": 12,
+   "service.name": "west",
+   "p95_latency_ms": 3047.85
+  },
+  "group_hash": "6d841bf02ff37828482356774037c57f8fdce6094d7cbb2b88eb3b5bb37df68c",
+  "alert": {
+   "id": "133347b2-6a65-5dc4-b141-44a237d76b39",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-27T05:07:00.906Z",
+  "rule": {
+   "id": "notes-96-pc-label",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-27T05:08:01.005273210Z",
+  "data": {
+   "severity": "high",
+   "docs": 12,
+   "service.name": "west",
+   "p95_latency_ms": 3067.75
+  },
+  "group_hash": "6d841bf02ff37828482356774037c57f8fdce6094d7cbb2b88eb3b5bb37df68c",
+  "alert": {
+   "id": "133347b2-6a65-5dc4-b141-44a237d76b39",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-27T05:08:00.926Z",
+  "rule": {
+   "id": "notes-96-pc-label",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-27T05:08:01.005027168Z",
+  "data": {
+   "severity": "high",
+   "docs": 12,
+   "service.name": "west",
+   "p95_latency_ms": 3067.75
+  },
+  "group_hash": "6d841bf02ff37828482356774037c57f8fdce6094d7cbb2b88eb3b5bb37df68c",
+  "alert": {
+   "id": "f090dbfe-165c-5e5a-bad0-424c9801ece1",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-27T05:08:00.926Z",
+  "rule": {
+   "id": "notes-96-pc-route",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-27T05:09:01.001008572Z",
+  "data": {
+   "severity": "high",
+   "docs": 12,
+   "service.name": "west",
+   "p95_latency_ms": 3068.3
+  },
+  "group_hash": "6d841bf02ff37828482356774037c57f8fdce6094d7cbb2b88eb3b5bb37df68c",
+  "alert": {
+   "id": "f090dbfe-165c-5e5a-bad0-424c9801ece1",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-27T05:09:00.940Z",
+  "rule": {
+   "id": "notes-96-pc-route",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ },
+ {
+  "severity": "high",
+  "@timestamp": "2026-12-27T05:09:01.006144280Z",
+  "data": {
+   "severity": "high",
+   "docs": 12,
+   "service.name": "west",
+   "p95_latency_ms": 3068.3
+  },
+  "group_hash": "6d841bf02ff37828482356774037c57f8fdce6094d7cbb2b88eb3b5bb37df68c",
+  "alert": {
+   "id": "133347b2-6a65-5dc4-b141-44a237d76b39",
+   "status": "active"
+  },
+  "scheduled_timestamp": "2026-12-27T05:09:00.940Z",
+  "rule": {
+   "id": "notes-96-pc-label",
+   "version": 1
+  },
+  "source": "internal",
+  "type": "alert",
+  "space_id": "default",
+  "status": "breached"
+ }
+]

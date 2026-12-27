@@ -1,0 +1,46 @@
+{
+ "status": 400,
+ "dropped": [],
+ "body": {
+  "kind": "signal",
+  "metadata": {
+   "name": "notes-96 b SIG",
+   "tags": [
+    "notes-96"
+   ],
+   "routing_tags": [
+    "notes-96-b"
+   ]
+  },
+  "time_field": "@timestamp",
+  "schedule": {
+   "every": "1m",
+   "lookback": "2m"
+  },
+  "query": {
+   "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+   "breach": {
+    "segment": "WHERE p95_latency_ms > 2000"
+   }
+  },
+  "grouping": {
+   "fields": [
+    "service.name"
+   ]
+  },
+  "state_transition": {
+   "pending": {
+    "count": 0
+   },
+   "recovering": {
+    "count": 0
+   }
+  },
+  "recovery": {
+   "strategy": "no_breach"
+  },
+  "no_data": {
+   "strategy": "ignore"
+  }
+ }
+}

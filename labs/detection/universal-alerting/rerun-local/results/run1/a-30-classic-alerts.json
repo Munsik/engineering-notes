@@ -1,0 +1,206 @@
+[
+ {
+  "kibana.alert.url": "/app/r?l=DISCOVER_APP_LOCATOR&v=9.6.0&lz=N4IgLglgtgpgSgQwHYHMYgFygGYCcD2UmIATAAwkBsAtAIwnUkDsAKmQMwZlMb0B07AKwkAWiAA04fMXJU6DZm05kAnLxIDhYgL6SAjgFcYuAJ6ZQMAM56ANsQBicAPIBZAARJ8YK9RU0DCNQ2CGBuAD5uAMosAIIskW4ADiqCAPrB3kgAxiapUJZuALxuAAoAonAAwmUAciwAkgAyZQAUGTDZufnibikAlG4AQgCabpbGAG4QWTB8SAiw4W4A6gASFWVJKekhHTl5BQB8buRkZCC6IBCWMTbGYHBWBjZglphguEbaQA",
+  "kibana.alert.reason": "Document count is 0 in the last 2m for checkout. Alert when greater than 0.",
+  "kibana.alert.title": "rule 'notes-96 classic esql latency' recovered",
+  "kibana.alert.evaluation.conditions": "Query did NOT match documents for group \"checkout\"",
+  "kibana.alert.evaluation.value": "0",
+  "kibana.alert.evaluation.threshold": 0,
+  "kibana.alert.grouping": {
+   "service": {
+    "name": "checkout"
+   }
+  },
+  "service.name": [
+   "checkout"
+  ],
+  "kibana.alert.rule.category": "Elasticsearch query",
+  "kibana.alert.rule.consumer": "stackAlerts",
+  "kibana.alert.rule.execution.uuid": "5bf8a606-c38e-44de-83ff-312384dc99ab",
+  "kibana.alert.rule.name": "notes-96 classic esql latency",
+  "kibana.alert.rule.parameters": {
+   "searchType": "esqlQuery",
+   "esqlQuery": {
+    "esql": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+   },
+   "timeField": "@timestamp",
+   "timeWindowSize": 2,
+   "timeWindowUnit": "m",
+   "threshold": [
+    0
+   ],
+   "thresholdComparator": ">",
+   "size": 100,
+   "groupBy": "row",
+   "excludeHitsFromPreviousRun": true,
+   "aggType": "count"
+  },
+  "kibana.alert.rule.producer": "stackAlerts",
+  "kibana.alert.rule.revision": 0,
+  "kibana.alert.rule.rule_type_id": ".es-query",
+  "kibana.alert.rule.tags": [
+   "notes-96"
+  ],
+  "kibana.alert.rule.uuid": "notes-96-classic-esql",
+  "kibana.space_ids": [
+   "default"
+  ],
+  "@timestamp": "2026-12-27T03:21:12.513Z",
+  "event.kind": "signal",
+  "kibana.alert.rule.execution.timestamp": "2026-12-27T03:21:12.513Z",
+  "kibana.alert.action_group": "recovered",
+  "kibana.alert.flapping": false,
+  "kibana.alert.flapping_history": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "kibana.alert.instance.id": "checkout",
+  "kibana.alert.maintenance_window_ids": [],
+  "kibana.alert.maintenance_window_names": [],
+  "kibana.alert.consecutive_matches": 0,
+  "kibana.alert.pending_recovered_count": 0,
+  "kibana.alert.muted": false,
+  "kibana.alert.snoozed": false,
+  "kibana.alert.status": "recovered",
+  "kibana.alert.tracked": true,
+  "kibana.alert.uuid": "26719c26-d5e2-409e-a69b-f26ac8d50e44",
+  "kibana.alert.workflow_status": "open",
+  "kibana.alert.duration.us": 662668000,
+  "kibana.alert.start": "2026-12-27T02:58:09.649Z",
+  "kibana.alert.time_range": {
+   "gte": "2026-12-27T02:58:09.649Z",
+   "lte": "2026-12-27T03:09:12.317Z"
+  },
+  "kibana.version": "9.6.0",
+  "tags": [
+   "notes-96"
+  ],
+  "kibana.alert.state": {
+   "dateStart": "2026-12-27T03:06:12.325Z",
+   "dateEnd": "2026-12-27T03:08:12.325Z"
+  },
+  "event.action": "close",
+  "kibana.alert.previous_action_group": "recovered",
+  "kibana.alert.end": "2026-12-27T03:09:12.317Z"
+ },
+ {
+  "kibana.alert.url": "/app/r?l=DISCOVER_APP_LOCATOR&v=9.6.0&lz=N4IgLglgtgpgSgQwHYHMYgFygGYCcD2UmIATAAwkBsAtAIwnUkDsAKmQMwZkAsG9AdOzJkAWiAA04fMXJU6DZm05lKfEoOFiAvpICOAVxi4AnplAwAzroA2xAGJwA8gFkABEnxhL1AJw19CNTWCGCuAD6uAMosAIIska4ADj4ArAD6wV5IAMbGaVAWrgC8rgAKAKJwAMLlAHIsAJIAMuUAFJkwOXkF4q6pAJSuAEIAmq4WRgBuENkw%2FEgIsOGuAOoAEpXlSakZIZ25%2BYUAfK7kwiA6IBAWMdZGYHCW%2BtZgFphguIZaQA",
+  "kibana.alert.reason": "Document count is 0 in the last 2m for inventory. Alert when greater than 0.",
+  "kibana.alert.title": "rule 'notes-96 classic esql latency' recovered",
+  "kibana.alert.evaluation.conditions": "Query did NOT match documents for group \"inventory\"",
+  "kibana.alert.evaluation.value": "0",
+  "kibana.alert.evaluation.threshold": 0,
+  "kibana.alert.grouping": {
+   "service": {
+    "name": "inventory"
+   }
+  },
+  "service.name": [
+   "inventory"
+  ],
+  "kibana.alert.rule.category": "Elasticsearch query",
+  "kibana.alert.rule.consumer": "stackAlerts",
+  "kibana.alert.rule.execution.uuid": "d61710cc-b8c9-44a8-ade9-bd061684422c",
+  "kibana.alert.rule.name": "notes-96 classic esql latency",
+  "kibana.alert.rule.parameters": {
+   "searchType": "esqlQuery",
+   "esqlQuery": {
+    "esql": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+   },
+   "timeField": "@timestamp",
+   "timeWindowSize": 2,
+   "timeWindowUnit": "m",
+   "threshold": [
+    0
+   ],
+   "thresholdComparator": ">",
+   "size": 100,
+   "groupBy": "row",
+   "excludeHitsFromPreviousRun": true,
+   "aggType": "count"
+  },
+  "kibana.alert.rule.producer": "stackAlerts",
+  "kibana.alert.rule.revision": 0,
+  "kibana.alert.rule.rule_type_id": ".es-query",
+  "kibana.alert.rule.tags": [
+   "notes-96"
+  ],
+  "kibana.alert.rule.uuid": "notes-96-classic-esql",
+  "kibana.space_ids": [
+   "default"
+  ],
+  "@timestamp": "2026-12-27T03:21:12.513Z",
+  "event.kind": "signal",
+  "kibana.alert.rule.execution.timestamp": "2026-12-27T03:21:12.513Z",
+  "kibana.alert.action_group": "recovered",
+  "kibana.alert.flapping": false,
+  "kibana.alert.flapping_history": [
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "kibana.alert.instance.id": "inventory",
+  "kibana.alert.maintenance_window_ids": [],
+  "kibana.alert.maintenance_window_names": [],
+  "kibana.alert.consecutive_matches": 0,
+  "kibana.alert.pending_recovered_count": 0,
+  "kibana.alert.muted": false,
+  "kibana.alert.snoozed": false,
+  "kibana.alert.status": "recovered",
+  "kibana.alert.tracked": true,
+  "kibana.alert.uuid": "00116214-2feb-439d-9fbf-46be2147a365",
+  "kibana.alert.workflow_status": "open",
+  "kibana.alert.duration.us": 482620000,
+  "kibana.alert.start": "2026-12-27T02:58:09.649Z",
+  "kibana.alert.time_range": {
+   "gte": "2026-12-27T02:58:09.649Z",
+   "lte": "2026-12-27T03:06:12.269Z"
+  },
+  "kibana.version": "9.6.0",
+  "tags": [
+   "notes-96"
+  ],
+  "kibana.alert.state": {
+   "dateStart": "2026-12-27T03:03:12.307Z",
+   "dateEnd": "2026-12-27T03:05:12.307Z"
+  },
+  "event.action": "close",
+  "kibana.alert.previous_action_group": "recovered",
+  "kibana.alert.end": "2026-12-27T03:06:12.269Z"
+ }
+]

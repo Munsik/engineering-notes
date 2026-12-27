@@ -1,0 +1,92 @@
+{
+ "notes-96-pc-base": 201,
+ "notes-96-pc-both": 201,
+ "notes-96-pc-false": 201,
+ "notes-96-pc-true": 201,
+ "notes-96-pc-all": 201,
+ "empty_matcher": [
+  400,
+  {
+   "code": "BAD_REQUEST",
+   "error": "Bad Request",
+   "message": "[request body]: matcher: matcher must set at least one of `tags`, `expression`; omit `matcher` for a catch-all policy.",
+   "details": {
+    "source": "body",
+    "errors": {
+     "errors": [],
+     "properties": {
+      "matcher": {
+       "errors": [
+        "matcher must set at least one of `tags`, `expression`; omit `matcher` for a catch-all policy."
+       ]
+      }
+     }
+    }
+   }
+  }
+ ],
+ "interval_per_alert": [
+  400,
+  {
+   "code": "BAD_REQUEST",
+   "error": "Bad Request",
+   "message": "[request body]: throttle.strategy: Strategy \"time_interval\" is not valid for grouping mode \"per_alert\"",
+   "details": {
+    "source": "body",
+    "errors": {
+     "errors": [],
+     "properties": {
+      "throttle": {
+       "errors": [],
+       "properties": {
+        "strategy": {
+         "errors": [
+          "Strategy \"time_interval\" is not valid for grouping mode \"per_alert\""
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "interval_per_field": [
+  201,
+  {
+   "id": "notes-96-pc-int-per_field",
+   "name": "notes-96-pc-int-per_field",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-pc"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-none"
+    ]
+   },
+   "grouping": {
+    "mode": "per_field",
+    "fields": [
+     "data.service.name"
+    ]
+   },
+   "throttle": {
+    "strategy": "time_interval",
+    "interval": "3m"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T05:04:33.948Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T05:04:33.948Z"
+  }
+ ]
+}
