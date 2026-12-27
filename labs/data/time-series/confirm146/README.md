@@ -2,7 +2,7 @@
 
 [한국어](README.ko.md) · [Plan and withdrawal criteria](PLAN.md) · [Original program](../run.py) · [Earlier results](../results)
 
-The four isolated 9.5.5 nodes reproduced both the time bounds and the collision. A second value at the same series ID and timestamp returned 409. Only the first value (0.5) survived. With failure storage on, all four creates returned 201, but two went to the failure store and only two to the main stream. Look at individual item destinations before reporting a successful write.
+Both 9.5.5 Basic clusters reproduced the time bounds and the collision. A second value at the same series ID and timestamp returned 409. A search at that timestamp returned only the first value (0.5). With the failure store enabled, all four creates returned 201, but two went to the failure store and only two to the main stream. Look at individual item destinations before reporting a successful write.
 
 ## Results recorded December 27, 2026
 
@@ -23,9 +23,9 @@ Each node used one CPU and a 1 GiB heap. Basic and Trial each ran twice on fresh
 
 Run `python3 -B verify_capture.py` here to check the [saved responses](captures/manifest.json) offline. The [first verifier](verify.py) matched the stream by tag and path and stopped with `ValueError: too many values to unpack`. A stream has PUT, GET and DELETE at the same path. [The correction](verify_capture.py) validates the full sequence and selects GET for the two read decoders. It preserves the original capture, hypotheses and verifier. All checks passed on the retained inputs. The commands below are for a fresh capture in a separate directory.
 
-## Before capture
+## Before a new capture
 
-Place these files together in a new subdirectory of labs/data/time-series. Commit the plan and scripts before the first observation. Keep the parent inputs unchanged. Use Python 3.11+ with requests, a local Unix-socket Docker engine and the installed official image docker.elastic.co/elasticsearch/elasticsearch:9.5.5. A capture refuses to reuse its captures directory. For a repeat, copy just the protocol files, scripts and documentation into a new sibling directory.
+Copy the plan, Python files and documentation into a new subdirectory of `labs/data/time-series`. Leave the archived `captures` directory in place. Commit the plan and scripts before the first observation. Keep the parent inputs unchanged. Use Python 3.11+ with requests, a local Unix-socket Docker engine and the installed official image docker.elastic.co/elasticsearch/elasticsearch:9.5.5. A capture refuses to reuse its captures directory. For a repeat, copy just the protocol files, scripts and documentation into a new sibling directory.
 
 Allow roughly 4–10 minutes for four serial containers and another 20–120 seconds for local verification. Budget 40–150 MiB of compressed evidence, at least 1 GiB of free host space and 2 GiB of available Docker disk space beyond the installed image. The checks also require less than 85% unavailable space. These are planning estimates and safeguards, with no benchmark or cloud charge implied. The global D time window is finite. A cold or busy engine may need a fresh complete run.
 
