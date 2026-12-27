@@ -1,7 +1,7 @@
 ---
 title: "Reducing false positives in Elasticsearch anomaly detection"
 description: "Limit a maintenance exception to the approved host and time window. Check final records for order server incidents during maintenance and batch server incidents outside it."
-translatedFrom: 06f355130121762bb2f4319d17355296d302d640
+translatedFrom: ff56ac2544c090841af1fa95bf6caeb35c188d92
 sidebar:
   label: 05. Noise and exceptions
   order: 5
@@ -54,11 +54,9 @@ Each detector has its own custom rules, called job rules in Kibana. You can chan
 | `conditions` | Compares `applies_to` (`actual`, `typical`, `diff_from_typical`, `time`) with `gt`, `gte`, `lt` or `lte`. Multiple conditions are combined with AND. A rule needs at least one scope or condition. |
 | Function constraints | The [create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) limits `lat_long`, `metric`, `rare` and `freq_rare` to `time` conditions. The [rare functions reference](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) rules out all conditions for `rare` and `freq_rare`. Support for `time` on these two functions remains unverified. For these two functions, use scope alone. |
 
-In Kibana’s Anomalies table, open Actions → Configure job rules for a row. Would the condition in the screenshot match the selected anomaly?
+Compare the boundary value with the value from the interval you intend to exclude.
 
-![The Edit job rule screen, with Skip result and Skip model update checkboxes and the condition "WHEN actual IS LESS THAN 20".](../../../../../assets/ml-ad/job-rule.jpg)
-
-The selected anomaly has an `actual` value of 101 and a `typical` value of 1.17. The condition checks whether the actual value is below 20. Neither 101 nor exactly 20 qualifies for suppression. The screenshot shows the rule editor. It gives no evidence that anyone saved the rule or reran the analysis.
+For example, `actual lt 20` matches only values below 20. An actual value of 101 falls outside the rule even if the typical value is low. Exactly 20 also falls outside it. This example illustrates the operator.
 
 ### Comparing 15-minute buckets with and without a rule
 
@@ -79,7 +77,7 @@ With a [different local input for host h12](https://github.com/Munsik/engineerin
 
 On 2026-12-27 we tested the console input formula and the h12 input separately in [two local 9.6.0 Trial environments](https://github.com/Munsik/engineering-notes/tree/006509778ac489433ee2eb3b1d922268e236143b/labs/repeat-96/exceptions143), reversing job order in the second. In both environments, the console input produced 1 record scoring at least 75 before the rule and 2 afterward. The bucket scoring at least 90 moved from 18:00 to 18:15. For h12, final records fell from 4 to 0 in both environments.
 
-The test did not isolate the cause of the score changes. The input had no host field, so it cannot show whether another host's incident would still surface. The test did not measure alerts or notifications. [Key takeaway](#key-takeaway)
+These comparisons did not isolate the cause of the score changes. They did not separate the results by host, so they cannot establish whether another server’s incident would still surface. We did not measure alerts or notifications. [Key takeaway](#key-takeaway)
 
 ### Example rules by situation
 
@@ -125,7 +123,7 @@ Without a rule, each host produced one final record. Applying `skip_result` to a
 
 In a [separate test](https://github.com/Munsik/engineering-notes/tree/006509778ac489433ee2eb3b1d922268e236143b/labs/repeat-96/exceptions143) we scheduled batch maintenance and an order incident at 18:00 UTC on 2026-12-16, followed by a batch incident alone at 20:00. Unexpectedly, both environments also returned a record for the order server at 20:00 with a mean of 56.33 ms. Checking timestamps alone could make you think the job had recorded the batch incident.
 
-We moved the second incident to 21:00 and used two fresh nodes. Each job processed 4,032 samples per host, 8,064 in total. The table shows only final records that matched the host and bucket start of the three events in our ledger. Both runs agreed.
+We moved the second incident to 21:00 and [specified the events to check](https://github.com/Munsik/engineering-notes/blob/006509778ac489433ee2eb3b1d922268e236143b/labs/repeat-96/exceptions143/PLAN.md) before testing on two fresh nodes. Each job processed 4,032 samples per host, 8,064 in total. For [run 1](https://github.com/Munsik/engineering-notes/blob/006509778ac489433ee2eb3b1d922268e236143b/labs/repeat-96/exceptions143/follow1.jsonl) and [run 2](https://github.com/Munsik/engineering-notes/blob/006509778ac489433ee2eb3b1d922268e236143b/labs/repeat-96/exceptions143/follow2.jsonl), we matched final records to the three events by host and bucket start. The table shows the same results for both runs.
 
 | Exception | Batch maintenance at 18:00 | Order incident at 18:00 | Batch incident at 21:00 |
 | --- | --- | --- | --- |
@@ -134,11 +132,11 @@ We moved the second incident to 21:00 and used two fresh nodes. Each job process
 | Same condition, batch server only | Absent | Present | Absent |
 | Batch server only, from 18:00 up to but excluding 18:15 | Absent | Present | Present |
 
-With the last rule the order incident scored 97.34 and the batch incident scored 91.69. The unrounded scores differed by 0 between runs. We set the rule before starting each job. We did not test live rule changes or notification delivery.
+Before approving an exception, check both the other host during maintenance and the same host outside maintenance. Under the final rule, the order incident at 18:00 scored 97.34 and the batch incident at 21:00 scored 91.69. The unrounded scores agreed across runs. We configured rules before opening the jobs and did not test live changes or notification delivery.
 
 ### Checking filter lists when you clone a job
 
-In the [article 10 test](../10-operating-loop/#when-does-a-change-take-effect), both open jobs retained the previous two days of results for `h07` after a rule or filter list change. Neither job had a record for that host at 02:00 KST on November 30 after the change. The first bucket affected and the result at 02:15 remain unverified because the table omits them. Keep the original job and use separate test jobs to replay historical data.
+In the [article 10 test](../10-operating-loop/#when-does-a-change-take-effect), earlier records for `h07` remained after a filter or rule changed while the jobs were open. In [both local runs](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local), only the job without an exception had `h07` records at 02:00 and 02:15 KST on December 27. The first bucket affected by the change remains unknown. Keep the original job and use separate test jobs to replay historical data.
 
 [Multiple jobs can use the same filter](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-filter). Suppose you start with two test jobs that exempt only `batch`. Both hosts average 203.33 ms in the same 15-minute interval as above. Both jobs use `include` on `host` and apply `skip_result` to means above 120 ms. If someone accidentally [adds `orders` to the proposed list](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-filter) before replay, will the baseline rule also match the order server incident?
 
@@ -179,9 +177,7 @@ POST _ml/calendars/planned-maintenance/events
 
 Even when you add maintenance to the calendar for the [job group in article 09](../09-manufacturing-aiops/#planned-downtime-calendar), existing anomalies remain.
 
-In Kibana, manage Calendars, DST Calendars and Filter Lists under Machine Learning → Anomaly Detection → Settings.
-
-![The Anomaly Detection Settings screen, with the Calendars, DST Calendars and Filter Lists panels side by side.](../../../../../assets/ml-ad/settings.jpg)
+Record the jobs and dates covered by each calendar. For each filter, record its items and the jobs that use it.
 
 ## DST
 
@@ -204,13 +200,13 @@ Korea has no DST, so if you only look at data from Korea there is nothing to do.
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**When you exclude one spike on the batch server, check whether the job still detects anomalies on the order server during that same interval.**
+**Before excluding a single value, always check whether other anomalies in the same interval still appear in the final records.**
 
-Save the filter IDs and items for both test jobs first. Give the proposed rule its own list. If the shared list has already changed, restore the baseline job’s original items in a separate list. Defer the comparison if you cannot recover the original scope.
+First, save both jobs’ filter IDs and items. Give the proposed rule its own list. If the shared list has changed, restore the original list for the baseline. Replay identical input. For each job and detector, match the host and bucket start against the incident log and record scores and omissions.
 
-Replay the same input and compare final records with the incident log before, during and after maintenance. For each job and detector, match hosts and timestamps and record scores and misses. In the synthetic test, suppressing every 15-minute mean above 120 ms also hid the order incident. Limiting the rule to the batch server still hid a later batch incident. Adding the maintenance window preserved both incidents.
+In the test, suppressing all 15-minute averages above 120 ms hid the simultaneous order incident. Applying that condition only to the batch server from 18:00 up to but excluding 18:15 preserved both the 18:00 order incident and the 21:00 batch incident.
 
-Withdraw a rule that exempts the order server or misses an incident the baseline caught. Defer adoption if the baseline missed an incident or you couldn’t test one outside maintenance.
+Withdraw the change if it exempts the order server or loses an incident the baseline caught. Defer adoption if you cannot restore the original scope, the baseline missed an incident, or you could not test one outside maintenance.
 
 </aside>
 

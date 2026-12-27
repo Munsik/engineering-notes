@@ -1,7 +1,7 @@
 ---
 title: "Deploying Kibana dashboards from Git with CI/CD"
 description: "Deploy the reviewed definition to a test space and then to production. Check data view references in each environment and compare the deployed dashboard with Git."
-translatedFrom: 90dbd756a54d1a1dd628eb9b23d3c1be03764900
+translatedFrom: ff56ac2544c090841af1fa95bf6caeb35c188d92
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
@@ -28,7 +28,7 @@ Suppose a [GET](https://www.elastic.co/docs/api/kibana/operation/operation-get-d
 | [Dashboards API](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically) | Panels without a schema, such as Maps, and settings that fail validation may be missing. The [example](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/scripts/read-dashboard.sh) stops before replacing the file on a warning or empty response. A clean export stores `data` with sorted keys. |
 | [Saved objects](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects) | If you need unsupported panels, consider the [migration procedure](../05-kibana-objects/). Preserve the [NDJSON export](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export) unchanged. |
 
-![The dashboard JSON export shows the panel settings and offers copy and download options.](../../../../assets/change/dashboard-export-json.jpg)
+Check the exported `panels` against the live dashboard. If your team relies on both response size and visitor count, look for both metrics. Hold the PUT if either is missing.
 
 [Importing JSON through the Dashboards app](https://www.elastic.co/docs/explore-analyze/dashboards/import-dashboards) in Stack 9.6 requires the Dashboard All privilege and a file no larger than 1 MB. This path leaves referenced data views, tags and library visualizations for you to provision. For example, check that a [library visualization](https://www.elastic.co/docs/api/kibana/group/endpoint-visualizations) referenced by `config.ref_id` exists under that ID at the destination.
 
@@ -82,9 +82,14 @@ On 2026-12-27 we [repeated the test in two fresh environments](https://github.co
 
 Check both the [dashboard time filter and any panel-specific range](https://www.elastic.co/docs/explore-analyze/dashboards/using). If the production document falls inside the window, inspect the indices and filters in the panel request. For a library panel, compare the referenced visualization as well.
 
-The [web log example](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/dashboards/web-logs-overview.json) sets `kibana_sample_data_logs` and `timestamp` in an inline `data_view_spec`. There is no saved data view ID to resolve here. Check the [Web logs installation](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md) and index read privileges first. The earlier screenshot below uses different data from the order experiment.
+The [web log example](https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/dashboards/web-logs-overview.json) sets `kibana_sample_data_logs` and `timestamp` in an inline `data_view_spec`. There is no saved data view ID to resolve here. Check the [Web logs installation](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md) and index read privileges first. The panels use sample traffic. The order test above uses separate data.
 
-![Two panels on Web logs overview show median response size and unique visitors.](../../../../assets/change/dashboard-deployed.jpg)
+| Panel title | Operation and field in JSON | What it measures |
+| --- | --- | --- |
+| Median response size | `median` on `bytes` | The median response size |
+| Unique visitors | `unique_count` on `clientip` | An [estimate](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-cardinality-aggregation) of distinct client IPs. Several people can share an IP |
+
+A field change can alter the meaning of a metric without changing the title. Compare each panel’s aggregation and field with the approved definition.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
