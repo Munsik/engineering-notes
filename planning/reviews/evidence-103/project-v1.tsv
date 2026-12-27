@@ -61,3 +61,5 @@ security/agents/03-approval-drift.md	0c7d5e9c1bacf79c41557dd3ac1d7aab420c7505a2f
 security/agents/04-delegation-chain.md	f9a962311b6aba9518713d18a5bb20503e2106ea435a72513a9397db1a6d9785	0ea8fc63440d15bcc4b2bf895bb4d9b51db0f78c668a3aee3265c60e4529e808	batch162-review.md	E	E	E	E	E	E	E	E	E	E	E
 security/agents/05-trace-outcomes.md	d9109a8e0301b4f6b6da64d8050585fcce7ef48e4809973236864392b11c80be	149d9d24b46319f1573813e250e6cd8716046678cd6c4c263337e287150a6b79	batch163-review.md	E	E	E	E	E	E	E	E	E	E	E
 security/agents/06-agent-stop.md	2fb85b57c532c24be656b7b036232ef21ac91eb37ab52928444c08ab65f4d02b	4cd484c9f5189de59b50a25818e4fed68ba96903a38744f55818bfcd5717670e	batch163-review.md	E	E	E	E	E	E	E	E	E	E	E
+operations/07-unstable-cluster.md	3f075e5a9b8bc1a6d7fdd33075d28f7b86a572c717bc3e4f8c9e83dd60f34b49	8c58de28293e4313402728ff2dc54ca05b3521fd6370457196732987bbb2297f	batch164-review.md	E	E	E	E	E	E	E	E	E	E	E
+operations/04-disk-full.md	5e5b7ffb58a7219334145184ea8533e9c8723740a5f87ab5c04de12834b94950	690fa349ef7b34493d78a2a949d4f55f109991c538304a0848456b961dedac8d	batch164-review.md	E	E	E	E	E	E	E	E	E	E	E
