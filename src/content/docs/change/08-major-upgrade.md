@@ -53,7 +53,7 @@ Kafka를 쓴다면 snapshot을 시작하기 전에 [파티션별 재생 위치�
 
 [자체 관리형 구독표 3쪽](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)에서 일반 스냅샷 생성·복원 API와 SLM은 Basic부터 사용할 수 있습니다. [현재 구독표](https://www.elastic.co/subscriptions)에서 CCR은 Platinum과 Enterprise에서 제공하지만 9.x의 주문을 8.19로 복제할 수는 없습니다. 이전 버전으로 돌아갈 때 쓸 주문 원본과 재생 위치를 따로 확보하세요.
 
-원격 검색도 [연결 방식별 구독 조건](https://www.elastic.co/subscriptions)을 확인하세요. 자체 관리형에서 기존 인증서 방식의 `_search`는 Basic부터, API 키를 쓰는 고급 보안 방식과 클러스터 간 ES|QL은 Enterprise에서 지원합니다. Platinum은 기존 고객의 갱신과 확장에 한합니다.
+원격 검색도 [연결 방식별 구독 조건](https://www.elastic.co/subscriptions)을 확인하세요. 자체 관리형에서 기존 인증서 방식의 `_search`는 Basic부터, API 키를 쓰는 고급 보안 방식과 클러스터 간 ES|QL은 Enterprise에서 지원합니다. Platinum은 기존 고객의 갱신과 확장에 한합니다. 클러스터 간 작업에 참여하는 모든 클러스터의 구독 등급이 같아야 합니다.
 
 [자체 관리형 라이선스](https://www.elastic.co/docs/deploy-manage/license)는 클러스터별로 적용됩니다. 리허설에서 클러스터 전역 상태까지 [전체 복원](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot)하면 스냅샷을 만들 당시의 라이선스도 복원됩니다. 복원 뒤 `monitor` 클러스터 권한이 있는 계정으로 [`GET /_license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get)를 호출해 복구 클러스터의 등급과 상태를 확인하고 만료일이 있으면 복구 기한과 대조하세요. 이미 만료됐다면 유효한 라이선스를 설치하세요. 필요한 기능을 쓸 수 없다면 대체 절차를 시험할 때까지 전환을 보류하세요. Hosted의 구독은 소속 조직에서 확인합니다.
 
@@ -102,6 +102,7 @@ B를 추가하면 건수는 맞지만 A가 여전히 결제 상태입니다. A�
 ### 업그레이드 경로
 
 - 8.x에서 9.1 이상으로 올리려면 8.19.x를 거쳐야 합니다. 8.18.x에서 9.0.x로 가는 경로는 예외입니다. [지원 경로](https://www.elastic.co/docs/deploy-manage/upgrade)를 확인해 현재 버전보다 먼저 출시된 대상은 제외하세요. [업그레이드 준비 지침](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)은 최신 8.19 패치에서 준비할 것을 권장합니다.
+- 8.x에서 Enterprise Search를 사용한다면 App Search, Workplace Search, Elastic Web Crawler로 처리하던 업무를 먼저 이전하세요. 9.0부터 Enterprise Search를 사용할 수 없으므로 업그레이드 전에 제거해야 합니다.
 - release candidate 빌드에서 올리는 것은 지원하지 않습니다.
 
 ### Upgrade Assistant와 deprecation
@@ -155,7 +156,8 @@ GET kbn:/api/upgrade_assistant/status
 목표 패치의 [알려진 문제](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)를 복구 리허설에 반영하세요.
 
 - **9.6.0의 snapshot 저장소.** Amazon S3와 완전히 호환되지 않는 외부 저장소를 `s3` 유형으로 쓰면 업그레이드 후 snapshot 생성이나 저장소 분석이 실패할 수 있습니다. 해당 환경에서는 대상 버전에서 새 snapshot 생성과 시험 복원까지 확인하세요.
-- **`simple_pattern` tokenizer.** 공식 문서는 9.6.0에서 `ab|ac`와 두 날짜 형식을 조합한 식이 실패할 수 있다고 경고합니다. [12월 14일 Hosted 9.6.0 점검](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console)에는 한 회차의 주석만 남았습니다. 두 식 모두 분석에 성공했다고 적혀 있지만 새 인덱스를 만들고 열린 상태까지 확인한 기록은 문자식에만 있습니다.
+- **Azure 저장소에서 성공으로 표시된 스냅샷.** 9.5.5~9.5.8의 `azure` 저장소에서는 드물게 데이터가 잘못 저장돼 복원할 때 실패할 수 있습니다. 9.5.9에서 수정됐지만 기존 사본까지 고쳐지지는 않습니다. 저장소 무결성을 점검하고 필요한 스냅샷을 따로 복원해 보세요.
+- **`simple_pattern` tokenizer.** 공식 문서는 9.6.0에서 `ab|ac`와 두 날짜 형식을 조합한 식이 실패할 수 있다고 경고합니다. [12월 14일 Hosted 9.6.0 점검](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console)에는 한 회차의 주석만 남았습니다. 두 식 모두 분석에 성공했다고 적혀 있지만 새 인덱스를 만들고 열린 상태까지 확인한 기록은 문자식에만 있습니다. 공식 문서는 이 문제의 수정 버전으로 9.5.7, 9.6.1, 9.7.0을 안내합니다.
 
   [앞선 로컬 9.6.0 시험](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis)에서는 두 회차 모두 같은 입력과 정규식을 쓰면 단독 분석과 새 인덱스에서 같은 토큰이 나왔습니다.
 
@@ -192,7 +194,7 @@ Kibana는 Elasticsearch 다음에 같은 버전으로 올립니다. rolling upgr
 
 ## 업그레이드 당일
 
-1. 작업 전에 [알림 억제 범위](../02-change-process/#알림-억제)를 정합니다. [유지보수 시간대](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)를 만들려면 Kibana의 Maintenance Windows 관리 권한(`All`)이 필요합니다. [Platinum과 Enterprise](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)에서 지원하며 기존 Gold 고객은 계약을 확인하세요. 사용할 수 없다면 당직자에게 예상 경보와 즉시 대응할 장애를 구분해 전달하세요.
+1. 작업 전에 [알림 억제 범위](../02-change-process/#알림-억제)를 정합니다. [유지보수 시간대](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)를 만들려면 Kibana의 Maintenance Windows 관리 권한(`All`)이 필요합니다. [자체 관리형 구독표](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)는 이 기능을 Platinum과 Enterprise에만 표시합니다. Basic과 Gold에는 표시하지 않습니다. 사용할 수 없다면 당직자에게 예상 경보와 즉시 대응할 장애를 구분해 전달하세요.
 2. 사전 점검(GREEN, 진행 중 recovery 없음, 디스크 여유)을 확인합니다.
 3. 큐를 쓴다면 파티션별 재생 위치를 기록하고 앞선 변경이 모두 반영됐는지 확인합니다. 재생할 수 없는 쓰기는 계획에 따라 중지합니다.
 4. 전용 snapshot의 성공과 포함 범위를 확인하고, 복구에 필요한 변경 기록이 만료되지 않도록 보관합니다.
@@ -233,7 +235,9 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 
 ## patch 버전 고르기
 
-목표 마이너의 최신 patch로 가는 것이 기본입니다. 다만 최신 patch가 나온 직후라면 known issues를 먼저 봅니다. 예를 들어 [알려진 문제](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)에는 9.5.5로 올린 뒤 Amazon S3와 완전히 호환되지 않는 저장소에서 생기는 `s3` 저장소 오류에 9.5.6 이상으로 올리고 클라이언트 설정을 바꾸는 임시 해결책이 실려 있습니다. 버전 선택 기준은 [09의 버전 고르기](../09-security-advisory/#어느-버전으로-갈지-고르기)에 정리했습니다.
+목표 마이너 버전의 최신 패치를 검토할 때는 [알려진 문제](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)에서 요청 종류와 오류 메시지를 함께 확인하세요. 9.5.5에서 일부 외부 `s3` 저장소에 나타난 두 오류는 임시 대응 조건이 다릅니다. `DeleteObjects` 요청에서 `Content-MD5`가 빠지는 경우에는 9.5.6 이상, 업로드 중 `Content-SHA256`이 일치하지 않는 경우에는 9.5 계열에서 9.5.8 이상, 9.6 계열에서 9.6.1 이상이 해당 대응의 전제입니다.
+
+버전만 올려도 호환된다는 뜻은 아닙니다. Amazon S3와 완전히 호환되지 않는 저장소는 공급사에 수정을 요청하고, 대상 환경에서 스냅샷 생성과 시험 복원을 확인하세요. 버전 선택 기준은 [09의 버전 고르기](../09-security-advisory/#어느-버전으로-갈지-고르기)에 정리했습니다.
 
 ## ECH, ECE, ECK
 
@@ -272,9 +276,11 @@ C만 추가한 복원본에는 A·B·C가 남았습니다. 빠진 삭제까지 �
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**이전 버전에서 전환 뒤 받은 주문까지 복구하고 업무 조회에 성공할 때까지 전환을 미루세요.**
+**스냅샷이 성공해도 이전 버전으로 돌아갈 수 있다는 보장은 없습니다.** 별도 환경에 업그레이드 전 스냅샷을 복원하고 전환 뒤 받은 주문까지 재생한 다음, 주문별 최신 상태와 대표 업무 조회 결과를 확인하세요.
 
-8.19.10에서 두 번 모두 문서 12건을 복원하고 9.6.0으로 올렸습니다. 전환 뒤에 받은 주문은 시험에 포함되지 않았습니다. 변경 담당자는 별도 환경에 업그레이드 전 스냅샷을 복원하고 누락 구간을 재생하세요. 주문 ID별 최신 상태가 원장과 일치하고 대표 업무 조회가 성공해야 합니다. 둘 중 하나라도 실패하거나 복구 기한을 넘기면 전환을 보류하고 다시 시험하세요.
+격리 시험에서 주문만 담은 스냅샷 네 개는 모두 성공했지만 필요한 접수 기록이 빠졌습니다. 주문을 복원한 뒤에도 누락된 결제만 추가하자 건수는 맞았지만 취소된 주문이 결제 목록에 남았습니다.
+
+변경 담당자는 이전 버전에서 복구 기한 안에 주문 ID별 상태가 마감 원장과 일치하고 대표 업무 조회도 성공할 때만 전환하세요. 하나라도 확인하지 못하면 전환을 보류하고 다시 시험하세요.
 
 </aside>
 

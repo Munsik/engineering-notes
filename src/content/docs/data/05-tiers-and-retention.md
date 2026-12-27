@@ -29,12 +29,12 @@ sidebar:
 
 | tier | 데이터 | 저장 방식 | replica | 쓰기 |
 | --- | --- | --- | --- | --- |
-| hot | 최근 데이터, 쓰기와 잦은 검색 | regular index, 로컬 디스크 | 보통 1개 이상 | 가능 |
+| hot | 쓰기와 조회가 잦은 최근 데이터 | 일반 인덱스 또는 ILM 전체 마운트 | 일반 인덱스는 보통 1개 이상 | 일반 인덱스만 가능 |
 | warm | 가끔 검색, 쓰기 거의 없음 | regular index | 보통 1개 이상 | 가능 |
 | cold | 드물게 검색 | 전체 마운트 또는 일반 인덱스 | 전체 마운트는 기본 0개 | 마운트한 인덱스는 읽기 전용 |
 | frozen | 아주 드물게 검색 | partially mounted searchable snapshot | 기본 0개 | 불가 |
 
-[Data tiers](https://www.elastic.co/docs/manage-data/lifecycle/data-tiers)와 [Searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) 문서를 기준으로 정리했습니다.
+[Data tiers](https://www.elastic.co/docs/manage-data/lifecycle/data-tiers)와 [Searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) 문서를 기준으로 정리했습니다. hot에서도 ILM이 스냅샷을 전체 마운트한 인덱스는 읽기 전용입니다.
 
 - cold에서 스냅샷을 전체 마운트하면 샤드 전체를 로컬에 둡니다. 복제본 하나를 둔 일반 인덱스와 비교하면 복제본 없는 전체 마운트는 같은 크기의 샤드를 한 벌만 저장합니다. 필요한 노드 수는 조회 부하와 장애 시 복구 기한까지 고려해서 정하세요.
 - frozen의 partially mounted index는 최근에 검색한 부분만 노드의 shared cache에 둡니다. cache에 없는 부분은 검색할 때 repository에서 받아 옵니다. cache는 노드를 재시작하면 비워집니다.
@@ -164,7 +164,7 @@ ILM poll 주기를 5초로, 정책을 "10만 건에서 rollover, 20초 뒤 froze
 
 ### regular index로 되돌리기
 
-frozen 데이터를 수정해야 하거나 frozen tier를 없애야 할 때는 원래 snapshot에서 새 regular index로 복원합니다. mount된 index를 제자리에서 바꾸는 방법은 없습니다([Restore searchable snapshot data to a regular index](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-searchable-snapshot-to-regular-index)).
+frozen 데이터를 수정해야 하거나 frozen tier를 없애야 할 때는 원래 snapshot에서 새 regular index로 복원합니다. mount된 index를 제자리에서 바꾸는 방법은 없습니다([Restore searchable snapshot data to a regular index](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-searchable-snapshot-to-regular-index)). 아래는 복제본이 없는 단일 노드 실험용 요청입니다.
 
 ```console
 GET partial-lab/_settings?filter_path=**.index.store.snapshot
@@ -189,7 +189,11 @@ POST _snapshot/lab-repo/snap-1/_restore?wait_for_completion=true
 
 **수정이 목적이라면 복원한 일반 인덱스에 쓸 수 있을까요?** 위 예제는 [복원에서 제외할 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-restore)에 `index.lifecycle.name`만 지정합니다. 추가 실험에서는 스냅샷을 만들기 전에 원본의 [쓰기 차단](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-block)(`index.blocks.write=true`)을 켰습니다. 두 버전 모두 두 차례씩 복원했는데, 매번 새 일반 인덱스에 차단이 남았습니다. green 상태에서 f1과 f2를 읽었지만 r1 생성은 HTTP 403(`cluster_block_exception`)으로 거절됐습니다. 실험용 일반 인덱스에서만 차단을 풀고 같은 요청을 보내자 HTTP 201이 왔고, r1은 그곳에만 생겼습니다.
 
-운영에서는 차단 사유와 변경 권한부터 확인하세요. 두 인덱스가 공존할 동안 대상 티어에 전체 크기만큼 여유 공간이 필요합니다. 새 인덱스의 문서와 조회 결과, 필요한 경우 쓰기까지 확인하고 소비자를 전환하세요. 마운트를 제거하기 전에는 사용처를 확인하고, 원본 스냅샷은 모든 마운트를 제거하고 다른 사용처와 보관 정책을 확인할 때까지 보존하세요.
+운영에서 복원할 때는 다음 순서로 확인하세요.
+
+1. 기존 마운트를 유지한 채 frozen 이외의 대상 티어에 새 일반 인덱스와 필요한 복제본을 모두 저장할 공간을 확보하세요. ILM에서 관리하던 인덱스라면 복원 요청의 `index_settings`에서 `index.lifecycle.name`과 `index.lifecycle.rollover_alias`를 모두 `null`로 지정하세요.
+2. `wait_for_completion=true`로 기다려도 샤드 복구에 실패할 수 있습니다. 새 인덱스에 `index.store.snapshot` 설정이 없는지, 샤드가 정상이고 문서와 조회 결과가 맞는지 확인하세요. 기존 ILM 실행 정보가 남아 있으면 복원을 확인한 뒤 새 인덱스에 `_ilm/remove`를 실행하세요.
+3. 쓰기가 필요하다면 차단 사유와 변경 권한을 확인하고 실제 쓰기를 시험하세요. 별칭을 쓰면 별칭의 대상, 데이터 스트림을 쓰면 배킹 인덱스 구성을 전환하고 소비자가 새 인덱스를 읽는지 확인하세요. 그 뒤에 기존 마운트를 제거하세요. 원본 스냅샷은 모든 마운트와 다른 사용처, 보존 요건을 확인할 때까지 보관하세요.
 
 ## Frozen 데이터를 조회하는 query와 rule
 
@@ -265,7 +269,7 @@ Elastic Security는 cold, frozen 데이터를 rule 실행에서 빼는 방법을
 
 같은 문서의 권고입니다.
 
-- Elastic은 hot에 최소 24시간 보관을 권장합니다. cold나 frozen으로 옮기기 전 hot과 warm을 합쳐 최소 24시간을 확보하고 실제 조회 기간과 지연도 확인하세요.
+- Elastic은 탐지 원본 데이터를 hot에 최소 24시간 보관하도록 권장합니다. cold나 frozen으로 옮기기 전에는 hot과 warm을 합쳐 최소 24시간을 확보하고 실제 조회 범위와 수집 지연도 반영하세요. Elastic Security가 관리하는 경보와 목록 인덱스의 ILM 정책은 변경하지 마세요.
 - [Searchable snapshot](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots)은 기본적으로 replica가 없습니다. shard가 빠지면 룰 실행이 일부 실패할 수 있고, 업그레이드 도중이나 이후에도 같은 일이 생길 수 있습니다. shard가 정상으로 돌아오면 영향받은 시간대의 룰을 수동으로 다시 실행하세요. 그 전에 룰 실행 기록과 실패한 shard로 누락 구간을 확인하세요.
 - indicator match와 event correlation rule은 필터를 적용해도 대상 샤드를 읽을 수 없으면 실패할 수 있습니다. hot으로 대상을 좁히기 전에 필요한 이벤트가 모두 포함되는지 확인하세요.
 
@@ -278,17 +282,17 @@ searchable snapshot index의 유일한 완전한 복사본은 repository의 snap
 | 규칙 | 근거 |
 | --- | --- |
 | mount된 index가 있는 동안 repository를 등록 해제하지 않는다 | Searchable snapshots |
-| mount된 index의 snapshot을 지우지 않는다. 지워도 첫 cache miss 전까지는 정상처럼 보이다가 shard 이동이나 재시작 때 데이터가 사라진다 | 같은 문서 |
+| 마운트 중인 스냅샷을 삭제하면 복구할 원본을 잃는다. 캐시에 없는 데이터를 읽거나 샤드를 옮기거나 노드를 재시작할 때까지 문제가 드러나지 않을 수 있다 | 같은 문서 |
 | 여러 클러스터가 같은 repository를 쓰면 쓰기는 한 곳만, 나머지는 `readonly: true`로 등록한다 | [Self-managed snapshot repositories](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/self-managed) |
 | 다른 클러스터가 쓰기 권한을 가진 repository에서 mount했다면 그 클러스터가 snapshot을 지우지 않게 한다 | Searchable snapshots |
 | repository를 쓰는 클러스터는 모두 같은 버전으로 맞춘다 | Self-managed snapshot repositories |
-| 저장소 수준의 백업 동안 쓰기를 차단한다. 마운트에 쓰이는 저장소는 등록을 유지하고 읽기 전용으로 설정한다 | 같은 문서, Searchable snapshots |
+| 저장소 파일을 복사해 백업할 때는 쓰기를 막는다. 사용 중인 마운트가 있으면 저장소 등록과 읽기 경로를 유지한다 | 같은 문서, Searchable snapshots |
 | snapshot repository와 클러스터는 같은 region에 둔다 | Searchable snapshots |
 | S3 호환 저장소(MinIO 등)는 repository analysis API로 적합성을 확인한다 | Searchable snapshots |
 
 저장소 점검 전에 다음을 확인하세요.
 
-1. SLM과 ILM 외에 수동 작업과 다른 클러스터의 쓰기도 확인하세요.
+1. 기본 저장소와 데이터 스트림 수명 주기(DLM), SLM, ILM, 수동 작업, 다른 클러스터의 쓰기를 확인하세요. 기본 저장소는 읽기 전용으로 둘 수 없습니다. 해당 저장소를 읽기 전용으로 바꿔야 한다면 다른 쓰기 가능한 저장소를 먼저 기본값으로 지정하세요.
 2. 쓰기를 막고 진행 중인 작업이 모두 끝났는지 확인하세요. 마운트된 인덱스에는 읽기 경로를 유지하세요.
 3. 점검 후 `POST _snapshot/<repo>/_verify`로 연결을 확인하세요. 복구 가능 여부는 별도로 복원해서 검증하세요.
 
@@ -301,8 +305,8 @@ searchable snapshot index의 유일한 완전한 복사본은 repository의 snap
 - ILM delete phase에 `delete_searchable_snapshot: false`를 주면 index는 지우고 snapshot은 repository에 남깁니다. 필요하면 다시 mount합니다. 이때 snapshot은 ILM이 아니라 사람이 관리해야 합니다.
 - 일반 snapshot(SLM)만 남기고 필요할 때 restore합니다. 검색하려면 복원을 기다려야 합니다.
 
-Elastic Search Labs의 Deepfreeze 글은 여기서 한 단계 더 나가, repository를 주기적으로 새로 만들고 오래된 repository를 등록 해제한 뒤 그 S3 경로를 Glacier로 옮기는 방법을 소개합니다([Reducing Elasticsearch frozen tier costs with Deepfreeze](https://www.elastic.co/search-labs/blog/s3-glacier-archiving-elasticsearch-deepfreeze)).
-Elasticsearch에 내장된 기능이 아니라 별도로 돌리는 Python 도구([elastic/deepfreeze](https://github.com/elastic/deepfreeze), Elastic License 2.0)입니다. 블로그 글은 AWS만 지원한다고 적었지만, 2026년 12월 README는 AWS(Glacier, Glacier Deep Archive), Azure(Archive tier), GCP(Archive storage class)를 모두 지원 대상으로 적고 있습니다. 대상 클러스터는 Elasticsearch 8.x, 9.x의 self-managed와 Elastic Cloud Hosted이고 Serverless는 지원하지 않습니다. archive 저장소로 옮긴 데이터를 다시 쓰려면 클라우드 쪽 복원 시간을 기다린 뒤 mount합니다. README에는 Elastic 기술지원 대상이라는 표시가 없으므로, 운영에 쓰기 전에 지원 여부를 Elastic에 확인합니다.
+Elastic Search Labs의 Deepfreeze 글은 여기서 한 단계 더 나가, repository를 주기적으로 새로 만들고 오래된 repository를 등록 해제한 뒤 그 S3 경로를 Glacier로 옮기는 방법을 소개합니다([Reducing Elasticsearch frozen tier costs with Deepfreeze](https://www.elastic.co/search-labs/blog/s3-glacier-archiving-elasticsearch-deepfreeze)). 해당 저장소에 마운트된 인덱스가 하나라도 남아 있으면 등록을 해제하지 마세요.
+별도 Python 도구인 [elastic/deepfreeze](https://github.com/elastic/deepfreeze)의 README는 AWS, Azure, GCP를 지원 대상으로 명시합니다. Elasticsearch 8.x와 9.x의 자체 관리형 및 Elastic Cloud Hosted에서 사용하며 Serverless는 지원하지 않습니다. 다시 마운트하기 전에는 해당 공급자가 요구하는 복원 절차를 마치고 Elasticsearch가 파일을 읽을 수 있는지 확인하세요. 도구의 라이선스는 Elastic License 2.0입니다. 운영에 적용하기 전에 기술지원 범위는 Elastic에 확인하세요.
 
 ## 성공한 검색에서 빠진 장부
 
@@ -352,7 +356,7 @@ flowchart TD
 | 보안 로그 | hot과 warm을 합쳐 최소 24시간을 확보하고 룰 조회 범위와 지연을 반영한다 |
 | frozen node sizing | 자주 읽는 데이터가 공유 캐시에 들어가는지 계산하고, 캐시 밖의 데이터를 읽을 때도 조회 기한을 지키는지 확인한다 |
 | hot에서 frozen으로 넘길 때 | 전환 전 force merge를 실행하는 노드의 여유 공간과 동시 작업 수를 확인한다 |
-| frozen 데이터를 고쳐야 할 때 | 전체 크기만큼 공간을 확보하고 원본 스냅샷에서 새 일반 인덱스로 복원한다. 쓰기 차단과 실제 쓰기 결과를 확인한다 |
+| frozen 데이터를 고쳐야 할 때 | 새 일반 인덱스와 복제본을 저장할 공간을 확보하고 원본 스냅샷에서 복원한다. 쓰기 차단과 실제 쓰기 결과를 확인한다 |
 | repository 운영 | repository마다 쓰기 클러스터는 한 곳. 다른 클러스터는 read-only. mount된 snapshot은 지우지 않는다 |
 
 ## 참고 문서
