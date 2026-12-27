@@ -121,3 +121,9 @@ Git 이력에 남은 캡처 문서 세 개에서 현재 파일명 37개를 찾�
 ## 153회차 사용 위치 변경
 
 [한국어](https://github.com/Munsik/engineering-notes/commit/ff56ac2544c090841af1fa95bf6caeb35c188d92)와 [영어](https://github.com/Munsik/engineering-notes/commit/6a7911ab691dd7c8fc98abbc100284d87fc029a3)에서 변경 06의 `dashboard-export-json.jpg`·`dashboard-deployed.jpg`를 설정 확인 절차와 원본 JSON을 읽은 지표 표로 대체했다. 이상 탐지 05의 `job-rule.jpg`·`settings.jpg`는 비교 연산자의 경계와 작업별 기록 항목으로 대체했다. 네 원본과 과거 이력은 보존한다. 검토 당시 70개 파일의 바이트는 같고 103쌍 중 29쌍에서 61개를 언어별 63곳에 사용한다. 기존의 별도 권리 확인 범위는 유지한다.
+
+## 154회차 사용 위치 변경
+
+[한국어](https://github.com/Munsik/engineering-notes/commit/49af9a38e02d6461a1b78101ada9b9cd8987cf8f)와 [영어](https://github.com/Munsik/engineering-notes/commit/aae1accfe2ffcb8230db93e4044b6287897ef957) 검색 02에서 Search Profiler·동적 매핑 화면 두 장을, 검색 03에서 Discover 처리 문서 수·Inspect·Query activity 화면 세 장을 제외했다. 기존 그림 대신 요청과 필드·ID·집계, 실행 계획을 확인하는 방법을 적었다. 이전 파일과 기록은 보존했다.
+
+103쌍의 현재 원고에서 27쌍이 56개를 언어별 58곳에 사용한다. 양 언어의 순서와 대체 텍스트 존재, 70개 원본과 기존 확인 시점의 바이트를 대조했다. 새 사용 권한을 인정하지 않았다.

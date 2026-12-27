@@ -62,3 +62,12 @@ C08 · [6-2](../../collections/06-search.md)와 [출처 목록](batch-pairing-so
 ## 2026-12-26 · 효과 주장과 출처 계보 재심
 
 - V04 search/02-query-dsl.md · 2026-12-26 Elastic 원문 24개와 v9.6.0 QueryCacheStats, 구판(7.17 query cache·search speed·number, 2.x filter caching) 4개를 다시 받아(모두 200) 정의·의무(bool 기본 최소 일치 0·1, 비율 내림, took, track_total_hits 10,000, manage·monitor 권한, 구독표 자체 관리형 Basic, KQL 9.1 GA)와 구현 동작(term 제외·사용 이력·1만 건과 3% segment·힙 10%·10,000개, 요청 캐시 size=0·now, 동적 매핑 text+.keyword)을 효과 주장과 나눴다. 효과 주장(bool 중첩, now 반올림, match_only_text 구 검색, 숫자 ID keyword, track_total_hits, copy_to 등 튜닝, preference, Profile 오버헤드)은 Boolean query Note·Search speed·match_only_text·Numeric·The search API·Profile API 문장 강도 이하이고, 측정값(A·B·C·E·F·G·I·J)은 원본 results와 일치하며 회차·설정에 한정된다. 자체 C·J의 역전 결과를 본문이 공개한다. 2.x의 3% 기준(whichever is larger)이 현행 AND로 바뀐 개정과 keyword often faster 문장의 7.17 이후 유지를 확인했다. 관련도 효과 주장은 없다. 2023–2026 동료 심사 연구 중 Block-Max Pruning(SIGIR 2024)은 점수 기반 가지치기로 시각 정렬 실험과 범위가 다르고, 기능별 독립 평가와 반대 결과는 찾지 못했다. 프리프린트(arXiv 2611.28555)는 근거로 쓰지 않았다. 조정자가 Hosted 구독표 HTML에서 Query DSL 행이 Standard·Gold·Platinum·Enterprise 네 열 모두 체크임을 확인했다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [132회차](batch132-review.md)
+
+## 154회차 독립 환경의 보존본 검산
+
+[근거와 반례](batch154-review.md) · [출처와 한계](batch154-sources.tsv)
+
+- V05 search/02-query-dsl.md 사전 입력과 전체 요청을 고정하고 같은 버전에서 노드를 새로 만든 두 회차를 대조했다. 위 결과는 ID·점수 여부·조건·캐시 카운터에 한정한다. 과거 Hosted의 입력 복원, 처리량이나 속도 개선의 증거가 아니다.
+- V07 search/02-query-dsl.md 두 장의 과거 제품 화면을 제외하고 필수 ID와 점수 확인, 필드별 매핑 대조로 바꿨다. 합성 입력과 파생 계산은 계획·실행기·응답으로 추적했다. 과거 I와 J의 요약은 별도이며 기존 Hosted 코드의 부재를 보완한 것으로 보지 않는다.
+- V09 search/02-query-dsl.md 팀 예시를 요점 앞 문단으로 옮기고 같은 bool에서 필터와 최소 일치 수를 함께 확인할 이유를 앞에 뒀다. 결제 로그에 필수인 ERROR 200과 INFO 503, 빼야 하는 INFO 200을 확인하고 후보와 가점을 구별한다.
+- V11 search/02-query-dsl.md 한영 링크는 각각 46종 55회다. 기존 제목과 코드, 요점으로 연결되는 세 위치를 대조했다.

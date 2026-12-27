@@ -714,3 +714,5 @@ ingest/02-where-to-parse.md	C13,C21,C42,C43,C44,C45	E	batch152-review.md · 최�
 ml/anomaly-detection/10-operating-loop.md	C13,C21,C42,C43,C44,C45	E	batch152-review.md · 두 9.6.0 로컬 기록의 이상 구간과 경보, 판정까지 다시 계산했다. 미보존 Bulk 항목과 과거 Hosted 단회 기록은 판정에서 제외했다.
 change/06-dashboards-as-code.md	C17,C20,C26,C46	E	batch153-review.md · 기존 두 화면 대신 패널 정의를 대조하고 시간 범위와 실제 주문을 구분했다. 제한 단답 오류는 보존했다.
 ml/anomaly-detection/05-noise-and-exceptions.md	C17,C20,C26,C46	E	batch153-review.md · 기존 화면 두 장을 예제와 확인 절차로 대체했다. 영문 설명형을 포함해 두 언어에서 다른 이상이 남는지 확인한다는 판단을 확인했다. 제한 단답 오답은 구분했다.
+search/02-query-dsl.md	C12,C13,C26,C45	E	batch154-review.md · 기존에 기록한 네 독립 환경의 ID, 점수, 필드 타입, 캐시 분모를 대조했다. 기존 성능 순위와 Hosted 원인 추정은 제외했다.
+search/03-esql.md	C12,C13,C26,C45	E	batch154-review.md · 기존 네 독립 환경의 결과 집합과 범위, 경고 및 오류를 검산했다. 조건을 교체하면 같은 건수에도 오류를 놓쳤다. 한영 적용 답변을 대조했다.

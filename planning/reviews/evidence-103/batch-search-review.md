@@ -104,3 +104,12 @@ Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, �
 ## 2026-12-26 · 효과 주장과 출처 계보 재심
 
 - V04 search/03-esql.md · 2026-12-26 Elastic 원문 41개를 다시 GET했다(동적 구독표 외 40개는 sha가 batch114와 같음). 명령·함수·runtime search·SCORE·근사 STATS·Query activity·Query logging 배지 22개, 자체 운영·ECH의 ES|QL 구독 행, CHANGE_POINT·CATEGORIZE Platinum과 근사 STATS Enterprise 조건을 정의·의무로 분류했다. labs/search/esql exp_a–h(버전 폴더 없는 단일 세트, README가 회차별 중앙값 출처 명시)와 repeat-96 ech-runtime.json을 GitHub raw로 받아 사본과 같음을 확인하고 수치를 재계산해 본문과 대조했다. 사전 필터 735→153ms, LIKE·MATCH, 계산 열 FilterOperator, KEEP, 집계별 WHERE, DISSECT 효과 주장이 실측 범위로 한정되고 ES|QL 대 Query DSL 우열은 보류됐음을 확인했다. MagicPush(SIGMOD 2023), PLAQUE(PACMMOD 2024), Pusharoo(PLDI 2026 채택), REI(arXiv, SIGMOD 2025 표기), 파이프 SQL(PVLDB 2024)과 ES|QL이 느렸다는 벤더 대조 결과를 대조했다(일반 웹 검색·초록 기준, ES|QL 동료 심사 연구는 없음). 135회차에 한국어 설명문의 '처리량이 달라집니다'를 성능 가이드 문구와 영어 설명문 강도에 맞춰 'ES|QL이 처리할 문서 수가 달라질 수 있습니다'로 좁혔다. 문헌은 일반 웹 검색과 초록 기준이며 학술 데이터베이스와 전문을 직접 확인하지 않았다. [135회차](batch135-review.md)
+
+## 154회차 독립 환경의 보존본 검산
+
+[근거와 반례](batch154-review.md) · [출처와 한계](batch154-sources.tsv)
+
+- V05 search/03-esql.md 사전계획과 네 독립 노드의 ID·집계·필드·경고·거절·원복을 대조했다. 9.6.0 분석기 시험은 두 노드다. 입력·노드 독립성·기대 ID·부분 여부·예상 경고·오류·정리 중 하나가 어긋나면 해당 결론을 철회하고 원본을 보존한다.
+- V07 search/03-esql.md 세 장의 과거 제품 화면을 제외했다. 원본의 ID와 연산자를 대조하는 표와 요청 확인 순서를 사용한다. 실행 코드는 보관된 합성 입력과 출력에서 추적했다.
+- V09 search/03-esql.md 오래 걸려도 모든 결제 오류를 유지해야 한다는 조건을 적용했다. 빠른 결과라도 한 건이 빠지면 동일 작업으로 비교하지 않는다. 두 회차의 결과는 아래 기록에 남겼다.
+- V11 search/03-esql.md 양 언어에서 링크 70종을 각각 86회 인용했다. 기존 제목과 코드, 요점으로 연결되는 두 위치를 대조했다.
