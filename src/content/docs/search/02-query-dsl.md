@@ -488,14 +488,16 @@ A팀을 찾는 `should`만 두면 `a`, `b`가 나옵니다. 같은 `bool`에 pro
 
 별도 실험에서는 합성 문서 두 건을 썼습니다. A팀만 고르는 `should`는 ID `a` 한 건을 찾았습니다. 두 문서 모두 통과하는 `exists` 필터를 더하자 `a`와 `b`가 나왔습니다. `minimum_should_match: 1`을 지정하면 다시 `a`만 남았습니다. [로컬 9.6.0 Trial에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
+합성 문서 세 건에서 운영 환경 필터를 추가하자 결과 수는 두 건 그대로인데 A팀 개발 문서 `b` 대신 B팀 운영 문서 `c`가 들어왔습니다. A팀의 운영 문서만 필요하다면 `minimum_should_match: 1`을 지정하고 응답에 ID `a`만 남는지 확인하세요. 모든 팀을 보여 주고 A팀에 가점만 주려면 `c`도 남도록 최소 일치 수를 0으로 두세요.
+
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**결제 장애 후보만 보여 주려면 결제 서비스 필터와 같은 `bool`에 ERROR와 503을 각각 `should`로 넣고 `minimum_should_match: 1`을 지정하세요.**
+**`should` 조건에 하나도 맞지 않는 문서가 나오면 같은 `bool`에 `filter`나 `must`가 있는지, `minimum_should_match` 값은 얼마인지 먼저 확인하세요.**
 
-같은 `bool`에 `should`가 있고 `must`와 `filter`가 모두 없을 때만 기본 최소 일치 수가 1입니다. 결제 서비스 필터를 넣으면 기본값이 0으로 바뀌어 두 조건 모두에 맞지 않는 INFO 200도 통과할 수 있습니다. 검색 담당자는 같은 결제 로그를 두고 ERROR 200과 INFO 503은 남고 INFO 200은 빠지는지 ID로 확인하세요. 하나라도 어긋나면 배포를 보류하세요.
+`should`만 있으면 기본적으로 한 조건 이상에 맞아야 합니다. 여기에 `filter`나 `must`를 추가하면 기본값이 0으로 바뀝니다. 그래서 ERROR와 503 중 어느 쪽에도 해당하지 않는 결제 로그 INFO 200까지 나올 수 있습니다.
 
-합성 문서 세 건에서 운영 환경 필터를 추가하자 결과 수는 두 건 그대로인데 A팀 개발 문서 `b` 대신 B팀 운영 문서 `c`가 들어왔습니다. A팀의 운영 문서만 필요하다면 `minimum_should_match: 1`을 지정하고 응답에 ID `a`만 남는지 확인하세요. 모든 팀을 보여 주고 A팀에 가점만 주려면 `c`도 남도록 최소 일치 수를 0으로 두세요.
+결제 장애 후보만 찾으려면 결제 서비스 필터와 같은 `bool`에 ERROR와 503을 각각 `should`로 넣고 `minimum_should_match: 1`을 지정하세요. 검색 담당자는 같은 로그에서 ERROR 200과 INFO 503은 남고 INFO 200은 빠지는지 ID로 확인하세요. 하나라도 어긋나면 배포를 보류하세요.
 
 </aside>
 
