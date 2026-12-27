@@ -1,7 +1,7 @@
 ---
 title: "Recovering from Elasticsearch flood-stage write blocks"
-description: "Free disk space and check shard relocation. Elasticsearch automatically removes the write block once disk usage drops below the high watermark."
-translatedFrom: a49adf0319a4c9e5ffbe63aea3985261c783ba4c
+description: "Free space after a flood-stage block. Check the high watermark on every node hosting a shard of the index, then verify the block has cleared before testing a write."
+translatedFrom: 013b51f67e0979057bc40b621b880b0ded4dc196
 sidebar:
   label: 04. Disk full
   order: 4
@@ -10,7 +10,7 @@ sidebar:
 Your log index returns HTTP 429 with a `cluster_block_exception`. The error mentions `flood-stage` and `read-only-allow-delete`. If the same write fails just after you free space, which should you check first, disk usage or the index block?
 
 :::note[Scope]
-- Self-managed Elasticsearch 9.x. We checked the [documentation](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) on December 20, 2026 and [ran two trials](https://github.com/Munsik/engineering-notes/tree/d219c56e5eabba872079a85abb73240f242b7e2c/labs/operations/flood-release) on 9.6.0 Basic. This node management procedure does not apply to Serverless.
+- This procedure covers self-managed Elasticsearch 9.x. We checked the [documentation](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) on December 28, 2026. We completed [two single-node runs](https://github.com/Munsik/engineering-notes/tree/d219c56e5eabba872079a85abb73240f242b7e2c/labs/operations/flood-release) on Elasticsearch 9.6.0 Basic on December 20. This node management procedure does not apply to Serverless.
 - Replace `water` in the [diagnostic requests](https://github.com/Munsik/engineering-notes/blob/d219c56e5eabba872079a85abb73240f242b7e2c/labs/operations/disk-full.console) with the affected index. Check your permissions to monitor the cluster and index and read their settings.
 :::
 
@@ -63,7 +63,7 @@ Match the nodes in the [shard list](https://www.elastic.co/docs/api/elasticsearc
 | [Delete indices past their retention period](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-delete) | Confirm approval and recovery requirements. Before deleting the current write index of a data stream, roll over the stream to switch writes to a new index. |
 | [Temporarily reduce replicas](https://www.elastic.co/docs/troubleshoot/elasticsearch/decrease-disk-usage-data-node) | Check whether the node holds a replica you can remove. Removing an unassigned replica frees no space. With [zero replicas](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules), losing the only copy can mean losing data. |
 
-[Temporarily raising thresholds](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) adds no disk capacity. Record the original replica counts, watermarks and caps before temporary changes and restore them after expansion. Once usage drops below the effective high watermark, Elasticsearch releases the block automatically. Confirm that `index.blocks.read_only_allow_delete` has cleared in the [index settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-settings) and try an approved test write. Follow the separate procedures for [dedicated master nodes](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-master-node-out-of-disk) and [other node roles](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-other-node-out-of-disk).
+[Temporarily raising thresholds](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) adds no disk capacity. Record the original replica counts, watermarks and caps before temporary changes and restore them after expansion. Elasticsearch releases the block automatically once usage drops below the effective high watermark on every node hosting a shard of the index. Confirm that `index.blocks.read_only_allow_delete` has cleared in the [index settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-settings) before trying an approved test write. Follow the separate procedures for [dedicated master nodes](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-master-node-out-of-disk) and [other node roles](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-other-node-out-of-disk).
 
 ## When disk grows for no clear reason
 
@@ -83,38 +83,60 @@ Match the nodes in the [shard list](https://www.elastic.co/docs/api/elasticsearc
 
 ## Time to resume writes
 
-On December 18, 2026, we pinned an index with no replica to one of three Elasticsearch 9.6.0 nodes on Rancher Desktop. We wrote a 247 MiB file to a 256 MiB tmpfs data path, leaving the host disk alone. [Flood stage](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) was 95%, high was 90%, and the disk update interval was 10 seconds.
+The December 18, 2026 archive covers two runs on the same three-node Elasticsearch 9.6.0 cluster on Rancher Desktop. We pinned an index with no replicas to one node and placed a 247 MiB test file on a 256 MiB memory filesystem (tmpfs). We did not fill the host disk. The archive has no license response to establish the subscription tier.
 
-| Run | Used at block | File creation to block | Removal to automatic release | Write HTTP status |
-| --- | --- | --- | --- | --- |
-| 1 | 96.55% | 7.33 s | 9.93 s | 201 → 429 → 200 |
-| 2 | 96.57% | 9.88 s | 9.92 s | 200 → 429 → 200 |
+We set the disk update interval to 10 seconds. The [flood-stage](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) and high watermarks default to 95% and 90%. There is no record of setting or checking the effective values of those two thresholds in the earlier experiment.
 
-Used percentage is 100 × (1 − available bytes / total bytes). We polled for the block to appear and disappear every 0.5 seconds. Reusing the document ID explains why only the first write returned 201. Block onset differed by 2.55 seconds. Writes can remain blocked until the next disk update after space is freed.
+| Three-node archive | Run 1 | Run 2 |
+| --- | --- | --- |
+| Usage when the block was observed | 96.55% | 96.57% |
+| File creation to observed block | 7.328 s | 9.879 s |
+| File removal to observed release | 9.933 s | 9.921 s |
+| Write status before, during and after the block | 201 → 429 → 200 | 200 → 429 → 200 |
 
-Both 429 responses carried `cluster_block_exception`. Free space before increasing retries. If the block persists, check free space on every node hosting a shard of the index and inspect the block setting. This test covers capacity thresholds. Physical I/O and relocation times remain unmeasured.
+Usage is 100 × (1 − available bytes / total bytes). We waited 0.5 seconds between polls of the block setting. We reused the index and document ID, so only the initial creation returned 201. The first write in run 2 returned 200. The runs differed by 2.551 seconds for observing the block and 0.012 seconds for observing release.
+
+In both runs the write during the block returned HTTP 429 with `cluster_block_exception`. After removing the file, we waited until the block setting disappeared before writing again. These runs did not test a write immediately after file removal.
 
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks) · [disk.py](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/disk.py) · [water.json](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/water.json)
 
 ### Retrying immediately after freeing space
 
-For the [new trials and raw responses](https://github.com/Munsik/engineering-notes/tree/d219c56e5eabba872079a85abb73240f242b7e2c/labs/operations/flood-release) on December 20, 2026, each run started with a fresh Elasticsearch 9.6.0 Basic node. We used one primary, zero replicas, a 247 MiB file on a 256 MiB memory filesystem and a 10-second disk update interval. We wrote the same document ID and body throughout and tried deleting the document while blocked.
+In the pilot for the [single-node test](https://github.com/Munsik/engineering-notes/tree/d219c56e5eabba872079a85abb73240f242b7e2c/labs/operations/flood-release) on December 20, 2026, the filtered settings request returned an empty object. We stopped after 90 polls without observing a block. The empty response could not establish whether a block was active. Both formal runs read the full index settings without that filter.
 
-| Run | Used after block | Time to observe block | Immediate retry completion to observed release | Create → blocked write → write just after file removal → write after release |
-| --- | --- | --- | --- | --- |
-| 1 | 96.56% | 8.253 s | 10.058 s | 201 → 429 → 429 → 200 |
-| 2 | 96.56% | 7.645 s | 9.503 s | 201 → 429 → 429 → 200 |
+Each formal run used a fresh Elasticsearch 9.6.0 Basic node with one primary shard and no replicas. In both runs, the cluster settings response listed the same `defaults` for flood stage (95%), high (90%) and the disk update interval (10 seconds). We set that interval to 10 seconds for the experiment. The product default is 30 seconds.
 
-In both runs, deleting the document while blocked also returned 429. A write immediately after removing the test file failed. It succeeded once the block disappeared. The two runs differed by 0.608 s for block onset and 0.555 s for release. These times include request processing and 0.5 s sleeps between polls. The earlier experiment started the release timer at a different point. Neither experiment establishes a production retry delay.
+The procedure required a 256 MiB tmpfs with at least 253 MiB initially free. We expected to observe a block after adding a 247 MiB test file and release after removing it. The procedure allowed up to 90 settings checks per phase and called for another write with the same ID and body after release.
+
+| Single-node observations | Run 1 | Run 2 |
+| --- | --- | --- |
+| Usage after observing the block | 96.56% | 96.56% |
+| File creation to observed block | 8.253 s | 7.645 s |
+| End of immediate retry to observed release | 10.058 s | 9.503 s |
+| Create document | 201 | 201 |
+| Write while blocked | 429 | 429 |
+| Delete document while blocked | 429 | 429 |
+| Write immediately after file removal | 429 | 429 |
+| Write after observed release | 200 | 200 |
+
+In both runs the block setting appeared as `true` and then disappeared. The next write updated the same document. Every 429 from the blocked write, document deletion and immediate retry carried `cluster_block_exception`. We added checks for these 429 responses and their error type after the first formal run. The procedure did not assume that an immediate retry would always fail.
+
+The times in the table are observations from those two runs. The two runs differed by 0.608 s for the block and 0.555 s for release. The intervals include 0.5-second waits between polls and request processing. The release timer started after file removal in the three-node experiment and after the immediate retry finished in the single-node experiment.
+
+The two experiments cannot establish a production retry delay. Neither measured physical disk throughput, shard relocation time or the time to clear a write backlog.
+
+[Key takeaway](#key-takeaway)
 
 ## Decision guide
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If the disk is full, leave the write block in place while you free space.**
+**Free disk space first when a flood-stage block stops writes. Leave the block in place while space is short.**
 
-Shards need room on other nodes to relocate. Check their movement and retest writes once the affected node falls below the high watermark. Investigate any remaining blocks if writes still fail.
+In both single-node runs the write immediately after file removal still returned 429. The same write returned 200 in each run after we verified that the block had cleared.
+
+Check free space and shard movement on every node hosting a shard of the index. Relocation can stall if no node in the tier can take the shard. Once all affected nodes are below the effective high watermark, verify that the block has cleared and then try an approved test write. If it fails, check the error type. If the error has changed, stop this procedure and investigate the new failure.
 
 </aside>
 

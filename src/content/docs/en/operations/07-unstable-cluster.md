@@ -1,7 +1,7 @@
 ---
 title: "Investigating repeated node-left events in Elasticsearch"
-description: "Read the node-left reason on the elected master. A disconnection and a node lagging on cluster state updates call for different checks."
-translatedFrom: 94ab0affb399667f584ca8e96a12b0236c177530
+description: "Match the node-left reason on the master at the time to the same node’s rejoin and shutdown records. Check master changes and failed reads separately."
+translatedFrom: 013b51f67e0979057bc40b621b880b0ded4dc196
 sidebar:
   label: 07. Unstable cluster
   order: 7
@@ -10,14 +10,14 @@ sidebar:
 A node disappears and comes back. The master logged `disconnected`. Should you start with the firewall? Follow the [node departure guide](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster) and find the next join event for the same node first. A process restart also closes the connection.
 
 :::note[Scope]
-We checked self-managed Linux deployments on December 20, 2026. The [new trials](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left) used Elasticsearch 9.6.0 Basic in Docker with security disabled. The [self-managed subscription matrix](https://www.elastic.co/subscriptions) includes clustering and the `flattened` field type in Basic. We did not test managed host settings or permissions for individual roles.
+This guide covers self-managed Linux deployments. We checked the documentation on December 28, 2026. The [two-node experiment](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left) on December 20 used Elasticsearch 9.6.0 Basic in Docker with security disabled. The [self-managed subscription matrix](https://www.elastic.co/subscriptions) includes clustering and the `flattened` field type in Basic. We did not test managed host settings or permissions for individual roles.
 :::
 
 [Key takeaway](#key-takeaway)
 
 ## Match logs to the incident
 
-Identify the [current master](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-master) and check [node roles and uptime](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes). Use the [health report](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report) for master stability and [cluster health](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health) for shard allocation. The following [diagnostic requests](https://github.com/Munsik/engineering-notes/blob/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/unstable-cluster.console) require the `monitor` cluster privilege.
+Identify the [current master](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-master) and check [node roles and uptime](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes). Use the [health report](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report) for master stability and [cluster health](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health) for shard allocation. The four [diagnostic requests](https://github.com/Munsik/engineering-notes/blob/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/unstable-cluster.console) below require the `monitor` cluster privilege.
 
 ```console
 GET _cat/master?v&h=node
@@ -74,50 +74,73 @@ In [small clusters](https://www.elastic.co/docs/deploy-manage/production-guidanc
 
 [Cluster state](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/cluster-state-overview) includes index mappings and shard placement. Updates usually transmit the differences. If `put-mapping` builds up in [pending tasks](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-pending-tasks), track field counts in [cluster statistics](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-stats) and check the target index with the [field capabilities API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-field-caps). Distinguish defaults from explicit values when [reading cluster settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings).
 
+The `_field_caps` example also requires index privileges. Check the `view_index_metadata` and `read` entries in the API documentation for the target index. The settings example uses `filter_path` to return only selected `defaults`. That response cannot establish the effective settings on every node. Check explicit cluster settings and node-specific settings too.
+
 For a [mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion), look for objects that introduce a new key for each value. The [default limit of 1,000 fields](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit) includes object mappings and aliases. For unpredictable keys, [`flattened`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened) maps an object as one field. Its values are indexed like keywords, so consider a separate numeric field for numeric ranges.
 
 ### When a write succeeds but a field search misses the document
 
-In [both runs](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left) we mapped `seq` on one primary shard per index and set the field limit to one. We sent the same document `{"seq":1,"extra":42}` to two indices, varying only `index.mapping.total_fields.ignore_dynamic_beyond_limit`.
+We checked field searches before stopping a node in the [two-node experiment](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left) on December 20, 2026. Each run used two indices with one primary shard each on `lead` and no replicas. We mapped `seq` in advance, set the field limit to one and varied only `index.mapping.total_fields.ignore_dynamic_beyond_limit`. We sent the same document `{"seq":1,"extra":42}` to both indices.
 
-| Setting | Write | Match all | Search for extra equal to 42 |
-| --- | --- | --- | --- |
-| `false` | HTTP 400 · `document_parsing_exception` | 0 hits | 0 hits |
-| `true` | HTTP 201 | 1 hit | 0 hits |
+For both formal runs we expected `false` to reject the document at the limit and `true` to store it without making the new field searchable. Both runs gave the same results.
 
-Response codes and counts were identical across both runs. The accepted document retained `extra: 42` in [the source](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field), but [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field) listed `extra`. If a field must be searchable, check a known value as well as write success. We did not test whether crossing the field limit causes a node to leave.
+| Check | `false` | `true` |
+| --- | --- | --- |
+| Write | HTTP 400 | HTTP 201 |
+| Match all | 0 hits | 1 hit |
+| Search for `extra` equal to 42 | 0 hits | 0 hits |
 
-## Reads timed out while the cluster was green
+The HTTP 400 error was a `document_parsing_exception` citing the field limit. With HTTP 201, [the source](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field) retained `extra: 42` and [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field) listed `extra`. If a field must be searchable, check a known value as well as write success. This comparison cannot establish whether field growth caused a node to leave.
 
-On December 18, 2026 we disconnected data node n3 from the Docker network in a [three-node 9.6.0 cluster on Rancher Desktop](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks). Both master-eligible nodes stayed connected. Only n3 held `single`. Both n1 and n3 held `paired`. The [probe](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/partition.py) checked health from n1, then read single and paired in order with `preference=_local` and a 0.8-second client timeout per read.
+<span id="reads-timed-out-while-the-cluster-was-green"></span>
 
-| Run | First observation of two nodes and red | Successful single reads | Successful paired reads | First observation of three nodes and green after reconnection |
-| --- | --- | --- | --- | --- |
-| 1 | 32.502 s | 0/28 | 28/28 | 0.422 s |
-| 2 | 32.856 s | 0/28 | 28/28 | 0.863 s |
+## Reads timed out after a green health check
 
-In the [archived responses](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/partition.json), HTTP 200 rates over 28 attempts per index during isolation were 0% and 100% in both runs. Each time, single produced 26 client timeouts, one HTTP 502 and one 503, in that order. The status code alone cannot explain the 502. Health was green just before each of the first 27 attempts. The health checks and reads were sequential.
+The [three-node 9.6.0 experiment on Rancher Desktop](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks) on December 18, 2026 was a separate experiment. We disconnected and reconnected data node `n3` twice on the same cluster. Both master-eligible nodes stayed connected. The archive has no license response to establish the subscription tier. Only `n3` held `single`. Both `n1` and `n3` held `paired`. The [probe](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/partition.py) checked health from `n1`, then read a document from `single` and `paired` in order using `preference=_local` with a 0.8-second client timeout per read.
 
-Times start when the network command finishes and include intervening reads and waits. The two runs differed by 0.354 s after disconnection and 0.441 s after reconnection. A higher rate means more successful reads of this document on this path. Check other shards and actual user requests too.
+| Network trial | Run 1 | Run 2 |
+| --- | --- | --- |
+| First observation of two nodes and red | 32.502 s | 32.856 s |
+| Successful `single` reads | 0/28 | 0/28 |
+| Successful `paired` reads | 28/28 | 28/28 |
+| First observation of three nodes and green after reconnection | 0.422 s | 0.863 s |
+
+In the [archived responses](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/partition.json), each run had 28 read attempts per index during isolation. The count includes timeouts and excludes reads before disconnection and after reconnection. In each run the first 26 `single` reads timed out, followed by one HTTP 502 and one 503. The HTTP 200 rates were 0% for `single` and 100% for `paired` in both runs.
+
+Each of the first 27 failed `single` reads followed a green health check. The two requests were sequential. The status at the instant the read failed is unknown. The archive lacks the master’s departure log and the 502 response body. The departure reason and cause of the 502 remain open.
+
+Each interval starts when the network command finishes and ends at the first matching health response. It includes intervening reads and waits. The runs differed by 0.354 s after disconnection and 0.441 s after reconnection. Check other shards and actual user requests before estimating the impact beyond this document.
 
 ## Comparing a pause with a restart
 
-On December 20, 2026 we ran a [separate two-node test](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left) with lead as the only master-eligible node. In both trials we paused and resumed the peer container, then killed and restarted it after it rejoined. We kept its network attached throughout.
+The [two-node experiment](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left) on December 20, 2026 kept the network attached. We excluded two pilot runs in which the license lookup returned HTTP 404 at startup. Each of the two formal runs used a fresh cluster. We confirmed the Basic license before proceeding. Only `lead` was eligible to be master.
 
-| Action | Master’s departure log | Rejoin log | Time to observe one node, runs 1 / 2 |
-| --- | --- | --- | --- |
-| Pause | `followers check retry count exceeded` with three timeouts | No restart marker | 32.268 s / 32.429 s |
-| Kill | `disconnected` | `joining after restart` | 0.065 s / 0.059 s |
+After the first pilot result we set the checks for the formal runs. We expected a pause of `peer` to produce three follower check timeouts and a rejoin without a restart marker after resumption. Next, we expected a forced exit to produce `disconnected` and a restart to produce `joining after restart`. For each action we checked that one node remained and that the cluster returned to two nodes and green health.
 
-The time from command completion to a health response showing one node differed by 0.161 s between pauses and 0.006 s between kills. These intervals measure neither time to log emission nor recovery time. A pause alone caused missed checks, and terminating the process produced a disconnect. In production, keep the cause open until you can correlate the events with records of a pause or exit.
+Within each run the same node ID linked both departures of `peer` to its two returns. The ID differed between runs. After each action the node count fell from two to one and returned to two. Both one-node checks showed green health in each run. The test indices had their primaries on `lead` and no replicas.
+
+| Observations | Pause and resume | Forced exit and restart |
+| --- | --- | --- |
+| Departure reason | `followers check retry count exceeded` with three timeouts | `disconnected` |
+| Rejoin | No restart marker | `joining after restart` |
+| Time to observe one node, run 1 | 32.268 s | 0.065 s |
+| Time to observe one node, run 2 | 32.429 s | 0.059 s |
+
+Each interval ran from the end of the pause or forced exit command to the health response showing one node. The runs differed by 0.161 s for pauses and 0.006 s for forced exits. The health request had a 70-second timeout. The table reports observed intervals within that limit. We did not time log emission or recovery, and the order of the actions was fixed.
+
+Both runs produced the expected departure and rejoin records. A pause alone caused follower checks to time out. Terminating the process produced a disconnect even though the network remained attached. We did not test loss of the elected master. Neither run recorded a `lagging` departure.
+
+[Key takeaway](#key-takeaway)
 
 ## Decision guide
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Read the elected master’s node-left reason for each departure.**
+**For each departure, read the `node-left` reason on the node that was master at the time. Match it to the next join for the same node ID.**
 
-A disconnect and a slow cluster state update call for different checks. Keep the cause open if connection logs or node load at that time do not support the diagnosis.
+A `disconnected` entry alone cannot establish a firewall fault. Both runs produced that entry after a forced exit. If the rejoin says `joining after restart`, check why the node exited and when it restarted.
+
+If the rejoin and shutdown records conflict or you cannot verify their timing, leave the cause open. Compare transport logs from both ends with node load over the same interval. Check actual reads to assess user impact.
 
 </aside>
