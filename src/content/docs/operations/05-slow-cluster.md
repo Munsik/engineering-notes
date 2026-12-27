@@ -13,7 +13,7 @@ sidebar:
 대시보드가 느려졌는데 클러스터 평균 CPU는 낮고 점검할 때는 검색 대기열도 비어 있습니다. 방금 끝난 요청이 오래 기다렸는지, 특정 노드에서만 거부됐는지 어떻게 확인할까요?
 
 :::note[기준과 전제]
-2026년 12월 28일에 자체 운영 Elasticsearch 9.x 문서와 기존 기록을 대조했습니다. 12월 20일에 사용한 [조회 명령 여덟 개](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/slow-cluster.console)는 [9.6.0 Basic 격리 실험](https://github.com/Munsik/engineering-notes/tree/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst)에서 예열과 부하 시험 전에 실행했습니다. 실험 노드는 보안을 껐으므로 운영 계정의 권한까지 확인한 결과는 아닙니다. 정식 기능과 미리 보기 기능은 아래에서 구분합니다.
+2026년 12월 28일에 자체 운영 Elasticsearch 9.x 문서와 기존 기록을 대조했습니다. 12월 20일의 [조회 명령 여덟 개](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/slow-cluster.console)는 [9.6.0 Basic 격리 실험](https://github.com/Munsik/engineering-notes/tree/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst)에서 예열과 부하 시험 전에 실행했습니다. 실험 노드는 보안을 껐으므로 운영 계정의 권한까지 확인한 결과는 아닙니다. 정식 기능과 미리 보기 기능은 아래에서 구분합니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -69,11 +69,13 @@ GET _cluster/pending_tasks
 | 동시 | 6/10 | 0 → 6 |
 | 다시 순차 | 0/10 | 6 → 6 |
 
-[1회차](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/raw/run1.jsonl)와 [2회차](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/raw/run2.jsonl)의 결과가 같았습니다. 표는 한 회차 기준입니다. 회차별 기록 54행 중 표의 분모에는 세 구간의 검색 30건만 넣었습니다. 나머지 24행은 준비와 점검, 예열, 구간 전후 통계와 프로파일링 요청입니다.
+[1회차](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/raw/run1.jsonl)와 [2회차](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/raw/run2.jsonl)의 결과가 같았습니다. 표는 한 회차 기준입니다. 회차별 기록 54행 중 세 구간에서 보낸 검색 30건만 셌습니다. 나머지 24행은 준비와 점검, 예열, 구간 전후 통계와 프로파일링 요청입니다.
 
 동시 구간에서 두 회차 모두 `query` 단계 다섯 건과 `fetch` 단계 한 건이 거부됐습니다. 이때 검색 풀 거부 누계가 6건 늘었습니다. 다시 순차로 보낸 구간에서는 누계가 6에 머물러 새 거부는 0건이었습니다.
 
-거부 순간의 단서는 429 응답에 남았습니다. 여섯 건 모두 `error.type`은 `search_phase_execution_exception`이었고 `error.caused_by.type`은 `es_rejected_execution_exception`이었습니다. 내부 사유에는 검색 스레드 한 개가 일하고 대기열 네 칸이 모두 찼다고 나옵니다. `fetch`에서 거부된 응답은 `root_cause` 배열이 비어 있어 이 배열만 읽으면 원인을 놓칩니다.
+거부 순간의 단서는 429 응답에 남았습니다. 회차마다 여섯 건 모두 `error.type`은 `search_phase_execution_exception`이었고 `error.caused_by.type`은 `es_rejected_execution_exception`이었습니다. 내부 사유를 보면 검색 스레드 한 개가 작업 중이었고 대기열 네 칸이 모두 찼습니다. 두 회차 모두 `fetch`에서 거부된 응답은 `error.root_cause` 배열이 비어 있어 이 배열만 읽으면 원인을 놓칩니다.
+
+두 회차 모두 동시 구간에서 `completed`는 32에서 41로 늘었습니다. 검색 풀에서 끝낸 작업은 아홉 건인데 HTTP 요청은 네 건만 성공했습니다. 하나의 검색도 여러 작업으로 나뉠 수 있고, `query`를 마쳐도 `fetch`가 거부되면 요청은 실패합니다. 성공 건수는 응답에서 세세요.
 
 구간 앞뒤의 두 표본만으로 그사이에 기다린 작업이 없었다고 단정할 수 없습니다. 어떤 요청이 얼마나 기다렸는지, 운영 환경에서 몇 건까지 동시에 처리할 수 있는지도 알 수 없습니다.
 
@@ -123,7 +125,7 @@ GET _tasks?detailed=true&group_by=none&actions=indices:*write*
 
 [2026년 12월 18일 시험](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks)은 열 건씩 보낸 앞의 시험과 구성이 다릅니다. [기존 실행기](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/load.py)는 2 vCPU를 공유하는 [9.6.0 노드 세 대](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/cluster.py) 중 n2에 기본 샤드 하나를 뒀습니다. 검색 스레드는 한 개, 대기열은 네 칸입니다. 같은 합성 문서 3만 건과 스크립트 집계로 요청 캐시를 끄고 다섯 번 예열했습니다.
 
-같은 클러스터에서 클라이언트 수를 1개, 10개, 1개, 10개 순으로 바꿨습니다. 각 구간에서 6초 동안 요청을 보냈고, 클라이언트마다 응답을 받은 뒤 40 ms를 기다렸다가 다시 요청했습니다. 네 구간의 요청은 모두 1,513건이었습니다.
+같은 클러스터에서 클라이언트 수를 1개, 10개, 1개, 10개 순으로 바꿨습니다. 각 구간에서 6초 동안 요청을 보냈고, 클라이언트마다 응답을 받은 뒤 40 ms를 기다렸다가 다시 요청했습니다. 네 구간에서 모두 1,513건을 보냈습니다.
 
 | 클라이언트와 회차 | HTTP 429 / 전체 요청 | 성공 건수와 왕복 시간 p95 |
 | --- | --- | --- |
@@ -134,7 +136,7 @@ GET _tasks?detailed=true&group_by=none&actions=indices:*write*
 
 [요청별 기록](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/load.json)에서 429 건수를 전체 요청 수로 나누면 클라이언트가 열 개일 때 각각 52.50%와 52.40%였습니다. 두 구간 모두 검색 풀 거부 누계의 증가량과 429 건수가 같았습니다. 이때의 오류 본문은 남아 있지 않아 개별 요청의 거부 사유나 단계를 확인할 수 없습니다.
 
-성공한 요청의 p95는 HTTP 200의 왕복 시간을 짧은 순으로 정렬하고 성공 건수의 95%를 올림한 순번에서 읽었습니다. 열 개일 때는 314건 중 299번째와 327건 중 311번째로 9.50 ms 차이였습니다. 절반 넘는 시도가 거부된 구간에서 성공한 요청의 지연만으로 사용자 경험을 판단할 수 없습니다.
+성공한 요청의 p95는 HTTP 200의 왕복 시간을 짧은 순으로 정렬하고 성공 건수의 95%를 올림한 순번에서 읽었습니다. 클라이언트가 열 개일 때는 314건 중 299번째와 327건 중 311번째가 각각 p95였습니다. 두 회차의 p95 차이는 클라이언트가 열 개일 때 9.50 ms, 한 개일 때 0.58 ms였습니다. 절반 넘는 시도가 거부된 구간에서 성공한 요청의 지연만으로 사용자 경험을 판단할 수 없습니다.
 
 | 클라이언트와 회차 | n2 프로세스 CPU | GC 누적 시간 증가분 |
 | --- | --- | --- |
@@ -154,7 +156,9 @@ CPU는 n2의 프로세스 CPU 시간 증가분을 관측 시간으로 나눈 값
 
 **지연이 발생한 시각에 한 노드의 대기열만 급증했다면 그 노드부터 조사하세요.**
 
-지금 대기열이 비어 있어도 이전 대기 여부는 알 수 없습니다. 같은 노드와 풀에서 거부 누계가 얼마나 늘었는지 보고 429 응답의 사유와 대조하세요. 같은 시간대에 실행된 작업과 CPU를 많이 쓴 스레드를 확인하고, 서버 처리 시간이 짧다면 클라이언트와 패널의 응답 시간을 비교하세요.
+지금 대기열이 비어 있어도 그사이에 작업이 밀렸을 수 있습니다. 같은 노드와 풀에서 거부 누계가 얼마나 늘었는지 보고 429 응답의 내부 사유와 대조하세요. 재시작 전후의 누계는 따로 봅니다. 대기열이 찼다면 그 시간대의 작업과 CPU를 많이 쓴 스레드를 확인하세요.
+
+서버 처리 시간은 짧은데 화면이 늦게 뜬다면 느린 패널의 Inspect에서 시작하세요. 해당 요청의 서버 처리 시간과 클라이언트 왕복 시간, 패널별 응답 시간을 비교한 뒤 대기열을 바꿀 근거가 있는지 판단하세요.
 
 </aside>
 

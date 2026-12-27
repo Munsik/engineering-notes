@@ -13,7 +13,7 @@ sidebar:
 노드가 돌아왔는데 마지막 로그에는 오류가 없습니다. 대시보드에서 같은 시각에 HTTP 429가 보였다면 그 요청 때문에 노드가 종료됐다고 볼 수 있을까요?
 
 :::note[기준과 전제]
-2026년 12월 28일에 Linux에서 직접 운영하는 Elasticsearch 9.x의 문서와 기존 기록을 대조했습니다. 12월 20일의 [진단 요청 7개](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-triage.console)는 [9.6.0 Basic 격리 시험](https://github.com/Munsik/engineering-notes/tree/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit)에서 보안을 끄고 기동한 노드에 보냈습니다. 보안을 켠 환경에서는 아래 API의 클러스터 `monitor` 권한을 확인하세요. 호스트 설정을 바꾸는 절차는 Hosted에 적용하지 않습니다. 과거 Hosted 9.5.5의 개별 응답은 보존되지 않아 검증에서 제외했습니다.
+2026년 12월 28일에 Linux에서 직접 운영하는 Elasticsearch 9.x의 문서와 기존 기록을 대조했습니다. 12월 20일의 [진단 요청 7개](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-triage.console)는 [9.6.0 Basic 격리 시험](https://github.com/Munsik/engineering-notes/tree/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit)에서 보안을 끈 채 기동한 노드에 보냈습니다. 보안을 켠 환경에서는 아래 API의 클러스터 `monitor` 권한을 확인하세요. 호스트 설정을 바꾸는 절차는 Hosted에 적용하지 않습니다. 과거 Hosted 9.5.5의 개별 응답은 보존되지 않아 검증에서 제외했습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -38,9 +38,9 @@ sidebar:
 | 1,400 MiB, 시작 로그 확인 후 SIGKILL | 137 / 137 | false / false |
 | 384 MiB, 시작 중 종료 | 70 / 70 | true / true |
 
-이 네 건에서 Docker의 표시와 대조해 보면, 137만 고르는 규칙은 강제로 끝낸 두 건을 메모리 부족으로 잘못 분류하고 `OOMKilled=true`인 두 건을 모두 놓칩니다. 70도 그 자체로 원인을 알려 주지 않습니다. [당시 시험](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks)에서는 메모리 상한과 강제 종료 여부가 함께 달랐습니다.
+Docker 기록과 대조해 보니 종료 코드 137만 찾으면 강제 종료 두 건을 메모리 부족으로 잘못 분류하고 정작 `OOMKilled=true`인 두 건을 모두 놓칩니다. 70도 그 자체로 원인을 알려 주지 않습니다. [당시 시험](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks)에서는 메모리 상한과 강제 종료 여부가 함께 달랐습니다.
 
-12월 20일에는 강제로 종료하지 않고 회차마다 새 컨테이너 두 개를 차례로 띄웠습니다. 두 조건 모두 CPU 2개, 힙 512 MiB와 `AlwaysPreTouch`를 유지하고 추가 스왑 없이 [메모리 상한](https://docs.docker.com/engine/containers/resource_constraints/)만 바꿨습니다. 384 MiB는 기동 실패를 살펴보려고 힙보다 낮게 정한 시험값입니다. [1회차](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit/raw/run1.json)와 [2회차](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit/raw/run2.json)의 관측 결과는 같았습니다.
+12월 20일에는 강제로 종료하지 않고 회차마다 새 컨테이너 두 개를 차례로 띄웠습니다. 두 조건 모두 CPU 한도를 2개로, 힙을 512 MiB로 고정했습니다. `AlwaysPreTouch`를 켜고 추가 스왑을 허용하지 않은 채 [메모리 상한](https://docs.docker.com/engine/containers/resource_constraints/)만 바꿨습니다. 384 MiB는 기동 실패를 살펴보려고 힙보다 낮게 정한 시험값입니다. [1회차](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit/raw/run1.json)와 [2회차](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit/raw/run2.json)의 관측 결과는 같았습니다.
 
 | 12월 20일 상한 | 검사 시점의 상태 | 회차별 진단 응답 |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ GET _nodes/stats/jvm?filter_path=nodes.*.name,nodes.*.jvm.mem.pools.old
 
 old 영역의 사용률은 `100 × used_in_bytes / max_in_bytes`입니다. 최댓값이 없거나 0 이하면 계산을 보류하세요. 12월 20일에 기동한 두 노드의 첫 JVM 통계에서 전체 힙 사용률은 모두 21%였습니다. old 영역은 각각 13.18%와 13.79%로 0.61%p 차이가 났습니다. 서로 다른 노드에서 기동 직후 한 번씩 읽은 값으로는 부하를 받은 뒤의 회복 추이를 알 수 없습니다.
 
-압박이 계속 85%를 넘으면 부하를 줄이세요. 특정 대시보드를 열 때만 치솟는다면 [실행 중인 검색 작업](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list)과 [활동이 많은 스레드](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-hot-threads)를 대조합니다. 작업 목록 API는 실험 단계입니다. 조용한 시간에도 높으면 샤드와 필드 수를 점검합니다. [진단 자료](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnostic)는 수집 시점의 상태이므로 장애 당시의 로그와 함께 보관하고 호스트 정보가 포함될 수 있어 공개하지 마세요.
+압박이 계속 85%를 넘으면 부하를 줄이세요. 특정 대시보드를 열 때만 치솟는다면 [실행 중인 검색 작업](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list)과 [활동이 많은 스레드](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-hot-threads)를 대조합니다. 작업 목록 API는 실험 단계입니다. 조용한 시간에도 높으면 샤드와 필드 수를 점검합니다. [진단 자료](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnostic)는 수집 시점의 상태이므로 장애 당시의 로그와 함께 보관하세요. 호스트 정보가 포함될 수 있으니 공개하지 마세요.
 
 ## 호스트 한도와 힙을 함께 확인하기
 
@@ -101,8 +101,10 @@ old 영역의 사용률은 `100 × used_in_bytes / max_in_bytes`입니다. 최�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**프로세스 종료 시각을 기준으로 JVM과 운영체제 기록을 대조하세요.**
+**프로세스가 종료됐다면 그 시각을 기준으로 JVM과 운영체제 기록을 대조하세요.**
 
-먼저 이전 프로세스가 실제로 종료됐는지 ID와 실행 기간으로 확인하세요. 컨테이너를 교체하기 전에 상태와 한도를 보존하세요. 같은 시각의 HTTP 429나 종료 코드 하나로는 종료 원인을 확정할 수 없습니다. 프로세스가 살아 있다면 클러스터 이탈 여부를 확인하고, 429는 응답 본문과 해당 프로세스의 거부 누계 변화로 조사하세요.
+컨테이너를 교체하기 전에 이전 프로세스의 ID와 시작·종료 시각, 컨테이너 상태와 메모리 한도를 보존하세요. 종료 코드가 137이고 같은 시각에 HTTP 429가 있었어도 두 값만으로는 메모리 부족이나 종료 원인을 확정할 수 없습니다.
+
+같은 프로세스가 계속 실행 중이면 JVM이 종료됐다고 판단하지 마세요. 노드가 클러스터에서 이탈했는지부터 확인하세요. 429는 응답에 적힌 사유와 해당 프로세스에서 차단기 작동 횟수나 스레드 풀 거부 횟수가 얼마나 늘었는지 따로 대조하세요.
 
 </aside>
