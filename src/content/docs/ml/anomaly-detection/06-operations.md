@@ -12,14 +12,14 @@ sidebar:
 
 교대 직전, 주문 서버에서 900ms가 걸린 요청 한 건을 발견했습니다. 당직자에게는 알림이 오지 않았습니다. 중단됐던 datafeed는 다시 실행 중이고, 요청이 발생한 5분 동안 원본과 확정 버킷에는 똑같이 두 건이 잡힙니다. 그중 한 건이 이 요청인지 어떻게 확인할까요?
 
-먼저 당시 입력에서 요청 ID와 응답 시간을 확인하세요. 처리 여부가 불분명하고 이 요청의 누락이 장애 판단을 바꿀 수 있다면 별도 job으로 그 구간을 다시 분석합니다. 해당 요청까지 처리했다면 경보 규칙이 어떤 결과를 평가했는지 확인합니다.
+빈 결과만으로는 정상이라고 판단할 수 없습니다. 먼저 당시 job에 보낸 입력에서 요청 ID와 응답 시간을 확인하세요. 처리 여부가 불분명하고 이 요청의 누락이 장애 판단을 바꿀 수 있다면 별도 job으로 그 구간을 다시 분석합니다. 처리한 사실을 확인한 뒤에는 경보 규칙이 어떤 결과를 평가했는지 확인합니다.
 
 :::note[기준]
 Elasticsearch와 Kibana 9.x의 실시간 이상 탐지 job과 Kibana Classic Alerting을 다룹니다. 2026년 12월 25일에 공식 문서와 [자체 구축](https://www.elastic.co/subscriptions) 및 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표를 확인했습니다. 이상 탐지 기반 경보 규칙은 Platinum과 Enterprise에서 제공합니다. 자체 구축 Platinum은 기존 고객만 갱신하거나 확장할 수 있습니다. 알림에 쓸 커넥터의 구독 조건과 권한은 따로 확인하세요.
 
 [경보 설정 문서](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)는 Stack과 Serverless의 Elasticsearch, Observability, Security 프로젝트를 다룹니다. [Elastic의 기능 표시 기준](https://www.elastic.co/docs/get-started/versioning-availability)에서 별도 단계 표시가 없으면 정식 출시(GA)로 봅니다. Serverless에서는 프로젝트별 요금제를 확인하세요. [Observability](https://www.elastic.co/docs/solutions/observability/observability-serverless-feature-tiers)는 Complete에서, [Security](https://www.elastic.co/docs/solutions/security/security-serverless-feature-tiers)는 Security Analytics Essentials와 Complete에서 머신 러닝을 제공합니다. 이 표만으로 아래 두 규칙의 설정 화면과 동작까지 확인할 수는 없습니다.
 
-규칙 실행 사례는 [Elastic Cloud Hosted 9.6.0 실습](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested)과 로컬 9.6.0 합성 데이터 재생 기록에서 가져왔습니다. 2026년 12월 26일에는 서로 독립인 로컬 9.6.0 환경 두 곳에서 같은 입력과 조작 시각으로 두 실습을 [반복](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local)했습니다.
+경보 실행 사례는 2026년 12월 26일 [사전 계획](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local/PLAN.md)에 따라 새로 만든 [로컬 환경 두 곳](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local)에서 확인했습니다. 두 환경 모두 Elasticsearch와 Kibana 9.6.0 Trial입니다. 합성 데이터를 썼고 외부 통지 동작은 연결하지 않았습니다. 이전 [Elastic Cloud Hosted 실습](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested)은 수기 요약만 남아 별도로 표시했습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -180,9 +180,7 @@ Kibana의 Stack Management → Rules에서 [두 가지 규칙](https://www.elast
 | Include interim results | `frequency`가 bucket span보다 짧으면 마지막 버킷의 임시 결과가 먼저 나오고 이후 확정 결과로 바뀝니다. 빠른 통지가 필요하면 켜고 확정 결과만 받으려면 끄세요. |
 | 메시지 변수 | `context.topInfluencers`, `context.topRecords`, `context.anomalyExplorerUrl`을 넣어 두면 받는 사람이 바로 조사를 시작할 수 있습니다. |
 
-![Create rule 화면. job으로 lab-weblogs-advanced를 고르고 Result type은 Record, Severity 75, Anomaly filter 입력란과 Include interim results 토글이 보입니다. 위쪽에 datafeed가 시작되지 않았다는 경고가 떠 있습니다.](../../../../assets/ml-ad/alert-rule.jpg)
-
-화면의 “The datafeed is not started” 경고는 과거 분석을 마쳤다면 예상한 결과입니다. 실시간 감시 중이면 datafeed가 멈춘 이유부터 조사하세요.
+과거 분석이 지정한 종료 시각에 도달하면 datafeed가 멈출 수 있습니다. 실시간 감시 중에 멈췄다면 중단 사유부터 조사하세요.
 
 <span id="96에서-바뀐-결과-평가-방식"></span>
 
@@ -190,27 +188,27 @@ Kibana의 Stack Management → Rules에서 [두 가지 규칙](https://www.elast
 
 [Kibana 9.6.0](https://www.elastic.co/docs/release-notes/kibana)부터 이상 탐지 규칙은 결과에 `event.ingested`가 있으면 이 필드를 조회에 사용합니다. [규칙의 고급 설정](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)에 따르면 `timestamp`는 이상이 발생한 버킷의 시작 시각이고 `event.ingested`는 결과가 색인된 시각입니다. 후자가 있으면 지난 실행 이후 색인된 결과를 평가합니다. 이 필드가 없는 예전 결과에는 lookback interval을 적용합니다.
 
-[2026년 12월 14일 Elastic Cloud Hosted 9.6.0 기록 요약](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested/results/ech-9.6.0.json)은 모두 UTC입니다. 한 차례 실습에서 시각을 직접 적은 요약이며 규칙 실행 로그 원본은 저장하지 않았습니다. 5분 버킷과 6시간 lookback을 쓰고 임시 결과를 제외했습니다. 먼저 1분 간격, severity 50인 규칙 두 개를 봅니다.
+[실험 A](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local)에서 5분 버킷을 쓰는 작업에 합성 표본 780건을 넣고 급증 표본 15건을 추가했습니다. 네 규칙 모두 조회 범위를 6시간으로 설정하고 임시 결과는 제외했습니다. [1회](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local/results/run1)와 [2회](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local/results/run2)의 버킷 기록과 규칙 실행 이력을 대조했습니다. 먼저 1분마다 기준 50점으로 확인한 rule1과 rule2를 보세요.
 
-- rule2의 첫 실행은 11:24:08에 08:00 버킷(53.1점)으로 경보를 열었습니다. 11:25:08에는 이 경보가 `recovered`로 바뀌었습니다. 이 버킷은 여전히 6시간 조회 범위 안에 있었습니다.
-- 12:00 버킷(56.2점)은 12:05:30에 기록됐습니다. rule1은 13초 뒤인 12:05:43에 경보를 열었고 12:06:46에 `recovered`로 바뀌었습니다.
-- 재정규화로 08:00 버킷의 점수가 53.1에서 35.7로 떨어졌을 때 `event.ingested`는 그대로였습니다. 변경된 점수는 기준 50보다 낮아서, 새 경보가 없었다는 사실만으로 재평가 여부를 알 수 없습니다.
-- rule1도 몇 분간 실패한 뒤 처음 성공한 11:24:44에 08:00 버킷으로 경보를 열었습니다.
+- rule1은 Kibana가 작업을 인식하기 전에 두 회차에서 각각 9번 실패했습니다. 두 규칙 모두 처음 성공한 실행에서 과거 이상으로 경보가 열렸고 다음 실행에서 복구 상태로 바뀌었습니다.
+- 두 번째 급증(spike2)의 임시 점수는 35.0점에서 55.9점으로 올랐습니다. 첫 임시 결과부터 확정 직전까지 약 4분 동안 두 규칙은 각각 네 번 실행됐고 새 경보는 없었습니다.
+- spike2의 확정 결과가 기록된 뒤 rule1의 첫 새 경보는 1회차에 13.746초, 2회차에 14.239초 뒤에 열렸습니다. 확정 버킷의 `event.ingested`와 이벤트 로그의 `new-instance` 시각을 비교했습니다.
+- 재정규화로 점수가 바뀐 확정 버킷은 회차별로 8개와 9개였습니다. 저장한 관측에서 이 버킷들의 `event.ingested`는 바뀌지 않았습니다. 임시 결과가 다시 기록될 때는 이 시각이 바뀌기도 했습니다.
 
-12월 26일 [로컬 반복](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local) 두 회차에서도 네 동작이 같았습니다. 버킷 경계가 달라 시각과 점수는 다릅니다. spike2의 확정 결과가 기록된 뒤 rule1은 13.8초와 14.2초 뒤에 경보를 열었습니다. 확정 전 약 4분 동안 같은 버킷의 임시 결과(55.9점)가 1분마다 다시 기록됐고 그때마다 `event.ingested`도 바뀌었습니다. 임시 결과를 제외한 rule1과 rule2는 그동안 네 번 실행했지만 경보를 열지 않았습니다. 재정규화로 점수가 바뀐 확정 결과 8개와 9개에서는 `event.ingested`가 바뀌지 않았습니다.
+[검산 요약](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local/results/summary.json)은 새 경보가 있는 규칙 실행의 `execute` 시각을 사용해 rule1의 시간을 13.8초와 14.2초로 표시합니다. 새 경보 자체의 시각과 실행 기록의 시각은 조금 다릅니다. 어느 쪽도 수신처에 도착한 시각은 아닙니다.
 
 `recovered`는 해당 경보의 상태입니다. 서비스가 복구됐는지는 장애가 발생한 경로에서 요청이 다시 성공했는지 확인하세요.
 
-같은 job에서 severity 25와 Alert delay 2를 적용한 두 규칙(rule3과 rule4)을 비교했습니다. 12:20과 12:25 버킷은 각각 56.2점과 35.7점이었습니다. 두 결과가 기록된 시각은 12:25:30과 12:30:30입니다.
+같은 작업에서 rule3과 rule4는 25점 이상인 결과에 연속 두 번 일치해야 경보를 열도록 했습니다. 세 번째 급증(spike3)의 두 결과가 기록된 전후를 비교했습니다.
 
-| Check interval | 결과 기록 직후의 실행 | 그 사이 실행 | 해당 구간의 결과 |
+| 규칙 | 실행 간격 | 두 회차의 새 경보 | 새 경보 뒤 다음 실행 |
 | --- | --- | --- | --- |
-| 1분(rule3) | 12:25:55, 12:30:56 | 중간 실행별 시각 미기록 | 새 경보 없음 |
-| 5분(rule4) | 12:25:42, 12:30:44 | 없음 | 12:30:44에 경보 생성, 12:35:43에 `recovered` |
+| rule3 | 1분 | 없음 | 해당 없음 |
+| rule4 | 5분 | 각 1건 | 1회차 `recovered`, 2회차 `active` |
 
-1분 규칙도 앞서 12:10:55에 경보를 열었습니다. 짧은 간격에서도 연속 조건을 충족할 수 있습니다. 결과 기록 시각과 실행 시각이 어긋날 수 있으므로 5분으로 맞춘 뒤에도 실행 이력을 검토하세요.
+2회차에서 rule4가 새 경보를 연 뒤 다음 실행 전까지 35.7점짜리 확정 결과가 하나 더 기록됐습니다. 1회차의 같은 구간에는 25점 이상인 새 결과가 없었습니다. 버킷 길이와 실행 간격이 같더라도 결과가 기록된 시각과 실행 순서를 대조하세요.
 
-로컬 반복 두 회차에서 rule3은 경보를 열지 않았고 rule4는 spike3의 두 결과가 기록된 뒤의 실행에서 경보를 열었습니다. 12:10:55의 1분 규칙 경보는 재현되지 않았습니다. ECH에서는 rule3의 첫 두 실행 사이에 35.7점 결과가 기록됐지만, 로컬에서는 그 사이에 25점 이상 결과가 없었습니다. rule4의 다음 실행에서 한 회차는 `recovered`였습니다. 다른 회차는 그 사이 35.7점 결과가 하나 더 기록돼 `active`로 남았습니다.
+[이전 Hosted 9.6.0 요약](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested/results/ech-9.6.0.json)에는 1분 규칙이 다른 구간에서 경보를 연 사례가 있습니다. 로컬 두 회차에서는 같은 현상을 확인하지 못했습니다. 과거 규칙 실행 로그 원본이 없고 입력 시각도 달라 실행 간격만으로 경보 여부를 예측할 수 없습니다.
 
 실습에서 Elasticsearch API로 만든 job이 Kibana에 동기화되기 전에는 규칙이 `No known job with id`로 실패했습니다. [11장](../11-many-jobs/)을 따라 해당 Space에서 job이 보이는지 확인하세요.
 
@@ -331,20 +329,20 @@ job이 `failed` 상태라면 job ID, 노드, 실패 시각과 메시지를 기�
 
 ## 한 번의 급증과 연속 조건
 
-로컬 9.6.0에서 두 job에 같은 24시간 분량의 합성 입력 1,440건을 보냈습니다. 둘 다 5분 버킷에 `high_mean`을 사용했습니다. 응답 시간이 15분간 900ms로 치솟는 구간을 넣었습니다. 각 job에 실행 간격 1분, 조회 범위 6시간, 확정 버킷 점수 25 이상인 규칙 두 개를 등록했습니다. 필요한 연속 일치 횟수를 각각 1회와 2회로 정했습니다.
+[실험 B](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local)에서는 회차마다 같은 24시간 분량의 합성 입력 1,440건을 작업 두 개에 보냈습니다. 응답 시간이 15분간 900ms로 치솟았습니다. 두 작업 모두 5분 버킷에 `high_mean`을 사용했습니다. 각 작업에 실행 간격 1분, 조회 범위 6시간, 확정 버킷 점수 25 이상인 규칙 두 개를 등록했습니다. 필요한 연속 일치 횟수만 1회와 2회로 달리했습니다.
 
-각 job의 12:45, 12:50, 12:55 버킷이 모두 기준에 도달했습니다(UTC). 최고 점수는 53.99였습니다. 세 결과가 기록된 첫 시각과 마지막 시각의 차이는 `timed-1`에서 4ms, `timed-2`에서 69ms였습니다. 두 job 모두 세 결과가 기록된 뒤에야 다음 규칙 실행이 시작됐습니다.
+두 회차 모두 작업마다 확정 버킷 세 개가 54.0점, 33.8점, 33.8점으로 기준을 넘었습니다. 규칙마다 첫 결과가 기록된 뒤 세 번씩 성공적으로 실행됐습니다. 표의 시간은 작업별로 이 세 결과 중 첫 `event.ingested`부터 해당 규칙의 첫 `new-instance`까지입니다.
 
-| job | 첫 결과 이후 규칙별 성공 횟수 | 연속 1회 조건의 첫 새 경보 | 연속 2회 조건의 새 경보 |
+| 작업 | 연속 1회 조건, 1회차 | 연속 1회 조건, 2회차 | 연속 2회 조건, 두 회차 |
 | --- | --- | --- | --- |
-| `timed-1` | 각각 3회 | 41.23초 뒤 | 없음 |
-| `timed-2` | 각각 3회 | 47.26초 뒤 | 없음 |
+| `timed-1` | 42.015초 뒤 | 40.988초 뒤 | 새 경보 없음 |
+| `timed-2` | 45.029초 뒤 | 45.036초 뒤 | 새 경보 없음 |
 
-표의 시간은 job별 첫 `event.ingested`부터 해당 규칙의 첫 `new-instance`까지입니다. 실행 성공은 조건 일치와 다릅니다. 이 기록에는 각 실행이 읽은 버킷 목록이 없습니다. 첫 이상부터 대응해야 한다면 1회 조건으로 경보량을 먼저 시험하세요. 과거 입력을 한꺼번에 분석했고 규칙에 통지 작업을 설정하지 않았으므로 실제 장애부터 알림 수신까지 걸리는 시간은 별도 확인이 필요합니다.
+실행 성공과 조건 일치는 다릅니다. 기록에는 매 실행에서 읽은 버킷 목록이 없습니다. 첫 이상부터 대응해야 한다면 1회 조건으로 경보량을 먼저 시험하세요. 과거 입력을 한꺼번에 분석했으므로 실제 장애부터 알림 수신까지의 시간은 알 수 없습니다.
 
-새 로컬 환경 두 곳에서(2026-12-26) 같은 입력과 규칙으로 [반복](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local)했을 때도 세 버킷이 기준을 넘었습니다. 연속 1회 조건은 41~45초 뒤 경보를 열었고 2회 조건은 두 회차 모두 경보가 없었습니다.
+[실행기](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local/run.py)는 Bulk 요청 본문과 항목별 응답을 저장하지 않았습니다. 실험 B의 입력 표본, 버킷과 실행 기록은 별도 파일에 있습니다. 아래 링크는 이전 단일 클러스터에서 실행한 별도 사례입니다.
 
-[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/timing.json)
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay/results/timing.json)
 
 [핵심 판단](#key-takeaway)
 
@@ -353,11 +351,13 @@ job이 `failed` 상태라면 job ID, 노드, 실패 시각과 메시지를 기�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**datafeed가 다시 실행 중이어도 장애 구간의 입력을 처리했는지 모르면 정상으로 인계하지 마세요.**
+**빈 결과만으로는 정상이라고 보고할 수 없습니다. 장애 구간의 입력 처리를 확인할 때까지 정상 판정을 보류하세요.**
 
-당직자는 먼저 구간별 원본 건수와 확정 버킷의 처리 건수를 대조하세요. 시험에서는 한 시간 합계가 두 job 모두 12건이었지만 한쪽은 00:15에 0건, 00:20에 2건이었습니다. 건수가 맞아도 900ms 요청의 ID와 응답 시간을 당시 입력에서 확인하세요. 중단 중 도착한 문서의 시각이 마지막으로 처리한 레코드와 같거나 더 이르면 재개해도 빠집니다. 그 문서가 판단을 바꿀 수 있으면 별도 job으로 다시 분석하세요.
+datafeed가 다시 실행 중이어도 당직자는 먼저 구간별 원본 건수와 확정 버킷의 처리 건수를 대조하세요. 실습에서는 한 시간 합계가 두 작업 모두 12건이었지만 한쪽은 00:15에 0건, 00:20에 2건이었습니다. 건수가 맞아도 당시 입력에서 900ms 요청의 ID와 응답 시간을 확인하세요.
 
-해당 서버의 입력이 처리됐고 당시 점수가 기준을 충족했다면 규칙 실행 이력에서 연속 일치 횟수를 확인하세요. 별도 경보 실습에서는 job마다 버킷 3개가 기준을 넘었어도 연속 2회 조건에서 새 경보가 없었습니다. 경보가 열렸다면 수신처 기록까지 대조하세요.
+처리 증거가 없으면 그 구간은 미확인으로 인계하세요. 누락이 장애 판단을 바꿀 수 있으면 별도 작업으로 다시 분석하세요.
+
+처리가 확인되고 해당 점수가 기준을 충족했다면 규칙이 몇 번 연속으로 일치했는지 확인하세요. 경보가 열렸다면 수신처 기록까지 대조하세요.
 
 </aside>
 

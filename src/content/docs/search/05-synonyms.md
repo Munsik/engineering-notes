@@ -15,7 +15,8 @@ sidebar:
 :::note[기준]
 - 자체 관리형 Elasticsearch 9.5.x와 Elastic Cloud Hosted(ECH) 9.5.5에서 [Nori](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori)를 쓰는 예입니다. 2026년 12월 25일 기준 [최신 배포판](https://www.elastic.co/downloads/elasticsearch)은 9.6.0입니다.
 - [동의어 관리와 Kibana 화면](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms), [`synonym_graph`](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)는 Elastic Stack과 Serverless의 Elasticsearch 프로젝트에서 정식 지원됩니다. [Serverless](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)에서는 동의어 파일, [세트별 규칙 한도 변경](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter), 색인 닫기와 다시 열기를 지원하지 않습니다.
-- 실측은 로컬 Elasticsearch 9.5.7 단일 노드([Basic](https://www.elastic.co/subscriptions), vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms)에 있습니다. 실험 A부터 H까지는 실험마다 한 번 실행한 기록입니다. 결과 파일은 응답 일부만 뽑은 요약이고 9.5.7 환경은 README에만 적혀 있습니다. 2026-12-27에는 같은 코드를 서로 독립인 로컬 Elasticsearch 9.6.0 새 노드 두 곳에서 다시 실행해 응답 원문을 남겼습니다. 비교한 값은 두 곳 모두 원래 결과와 같았습니다([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/a04697ab63f219ea527d1c0ea99246befbf53a1f/labs/search/synonyms/rerun-local)). 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
+- [기존 실험](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms) A–G는 로컬 Elasticsearch 9.5.7 단일 노드([Basic](https://www.elastic.co/subscriptions), vCPU 1개, JVM 힙 1GB, 보안 끔)에서, H는 ECH 9.5.5에서 각각 한 번 실행했습니다. 결과 파일은 응답의 일부만 담은 요약이고 9.5.7 환경은 README에만 기록돼 있습니다.
+- 2026년 12월 27일에는 같은 호스트에서 로컬 Elasticsearch 9.6.0 단일 노드(Basic, Nori)를 매번 새로 만들어 [같은 코드로 A–H를 두 번 실행했습니다](https://github.com/Munsik/engineering-notes/tree/a04697ab63f219ea527d1c0ea99246befbf53a1f/labs/search/synonyms/rerun-local). [사전에 정한 항목](https://github.com/Munsik/engineering-notes/blob/a04697ab63f219ea527d1c0ea99246befbf53a1f/labs/search/synonyms/rerun-local/PLAN.md)은 두 번 모두 기존 기록과 [일치했습니다](https://github.com/Munsik/engineering-notes/blob/a04697ab63f219ea527d1c0ea99246befbf53a1f/labs/search/synonyms/rerun-local/results/compare.json). 처리 시간과 캐시 메모리 사용량은 비교에서 제외했습니다. [1회차 요청과 응답](https://github.com/Munsik/engineering-notes/blob/a04697ab63f219ea527d1c0ea99246befbf53a1f/labs/search/synonyms/rerun-local/results/env1/calls.jsonl) · [2회차 요청과 응답](https://github.com/Munsik/engineering-notes/blob/a04697ab63f219ea527d1c0ea99246befbf53a1f/labs/search/synonyms/rerun-local/results/env2/calls.jsonl)
 - ECH 9.5.5에서 실행한 [`05-synonyms.console`](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/console/05-synonyms.console)은 `lab-syn-` 이름과 운영 세트 한 개를 씁니다. 응답은 보존하지 않았습니다. 아래는 세트 두 개를 쓰는 별도 예입니다. 새 실습 환경에서 실행하세요.
 - [04의 권장 구성](../04-korean-analysis/#권장-구성)을 그대로 쓰고 검색 분석기에만 동의어를 추가했습니다.
 - 로컬 Elasticsearch 9.6.0 노드 하나에서 동의어 20개의 일괄 반영을 두 차례 확인했습니다. 2026년 12월 20일에는 별도로 요청 캐시를 우회하는 조건을 추가해 두 번 시험했습니다.
@@ -64,7 +65,10 @@ flowchart TD
 | 파일(`synonyms_path`) | 모든 노드에 배포한 뒤 갱신 가능한 검색 분석기를 다시 불러옴 | 색인 시점에도 사용 가능. 기존 토큰 변경은 재색인 |
 | 인라인(`synonyms`) | 색인 설정 변경 | 시험용. 규칙이 많아지면 클러스터 상태 정보가 커짐 |
 
-![Kibana의 Synonyms 화면(Elasticsearch, Relevance, Synonyms). set의 rule이 그대로 보이고, 여기서 고쳐도 같은 set이 바뀝니다.](../../../assets/search/synonyms-ui-set.jpg)
+규칙이 어느 세트에 들어갔는지 이름과 ID로 확인하세요.
+
+- [실험 E](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_e.json)의 `lab-syn-prod`에는 기존 규칙 외에 `갤럭시, galaxy`(`r2`)와 `무선이어폰, 블루투스이어폰`(`r4`)이 있었습니다.
+- [실험 F의 설정](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/run.py#L162-L169)에서 `lab-syn-brand`는 `갤럭시, galaxy`(`b1`) 한 개로 시작했습니다. `lab-syn-multi`의 `ko_search`는 이 세트와 `lab-syn-domain`을 함께 썼고, [`갤럭시`를 분석하면](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_f.json) `galaxy`와 `갤럭시`가 나왔습니다.
 
 Synonyms API와 Kibana UI로 만든 set은 search time에만 씁니다. index-time synonym이 필요하면 파일이나 inline rule을 `synonym` filter에 둡니다([Configure synonyms](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms#synonyms-store-synonyms)). 실측에서 `synonyms_set`과 `updateable: true`를 둔 filter를 index analyzer에 넣으면 mapping 단계에서 `analyzer [a] contains filters [s] that are not allowed to run in index time mode` 오류가 났습니다.
 
@@ -118,9 +122,16 @@ PUT catalog-v2
 - [Stack 9.5](https://www.elastic.co/docs/release-notes/elasticsearch)부터 세트당 규칙 수의 기본 한도가 10,000개에서 100,000개로 늘었습니다. `synonyms.max_synonym_rules`로 한도를 조정할 수 있습니다.
 - 색인보다 먼저 세트를 만드세요. 없는 세트를 참조하면 색인이 일부만 생성돼 사용할 수 없습니다.
 - 세트 관리에는 클러스터 권한 `manage_search_synonyms`가 필요합니다. 수동 reload와 요청 캐시 삭제([Clear the cache](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-clear-cache))에는 대상 색인의 `manage` 권한이 필요합니다.
-- ECH 9.5.5에서 `_validate/query?explain`으로 확인한 결과, `galaxy`는 `Synonym(title:galaxy title:갤럭시)`로 바뀌었지만 오타 `겔럭시`는 `title:갤럭시`로만 바뀌었습니다. 오타로도 영문 상품을 찾아야 한다면 제목이 `galaxy`인 문서를 넣고 `겔럭시`로 직접 검색해 보세요.
+- [`_validate/query`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-validate-query)로 검색어가 어떻게 바뀌는지 확인하세요. 이 API는 검색을 실행하지 않습니다.
 
-![`_validate/query?explain` 결과. rule이 적용되면 검색어 galaxy가 `Synonym(title:galaxy title:갤럭시)`로 바뀝니다.](../../../assets/search/validate-query-synonym.jpg)
+실험 H의 로컬 9.6.0 두 회차에서 `lab-syn-h-live`에 `_validate/query?explain=true`로 보낸 두 질의는 모두 `valid: true`였습니다. [ECH 9.5.5의 요약](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_h.json)에도 아래와 같은 질의 설명이 남아 있습니다.
+
+| `title`에 보낸 검색어 | 질의 설명 |
+| --- | --- |
+| `galaxy` | `Synonym(title:galaxy title:갤럭시)` |
+| `겔럭시` | `title:갤럭시` |
+
+오타 `겔럭시`의 설명에는 영문 표현이 없습니다. 오타로도 영문 상품을 찾아야 한다면 제목이 `galaxy`인 문서를 넣고 `겔럭시`로 검색해 그 문서의 ID를 확인하세요.
 
 ### rule 형식
 
@@ -130,7 +141,7 @@ PUT catalog-v2
 | 단방향 | `겔럭시 => 갤럭시` | 왼쪽으로 찾으면 오른쪽으로 바꿈. 오타 교정에 씀 |
 | 여러 단어 | `무선 이어폰, 블루투스 이어폰` | `synonym_graph`가 graph로 처리 |
 
-![Synonyms 화면에서 rule을 추가할 때 고르는 형식. Equivalent는 양방향, Explicit은 `=>` 단방향 rule입니다.](../../../assets/search/synonyms-ui-rule-type.jpg)
+[규칙 형식](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms)을 고를 때 두 표현을 양방향으로 연결해야 하는지 먼저 정하세요. [실험 H](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/run.py#L197-L222)에서 `갤럭시, galaxy`는 두 표현을 서로 연결하는 Equivalent 규칙이고, `겔럭시 => 갤럭시`는 오타를 한쪽으로만 고치는 Explicit 규칙입니다.
 
 상품 a의 제목은 `sofa`, b는 `couch`입니다. `sofa`로는 두 상품을, `couch`로는 b만 찾으려 합니다. `sofa => couch`를 쓰면 a도 남을까요?
 
@@ -181,7 +192,7 @@ PUT _synonyms/lab-syn-b/r2
 
 ### 동의어를 바꿨는데 건수가 그대로라면
 
-[별도 실험 H](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_h.json)에서는 ECH 9.5.5에서 규칙을 추가한 직후 이전과 같은 `_count` 요청은 0건, `size: 10` 검색은 1건을 반환했습니다. 이때 캐시 적중 횟수는 1에서 2로 늘었고 캐시 미스는 1회로 유지됐습니다. 요청 캐시를 비운 뒤 `_count`도 1건이 됐습니다.
+[별도 실험 H](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_h.json)에서는 ECH 9.5.5에서 규칙을 추가한 직후 이전과 같은 `_count` 요청은 0건, `size: 10` 검색은 1건을 반환했습니다. 이때 캐시 적중 횟수는 1에서 2로 늘었고 캐시 미스는 1회로 유지됐습니다. 요청 캐시를 비운 뒤 `_count`도 1건이 됐습니다. 로컬 9.6.0 두 회차에서도 건수와 캐시 적중·미스 횟수가 같았습니다.
 
 캐시만 우회하면 어떻게 될까요? [9.6.0에서 두 번 더 확인했습니다](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/synonym-cache). 매번 새 컨테이너에서 primary 하나에 `laptop` 문서 한 건을 넣고 `notebook`을 검색했습니다. 자동 새로 고침은 끄고 문서를 넣을 때 한 번만 새로 고쳤습니다. Nori의 영향을 분리하려고 standard 토크나이저를 썼습니다. 아래는 `laptop, notebook`을 추가한 직후 같은 순서로 실행한 결과입니다.
 
@@ -208,8 +219,8 @@ POST catalog-v2/_cache/clear?request=true
 | 원인 | 예 | `lenient: true`(실험 설정) | `lenient: false` |
 | --- | --- | --- | --- |
 | 검색 분석기가 `decompound_mode: mixed` | `노트북, 랩탑`(노트북은 노트, 북으로 나뉘는 복합명사) | 오류 없이 규칙 누락 | 색인 생성 직후 red(9.5.7 오류 원문은 보존하지 않음. 9.6.0 반복의 할당 실패 원인은 `term: 노트북 analyzed to a token (노트) with position increment != 1 (got: 0)`) |
-| 품사 필터가 단어를 모두 지움 | `그리고, 그러나`(접속부사), `의, 에서`(조사) | 오류 없이 규칙 누락(`의, 에서`는 9.6.0 반복에서 확인) | `term: 그리고 was completely eliminated by analyzer` |
-| 품사 필터가 단어 가운데를 지움 | `검증용규칙`(접미사 "용"이 빠짐) | 9.6.0 반복에서 실패 표시 없음 | `term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)` |
+| 품사 필터가 단어를 모두 지움 | `그리고, 그러나`(접속부사), `의, 에서`(조사) | 갱신 실패 0건. 로컬 9.6.0 두 회차에서 `그리고`와 `에서`의 분석 토큰은 각각 0개 | `term: 그리고 was completely eliminated by analyzer` |
+| 품사 필터가 단어 가운데를 지움 | `검증용규칙`(접미사 "용"이 빠짐) | 로컬 9.6.0 두 회차 모두 갱신 실패 0건, 해당 규칙으로 검색한 결과는 미확인 | `term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)` |
 
 같은 세트로 `decompound_mode`만 바꿨을 때의 결과입니다.
 
@@ -228,22 +239,22 @@ POST catalog-v2/_cache/clear?request=true
 
 ## 색인을 다시 열 때 드러나는 오류
 
-`lenient: false`로 설정한 색인에서 규칙을 저장한 뒤에도 검색은 됐습니다. 문제가 드러난 시점은 색인을 다시 열었을 때였습니다.
+`lenient: false`에서 잘못된 규칙을 저장하자 분석기 갱신은 실패했지만 기존 검색어로는 여전히 1건이 나왔습니다. 색인을 닫았다가 다시 열자 같은 검색이 실패했습니다.
 
 | 단계 | 결과 |
 | --- | --- |
 | 1. `lenient: false`로 설정하고 `노트북, 랩탑` 적용 | green, “노트북” 검색 1건 |
 | 2. 분석할 수 없는 규칙 `그리고, 그러나` 저장 | `result: created`. 세트에는 규칙이 남았지만 `reload_analyzers_details`에는 실패 1건이 기록됨 |
 | 3. 그대로 검색 | 1건. 같은 `_count`만으로는 캐시 영향을 배제할 수 없음 |
-| 4. 색인을 닫았다가 다시 열기 | **RED**. 검색 실패 |
-| 5. 잘못된 규칙 삭제 | 2초 뒤에도 RED |
+| 4. 색인을 닫았다가 다시 열기 | **red**. 로컬 9.6.0 두 회차 모두 `_open?wait_for_active_shards=0`은 HTTP 200이었지만 3초를 기다린 뒤 확인한 활성 primary 샤드는 0개였고 `_count`는 HTTP 503 반환 |
+| 5. 잘못된 규칙 삭제 | 2초 뒤 한 번 확인했을 때도 red |
 | 6. 다시 닫고 열기 | green, 검색 1건 |
 
 실험 [C](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_c.json)에서는 `result: created`와 함께 `reload_analyzers_details._shards.failed: 1`이 기록됐고, 세트 조회에도 문제 규칙이 남았습니다. 재시작과 샤드 이동은 별도로 시험하지 않았습니다. 운영에서는 문제 규칙을 먼저 복구하고 할당 실패 원인을 확인하세요. 색인을 닫으면 그동안 검색할 수 없습니다.
 
 설정에 따라 점검할 항목이 달라집니다.
-- `lenient: true`에서는 규칙이 누락돼도 색인이 열릴 수 있습니다. 로컬 9.6.0 반복에서 실험 C와 같은 순서로 `lenient`만 기본값으로 두자 갱신 실패는 0건이었고 다시 연 색인은 green이었습니다. 해당 규칙이 필요한 검색어로 확인하세요.
-- `lenient: false`에서는 규칙이 남아 색인을 다시 열지 못했습니다. 저장 직후 갱신 응답에서 실패한 대상부터 확인하세요.
+- 로컬 9.6.0 두 회차에서 `lenient`를 기본값(여기서는 `true`)으로 두자 같은 규칙을 넣어도 갱신 실패는 0건이었습니다. 다시 연 색인은 green이고 ‘노트북’은 1건이었습니다. 이 검색은 기존 규칙만 거칩니다. 새 규칙이 필요한 검색어도 따로 확인하세요.
+- `lenient: false`에서는 저장 직후 응답에서 갱신 실패 대상을 확인하세요. [색인 열기](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-open) 요청이 성공해도 [색인 상태](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health)에서 primary 샤드가 활성화됐는지 살피고 실제 검색을 확인하세요.
 
 가용성이 우선이면 격리한 환경에서 `lenient: false`로 검증한 뒤 운영에는 `true`로 반영합니다. 필수 동의어가 하나라도 빠지면 안 되는 서비스라면 새 세트로 필수 검색어가 모두 통과할 때까지 변경을 보류하세요. 반영 후에 깨지면 직전 세트로 복구합니다.
 
@@ -316,9 +327,9 @@ GET catalog-v2/_search
 { "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
 ```
 
-`catalog-v2`를 위 설정으로만 만들었다면 문서가 없어 0건입니다. 실제 비교에는 변경 전부터 기대 문서와 제외할 문서가 있는 색인을 쓰세요. 아래는 기존 [실험 E](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_e.json)에서 분석기 검증만 수행한 결과입니다.
+`catalog-v2`를 위 설정으로만 만들었다면 문서가 없어 0건입니다. 실제 비교에는 변경 전부터 기대 문서와 제외할 문서가 있는 색인을 쓰세요. 아래는 기존 [실험 E](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_e.json)에서 후보 네 개를 검증하고 통과한 두 개를 실험용 세트 `lab-syn-prod`에 추가한 결과입니다. 여기서는 분석기 갱신과 세트 내용까지 확인했고 상품 검색은 시험하지 않았습니다.
 
-| 규칙 | 검증 결과 | 운영 세트 반영 |
+| 규칙 | 검증 결과 | 실험용 세트 반영 |
 | --- | --- | --- |
 | `갤럭시, galaxy` | 통과 | 반영 |
 | `그리고, 그러나` | `term: 그리고 was completely eliminated by analyzer` | 제외 |
@@ -352,11 +363,11 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내 차이�
 
 ## 다시 불러오는 시간을 포함한 일괄 반영 속도
 
-로컬 9.6.0 노드 하나에서 같은 초기 동의어 세트로 조건마다 새 색인을 만들고 동일한 규칙 20개를 추가했습니다. 두 번째는 순서를 뒤집었습니다. `refresh=false` PUT 왕복 시간의 합은 486.400 / 448.752ms, 마지막 reload는 14.171 / 6.057ms였습니다. 합계 500.571 / 454.809ms로 매번 갱신한 582.975 / 536.212ms보다 두 번 모두 짧았습니다.
+실험 F에서는 일괄 반영 시간에서 마지막 분석기 갱신을 뺐습니다. 아래는 그 시간까지 포함한 별도 비교입니다. 로컬 9.6.0 노드 하나에서 같은 초기 동의어 세트로 조건마다 새 색인을 만들고 동일한 규칙 20개를 추가했습니다. 두 번째는 순서를 뒤집었습니다. `refresh=false` PUT 왕복 시간의 합은 486.400 / 448.752ms, 마지막 reload는 14.171 / 6.057ms였습니다. 합계 500.571 / 454.809ms로 매번 갱신한 582.975 / 536.212ms보다 두 번 모두 짧았습니다.
 
 `모델3`에 대한 `model` 토큰은 일괄 방식에서 reload 전에는 나오지 않았습니다. 반영 대기 시간이 길면 개별 갱신을, 처리 시간이 길면 일괄 갱신과 마지막 토큰 확인을 고려하세요. 두 번의 비교로 운영 환경의 절감률은 예측할 수 없습니다. 합계는 API 왕복의 합이며 검사용 분석 요청과 실제 사용자 검색 지연은 제외했습니다.
 
-[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn2.json)
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn2.json)
 
 ## 기존 규칙을 남기는 방법
 
