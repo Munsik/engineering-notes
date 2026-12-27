@@ -1,7 +1,7 @@
 ---
 title: "Reducing false positives in Elasticsearch anomaly detection"
 description: "Limit a maintenance exception to the approved host and time window. Check final records for order server incidents during maintenance and batch server incidents outside it."
-translatedFrom: 90dbd756a54d1a1dd628eb9b23d3c1be03764900
+translatedFrom: 06f355130121762bb2f4319d17355296d302d640
 sidebar:
   label: 05. Noise and exceptions
   order: 5
@@ -204,13 +204,13 @@ Korea has no DST, so if you only look at data from Korea there is nothing to do.
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before applying an exception, check that other incidents in the same time window still appear in the final records.**
+**When you exclude one spike on the batch server, check whether the job still detects anomalies on the order server during that same interval.**
 
-When the batch and order servers slowed down together, suppressing every 15-minute mean above 120 ms hid the order incident too. Limiting the rule to the batch server kept the order incident but still hid a batch incident after maintenance. In our synthetic test, restricting both the host and the maintenance window preserved both incidents.
+Save the filter IDs and items for both test jobs first. Give the proposed rule its own list. If the shared list has already changed, restore the baseline job’s original items in a separate list. Defer the comparison if you cannot recover the original scope.
 
-First save both test jobs’ filter IDs and items. If they share an ID, give the proposed rule its own list. If someone already edited the shared list, give the baseline job a separate list with the original items. Defer the comparison if you cannot establish the original scope.
+Replay the same input and compare final records with the incident log before, during and after maintenance. For each job and detector, match hosts and timestamps and record scores and misses. In the synthetic test, suppressing every 15-minute mean above 120 ms also hid the order incident. Limiting the rule to the batch server still hid a later batch incident. Adding the maintenance window preserved both incidents.
 
-Replay the same input. Match each host and time in the incident log to the final records for each job and detector. Record scores and misses before, during and after maintenance. Withdraw the proposal if it exempts the order server or if only the proposed job misses either incident. Defer adoption if the baseline misses an incident or you could not test one outside maintenance.
+Withdraw a rule that exempts the order server or misses an incident the baseline caught. Defer adoption if the baseline missed an incident or you couldn’t test one outside maintenance.
 
 </aside>
 
