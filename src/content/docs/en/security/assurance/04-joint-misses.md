@@ -1,7 +1,7 @@
 ---
 title: "Do two security systems detecting the same threat make you safer?"
 description: "Separate duplicate hits, cases added by the second detector and joint misses."
-translatedFrom: 0321b75d6bc65eabcee6f9ececac99b88832f86d
+translatedFrom: 9f3819478ff896a96dc5e33a00a1a260a7d1fda3
 head:
   - tag: script
     attrs:
@@ -121,9 +121,9 @@ The first line of the result compares the second rule with the test ledger. Assi
 <aside id="key-takeaway" data-next="Match alerts by incident ID. If collection failed, check the source records first." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Investigate an incident even if only one system raised an alert.**
+**Investigate alerts from either system. Requiring both alerts would cause you to miss two more violations, C and D.**
 
-In the first exercise, investigating either alert caught four of six violations. Requiring both alerts cut false positives from two to zero but missed C and D, leaving only two detections. Neither system alerted on E or F.
+In the first exercise, both systems flagged A and B. Only the first flagged C, and only the second flagged D. Reviewing either alert caught four of six violations. Requiring both reduced false positives from two to zero but cut detections from four to two. Both approaches missed E and F because neither system alerted on them.
 
 Match both alert histories to the incident ledger by ID. Start the investigation on the first alert. If you cannot confirm an alert and a record is missing, leave alert status unresolved. Recover the source and delivery records, then check again.
 

@@ -1,7 +1,7 @@
 ---
 title: "Can you trust a 95% detection rate?"
 description: "The reported 95% covers 19 detections in 20 resolved tests. Include five unresolved tests to bound the detection rate across all 25."
-translatedFrom: 0321b75d6bc65eabcee6f9ececac99b88832f86d
+translatedFrom: 9f3819478ff896a96dc5e33a00a1a260a7d1fda3
 head:
   - tag: script
     attrs:
@@ -72,9 +72,9 @@ All five tests in D ran, bringing the total to 25 violation tests. If none of th
 <aside id="key-takeaway" data-next="Deduplicate alerts by test ID. Count verified runs with unavailable delivery records separately." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Report detected, missed and unresolved violation tests separately.**
+**Report the five unresolved tests separately. The 95% detection rate covers only the 20 violation tests with known outcomes.**
 
-Alerts reached us for 19 of the 20 violation tests with known outcomes. The 95% rate applies only to those 20. Of all 25 violation tests that ran, 19 were detected, one was missed and five remain unresolved.
+We ran 25 violation tests. We received alerts for 19 and confirmed that no alert arrived for one. For the remaining five, we have proof of execution but cannot verify alert delivery.
 
 Match the execution log to the alert delivery records by test ID. Three alerts for one violation test count as one detected test.
 
