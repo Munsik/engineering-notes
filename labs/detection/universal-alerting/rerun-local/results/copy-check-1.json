@@ -1,0 +1,84 @@
+{
+ "input_sha256": "484e87b3176e6cf202af875dbb3d3cb6a6ed6cc9c033384f533c9af7bd1219c3",
+ "records": 12,
+ "replaced": {
+  "position": 5,
+  "with_copy_of": 2
+ },
+ "group_status_unchanged": true,
+ "group_status_counts": [
+  [
+   [
+    "34bf6a63",
+    "active"
+   ],
+   2
+  ],
+  [
+   [
+    "34bf6a63",
+    "inactive"
+   ],
+   2
+  ],
+  [
+   [
+    "34bf6a63",
+    "pending"
+   ],
+   1
+  ],
+  [
+   [
+    "34bf6a63",
+    "recovering"
+   ],
+   1
+  ],
+  [
+   [
+    "53a7d583",
+    "active"
+   ],
+   2
+  ],
+  [
+   [
+    "53a7d583",
+    "inactive"
+   ],
+   2
+  ],
+  [
+   [
+    "53a7d583",
+    "pending"
+   ],
+   1
+  ],
+  [
+   [
+    "53a7d583",
+    "recovering"
+   ],
+   1
+  ]
+ ],
+ "transitions_before": 12,
+ "missing_after": [
+  [
+   "paired-zero",
+   "53a7d583",
+   "b0ca695c",
+   "active"
+  ]
+ ],
+ "twice_after": [
+  [
+   "notes-96-ua-keep",
+   "53a7d583",
+   "2c35d8ff",
+   "active"
+  ]
+ ]
+}
