@@ -1,0 +1,50 @@
+{
+  "utc": "2026-12-27T12:27:06.013318+00:00",
+  "images": {
+    "9.5.7": {
+      "tag": "docker.elastic.co/elasticsearch/elasticsearch:9.5.7",
+      "id": "sha256:8aa3b18f6a26880f4c2fa1ffb37a48213e201b0b6a1a47412c66b1f5d533de91"
+    },
+    "9.6.0": {
+      "tag": "docker.elastic.co/elasticsearch/elasticsearch:9.6.0",
+      "id": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17"
+    }
+  },
+  "pins": {
+    "history": {
+      "README.md": "97bc145a370c0dc0b11a28a23f7de7bd8ca2bb60561c0c95e4a618b0240c9bb3",
+      "run.py": "0f6a4490e4296c8054fb59c006ebc6a21f2dc09bdc55ba7c5d706baf72b698fb",
+      "../common.py": "a5609649400bc83a04dfa5a6825e26d150616b5913f6cdec38a792ab15d55f9a",
+      "../query-dsl/run.py": "8424446944d5b40984e8a25a667ff20a6cb033cd1ab081b828ec5c4e411bc629",
+      "../console/03-esql-runtime-search-96.console": "1612a9cbd93ceebd90eb9096502f9b261d4405d6a448d3d4e03697b27c20b5d3",
+      "rerun-local/PLAN.md": "eb63ea5c2adc1e08c1dbeb3fee4cefb606673625dd3b977bec3a63c6418308f2",
+      "rerun-local/run.py": "83510d20ed87ae47805a5e664c1960209e2f94e33242e61af622329c9a6fc603",
+      "rerun-local/README.md": "2d19c3ff5fffd4c8afd9e1162627aa4bc0c9dade7091d5dcdf9d0191680c8e7a",
+      "rerun-local/results/node1/environment.json": "c74d579cf488b9ca9981053e5c39829d3de89b6d13c9acc28eb1c015a3fe83b2",
+      "rerun-local/results/node1/round1.json": "0775f47c742fcf3d2e688bb078591e14c7c22f829f96d705a1e6e362da8a4478",
+      "rerun-local/results/node1/round2.json": "a133bf3733fa4499a8a9805b23b516088fe12989cf37efd10d2c2baf45dcbf9e",
+      "rerun-local/results/node2/environment.json": "49b38f0a7f3f58a1b1a0d754b32c375270b17c000e58c10c7c7eaa50cacf6af5",
+      "rerun-local/results/node2/round1.json": "3284809432a63ff7caabcde8f239e7c5e08955892ed645af9aa867411d582c1b",
+      "rerun-local/results/node2/round2.json": "d93a282b1050f27bd41dda246095aebb6ba683ede4d15275cd1c3f12e22793ca",
+      "results/exp_a.json": "23c797f6996d8dda322fd10541a8dead47595c1540957d22249f15367cf991eb",
+      "results/exp_b.json": "9d9d3f607151467f7b491750f2439107cef40a88e36025c4c9fe51b861b9420f",
+      "results/exp_c.json": "85af0bc88b62f186a425039a1c2af6ab3ab604c999135a5791ed45a61c2364c1",
+      "results/exp_d.json": "011e788be4cd715d9b31d155395e15011aa678961fd9b5d52e31c592b590b1ad",
+      "results/exp_e.json": "3e0f078c9c13bf4ae23246ae7ee26719f703393cae1581df1583011f3296ff47",
+      "results/exp_f.json": "25d4522891136e9e3b5f253d96c5c8c772a0fc19ecc906780c0ab27fb7f8ae35",
+      "results/exp_g.json": "36fa81e56349f475de754b2d384473853ea41479137d64f4a91f2d71bdb52387",
+      "results/exp_h.json": "fceeccf9c7fcb58c83a79519208f7e20aff9d167499547c7974afb28959a3994"
+    },
+    "protocol": {
+      "PLAN.md": "a32fd1d66d9f0ad526cbce7e2b862cc60a027c4003f221aaba085e7ab2a9e4ee",
+      "PLAN.ko.md": "73dd7cff5cc7f74ea7886fca233fcda630116434ee4ed1cc4d40bdae5d1bef35",
+      "protocol.py": "6cc805afbcd2cdd63b4df96a03df3acd4cf774ebdccd24a33239dc6c3ff8495f",
+      "record.py": "bbaa2b33e74e0d8e9b3bc94b21b8dc7cf1e4877862d3d5c97b819e450bd25020",
+      "verify.py": "f277c754af285016b3df54e0b4b9b9b42f15b1fcda087403486306df3eef5cc3"
+    }
+  },
+  "requests": "2.32.3",
+  "python": "3.14.2",
+  "arch": "arm64",
+  "docker": "29.1.3"
+}
