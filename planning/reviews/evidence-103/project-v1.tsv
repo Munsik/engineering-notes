@@ -53,3 +53,5 @@ security/architecture/01-control-placement.md	27533cb0b84f1687ada009cf77659f4be1
 security/architecture/02-second-control.md	85746a0b386144845174bfcd8ee841460bfeb48fbc52eaccfc3571f9bfa4472f	f0b0d9ddaa5b15aefaee57c66297a263ac27737ddfde1970cd6c07b42ff6c646	batch149-review.md	E	E	E	E	E	E	E	E	E	E	E
 security/architecture/03-network-boundary.md	d0fed1dec8703a199c9ebd9eb24ce309d171f7bd506da1251c39374ba37e5cd5	a7b991c1b14064c9360334ffdfb0b0ee358af89d87a71ebad67a1f57106ca37b	batch150-review.md	E	E	E	E	E	E	E	E	E	E	E
 security/architecture/04-outage-policy.md	fa5718ecf129bd80c454707d3c14aa84eb29b7d8b56fdcc04a81fdc1f94f8915	1ef5fd81b8119d756c78358f6da8c7a881c57505222359b2fb738eff67e1336e	batch150-review.md	E	E	E	E	E	E	E	E	E	E	E
+security/architecture/05-intervene.md	7f557c5e378010ab8f0c915e4ff6fa2be5a31043ade9207569094334f94951fd	12291ada29aa01d0930affc56c9fdbf11a9a601a908eaffabf1f1e5b6583a371	batch160-review.md	E	E	E	E	E	E	E	E	E	E	E
+security/architecture/06-restore-test.md	465667c40199b886cabbd08ed6a2676c92693fcb3aae1bf5d1f58b82dc8e865e	ce7c6cf6efcfb8b2c7d8184964decbfa4e53056ac96ad85f7a4d524902b949e4	batch160-review.md	E	E	E	E	E	E	E	E	E	E	E

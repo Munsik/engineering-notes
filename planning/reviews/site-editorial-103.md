@@ -164,8 +164,8 @@
 | [한](../../src/content/docs/security/architecture/02-second-control.md) · [영](../../src/content/docs/en/security/architecture/02-second-control.md) | 두 번째 장치가 새로 막은 위반과 잘못 막은 정상 전송을 따로 세세요. | Count the violations only the second control stops and the legitimate transfers it blocks in error. |
 | [한](../../src/content/docs/security/architecture/03-network-boundary.md) · [영](../../src/content/docs/en/security/architecture/03-network-boundary.md) | 원장에 직접 연결하지 못해도 보고서 서비스를 통해 다른 지점의 자료가 나갈 수 있습니다. | Blocking direct access to the ledger still leaves a route through the reporting service. |
 | [한](../../src/content/docs/security/architecture/04-outage-policy.md) · [영](../../src/content/docs/en/security/architecture/04-outage-policy.md) | 승인 서비스가 멈춰도 업무마다 처리 기준이 다릅니다. 유효한 대체 증명이 있는 잔액 조회만 허용하고 지급은 보류하세요. | During an approval outage, the exception depends on the task. Allow only balance checks with valid fallback evidence and hold payments. |
-| [한](../../src/content/docs/security/architecture/05-intervene.md) · [영](../../src/content/docs/en/security/architecture/05-intervene.md) | 지급 경보를 받으면 원장에서 송금 전인지부터 확인하세요. | When a payment alert arrives, check the ledger for funds you can still stop. |
-| [한](../../src/content/docs/security/architecture/06-restore-test.md) · [영](../../src/content/docs/en/security/architecture/06-restore-test.md) | 잔액이 같아도 거래별 금액이 다르면 쓰기 재개를 보류하세요. | Keep writes on hold if transaction amounts differ, even when the balances match. |
+| [한](../../src/content/docs/security/architecture/05-intervene.md) · [영](../../src/content/docs/en/security/architecture/05-intervene.md) | 지급 경보가 오면 먼저 원장에서 지급 번호를 찾아 아직 송금을 멈출 수 있는지 확인하세요. | When a payment alert arrives, check the ledger first. Look up the payment ID to see whether you can still stop the transfer. |
+| [한](../../src/content/docs/security/architecture/06-restore-test.md) · [영](../../src/content/docs/en/security/architecture/06-restore-test.md) | 잔액이 같아도 거래 번호나 금액이 명세와 다르면 쓰기 재개를 보류하세요. | Keep writes on hold if any transaction ID or amount differs from the closing statement, even when balances match. |
 
 ### security/assurance · 6편
 
