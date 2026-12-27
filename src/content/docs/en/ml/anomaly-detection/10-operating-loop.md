@@ -1,7 +1,7 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Decide whether to keep a nightly batch exception. Match analyst verdicts to incidents, count unresolved alerts at the deadline and test a daytime outage on the same host."
-translatedFrom: e59d09c5a9956cf2bb92f78a095e50fdd3918e1a
+translatedFrom: a05fad547c5c647fe1b026e222a42a6a2405b6fd
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -15,14 +15,14 @@ The completion rate assumes at most one matching verdict per alert. I added a ch
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Documentation and API references checked on December 25, 2026.
-- I measured on Elastic Cloud Hosted 9.5.5. The data generator and requests are in [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop). The 9.5.5 results file holds summary values only, with no raw responses or repeat runs.
-- The Stack Management **Alerts** page in Kibana 9.5.5 displayed **Technical preview**. The [documentation](https://www.elastic.co/docs/explore-analyze/alerting/alerts/view-alerts) flags list filtering as a technical preview. The table below describes what worked in the lab.
-- Use an isolated lab. The generator deletes the existing `lab-loop-metrics` index, and cleanup can stop other jobs with the same prefix.
-- Creating anomaly detection jobs through Agent Builder is experimental in Stack 9.6. I tested it on Elastic Cloud Hosted 9.6.0 on December 14, 2026, and no test jobs remained when I checked again on December 20. I can no longer verify the original processing counts.
-- Two follow-up runs on one local Elasticsearch 9.6.0 node checked the true-positive share with unresolved alerts.
-- On December 27, 2026, I [reran the lab](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local) with the same generator and requests in two independent local 9.6.0 environments. The version and the time of day differ from the 9.5.5 run, so the scores differ.
+- The main evidence comes from two fresh local environments, each running Elasticsearch and Kibana 9.6.0 with a Trial license. We followed a [plan](https://github.com/Munsik/engineering-notes/blob/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local/PLAN.md) on December 27, 2026, and compared job counts, anomaly records, alert documents and verdicts across [run 1](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local/results/run1) and [run 2](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local/results/run2).
+- The [generator](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop) produced 14 days of five-minute samples for 50 hosts. Both runs used seed 42 and an end time of December 27, 2026 at 10:10 KST. Each of the four jobs received and processed 201,600 records in each run.
+- Use an isolated lab. The generator deletes the existing `lab-loop-metrics` index, and cleanup can stop other jobs with the same prefix. One correction to step 7 in the earlier lab file. Kibana syncs ML saved objects on startup and periodically afterward. With All privileges for Machine Learning, run `GET kbn:/api/ml/saved_objects/sync?simulate=true` in [Console](https://www.elastic.co/docs/explore-analyze/query-filter/tools/console) to [preview changes](https://www.elastic.co/docs/api/kibana/operation/operation-mlsync) in the default space. Applying a sync can remove saved objects for jobs or models that no longer exist.
+- Creating anomaly detection jobs with Agent Builder is experimental in Stack 9.6. The verdict counts below did not involve running Agent Builder or a workflow.
+- Only a summary remains from a single earlier run on Elastic Cloud Hosted 9.5.5. The version and data cutoff differed, so the cause of any score differences remains uncertain.
+- The [local lab](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local) did not retain bulk request bodies or individual item responses. The alert rules had no external notification actions.
 
-Anomaly detection rules require Platinum or Enterprise on [self-managed deployments](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud). Only existing customers can renew or expand a self-managed Platinum subscription. The [custom workflow](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting) in this lab requires Enterprise on both. Even if the verdict query succeeds, check permissions to run ML jobs and alerting rules separately.
+Anomaly detection rules require Platinum or Enterprise on [self-managed deployments](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud). Only existing customers can renew or expand a self-managed Platinum subscription. The [custom workflow](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting) in this lab requires Enterprise on both. Even if the verdict query succeeds, check permissions to run ML jobs and alerting rules separately. The native Agent Builder chat in Kibana requires Enterprise on both deployment types.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -53,7 +53,7 @@ flowchart LR
 
 ## Triage table
 
-When an alert fires, you first need to know who looks at it and by when. If you start with "look at anything above score 75", a short spike on an unimportant box and a long anomaly on a critical one end up in the same pile with the same weight.
+When an alert fires, you first need to know who looks at it and by when. If you start with "look at anything scoring 75 or higher", a short spike on an unimportant box and a long anomaly on a critical one end up in the same pile with the same weight.
 Consider the score, the importance of the entity and the number of consecutive anomalous buckets. If several priorities apply, use the most urgent one.
 
 | Priority | Condition (example values) | Response time target | Owner |
@@ -99,14 +99,13 @@ FROM .ml-anomalies-*
 | SORT max_score DESC
 ```
 
-The two rows saved in the [9.5.5 lab results](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json) give these provisional priorities. They are summary values from one run.
+The test fixed `NOW()` in the query above to the end of the input period. Both runs returned one row. We assigned the priority using the example criteria.
 
 | host.name | max_score | buckets | criticality | Priority |
 | --- | --- | --- | --- | --- |
-| h12 | 99.27 | 6 | high | 1 |
-| h27 | 94.47 | 1 | (none) | 3 |
+| h12 | 99.27 | 4 | high | 1 |
 
-`h12` has high criticality and a peak above 90. We assigned priority 3 to `h27` because the generator applied daily variation and noise without injecting an incident. In production, leave the priority open until you verify a missing criticality with the asset inventory and owner. In both local 9.6.0 reruns, the first row was also `h12` with high criticality (peak 99.27). It had four buckets, and no other row appeared.
+The plan predicted at least 5 buckets scoring 50 or above for `h12`. Both runs returned 4, and the underlying records confirmed 4 distinct timestamps. High criticality and a peak of at least 90 put `h12` in priority 1. The [earlier Hosted summary](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json) also listed `h27`. Neither local run did. Escalate concurrent anomalies across multiple jobs to priority 1. If you have only one job’s score and no criticality rating, verify the asset and owner before assigning a priority.
 
 ## Where to record verdicts
 
@@ -115,14 +114,12 @@ There are four places in Elastic where a verdict can live.
 
 | Where | Strengths | Limits |
 | --- | --- | --- |
-| The alert's workflow status and workflow tags | **Acknowledge** and **Edit tags** right on the Alerts page. Stored in `kibana.alert.workflow_status` and `kibana.alert.workflow_tags` on the alert document, so ES\|QL can count them | The Alerts page shows a technical preview label in 9.5.5. In one test on the 9.5.5 lab, Acknowledge worked but the document did not record who changed it, and Edit tags failed with "Failed to update tags for alert". This test did not verify a public API for updating ML alert status or tags |
+| [Alert status and tags](https://www.elastic.co/docs/explore-analyze/alerting/alerts/view-alerts) | **Acknowledge** (Stack 9.4 or later) marks an alert as under investigation. **Edit tags** (Stack 9.3 or later) adds labels for filtering. | An `acknowledged` value in `kibana.alert.workflow_status` alone cannot identify the reviewer or final verdict. Notifications can continue after acknowledgment. |
 | Case | Keeps the investigation, several alerts and attachments in one place | Hard to count verdicts in fixed fields |
 | A verdict index | Fixed fields make counting easy. Can be joined to alerts with `LOOKUP JOIN` | You have to build the way verdicts get written |
 | Annotation | Shows on the Single Metric Viewer and Anomaly Explorer charts | I found no API that creates annotations in the public Elasticsearch or Kibana API reference. You create them in the Kibana UI |
 
-![The row menu of an anomaly detection alert on the Stack Management Alerts page. The alert is already acknowledged, so the menu shows Unacknowledge, then Mark as untracked, Snooze and Edit tags. The page title has a Technical preview label.](../../../../../assets/ml-ad/loop-alert-row-actions.jpg)
-
-Store the verdict and reviewer in the verdict index, the investigation in a Case and chart notes in annotations. In the 9.5.5 lab the acknowledgment status alone could not identify the reviewer.
+Store the verdict and reviewer in the verdict index, the investigation in a Case and chart notes in annotations. We wrote synthetic verdicts directly in the local test. We did not test recording a reviewer or editing tags in the UI. In the earlier Hosted 9.5.5 summary, acknowledgment changed the review status, but editing tags failed with HTTP 404.
 
 Create the verdict index in lookup mode. It has to sit on the right side of a `LOOKUP JOIN` with the alert documents.
 
@@ -191,12 +188,12 @@ Different verdicts need different fixes. Pick from the tools in [05](../05-noise
 
 ### When does a change take effect
 
-The lab grouped five-minute samples from 50 simulated hosts into 15-minute buckets. For the last three days the generator quadrupled latency on `h07` from 02:00 up to but excluding 02:30 KST. Both jobs processed the first two nights before the change. Which of the following configurations could also suppress a daytime result?
+We analyzed latency in 15-minute buckets. On the last three days, we multiplied latency on `h07` by 4 from 02:00 up to but excluding 02:30 KST. No exception applied on the first two nights. Which of the two settings below limits the exception to the batch window?
 
-1. I created two jobs. `lab-loop-latency` had a custom rule from the start that uses a filter list as its `scope`, and the list did not contain `h07`. `lab-loop-latency-rule` started with no custom rule.
-2. I ran the datafeeds up to the second night's batch, then opened the jobs again.
-3. With the jobs open, I added `h07` to the filter list, and used `_update` to give the second job a custom rule that uses the same filter list.
-4. I ran the rest of the data.
+1. We configured `lab-loop-latency` to use a filter list from the start. The list contained only `h99`, which was absent from the input. We started `lab-loop-latency-rule` without a custom rule.
+2. We added two comparison jobs. One kept running without an exception. The other would get only a host condition later. After processing the first 13 days, we reopened all four jobs.
+3. With all four jobs open, we replaced `h99` with `h07` in the list. We gave the second job a rule using this list and `actual > 0`. For the host-only comparison, we omitted the value condition from that rule.
+4. We processed the final 24 hours. The requests below show the list change and the rule added to the second job.
 
 ```json
 POST _ml/filters/lab-loop-planned-hosts/_update
@@ -219,30 +216,28 @@ POST _ml/anomaly_detectors/lab-loop-latency-rule/_update
 }
 ```
 
-| Batch time (KST) | Before or after the change | `h07` record score (same in both jobs) |
+| Batch times (KST) | `h07` scores in the control job | `h07` scores in the three jobs selected for the exception |
 | --- | --- | --- |
-| 11-28 02:00, 02:15 | Before | 100, 99 |
-| 11-29 02:00, 02:15 | Before | 71, 51 |
-| 11-30 02:00 | After | No record |
+| 12-25 02:00, 02:15 | 99.9, 99.0 | Before the change, 99.9, 99.0 |
+| 12-26 02:00, 02:15 | 51.2, 41.8 | Before the change, 51.2, 41.8 |
+| 12-27 02:00, 02:15 | 30.7, 26.0 | After the change, no record in either bucket |
 
-![Anomaly Explorer for the lab-loop-latency job. The h07 row has anomalies only on the early mornings of 11-28 and 11-29, and none on 11-30 after h07 was added to the filter list. The simulated incident appears at the end of the h12 row.](../../../../../assets/ml-ad/loop-explorer-h07.jpg)
+The values in the table agreed to one decimal place in both runs. Earlier records remained. This comparison cannot establish how quickly the change took effect in the first bucket after the update. See [restoring and rerunning the model in 05](../05-noise-and-exceptions/#restoring-and-rerunning-models) to test the earlier period again.
 
-Both jobs retained their earlier results. Neither had a record at 02:00 on November 30. The saved table does not show the first bucket immediately after the update or the 02:15 result that night. For another comparison on historical data, see [05, restoring and rerunning models](../05-noise-and-exceptions/#restoring-and-rerunning-models).
+**Did the exception reduce batch alerts?** In the [local test](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local), the control job still had both records on the third night. All three jobs with exceptions lacked both records. But both control scores were below the alert threshold of 75 used later, and the control job had no alert rule. This comparison establishes a difference in anomaly records only.
 
-The 9.5.5 lab had no control job without the exception. The local 9.6.0 [rerun](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local) added one and ran twice. All four jobs had the same scores on the two nights before the change. On the third night, the three jobs with the exception had no `h07` record, while the control job still recorded 02:00 and 02:15 with low scores (30.7 and 26.0). With this input, learning alone did not remove the result. Two jobs that differed only in the `actual > 0` condition, and two that differed only in when the rule was added, also matched.
-
-Neither change restricts the time of day. The first job skips results for listed hosts. The second adds only `actual > 0`. A daytime latency spike on the same host could meet both rules. The incident on `h12` tells us nothing about daytime coverage on `h07`.
+Neither setting limits the time of day. Adding `actual > 0` or changing when the rule was installed made no difference in this table. Both settings could suppress a daytime spike on `h07`. The simulated incident on `h12` involved another host and fell outside the batch window.
 
 If approval covers only the batch window, hold both changes. A [calendar](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs) can also affect other hosts in a subscribed job. Test an incident on another host during the batch and one on the same host outside the window. Before moving the host to a separate job, check [job slots and available memory per node](../11-many-jobs/).
 
-The lab captured these messages in `.ml-notifications-*`. The second omits the conditions, so attach both configurations to the approval record.
+The time-filtered search of `.ml-notifications-*` right after the change returned no hits in either run. A wider search for the same jobs found the messages below. The second message omits the conditions. Attach both configurations to the approval record.
 
 ```text
 Filter [lab-loop-planned-hosts] has been modified; added items: ['h07'], removed items: ['h99']
 Job updated: [detectors]
 ```
 
-The 02:00 score dropped from 100 to 71 before the update. Two observations cannot establish why. With `skip_result` alone the model continues to learn. Add `skip_model_update` if you also need to exclude the value from training ([05, custom rules](../05-noise-and-exceptions/#custom-rules)).
+The 02:00 score fell from 99.9 to 51.2 before the exception applied. Two values cannot establish why. With the [rule action](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job) `skip_result` alone, the model continues to learn. Add `skip_model_update` to exclude the value from learning too ([custom rules in 05](../05-noise-and-exceptions/#custom-rules)).
 
 ## Measuring the effect
 
@@ -273,13 +268,13 @@ FROM .alerts-ml.anomaly-detection.alerts-default
 
 Check the denominator before using the rate. We [joined three synthetic alerts to two verdicts on 9.6.0](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting), then duplicated one verdict. In both runs the join grew from three to four rows, and labeled rows rose from two to three. The apparent completion rate went from 2/3 to 3/4 even though only two alerts had a decision. Compare row counts before and after the join. If the lookup holds a history, retain only the verdict in effect for each alert ID at the reporting cutoff.
 
-In the [9.5.5 lab record](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json), five of the six 15-minute buckets for `h12` scored at least 75. From 09:15 through 10:15 KST the scores were 99 four times and then 81. The 10:30 score was 53. One alert document for this host contained four values in `kibana.alert.anomaly_score`. This was seen once on 9.5.5, and the record keeps only a summary of the rule settings (severity 75, record, a 12-hour lookback, topNBuckets 48).
+In both local runs, `lab-loop-latency` had four `h12` records scoring at least 75 on December 27 at 04:15, 04:30, 04:45 and 05:00 KST. We set the record-level rule to severity 75, a 12-hour lookback and `topNBuckets` 48, excluding interim results. We reconstructed the rule from a summary because the earlier Hosted request body was unavailable.
 
-Did the rule miss a bucket? The saved record doesn’t map each alert score to a bucket. Check the window the rule used at execution time. Match each incident in the ledger to an alert UUID and a notification record. Use `MV_MAX(kibana.alert.anomaly_score)` to sort by the highest score.
+One `h12` alert opened and then recovered in each run. Its only `kibana.alert.anomaly_score` value was 99.27. The bucket in `kibana.alert.top_records` started at 04:15. The alerts opened at 11:39 and 11:45 KST in the two runs. Their status changed to `recovered` about a minute later, while the review status remained `open` in both runs. We replayed historical data, so the gap between bucket time and alert time does not measure detection delay. Check [how the rule selects the highest score](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts). A single score does not establish that three incidents went undetected.
 
-In both local 9.6.0 reruns, a rule rebuilt with the same settings opened an `h12` alert. Four buckets scored 75 or more, and the alert document held one score. In the local document, `kibana.alert.top_records` gave the bucket time for that score. The original rule body was not saved, so I rebuilt it from the summary values.
+The [earlier Hosted 9.5.5 summary](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json) does not map alert scores to buckets. In production, check the rule’s search window and execution history. Match each incident to the alert UUID and delivery records. Use `MV_MAX(kibana.alert.anomaly_score)` to find the highest score in a multivalued alert field.
 
-The 9.5.5 lab record shows a hot-phase rollover at 30 days or a 50 GB primary shard in `.alerts-ilm-policy`. That policy had no delete phase. Verify retention in your deployment. Do not edit a managed policy yourself ([Change management 03](../../../change/03-managed-assets/)). Both local 9.6.0 reruns showed the same conditions.
+In both local runs, the hot phase of `.alerts-ilm-policy` specified rollover at 30 days or a 50 GB primary shard. It had no delete phase. Check retention in the target environment and avoid editing a managed policy directly ([Change 03](../../../change/03-managed-assets/)).
 
 Check for late reviews, too. In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/editorial-103/review-denominators), three alerts shared a review deadline of 1,000 ms from the same starting point. A was marked true positive at 1,000 ms and B false positive at 1,001 ms. C had no verdict. How many reviews were complete by the deadline, including the boundary?
 
@@ -289,7 +284,7 @@ Even a complete history can leave a tie. In a [9.6.0 Trial test with two verdict
 
 ## Quarterly review
 
-Every quarter I check the items below. Most come from APIs you already have.
+Review the following items each quarter. Existing APIs cover most of them.
 
 | Check | Where to look | Signs that call for a redesign |
 | --- | --- | --- |
@@ -310,13 +305,13 @@ For a host CPU investigation, try asking the agent a question like this.
 
 > Find periods of unusually high CPU usage per host in `metrics-system.cpu-*`. Show me the proposed historical test first. Leave existing indices and jobs unchanged. Ask separately before starting real-time monitoring and before deleting the test jobs.
 
-A useful historical result can hide a silent feed. I make three decisions before closing the review.
+Hold off on live monitoring if the feed has stopped, even when the historical results look useful. Check the evidence at three points.
 
 1. **Before testing**, check the host count and the timestamp of the newest event. One candidate uses `high_mean` on `system.cpu.total.norm.pct` in 15-minute buckets partitioned by `host.name`. Compare a shorter span if brief spikes matter. If the proposal lacks a memory estimate, [check job sizing](../03-memory-and-scale/#reading-memory-status) first.
 2. **Before going live**, compare source counts for the test interval with input and processed counts in the [job statistics](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-job-stats). Zero missing fields and zero out-of-order timestamps cannot tell you whether events were lost upstream. Defer the switch if fresh data has stopped arriving.
 3. **Before cleanup**, compare the test job and datafeed IDs from this run with the real-time IDs. Other tests can share the `ml-agent-scratch` group. Remove only the IDs approved for this run.
 
-I removed the test jobs after the December 14, 2026 test on ECH 9.6.0. I kept no record of deleting the datafeeds or the conversation. On December 20, requesting statistics for two specific job IDs returned HTTP 404. [Querying the test prefix](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/anomaly-detection/operating-loop/results/agent-recheck.json) returned HTTP 200 with zero jobs. Current statistics cannot confirm the original counts or scores. Before cleaning up the next test, save the time range, approved IDs, job statistics and corresponding source counts together.
+Processing counts and scores from the December 14, 2026 test on Elastic Cloud Hosted 9.6.0 are unavailable. The [December 20 recheck summary](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/anomaly-detection/operating-loop/results/agent-recheck.json) records HTTP 404 for a request naming two IDs and HTTP 200 with 0 jobs for a prefix search. Those requests cannot confirm deletion of datafeeds or conversations. Save the approved IDs, time range, job statistics and source counts before cleanup.
 
 <span id="which-denominator-handles-unresolved-alerts"></span>
 
@@ -324,11 +319,13 @@ I removed the test jobs after the December 14, 2026 test on ECH 9.6.0. I kept no
 
 Completion measures the share of all alerts marked `true_positive`, `false_positive` or `planned`. Both `unknown` and missing verdicts remain unresolved. Divide true positives by completed reviews only. If no reviews are complete, the true-positive share and median time to verdict are both `null`.
 
-Two runs on one 9.6.0 node rebuilt the synthetic alerts and verdict lookup with the same fixed query time. Two true positives, one false positive, one `unknown` and one missing verdict yielded 3/5 complete (60%), 2/3 true positives among completed reviews (66.7%) and 2/5 unresolved (40%) both times. The completed waits of one, two and three minutes had a median of two minutes. A separate pair of unresolved alerts returned both expected nulls. [Two independent fresh environments](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local) (2026-12-27) gave the same results. Changing one input at a time there, removing the `unknown` verdict or adding `unknown` to the missing one left every metric unchanged. Changing one true positive to `planned` kept completion at 60% and lowered only the true-positive share to 33.3%. Adding one true-positive verdict after one minute to the all-unresolved pair made its true-positive share 100% and its median one minute. Synthetic timestamps cannot establish actual on-call response times.
+In [two independent local runs](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local), we fixed the query time and used 5 synthetic alerts with 2 true positives, 1 false positive, 1 `unknown` and 1 missing verdict. In both runs, completion was 3/5 (60%), the true-positive share among completed reviews was 2/3 (66.7%) and the unresolved share was 2/5 (40%). The completed reviews took 1, 2 and 3 minutes, giving a median of 2 minutes.
+
+Removing `unknown` or adding it to the missing row left the metrics unchanged. Changing one true positive to `planned` kept completion at 60% and lowered the true-positive share to 33.3%. A separate group of 2 unresolved alerts had a `null` true-positive share and median. Adding **a new alert** with a true-positive verdict after 1 minute brought completion to 1 of 3. Among completed reviews, the true-positive share was 100% and the median was 1 minute. Synthetic times cannot measure actual response speed.
 
 Incidents that generated no alert are absent from this calculation. Check the incident ledger before returning to the [key takeaway](#key-takeaway).
 
-[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [verdict1.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/verdict1.json) · [verdict2.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/verdict2.json)
+The earlier runs on one node are documented separately. [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [verdict1.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/verdict1.json) · [verdict2.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/verdict2.json)
 
 ### Two verdicts before the cutoff
 
