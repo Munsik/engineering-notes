@@ -111,3 +111,9 @@ Git 이력에 남은 캡처 문서 세 개에서 현재 파일명 37개를 찾�
 - 데이터 설계 02에서 `index-stats-merges.jpg` 참조를 제거했다([한국어](https://github.com/Munsik/engineering-notes/commit/99b51ec8e137a666d4a7a189023df57c1d2e07fe), [영어](https://github.com/Munsik/engineering-notes/commit/b3b6183ccc341e311d0c57a04dea928aaf368f98)).
 
 두 파일과 종전 사용 이력은 보존했다. 그림이 있는 66개 페이지의 HTML과 Markdown에 그림·제품 화면·상표의 조건을 별도로 확인하라는 고지가 있다. 이번 대조로 외부 재사용 권한이 추가되지는 않는다.
+
+## 152회차 사용 위치 변경
+
+[한국어](https://github.com/Munsik/engineering-notes/commit/a05fad547c5c647fe1b026e222a42a6a2405b6fd)와 [영어](https://github.com/Munsik/engineering-notes/commit/1461dd649fdd122cb0fe3c12296987d6be788e32) 수집 02에서 `ingest-streams-data-quality.jpg`, 이상 탐지 10에서 `loop-alert-row-actions.jpg`와 `loop-explorer-h07.jpg`를 인용하던 부분을 제거했다. 세 사진으로 새 시험 결과를 설명할 수 없어 저장한 응답을 사용했다. 기존 파일과 위의 과거 출처 이력은 보존했다.
+
+103쌍을 다시 대조했다. 현재 31쌍에서 그림 65개를 각 언어 67곳에 사용한다. 한영 순서와 대체 텍스트 존재를 확인했다. 기존 파일 70개는 게시 확인 시점과 바이트가 같다. 새 재사용 권한을 인정하지 않는다.

@@ -41,3 +41,11 @@ Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, �
 
 - V04 ml/anomaly-detection/10-operating-loop.md · 정의·구현·관측을 나누고 기능 단계(Stack 9.6·Serverless 실험)와 배포를 출처와 함께 남겼다. [117회차](batch117-review.md)
 - V09 ml/anomaly-detection/10-operating-loop.md · 한영 요점의 결정·사례·첫 기록·전환 조건이 같다. 기대 N인 전이 질문에 31b 단답·설명형이 한영 N으로 두 회차 같았다. 320·1280px 한영 화면을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다.
+
+## 152회차 확인 범위
+
+[실행 기록과 예외](batch152-review.md) · [근거와 판정](batch152-sources.tsv)
+
+- V05 ml/anomaly-detection/10-operating-loop.md 아래의 고정 입력과 무처리 대조, 호스트 조건과 값 조건을 구분했다. 계획의 5구간 이상 예상은 두 번 모두 틀렸다. 실패를 4구간 이상으로 사후 조정하지 않는다. 본문에는 관찰된 차이와 실패, 범위 밖의 장애, 배치 경보와 필수 경보를 다시 대조할 조건을 명시했다. 두 언어에서 이 범위에 한해 E로 판정했다.
+- V07 ml/anomaly-detection/10-operating-loop.md [합성 입력](../../../labs/anomaly-detection/operating-loop/gen_metrics.py), [요청 예시](../../../labs/anomaly-detection/operating-loop/operating-loop.console), 별도 실행기의 생성·수집·변형과 관측값을 대조했다. 호스트와 팀은 합성 값이다. 로컬 실행의 식별자는 생성된 환경의 것이다. 일반적인 인증 헤더, 비밀값 접두사, 사용자 홈 경로 표식은 원자료 점검에서 확인되지 않았다. 두 과거 Kibana 사진 `loop-alert-row-actions.jpg`와 `loop-explorer-h07.jpg`는 새 실행의 결과를 보여주지 않는다. 양쪽 원고에서 사진과 화면 고유 주장은 제외하고 [기존 파일과 출처](../asset-sources.md)는 보존한다. 이미지를 제외한 두 언어의 근거에 한해 E로 판정했다. 기존 파일의 공개·재허락 권리, 기존 화면의 재사용 조건은 별도다.
+- V11 ml/anomaly-detection/10-operating-loop.md 이상 탐지 글은 한영 모두 외부 링크 34종 40회다. 경보와 조사 상태, 실험 기능 및 등급과 실패의 범위를 함께 교정했다. 기존 절 제목·코드 블록과 핵심 판단은 그대로다. 실제 화면 검사 결과는 해당 커밋의 PR 본문에 남긴다.
