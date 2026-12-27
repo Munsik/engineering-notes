@@ -1,7 +1,7 @@
 ---
 title: "Planning Elastic Stack changes and rollback options"
 description: "Identify the authoritative copy and recovery method for each layer, from the platform to Kibana objects. Test recovery before making irreversible changes."
-translatedFrom: 6a285ac610f17c257d2da3beee534bf2ccdfa2ef
+translatedFrom: e201885e65aabb1dade65b2a9122a8032883b321
 sidebar:
   label: 01. What changes
   order: 1
@@ -107,7 +107,7 @@ Group [Elasticsearch](https://www.elastic.co/docs/reference/elasticsearch/elasti
 
 Give deployment automation a dedicated identity and separate privileges by task. For example, [`manage_index_templates`](https://www.elastic.co/docs/reference/elasticsearch/security-privileges) covers index template management across the cluster. It does not restrict the caller to one template. Limit deployment targets through the release manifest and approval process too.
 
-When you authenticate to the [detection rule patch API](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule) with an API key, the rule takes that key. Deleting the key or deactivating its user stops execution. Different privileges can also change behavior. Before retiring the old key, update a test rule with the new one and check that its next run finds the expected event.
+When you authenticate to the [detection rule patch API](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule) with an API key, the rule takes that key. Deleting the key or deactivating its user stops execution. Different privileges can also change behavior. First, update a test rule with the new key and check that its next run detects the expected event. Then switch every production rule that uses the old key. Check the next run of each rule before retiring the old key.
 
 ## Summary
 
