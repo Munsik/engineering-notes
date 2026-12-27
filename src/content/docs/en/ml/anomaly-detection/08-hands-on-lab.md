@@ -1,7 +1,7 @@
 ---
 title: "Practicing Elasticsearch anomaly detection with Kibana web logs"
 description: "Compare three separate jobs with one job running three detectors on Kibana sample logs. Test rules and calendars separately and distinguish results from notifications."
-translatedFrom: 29fadb7250f61e3d3019b93fb3c29edd956ef1cc
+translatedFrom: 1cc5199d002a703274eda5ba2d6bb556097350db
 sidebar:
   label: 08. Hands-on lab
   order: 8
@@ -361,11 +361,11 @@ On 2026-12-27 we also tested single-detector variants of the combined job. The `
 
 **If you enabled the rule and calendar together, you cannot attribute a change to either one alone. Hold off on rollout if you have compared only the top results.**
 
-First, have the ML operator save every final record from a job with no exceptions. Run two fresh jobs on the same logs and time window, one with just the rule and one with just the calendar. Compare missing and new records by timestamp, detector and entity.
+First, have the ML operator save every final record from the baseline job with no exceptions. To isolate the calendar, restore the settings from before the rule change in a fresh job and add only the calendar. In a second copy of the baseline, apply only the rule. Keep the logs and time window identical. Compare each job with the baseline by timestamp, detector and entity.
 
 In both runs of the synthetic test the rule and calendar produced the same set of hours scoring at least 50. The full records showed that the calendar job lost records for the two hours after maintenance and gained records in two other hours. Reconsider rollout only when the missing cases match your predictions and you can explain the new results.
 
-We did not measure notification counts. To assess changes in delivery, compare alert rule execution logs with receipts.
+The records cannot tell us whether notification counts changed or by how much. To find out, compare alert rule execution logs with delivery receipts for the same period.
 
 </aside>
 
