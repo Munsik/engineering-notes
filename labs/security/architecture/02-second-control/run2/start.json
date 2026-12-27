@@ -1,0 +1,13 @@
+{
+  "machine": "arm64",
+  "python": "3.15.0",
+  "run": "run2",
+  "sources": {
+    "inputs.json": "45ddaed1fe97549f0c053e96ed030c3a5af7a9961a9151f1c40fe50025f881b9",
+    "receiver.py": "7178c0e6a4f2ad27cf0c72d39e974cf5d3ef2aa1da396776d33adfa549c1c21f",
+    "run.py": "bb606c9748f23ed22b6e1a0295738d9c0f3cf9be92be2785af2f97a0fee11a9d"
+  },
+  "sqlite": "3.54.0",
+  "system": "Darwin",
+  "utc": "2026-12-27T11:40:21.194409+00:00"
+}
