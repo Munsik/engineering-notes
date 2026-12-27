@@ -84,3 +84,11 @@ Chrome 한영 320px·1280px에서 각각 표 8개의 마지막 열과 도식 한
 ## 2026-12-26 · 효과 주장과 출처 계보 재심
 
 - V04 ingest/05-count-reconciliation.md · 2026-12-26 Elastic 원문을 다시 받아 정의·의무(failure store 9.1 GA·9.2 logs-*-* 기본 활성, Data Set Quality beta, COUNT_DISTINCT 근삿값, Logstash output v12.1.6의 409 경고·미재시도, DLQ flush_interval 5000ms, 구독표 두 개)를 구현 관측(9.6.0 Trial·ECH 9.6.0·Logstash 9.5.5 회차별 고정 커밋)과 나눴다. 효과 주장은 사용자 지정 _id의 색인 비용 하나로 Tune for indexing speed에 귀속되고 자체 미측정이 명시됐다(5.4판부터 같은 취지). 2023–2026 동료 심사 연구와 반대 결과는 찾지 못했고 arXiv 2608.01564 등 preprint는 근거로 쓰지 않았다. 손실률 일반화를 본문이 부정한다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [127회차](batch127-review.md)
+
+## 158회차 기존 관찰과 적용 범위
+
+[재검산](batch158-review.md) · [출처](batch158-sources.tsv)
+
+- V05 ingest/05-count-reconciliation.md [35회차 계획](../../../labs/editorial-103/first-value-and-counts/plan.ko.md), 실행기의 고정 입력과 철회 조건, [첫째](../../../labs/editorial-103/first-value-and-counts/run1.json)와 [둘째](../../../labs/editorial-103/first-value-and-counts/run2.json) 응답을 확인했다. 기존 별도 작업본에서 계획과 실행기가 저장된 뒤 실행기가 캡처 파일을 먼저 만들고 요청을 기록한다. 두 응답과 단계별 판정이 같았다. 성공 원장 1~10에서 1·10을 빼고 4를 세 번 넣었다. 전체와 고유 수는 각각 10/10 → 10/8 → 12/10 → 12/10 → 10/10이다. 보충한 두 건과 같은 ID의 재기록은 차이가 없다. 초과 사본 두 개를 확인하고 제거해야 원장과 맞는다. 송신 성공 원장이 없거나 부분 응답이면 보충을 중지한다.
+- V09 ingest/05-count-reconciliation.md 전체 건수가 맞아도 일치해야 하는 순번과 횟수를 확인한다. 누락 후보와 원본 자체가 불명확한 경우를 구분한다.
+- V11 ingest/05-count-reconciliation.md 각 언어에서 60종 75회 인용과 세 개의 요점 진입 경로를 확인했다. 이벤트 ID와 순번을 함께 대조했다.

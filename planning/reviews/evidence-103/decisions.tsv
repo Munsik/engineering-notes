@@ -722,3 +722,5 @@ ml/anomaly-detection/03-memory-and-scale.md	C12,C13,C26	E	batch156-review.md · 
 ml/anomaly-detection/08-hands-on-lab.md	C13,C26,C42,C45	E	batch156-review.md · 9.6.0의 기간별 원본과 예외만 바꾼 별도 기록을 구분했다. 캘린더와 규칙을 동시에 바꾼 결과로는 단일 원인을 추론하지 않는다.
 search/01-query-languages.md	C12,C13,C26	E	batch157-review.md · 문서와 출처별 횟수를 비교하고 동일 건수 안의 누락을 구별했다.
 search/04-korean-analysis.md	C12,C13,C26	E	batch157-review.md · 분석기와 저장 토큰, 필수 구문의 ID, 별칭 전환을 구분했다.
+ingest/05-count-reconciliation.md	C12,C13,C26	E	batch158-review.md · 순번을 보충한 뒤 초과 사본이 남는 조건을 대조했다.
+ingest/01-choose-collector.md	C12,C13,C26	E	batch158-review.md · 원본으로 되돌아갈 수 있는지와 실패 항목을 선별할 수 있는지를 구분했다.

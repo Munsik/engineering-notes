@@ -94,3 +94,11 @@ C08 · [2-1](../../collections/02-ingest.md)과 [출처 목록](batch-retryitem-
 ## 2026-12-26 · 효과 주장과 출처 계보 재심
 
 - V04 ingest/01-choose-collector.md · 2026-12-26에 Elastic 원문 17개를 다시 받아(16개 해시 동일, 구독표 행 동일) 정의·의무(Agent 메모리 큐만 설정 가능, PQ 기본 memory·GA·비복제·checkpoint 1024, Collector 9.2 GA·input package 9.2 Preview·Fleet 등록 불가·syslog receiver 9.6.0, integration-level outputs GA·구독 Enterprise, 패키지 4종 Basic·최소 Kibana)와 구현 관측(Filebeat·Agent·Logstash 9.5.5, ES 9.6.0 Basic·Trial, Kafka 3.9.1, 고정 SHA)을 나눴다. 효과 주장(디스크 큐 성능 비용, checkpoint.writes 1의 처리량 저하, 최소 2대, 조건부 직접 전송 우선)은 Elastic 문서에 귀속되고, 경로별 전량 확인 시간·누락 0건·재전송 중복은 회차와 설정에 한정해 순서를 일반화하지 않는다. 2023–2026 동료 심사 비교 연구와 반대 결과는 찾지 못했다(MIOT'22는 범위 밖, arXiv 2512.16146은 프리프린트). 7.17 PQ·배포 문서와 Fleet 8.17에서 지침이 같음을 확인했고, Filebeat 9.0.0에서 기본 식별이 fingerprint로 바뀐 것(1024바이트 기준의 시작)을 확인했다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. 구판 수집 아키텍처 문서는 대조하지 못했다. [128회차](batch128-review.md). 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [128회차](batch128-review.md)
+
+## 158회차 기존 관찰과 적용 범위
+
+[재검산](batch158-review.md) · [출처](batch158-sources.tsv)
+
+- V05 ingest/01-choose-collector.md [원본 목록](../../../labs/editorial-103/record-sets)과 [부분 성공](../../../labs/editorial-103/source-and-retry) 및 [충돌](../../../labs/editorial-103/conflicts-and-exclusions)에서 입력과 기대 응답을 명시한 계획·실행기를 비교했다. 저장 시각과 캡처 시각이 구분되는 47회차는 명시한 ID와 값 1·1·2에서 생성 요청 201·409·409와 읽은 값 1·1·1이었다. 같은 409라도 다른 값을 재전송한 경우가 있다. 15·25회차는 첫 요청 시작 시각을 따로 보존하지 않았다. 두 기록 모두 자동 ID를 쓴 일괄 요청의 201·400 뒤 전체를 재전송하면 a 두 건, b 한 건이다. 실패한 항목만 고르면 하나씩이다. 원본과 실패 항목을 구분하지 못하면 선별 재전송을 보류한다.
+- V09 ingest/01-choose-collector.md 원본 재전송이 불가능하면 손실 지점 뒤의 버퍼로 복구할 수 없다. 확인할 복사본과 대조 시점을 구별했다.
+- V11 ingest/01-choose-collector.md 각 언어의 32종 41회 인용과 두 개의 요점 진입 경로를 대조했다. 재전송할 대상이 중복되거나 이미 원본을 지운 경우를 구분했다.
