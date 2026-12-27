@@ -1,7 +1,7 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Decide whether to keep a nightly batch exception. Match analyst verdicts to incidents, count unresolved alerts at the deadline and test a daytime outage on the same host."
-translatedFrom: c4398e52bc69c3bac7e410a6fefba02cb560c6b9
+translatedFrom: e59d09c5a9956cf2bb92f78a095e50fdd3918e1a
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -343,7 +343,7 @@ In the earlier example with five synthetic alerts, the true-positive share acros
 
 **A drop in alert volume alone doesn’t justify keeping a nightly batch exception or concluding that false positives fell.**
 
-After the change, the lab showed no 2 a.m. anomaly record for `h07`. In the local reruns, a control job without the exception kept a record at the same time. The incident alert came from `h12`. We still don’t know whether a daytime outage on `h07` would trigger an alert.
+After the change, the lab showed no 2 a.m. anomaly record for `h07`. The incident alert came from `h12`. We still don’t know whether a daytime outage on `h07` would trigger an alert.
 
 As the on-call lead, match verdicts by alert ID to the incident ledger before and after the change. Count alerts still awaiting a verdict at the deadline separately. Replay the same input to test another host during the batch and the affected host outside the window. Keep the exception only if batch alerts decline and every required alert still fires. If any are missing, restore the previous settings and verify that the alerts return.
 
