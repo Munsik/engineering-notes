@@ -1,7 +1,7 @@
 ---
 title: "Should you protect the most critical server first?"
 description: "Approval can expire after a file leaves the ledger. Check where each sender can stop a transfer and which jobs reach the receiver without passing through the shared service."
-translatedFrom: 4bd06ed851b9d22ff1813596b10a65f6d1083374
+translatedFrom: dd1a04e11226965395b0623a9a4711cfad619638
 head:
   - tag: script
     attrs:
@@ -175,13 +175,13 @@ In the second configuration the receiver returned the original number. A single 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**A block at the shared service does not prove that the direct sender stopped a transfer.**
+**A check at the shared service stops expired scheduled sends but cannot stop direct exports.** Scheduled jobs go through the shared service. The direct integration sends straight to the receiver.
 
-The exercise requires valid approval at dispatch. Both approvals expired at 09:10. When only the shared service rechecked approval, it denied batch job B2 at 09:11. Direct job P2 bypassed the service and reached the receiver as receipt 27.
+First, match the sender’s job IDs to the receiver’s receipts. Approval must still be valid at dispatch in this exercise. Two approvals expired at 09:10. At 09:11 the shared service rejected scheduled job B2. The receiver stored direct job P2 as receipt 27.
 
-If even one delivery like P2 is unacceptable, suspend the direct integration and add a check at dispatch. If harm per delivery, change costs and disruption are similar, test the shared service first. Of the four expired jobs, the shared check stopped two more than intake alone, and the direct check stopped one more.
+If even one delivery like P2 is unacceptable, suspend the direct integration and recheck approval just before dispatch. If the harm per delivery, cost of change and disruption are similar, test the shared service first. Compared with checking only at intake, the shared service stopped two more of the four expired jobs. A check on the direct route alone stopped one more.
 
-As the transfer operator, match sender records to receipts by job ID. Before resuming, repeat the test. All three valid jobs should arrive. None of the four expired jobs or the two with failed lookups should arrive.
+After adding checks at both points, repeat the test before resuming exports. All three valid jobs should arrive. None of the four expired jobs or the two with failed approval lookups should arrive.
 
 </aside>
 
