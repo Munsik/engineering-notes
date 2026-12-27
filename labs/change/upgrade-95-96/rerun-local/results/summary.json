@@ -1,0 +1,91 @@
+{
+ "run1": {
+  "2 deprecations empty": true,
+  "3 metrics 000001 DSL (fresh 9.6.0)": true,
+  "3 ilmpinned ILM": true,
+  "3 unmanaged TSDS DSL": true,
+  "3 standard Unmanaged": true,
+  "3 metrics 000002 DSL prefer_ilm false": true,
+  "3 ilmpinned both ILM after rollover": true,
+  "4 preferfalse DSL / ILM with minimum off / DSL with null": true,
+  "4 preferfalse _ilm/explain managed false": true,
+  "5 step1: 000003 ILM, 000001-2 DSL": true,
+  "5 step2: unmanaged TSDS Unmanaged": true,
+  "5 step2: metrics generations all ILM": true,
+  "5 step3: unmanaged DSL": true,
+  "6 console: tsds-a DSL, tsdsilm-a ILM": true,
+  "6 _settings lists prefer_ilm in backing indices": true,
+  "6 000001 ILM without rollover": true,
+  "6 both ILM after rollover": true,
+  "6 explain managed metrics (000001 hot)": true,
+  "6 note: 000002 phase": "new",
+  "7 lookup2 created with policy (200)": true,
+  "7 lookup unmanaged_reason": true,
+  "7 retry and move 400": true,
+  "7 after 13m30s: plain gone, lookup2 kept": true,
+  "8 simulate ok with raised limit": true,
+  "8 both PUTs 400 with exact reason": true,
+  "8 smaller body same name acked": true,
+  "9 N (unfiltered)": 23,
+  "9 new rejected at N, update acked": true,
+  "10 default fields numeric for both": true,
+  "10 binary same string for both": true,
+  "10 _source keeps input forms": true,
+  "1 (main run) license": [],
+  "1 (main run) defaults query empty": true
+ },
+ "run2": {
+  "2 deprecations empty": true,
+  "3 metrics 000001 DSL (fresh 9.6.0)": true,
+  "3 ilmpinned ILM": true,
+  "3 unmanaged TSDS DSL": true,
+  "3 standard Unmanaged": true,
+  "3 metrics 000002 DSL prefer_ilm false": true,
+  "3 ilmpinned both ILM after rollover": true,
+  "4 preferfalse DSL / ILM with minimum off / DSL with null": true,
+  "4 preferfalse _ilm/explain managed false": true,
+  "5 step1: 000003 ILM, 000001-2 DSL": true,
+  "5 step2: unmanaged TSDS Unmanaged": true,
+  "5 step2: metrics generations all ILM": true,
+  "5 step3: unmanaged DSL": true,
+  "6 console: tsds-a DSL, tsdsilm-a ILM": true,
+  "6 _settings lists prefer_ilm in backing indices": true,
+  "6 000001 ILM without rollover": true,
+  "6 both ILM after rollover": true,
+  "6 explain managed metrics (000001 hot)": true,
+  "6 note: 000002 phase": "new",
+  "7 lookup2 created with policy (200)": true,
+  "7 lookup unmanaged_reason": true,
+  "7 retry and move 400": true,
+  "7 after 13m30s: plain gone, lookup2 kept": true,
+  "8 simulate ok with raised limit": true,
+  "8 both PUTs 400 with exact reason": true,
+  "8 smaller body same name acked": true,
+  "9 N (unfiltered)": 23,
+  "9 new rejected at N, update acked": true,
+  "10 default fields numeric for both": true,
+  "10 binary same string for both": true,
+  "10 _source keeps input forms": true,
+  "1 (main run) license": [
+   "active",
+   "basic"
+  ],
+  "1 (main run) defaults query empty": true
+ },
+ "env-check1": {
+  "1 version 9.6.0": true,
+  "1 license": [
+   "basic",
+   "active"
+  ],
+  "1 seven defaults": true
+ },
+ "env-check2": {
+  "1 version 9.6.0": true,
+  "1 license": [
+   "basic",
+   "active"
+  ],
+  "1 seven defaults": true
+ }
+}
