@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing red or yellow Elasticsearch health and unassigned shards"
 description: "Identify the missing shard copy, check whether reads and writes can complete, and decide whether maintenance can proceed."
-translatedFrom: 483664b88ffe99e5b2340727edc5204bcbc2c72e
+translatedFrom: ad21dbbb7a9a32e52fba5fa08a367562453d7d2c
 sidebar:
   label: 02. Red and yellow
   order: 2
@@ -97,19 +97,19 @@ Without a target the API selects an unassigned shard. Before we added the replic
 
 ## Fixes by cause
 
-Read the [decision and explanation for each node](https://www.elastic.co/docs/troubleshoot/elasticsearch/cluster-allocation-api-examples). Nodes can reject the same copy for different reasons.
+Read the [decision and explanation for each node](https://www.elastic.co/docs/troubleshoot/elasticsearch/cluster-allocation-api-examples). Nodes can reject the same copy for different reasons. In the table, `NODE_LEFT` describes a past event. The other entries name allocation deciders.
 
 | Observation | First check |
 | --- | --- |
 | `NODE_LEFT` | Check whether the node has returned and review the [replica allocation delay](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch). The one-minute default for `index.unassigned.node_left.delayed_timeout` sets no deadline for completing recovery. |
 | `disk_threshold` | The [low disk watermark](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings) defaults to 85% used. Check the effective threshold and maximum headroom. The low watermark exempts primaries of newly created indices but applies to their replicas. See [disk pressure](../04-disk-full/). |
 | `filter`, `data_tier` | Compare index allocation filters with node attributes and [tier preferences](https://www.elastic.co/docs/reference/elasticsearch/index-settings/data-tier-allocation) with node roles. |
-| `same_shard` | This node already has a copy. Check which other nodes meet all the allocation requirements. |
+| `same_shard` | Check for a copy on this node. If `cluster.routing.allocation.same_shard.host` is true, also check other nodes on the same host. |
 | `max_retry` | The default for `index.allocation.max_retries` is five consecutive failures. Correct the cause first. If needed, `POST _cluster/reroute?retry_failed=true` requests [one retry round](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-reroute) for failed shards. |
 | `shards_limit` | Inspect both index and cluster [shard limits per node](https://www.elastic.co/docs/reference/elasticsearch/index-settings/total-shards-per-node). |
 | `throttling` | If concurrent recoveries are limited, sample [active recoveries](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-recovery) repeatedly to check for progress. |
 
-If replicas stay unassigned after a [rolling restart](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures), check `cluster.routing.allocation.enable` in the [current settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings). The value `primaries` restricts new allocations to primaries and `none` prevents new allocations. Local primary recovery on a restarting node is an exception. Restore the pre-maintenance value. [Setting it to `null`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings) clears the override at that level. If an explicit value existed before maintenance, restore that value.
+If replicas stay unassigned after a [rolling restart](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures), check `cluster.routing.allocation.enable` in the [current settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings). The value `primaries` restricts new allocations to primaries and `none` prevents new allocations. A restarting node can recover a local primary if its allocation ID matches an active ID for that shard in the cluster state. Restore the pre-maintenance value. [Setting it to `null`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings) clears the override at that level. If an explicit value existed before maintenance, restore that value.
 
 <span id="when-no-copy-is-left"></span>
 
@@ -128,9 +128,11 @@ In both single-node write runs, reducing the replica count from one to zero turn
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If only a replica is unassigned, the primary can serve reads.** Defer maintenance on the next node until you know which copies will remain active and where.
+**The primary can still serve reads when only a replica is missing. Put the next maintenance step on hold.**
 
-Check `prirep` on the unassigned row in `_cat/shards`. A `p` marks a primary and an `r` a replica. A missing primary can lead to failed or partial reads. Resolve the constraint in the allocation explanation and verify that the required copies are active again. Check that each shard will still have a readable copy elsewhere and that writes can meet their requirements. For a master-eligible node, verify that [a majority of the current voting configuration](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/modules-discovery-quorums) will remain available. Wait for the cluster to stabilize before continuing.
+First check `prirep` on the unassigned row in `_cat/shards`. An `r` means a replica and a `p` means a primary. If a primary is missing, searches can fail or return partial results.
+
+Resolve the constraint in the allocation explanation and verify that the required copies are active again. Check that each shard will still have a readable copy elsewhere and that writes can meet their requirements while the next node is down. For a master-eligible node, verify that [a majority of the current voting configuration](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/modules-discovery-quorums) will remain available. Wait for the cluster to stabilize before continuing.
 
 </aside>
 

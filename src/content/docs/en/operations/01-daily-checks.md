@@ -1,16 +1,16 @@
 ---
 title: "Daily Elasticsearch cluster health checks and alert thresholds"
 description: "For a 429, compare the error with breaker trips and rejections on the same node. Track heap after GC, check user impact and review disk and shard capacity."
-translatedFrom: 483664b88ffe99e5b2340727edc5204bcbc2c72e
+translatedFrom: ad21dbbb7a9a32e52fba5fa08a367562453d7d2c
 sidebar:
   label: 01. Daily checks
   order: 1
 ---
 
-A search returned HTTP 429 this morning. JVM heap usage was high, yet the search thread pool reported zero rejected tasks. Which records would help you decide whether to page the on-call engineer?
+Suppose a search returns HTTP 429 during your morning checks. JVM heap usage is high, yet the search thread pool reports zero rejections. Are users seeing failures too? If so, start incident response immediately. Which records will help you identify the cause?
 
 :::note[Scope and prerequisites]
-We checked the archived results against the self-managed Elasticsearch 9.x documentation on December 28, 2026. The [health report API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report) is generally available and requires the cluster `monitor` privilege. All [12 requests in the checklist file](https://github.com/Munsik/engineering-notes/blob/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/daily-checks.console) returned 200 in both runs of the [9.6.0 Basic lab](https://github.com/Munsik/engineering-notes/tree/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/breaker-check). Security was disabled on the isolated nodes. Verify your account’s permissions separately.
+We checked the archived results against the self-managed Elasticsearch 9.x documentation on December 28, 2026. The [health report API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report) is generally available and requires the cluster `monitor` privilege. All [12 requests in the checklist file](https://github.com/Munsik/engineering-notes/blob/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/daily-checks.console) returned 200 in both runs of the [9.6.0 Basic lab](https://github.com/Munsik/engineering-notes/tree/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/breaker-check). Security was disabled on the isolated nodes. Verify your account’s permissions for each request. The cluster `monitor` privilege alone does not cover the entire checklist.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -94,10 +94,12 @@ GET _slm/stats
 GET */_ilm/explain?only_errors=true
 ```
 
+The filter above hides failures to collect statistics from individual nodes. Check which nodes responded. One node can have several roles, so adding the role counts can double-count it. Count unassigned shard copies separately when assessing capacity.
+
 | Check | Decision |
 | --- | --- |
 | [Cluster stats](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-stats) and [individual shards](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-shards) | [Sizing guidance](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards) suggests 10–50GB and fewer than 200 million documents per shard. Fewer than 3,000 indices per GB of heap on each master-eligible node is also a planning guideline. Test search and recovery times on representative data. |
-| [Shard creation limits](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings) | Defaults are 1,000 times the number of non-frozen data nodes and separately 3,000 times the number of frozen data nodes. Count unassigned copies of open indices too. These limits do not cap placement on an individual node. |
+| [Shard creation limits](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings) | The default limit is 1,000 times the number of non-frozen data nodes for ordinary shards and 3,000 times the number of frozen data nodes for frozen shards. Without data nodes the ordinary limit does not apply. Without frozen data nodes the frozen limit does not apply. Count unassigned copies of open indices too. These limits do not cap placement on an individual node. |
 | [Index lifecycle management (ILM)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ilm-explain-lifecycle) | This request lists only managed indices in error. If the result is empty, check that the intended indices have policies. |
 | [Snapshot lifecycle management (SLM)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-slm-get-stats) | Separate snapshot failures by policy from retention failures. Check whether the last recoverable data meets your [loss budget](../08-recoverability/). |
 
@@ -120,9 +122,11 @@ The [production monitoring guide](https://www.elastic.co/docs/deploy-manage/moni
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**One heap spike does not justify paging the on-call engineer.** If user requests are failing, start incident response immediately.
+**A single high heap reading isn’t enough to page the on-call engineer.**
 
-Compare the 429 error type and reason with increases in breaker trips and pool rejections on the same node. Check heap after several recent GC cycles and review the impacts in the health report. Prioritize nodes where heap stays high and service latency rises.
+Check first whether user requests are failing. If they are, start incident response immediately without waiting for the next GC. If users are unaffected, compare heap usage just after several recent GC cycles with the health report. Prioritize nodes where heap stays high and service latency increases.
+
+For an HTTP 429, read the error type and reason. Check the increases in breaker trips and thread pool rejections on that node over the same interval.
 
 </aside>
 
