@@ -1,7 +1,7 @@
 ---
 title: "Capacity limits when running hundreds of Elasticsearch ML jobs"
 description: "Find out why 101 of 600 jobs waited on one ML node. After an upgrade, check job assignment and the return to real-time processing separately."
-translatedFrom: 6090878193f8d365ddbad22f73c84264526b0d03
+translatedFrom: 2fafb4c17eadb87701ebd7f337536d7a5f7b8706
 sidebar:
   label: 11. Many jobs
   order: 11
@@ -13,7 +13,7 @@ Some anomaly detection jobs are still waiting after a restart. Should you stagge
 - This article covers generally available anomaly detection in Elastic Stack 9.x. The December 25, 2026 review covered ML settings, job statistics, upgrade mode and the datafeed and sync APIs. The node limits and operator privileges discussed here apply to self-managed deployments and Elastic Cloud Hosted.
 - The original tests ran on Elastic Cloud Hosted 9.5.5 with one dedicated 32 GB ML node and ML autoscaling turned on. 13 other jobs were already open before the tests.
 - The test script is in [`labs/anomaly-detection/many-jobs/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/many-jobs), and the data generator is in [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop).
-- The 9.5.5 allocation test covered up to 600 test jobs on one ML node. The individual console responses are unavailable. The 9.6.0 comparison below uses final statistics from separate and partitioned jobs.
+- The 9.5.5 allocation test ran once and covered up to 600 test jobs on one ML node. The individual console responses are unavailable. The 9.6.0 comparison below uses final statistics from separate and partitioned jobs.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
@@ -31,11 +31,11 @@ In the [ML settings](https://www.elastic.co/docs/reference/elasticsearch/configu
 | `xpack.ml.use_auto_machine_memory_percent` | `false` | If `true`, node size and JVM heap determine the share instead of the fixed percentage. Use it only on dedicated ML nodes |
 | `xpack.ml.node_concurrent_job_allocations` | 2 | Number of jobs that can be in the `opening` state at once on one node |
 
-Even with open slots, a node can’t accept a job if estimated memory use would exceed its limit. If both checks show room and several jobs are opening, watch whether the queue shrinks as those jobs reach `opened`. The effect of changing the concurrent opening limit remains unverified.
+Even with open slots, a node can’t accept a job if estimated memory use would exceed its limit. If both checks show room and several jobs are opening, watch whether the queue shrinks as those jobs reach `opened`. The effect of changing the concurrent opening limit remains unverified. On two local 9.6.0 nodes with no standby node, opening five jobs at once rejected the requests above the default limit of two opening jobs with HTTP 429 instead of queuing them ([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/bf45b96eea4bedd06b2699f0bae4481dfdf044a3/labs/anomaly-detection/many-jobs/rerun-local)).
 
-The [9.5.5 allocation record](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/many-jobs/results/ech-9.5.5.json) reports a minimum of `26mb` for a job configured with a `model_memory_limit` of `16mb`. The 10 MiB difference in this case does not establish a fixed overhead per job.
+The [9.5.5 allocation summary](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/many-jobs/results/ech-9.5.5.json) reports a minimum of `26mb` for a job configured with a `model_memory_limit` of `16mb`. The 10 MiB difference in this case does not establish a fixed overhead per job.
 
-When the [operator privileges feature](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings) is enabled, only operators can change `node_concurrent_job_allocations`. Our request on Elastic Cloud Hosted (ECH) 9.5.5 failed because we lacked those privileges. Setting `max_open_jobs` to 600 failed because the maximum is 512.
+When the [operator privileges feature](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings) is enabled, only operators can change `node_concurrent_job_allocations`. Our request on Elastic Cloud Hosted (ECH) 9.5.5 failed because we lacked those privileges. Setting `max_open_jobs` to 600 failed because the maximum is 512. Two local 9.6.0 nodes also rejected it with `must be <= 512`.
 
 The deployment used `use_auto_machine_memory_percent: true`, `max_lazy_ml_nodes: 1` and `max_ml_node_size: 65536Mb`. With operator privileges enabled, only operators can change these three settings as well. [Operator privileges are enabled on Elastic Cloud](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/operator-privileges), so deployment administrators can’t access these settings. Who set them on this deployment, and when, remains unverified. [`max_lazy_ml_nodes`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings) defaults to 0. The existing ML node already met the configured count of 1. This setting alone wouldn’t request a second node.
 
@@ -54,7 +54,7 @@ The test sent requests to open 600 jobs in four batches. Each job had one `count
 
 **Machine Learning Overview** shows memory usage per node and the number of open jobs on one screen. The screenshot above shows 493 open jobs. Excluding the 13 jobs open before the test leaves 480, but we did not record when the screenshot was taken.
 
-At step 3, the 13 existing jobs and 499 test jobs filled all 512 slots. That accounts for 101 of the 600 test jobs waiting at step 4. The counts cannot identify which job waited first.
+At step 3, the 13 existing jobs and 499 test jobs filled all 512 slots. That matches the 9.5.5 summary’s count of 101 of the 600 test jobs waiting at step 4. On two local 9.6.0 nodes we lowered the limit to 12, opened three existing jobs and then opened test jobs one at a time. Nine were assigned. The other six were rejected with `This node is full`, citing the limit of 12. The counts cannot identify which job waited first.
 
 ### The message when there is no room
 
@@ -83,14 +83,14 @@ The [data frame analytics request](https://www.elastic.co/docs/api/elasticsearch
 
 ### Scaling requests and new nodes
 
-The `autoscaling_capacity` entry in the [ECH 9.5.5 record](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/many-jobs/results/ech-9.5.5.json) shows a request for more memory after the queue exceeded its limit.
+The `autoscaling_capacity` entry in the [ECH 9.5.5 summary](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/many-jobs/results/ech-9.5.5.json) shows a request for more memory after the queue exceeded its limit.
 
 ```text
 [memory_decider] requesting scale up as number of jobs in queues exceeded configured limit ...
 required total memory: 35715448832 (current: 34355544064)
 ```
 
-The queue triggered a request for more memory. No new ML node appeared within ten minutes. I did not verify whether the deployment had reached its autoscaling limit. More memory on the same node leaves its job limit unchanged.
+The queue triggered a request for more memory. In this single observation, no new ML node appeared within ten minutes. We did not verify whether the deployment had reached its autoscaling limit. More memory on the same node leaves its job limit unchanged.
 
 Cluster averages can hide a full node. At a limit of 512 jobs per node with no other workloads, 1,000 jobs need at least two nodes, or three to tolerate one failure. That minimum accounts for job count alone. On [dedicated, self-managed ML nodes](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale), include jobs that would move after a failure in each node’s memory estimate. The test didn’t compare autoscaling with adding nodes manually.
 
@@ -98,7 +98,7 @@ Cluster averages can hide a full node. At a limit of 512 jobs per node with no o
 
 ### Reopening requests and assignment
 
-The requests to reopen 480 jobs finished at 49.7 seconds. The checks showed 384 jobs assigned at 113 seconds and 480 at 132 seconds. The exact time of the last assignment is unknown. Batch sizes varied on the first run, so these results don’t tell us how much slower reopening was, if at all. [Key takeaway](#key-takeaway)
+In the single recorded run, the requests to reopen 480 jobs finished at 49.7 seconds. The checks showed 384 jobs assigned at 113 seconds and 480 at 132 seconds. The exact time of the last assignment is unknown. Batch sizes varied on the first run, so these results don’t tell us how much slower reopening was, if at all. [Key takeaway](#key-takeaway)
 
 ## When to combine hosts in one job
 
@@ -111,7 +111,7 @@ The 9.5.5 test compared 50 separate jobs with one partitioned job tracking avera
 
 The 9.5.5 summary stores the sum in a field ending in `_mb` without the 50 individual byte counts or a conversion formula. Only the example and partition have exact byte counts. The ratios below use the 9.6.0 records.
 
-The ECH 9.5.5 test ran once. On December 18 the comparison ran twice on ECH and twice locally on 9.6.0 with identical latency inputs. Each run used fresh jobs, a 15-minute `high_mean` detector and 4,032 samples per host across 50 hosts, for 201,600 documents. The second run reversed the order.
+The ECH 9.5.5 test ran once. On December 18 the comparison ran twice back to back on one ECH deployment and twice on one local macOS node, both on 9.6.0 with identical latency inputs. On December 27 we reran the same code twice on each of two independent local Linux containers. Each run used fresh jobs, a 15-minute `high_mean` detector and 4,032 samples per host across 50 hosts, for 201,600 documents. The second run reversed the order.
 
 In the [9.6.0 setup](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96), each per-host job requested a `16mb` [model memory limit](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) and used `service.name` as its influencer. The partitioned job requested `256mb` and added `host.name` as an influencer. Some jobs overlapped on ECH. Locally each job finished before the next one started.
 
@@ -120,10 +120,12 @@ In the [9.6.0 setup](https://github.com/Munsik/engineering-notes/tree/main/labs/
 | ECH run 1 | 1,314.21 | 28.69 | 45.81× |
 | ECH run 2 | 1,314.96 | 28.63 | 45.93× |
 | Local macOS arm64, each run | 2.20 | 2.02 | 1.09× |
+| Local Linux container A, runs 1 / 2 | 1,198.29 / 1,194.88 | 25.88 / 25.88 | 46.31 / 46.18× |
+| Local Linux container B, runs 1 / 2 | 1,196.41 / 1,194.38 | 25.87 / 25.84 | 46.25 / 46.23× |
 
-The ratio is the sum of [`model_bytes`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats) for the 50 per-host jobs divided by the partitioned job’s value. The ratios calculated before rounding differed by 0.13 on ECH and 0 locally. Every job processed the expected number of records and reported `memory_status` of `ok` at close.
+The ratio is the sum of [`model_bytes`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats) for the 50 per-host jobs divided by the partitioned job’s value. The ratios calculated before rounding differed by 0.13 on ECH and 0 between the two runs on one macOS node. In the Linux containers the sums agreed within 0.33%, but individual jobs’ `model_bytes` differed by up to 7.34% across runs and environments. Every job processed the expected number of records and reported `memory_status` of `ok` at close.
 
-In the [ECH captures](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-split.json), all 100 per-host jobs across the two runs reported `model_bytes` above the requested [`16mb` (16 MiB)](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/api-conventions). In the [local captures](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-ml.json), 0 of 100 did. Neither capture includes `model_bytes_memory_limit` or `peak_model_bytes`. Both tests omitted these fields from the statistics request’s `filter_path`. The effective limits and the reason for the difference remain unverified.
+In the [ECH captures](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-split.json), all 100 per-host jobs across the two runs reported `model_bytes` above the requested [`16mb` (16 MiB)](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/api-conventions). In the [local captures](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-ml.json), 0 of 100 did. Neither capture includes `model_bytes_memory_limit` or `peak_model_bytes`. Both tests omitted these fields from the statistics request’s `filter_path`. In the [Linux container reruns](https://github.com/Munsik/engineering-notes/tree/bf45b96eea4bedd06b2699f0bae4481dfdf044a3/labs/anomaly-detection/many-jobs/rerun-local), all 50 per-host jobs exceeded 16 MiB in all four runs. Unfiltered statistics showed a 16 MiB limit, `model_bytes_exceeded` of 0 and `memory_status` of `ok`. So a local macOS tar node and local Linux containers gave different values. This comparison cannot tell whether the OS or the build accounts for the difference. The effective limits in the December 18 captures remain unverified.
 
 Avoid sizing nodes from these ratios. The job count and configuration changed together, and the captures show only final statistics. Repeat the comparison on the target deployment under matched load. Check the effective limits, peak usage during concurrent execution, process overhead and headroom.
 
@@ -207,7 +209,7 @@ GET _ml/info?filter_path=upgrade_mode
 POST _ml/set_upgrade_mode?enabled=false&timeout=10m
 ```
 
-The [ECH 9.5.5 record](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/many-jobs/results/ech-9.5.5.json) separates the enable request from reassignment.
+The [ECH 9.5.5 summary](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/many-jobs/results/ech-9.5.5.json) lists the enable request and reassignment separately for each run. Individual responses are unavailable.
 
 | Open jobs | Enable request | Jobs observed reassigned after disabling and elapsed time |
 | --- | --- | --- |
