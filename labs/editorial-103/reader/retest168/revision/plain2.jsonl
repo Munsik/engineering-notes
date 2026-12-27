@@ -1,0 +1,4 @@
+{"slug": "change/02-change-process.md", "lang": "ko", "hash": "2cd5096327f90530d46bf031491926221344eb4dbacbe3bfb375efa2e06eb236", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}
+{"slug": "change/02-change-process.md", "lang": "en", "hash": "aaac1c6663f0b712f332a59a2e8b6ab5cf28874227b3f1c7c0bfb357c56f437a", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}
+{"slug": "change/03-managed-assets.md", "lang": "ko", "hash": "62b04dc732d8f649e8343fd2dddbb91e705228045657d3922b00f85a6ecf27a1", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}
+{"slug": "change/03-managed-assets.md", "lang": "en", "hash": "63426bbe1f5922dcfa1c3ff7e5ea9e7cf2bce00550da0538ac9398739792a23f", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}

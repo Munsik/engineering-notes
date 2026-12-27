@@ -69,3 +69,5 @@ change/01-change-map.md	05938d70ce5027a995646ccb48c5f0f1c2d4e808894d415362783b24
 data/01-segments.md	801d19baf57abe856310c95ec3f165ba52947d0c2a0d1861ef689280ff3fd7a2	ddaafe6812e775f2626f72b7ae2ce545187cd546c9afb4167e1eb15ef4fb8ce9	batch166-review.md	E	E	E	E	E	E	E	E	E	E	E
 access/02-dls-fls.md	4ddf6f4acb7c3f0d71340e09777941f09971ceba9aaa41359bcc761037975c6e	7ded769484f47edb966104fa7c6c91d0e8127c43984f359da0ed6404e06ae720	batch167-review.md	E	E	E	E	E	E	E	E	E	E	E
 access/03-audit-log.md	43aad9b3228f558ee1066d163d5525ee538c77d72fd315fabe4c2125e1bcf6d7	6fe137f988cbb76e959d0ba120cecfe77ef1edf80d58d99f3d298d5a620d2228	batch167-review.md	E	E	E	E	E	E	E	E	E	E	E
+change/02-change-process.md	f6001eda6bdb6522df1edf4593fc050a199e0a771ce29a338f080d9a0eec000b	10e31c39f8b4e715acdeb7649bb99c802262596184247eb5b550e00ae05249a5	batch168-review.md	E	E	E	E	E	E	E	E	E	E	E
+change/03-managed-assets.md	13edebfd41d2308f69c15959124286ff9d3f0eede673e8394e01feb634c9389f	d5637d05f9691ed52e4ddbe7de8113a2b7d27f3f701f3ea8e089d39442d38565	batch168-review.md	E	E	E	E	E	E	E	E	E	E	E

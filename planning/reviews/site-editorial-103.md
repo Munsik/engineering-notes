@@ -53,8 +53,8 @@
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
 | [한](../../src/content/docs/change/01-change-map.md) · [영](../../src/content/docs/en/change/01-change-map.md) | 대시보드가 열려도 예상한 주문이 보이지 않으면 변경을 미루세요. | Defer the change if the dashboard opens but the expected orders are missing. |
-| [한](../../src/content/docs/change/02-change-process.md) · [영](../../src/content/docs/en/change/02-change-process.md) | Template을 저장한 직후 오류가 없더라도 배포 확대는 보류하세요. | Do not expand the rollout on the strength of an error-free template update. |
-| [한](../../src/content/docs/change/03-managed-assets.md) · [영](../../src/content/docs/en/change/03-managed-assets.md) | 패키지 업데이트 뒤에도 남아야 하는 변환은 지원되는 사용자 정의 지점에 두세요. | Put persistent transformations in a supported customization hook. |
+| [한](../../src/content/docs/change/02-change-process.md) · [영](../../src/content/docs/en/change/02-change-process.md) | 템플릿 변경 직후에는 배포 확대를 보류하세요. | Do not expand the rollout just because a template change produced no errors. |
+| [한](../../src/content/docs/change/03-managed-assets.md) · [영](../../src/content/docs/en/change/03-managed-assets.md) | 업데이트 뒤 필수 마스킹이 빠지면 배포를 멈추고 진입 파이프라인이 `@custom`을 호출하는지부터 확인하세요. | If required masking disappears after an upgrade, pause the rollout and first check whether the entry pipeline calls `@custom`. |
 | [한](../../src/content/docs/change/04-data-definitions.md) · [영](../../src/content/docs/en/change/04-data-definitions.md) | 이전 세대에서만 쓰기가 실패했다면 당시 쓰기 인덱스의 매핑부터 확인하세요. | If writes fail only on the older generation, check its mapping first. |
 | [한](../../src/content/docs/change/05-kibana-objects.md) · [영](../../src/content/docs/en/change/05-kibana-objects.md) | 시험 경보를 당직자가 받기 전까지 룰 이관은 미완료입니다. | Keep the migration open until the on-call engineer receives the test notification. |
 | [한](../../src/content/docs/change/06-dashboards-as-code.md) · [영](../../src/content/docs/en/change/06-dashboards-as-code.md) | 운영 데이터를 보여 주는지는 제목만으로 알 수 없으니 운영에만 있는 주문 한 건으로 확인하세요. | Matching titles alone cannot establish that a dashboard shows production data, so check an order unique to production. |
