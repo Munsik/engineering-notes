@@ -1,7 +1,7 @@
 ---
 title: "Troubleshooting slow searches and indexing in Elasticsearch"
 description: "Find the node whose queue grew during a search or indexing slowdown. Compare rejection counts and running tasks, then distinguish server time from the user’s wait."
-translatedFrom: 4e234f892858cf5a03e867326e85b9aa38ef3b64
+translatedFrom: 5ea5413775aa3bc3df50f5aa7c7a5c858d5b8861
 sidebar:
   label: 05. Slow cluster
   order: 5
@@ -10,7 +10,7 @@ sidebar:
 A dashboard slows down, yet average cluster CPU is low and the search queue is empty when you check. How can you tell whether requests waited or a single node rejected work during the slowdown?
 
 :::note[Scope and prerequisites]
-On December 28, 2026 we compared archived results with the documentation for self-managed Elasticsearch 9.x. On December 20 we ran [eight inspection requests](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/slow-cluster.console) in an [isolated 9.6.0 Basic lab](https://github.com/Munsik/engineering-notes/tree/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst) before warm-up and load testing. Security was disabled, so the results do not establish production account privileges. Feature status is listed below.
+On December 28, 2026, we compared archived results with the documentation for self-managed Elasticsearch 9.x. On December 20 we ran [eight inspection requests](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/slow-cluster.console) in an [isolated 9.6.0 Basic lab](https://github.com/Munsik/engineering-notes/tree/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst) before warm-up and load testing. Security was disabled, so the results do not establish production account privileges. Feature status is listed below.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -66,11 +66,13 @@ In a separate test on December 20, each run used a fresh 9.6.0 Basic node limite
 | Parallel | 6/10 | 0 → 6 |
 | Final serial | 0/10 | 6 → 6 |
 
-[Run one](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/raw/run1.jsonl) and [run two](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/raw/run2.jsonl) gave the same results. The table shows one run at a time. The denominators include only the 30 searches in these batches. The other 24 records cover setup, inspection, warm-up, counter samples and profiling.
+[Run one](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/raw/run1.jsonl) and [run two](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/raw/run2.jsonl) gave the same results. The table shows the counts for a single run. We counted just the 30 searches in the three batches. The other 24 records cover setup, inspection, warm-up, counter samples and profiling.
 
 In each parallel batch five requests were rejected in the `query` phase and one in `fetch`. The search pool rejection counter rose by six in that interval. It stayed at six during the final serial batch, so there were zero new rejections.
 
-The 429 responses preserved the state at rejection. All six reported `search_phase_execution_exception` in `error.type` and `es_rejected_execution_exception` in `error.caused_by.type`. The nested reason showed one busy search thread and all four queue slots occupied. The `fetch` failure had an empty `root_cause` array, so checking that array alone would miss the reason.
+The 429 responses preserved the state at rejection. All six failures in each run reported `search_phase_execution_exception` in `error.type` and `es_rejected_execution_exception` in `error.caused_by.type`. The nested reason showed one busy search thread and all four queue slots occupied. In each run, the `fetch` failure had an empty `error.root_cause` array, so checking that array alone would miss the reason.
+
+The `completed` counter also rose from 32 to 41 during each parallel batch. The pool completed nine tasks, yet only four HTTP requests succeeded. One search can involve several tasks. Even after `query` finishes, rejection during `fetch` can fail the request. Count successes from the responses.
 
 Two empty queue samples cannot rule out waiting between them. They cannot tell us how long any particular request waited or establish a safe concurrency limit in production.
 
@@ -120,9 +122,9 @@ If only reused idle connections fail, compare with fresh connections. Check the 
 
 ## Signals under increasing search load
 
-The [December 18, 2026 test](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks) used a different setup from the ten-request batches above. The [original runner](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/load.py) placed one primary on n2 in a [three-node 9.6.0 cluster](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/cluster.py) sharing two vCPUs. It used one search thread, four queue slots, the same 30,000 synthetic documents and scripted aggregation, five warm-ups and no request cache.
+The [December 18, 2026 test](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks) used a different setup from the ten-request batches above. The [original runner](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/load.py) placed one primary on n2 in a [three-node 9.6.0 cluster](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/cluster.py) sharing two vCPUs. We used one search thread, four queue slots and the same 30,000 synthetic documents and scripted aggregation. We disabled the request cache and ran five warm-ups.
 
-On the same cluster we used one, ten, one and ten clients in sequence. Each submission window lasted six seconds. Each client waited 40 ms after a response before sending its next request. The four windows totaled 1,513 requests.
+On the same cluster we used one, ten, one and ten clients in sequence. Each submission window lasted six seconds. Each client waited 40 ms after a response before sending its next request. The clients sent 1,513 requests across the four windows.
 
 | Clients and round | HTTP 429s / attempts | Successes / round-trip p95 |
 | --- | --- | --- |
@@ -133,7 +135,7 @@ On the same cluster we used one, ten, one and ten clients in sequence. Each subm
 
 Dividing 429 responses by all attempts in the [request records](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/load.json) gives 52.50% and 52.40% for the ten-client windows. In both windows the increase in search pool rejections matched the number of 429s. These earlier records lack error bodies, so we cannot identify the reason or phase for each rejection.
 
-For p95 we sorted HTTP 200 round trips from shortest to longest and rounded 95% of the success count up to a one-based rank. With ten clients we used rank 299 of 314 and rank 311 of 327. The two p95 values differed by 9.50 ms. With more than half the attempts rejected, successful requests alone cannot describe the user experience.
+For p95 we sorted HTTP 200 round trips from shortest to longest and rounded 95% of the success count up to a one-based rank. With ten clients we used rank 299 of 314 and rank 311 of 327. The two p95 values differed by 9.50 ms. With one client the difference was 0.58 ms. With more than half the attempts rejected, successful requests alone cannot describe the user experience.
 
 | Clients and round | n2 process CPU | Increase in cumulative GC time |
 | --- | --- | --- |
@@ -153,7 +155,9 @@ In this situation, try fewer concurrent requests under a comparable workload. Ch
 
 **If only one node’s queue grew during the slowdown, start with that node.**
 
-An empty queue now cannot rule out earlier waits. Compare the increase in rejections on the same node and pool with the reasons in the 429 responses. Check running tasks and hot threads from that interval. If server time was short, compare client and panel timings.
+An empty queue now cannot rule out a backlog earlier. Compare the increase in rejections on the same node and pool with the nested reason in each 429 response. Split the interval at any restart. If the queue filled, check tasks and hot threads from that time.
+
+If server time was short but the dashboard still lagged, start with Inspect on the slow panel. Compare server time for that request with the client round trip and individual panel timings before deciding whether to change queue capacity.
 
 </aside>
 

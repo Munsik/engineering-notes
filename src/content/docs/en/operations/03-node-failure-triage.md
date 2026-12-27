@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch node exits and JVM or OS memory errors"
 description: "Align Elasticsearch, JVM and operating system logs with the process exit time. Check what the exit code and container state establish, then investigate HTTP 429 separately."
-translatedFrom: 4e234f892858cf5a03e867326e85b9aa38ef3b64
+translatedFrom: 5ea5413775aa3bc3df50f5aa7c7a5c858d5b8861
 sidebar:
   label: 03. Node failures
   order: 3
@@ -10,7 +10,7 @@ sidebar:
 The node is back, but its last log entry says nothing about a failure. A dashboard shows HTTP 429 at about the same time. Did that request bring the node down?
 
 :::note[Scope]
-On December 28, 2026 we checked the archived results against the documentation for self-managed Elasticsearch 9.x on Linux. On December 20, with security disabled, we sent [seven diagnostic requests](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-triage.console) to the nodes that started in an [isolated 9.6.0 Basic lab](https://github.com/Munsik/engineering-notes/tree/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit). With security enabled, check the cluster `monitor` privilege for the APIs below. The host configuration steps do not apply to Hosted. We excluded the earlier Hosted 9.5.5 test because the individual responses were unavailable.
+On December 28, 2026, we checked the archived results against the documentation for self-managed Elasticsearch 9.x on Linux. On December 20, with security disabled, we sent [seven diagnostic requests](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-triage.console) to the nodes that started in an [isolated 9.6.0 Basic lab](https://github.com/Munsik/engineering-notes/tree/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit). With security enabled, check the cluster `monitor` privilege for the APIs below. The host configuration steps do not apply to Hosted. We excluded the earlier Hosted 9.5.5 test because the individual responses were unavailable.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -23,7 +23,7 @@ Find the previous process ID and its start and exit times in the service manager
 | --- | --- |
 | Exit code 143 | Check who requested the stop, the deployment history and the shutdown completion message. In a [test with two child shells](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/exit-status.sh), the parent saw 143 both for an explicit `exit 143` and for a shell that sent itself SIGTERM. Both runs agreed. |
 | `OutOfMemoryError: Java heap space` | [Object allocation on the Java heap failed](https://docs.oracle.com/en/java/javase/21/troubleshoot/troubleshooting-memory-leaks.html). The error alone proves neither a leak nor an exit. The [heap dump](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings) defaults to the data directory in 9.0 and the logs directory from 9.1. Check the effective `-XX:HeapDumpPath`. |
-| Abrupt end to the log | Use start times and process IDs to check that the host kernel log and the container records refer to the same process. In [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html), the increase in `oom_kill` in `memory.events.local` counts processes in that group killed by an out-of-memory (OOM) killer. Compare readings within the lifetime of one group. The count excludes child groups and cannot identify which process caused the pressure. |
+| Abrupt end to the log | Check that the process IDs and start times in the kernel and container logs refer to the same process. In [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html), the increase in `oom_kill` in `memory.events.local` counts processes in that group killed by an out-of-memory (OOM) killer. Compare readings within the lifetime of one group. The count excludes child groups and cannot identify which process caused the pressure. |
 | Long garbage collection (GC) pause and delayed response | Compare [GC logs](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-jvm-memory-pressure) with heap usage after collection. A long pause alone does not establish a restart. |
 
 ## What a search for exit code 137 misses
@@ -37,7 +37,7 @@ On December 18 we started four isolated Elasticsearch 9.6.0 containers in sequen
 
 Compared with Docker’s flag in these four records, a rule that selects only 137 would misclassify both forced stops as OOM and miss both cases with `OOMKilled=true`. Code 70 alone cannot establish the cause either. The [original test](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks) varied both the memory limit and whether we forced a stop.
 
-On December 20 we started two fresh containers in sequence per run without forcing a stop. Within this comparison, we kept two CPUs, a 512 MiB heap and `AlwaysPreTouch`, allowed no additional swap and varied the [memory limit](https://docs.docker.com/engine/containers/resource_constraints/). We deliberately set the lower limit of 384 MiB below the heap size to examine startup failure. [Run one](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit/raw/run1.json) and [run two](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit/raw/run2.json) agreed.
+On December 20 we started two fresh containers in sequence per run without forcing a stop. We fixed the CPU limit at two cores and the heap at 512 MiB, kept `AlwaysPreTouch` on and allowed no additional swap. We varied only the [memory limit](https://docs.docker.com/engine/containers/resource_constraints/). We deliberately set the lower limit of 384 MiB below the heap size to examine startup failure. [Run one](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit/raw/run1.json) and [run two](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit/raw/run2.json) agreed.
 
 | December 20 limit | State at inspection | Diagnostic responses per run |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ On December 20 we started two fresh containers in sequence per run without forci
 
 The version and license checks on each running node were separate from the seven diagnostics. We excluded `State.ExitCode` of zero for a running container from the exit results. Neither experiment captured host kernel logs, so the ID of the process killed by the kernel remains unknown. We did not exhaust the heap of a running JVM.
 
-Before replacing the container, privately save just the state and limits needed for diagnosis with [`docker inspect`](https://docs.docker.com/reference/cli/docker/inspect/) and collect kernel logs for the same interval.
+Before replacing the container, use [`docker inspect`](https://docs.docker.com/reference/cli/docker/inspect/) to save the relevant state and limits. Keep these records private and collect kernel logs for the same interval.
 
 [Key takeaway](#key-takeaway)
 
@@ -98,8 +98,10 @@ We withdrew the claim that one file always takes precedence across distributions
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Use the process exit time to align the JVM and operating system records.**
+**If the process exited, use the exit time to align the JVM and operating system records.**
 
-Use the previous process ID and lifetime to confirm that it actually exited. Save the state and limits before replacing the container. A simultaneous HTTP 429 or an exit code alone cannot establish why the process stopped. If the process stayed up, check whether it left the cluster. Investigate the 429 using the response body and changes in that process’s rejection counters.
+Before replacing a container, save the previous process ID, start and exit times, container state and memory limit. Even if exit code 137 and HTTP 429 appeared together, they cannot establish that memory ran out or why the process stopped.
+
+If the same process kept running, do not report a JVM crash. First check whether the node left the cluster. Investigate the 429 separately. Compare the reason in the response with the increase in breaker trips or thread pool rejections for that process.
 
 </aside>
