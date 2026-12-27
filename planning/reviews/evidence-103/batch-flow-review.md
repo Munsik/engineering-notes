@@ -117,3 +117,10 @@ Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, �
 ## 2026-12-26 · 효과 주장과 출처 계보 재심
 
 - V04 ingest/06-flow-dashboard.md · 2026-12-26 Elastic 원문 24개를 다시 받아(모두 200) 정의·의무(input_throughput의 큐 대기 포함, failure store 9.1 GA와 backpressure·버전 충돌 제외, Agent 내장 알림 9.2 GA·구독 선행·90%/5%/6건 기본 꺼짐, Dashboards API 9.4 실험→9.5 GA, TS/INCREASE 9.3 Preview→9.4 GA, Streams 9.2 GA, Data Set Quality 베타, Streams Map Serverless 미리보기, elastic_agent 2.9.8·logstash 2.11.3 Basic)와 lab·합성 관측을 나눴다. 효과 주장 E1–E10 가운데 측정 결과(ACK 100%와 도착률 60.19·78.22%)는 Logstash 한 대 중지 2회로 범위를 밝혔고 backpressure 권고는 Logstash Tuning 문서와 일치한다. 2023–2026 동료 심사 문헌으로 ContTune(PVLDB 2023)과 SOC 경보 우선순위 서베이(ACM CSUR 2024)를 확인했고 DS2(OSDI 2018)까지 계보를 따라갔다. hop ACK와 종단 도착률을 직접 다룬 동료 심사 연구와 반대 결과는 찾지 못했다(일반 웹 검색 한계). 129회차에 설명문의 단정("구분합니다")을 본문의 조건에 맞춰 소스 송신 기록과 대조하는 문장으로 한영 모두 고쳤다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [129회차](batch129-review.md)
+
+## 159회차 송신 원장과 재조회 결과
+
+[재검산](batch159-review.md) · [출처](batch159-sources.tsv)
+
+- V05 ingest/06-flow-dashboard.md [39회차 계획](../../../labs/editorial-103/keys-and-senders/plan.ko.md)과 [비교 코드](../../../labs/editorial-103/keys-and-senders/check.py)는 두 원장의 미확인 ID와 실패 조건을 미리 지정했다. [첫 기록](../../../labs/editorial-103/keys-and-senders/run1.json)과 [둘째 기록](../../../labs/editorial-103/keys-and-senders/run2.json) 모두 입력과 저장이 4건에서 2건으로 줄었다. 둘째 분에 송신 성공이 2건이면 전부 확인됐고, 4건이면 ID 3과 4가 보이지 않았다. 같은 구간을 나중에 다시 확인하자 두 ID 모두 있었다. 이 합성 지연 예시는 송신량을 먼저 확인할 이유를 보여 준다. 증설 효과와 실제 전송 지연 분포는 측정하지 않았다.
+- V07 ingest/06-flow-dashboard.md 제품 화면 세 장을 배포 정의와 점검 절차로 바꿨다. 배포 파일과 별도 쿼리의 기간과 필터가 달라 화면의 원래 값을 추정하지 않았다. 화면 원본의 이력은 [자산 기록](../asset-sources.md)에 유지했다.

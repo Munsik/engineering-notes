@@ -139,3 +139,7 @@ Git 이력에 남은 캡처 문서 세 개에서 현재 파일명 37개를 찾�
 ## 157회차 사용 위치 변경
 
 [한국어](https://github.com/Munsik/engineering-notes/commit/511f7b160fa2d302751041bc1f7bd952a427f8cf)와 [영어](https://github.com/Munsik/engineering-notes/commit/1b45130026c092f441312d06871144dc737a4ec4) 검색 01의 화면 세 장을 언어별 조회 절차와 규칙 단위 설명으로 바꿨다. 검색 04의 분석 결과 화면 두 장은 입력과 토큰, 조건별 ID로 대체했다. 원본 70개의 기존 이력을 유지한다. 현재 22쌍에서 파일 45개를 언어별 45곳에 사용한다.
+
+## 159회차 사용 위치 변경
+
+[한국어](https://github.com/Munsik/engineering-notes/commit/f751d3aeb5ea139a033dccdb971e8318b182ffb6)와 [영어](https://github.com/Munsik/engineering-notes/commit/07131dce0aeed5a17f9e08a5ee259d1ed427f6a6) 수집 06에서 `ingest-agent-dashboard.jpg`, `ingest-logstash-pipeline.jpg`, `ingest-flow-dashboard.jpg`를 점검 절차와 배포 정의로 대체했다. 70개 원본 이력은 유지한다. 21쌍에서 파일 42개를 언어별 42곳에 사용한다.
