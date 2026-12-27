@@ -1,0 +1,280 @@
+{
+ "env1": {
+  "a0_put_600": [
+   400,
+   "Failed to parse value [600] for setting [xpack.ml.max_open_jobs] must be <= 512"
+  ],
+  "a1_concurrent": {
+   "batch1": {
+    "open_status": [
+     200,
+     429,
+     429,
+     200,
+     429
+    ],
+    "test_assigned": 2,
+    "node_assigned": 4
+   },
+   "batch2": {
+    "open_status": [
+     200,
+     429,
+     429,
+     200,
+     429
+    ],
+    "test_assigned": 4,
+    "node_assigned": 6
+   },
+   "batch3": {
+    "open_status": [
+     429,
+     429,
+     429,
+     200,
+     200
+    ],
+    "test_assigned": 6,
+    "node_assigned": 8
+   }
+  },
+  "a1_concurrent_reason": "Node exceeds [2] the maximum number of jobs [2] in opening state.]",
+  "a1s_sequential": {
+   "pre_assigned": 3,
+   "batch1": {
+    "open_status": [
+     200,
+     200,
+     200,
+     200,
+     200
+    ],
+    "test_assigned": 5,
+    "node_assigned": 8
+   },
+   "batch2": {
+    "open_status": [
+     200,
+     200,
+     200,
+     200,
+     429
+    ],
+    "test_assigned": 9,
+    "node_assigned": 12
+   },
+   "batch3": {
+    "open_status": [
+     429,
+     429,
+     429,
+     429,
+     429
+    ],
+    "test_assigned": 9,
+    "node_assigned": 12
+   }
+  },
+  "a1s_reason": "This node is full. Number of opened jobs and allocated native inference processes [12], xpack.ml.max_open_jobs [12].]",
+  "a1s_lazy_open_status": 429,
+  "split_env": {
+   "input_sha256": "3f8ac25f8042b76d1263b462f0deb505be71ff12b6ddafcbac4ce8669f9e3abc",
+   "error": null,
+   "os": [
+    [
+     "Linux",
+     "aarch64"
+    ]
+   ]
+  },
+  "split_runs": [
+   {
+    "host_sum": 1256493056,
+    "host_median": 25165824.0,
+    "host_min": 24641536,
+    "host_max": 26906624,
+    "host_over_16MiB": 50,
+    "partition": 27131904,
+    "ratio": 46.310537439613526,
+    "memory_status": [
+     "ok"
+    ],
+    "processed": [
+     4032,
+     201600
+    ]
+   },
+   {
+    "host_sum": 1252917248,
+    "host_median": 25100288.0,
+    "host_min": 24641536,
+    "host_max": 25427968,
+    "host_over_16MiB": 50,
+    "partition": 27131904,
+    "ratio": 46.17874396135266,
+    "memory_status": [
+     "ok"
+    ],
+    "processed": [
+     4032,
+     201600
+    ]
+   }
+  ],
+  "unfiltered": {
+   "jobs": 110,
+   "exceeded_nonzero": 0,
+   "limits": [
+    16777216,
+    268435456
+   ],
+   "peak_equals_model_bytes": 110,
+   "assignment_memory_basis": [
+    "current_model_bytes"
+   ]
+  }
+ },
+ "env2": {
+  "a0_put_600": [
+   400,
+   "Failed to parse value [600] for setting [xpack.ml.max_open_jobs] must be <= 512"
+  ],
+  "a1_concurrent": {
+   "batch1": {
+    "open_status": [
+     429,
+     200,
+     200,
+     429,
+     429
+    ],
+    "test_assigned": 2,
+    "node_assigned": 4
+   },
+   "batch2": {
+    "open_status": [
+     429,
+     200,
+     429,
+     429,
+     200
+    ],
+    "test_assigned": 4,
+    "node_assigned": 6
+   },
+   "batch3": {
+    "open_status": [
+     429,
+     429,
+     200,
+     200,
+     429
+    ],
+    "test_assigned": 6,
+    "node_assigned": 8
+   }
+  },
+  "a1_concurrent_reason": "Node exceeds [2] the maximum number of jobs [2] in opening state.]",
+  "a1s_sequential": {
+   "pre_assigned": 3,
+   "batch1": {
+    "open_status": [
+     200,
+     200,
+     200,
+     200,
+     200
+    ],
+    "test_assigned": 5,
+    "node_assigned": 8
+   },
+   "batch2": {
+    "open_status": [
+     200,
+     200,
+     200,
+     200,
+     429
+    ],
+    "test_assigned": 9,
+    "node_assigned": 12
+   },
+   "batch3": {
+    "open_status": [
+     429,
+     429,
+     429,
+     429,
+     429
+    ],
+    "test_assigned": 9,
+    "node_assigned": 12
+   }
+  },
+  "a1s_reason": "This node is full. Number of opened jobs and allocated native inference processes [12], xpack.ml.max_open_jobs [12].]",
+  "a1s_lazy_open_status": 429,
+  "split_env": {
+   "input_sha256": "3f8ac25f8042b76d1263b462f0deb505be71ff12b6ddafcbac4ce8669f9e3abc",
+   "error": null,
+   "os": [
+    [
+     "Linux",
+     "aarch64"
+    ]
+   ]
+  },
+  "split_runs": [
+   {
+    "host_sum": 1254531072,
+    "host_median": 25116672.0,
+    "host_min": 24641536,
+    "host_max": 26877952,
+    "host_over_16MiB": 50,
+    "partition": 27127808,
+    "ratio": 46.2452060999547,
+    "memory_status": [
+     "ok"
+    ],
+    "processed": [
+     4032,
+     201600
+    ]
+   },
+   {
+    "host_sum": 1252392960,
+    "host_median": 25034752.0,
+    "host_min": 24641536,
+    "host_max": 25296896,
+    "host_over_16MiB": 50,
+    "partition": 27090944,
+    "ratio": 46.229210765043845,
+    "memory_status": [
+     "ok"
+    ],
+    "processed": [
+     4032,
+     201600
+    ]
+   }
+  ],
+  "unfiltered": {
+   "jobs": 110,
+   "exceeded_nonzero": 0,
+   "limits": [
+    16777216,
+    268435456
+   ],
+   "peak_equals_model_bytes": 110,
+   "assignment_memory_basis": [
+    "current_model_bytes"
+   ]
+  }
+ },
+ "split_max_relative_difference_per_job": {
+  "env1r1-env1r2": 0.0636,
+  "env2r1-env2r2": 0.068,
+  "env1r1-env2r1": 0.0734,
+  "env1r2-env2r2": 0.0213
+ }
+}

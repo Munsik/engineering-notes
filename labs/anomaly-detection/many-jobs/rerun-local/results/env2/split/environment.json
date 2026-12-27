@@ -1,0 +1,207 @@
+{
+ "input_sha256": "3f8ac25f8042b76d1263b462f0deb505be71ff12b6ddafcbac4ce8669f9e3abc",
+ "ml_py_sha256": "867c57af328df104e6ce41f67c81f41d9f7080e94c0821e9bf1943b439dc27da",
+ "prefix": "enad-489bf3621c",
+ "start_utc": "2026-12-27T08:08:22Z",
+ "root": {
+  "name": "129d7fa7ae5d",
+  "cluster_name": "notes-local-ad",
+  "cluster_uuid": "cNaJKg-UTeaBE3TUGlpJ-g",
+  "version": {
+   "number": "9.6.0",
+   "build_flavor": "default",
+   "build_type": "docker",
+   "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+   "build_date": "2026-12-01T21:35:14.664057884Z",
+   "build_snapshot": false,
+   "lucene_version": "10.5.2",
+   "minimum_wire_compatibility_version": "8.19.0",
+   "minimum_index_compatibility_version": "8.0.0"
+  },
+  "tagline": "You Know, for Search"
+ },
+ "license": {
+  "license": {
+   "status": "active",
+   "uid": "e1030b5b-c4d8-44e2-87ac-4035532df0f1",
+   "type": "trial",
+   "issue_date": "2026-12-27T08:08:19.101Z",
+   "issue_date_in_millis": 1798358899101,
+   "expiry_date": "2027-01-26T08:08:19.101Z",
+   "expiry_date_in_millis": 1800950899101,
+   "max_nodes": 1000,
+   "max_resource_units": null,
+   "issued_to": "notes-local-ad",
+   "issuer": "elasticsearch",
+   "start_date_in_millis": -1
+  }
+ },
+ "ml_info": {
+  "defaults": {
+   "anomaly_detectors": {
+    "model_memory_limit": "1gb",
+    "categorization_examples_limit": 4,
+    "model_snapshot_retention_days": 10,
+    "daily_model_snapshot_retention_after_days": 1,
+    "categorization_analyzer": {
+     "char_filter": [
+      "first_line_with_letters"
+     ],
+     "tokenizer": "ml_standard",
+     "filter": [
+      {
+       "type": "stop",
+       "stopwords": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun",
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+        "GMT",
+        "UTC"
+       ]
+      },
+      {
+       "type": "limit",
+       "max_token_count": "100"
+      }
+     ]
+    }
+   },
+   "datafeeds": {
+    "scroll_size": 1000
+   },
+   "model_platform_variant": "platform_agnostic"
+  },
+  "upgrade_mode": false,
+  "native_code": {
+   "version": "9.6.0",
+   "build_hash": "dceaa7a62d27b5"
+  },
+  "limits": {
+   "total_ml_memory": "921mb",
+   "total_ml_processors": 2,
+   "effective_max_model_memory_limit": "881mb",
+   "max_single_ml_node_processors": 2
+  }
+ },
+ "ml_memory": {
+  "_nodes": {
+   "total": 1,
+   "successful": 1,
+   "failed": 0
+  },
+  "cluster_name": "notes-local-ad",
+  "nodes": {
+   "WZtQgaE5Ty-pMwkOXOHtGA": {
+    "name": "129d7fa7ae5d",
+    "ephemeral_id": "yTr4_MyxSiyTgSwjRPO_sw",
+    "transport_address": "172.17.0.2:9300",
+    "attributes": {
+     "ml.allocated_processors_double": "2.0",
+     "ml.allocated_processors": "2",
+     "ml.machine_memory": "3221225472",
+     "ml.config_version": "12.0.0",
+     "ml.max_jvm_size": "1073741824"
+    },
+    "roles": [
+     "data",
+     "data_cold",
+     "data_content",
+     "data_frozen",
+     "data_hot",
+     "data_warm",
+     "ingest",
+     "master",
+     "ml",
+     "remote_cluster_client",
+     "transform"
+    ],
+    "mem": {
+     "total_in_bytes": 3221225472,
+     "adjusted_total_in_bytes": 3221225472,
+     "ml": {
+      "max_in_bytes": 966367641,
+      "native_code_overhead_in_bytes": 0,
+      "anomaly_detectors_in_bytes": 0,
+      "data_frame_analytics_in_bytes": 0,
+      "native_inference_in_bytes": 0
+     }
+    },
+    "jvm": {
+     "heap_max_in_bytes": 1073741824,
+     "java_inference_max_in_bytes": 429496729,
+     "java_inference_in_bytes": 0
+    }
+   }
+  }
+ },
+ "nodes": {
+  "nodes": {
+   "WZtQgaE5Ty-pMwkOXOHtGA": {
+    "attributes": {
+     "ml.allocated_processors_double": "2.0",
+     "ml.allocated_processors": "2",
+     "ml.machine_memory": "3221225472",
+     "transform.config_version": "10.0.0",
+     "xpack.installed": "true",
+     "ml.config_version": "12.0.0",
+     "ml.max_jvm_size": "1073741824"
+    },
+    "os": {
+     "refresh_interval_in_millis": 1000,
+     "name": "Linux",
+     "pretty_name": "Red Hat Enterprise Linux 9.9 (Plow)",
+     "arch": "aarch64",
+     "version": "6.6.119-0-virt",
+     "available_processors": 2,
+     "allocated_processors": 2
+    },
+    "jvm": {
+     "mem": {
+      "heap_init_in_bytes": 1073741824,
+      "heap_max_in_bytes": 1073741824,
+      "non_heap_init_in_bytes": 7667712,
+      "non_heap_max_in_bytes": 0,
+      "direct_max_in_bytes": 536870912
+     }
+    }
+   }
+  }
+ },
+ "end_utc": "2026-12-27T08:10:41Z",
+ "error": null
+}

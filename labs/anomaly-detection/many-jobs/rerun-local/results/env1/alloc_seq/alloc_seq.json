@@ -1,0 +1,422 @@
+{
+ "environment": {
+  "root": {
+   "name": "8431d898efde",
+   "cluster_name": "notes-local-ad",
+   "cluster_uuid": "qp0A578PSCatJl9JHfLBZg",
+   "version": {
+    "number": "9.6.0",
+    "build_flavor": "default",
+    "build_type": "docker",
+    "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+    "build_date": "2026-12-01T21:35:14.664057884Z",
+    "build_snapshot": false,
+    "lucene_version": "10.5.2",
+    "minimum_wire_compatibility_version": "8.19.0",
+    "minimum_index_compatibility_version": "8.0.0"
+   },
+   "tagline": "You Know, for Search"
+  },
+  "license": {
+   "license": {
+    "status": "active",
+    "uid": "6428311f-b3ac-4ead-987e-c940a06aaf98",
+    "type": "trial",
+    "issue_date": "2026-12-27T08:04:39.296Z",
+    "issue_date_in_millis": 1798358679296,
+    "expiry_date": "2027-01-26T08:04:39.296Z",
+    "expiry_date_in_millis": 1800950679296,
+    "max_nodes": 1000,
+    "max_resource_units": null,
+    "issued_to": "notes-local-ad",
+    "issuer": "elasticsearch",
+    "start_date_in_millis": -1
+   }
+  },
+  "ml_info": {
+   "defaults": {
+    "anomaly_detectors": {
+     "model_memory_limit": "1gb",
+     "categorization_examples_limit": 4,
+     "model_snapshot_retention_days": 10,
+     "daily_model_snapshot_retention_after_days": 1,
+     "categorization_analyzer": {
+      "char_filter": [
+       "first_line_with_letters"
+      ],
+      "tokenizer": "ml_standard",
+      "filter": [
+       {
+        "type": "stop",
+        "stopwords": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday",
+         "Saturday",
+         "Sunday",
+         "Mon",
+         "Tue",
+         "Wed",
+         "Thu",
+         "Fri",
+         "Sat",
+         "Sun",
+         "January",
+         "February",
+         "March",
+         "April",
+         "May",
+         "June",
+         "July",
+         "August",
+         "September",
+         "October",
+         "November",
+         "December",
+         "Jan",
+         "Feb",
+         "Mar",
+         "Apr",
+         "May",
+         "Jun",
+         "Jul",
+         "Aug",
+         "Sep",
+         "Oct",
+         "Nov",
+         "Dec",
+         "GMT",
+         "UTC"
+        ]
+       },
+       {
+        "type": "limit",
+        "max_token_count": "100"
+       }
+      ]
+     }
+    },
+    "datafeeds": {
+     "scroll_size": 1000
+    },
+    "model_platform_variant": "platform_agnostic"
+   },
+   "upgrade_mode": false,
+   "native_code": {
+    "version": "9.6.0",
+    "build_hash": "dceaa7a62d27b5"
+   },
+   "limits": {
+    "total_ml_memory": "921mb",
+    "total_ml_processors": 2,
+    "effective_max_model_memory_limit": "881mb",
+    "max_single_ml_node_processors": 2
+   }
+  },
+  "ml_memory": {
+   "_nodes": {
+    "total": 1,
+    "successful": 1,
+    "failed": 0
+   },
+   "cluster_name": "notes-local-ad",
+   "nodes": {
+    "3tPDAx9DT-CyW0Op4-Pkmg": {
+     "name": "8431d898efde",
+     "ephemeral_id": "4GM_aYDuSS2nYndPmexHSA",
+     "transport_address": "172.17.0.2:9300",
+     "attributes": {
+      "ml.allocated_processors_double": "2.0",
+      "ml.allocated_processors": "2",
+      "ml.machine_memory": "3221225472",
+      "ml.config_version": "12.0.0",
+      "ml.max_jvm_size": "1073741824"
+     },
+     "roles": [
+      "data",
+      "data_cold",
+      "data_content",
+      "data_frozen",
+      "data_hot",
+      "data_warm",
+      "ingest",
+      "master",
+      "ml",
+      "remote_cluster_client",
+      "transform"
+     ],
+     "mem": {
+      "total_in_bytes": 3221225472,
+      "adjusted_total_in_bytes": 3221225472,
+      "ml": {
+       "max_in_bytes": 966367641,
+       "native_code_overhead_in_bytes": 0,
+       "anomaly_detectors_in_bytes": 0,
+       "data_frame_analytics_in_bytes": 0,
+       "native_inference_in_bytes": 0
+      }
+     },
+     "jvm": {
+      "heap_max_in_bytes": 1073741824,
+      "java_inference_max_in_bytes": 429496729,
+      "java_inference_in_bytes": 0
+     }
+    }
+   }
+  },
+  "nodes": {
+   "nodes": {
+    "3tPDAx9DT-CyW0Op4-Pkmg": {
+     "roles": [
+      "data",
+      "data_cold",
+      "data_content",
+      "data_frozen",
+      "data_hot",
+      "data_warm",
+      "ingest",
+      "master",
+      "ml",
+      "remote_cluster_client",
+      "transform"
+     ],
+     "attributes": {
+      "ml.allocated_processors_double": "2.0",
+      "ml.allocated_processors": "2",
+      "ml.machine_memory": "3221225472",
+      "transform.config_version": "10.0.0",
+      "xpack.installed": "true",
+      "ml.config_version": "12.0.0",
+      "ml.max_jvm_size": "1073741824"
+     },
+     "os": {
+      "refresh_interval_in_millis": 1000,
+      "name": "Linux",
+      "pretty_name": "Red Hat Enterprise Linux 9.9 (Plow)",
+      "arch": "aarch64",
+      "version": "6.6.119-0-virt",
+      "available_processors": 2,
+      "allocated_processors": 2
+     },
+     "jvm": {
+      "mem": {
+       "heap_init_in_bytes": 1073741824,
+       "heap_max_in_bytes": 1073741824,
+       "non_heap_init_in_bytes": 7667712,
+       "non_heap_max_in_bytes": 0,
+       "direct_max_in_bytes": 536870912
+      }
+     }
+    }
+   }
+  },
+  "ml_settings": {}
+ },
+ "ml_defaults": {},
+ "set_12": [
+  200,
+  {
+   "acknowledged": true,
+   "persistent": {
+    "xpack": {
+     "ml": {
+      "max_open_jobs": "12"
+     }
+    }
+   },
+   "transient": {}
+  }
+ ],
+ "pre_open": [
+  200,
+  200,
+  200
+ ],
+ "pre": {
+  "assigned": 3,
+  "waiting": 0,
+  "states": [
+   "opened"
+  ]
+ },
+ "batch1": {
+  "open_status": [
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "open_errors": [],
+  "test": {
+   "assigned": 5,
+   "waiting": 0,
+   "states": [
+    "closed",
+    "opened"
+   ]
+  },
+  "all": {
+   "assigned": 8,
+   "waiting": 0,
+   "states": [
+    "closed",
+    "opened"
+   ]
+  }
+ },
+ "batch2": {
+  "open_status": [
+   200,
+   200,
+   200,
+   200,
+   429
+  ],
+  "open_errors": [
+   "Could not open job because no suitable nodes were found, allocation explanation [Not opening job [test-10] on node [{8431d898efde}{ml.allocated_processors_double=2.0}{ml.allocated_processors=2}{ml.machine_memory=3221225472}{ml.config_version=12.0.0}{ml.max_jvm_size=1073741824}]. Reason: This node is full. Number of opened jobs and allocated native inference processes [12], xpack.ml.max_open_jobs [12].]"
+  ],
+  "test": {
+   "assigned": 9,
+   "waiting": 0,
+   "states": [
+    "closed",
+    "opened"
+   ]
+  },
+  "all": {
+   "assigned": 12,
+   "waiting": 0,
+   "states": [
+    "closed",
+    "opened"
+   ]
+  }
+ },
+ "batch3": {
+  "open_status": [
+   429,
+   429,
+   429,
+   429,
+   429
+  ],
+  "open_errors": [
+   "Could not open job because no suitable nodes were found, allocation explanation [Not opening job [test-11] on node [{8431d898efde}{ml.allocated_processors_double=2.0}{ml.allocated_processors=2}{ml.machine_memory=3221225472}{ml.config_version=12.0.0}{ml.max_jvm_size=1073741824}]. Reason: This node is full. Number of opened jobs and allocated native inference processes [12], xpack.ml.max_open_jobs [12].]",
+   "Could not open job because no suitable nodes were found, allocation explanation [Not opening job [test-12] on node [{8431d898efde}{ml.allocated_processors_double=2.0}{ml.allocated_processors=2}{ml.machine_memory=3221225472}{ml.config_version=12.0.0}{ml.max_jvm_size=1073741824}]. Reason: This node is full. Number of opened jobs and allocated native inference processes [12], xpack.ml.max_open_jobs [12].]",
+   "Could not open job because no suitable nodes were found, allocation explanation [Not opening job [test-13] on node [{8431d898efde}{ml.allocated_processors_double=2.0}{ml.allocated_processors=2}{ml.machine_memory=3221225472}{ml.config_version=12.0.0}{ml.max_jvm_size=1073741824}]. Reason: This node is full. Number of opened jobs and allocated native inference processes [12], xpack.ml.max_open_jobs [12].]",
+   "Could not open job because no suitable nodes were found, allocation explanation [Not opening job [test-14] on node [{8431d898efde}{ml.allocated_processors_double=2.0}{ml.allocated_processors=2}{ml.machine_memory=3221225472}{ml.config_version=12.0.0}{ml.max_jvm_size=1073741824}]. Reason: This node is full. Number of opened jobs and allocated native inference processes [12], xpack.ml.max_open_jobs [12].]",
+   "Could not open job because no suitable nodes were found, allocation explanation [Not opening job [test-15] on node [{8431d898efde}{ml.allocated_processors_double=2.0}{ml.allocated_processors=2}{ml.machine_memory=3221225472}{ml.config_version=12.0.0}{ml.max_jvm_size=1073741824}]. Reason: This node is full. Number of opened jobs and allocated native inference processes [12], xpack.ml.max_open_jobs [12].]"
+  ],
+  "test": {
+   "assigned": 9,
+   "waiting": 0,
+   "states": [
+    "closed",
+    "opened"
+   ]
+  },
+  "all": {
+   "assigned": 12,
+   "waiting": 0,
+   "states": [
+    "closed",
+    "opened"
+   ]
+  }
+ },
+ "memory_after": {
+  "_nodes": {
+   "total": 1,
+   "successful": 1,
+   "failed": 0
+  },
+  "cluster_name": "notes-local-ad",
+  "nodes": {
+   "3tPDAx9DT-CyW0Op4-Pkmg": {
+    "name": "8431d898efde",
+    "ephemeral_id": "4GM_aYDuSS2nYndPmexHSA",
+    "transport_address": "172.17.0.2:9300",
+    "attributes": {
+     "ml.allocated_processors_double": "2.0",
+     "ml.allocated_processors": "2",
+     "ml.machine_memory": "3221225472",
+     "ml.config_version": "12.0.0",
+     "ml.max_jvm_size": "1073741824"
+    },
+    "roles": [
+     "data",
+     "data_cold",
+     "data_content",
+     "data_frozen",
+     "data_hot",
+     "data_warm",
+     "ingest",
+     "master",
+     "ml",
+     "remote_cluster_client",
+     "transform"
+    ],
+    "mem": {
+     "total_in_bytes": 3221225472,
+     "adjusted_total_in_bytes": 3221225472,
+     "ml": {
+      "max_in_bytes": 966367641,
+      "native_code_overhead_in_bytes": 31457280,
+      "anomaly_detectors_in_bytes": 327155712,
+      "data_frame_analytics_in_bytes": 0,
+      "native_inference_in_bytes": 0
+     }
+    },
+    "jvm": {
+     "heap_max_in_bytes": 1073741824,
+     "java_inference_max_in_bytes": 429496729,
+     "java_inference_in_bytes": 0
+    }
+   }
+  }
+ },
+ "set_lazy": [
+  200,
+  {
+   "acknowledged": true,
+   "persistent": {
+    "xpack": {
+     "ml": {
+      "max_lazy_ml_nodes": "1"
+     }
+    }
+   },
+   "transient": {}
+  }
+ ],
+ "lazy_open": {
+  "status": 429,
+  "response": {
+   "error": {
+    "root_cause": [
+     {
+      "type": "status_exception",
+      "reason": "Could not open job because no ML nodes with sufficient capacity were found"
+     }
+    ],
+    "type": "status_exception",
+    "reason": "Could not open job because no ML nodes with sufficient capacity were found",
+    "caused_by": {
+     "type": "illegal_state_exception",
+     "reason": "Could not open job because no suitable nodes were found, allocation explanation [Not opening job [lazy-01] on node [{8431d898efde}{ml.allocated_processors_double=2.0}{ml.allocated_processors=2}{ml.machine_memory=3221225472}{ml.config_version=12.0.0}{ml.max_jvm_size=1073741824}]. Reason: This node is full. Number of opened jobs and allocated native inference processes [12], xpack.ml.max_open_jobs [12].]"
+    }
+   },
+   "status": 429
+  },
+  "stats": [
+   {
+    "state": "closed",
+    "node": null,
+    "assignment_explanation": null
+   }
+  ]
+ }
+}
