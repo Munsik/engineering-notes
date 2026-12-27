@@ -706,3 +706,5 @@ security/assurance/05-exception-expiry.md	C25,C26,C29,C33,C39,C40,C41	E	batch148
 security/assurance/06-quarter-evidence.md	C25,C26,C29,C33,C39,C40,C41	E	batch148-review.md · 기간별 유효성과 주문별 한도를 별도로 확인했다. 성공 경로에 금액과 한도가 있는 추가 G를 사용하고 두 언어에서 조건을 바꾼 세 질문을 재검사했다.
 security/architecture/01-control-placement.md	C25,C26,C29,C33,C39,C40,C41	E	batch149-review.md · 수신 번호로 대조해 공통 서비스가 거절한 B2와 그곳을 거치지 않고 저장된 P2를 구분했다. 직접 연동을 먼저 멈출 조건, 재개 기준과 초기 서술형 오답을 검토했다.
 security/architecture/02-second-control.md	C25,C26,C29,C33,C39,C40,C41	E	batch149-review.md · 첫 실습과 별도 실습의 업무 기준, 추가 C와 F의 오차단, 누락 신호별 원장 저장과 재시도 응답을 대조했다. 한영의 비용 판단과 작은 모델의 오답도 확인했다.
+security/architecture/03-network-boundary.md	C25,C26,C29,C33,C39,C40,C41	E	batch150-review.md · 정상 지점의 보고서와 다른 지점의 거절을 함께 대조했다. 판정이 맞아도 오래된 응답과 잘못된 지점의 행을 따로 확인한다.
+security/architecture/04-outage-policy.md	C25,C26,C29,C33,C39,C40,C41	E	batch150-review.md · 온라인 승인과 장애 중 대체 증명의 우선순위를 구분했다. 지급 번호와 최초 저장 시도를 대조하고 저장한 표식 수가 같아도 지급 번호가 달라지는 경우를 확인했다.

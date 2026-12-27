@@ -51,3 +51,5 @@ security/assurance/05-exception-expiry.md	1d4d54c6560fc686dfe7dd1b13ce24ffcd746e
 security/assurance/06-quarter-evidence.md	c38c906112812eab92fc9b384dfb4d6c50908e4407e5956559647e765abac7ea	99172253ca96820cec1f3fa40a8e1eeec416f17ef300d47ceb2f0233ec3dfc7f	batch148-review.md	E	E	E	E	E	E	E	E	E	E	E
 security/architecture/01-control-placement.md	27533cb0b84f1687ada009cf77659f4be10b514f1cf9cd9e4443bd8810e68a5d	833401db338ef1b14d28970c5463540a518ff4d6aba6950be962ab02dd053ffd	batch149-review.md	E	E	E	E	E	E	E	E	E	E	E
 security/architecture/02-second-control.md	85746a0b386144845174bfcd8ee841460bfeb48fbc52eaccfc3571f9bfa4472f	f0b0d9ddaa5b15aefaee57c66297a263ac27737ddfde1970cd6c07b42ff6c646	batch149-review.md	E	E	E	E	E	E	E	E	E	E	E
+security/architecture/03-network-boundary.md	d0fed1dec8703a199c9ebd9eb24ce309d171f7bd506da1251c39374ba37e5cd5	a7b991c1b14064c9360334ffdfb0b0ee358af89d87a71ebad67a1f57106ca37b	batch150-review.md	E	E	E	E	E	E	E	E	E	E	E
+security/architecture/04-outage-policy.md	fa5718ecf129bd80c454707d3c14aa84eb29b7d8b56fdcc04a81fdc1f94f8915	1ef5fd81b8119d756c78358f6da8c7a881c57505222359b2fb738eff67e1336e	batch150-review.md	E	E	E	E	E	E	E	E	E	E	E
