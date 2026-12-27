@@ -1,7 +1,7 @@
 ---
 title: "Tracing data access with Elasticsearch and Kibana audit logs"
 description: "Distinguish permission to search from evidence that a document was returned. Check who requested a permission change, what it targeted and whether to log sensitive request bodies."
-translatedFrom: e2d1e8d330482c8ea8160a8c380ff0e0e982d7b6
+translatedFrom: cbbb7964917165f48ccdbf80c029a19751ecf489
 sidebar:
   label: 03. Audit logs
   order: 3
@@ -51,7 +51,7 @@ Each of the two [local 9.6.0 Trial runs](https://github.com/Munsik/engineering-n
 | Search for an existing ID | 2 / 2 | One hit with ID 0 / one hit with ID 0 |
 | Search for an absent ID | 2 / 2 | 0 / 0 |
 
-Both searches generated one grant for the search action and one for the query phase. Both requests set `_source: false`. The one-hit response identified ID 0 in `notes-correlation` without returning the document body. Reversing the order in the second run left the grant and hit counts unchanged for each search. Neither the example ID nor the number of grants predicts the outcome of another search.
+Each search generated two grants, one for the search action and one for the query phase. The one-hit response identified ID 0 in `notes-correlation` without returning the document body. The grant and hit counts for each search were the same in both runs. Neither the example ID nor the number of grants predicts the outcome of another search.
 
 We matched audit events by a tag on each request and checked the response captured with that request. Do not assume the audit log’s `request.id` automatically appears in the search response. If you cannot distinguish retries or background searches, or the relevant response is missing, leave the returned documents unconfirmed.
 
@@ -179,6 +179,8 @@ The next example assumes explicit actor attribution is off and a user change tar
 
 Restrict the input to one cluster and collection path. Check that request IDs are single-valued. `IS NOT NULL` does not remove empty strings or whitespace. Separate those rows and any reused IDs for review against the original events. A user from an `access_granted` event with a matching ID is only a candidate.
 
+**The next query reports the earliest selected event for each request as `changed_at`.** If the grant came first, the column shows the time of the grant.
+
 ```sql
 // Permission changes and who made them (grouped by request.id)
 FROM logs-elasticsearch.audit-*
@@ -195,7 +197,7 @@ FROM logs-elasticsearch.audit-*
 | SORT changed_at DESC
 ```
 
-The existing query’s `changed_at` is the **earliest timestamp among all selected events** in the request group. An earlier grant can supply that time. For the change event time, read `@timestamp` on the `security_config_change` event in the preceding detail query. When `VALUES` returns several targets and actors, their positions do not tell you which ones belong together.
+To find when the change event was recorded, read `@timestamp` on the `security_config_change` event in the preceding detail query. When `VALUES` returns several targets and actors, their positions do not tell you which ones belong together.
 
 In [two synthetic tests on 9.6.0](https://github.com/Munsik/engineering-notes/tree/43d1a953f5bdc0e423e124a169bb03e4b81204f9/labs/editorial-103/grouping), grouping a change with an unrelated grant when both lacked request IDs implicated the wrong user. Removing null IDs left only the pair with a matching ID. The test had no timestamp field. The table illustrates how to interpret the fields.
 
