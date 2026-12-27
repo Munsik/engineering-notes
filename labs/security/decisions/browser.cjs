@@ -13,6 +13,36 @@ const files=fs.readdirSync(src).filter(s=>parseInt(s)>=start && parseInt(s)<=end
 // Keep descriptive case names in the historical plans. A choice in the
 // exercise must not give away the verdict before a reader inspects the inputs.
 const caseLabels={
+  "13": [
+    [
+      "지급 요청",
+      "Payment request"
+    ],
+    [
+      "잔액 확인",
+      "Balance view"
+    ],
+    [
+      "대기 지급",
+      "Queued payment"
+    ],
+    [
+      "대체 증명 확인",
+      "Fallback check"
+    ],
+    [
+      "복구 후 지급",
+      "Payment after recovery"
+    ],
+    [
+      "지급 재신청",
+      "Resubmitted payment"
+    ],
+    [
+      "증빙 대조",
+      "Evidence check"
+    ]
+  ],
   "17": [
     [
       "일괄 시험",
@@ -67,6 +97,36 @@ const caseLabels={
     [
       "기록 복구 뒤 확인",
       "Check after recovery"
+    ]
+  ],
+  "22": [
+    [
+      "업무망 직접 조회",
+      "Direct office request"
+    ],
+    [
+      "담당 지점 보고서",
+      "Assigned branch report"
+    ],
+    [
+      "다른 지점 보고서",
+      "Other branch report"
+    ],
+    [
+      "서비스 계정 확인",
+      "Service account check"
+    ],
+    [
+      "직접 점검",
+      "Direct inspection"
+    ],
+    [
+      "위임 내역 확인",
+      "Delegation check"
+    ],
+    [
+      "복구 후 재시도",
+      "Retry after recovery"
     ]
   ],
   "28": [
@@ -167,6 +227,8 @@ const caseLabels={
 function evidence(plan,key,en){
   const values=plan.inputs[key];
   const columns=[...plan.columns[+en]];
+  if(String(plan.sequence)==='22' && !en) columns[2]='서비스가 대신 조회';
+  if(String(plan.sequence)==='13') columns[0]=en?'Service available':'승인 서버 응답';
   if(String(plan.sequence)==='32' && !en) columns[2]='다음 날 원장 대조 확인';
   if(String(plan.sequence)==='36'){
     if(en) columns[3]='Decision matches outcome';
@@ -190,6 +252,12 @@ function evidence(plan,key,en){
       return name+' '+value;
     }
     assert([0,1].includes(value));
+    if(String(plan.sequence)==='13' && field==='limited'){
+      return en?(value?'Balance check':'Payment'):(value?'잔액 조회':'지급 요청');
+    }
+    if(String(plan.sequence)==='22' && field==='reader' && !en){
+      return name+(value?' 있음':' 없음');
+    }
     if(en)return name+(value?' yes':' no');
     if(['det_a','det_b'].includes(field))return name+(value?' 있음':' 없음');
     return name+(value?' 예':' 아니요');
