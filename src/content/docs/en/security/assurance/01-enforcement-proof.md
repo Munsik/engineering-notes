@@ -1,7 +1,7 @@
 ---
 title: "Does a configured policy prove that a control worked?"
 description: "Apply the limit in force for each order and compare the expected decision with the actual decision and final write."
-translatedFrom: 9cd4645f6e01b7ded9145d199aff9e9d2074f460
+translatedFrom: 9f41f7643ae72fec5ec6969c2c02e6765a983109
 head:
   - tag: script
     attrs:
@@ -112,13 +112,11 @@ Check whether an unrelated failure also prevented fulfillment. Agreement for an 
 <aside id="key-takeaway" data-next="Match the approval terms, decision and final write by order and attempt ID." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If the system saved a denied order, the block failed.**
+**A rejected order may still need correction. If the ledger shows the order was saved, the block failed. Stop further processing and request a correction.**
 
-One denied order was saved. In another test, the system approved and saved 110 against a limit of 100. The records agreed on the wrong outcome.
+First, match the decision record to the ledger by order ID, attempt ID and policy version. For a saved order, send those three details to the team responsible for corrections. Check what happened downstream and verify the correction.
 
-Before crediting this rule, check that it was enabled, the order exceeded the limit, the rule denied it and the ledger shows no write. Match the order ID, attempt ID and policy version to the decision record. If the ledger is unavailable, leave the case out of the count until you can check it.
-
-If a denied order was saved, stop further processing. Send the order ID, attempt ID and policy version to the team responsible for corrections. Check whether later steps used the order and verify the correction in the ledger.
+In one test, the system approved and saved an order for 110 against a limit of 100. The records agreed, but the decision was wrong. Count a block only if the rule was enabled, it denied an order above the limit and the closed ledger shows no write. If the ledger is unavailable, defer the decision.
 
 </aside>
 

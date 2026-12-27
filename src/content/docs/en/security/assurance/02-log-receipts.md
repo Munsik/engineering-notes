@@ -1,7 +1,7 @@
 ---
 title: "How do you know security logs are arriving?"
 description: "Equal counts can hide missing events. Reconcile individual IDs and check whether each event was searchable when the rule ran."
-translatedFrom: 9cd4645f6e01b7ded9145d199aff9e9d2074f460
+translatedFrom: 9f41f7643ae72fec5ec6969c2c02e6765a983109
 head:
   - tag: script
     attrs:
