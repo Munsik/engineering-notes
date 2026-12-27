@@ -1,7 +1,7 @@
 ---
 title: "Moving Kibana saved objects and rules between environments"
 description: "Check destination IDs and copy counts after a Kibana import. For on-call alerts, match the rule execution and action result to a test notification received at the intended destination."
-translatedFrom: 4497b41fcf1635e3e21628a9bbdfeb869024ffd4
+translatedFrom: 1574dc647f34dd5f5a827d7c51c08699c4edc467
 sidebar:
   label: 05. Kibana objects
   order: 5
@@ -63,7 +63,7 @@ All eight imports returned `successCount=1`. This counts **successes in that req
 
 For both options the first destination ID differed from `order-view`, which was already in use in the source space. The second overwrite reused the **first destination ID**. Importing a second independent copy left the first view in place and added another with a different ID. The two views had the same title. Final counts for each option matched across trials. The [ID comparison](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/check.py) found each returned destination ID in the corresponding space’s list of views.
 
-If the goal was to update one object but two views have the same title, pause deployment and check which ID the rule references. Authentication was disabled and the network isolated in this test. We did not verify the rule’s read access or delivery.
+If the goal was to update one object but two views have the same title, pause deployment and check which ID the rule references. Authentication was disabled and the network isolated in this test. We did not test whether a rule could read the orders or whether the on-call engineer received a test notification.
 
 [Key takeaway](#key-takeaway)
 

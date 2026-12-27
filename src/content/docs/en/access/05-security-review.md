@@ -1,7 +1,7 @@
 ---
 title: "Evidence for an Elastic Stack security review"
 description: "Pair security settings with evidence of actual behavior. Identify the records needed to verify which fields reach an external AI service and where it processes them."
-translatedFrom: 4497b41fcf1635e3e21628a9bbdfeb869024ffd4
+translatedFrom: 1574dc647f34dd5f5a827d7c51c08699c4edc467
 sidebar:
   label: 05. Security review
   order: 5
@@ -58,7 +58,7 @@ When reviewing [roles and spaces](../01-roles-and-spaces/), include administrati
 
 ## Data location
 
-List locations for primary data, backups and each external integration. Collect deployment settings, repository settings and support access terms separately. For disconnected networks, include update import records and evidence of outbound restrictions.
+List locations for primary data, backups and each external integration. Collect deployment settings, repository settings and support access terms separately. For disconnected networks, include update import records and evidence of outbound restrictions. If diagnostic files must stay on site, [collect only what you need locally](../../operations/09-offline-diagnostics/#collect-only-what-you-need-on-site).
 
 ## External AI services
 
@@ -104,11 +104,11 @@ A [separate study](https://github.com/Munsik/engineering-notes/tree/800018e10189
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Keep the outbound AI data review open if you only have a sign-in record.**
+**Keep the outbound AI data review open when the only evidence is a sign-in record.**
 
-Ask the integration owner for two records from the same request. Which fields went to the service, and where did it process them?
+A sign-in record identifies the account that authenticated. It cannot tell you which fields the system sent to an external AI service or where the service processed them.
 
-Check the fields against the approved list and the processing location against the allowed regions. If the fields match but the location is unknown, record the field check and leave the location open. Agree on a date to review the missing evidence.
+Ask the integration owner for the fields sent and the processing location for the same request. Check each against the approved scope. If the fields match the approved list but the location is unknown, record the field check. Leave the location open and agree with the owner on a date to verify it.
 
 </aside>
 
