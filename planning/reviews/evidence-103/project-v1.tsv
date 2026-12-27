@@ -81,3 +81,5 @@ access/01-roles-and-spaces.md	c4e68ae904a03134d03755272c5f586eebfc81b1701583078f
 access/04-api-keys.md	9fbe6e71c61a678b637c613b16638830b28974142a72893d23cda3e3168e90f6	91082b389124820c72a4762ceda02756293a53eb29896f54fc48f2f2402af94f	batch172-review.md	E	E	E	E	E	E	E	E	E	E	E
 access/05-security-review.md	5a26b7d051dda64fc75714e62d0876cd14597167b2c5f0302eb5e30239a13905	42e51d9add777be76f95039e9f848a54a24dc2b756ff9d0179edec3eae73e5e8	batch173-review.md	E	E	E	E	E	E	E	E	E	E	E
 change/05-kibana-objects.md	daf9df33b0eaa626a9d79f700aff8e75ae423a96c7ff95a4d779cba3290fe97a	2188f0e32f05e678d37ffc8bb1048887a969c9570a2b7974ba5c2a68ab310582	batch173-review.md	E	E	E	E	E	E	E	E	E	E	E
+data/02-merge-and-force-merge.md	368553d4db62d3860f3fbad8b59a2edbf042b9cb9be9f1ca68825fee19256ab5	218c5ec8736326bca59292af219803d59054145ac4774431088aa54c47c0bade	batch174-review.md	E	E	E	E	E	E	E	E	E	E	E
+ingest/07-collector-sizing.md	8761d5ae7060cd405c49f7f0aeaf35ea44a91d2ae9cf4eb738a879b8a0333865	2157b91decbb24f87fa656d7f073474602947edbd75dc5ae2cf60e199944c493	batch174-review.md	E	E	E	E	P	E	E	E	E	E	E

@@ -753,3 +753,5 @@ access/01-roles-and-spaces.md	C07,C12,C13,C14,C15,C19,C21,C23,C25,C26,C27,C29,C4
 access/04-api-keys.md	C07,C12,C13,C14,C15,C19,C20,C21,C25,C26,C27,C29,C42,C43,C44,C45,C46,C49	E	batch172-review.md · 만료와 무효화, 일반 REST 키와 규칙·워크플로, 수동 검색과 예약 실행 완료를 구분했다. 양 언어에서 예전 화면을 걷어 내고 검증 절차를 남겼다.
 access/05-security-review.md	C07,C12,C13,C14,C15,C19,C21,C23,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch173-review.md · 같은 요청의 전송 필드와 처리 위치를 따로 확인한다. 감사 기록의 검색과 샤드 동작, 티켓 두 시험의 입력 및 분모를 대조했다.
 change/05-kibana-objects.md	C07,C12,C13,C14,C15,C19,C20,C21,C25,C26,C27,C29,C42,C43,C44,C45,C46,C49	E	batch173-review.md · 데이터 뷰 가져오기, 룰 실행 키, 알림 액션과 수신을 구별했다. 같은 파일을 사용한 요청 여덟 건의 성공 건수와 대상 ID를 대조했다. 한영 본문에서 이전 화면을 제거했다.
+data/02-merge-and-force-merge.md	C12,C13,C21,C26,C42,C43,C44,C45,C49	E	batch174-review.md · 병합 상한과 직후 저장 크기를 구분하고 두 회차에서 목표별 파일 목록과 검색 결과를 대조했다.
+ingest/07-collector-sizing.md	C12,C13,C21,C26,C42,C43,C44,C45,C49	E	batch174-review.md · 같은 건수의 CPU 시간, 중단 중 디스크와 장애 시 새 입력을 나눴다. CPU 역전의 사전 기준은 V05 보류다.
