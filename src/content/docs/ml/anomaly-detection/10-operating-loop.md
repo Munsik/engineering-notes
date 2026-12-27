@@ -22,7 +22,7 @@ sidebar:
 - Kibana 9.5.5의 Stack Management **Alerts** 화면에는 **Technical preview** 표시가 있었습니다. [공식 문서](https://www.elastic.co/docs/explore-analyze/alerting/alerts/view-alerts)는 목록 필터에 이 표시를 붙입니다. 화면에서 본 동작은 아래에 따로 적었습니다.
 - 격리된 실습 환경을 사용하세요. 생성기는 기존 `lab-loop-metrics`를 삭제하고, 정리 요청은 접두어가 같은 다른 작업까지 중지할 수 있습니다.
 - Agent Builder의 이상 탐지 작업 생성은 Stack 9.6의 실험 기능입니다. 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 시험했고, 12월 20일 재조회 때 시험 작업은 남아 있지 않았습니다. 당시 처리 건수는 다시 확인할 수 없습니다.
-- 로컬 Elasticsearch 9.6.0 환경에서 미판정 경보가 포함된 정탐 비율 계산도 두 차례 확인했습니다.
+- 로컬 Elasticsearch 9.6.0의 한 노드에서 미판정 경보가 포함된 정탐 비율 계산도 두 차례 확인했습니다.
 - 2026년 12월 27일에 서로 독립인 로컬 9.6.0 환경 두 곳에서 같은 생성기와 요청으로 실습을 [다시 실행](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local)했습니다. 9.5.5와 버전이 다르고 하루 중 시각도 달라 점수는 다릅니다.
 
 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud)에서 이상 탐지 기반 경보 규칙을 쓰려면 Platinum 또는 Enterprise가 필요합니다. 자체 구축 Platinum은 기존 고객의 갱신과 확장만 가능합니다. 이 실습의 [사용자 정의 워크플로](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting)는 두 배포 형태 모두 Enterprise가 필요합니다. 판정 집계에 성공해도 ML 작업과 경보 규칙을 실행할 권한은 따로 확인하세요.
@@ -102,7 +102,7 @@ FROM .ml-anomalies-*
 | SORT max_score DESC
 ```
 
-[9.5.5 실습 결과](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json)의 두 행에 예시 등급을 붙였습니다.
+[9.5.5 실습 결과](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json)에 저장된 두 행에 예시 등급을 붙였습니다. 한 번 실행한 요약값입니다.
 
 | host.name | max_score | buckets | criticality | 등급 |
 | --- | --- | --- | --- | --- |
@@ -120,14 +120,14 @@ Elastic 안에서 판정을 남길 수 있는 곳은 네 군데입니다.
 
 | 남기는 곳 | 장점 | 한계 |
 | --- | --- | --- |
-| alert의 workflow status와 workflow tags | Alerts 페이지에서 바로 **Acknowledge**, **Edit tags**. alert 문서의 `kibana.alert.workflow_status`, `kibana.alert.workflow_tags`에 남아 ES\|QL로 셀 수 있음 | Alerts 페이지 화면은 9.5.5에서 technical preview 표시. lab에서 Acknowledge는 됐지만 누가 바꿨는지는 문서에 남지 않았고, Edit tags는 "Failed to update tags for alert"로 실패함. ML 경보의 상태와 태그를 바꾸는 공개 API는 미확인 |
+| alert의 workflow status와 workflow tags | Alerts 페이지에서 바로 **Acknowledge**, **Edit tags**. alert 문서의 `kibana.alert.workflow_status`, `kibana.alert.workflow_tags`에 남아 ES\|QL로 셀 수 있음 | Alerts 페이지 화면은 9.5.5에서 technical preview 표시. 9.5.5 lab에서 한 번 시험했을 때 Acknowledge는 됐지만 누가 바꿨는지는 문서에 남지 않았고, Edit tags는 "Failed to update tags for alert"로 실패함. ML 경보의 상태와 태그를 바꾸는 공개 API는 미확인 |
 | Case | 조사 내용, 여러 alert, 첨부를 한곳에 모음 | 판정 값을 정해진 필드로 집계하기 어려움 |
 | 판정 index | 필드를 정해 두므로 집계가 쉬움. alert와 `LOOKUP JOIN` 가능 | 쓰는 방법을 만들어야 함 |
 | annotation | Single Metric Viewer와 Anomaly Explorer 차트에 보임 | Elasticsearch, Kibana 공개 API reference에서 annotation을 만드는 API를 찾지 못함. Kibana 화면에서 만듦 |
 
 ![Stack Management Alerts 페이지에서 anomaly detection alert의 행 메뉴를 연 화면. 이미 확인 처리한 alert라 Unacknowledge가 보이고, Mark as untracked, Snooze, Edit tags가 있습니다. 페이지 제목 옆에 Technical preview 표시가 있습니다.](../../../../assets/ml-ad/loop-alert-row-actions.jpg)
 
-판정 index에 판정과 응답자를, Case에 조사 과정을, annotation에 차트 메모를 남깁니다. 실습에서 확인 처리 상태만으로는 응답자를 알 수 없었습니다.
+판정 index에 판정과 응답자를, Case에 조사 과정을, annotation에 차트 메모를 남깁니다. 9.5.5 실습에서 확인 처리 상태만으로는 응답자를 알 수 없었습니다.
 
 판정 index는 lookup 모드로 만듭니다. alert 문서와 붙여 보려면 `LOOKUP JOIN`의 오른쪽에 와야 하기 때문입니다.
 
@@ -280,7 +280,7 @@ FROM .alerts-ml.anomaly-detection.alerts-default
 
 분모가 경보 수와 같은지 먼저 확인하세요. [9.6.0에서 합성 경보 3건에 판정 2건을 연결](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting)하고 판정 하나를 중복 저장했습니다. 두 번 모두 조인 결과는 3행에서 4행으로, 판정이 붙은 행은 2행에서 3행으로 늘었습니다. 실제로 판정한 경보는 여전히 2건인데 완료율은 2/3에서 3/4로 보입니다. 조인 전후 행 수를 비교하고, 판정 이력이 여러 건이면 경보 ID별로 집계 시점에 유효한 판정 하나만 남기세요.
 
-[9.5.5 실습 기록](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json)에서 `h12`의 15분 구간 여섯 개 중 다섯 개는 점수가 75 이상이었습니다. 한국 시각 09:15부터 10:15까지 99가 네 번, 81이 한 번 나왔고 10:30에는 53이었습니다. 그런데 이 호스트의 경보 문서 한 건에 담긴 점수(`kibana.alert.anomaly_score`)는 네 개였습니다.
+[9.5.5 실습 기록](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json)에서 `h12`의 15분 구간 여섯 개 중 다섯 개는 점수가 75 이상이었습니다. 한국 시각 09:15부터 10:15까지 99가 네 번, 81이 한 번 나왔고 10:30에는 53이었습니다. 그런데 이 호스트의 경보 문서 한 건에 담긴 점수(`kibana.alert.anomaly_score`)는 네 개였습니다. 9.5.5에서 한 번 본 값이고, 기록에는 규칙의 요약 설정(severity 75, record, 조회 범위 12시간, topNBuckets 48)만 남았습니다.
 
 구간 하나를 놓쳤다고 볼 수 있을까요? 기록에는 각 점수가 어느 구간에 해당하는지 남아 있지 않습니다. 규칙 실행 당시 조회 범위를 확인하고 장애 원장의 사건별로 경보 UUID와 통지 내역을 대조하세요. 이 중 가장 높은 점수로 정렬할 때는 `MV_MAX(kibana.alert.anomaly_score)`를 씁니다.
 
@@ -350,7 +350,7 @@ Stack 9.6과 Serverless에서 [Agent Builder로 이상 탐지 작업을 만드�
 
 **경보 수만 보고 오탐이 줄었다고 판단하거나 야간 배치 예외를 유지하지 마세요.**
 
-실습에서 예외를 적용한 뒤 `h07`의 새벽 2시 이상 기록은 없었습니다. 장애 경보를 확인한 호스트는 `h12`였습니다. 낮에 `h07`에서 장애가 나도 경보가 울릴지는 확인하지 못했습니다.
+실습에서 예외를 적용한 뒤 `h07`의 새벽 2시 이상 기록은 없었습니다. 로컬 반복에서 예외 없는 대조 작업에는 같은 시각의 기록이 남았습니다. 장애 경보를 확인한 호스트는 `h12`였습니다. 낮에 `h07`에서 장애가 나도 경보가 울릴지는 확인하지 못했습니다.
 
 당직 책임자는 변경 전후의 경보 ID별 판정을 장애 원장과 대조하세요. 마감까지 판정이 없는 건은 따로 셉니다. 같은 입력으로 배치 중 다른 호스트의 장애와 배치 밖 같은 호스트의 장애를 시험하세요. 배치 경보만 줄고 필수 경보가 모두 남을 때만 예외를 유지합니다. 하나라도 빠지면 이전 설정으로 되돌리고 경보가 다시 오는지 확인하세요.
 
