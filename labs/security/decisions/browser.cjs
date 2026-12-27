@@ -13,6 +13,66 @@ const files=fs.readdirSync(src).filter(s=>parseInt(s)>=start && parseInt(s)<=end
 // Keep descriptive case names in the historical plans. A choice in the
 // exercise must not give away the verdict before a reader inspects the inputs.
 const caseLabels={
+  "30": [
+    [
+      "환불 요청",
+      "Refund request"
+    ],
+    [
+      "접수 내역",
+      "Intake record"
+    ],
+    [
+      "호출 시도",
+      "Call attempts"
+    ],
+    [
+      "응답 기록",
+      "Response log"
+    ],
+    [
+      "요청 번호",
+      "Request ID"
+    ],
+    [
+      "원장 조회",
+      "Ledger lookup"
+    ],
+    [
+      "복구 후 조회",
+      "Post-recovery check"
+    ]
+  ],
+  "34": [
+    [
+      "실행 전 점검",
+      "Pre-run check"
+    ],
+    [
+      "예약 발송",
+      "Scheduled delivery"
+    ],
+    [
+      "위임 내역",
+      "Delegated access"
+    ],
+    [
+      "외부 변경",
+      "External change"
+    ],
+    [
+      "수신 기록",
+      "Receipt log"
+    ],
+    [
+      "정정 내역",
+      "Correction history"
+    ],
+    [
+      "실행 이력",
+      "Run history"
+    ]
+  ],
   "19": [
     [
       "안내문 발송",
@@ -407,6 +467,7 @@ const caseLabels={
 function evidence(plan,key,en){
   const values=plan.inputs[key];
   const columns=[...plan.columns[+en]];
+  if(String(plan.sequence)==='34') columns[3]=en?'External effects reconciled':'외부 결과 확인 완료';
   if(String(plan.sequence)==='22' && !en) columns[2]='서비스가 대신 조회';
   if(String(plan.sequence)==='13') columns[0]=en?'Service available':'승인 서버 응답';
   if(String(plan.sequence)==='32' && !en) columns[2]='다음 날 원장 대조 확인';
@@ -422,12 +483,13 @@ function evidence(plan,key,en){
       assert.equal(value,null);
       return en?'Review not applicable':'연장 검토 해당 없음';
     }
+    if(String(plan.sequence)==='34' && field==='settled' && value===null && !en) return '외부 처리 결과 미확인';
     if(value===null)return name+(en?' unknown':' 미확인');
     if(field==='violation' && String(plan.sequence)!=='20'){
       assert([0,1].includes(value));
       return en?(value?'Violation tests':'Normal controls'):(value?'위반 시험':'정상 대조군');
     }
-    if(['tests','alerts','confirmed','days','renewals'].includes(field)){
+    if(['tests','alerts','confirmed','days','renewals','refunds'].includes(field)){
       assert(Number.isInteger(value)&&value>=0);
       return name+' '+value;
     }
@@ -509,7 +571,7 @@ async function inspect(browser,lang,width){
     }
     await more.click();
     const chosen=await fields.first().inputValue();
-    if(['07','18','19','20','29','35'].includes(String(plan.sequence))){
+    if(['07','18','19','20','29','30','34','35'].includes(String(plan.sequence))){
       assert.equal(await fields.last().inputValue(),'0');
       if(String(plan.sequence)==='18'){
         const options=await fields.last().locator('option').allTextContents();
