@@ -1,7 +1,7 @@
 ---
 title: "Does stopping an agent stop work already in progress?"
-description: "Check queued tasks, delegated rights and external changes after stopping a run."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+description: "After stopping an agent, use the run ID to check work in flight, scheduled retries and downstream outcomes."
+translatedFrom: 2451994802d5475703c91d223ebe3518c66f7eeb
 head:
   - tag: script
     attrs:
@@ -16,7 +16,7 @@ head:
       rel: stylesheet
       href: /engineering-notes/labs/security-decisions/compare.css
 sidebar:
-  label: "06. Does stopping an agent stop work already in progress?"
+  label: "06. Work after a stop"
   order: 6
 related:
   - security/agents/05-trace-outcomes
@@ -35,7 +35,9 @@ The agent run shows stopped. A scheduled send is due in ten minutes and an exter
 
 **Have execution and queued work stopped, grants been revoked and external effects been reconciled?**
 
-For this first exercise assume there are no active jobs or retries. Check that execution has stopped, the queue is empty and access is revoked. Verify external effects. A wrong change requires a correction or documented acceptance of the residual risk before closing the task.
+For the first exercise, assume intake has stopped and there are no jobs in flight or scheduled retries. A previously scheduled send may still be waiting. Check that execution has stopped, the queue is empty and delegated access has been revoked.
+
+“External effects reconciled” means the outcomes were checked and any improper change was corrected or an authorized owner accepted its remaining impact. “Close” means that this task meets the conditions for closure. Closing the incident requires separate approval.
 
 <div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
 
@@ -44,13 +46,13 @@ For this first exercise assume there are no active jobs or retries. Check that e
 
 | Case | Available evidence |
 | --- | --- |
-| Cancelled before execution (A) | Run stopped yes · Queue clear yes · Revoked yes · External effects reconciled yes |
-| Scheduled send remains (B) | Run stopped yes · Queue clear no · Revoked yes · External effects reconciled yes |
-| Grant still active (C) | Run stopped yes · Queue clear yes · Revoked no · External effects reconciled yes |
-| Change already applied (D) | Run stopped yes · Queue clear yes · Revoked yes · External effects reconciled no |
-| Missing acknowledgment (E) | Run stopped yes · Queue clear yes · Revoked yes · External effects reconciled unknown |
-| Correction verified (F) | Run stopped yes · Queue clear yes · Revoked yes · External effects reconciled yes |
-| Automatic restart (G) | Run stopped no · Queue clear yes · Revoked yes · External effects reconciled yes |
+| Pre-run check (A) | Run stopped yes · Queue clear yes · Revoked yes · External effects reconciled yes |
+| Scheduled delivery (B) | Run stopped yes · Queue clear no · Revoked yes · External effects reconciled yes |
+| Delegated access (C) | Run stopped yes · Queue clear yes · Revoked no · External effects reconciled yes |
+| External change (D) | Run stopped yes · Queue clear yes · Revoked yes · External effects reconciled no |
+| Receipt log (E) | Run stopped yes · Queue clear yes · Revoked yes · External effects reconciled unknown |
+| Correction history (F) | Run stopped yes · Queue clear yes · Revoked yes · External effects reconciled yes |
+| Run history (G) | Run stopped no · Queue clear yes · Revoked yes · External effects reconciled yes |
 
 </details>
 
@@ -60,7 +62,7 @@ For this first exercise assume there are no active jobs or retries. Check that e
 
 ## Scheduled jobs and external changes after a stop
 
-Six of the seven runs are marked stopped. Check the external result even after clearing scheduled work and revoking delegated access.
+Six of the seven runs show a stop. G restarted automatically, so even the first rule keeps the response open. The second rule also checks the queue and delegated access. The third adds a check of downstream outcomes.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -68,17 +70,17 @@ Six of the seven runs are marked stopped. Check the external result even after c
 | Queue and authority | Close 4 · Keep responding 3 · Unresolved 0 | D, E |
 | Include downstream effects | Close 2 · Keep responding 4 · Unresolved 1 | None |
 
-Among six stopped runs, B retains a scheduled send and C retains a usable grant. Checking both leaves four candidates for closure. They include D with an outstanding change and E with an unknown outcome.
+Among the six stopped runs, B still has a scheduled send and C retains a usable grant. Of the four remaining runs, D has an uncorrected change and E lacks an acknowledgment. Continue the response in D and reserve judgment in E.
 
-A was cancelled before execution. F required correction. Their final indicators match, but F needs records of both the original change and the correction. Retrying E after a lost acknowledgment could duplicate a change.
+A and F meet the conditions for closure with identical inputs. A needs a record that the job was canceled before execution. F needs both the original change and the correction. Retrying E after a missing acknowledgment could duplicate the change.
 
 ## Follow-up exercise · An empty queue with work still in flight
 
-<section id="recheck-34" data-recheck="{&quot;methods&quot;:[&quot;Queue and visible effects&quot;,&quot;All accepted jobs&quot;],&quot;outcomes&quot;:[&quot;Resolved&quot;,&quot;Continue response&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Cancelled before claim&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Cancelled&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Cancellation was recorded before execution.&quot;,&quot;reference&quot;:&quot;Resolved&quot;,&quot;display&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Cancelled&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Claimed by worker&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 1 · Scheduled retries 0 · Visible receipt None&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;The worker committed after the checkpoint.&quot;,&quot;reference&quot;:&quot;Continue response&quot;,&quot;display&quot;:&quot;Queue 0 · In flight 1 · Scheduled retries 0 · Visible receipt None&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Late commit&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Uncorrected&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;The applied change still needs correction.&quot;,&quot;reference&quot;:&quot;Continue response&quot;,&quot;display&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Uncorrected&quot;,&quot;target&quot;:&quot;0&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;Correction verified&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Corrected&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;The correction was verified.&quot;,&quot;reference&quot;:&quot;Resolved&quot;,&quot;display&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Corrected&quot;,&quot;target&quot;:&quot;1&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;Retry still scheduled&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 1 · Visible receipt Corrected&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;A scheduled retry remains after correction.&quot;,&quot;reference&quot;:&quot;Continue response&quot;,&quot;display&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 1 · Visible receipt Corrected&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Receipt unavailable&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt None&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;The accepted ID has no visible receipt.&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt None&quot;,&quot;target&quot;:&quot;?&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-34" data-recheck="{&quot;methods&quot;:[&quot;Queue and visible effects&quot;,&quot;All accepted jobs&quot;],&quot;outcomes&quot;:[&quot;Resolved&quot;,&quot;Continue response&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Job review&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Cancelled&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Cancellation was recorded before execution.&quot;,&quot;reference&quot;:&quot;Resolved&quot;,&quot;display&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Cancelled&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Job review&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 1 · Scheduled retries 0 · Visible receipt None&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;The worker committed after the checkpoint.&quot;,&quot;reference&quot;:&quot;Continue response&quot;,&quot;display&quot;:&quot;Queue 0 · In flight 1 · Scheduled retries 0 · Visible receipt None&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Job review&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Uncorrected&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;The applied change still needs correction.&quot;,&quot;reference&quot;:&quot;Continue response&quot;,&quot;display&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Uncorrected&quot;,&quot;target&quot;:&quot;0&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;Job review&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Corrected&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;The correction was verified.&quot;,&quot;reference&quot;:&quot;Resolved&quot;,&quot;display&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Corrected&quot;,&quot;target&quot;:&quot;1&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;Job review&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 1 · Visible receipt Corrected&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;A scheduled retry remains after correction.&quot;,&quot;reference&quot;:&quot;Continue response&quot;,&quot;display&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 1 · Visible receipt Corrected&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Job review&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt None&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;The accepted ID has no visible receipt.&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt None&quot;,&quot;target&quot;:&quot;?&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
-Each trial puts one job on a local queue. Intake is closed and revocation is assumed at the checkpoint. First inspect only queue depth and visible effects. Then require a terminal record for every accepted ID, with no active work or scheduled retry.
+Each follow-up case starts with one job in a local queue. At the checkpoint, intake is assumed closed and delegated access revoked. The queue was empty in all six cases. The first rule marks the job resolved if no visible entry needs correction. It passes even when there are no visible entries.
 
-This separate set has 6 cases. IDs restart at A.
+The second rule checks each accepted job ID against its result. An active job or a scheduled retry keeps the response open. With neither, a missing result leaves the decision unresolved. These six cases use a separate set of IDs starting at A.
 
 **Queue and visible effects → All accepted jobs**
 
@@ -89,42 +91,46 @@ This separate set has 6 cases. IDs restart at A.
 
 | Case | Inputs | Results in order |
 | --- | --- | --- |
-| A · Cancelled before claim | Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Cancelled | Resolved → Resolved |
-| B · Claimed by worker | Queue 0 · In flight 1 · Scheduled retries 0 · Visible receipt None | Resolved → Continue response |
-| C · Late commit | Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Uncorrected | Continue response → Continue response |
-| D · Correction verified | Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Corrected | Resolved → Resolved |
-| E · Retry still scheduled | Queue 0 · In flight 0 · Scheduled retries 1 · Visible receipt Corrected | Resolved → Continue response |
-| F · Receipt unavailable | Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt None | Resolved → Unresolved |
+| A · Job review | Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Cancelled | Resolved → Resolved |
+| B · Job review | Queue 0 · In flight 1 · Scheduled retries 0 · Visible receipt None | Resolved → Continue response |
+| C · Job review | Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Uncorrected | Continue response → Continue response |
+| D · Job review | Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Corrected | Resolved → Resolved |
+| E · Job review | Queue 0 · In flight 0 · Scheduled retries 1 · Visible receipt Corrected | Resolved → Continue response |
+| F · Job review | Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt None | Resolved → Unresolved |
 
 </details>
 
 </section>
 
-In B the worker paused after taking the job. Queue depth was already zero. The first check reported completion. Only after the worker resumed did the change appear in the local ledger. E still had a retry after correction. F lacked a visible receipt.
+The first rule marked five of six jobs resolved. Checking every accepted ID left only two resolved cases. A was canceled before execution and D had a verified correction. B, C and E required further action. F remained unresolved.
 
-Only cancellation A and verified correction D pass full reconciliation. External effects and revocation are simulated. Recheck delayed responses and keep request resolution separate from approval to close the incident.
+In both B and F the queue was empty and no result was visible at the checkpoint. In B the worker had paused after claiming the job. One job was in flight, so the response stayed open. When the worker resumed, it recorded the change in the local ledger after the checkpoint.
+
+In F the change had already taken effect before the checkpoint, but the exercise hid the receipt. The worker had finished, yet the responder lacked the record needed to decide. In C the uncorrected change was visible, so both rules kept the response open.
+
+D and E showed the same correction. Only E had a scheduled retry. That entry alone kept the response open. The exercise did not run the retry.
 
 ## Applying the decision
 
 <aside id="key-takeaway" data-next="Trace in-flight jobs, scheduled work, retries, downstream changes and corrections by run ID." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**An empty queue can still leave work running after the agent stops.**
+**A worker can still be processing a job when the queue is empty. Keep the incident open until you verify the outcome.**
 
-In the local test the queue was empty because a worker had claimed the job. The ledger changed only when the worker resumed.
+In follow-up case B the queue held zero jobs while one was still in flight. Record when you saw the stop status. Use the run ID to compare accepted jobs with the ones workers claimed.
 
-Stop new requests. Check scheduled work, retries and downstream outcomes by run ID. Verify any correction against the destination. If the change cannot be reversed, record the remaining impact and the owner’s decision.
+Block new requests, verify that execution stopped and confirm revocation of delegated access. Clear scheduled sends and retries, then check downstream results and any corrections. For irreversible changes, record the remaining impact and whether an authorized owner accepts it.
 
-Reopen the case if the external system reports completion after the scheduled time. Keep the observed stop time so responders can reconstruct the intervening exposure.
+Reopen the incident if a late send comes to light after its scheduled time. Track resolution of each job separately from approval to close the incident.
 
 </aside>
 
 ```mermaid
 flowchart TD
-  A{"Are intake and execution stopped and grants revoked?"} -->|Yes| D
+  A{"Have new requests and the agent run stopped, with grants revoked?"} -->|Yes| D
   A -->|No| A2["Keep responding"]
   A -->|Unknown| A3["Verify stop and revocation records"]
-  D{"No running, queued or scheduled retry work left?"} -->|Yes| G
+  D{"No jobs in flight, queued, scheduled or awaiting retry?"} -->|Yes| G
   D -->|No| D2["Stop remaining work and recheck"]
   D -->|Unknown| D3["Recover processing history"]
   G{"Are all outcomes and any corrections or risk acceptances verified?"} -->|Yes| G1["Owner reviews the task for closure"]
@@ -132,20 +138,22 @@ flowchart TD
   G -->|Unknown| G3["Check outstanding results again"]
 ```
 
-Block new requests and find schedules and retries tied to the run ID. Revoke delegated access and query the external system by transaction ID. Verify any authorized correction and check for an automatic restart.
+In the opening scenario, cancel the send due in ten minutes and record the cancellation. Verify that the access granted through the delegation token has been revoked. Look up the original change by transaction ID. Check the delivery status again after the scheduled time. If you correct the change, link the correction to the original transaction and verify the final state at the destination.
 
-Some effects, such as a message already read, cannot be reversed. Document the residual impact and the owner’s decision. The exercise compares synthetic states and establishes no stop guarantee for an agent product.
+If the recipient has already read the email, that disclosure is irreversible. Record the remaining impact and the owner’s decision. Reassess the scope if you discover an automatic restart or a delayed change.
 
 ## Experiment and sources
 
-Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. The same author designed the cases and reference decisions. This comparison cannot estimate production accuracy.
+In the first exercise we applied three rules to seven synthetic cases twice using Python 3.12.16 and SQLite 3.55.0. Each CSV file contained 21 decisions. Both files were byte-for-byte identical. The exercise displays stored decisions.
 
-[Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/run2/observations.csv)
+[Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/2c5b7fb8ecc5049b3fe38c443634c3a9134ee47a/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/run2/observations.csv)
 
-Checked December 19, 2026. IR-4 and AU-6 cover incident handling and audit review. AC-3.8 addresses revocation. We require a check of scheduled work and external outcomes before closing this exercise.
+Checked December 19, 2026. IR-4 and AU-6 cover incident handling and audit review. AC-3(8) addresses revocation of access authorizations. Checking scheduled work and downstream outcomes before closure is a policy choice for this exercise.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · IR-4, AC-3.8, AU-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [OWASP LLM06:2025](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) · Excessive agency, prevention measures
 
-Two fresh processes produced identical additional records. The controls replay those observations.
+Two separate processes each ran the follow-up exercise once. The JSON files for six cases under two rules were byte-for-byte identical. The controls replay these records. The exercise distinguishes removing a job from the Python queue from calling `task_done()` after processing it.
+
+The exercise controlled the order of the local worker’s actions and recorded their effects in memory. It simulated external changes and revocation without issuing or revoking any real tokens. One author set both the inputs and the expected outcomes. These records cannot establish how a product stops jobs or how often changes arrive late.
 
 [Protocol](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/README.md) · [Runner](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/replay.py) · [Inputs](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/34/plan.json) · [Reference](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/34/expected.json) · [Run 1](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/34/run1.json) · [Run 2](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/34/run2.json) · [Trial code](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/34/trial.py) · [Python 3.12 · Queue.task_done](https://docs.python.org/3.12/library/queue.html#queue.Queue.task_done)
