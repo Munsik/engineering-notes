@@ -36,6 +36,12 @@ async function exercise(browser,width,lang) {
       for(const [k,r] of Object.entries(raw)){
         await picker.selectOption(k);
         const data=conf.rows[k];
+        if(n==='36'){
+          const parts=data.display.split(' · ');
+          const caption=k+' · '+parts[0]+' · '+parts.at(-1);
+          assert.equal(await picker.locator('option:checked').textContent(),caption);
+          assert.equal(await box.locator('tbody tr').nth(Object.keys(raw).indexOf(k)).locator('td').first().textContent(),caption);
+        }
         assert.equal((await box.locator('.rc-input span').allInnerTexts()).join(' · '), data.display);
         assert.equal(data.before,fmt(r.before));
         assert.equal(data.after,fmt(r.after));

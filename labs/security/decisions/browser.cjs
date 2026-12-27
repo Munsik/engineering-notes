@@ -68,21 +68,90 @@ const caseLabels={
       "변경 작업",
       "Change request"
     ]
+  ],
+  "32": [
+    [
+      "최초 승인",
+      "Initial approval"
+    ],
+    [
+      "전날 기록 점검",
+      "Prior-day records"
+    ],
+    [
+      "야간 반출 점검",
+      "Overnight export review"
+    ],
+    [
+      "기한 점검",
+      "Expiry review"
+    ],
+    [
+      "세 번째 연장",
+      "Third renewal"
+    ],
+    [
+      "연장 사유 점검",
+      "Renewal review"
+    ],
+    [
+      "반출 범위 점검",
+      "Scope review"
+    ],
+    [
+      "복구 후 점검",
+      "After recovery"
+    ]
+  ],
+  "36": [
+    [
+      "4월 정기 운영",
+      "April operations"
+    ],
+    [
+      "5월 배포",
+      "May deployment"
+    ],
+    [
+      "5월 복구 뒤",
+      "After recovery in May"
+    ],
+    [
+      "6월 초 거래",
+      "Early June transactions"
+    ],
+    [
+      "6월 대체 절차",
+      "June fallback"
+    ],
+    [
+      "6월 말 재시도",
+      "Late June retry"
+    ]
   ]
 };
 function evidence(plan,key,en){
   const values=plan.inputs[key];
-  const columns=plan.columns[+en];
+  const columns=[...plan.columns[+en]];
+  if(String(plan.sequence)==='32' && !en) columns[2]='다음 날 원장 대조 확인';
+  if(String(plan.sequence)==='36'){
+    if(en) columns[3]='Decision matches outcome';
+    else columns.splice(0,4,'분기 말 규칙 활성화','당시 통제 유효','전체 거래 확인','판정과 처리 일치');
+  }
   assert.equal(values.length,columns.length);
   return columns.map((name,i)=>{
     const value=values[i];
     const field=plan.fields[i];
+    if(field==='reviewed' && values[plan.fields.indexOf('renewals')]===0){
+      assert.equal(value,null);
+      return en?'Review not applicable':'연장 검토 해당 없음';
+    }
     if(value===null)return name+(en?' unknown':' 미확인');
     if(field==='violation'){
       assert([0,1].includes(value));
       return en?(value?'Violation tests':'Normal controls'):(value?'위반 시험':'정상 대조군');
     }
-    if(['tests','alerts','confirmed'].includes(field)){
+    if(['tests','alerts','confirmed','days','renewals'].includes(field)){
       assert(Number.isInteger(value)&&value>=0);
       return name+' '+value;
     }
