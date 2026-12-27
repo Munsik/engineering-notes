@@ -17,9 +17,10 @@ sidebar:
 :::
 
 :::note[기준]
-- 티어 비교는 Elasticsearch 9.5.5에서, 닫힌 인덱스의 검색 범위는 9.6.0에서 확인했습니다. 2026년 12월 22일에 보존 기간을, 25일에 전환 조건과 구독 등급을 공식 문서에서 다시 확인했습니다.
+- 2026년 12월 22일에는 보존 기간을, 25일에는 전환 조건과 구독 등급을 확인했습니다. 27일에는 Elasticsearch 9.5.5와 9.6.0에서 검색 범위와 복원 후 쓰기를 확인했습니다. 닫힌 장부 사례는 9.6.0에서만 시험했습니다.
 - [검색 가능한 스냅샷](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots)은 [자체 관리형](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted(ECH)](https://www.elastic.co/subscriptions/cloud) 모두 Enterprise 등급이 필요합니다. 이전할 배포의 구독 등급을 먼저 확인하세요. Serverless에서는 이 글의 티어 전환 절차를 적용할 수 없습니다.
-- 실측은 로컬 Elasticsearch 9.5.5 단일 노드(JVM heap 1GB, shared cache 1GB)에서 trial 라이선스로 했습니다. 이 환경은 README 기록이며 버전 응답은 결과에 저장하지 않았습니다. snapshot repository는 같은 디스크의 `fs` 타입입니다. S3 repository에서의 첫 조회는 Elastic Cloud Hosted 9.5.5에서 따로 쟀습니다(아래 "S3 repository에서 첫 조회"). 실험 코드와 결과는 [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention)에 있습니다.
+- [이전 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention)의 README에 따르면 로컬은 Elasticsearch 9.5.5 Trial 단일 노드(힙 1GB, 공유 캐시 1GB)와 같은 디스크의 `fs` 저장소를 썼습니다. 버전 응답은 남아 있지 않습니다. S3 첫 조회는 ECH 9.5.5에서 별도로 쟀습니다.
+- [추가 실험의 계획과 응답 기록](https://github.com/Munsik/engineering-notes/tree/ed10811f664e73fa8008bfc004dc72a549298267/labs/data/tiers-and-retention/confirm151)에는 버전별로 두 회차가 있습니다. 매번 새 로컬 단일 노드에서 Trial, CPU 1개, 메모리 3GiB, 힙과 공유 캐시 각 1GiB, `fs` 저장소를 썼습니다. 모든 티어 역할을 한 노드에 두었습니다. 실제 탐지 룰이나 S3 지연은 측정하지 않았습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -102,8 +103,10 @@ Elastic Stack 9.5부터는 data stream lifecycle의 frozen 전환이 정식 지�
 | fully mounted | 110MB | `data_cold,data_warm,data_hot` | 0.5초 |
 | partially mounted | 0MB | `data_frozen` | 0.3초 |
 
-[생성 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/setup.jsonl)에서 스냅샷 생성은 3.2초였습니다. 스냅샷 생성 시간과 표의 마운트 시간은 모두 로컬 `fs` 저장소에서 한 번씩 측정한 결과입니다. 표의 마운트 시간에는 이후 첫 조회 시간이 들어 있지 않습니다.
-부분 마운트 인덱스의 `store.size`는 MB 단위로 0이었습니다. 이 열에는 노드의 공유 캐시 크기가 나타나지 않습니다. 노드에서 실제로 쓴 디스크와 캐시 할당량을 따로 확인하세요.
+[이전 실험의 생성 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/setup.jsonl)에서 스냅샷 생성은 3.2초였습니다. 로컬 `fs` 저장소에서 생성과 각 마운트를 한 번씩 쟀습니다. 마운트 시간은 green을 확인할 때까지이며 첫 조회는 그 뒤에 했습니다.
+부분 마운트의 `store.size`가 MB 단위로 0이어도 노드의 공유 캐시와 전체 디스크 사용량은 따로 확인해야 합니다.
+
+추가 실험에서는 첫 대조 검색 전에 같은 문서 f1과 f2를 담은 세 인덱스의 기본 샤드 크기를 비교했습니다. 원본·전체 마운트·부분 마운트 순으로 9.5.5에서는 5,641·5,641·0바이트, 9.6.0에서는 5,894·5,894·0바이트였습니다. 같은 버전의 두 회차 간 차이는 모두 0바이트였습니다. 공유 캐시는 별도로 1GiB씩 잡혀 있었습니다. 두 건으로 운영 용량을 추산할 수 없습니다.
 
 ### 첫 조회와 반복 조회
 
@@ -115,7 +118,7 @@ Elastic Stack 9.5부터는 data stream lifecycle의 frozen 전환이 정식 지�
 | `service.name` term 건수 | 5 / 17 | 4 / 8 | 6 / 11 | 4 / 10 | 103 / 115 | 6 / 9 |
 | ERROR 100건, 시간순 정렬 fetch | 241 / 341 | 102 / 113 | 135 / 156 | 117 / 119 | 1,885 / 1,869 | 104 / 100 |
 
-결과 원본은 [`results/latency.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency.jsonl)에 있습니다.
+이전 로컬 실험의 [요청별 요약](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency.jsonl)에는 반복 조회 열 번의 개별 시간이 없습니다.
 
 - 재시작 후 일반 index의 첫 범위 집계도 157ms에서 408ms로 늘었습니다. 이 비교만으로는 재시작 영향에서 캐시 효과만 분리할 수 없습니다.
 - 부분 마운트에서 100건을 처음 가져오는 데 1,885 / 1,869ms, 반복 중앙값은 104 / 100ms였습니다.
@@ -155,7 +158,9 @@ ILM poll 주기를 5초로, 정책을 "10만 건에서 rollover, 20초 뒤 froze
 | 74 | `partial-.ds-ilm-lab-...-000001` | frozen / complete |
 
 경과 시간은 12만 건의 입력을 시작하기 직전부터 잰 값입니다. 각 단계를 처음 확인한 시각을 초 단위로 반올림했습니다. 2초 간격의 조회 사이에 단계가 끝날 수도 있습니다. 한 번 실행한 기록이라 단계별 시간의 편차는 알 수 없습니다. 이 기록에는 복제 단계가 보이지 않습니다.
-data stream의 backing index 목록에서 원본이 `partial-` 접두사 index로 바뀌었고, snapshot 이름은 `<날짜>-<index 이름>-<정책 이름>-<임의 문자열>` 형식이었습니다. 결과 원본은 [`results/ilm.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/ilm.jsonl)에 있습니다.
+[이전 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/ilm.jsonl)의 데이터 스트림에서 원래 배킹 인덱스가 `partial-`로 시작하는 인덱스로 바뀌었습니다. 스냅샷 이름은 `<날짜>-<인덱스 이름>-<정책 이름>-<임의 문자열>` 형식이었습니다.
+
+추가 실험은 문서 두 건에서 롤오버하도록 설정했습니다. 확인 주기 5초와 롤오버 후 최소 연령 20초는 유지했습니다. 매번 새 쓰기 인덱스가 생겼고, 교체된 부분 마운트에서 i1과 i2를 모두 읽었습니다. 첫 문서 생성 요청부터 frozen 완료와 교체를 확인할 때까지 9.5.5에서 40.454초와 46.591초, 9.6.0에서 46.549초와 46.512초가 걸렸습니다. 약 2초 간격으로 관찰했고 입력 건수도 달라, 위 74초와 속도를 비교할 수 없습니다.
 
 ### regular index로 되돌리기
 
@@ -178,8 +183,13 @@ POST _snapshot/lab-repo/snap-1/_restore?wait_for_completion=true
 }
 ```
 
-`indices`에는 mount된 index 이름이 아니라 `index.store.snapshot.index_name` 값을 넣습니다. ILM이 clone 위에서 force merge했다면 `fm-clone-*` 같은 중간 이름이 들어 있습니다.
-[일반 index로 복원한 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/restore.jsonl)에도 100만 건, 110MB를 복원하는 데 3.2초가 걸렸습니다. 생성과 복원은 별도로 잰 값이며 한 번씩 같았다고 해서 두 작업의 소요 시간이 같다고 볼 수는 없습니다. 복원 중에는 두 index가 공존하므로 대상 티어에 전체 크기만큼 여유 공간을 확보하세요. 일반 index의 문서 수와 조회를 확인하고 마운트한 index를 제거한 뒤에 원본 스냅샷의 다른 사용처와 보관 정책을 확인하세요.
+마운트한 인덱스의 설정에서 저장소와 스냅샷 이름을 읽고, `indices`에는 `index.store.snapshot.index_name` 값을 그대로 쓰세요. ILM이 복제한 인덱스에서 강제 병합했다면 `fm-clone-*` 같은 중간 이름이 들어 있을 수 있습니다.
+
+[이전 복원 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/restore.jsonl)에서도 100만 건(110MB)을 복원하는 데 3.2초가 걸렸습니다. 생성과 복원을 한 번씩 따로 잰 값이 우연히 같았습니다. 복원 후 쓰기 결과는 없습니다.
+
+**수정이 목적이라면 복원한 일반 인덱스에 쓸 수 있을까요?** 위 예제는 [복원에서 제외할 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-restore)에 `index.lifecycle.name`만 지정합니다. 추가 실험에서는 스냅샷을 만들기 전에 원본의 [쓰기 차단](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-block)(`index.blocks.write=true`)을 켰습니다. 두 버전 모두 두 차례씩 복원했는데, 매번 새 일반 인덱스에 차단이 남았습니다. green 상태에서 f1과 f2를 읽었지만 r1 생성은 HTTP 403(`cluster_block_exception`)으로 거절됐습니다. 실험용 일반 인덱스에서만 차단을 풀고 같은 요청을 보내자 HTTP 201이 왔고, r1은 그곳에만 생겼습니다.
+
+운영에서는 차단 사유와 변경 권한부터 확인하세요. 두 인덱스가 공존할 동안 대상 티어에 전체 크기만큼 여유 공간이 필요합니다. 새 인덱스의 문서와 조회 결과, 필요한 경우 쓰기까지 확인하고 소비자를 전환하세요. 마운트를 제거하기 전에는 사용처를 확인하고, 원본 스냅샷은 모든 마운트를 제거하고 다른 사용처와 보관 정책을 확인할 때까지 보존하세요.
 
 ## Frozen 데이터를 조회하는 query와 rule
 
@@ -216,7 +226,7 @@ POST _query
 
 #### frozen shard를 쓸 수 없을 때
 
-frozen node가 재시작하거나 빠지면 그 node의 partially mounted shard를 쓸 수 없습니다. ECH 9.5.5 lab(frozen node 1대)에서 이 상태를 한 번 만들어 비교했습니다. node를 실제로 재시작하는 대신, partially mounted index에 frozen node를 제외하는 allocation 설정을 넣고 close, open해서 shard를 할당되지 않은 상태로 두었습니다. 대상은 위 S3 실험의 일반 인덱스와 전체·부분 마운트 인덱스입니다. 입력 코드의 기본값은 100만 건입니다. 당시 세 인덱스의 전체 문서 수를 확인할 기록은 없습니다.
+이전 ECH 9.5.5 실험에서 frozen 노드는 한 대였습니다. 부분 마운트의 할당 대상에서 이 노드를 제외하고 인덱스를 닫았다가 열어 샤드를 미할당 상태로 두었습니다. 노드는 계속 가동했습니다. 위 S3 실험의 일반 인덱스와 전체·부분 마운트를 대상으로 한 번 비교했습니다. 적재 코드의 기본값은 100만 건이지만 당시 각 인덱스의 전체 건수는 확인할 수 없습니다.
 
 | 요청 | 결과 |
 | --- | --- |
@@ -226,7 +236,25 @@ frozen node가 재시작하거나 빠지면 그 node의 partially mounted shard�
 | ES\|QL, `filter` 없음 | `is_partial: true` |
 | ES\|QL, `data_frozen` 제외 필터 | `is_partial: false` |
 
-[ECH 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl)의 마지막 행에는 HTTP 상태와 누락 건수, 코드가 조회한 샤드 상태가 없습니다. 일부 결과를 허용하면 응답이 와도 필요한 샤드가 빠질 수 있습니다. 감사 대상에 frozen이 포함된다면 필터로 빼지 마세요. [검색 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)의 `allow_partial_search_results=false`와 [ES|QL API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query)의 `allow_partial_results=false`를 구분하세요. 위 실험에서 부분 결과를 금지한 요청은 Query DSL뿐입니다. 샤드를 복구한 뒤 같은 기간을 다시 조회해 필수 인덱스와 결과를 대조하세요.
+[ECH 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl)의 마지막 행에는 HTTP 상태와 누락 건수, 샤드 상태가 없습니다. 이때 부분 결과를 금지한 요청은 Query DSL뿐이었습니다. 복구 후 조회 기록도 없습니다.
+
+**세 장부의 네 건이 모두 필요합니다. 재시도하거나 frozen을 제외하면 어떤 문서가 돌아올까요?**
+
+[추가 로컬 실험](https://github.com/Munsik/engineering-notes/tree/ed10811f664e73fa8008bfc004dc72a549298267/labs/data/tiers-and-retention/confirm151)에서는 2026년 11월(UTC)의 합성 문서만 넣었습니다. 일반 인덱스 `tier151-hot`에 h1, 전체 마운트 `tier151-full`에 c1, 부분 마운트 `tier151-part`에 f1과 f2가 있습니다. 저장 크기를 잴 때 쓴 전체 마운트 대조군 `tier151-control`은 검색 대상에서 뺐습니다. 세 장부의 이름을 직접 지정하고 날짜 필터 없이 최대 20건을 조회했습니다.
+
+각 장부에 기본 샤드 하나를 두고 복제본은 두지 않았습니다. 부분 마운트에서만 유일한 노드를 할당 대상에서 제외하고 인덱스를 닫았다가 열었습니다. 해당 기본 샤드만 미할당인 상태에서 같은 요청을 한 번 더 보냈습니다. 그 뒤 할당 제외를 해제하고 green을 확인한 다음 다시 조회했습니다. 각 요청 묶음 전후에 샤드 상태를 확인했습니다.
+
+[검색 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)는 `allow_partial_search_results`, [ES|QL API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query)는 `allow_partial_results`를 썼습니다. 전체 대상에 부분 결과를 허용한 요청에서 옵션을 `false`로 바꾸거나, 허용한 채 `data_frozen`을 제외했습니다. 두 API 모두 아래와 같았습니다.
+
+| 요청 | 정상 | 미할당 | 복구 전 재시도 | 복구 후 |
+| --- | --- | --- | --- | --- |
+| 전체 대상, 부분 허용 | 4건 | 2건, 부분 응답 | 2건, 부분 응답 | 4건 |
+| 전체 대상, 부분 금지 | 4건 | HTTP 503 | HTTP 503 | 4건 |
+| frozen 제외, 부분 허용 | 2건 | 2건 | 2건 | 2건 |
+
+건수가 적힌 칸은 모두 HTTP 200입니다. 2건이면 h1과 c1만 남았습니다. 부분 응답에서 검색 API는 `_shards.failed: 1`, ES|QL은 `is_partial: true`를 반환했습니다. frozen을 제외한 요청은 실패한 샤드가 0개이고 건너뛴 샤드가 1개였으며, ES|QL에서는 `is_partial: false`였습니다. HTTP 503일 때는 두 API 모두 결과가 없었습니다.
+
+9.5.5와 9.6.0에서 각각 두 회차에 걸쳐 48건씩 요청했습니다(4개 상태 × 3개 조건 × 2개 API × 2회). 버전별로 frozen을 제외한 16건 모두 f1과 f2가 빠졌습니다. 재시도는 같은 미할당 상태의 관찰입니다. 복구 후 필터 없이 네 건의 `_index`, `_id`, `entry`가 사전 목록과 한 번씩 일치했습니다. 검색 범위는 확인됐습니다. 룰의 완료 시각은 실행 이력에서 따로 확인해야 합니다.
 
 ### 탐지 rule
 
@@ -241,7 +269,7 @@ Elastic Security는 cold, frozen 데이터를 rule 실행에서 빼는 방법을
 - [Searchable snapshot](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots)은 기본적으로 replica가 없습니다. shard가 빠지면 룰 실행이 일부 실패할 수 있고, 업그레이드 도중이나 이후에도 같은 일이 생길 수 있습니다. shard가 정상으로 돌아오면 영향받은 시간대의 룰을 수동으로 다시 실행하세요. 그 전에 룰 실행 기록과 실패한 shard로 누락 구간을 확인하세요.
 - indicator match와 event correlation rule은 필터를 적용해도 대상 샤드를 읽을 수 없으면 실패할 수 있습니다. hot으로 대상을 좁히기 전에 필요한 이벤트가 모두 포함되는지 확인하세요.
 
-frozen shard를 쓸 수 없을 때 넓은 pattern 검색과 tier 제외 검색이 어떻게 다른지는 위 ["frozen shard를 쓸 수 없을 때"](#frozen-shard를-쓸-수-없을-때)에 적었습니다.
+부분 결과를 금지했을 때와 조회 대상을 줄였을 때의 차이는 [frozen 샤드 미할당 실험](#frozen-shard를-쓸-수-없을-때)에서 확인하세요.
 
 ## Snapshot repository 운영 규칙
 
@@ -278,7 +306,7 @@ Elasticsearch에 내장된 기능이 아니라 별도로 돌리는 Python 도구
 
 ## 성공한 검색에서 빠진 장부
 
-감사에 필요한 문서는 `ledger-old`의 a와 `ledger-new`의 b입니다. 이전을 승인하기 전에 한쪽이 닫혀도 누락을 알아챌 수 있을지 예상해 보세요.
+감사에 필요한 문서는 `ledger-old`의 a와 `ledger-new`의 b입니다. 이전 장부를 닫으면 검색이 실패할지, 어떤 문서가 나올지 먼저 예상해 보세요.
 
 [격리 실험](https://github.com/Munsik/engineering-notes/tree/fb3b79906c12560bd44ba22a1a14af49544f25f7/labs/editorial-103/search-scope)에서는 자체 관리형 Elasticsearch 9.6.0 Basic에 일반 인덱스 두 개를 만들었습니다. [Search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)로 `ledger-*`를 검색할 때 `allow_no_indices=false`와 `allow_partial_search_results=false`를 지정했습니다. 와일드카드는 기본적으로 열린 인덱스로 확장되므로 새 장부 하나만 열려 있어도 검색 대상이 생깁니다.
 
@@ -295,9 +323,11 @@ Elasticsearch에 내장된 기능이 아니라 별도로 돌리는 Python 도구
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**룰의 첫 실행이 기한을 넘기거나 필수 장부가 하나라도 빠지면 frozen 이전을 보류하세요. 반복 조회가 빨라도 결정은 같습니다.**
+**룰의 첫 실행이 기한을 넘기거나 필수 장부가 하나라도 빠지면 frozen 이전을 보류하세요.** 반복 조회가 빨라도 결정은 같습니다.
 
-Hosted 9.5.5에서 부분 마운트한 인덱스의 첫 100건 조회에 걸린 서버 처리 시간은 1,832ms와 1,789ms였습니다. 반복 조회 중앙값은 각각 64.5ms와 53ms였습니다. 이 수치로는 룰이 언제 끝났는지 알 수 없습니다. 운영자는 캐시가 비어 있을 때 룰 실행 이력에서 완료 시각을 확인하고, 감사 목록과 실제 조회한 장부를 대조하세요. 장부가 빠졌다면 해당 구간을 복구하세요. 첫 실행이 늦었다면 현재 티어를 유지하세요. 첫 실행이 모든 필수 장부를 조회하고 기한 안에 끝났다는 기록이 있어야 이전을 다시 검토할 수 있습니다.
+9.5.5와 9.6.0의 로컬 실험에서 frozen을 제외한 ES|QL 검색은 매번 `is_partial: false`였지만 필수 네 건 중 두 건만 찾았습니다. 샤드가 정상일 때도 같았습니다.
+
+운영자는 먼저 감사 목록과 실제 조회한 장부를 `_index`와 `_id`로 대조하세요. 누락이 있으면 검색 범위나 샤드 문제를 해결하고 해당 구간의 룰을 다시 실행하세요. 조회 내역과 룰 실행 이력에서 필요한 데이터가 캐시에 없던 첫 실행을 확인하세요. 모든 필수 장부를 읽고 기한 안에 끝났다는 기록이 있어야 이전을 다시 검토할 수 있습니다.
 
 </aside>
 
@@ -310,17 +340,19 @@ flowchart TD
     C -- 아니오 --> D{"조회가 몇 초 걸려도 되나?<br/>(조사, 감사, 헌팅)"}
     D -- 아니오 --> COLD["cold (fully mounted)"]
     D -- 예 --> E{"드물게 조회하고<br/>복원까지 기다릴 수 있나?"}
-    E -- 아니오 --> FROZEN["frozen (partially mounted)"]
+    E -- 아니오 --> G{"캐시가 비어도 모든 필수 기록을 읽고<br/>첫 실행이 기한 안에 끝났나?"}
+    G -- 예 --> FROZEN["frozen 검토<br/>(부분 마운트)"]
+    G -- 아니오 또는 미확인 --> HOLD["현재 티어 유지"]
     E -- 예 --> ARC["snapshot만 보관<br/>(delete_searchable_snapshot: false)"]
 ```
 
 | 상황 | 권장 |
 | --- | --- |
-| 일반 로그, 1년 보관 | 조회 기한을 충족하는지 확인한 뒤 hot에서 frozen으로 넘길 시점을 정한다 |
+| 일반 로그, 1년 보관 | 필수 기록을 모두 읽고도 첫 실행이 기한을 지키는지 확인한 뒤 frozen 전환 시점을 정한다 |
 | 보안 로그 | hot과 warm을 합쳐 최소 24시간을 확보하고 룰 조회 범위와 지연을 반영한다 |
 | frozen node sizing | 자주 읽는 데이터가 공유 캐시에 들어가는지 계산하고, 캐시 밖의 데이터를 읽을 때도 조회 기한을 지키는지 확인한다 |
 | hot에서 frozen으로 넘길 때 | 전환 전 force merge를 실행하는 노드의 여유 공간과 동시 작업 수를 확인한다 |
-| frozen 데이터를 고쳐야 할 때 | 원래 snapshot에서 새 regular index로 복원한다. 복원할 tier에 전체 크기만큼 디스크를 확보한다 |
+| frozen 데이터를 고쳐야 할 때 | 전체 크기만큼 공간을 확보하고 원본 스냅샷에서 새 일반 인덱스로 복원한다. 쓰기 차단과 실제 쓰기 결과를 확인한다 |
 | repository 운영 | repository마다 쓰기 클러스터는 한 곳. 다른 클러스터는 read-only. mount된 snapshot은 지우지 않는다 |
 
 ## 참고 문서

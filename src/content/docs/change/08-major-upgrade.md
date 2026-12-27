@@ -14,8 +14,8 @@ sidebar:
 
 :::note[기준]
 - 자체 관리형 Elasticsearch 8.19.x에서 9.5.x 또는 9.6.0으로 올릴 때의 복구 계획입니다. 2026년 12월 21일에 지원 경로와 snapshot 복원 조건을, 12월 26일에 알려진 문제를 다시 확인했습니다.
-- [2026년 11월 30일 점검 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md)에 따르면 Elastic Cloud Hosted 9.5.5에서는 [점검 명령](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console) 중 snapshot 범위를 실습용 data stream과 feature state로 제한했습니다. 공용 Kibana의 저장 객체를 덮어쓰는 복원 요청은 실행하지 않았습니다. 개별 응답 원본은 확인하지 못했습니다.
-- Hosted 9.6.0의 [tokenizer 점검](#9x에서-알려진-문제)과 별개로, 로컬 단일 노드에서는 8.19.10에서 복원한 뒤 9.6.0으로 올리는 과정을 두 차례 실행했습니다. 업그레이드 후 새로 받은 주문의 복구는 시험하지 않았습니다.
+- [2026년 11월 30일 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md)에 따르면 Elastic Cloud Hosted 9.5.5에서는 [점검 예시](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console)의 백업 범위를 실습용 데이터 스트림과 기능 상태로 좁혔습니다. 공용 Kibana를 덮어쓸 수 있어 복원은 생략했습니다. 개별 응답은 남아 있지 않습니다.
+- [분석기 점검](#9x에서-알려진-문제)과 별개로 로컬에서 8.19.10의 스냅샷을 같은 버전으로 복원한 뒤 9.6.0으로 올리는 과정을 두 번 시험했습니다. 전환 뒤 들어온 주문을 이전 버전에서 복구하는 과정은 시험하지 않았습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -59,7 +59,7 @@ Kafka를 쓴다면 snapshot을 시작하기 전에 [파티션별 재생 위치�
 
 ## 업그레이드 전용 snapshot
 
-업그레이드 직전 스냅샷이 롤백 기한보다 먼저 만료된다면 장애 시점에 복원할 사본이 없을 수 있습니다. 변경 담당자는 스냅샷 이름과 완료 상태, 필요한 기능 상태의 포함 여부, 보관 만료 시각을 작업 계획과 대조하세요.
+변경 담당자는 스냅샷 이름과 완료 상태, 필요한 기능 상태, 보관 만료 시각을 변경 계획과 대조하세요. 복구 기한보다 먼저 스냅샷이 만료되면 장애가 났을 때 쓸 사본이 없을 수 있습니다.
 
 [SLM 보관 규칙](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/create-snapshots)과 별도로 수동 snapshot을 만드는 예시입니다. 아래 세 기능만 지정했으므로 필요한 다른 기능이 있으면 목록에 추가하세요. 예시 이름의 버전 조합은 업그레이드 경로를 보증하지 않습니다.
 
@@ -77,9 +77,25 @@ PUT _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7?wait_for_completion=false
 GET _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7?filter_path=snapshots.state,snapshots.indices,snapshots.data_streams,snapshots.feature_states,snapshots.shards,snapshots.failures
 ```
 
-[`wait_for_completion=false`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-create)로 받는 첫 응답은 요청을 접수했다는 뜻입니다. [snapshot 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-get)에서 `SUCCESS`를 확인하고 필요한 index, data stream, feature state가 모두 있는지 목록과 대조하세요. `PARTIAL`이거나 필요한 항목이 빠졌다면 작업을 시작하지 마세요. 정리 스크립트에서도 복구 기한까지 이 snapshot을 제외하세요.
+[`wait_for_completion=false`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-create)일 때 첫 응답의 `accepted: true`는 요청을 접수했다는 뜻입니다. [스냅샷 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-get)에서 `SUCCESS`를 확인하고 필요한 인덱스, 데이터 스트림과 기능 상태가 모두 있는지 대조하세요. `PARTIAL`이거나 필수 항목이 빠졌다면 업그레이드를 보류하세요. 복구 기한까지 정리 스크립트의 삭제 대상에서도 제외하세요.
 
 리허설에서 운영 클러스터가 스냅샷 저장소에 계속 쓸 수 있다면 복구 클러스터에는 그 저장소를 [읽기 전용으로 등록](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot)하세요. 두 클러스터가 동시에 쓰면 저장소가 손상될 수 있습니다. 등록 후 복구 클러스터에서 업그레이드 전 스냅샷이 보이는지 확인하세요.
+
+**스냅샷 여덟 개가 모두 성공했는데 네 개에는 필수 데이터가 빠져 있었습니다.**
+
+[12월 27일 격리 시험](https://github.com/Munsik/engineering-notes/tree/ed10811f664e73fa8008bfc004dc72a549298267/labs/change/restore-gate/confirm151)에서는 자체 관리형 Elasticsearch 9.5.5와 9.6.0을 각각 두 번씩 시험했습니다. 매번 Basic 라이선스를 쓰는 새 단일 노드를 준비했습니다. 복구에 필요한 항목은 합성 주문 인덱스와 접수 기록 데이터 스트림입니다. 쓰기를 멈춘 채 주문만 선택한 스냅샷과 둘 다 선택한 스냅샷을 하나씩 만들었습니다. 전역 상태와 기능 상태는 제외했습니다.
+
+예상대로 두 스냅샷 모두 매번 `SUCCESS`였습니다. 주문만 지정하면 샤드 하나, 스트림까지 지정하면 샤드 두 개가 백업됐습니다. 첫 번째 사본으로는 접수 기록을 복구할 수 없습니다.
+
+두 항목이 담긴 사본에서 주문 인덱스만 이름을 바꿔 같은 노드에 복원했습니다. 마감 원장에는 A의 취소와 B의 결제가 남아 있어 결제 주문을 조회하면 B만 나와야 합니다. 네 회차의 결과는 같았습니다.
+
+| 복원본에 반영한 변경 | 전체 주문 | 결제 상태인 주문 |
+| --- | --- | --- |
+| 복원 직후 | A | A |
+| B의 결제만 추가 | A, B | A, B |
+| A의 취소도 반영 | A, B | B |
+
+B를 추가하면 건수는 맞지만 A가 여전히 결제 상태입니다. A에 업무 순번 2의 취소를 반영한 뒤에야 상태와 조회 결과가 원장과 일치했습니다. 이 시험에서는 데이터 스트림을 복원하거나 버전을 바꾸지 않았습니다.
 
 ## 준비 절차
 
@@ -111,7 +127,7 @@ GET _migration/deprecations
 GET kbn:/api/upgrade_assistant/status
 ```
 
-[8.19의 `GET _migration/deprecations`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-deprecations)에서 `cluster_settings`, `node_settings`, `index_settings`, `data_streams`, `templates`, `ilm_policies`, `ml_settings`의 경고를 검토하세요. Hosted 9.5.5의 점검 요약에는 두 요청의 개별 응답이 없습니다. 해당 기록으로 8.19의 경고 내역이나 업그레이드 가능 여부를 판단할 수 없습니다.
+[8.19의 `GET _migration/deprecations`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-deprecations)에서 `cluster_settings`, `node_settings`, `index_settings`, `data_streams`, `templates`, `ilm_policies`, `ml_settings`의 경고를 검토하세요. 9.x에서 경고가 없었다는 기록으로 8.19의 준비 상태를 판단할 수 없습니다. 실제로 올릴 8.19 환경에서 두 응답을 확인하세요.
 
 ### client
 
@@ -139,9 +155,15 @@ GET kbn:/api/upgrade_assistant/status
 목표 패치의 [알려진 문제](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)를 복구 리허설에 반영하세요.
 
 - **9.6.0의 snapshot 저장소.** Amazon S3와 완전히 호환되지 않는 외부 저장소를 `s3` 유형으로 쓰면 업그레이드 후 snapshot 생성이나 저장소 분석이 실패할 수 있습니다. 해당 환경에서는 대상 버전에서 새 snapshot 생성과 시험 복원까지 확인하세요.
-- **`simple_pattern` tokenizer.** 공식 문서는 9.6.0에서 `ab|ac`와 두 날짜 형식을 조합한 정규식이 실패할 수 있다고 설명합니다. [12월 14일 Hosted 실습 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console)의 주석에는 두 식의 `_analyze`가 모두 성공했다고 적혀 있습니다. 새 index를 만들고 열린 상태까지 확인한 기록은 `ab|ac`에만 있습니다. 이 차이의 원인은 확인하지 못했습니다. 기존 index의 패턴을 대상 빌드에서 다시 분석하고, 해당 index의 shard가 열리는지 확인하기 전까지 호환성 판단을 보류하세요.
+- **`simple_pattern` tokenizer.** 공식 문서는 9.6.0에서 `ab|ac`와 두 날짜 형식을 조합한 식이 실패할 수 있다고 경고합니다. [12월 14일 Hosted 9.6.0 점검](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console)에는 한 회차의 주석만 남았습니다. 두 식 모두 분석에 성공했다고 적혀 있지만 새 인덱스를 만들고 열린 상태까지 확인한 기록은 문자식에만 있습니다.
 
-  [별도 로컬 시험](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis)에서는 Elasticsearch 9.6.0 노드를 매번 새로 띄워 두 차례 확인했습니다. 두 식 모두 단독 분석과 새 인덱스에서 같은 토큰을 반환했고 두 인덱스 모두 green이었습니다. 기존 인덱스를 업그레이드한 뒤 다시 열 수 있는지는 여전히 확인해야 합니다.
+  [앞선 로컬 9.6.0 시험](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis)에서는 두 회차 모두 같은 입력과 정규식을 쓰면 단독 분석과 새 인덱스에서 같은 토큰이 나왔습니다.
+
+  [12월 27일의 네 노드](https://github.com/Munsik/engineering-notes/tree/ed10811f664e73fa8008bfc004dc72a549298267/labs/change/restore-gate/confirm151/raw)에서는 `[a-z]+`가 모두 정상 작동했습니다. `POST _analyze`로 단독 분석을 요청하자 9.5.5 두 노드는 문자식과 날짜식 모두 HTTP 400과 `please determinize the incoming automaton first`를 반환했습니다. 9.6.0 두 노드는 두 식 모두 HTTP 200을 반환했습니다. `abac xx ab`에서는 `ab`, `ac`, `ab`가 나왔고 날짜는 `12/14/2026`, `2026-12-14` 순으로 나왔습니다.
+
+  새 인덱스는 이번에 9.6.0에서만 만들었습니다. 두 노드 모두 문자식과 날짜식을 설정한 인덱스가 각각 green이었습니다. 짧은 입력 `abac`에는 `ab`와 `ac`가, 같은 날짜 입력에는 앞과 같은 두 토큰이 나왔습니다.
+
+  공개 소스에서도 차이가 보입니다. [9.5.5 태그](https://raw.githubusercontent.com/elastic/elasticsearch/v9.5.5/modules/analysis-common/src/main/java/org/elasticsearch/analysis/common/SimplePatternTokenizerFactory.java)는 패턴 문자열을 그대로 전달합니다. [9.6.0 태그](https://raw.githubusercontent.com/elastic/elasticsearch/v9.6.0/modules/analysis-common/src/main/java/org/elasticsearch/analysis/common/SimplePatternTokenizerFactory.java)는 정규식을 결정적 유한 자동자로 변환해 전달합니다. 이 차이만으로 실제 배포의 호환성을 확정할 수 없습니다. 대상 빌드에서 기존 인덱스의 샤드가 열리고 예상한 토큰이 나오는지 확인하기 전까지 전환을 보류하세요.
 - **`term` filter와 무거운 절의 조합**: bool query의 `term` filter 값이 segment에 없지만 있는 값들 사이에 정렬되는 경우, 9.x는 그 segment의 다른 필수 절을 건너뛰지 못합니다. 앞에 wildcard가 붙은 `wildcard`나 `query_string`처럼 비싼 절이 함께 있으면 8.19보다 크게 느려질 수 있습니다. 값 하나짜리 `terms` query로 바꾸면 8.19처럼 건너뜁니다. 이것도 Lucene 10 업그레이드로 생긴 결함입니다. 리허설에서 대표 query의 지연을 비교할 때 이 모양의 query를 꼭 넣습니다.
 - **cluster state 암호화 password**: 9.5.0부터 올라 있고 9.5.9와 9.6.1에서 수정됐습니다. 암호화 key가 만들어진 뒤에는 password(`cluster.state.encryption.active_password_id`와 짝이 맞는 `cluster.state.encryption.password.<id>`)가 없는 노드가 cluster state를 디스크에 쓰지 못합니다. 모든 노드의 keystore에 password를 넣기 전에 `POST _nodes/reload_secure_settings`를 실행하면 생길 수 있습니다. 오류 메시지에 `cannot wrap PEK for disk`가 나옵니다.
 
@@ -203,11 +225,11 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 
 ## 업그레이드 뒤 관찰
 
-- 주간 배치나 월말 집계가 정상 완료되는지 확인하고, 결과가 나오기 전에 복구용 snapshot과 재생 원본이 만료되지 않도록 보관 기간을 정합니다.
+- 주간 배치나 월말 집계처럼 드물게 실행하는 작업도 정상적으로 끝나는지 확인하세요.
 - 대표 query의 지연, 적재 처리량, merge 시간, heap 사용 패턴을 업그레이드 전 기준선과 비교합니다.
 - failure store와 수집기 오류에서 새 mapping 충돌을 봅니다.
 - 다음 메이저를 위해 deprecation log를 계속 모읍니다. 지금 고치면 다음 업그레이드가 가벼워집니다.
-- 관찰 기간이 끝나면 업그레이드 전용 snapshot의 보관 여부를 결정하고, 결과를 계획서에 기록합니다.
+- 주간·월말 작업을 확인하고 복구 기한도 지날 때까지 스냅샷과 재생 원본을 보관하세요. 이후 보존 정책에 따라 정리하고 결정과 점검 결과를 변경 계획서에 남기세요.
 
 ## patch 버전 고르기
 
@@ -225,9 +247,9 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 
 [실험 코드](https://github.com/Munsik/engineering-notes/blob/1bcd54f87ec8da86243e94378eee06c1a1b1e7a8/labs/replay/major.py)는 스냅샷 생성과 복원 모두 `include_global_state: false`로 실행했습니다. 전역 상태와 라이선스 복원은 시험하지 않았습니다.
 
-독립 볼륨 두 세트에서 문서 12건과 Kibana feature state를 스냅샷에 담았습니다. Data View를 지우고 Kibana를 내린 뒤 index까지 삭제했습니다. 8.19.10에서 복원 요청에 걸린 시간은 0.50 / 0.61초, 성공 shard는 두 번 모두 11/11이었습니다. 같은 데이터 볼륨에서 9.6.0으로 올린 뒤 클러스터 UUID, 순번 0~11, `fixture*` Data View가 모두 일치했습니다.
+회차마다 새 볼륨 한 쌍에 문서 12건과 Kibana 기능 상태를 백업했습니다. Data View를 지우고 Kibana를 내린 뒤 인덱스도 삭제했습니다. 8.19.10에서 복원 요청은 각각 0.50초와 0.61초가 걸렸습니다. 두 번 모두 샤드 11개를 빠짐없이 복원했고 문서 수는 12건이었습니다. 같은 데이터 볼륨에서 9.6.0으로 올린 뒤 클러스터 UUID가 유지됐고 순번 0~11과 `fixture*` Data View를 확인했습니다.
 
-9.6.0 컨테이너를 각각 시작한 뒤 Elasticsearch 상태 확인까지 12.22 / 10.83초, Kibana가 사용 가능한 상태가 되기까지 16.16 / 12.96초였습니다. [실험 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/README.md)에 따르면 예비 실행의 index 생성 요청은 45초에 시간 초과됐습니다. 예비 실행 JSON에는 8.19.10 시작 정보만 남았습니다. 다른 실험을 내리고 요청 제한을 120초로 늘려 재실행했으므로 원인은 분리할 수 없습니다. 복원 누락이나 시작 지연이 있으면 shard 복구와 saved object 마이그레이션 로그를 확인하세요. 보안이 꺼진 단일 노드의 리허설입니다. 운영 중단 시간, rolling upgrade, 업그레이드 후 이전 버전으로의 복귀는 측정하지 않았습니다.
+9.6.0에서 각 컨테이너를 시작한 뒤 Elasticsearch 상태 확인까지 12.22초와 10.83초, Kibana가 사용 가능해질 때까지 16.16초와 12.96초가 걸렸습니다. [예비 실행 설명](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/README.md)에는 인덱스 생성 중 시간 초과가 있었다고 적혀 있습니다. JSON에는 8.19.10 시작 정보만 남아 원인을 확인할 수 없습니다. 이 시도는 완료한 두 회차에서 제외했습니다. 누락이나 지연이 있으면 샤드 복구와 저장 객체 이전 로그를 확인하세요. 보안을 끈 단일 노드에서 운영 중단 시간, 롤링 업그레이드나 전환 뒤 이전 버전으로 복귀하는 과정은 측정하지 않았습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [major1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major1.json) · [major2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major2.json) · [major-timeout.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major-timeout.json)
 
