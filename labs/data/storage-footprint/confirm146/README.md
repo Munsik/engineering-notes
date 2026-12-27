@@ -1,8 +1,51 @@
-# Rechecking the log storage comparison
+# What changes when you double log retention?
 
-[한국어](README.ko.md) · [Plan and withdrawal rules](PLAN.md) · [Existing lab](../README.md) · [Existing results](../results/)
+[한국어](README.ko.md) · [Plan and decision thresholds](PLAN.md) · [Original lab](../) · [Earlier records](../results/)
 
-The original comparison used tarballs on different machines. This follow-up records local HTTP responses, per-request timings, exact request digests, deployment details and independent repetitions for Elasticsearch 9.5.5 and 9.6.0. Both commands below are for new samples. This directory contains the protocol and code. Results require a complete pair of captures and an offline review.
+On the same 300,000 logs, storing twice as many days in LogsDB fit within the space used by standard with the default codec. It exceeded the budget when the existing standard stream already used `best_compression`. The calculation assumes stable daily volume and bytes per document. It covers primary storage only. We did not run the cluster for twice as long.
+
+## Storage
+
+On December 27, 2026 we ran four fresh self-managed Trial nodes, one at a time. Each had one CPU, a 3 GiB container and a 1 GiB heap. Each version ran all 20 combinations in the order in [inputs.py](inputs.py) and then in reverse on a new node. Seed 42, one primary, zero replicas and 5,000 documents per bulk request stayed fixed. We verified 16,000,000 creates, no item errors, the counts before and after merging to one segment, and agreement with disk usage after the merge. Writes had stopped before the merge. Do not force merge a live write index.
+
+The first two percentages give the largest absolute change across all datasets and configurations, first between the two new runs and then against the corresponding archived run. Every comparison met the 1% limit. The last two columns show the new `base` results for runs 1 and 2. The numerator is twice the post-merge LogsDB size. Only the denominator changes.
+
+| Version | Run 2 vs 1 | New vs old | Relative to std | Relative to std-bc |
+| --- | ---: | ---: | ---: | ---: |
+| 9.5.5 | 0.272% | 0.795% | 70.40% / 70.46% | 110.30% / 110.41% |
+| 9.6.0 | 0.447% | 0.393% | 70.35% / 70.44% | 110.36% / 110.18% |
+
+[Storage by run](storage.tsv) · [Savings and retention](retention.tsv) · [9.5.5 details](matrix/9.5.5-summary.json) · [9.6.0 details](matrix/9.6.0-summary.json)
+
+## Ingest and search
+
+[Timing by run](timing.tsv) keeps CPU milliseconds per 1,000 documents separate from documents per second. The latter includes client I/O, response capture and refresh. For each query we kept three warmups separate from 15 measured requests. The request cache was off. The table file gives minima, medians and maxima in milliseconds for the client through JSON decoding and for server `took`. The gzipped records retain each individual observation. No percentiles are inferred from old medians.
+
+The counts below show how often a comparison with standard tied or changed direction. We make no strict ordering claim for those pairs. Each ingest metric has four alternatives on four datasets. Each query clock has 64 comparisons minus eight empty ranges. The range beginning at 00:30 UTC matched 120,000 documents on each 300,000-document input and none on either 100,000-document input. Empty queries remain visible but do not support timing comparisons. Run order, cluster, host load and warmup still vary together.
+
+| Version | CPU | Documents/s | Client | Server |
+| --- | ---: | ---: | ---: | ---: |
+| 9.5.5 | 7/16 | 5/16 | 11/56 | 36/56 |
+| 9.6.0 | 4/16 | 4/16 | 17/56 | 41/56 |
+
+## Separate behavior checks
+
+Eight more independent nodes covered each version twice on Basic and twice on Trial. See the [9.5.5 checks](checks/9.5.5-summary.json) and [9.6.0 checks](checks/9.6.0-summary.json) for effective settings, warnings, returned documents and sorting. In the two 9.6.0 Trial runs, 8 of 36 ASCII boundary writes failed. Only indexed keywords above 32,766 bytes failed in this fixture. Successful storage alone cannot establish compatibility with subsequent queries, reindexing or migration. Keep production limits in place. These local tests cannot recover the missing Hosted responses, inputs or timings. Check the [subscription matrix](https://www.elastic.co/subscriptions), [columnar limitations](https://www.elastic.co/docs/reference/elasticsearch/columnar) and [merge precautions](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-forcemerge) before applying the results.
+
+## Verify without a cluster
+
+Use Python 3.11+ in this directory with the original project files in place. The matrix verifier regenerates all request payloads from the frozen generator and checks the digests, item and shard status, effective settings, CPU samples, search results and statistics. The manifest for each run is `complete.json`. Verification may take several minutes.
+
+```bash
+for version in 9.5.5 9.6.0; do
+  for phase in checks matrix; do
+    python3 -B verify.py "$phase/$version-1" "$phase/$version-2" | diff -u "$phase/$version-summary.json" - || exit 1
+  done
+done
+for table in storage retention timing; do
+  python3 -B report.py "$table" | diff -u "$table.tsv" - || exit 1
+done
+```
 
 ## Before capturing
 

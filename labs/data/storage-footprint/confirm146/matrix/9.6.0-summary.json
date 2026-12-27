@@ -1,0 +1,5229 @@
+{
+  "version": "9.6.0",
+  "phase": "matrix",
+  "environment": {
+    "trial": [
+      {
+        "cluster": "tM7b_YemRSeoUNMECG2McA",
+        "image_id": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+        "build": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "runtime": {
+          "os": {
+            "arch": "aarch64",
+            "allocated_processors": 1
+          },
+          "jvm": {
+            "version": "27.0.1.1",
+            "mem": {
+              "heap_max_in_bytes": 1073741824
+            }
+          }
+        },
+        "client": [
+          "Darwin",
+          "25.6.0",
+          "arm64",
+          "3.14.2",
+          "2.32.3"
+        ],
+        "license_checks": 3
+      },
+      {
+        "cluster": "Y89IgHQmQmOFP0iK5dwS7Q",
+        "image_id": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+        "build": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "runtime": {
+          "os": {
+            "arch": "aarch64",
+            "allocated_processors": 1
+          },
+          "jvm": {
+            "version": "27.0.1.1",
+            "mem": {
+              "heap_max_in_bytes": 1073741824
+            }
+          }
+        },
+        "client": [
+          "Darwin",
+          "25.6.0",
+          "arm64",
+          "3.14.2",
+          "2.32.3"
+        ],
+        "license_checks": 3
+      }
+    ]
+  },
+  "matrix": {
+    "expected": {
+      "base": {
+        "term_count": 35943,
+        "match_message": 29776,
+        "host_total": 50,
+        "message_bytes": 20053277,
+        "doc_bytes": 227988076,
+        "range_docs": 120000,
+        "top": [
+          [
+            "host-00029",
+            2521
+          ],
+          [
+            "host-00003",
+            2502
+          ],
+          [
+            "host-00038",
+            2490
+          ],
+          [
+            "host-00020",
+            2479
+          ],
+          [
+            "host-00025",
+            2476
+          ],
+          [
+            "host-00015",
+            2471
+          ],
+          [
+            "host-00040",
+            2471
+          ],
+          [
+            "host-00010",
+            2464
+          ],
+          [
+            "host-00035",
+            2461
+          ],
+          [
+            "host-00002",
+            2446
+          ]
+        ],
+        "error_docs": 17939,
+        "payload_bytes": 232488076
+      },
+      "hicard": {
+        "term_count": 37636,
+        "match_message": 29635,
+        "host_total": 49884,
+        "message_bytes": 20053398,
+        "doc_bytes": 228658556,
+        "range_docs": 120000,
+        "top": [
+          [
+            "host-00890",
+            12
+          ],
+          [
+            "host-43995",
+            12
+          ],
+          [
+            "host-15688",
+            11
+          ],
+          [
+            "host-31576",
+            11
+          ],
+          [
+            "host-32051",
+            11
+          ],
+          [
+            "host-46134",
+            11
+          ],
+          [
+            "host-08226",
+            10
+          ],
+          [
+            "host-11864",
+            10
+          ],
+          [
+            "host-19790",
+            10
+          ],
+          [
+            "host-29867",
+            10
+          ]
+        ],
+        "error_docs": 17893,
+        "payload_bytes": 233158556
+      },
+      "fields200": {
+        "term_count": 12101,
+        "match_message": 9968,
+        "host_total": 50,
+        "message_bytes": 6682536,
+        "doc_bytes": 279317423,
+        "range_docs": 0,
+        "top": [],
+        "error_docs": 6070,
+        "payload_bytes": 280817423
+      },
+      "longmsg": {
+        "term_count": 11944,
+        "match_message": 9882,
+        "host_total": 50,
+        "message_bytes": 186153313,
+        "doc_bytes": 259159609,
+        "range_docs": 0,
+        "top": [],
+        "error_docs": 6006,
+        "payload_bytes": 260659609
+      }
+    },
+    "per_round": {
+      "base-std": [
+        {
+          "docs": 300000,
+          "before": 100850662,
+          "after": 100517229,
+          "bytes_per_doc": 335.05743,
+          "before_segments": 2,
+          "cpu_ms_1k": 37.46666666666667,
+          "docs_s": 24466.39298262074,
+          "structures": {
+            "inverted_index": 16644016,
+            "stored_fields": 63447404,
+            "doc_values": 15470626,
+            "points": 4573685,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              61303822
+            ],
+            [
+              "trace.id",
+              17407616
+            ],
+            [
+              "message",
+              4680245
+            ],
+            [
+              "_id",
+              3642987
+            ],
+            [
+              "http.response.bytes",
+              1526904
+            ],
+            [
+              "event.duration",
+              1203854
+            ],
+            [
+              "client.ip",
+              1116810
+            ],
+            [
+              "@timestamp",
+              1109963
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 2.120125,
+                "median": 2.895875,
+                "max": 3.8495
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 3.371,
+                "median": 5.255083,
+                "max": 49.587583
+              },
+              "server": {
+                "min": 1,
+                "median": 2,
+                "max": 7
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 6.12875,
+                "median": 7.817709,
+                "max": 53.791667
+              },
+              "server": {
+                "min": 2,
+                "median": 2,
+                "max": 15
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 2.726042,
+                "median": 3.263833,
+                "max": 4.97925
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            }
+          }
+        },
+        {
+          "docs": 300000,
+          "before": 100748745,
+          "after": 100405648,
+          "bytes_per_doc": 334.68549333333334,
+          "before_segments": 2,
+          "cpu_ms_1k": 15.6,
+          "docs_s": 41353.538295,
+          "structures": {
+            "inverted_index": 16673916,
+            "stored_fields": 63387788,
+            "doc_values": 15470626,
+            "points": 4573697,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              61243074
+            ],
+            [
+              "trace.id",
+              17407618
+            ],
+            [
+              "message",
+              4678796
+            ],
+            [
+              "_id",
+              3676798
+            ],
+            [
+              "http.response.bytes",
+              1526904
+            ],
+            [
+              "event.duration",
+              1203852
+            ],
+            [
+              "client.ip",
+              1116810
+            ],
+            [
+              "@timestamp",
+              1109963
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.448459,
+                "median": 1.714333,
+                "max": 42.706458
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 40
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 2.908875,
+                "median": 3.2435,
+                "max": 3.96
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 1
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 4.292334,
+                "median": 4.732875,
+                "max": 5.803792
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 2
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.355792,
+                "median": 1.907708,
+                "max": 5.460834
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 2
+              }
+            }
+          }
+        }
+      ],
+      "base-std-bc": [
+        {
+          "docs": 300000,
+          "before": 64450403,
+          "after": 64075126,
+          "bytes_per_doc": 213.58375333333333,
+          "before_segments": 2,
+          "cpu_ms_1k": 18.566666666666666,
+          "docs_s": 39537.90121707817,
+          "structures": {
+            "inverted_index": 16707933,
+            "stored_fields": 27022971,
+            "doc_values": 15470626,
+            "points": 4574053,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              26107073
+            ],
+            [
+              "trace.id",
+              17407618
+            ],
+            [
+              "message",
+              4679428
+            ],
+            [
+              "_id",
+              2481176
+            ],
+            [
+              "http.response.bytes",
+              1526904
+            ],
+            [
+              "event.duration",
+              1204191
+            ],
+            [
+              "client.ip",
+              1116810
+            ],
+            [
+              "@timestamp",
+              1109963
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.993417,
+                "median": 2.717084,
+                "max": 4.5725
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 3.158583,
+                "median": 3.655875,
+                "max": 38.6445
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 35
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 9.136042,
+                "median": 11.847666,
+                "max": 15.570584
+              },
+              "server": {
+                "min": 5,
+                "median": 6,
+                "max": 8
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.828458,
+                "median": 2.475041,
+                "max": 6.854542
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 4
+              }
+            }
+          }
+        },
+        {
+          "docs": 300000,
+          "before": 64535111,
+          "after": 64194458,
+          "bytes_per_doc": 213.98152666666667,
+          "before_segments": 2,
+          "cpu_ms_1k": 15.233333333333333,
+          "docs_s": 42658.24775926139,
+          "structures": {
+            "inverted_index": 16827172,
+            "stored_fields": 27023071,
+            "doc_values": 15470626,
+            "points": 4574053,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              26107169
+            ],
+            [
+              "trace.id",
+              17407618
+            ],
+            [
+              "message",
+              4679428
+            ],
+            [
+              "_id",
+              2600419
+            ],
+            [
+              "http.response.bytes",
+              1526904
+            ],
+            [
+              "event.duration",
+              1204191
+            ],
+            [
+              "client.ip",
+              1116810
+            ],
+            [
+              "@timestamp",
+              1109963
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.910667,
+                "median": 2.095458,
+                "max": 2.647208
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 3.053084,
+                "median": 3.605625,
+                "max": 7.781583
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 2
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 9.246125,
+                "median": 11.333333,
+                "max": 36.304167
+              },
+              "server": {
+                "min": 5,
+                "median": 6,
+                "max": 30
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.505291,
+                "median": 1.777625,
+                "max": 3.545292
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      ],
+      "base-std-syn": [
+        {
+          "docs": 300000,
+          "before": 46275274,
+          "after": 45955630,
+          "bytes_per_doc": 153.18543333333332,
+          "before_segments": 2,
+          "cpu_ms_1k": 14.666666666666666,
+          "docs_s": 45003.451767000704,
+          "structures": {
+            "inverted_index": 16740159,
+            "stored_fields": 8570829,
+            "doc_values": 15770626,
+            "points": 4574408,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "trace.id",
+              17407601
+            ],
+            [
+              "message._original",
+              6378827
+            ],
+            [
+              "message",
+              4680051
+            ],
+            [
+              "_id",
+              3789136
+            ],
+            [
+              "http.response.bytes",
+              1526904
+            ],
+            [
+              "event.duration",
+              1204530
+            ],
+            [
+              "client.ip",
+              1116810
+            ],
+            [
+              "@timestamp",
+              1109962
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.435958,
+                "median": 2.11425,
+                "max": 2.978
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 2.843625,
+                "median": 3.480209,
+                "max": 23.865375
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 1
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 5.928875,
+                "median": 7.770625,
+                "max": 38.092375
+              },
+              "server": {
+                "min": 2,
+                "median": 3,
+                "max": 32
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.72,
+                "median": 2.124334,
+                "max": 14.100292
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        },
+        {
+          "docs": 300000,
+          "before": 46329098,
+          "after": 45948462,
+          "bytes_per_doc": 153.16154,
+          "before_segments": 2,
+          "cpu_ms_1k": 15.0,
+          "docs_s": 43755.003077405316,
+          "structures": {
+            "inverted_index": 16724991,
+            "stored_fields": 8568682,
+            "doc_values": 15770626,
+            "points": 4574408,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "trace.id",
+              17407601
+            ],
+            [
+              "message._original",
+              6377229
+            ],
+            [
+              "message",
+              4680051
+            ],
+            [
+              "_id",
+              3773419
+            ],
+            [
+              "http.response.bytes",
+              1526904
+            ],
+            [
+              "event.duration",
+              1204530
+            ],
+            [
+              "client.ip",
+              1116810
+            ],
+            [
+              "@timestamp",
+              1109962
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.680167,
+                "median": 2.008458,
+                "max": 2.605
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 2.787833,
+                "median": 3.167709,
+                "max": 5.686667
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 2
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 4.816,
+                "median": 5.76375,
+                "max": 6.759333
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 2
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.37875,
+                "median": 1.539416,
+                "max": 5.442792
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      ],
+      "base-logsdb": [
+        {
+          "docs": 300000,
+          "before": 35940138,
+          "after": 35356714,
+          "bytes_per_doc": 117.85571333333333,
+          "before_segments": 2,
+          "cpu_ms_1k": 28.2,
+          "docs_s": 28757.76427774293,
+          "structures": {
+            "inverted_index": 14925116,
+            "stored_fields": 957998,
+            "doc_values": 16669420,
+            "points": 2726533,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "trace.id",
+              17382915
+            ],
+            [
+              "message",
+              4415466
+            ],
+            [
+              "message._original",
+              3248872
+            ],
+            [
+              "_id",
+              2330922
+            ],
+            [
+              "http.response.bytes",
+              1531656
+            ],
+            [
+              "client.ip",
+              1119185
+            ],
+            [
+              "event.duration",
+              1109865
+            ],
+            [
+              "user.name",
+              960804
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 2.239084,
+                "median": 2.61525,
+                "max": 4.242625
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 2
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 3.091,
+                "median": 3.597208,
+                "max": 48.813792
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 46
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 6.961792,
+                "median": 8.182875,
+                "max": 31.071666
+              },
+              "server": {
+                "min": 2,
+                "median": 3,
+                "max": 26
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.467167,
+                "median": 1.962792,
+                "max": 2.33275
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        },
+        {
+          "docs": 300000,
+          "before": 35944170,
+          "after": 35365162,
+          "bytes_per_doc": 117.88387333333333,
+          "before_segments": 2,
+          "cpu_ms_1k": 16.766666666666666,
+          "docs_s": 40304.11357118395,
+          "structures": {
+            "inverted_index": 14925774,
+            "stored_fields": 965807,
+            "doc_values": 16669420,
+            "points": 2726533,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "trace.id",
+              17382915
+            ],
+            [
+              "message",
+              4415466
+            ],
+            [
+              "message._original",
+              3248872
+            ],
+            [
+              "_id",
+              2339389
+            ],
+            [
+              "http.response.bytes",
+              1531656
+            ],
+            [
+              "client.ip",
+              1119185
+            ],
+            [
+              "event.duration",
+              1109865
+            ],
+            [
+              "user.name",
+              960804
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.504208,
+                "median": 2.389459,
+                "max": 8.365833
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 3
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 2.760084,
+                "median": 3.1425,
+                "max": 31.206
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 29
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 4.89375,
+                "median": 5.909917,
+                "max": 8.355583
+              },
+              "server": {
+                "min": 2,
+                "median": 2,
+                "max": 2
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.308083,
+                "median": 1.578875,
+                "max": 1.798125
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      ],
+      "base-columnar": [
+        {
+          "docs": 300000,
+          "before": 19703013,
+          "after": 19486060,
+          "bytes_per_doc": 64.95353333333334,
+          "before_segments": 2,
+          "cpu_ms_1k": 23.066666666666666,
+          "docs_s": 33584.223183000475,
+          "structures": {
+            "inverted_index": 5762339,
+            "stored_fields": 0,
+            "doc_values": 13370383,
+            "points": 0,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "message",
+              7637252
+            ],
+            [
+              "trace.id",
+              4801910
+            ],
+            [
+              "_id",
+              2585305
+            ],
+            [
+              "http.response.bytes",
+              607178
+            ],
+            [
+              "client.ip",
+              495517
+            ],
+            [
+              "@timestamp",
+              481778
+            ],
+            [
+              "user.name",
+              439232
+            ],
+            [
+              "event.duration",
+              360134
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.544167,
+                "median": 2.304834,
+                "max": 11.319834
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 8
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 9.611167,
+                "median": 10.633041,
+                "max": 60.736708
+              },
+              "server": {
+                "min": 7,
+                "median": 8,
+                "max": 57
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 6.006458,
+                "median": 7.603125,
+                "max": 33.047042
+              },
+              "server": {
+                "min": 1,
+                "median": 3,
+                "max": 28
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.713166,
+                "median": 2.049209,
+                "max": 3.190917
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        },
+        {
+          "docs": 300000,
+          "before": 19671589,
+          "after": 19439788,
+          "bytes_per_doc": 64.79929333333334,
+          "before_segments": 2,
+          "cpu_ms_1k": 15.133333333333333,
+          "docs_s": 44019.6663441086,
+          "structures": {
+            "inverted_index": 5762664,
+            "stored_fields": 0,
+            "doc_values": 13323855,
+            "points": 0,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "message",
+              7637252
+            ],
+            [
+              "trace.id",
+              4801910
+            ],
+            [
+              "_id",
+              2539102
+            ],
+            [
+              "http.response.bytes",
+              607178
+            ],
+            [
+              "client.ip",
+              495517
+            ],
+            [
+              "@timestamp",
+              481778
+            ],
+            [
+              "user.name",
+              439232
+            ],
+            [
+              "event.duration",
+              360134
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 2.222125,
+                "median": 2.449875,
+                "max": 7.420792
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 7.915625,
+                "median": 8.644833,
+                "max": 30.580625
+              },
+              "server": {
+                "min": 5,
+                "median": 6,
+                "max": 28
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 4.606166,
+                "median": 5.2565,
+                "max": 6.393583
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 1
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.794125,
+                "median": 2.149125,
+                "max": 3.658042
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 2
+              }
+            }
+          }
+        }
+      ],
+      "hicard-std": [
+        {
+          "docs": 300000,
+          "before": 109963514,
+          "after": 108449089,
+          "bytes_per_doc": 361.4969633333333,
+          "before_segments": 2,
+          "cpu_ms_1k": 19.866666666666667,
+          "docs_s": 36490.22981698781,
+          "structures": {
+            "inverted_index": 18359186,
+            "stored_fields": 67307992,
+            "doc_values": 17382548,
+            "points": 5108192,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              65047614
+            ],
+            [
+              "trace.id",
+              17407427
+            ],
+            [
+              "message",
+              4675272
+            ],
+            [
+              "_id",
+              3801162
+            ],
+            [
+              "container.id",
+              2464579
+            ],
+            [
+              "host.ip",
+              1695772
+            ],
+            [
+              "host.name",
+              1630229
+            ],
+            [
+              "http.response.bytes",
+              1526930
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.484541,
+                "median": 2.289375,
+                "max": 45.164541
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 3.4895,
+                "median": 4.589833,
+                "max": 44.504083
+              },
+              "server": {
+                "min": 1,
+                "median": 2,
+                "max": 41
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 4.511708,
+                "median": 5.201333,
+                "max": 6.385666
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 2
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.432375,
+                "median": 1.668458,
+                "max": 2.321042
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        },
+        {
+          "docs": 300000,
+          "before": 109985646,
+          "after": 108574773,
+          "bytes_per_doc": 361.91591,
+          "before_segments": 2,
+          "cpu_ms_1k": 17.133333333333333,
+          "docs_s": 39373.038605751135,
+          "structures": {
+            "inverted_index": 18537204,
+            "stored_fields": 67255948,
+            "doc_values": 17382548,
+            "points": 5108192,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              64997318
+            ],
+            [
+              "trace.id",
+              17407427
+            ],
+            [
+              "message",
+              4675280
+            ],
+            [
+              "_id",
+              3977424
+            ],
+            [
+              "container.id",
+              2464579
+            ],
+            [
+              "host.ip",
+              1695772
+            ],
+            [
+              "host.name",
+              1630229
+            ],
+            [
+              "http.response.bytes",
+              1526930
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.552708,
+                "median": 2.181958,
+                "max": 4.335708
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 2
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 3.479167,
+                "median": 4.108334,
+                "max": 7.077208
+              },
+              "server": {
+                "min": 1,
+                "median": 2,
+                "max": 5
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 4.282084,
+                "median": 5.223583,
+                "max": 7.444167
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 2
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.655333,
+                "median": 1.860958,
+                "max": 2.433166
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      ],
+      "hicard-std-bc": [
+        {
+          "docs": 300000,
+          "before": 74922632,
+          "after": 73431196,
+          "bytes_per_doc": 244.77065333333334,
+          "before_segments": 2,
+          "cpu_ms_1k": 16.566666666666666,
+          "docs_s": 41011.416494146826,
+          "structures": {
+            "inverted_index": 18431420,
+            "stored_fields": 32218538,
+            "doc_values": 17382548,
+            "points": 5108120,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              31136559
+            ],
+            [
+              "trace.id",
+              17407431
+            ],
+            [
+              "message",
+              4675225
+            ],
+            [
+              "_id",
+              2695462
+            ],
+            [
+              "container.id",
+              2464613
+            ],
+            [
+              "host.ip",
+              1695772
+            ],
+            [
+              "host.name",
+              1630263
+            ],
+            [
+              "http.response.bytes",
+              1526930
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 2.38,
+                "median": 2.732708,
+                "max": 5.232292
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 3.6235,
+                "median": 4.412375,
+                "max": 6.891625
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 4
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 10.153,
+                "median": 11.471584,
+                "max": 15.412084
+              },
+              "server": {
+                "min": 5,
+                "median": 6,
+                "max": 8
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.776334,
+                "median": 2.006666,
+                "max": 3.238416
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            }
+          }
+        },
+        {
+          "docs": 300000,
+          "before": 74931865,
+          "after": 73421677,
+          "bytes_per_doc": 244.73892333333333,
+          "before_segments": 2,
+          "cpu_ms_1k": 17.0,
+          "docs_s": 39969.941495495674,
+          "structures": {
+            "inverted_index": 18424726,
+            "stored_fields": 32215739,
+            "doc_values": 17382548,
+            "points": 5108120,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              31133854
+            ],
+            [
+              "trace.id",
+              17407431
+            ],
+            [
+              "message",
+              4675226
+            ],
+            [
+              "_id",
+              2688673
+            ],
+            [
+              "container.id",
+              2464613
+            ],
+            [
+              "host.ip",
+              1695772
+            ],
+            [
+              "host.name",
+              1630263
+            ],
+            [
+              "http.response.bytes",
+              1526930
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.91775,
+                "median": 2.2085,
+                "max": 2.675042
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 3.789666,
+                "median": 4.002167,
+                "max": 4.718459
+              },
+              "server": {
+                "min": 1,
+                "median": 2,
+                "max": 2
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 9.507125,
+                "median": 10.8145,
+                "max": 12.843875
+              },
+              "server": {
+                "min": 6,
+                "median": 6,
+                "max": 6
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.689709,
+                "median": 2.141708,
+                "max": 4.008
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            }
+          }
+        }
+      ],
+      "hicard-std-syn": [
+        {
+          "docs": 300000,
+          "before": 51567888,
+          "after": 50039310,
+          "bytes_per_doc": 166.7977,
+          "before_segments": 2,
+          "cpu_ms_1k": 15.333333333333334,
+          "docs_s": 42393.041001329606,
+          "structures": {
+            "inverted_index": 18390156,
+            "stored_fields": 8567641,
+            "doc_values": 17682548,
+            "points": 5108174,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "trace.id",
+              17407414
+            ],
+            [
+              "message._original",
+              6377470
+            ],
+            [
+              "message",
+              4674006
+            ],
+            [
+              "_id",
+              3764611
+            ],
+            [
+              "container.id",
+              2464577
+            ],
+            [
+              "host.ip",
+              1695772
+            ],
+            [
+              "host.name",
+              1630227
+            ],
+            [
+              "http.response.bytes",
+              1526930
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 2.048708,
+                "median": 2.485083,
+                "max": 4.718167
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 2
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 3.67975,
+                "median": 4.0245,
+                "max": 6.891375
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 4
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 4.959666,
+                "median": 6.190375,
+                "max": 36.713375
+              },
+              "server": {
+                "min": 1,
+                "median": 2,
+                "max": 31
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.7615,
+                "median": 2.146417,
+                "max": 2.669125
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        },
+        {
+          "docs": 300000,
+          "before": 51569296,
+          "after": 50030094,
+          "bytes_per_doc": 166.76698,
+          "before_segments": 2,
+          "cpu_ms_1k": 16.3,
+          "docs_s": 41730.55765157212,
+          "structures": {
+            "inverted_index": 18380139,
+            "stored_fields": 8568462,
+            "doc_values": 17682548,
+            "points": 5108174,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "trace.id",
+              17407414
+            ],
+            [
+              "message._original",
+              6378081
+            ],
+            [
+              "message",
+              4674006
+            ],
+            [
+              "_id",
+              3754804
+            ],
+            [
+              "container.id",
+              2464577
+            ],
+            [
+              "host.ip",
+              1695772
+            ],
+            [
+              "host.name",
+              1630227
+            ],
+            [
+              "http.response.bytes",
+              1526930
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.542833,
+                "median": 1.959708,
+                "max": 2.312709
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 3.485,
+                "median": 4.245583,
+                "max": 14.562584
+              },
+              "server": {
+                "min": 1,
+                "median": 2,
+                "max": 12
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 4.715583,
+                "median": 5.696542,
+                "max": 21.657084
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 18
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.260334,
+                "median": 1.591583,
+                "max": 1.67025
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      ],
+      "hicard-logsdb": [
+        {
+          "docs": 300000,
+          "before": 46558955,
+          "after": 44489070,
+          "bytes_per_doc": 148.2969,
+          "before_segments": 2,
+          "cpu_ms_1k": 28.6,
+          "docs_s": 28179.212069914887,
+          "structures": {
+            "inverted_index": 17573944,
+            "stored_fields": 1599032,
+            "doc_values": 21556404,
+            "points": 3638221,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "trace.id",
+              17382815
+            ],
+            [
+              "message",
+              4488219
+            ],
+            [
+              "message._original",
+              3814284
+            ],
+            [
+              "_id",
+              2976091
+            ],
+            [
+              "container.id",
+              2112908
+            ],
+            [
+              "http.response.bytes",
+              1531681
+            ],
+            [
+              "process.pid",
+              1430873
+            ],
+            [
+              "host.name",
+              1277962
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.758167,
+                "median": 2.0335,
+                "max": 2.3935
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 3.529916,
+                "median": 3.794833,
+                "max": 53.992542
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 52
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 7.259875,
+                "median": 8.025375,
+                "max": 9.956416
+              },
+              "server": {
+                "min": 3,
+                "median": 3,
+                "max": 5
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.693792,
+                "median": 1.993541,
+                "max": 6.171667
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 4
+              }
+            }
+          }
+        },
+        {
+          "docs": 300000,
+          "before": 46401451,
+          "after": 44290222,
+          "bytes_per_doc": 147.63407333333333,
+          "before_segments": 2,
+          "cpu_ms_1k": 18.133333333333333,
+          "docs_s": 37693.959967512536,
+          "structures": {
+            "inverted_index": 17574146,
+            "stored_fields": 1400001,
+            "doc_values": 21556404,
+            "points": 3638221,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "trace.id",
+              17382815
+            ],
+            [
+              "message",
+              4488219
+            ],
+            [
+              "message._original",
+              3814284
+            ],
+            [
+              "_id",
+              2777262
+            ],
+            [
+              "container.id",
+              2112908
+            ],
+            [
+              "http.response.bytes",
+              1531681
+            ],
+            [
+              "process.pid",
+              1430873
+            ],
+            [
+              "host.name",
+              1277962
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.910459,
+                "median": 2.151083,
+                "max": 3.536042
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 3.418834,
+                "median": 5.160167,
+                "max": 47.629084
+              },
+              "server": {
+                "min": 2,
+                "median": 2,
+                "max": 44
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 6.919792,
+                "median": 7.638458,
+                "max": 8.661166
+              },
+              "server": {
+                "min": 3,
+                "median": 3,
+                "max": 3
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.758958,
+                "median": 2.051792,
+                "max": 3.801417
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 2
+              }
+            }
+          }
+        }
+      ],
+      "hicard-columnar": [
+        {
+          "docs": 300000,
+          "before": 24589375,
+          "after": 23829597,
+          "bytes_per_doc": 79.43199,
+          "before_segments": 2,
+          "cpu_ms_1k": 24.433333333333334,
+          "docs_s": 31109.186103249405,
+          "structures": {
+            "inverted_index": 5835680,
+            "stored_fields": 0,
+            "doc_values": 17226649,
+            "points": 0,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "message",
+              8272750
+            ],
+            [
+              "trace.id",
+              4801918
+            ],
+            [
+              "_id",
+              2908355
+            ],
+            [
+              "@timestamp",
+              846676
+            ],
+            [
+              "host.name",
+              759609
+            ],
+            [
+              "_seq_no",
+              719690
+            ],
+            [
+              "http.response.bytes",
+              607178
+            ],
+            [
+              "process.pid",
+              568528
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 2.794875,
+                "median": 3.219584,
+                "max": 24.681666
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 2
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 13.44225,
+                "median": 15.276667,
+                "max": 67.651834
+              },
+              "server": {
+                "min": 11,
+                "median": 12,
+                "max": 65
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 5.492625,
+                "median": 6.104417,
+                "max": 20.487542
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 10
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.668292,
+                "median": 1.922583,
+                "max": 2.323167
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        },
+        {
+          "docs": 300000,
+          "before": 24572735,
+          "after": 23826845,
+          "bytes_per_doc": 79.42281666666666,
+          "before_segments": 2,
+          "cpu_ms_1k": 22.666666666666668,
+          "docs_s": 33520.92184235248,
+          "structures": {
+            "inverted_index": 5836334,
+            "stored_fields": 0,
+            "doc_values": 17223681,
+            "points": 0,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "message",
+              8272750
+            ],
+            [
+              "trace.id",
+              4801918
+            ],
+            [
+              "_id",
+              2906041
+            ],
+            [
+              "@timestamp",
+              846676
+            ],
+            [
+              "host.name",
+              759609
+            ],
+            [
+              "_seq_no",
+              719690
+            ],
+            [
+              "http.response.bytes",
+              607178
+            ],
+            [
+              "process.pid",
+              568528
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 2.924458,
+                "median": 3.554875,
+                "max": 8.73975
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 1
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 15.711916,
+                "median": 35.377333,
+                "max": 81.529333
+              },
+              "server": {
+                "min": 13,
+                "median": 32,
+                "max": 79
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 4.991375,
+                "median": 5.630833,
+                "max": 7.608458
+              },
+              "server": {
+                "min": 1,
+                "median": 2,
+                "max": 3
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.401375,
+                "median": 1.989083,
+                "max": 6.843042
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            }
+          }
+        }
+      ],
+      "fields200-std": [
+        {
+          "docs": 100000,
+          "before": 193698504,
+          "after": 195101659,
+          "bytes_per_doc": 1951.01659,
+          "before_segments": 2,
+          "cpu_ms_1k": 72.9,
+          "docs_s": 11540.119376476387,
+          "structures": {
+            "inverted_index": 16675875,
+            "stored_fields": 136831285,
+            "doc_values": 22627519,
+            "points": 18410339,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              135525337
+            ],
+            [
+              "trace.id",
+              6235491
+            ],
+            [
+              "_id",
+              1872359
+            ],
+            [
+              "message",
+              1577659
+            ],
+            [
+              "http.response.bytes",
+              570409
+            ],
+            [
+              "attr.f170",
+              422318
+            ],
+            [
+              "attr.f064",
+              422317
+            ],
+            [
+              "attr.f088",
+              422316
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.764167,
+                "median": 2.077083,
+                "max": 3.035042
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.928042,
+                "median": 2.233959,
+                "max": 7.8255
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 6
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 8.99325,
+                "median": 9.923667,
+                "max": 17.899291
+              },
+              "server": {
+                "min": 2,
+                "median": 3,
+                "max": 7
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 0.995625,
+                "median": 1.139,
+                "max": 1.39775
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        },
+        {
+          "docs": 100000,
+          "before": 193718128,
+          "after": 195121731,
+          "bytes_per_doc": 1951.21731,
+          "before_segments": 2,
+          "cpu_ms_1k": 72.5,
+          "docs_s": 11656.282797104419,
+          "structures": {
+            "inverted_index": 16654282,
+            "stored_fields": 136826086,
+            "doc_values": 22627519,
+            "points": 18410339,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              135520692
+            ],
+            [
+              "trace.id",
+              6235494
+            ],
+            [
+              "_id",
+              1850209
+            ],
+            [
+              "message",
+              1577659
+            ],
+            [
+              "http.response.bytes",
+              570409
+            ],
+            [
+              "attr.f170",
+              422318
+            ],
+            [
+              "attr.f064",
+              422317
+            ],
+            [
+              "attr.f088",
+              422316
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.548125,
+                "median": 2.349792,
+                "max": 6.905708
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 2
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.660334,
+                "median": 1.998916,
+                "max": 2.363375
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 9.326083,
+                "median": 10.359041,
+                "max": 11.639083
+              },
+              "server": {
+                "min": 2,
+                "median": 3,
+                "max": 3
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.154583,
+                "median": 1.268917,
+                "max": 2.376291
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            }
+          }
+        }
+      ],
+      "fields200-std-bc": [
+        {
+          "docs": 100000,
+          "before": 110363009,
+          "after": 111762396,
+          "bytes_per_doc": 1117.62396,
+          "before_segments": 2,
+          "cpu_ms_1k": 66.7,
+          "docs_s": 12522.938305227868,
+          "structures": {
+            "inverted_index": 16663854,
+            "stored_fields": 53508241,
+            "doc_values": 22627519,
+            "points": 18410339,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              52997744
+            ],
+            [
+              "trace.id",
+              6235490
+            ],
+            [
+              "message",
+              1577659
+            ],
+            [
+              "_id",
+              1064888
+            ],
+            [
+              "http.response.bytes",
+              570409
+            ],
+            [
+              "attr.f170",
+              422318
+            ],
+            [
+              "attr.f064",
+              422317
+            ],
+            [
+              "attr.f088",
+              422316
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.414,
+                "median": 1.902125,
+                "max": 7.674166
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 6
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.767458,
+                "median": 2.297666,
+                "max": 6.728708
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 22.16975,
+                "median": 25.737916,
+                "max": 28.144916
+              },
+              "server": {
+                "min": 13,
+                "median": 14,
+                "max": 16
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.210458,
+                "median": 1.621416,
+                "max": 1.829916
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        },
+        {
+          "docs": 100000,
+          "before": 110368422,
+          "after": 111767809,
+          "bytes_per_doc": 1117.67809,
+          "before_segments": 2,
+          "cpu_ms_1k": 69.5,
+          "docs_s": 12318.594327349669,
+          "structures": {
+            "inverted_index": 16667695,
+            "stored_fields": 53509814,
+            "doc_values": 22627519,
+            "points": 18410339,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              52999302
+            ],
+            [
+              "trace.id",
+              6235491
+            ],
+            [
+              "message",
+              1577659
+            ],
+            [
+              "_id",
+              1068743
+            ],
+            [
+              "http.response.bytes",
+              570409
+            ],
+            [
+              "attr.f170",
+              422318
+            ],
+            [
+              "attr.f064",
+              422317
+            ],
+            [
+              "attr.f088",
+              422316
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.326125,
+                "median": 1.556041,
+                "max": 1.935875
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.518708,
+                "median": 1.690167,
+                "max": 3.561333
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 22.984,
+                "median": 23.599375,
+                "max": 25.914667
+              },
+              "server": {
+                "min": 13,
+                "median": 13,
+                "max": 15
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.051667,
+                "median": 1.564292,
+                "max": 3.103042
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 2
+              }
+            }
+          }
+        }
+      ],
+      "fields200-std-syn": [
+        {
+          "docs": 100000,
+          "before": 59829719,
+          "after": 61228280,
+          "bytes_per_doc": 612.2828,
+          "before_segments": 2,
+          "cpu_ms_1k": 62.2,
+          "docs_s": 13246.722436390772,
+          "structures": {
+            "inverted_index": 16676131,
+            "stored_fields": 2857608,
+            "doc_values": 22727519,
+            "points": 18410339,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "trace.id",
+              6235491
+            ],
+            [
+              "message._original",
+              2128044
+            ],
+            [
+              "message",
+              1577659
+            ],
+            [
+              "_id",
+              1296231
+            ],
+            [
+              "http.response.bytes",
+              570409
+            ],
+            [
+              "attr.f170",
+              422318
+            ],
+            [
+              "attr.f064",
+              422317
+            ],
+            [
+              "attr.f088",
+              422316
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.849875,
+                "median": 2.016042,
+                "max": 3.6435
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.90025,
+                "median": 2.103625,
+                "max": 13.323292
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 11
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 10.2335,
+                "median": 12.019875,
+                "max": 16.448792
+              },
+              "server": {
+                "min": 4,
+                "median": 4,
+                "max": 8
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.026708,
+                "median": 1.725917,
+                "max": 5.773042
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            }
+          }
+        },
+        {
+          "docs": 100000,
+          "before": 59879639,
+          "after": 61278392,
+          "bytes_per_doc": 612.78392,
+          "before_segments": 2,
+          "cpu_ms_1k": 67.9,
+          "docs_s": 12331.318102387824,
+          "structures": {
+            "inverted_index": 16734972,
+            "stored_fields": 2857742,
+            "doc_values": 22727519,
+            "points": 18410339,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "trace.id",
+              6235496
+            ],
+            [
+              "message._original",
+              2128144
+            ],
+            [
+              "message",
+              1577659
+            ],
+            [
+              "_id",
+              1355101
+            ],
+            [
+              "http.response.bytes",
+              570409
+            ],
+            [
+              "attr.f170",
+              422318
+            ],
+            [
+              "attr.f064",
+              422317
+            ],
+            [
+              "attr.f088",
+              422316
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.220833,
+                "median": 1.526958,
+                "max": 3.83875
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.393959,
+                "median": 1.739625,
+                "max": 3.921958
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 10.690792,
+                "median": 14.429084,
+                "max": 52.153417
+              },
+              "server": {
+                "min": 4,
+                "median": 5,
+                "max": 15
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.069708,
+                "median": 1.21825,
+                "max": 1.436667
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      ],
+      "fields200-logsdb": [
+        {
+          "docs": 100000,
+          "before": 51962119,
+          "after": 53176414,
+          "bytes_per_doc": 531.76414,
+          "before_segments": 2,
+          "cpu_ms_1k": 72.0,
+          "docs_s": 11837.606680105962,
+          "structures": {
+            "inverted_index": 15664071,
+            "stored_fields": 336597,
+            "doc_values": 19195776,
+            "points": 17800759,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "trace.id",
+              6201462
+            ],
+            [
+              "message",
+              1491102
+            ],
+            [
+              "message._original",
+              1114400
+            ],
+            [
+              "_id",
+              782881
+            ],
+            [
+              "http.response.bytes",
+              572165
+            ],
+            [
+              "attr.f170",
+              398220
+            ],
+            [
+              "attr.f064",
+              398219
+            ],
+            [
+              "attr.f088",
+              398218
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.657166,
+                "median": 1.956041,
+                "max": 3.798083
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.858084,
+                "median": 2.026583,
+                "max": 4.326584
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 12.711583,
+                "median": 13.818041,
+                "max": 16.914208
+              },
+              "server": {
+                "min": 6,
+                "median": 6,
+                "max": 7
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 0.973375,
+                "median": 1.085917,
+                "max": 1.562958
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        },
+        {
+          "docs": 100000,
+          "before": 51967815,
+          "after": 53192990,
+          "bytes_per_doc": 531.9299,
+          "before_segments": 2,
+          "cpu_ms_1k": 87.8,
+          "docs_s": 9943.20173904753,
+          "structures": {
+            "inverted_index": 15663924,
+            "stored_fields": 353312,
+            "doc_values": 19195776,
+            "points": 17800759,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "trace.id",
+              6201461
+            ],
+            [
+              "message",
+              1491102
+            ],
+            [
+              "message._original",
+              1114400
+            ],
+            [
+              "_id",
+              799450
+            ],
+            [
+              "http.response.bytes",
+              572165
+            ],
+            [
+              "attr.f170",
+              398220
+            ],
+            [
+              "attr.f064",
+              398219
+            ],
+            [
+              "attr.f088",
+              398218
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.953542,
+                "median": 2.498041,
+                "max": 5.86225
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.884416,
+                "median": 2.332666,
+                "max": 3.18025
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 11.854292,
+                "median": 14.118042,
+                "max": 19.103
+              },
+              "server": {
+                "min": 5,
+                "median": 6,
+                "max": 8
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.066292,
+                "median": 1.28725,
+                "max": 3.75875
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 2
+              }
+            }
+          }
+        }
+      ],
+      "fields200-columnar": [
+        {
+          "docs": 100000,
+          "before": 20585646,
+          "after": 20585646,
+          "bytes_per_doc": 205.85646,
+          "before_segments": 1,
+          "cpu_ms_1k": 70.0,
+          "docs_s": 12076.226287082512,
+          "structures": {
+            "inverted_index": 1931181,
+            "stored_fields": 0,
+            "doc_values": 18426021,
+            "points": 0,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "message",
+              2595491
+            ],
+            [
+              "trace.id",
+              1600672
+            ],
+            [
+              "_id",
+              867243
+            ],
+            [
+              "http.response.bytes",
+              202565
+            ],
+            [
+              "client.ip",
+              165655
+            ],
+            [
+              "@timestamp",
+              164736
+            ],
+            [
+              "user.name",
+              161196
+            ],
+            [
+              "attr.f065",
+              134043
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 2.042042,
+                "median": 2.941875,
+                "max": 5.564334
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 3
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.774042,
+                "median": 2.327291,
+                "max": 5.01325
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 10.718708,
+                "median": 12.435959,
+                "max": 17.587916
+              },
+              "server": {
+                "min": 3,
+                "median": 4,
+                "max": 7
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.164666,
+                "median": 1.531,
+                "max": 4.294833
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        },
+        {
+          "docs": 100000,
+          "before": 20562222,
+          "after": 20562222,
+          "bytes_per_doc": 205.62222,
+          "before_segments": 1,
+          "cpu_ms_1k": 103.2,
+          "docs_s": 8651.893592503608,
+          "structures": {
+            "inverted_index": 1931368,
+            "stored_fields": 0,
+            "doc_values": 18402405,
+            "points": 0,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "message",
+              2595491
+            ],
+            [
+              "trace.id",
+              1600672
+            ],
+            [
+              "_id",
+              843814
+            ],
+            [
+              "http.response.bytes",
+              202565
+            ],
+            [
+              "client.ip",
+              165655
+            ],
+            [
+              "@timestamp",
+              164736
+            ],
+            [
+              "user.name",
+              161196
+            ],
+            [
+              "attr.f065",
+              134043
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.923833,
+                "median": 2.705167,
+                "max": 41.833583
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 3
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.976084,
+                "median": 2.372208,
+                "max": 5.248333
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 11.323542,
+                "median": 15.10175,
+                "max": 43.005125
+              },
+              "server": {
+                "min": 4,
+                "median": 5,
+                "max": 30
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.213375,
+                "median": 1.536792,
+                "max": 5.165875
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      ],
+      "longmsg-std": [
+        {
+          "docs": 100000,
+          "before": 64164279,
+          "after": 64164279,
+          "bytes_per_doc": 641.64279,
+          "before_segments": 1,
+          "cpu_ms_1k": 32.3,
+          "docs_s": 22242.260645542134,
+          "structures": {
+            "inverted_index": 8376077,
+            "stored_fields": 48855204,
+            "doc_values": 5195409,
+            "points": 1620989,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              48350989
+            ],
+            [
+              "trace.id",
+              6233199
+            ],
+            [
+              "message",
+              3927355
+            ],
+            [
+              "_id",
+              1062404
+            ],
+            [
+              "http.response.bytes",
+              570899
+            ],
+            [
+              "event.duration",
+              410823
+            ],
+            [
+              "user.name",
+              375402
+            ],
+            [
+              "client.ip",
+              373392
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.284208,
+                "median": 1.85625,
+                "max": 2.704
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.816458,
+                "median": 2.378625,
+                "max": 23.717584
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 3.816583,
+                "median": 4.782958,
+                "max": 7.003208
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 1
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.071166,
+                "median": 1.454792,
+                "max": 4.299333
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 2
+              }
+            }
+          }
+        },
+        {
+          "docs": 100000,
+          "before": 64141097,
+          "after": 64141097,
+          "bytes_per_doc": 641.41097,
+          "before_segments": 1,
+          "cpu_ms_1k": 36.6,
+          "docs_s": 20459.59391607312,
+          "structures": {
+            "inverted_index": 8380147,
+            "stored_fields": 48827926,
+            "doc_values": 5195409,
+            "points": 1620989,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              48323993
+            ],
+            [
+              "trace.id",
+              6233199
+            ],
+            [
+              "message",
+              3927355
+            ],
+            [
+              "_id",
+              1066192
+            ],
+            [
+              "http.response.bytes",
+              570899
+            ],
+            [
+              "event.duration",
+              410823
+            ],
+            [
+              "user.name",
+              375402
+            ],
+            [
+              "client.ip",
+              373392
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.595792,
+                "median": 2.001041,
+                "max": 2.477833
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.908916,
+                "median": 2.324208,
+                "max": 14.7995
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 12
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 4.394,
+                "median": 6.096375,
+                "max": 9.991875
+              },
+              "server": {
+                "min": 1,
+                "median": 1,
+                "max": 3
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.517083,
+                "median": 1.6895,
+                "max": 6.258917
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      ],
+      "longmsg-std-bc": [
+        {
+          "docs": 100000,
+          "before": 37554273,
+          "after": 37554273,
+          "bytes_per_doc": 375.54273,
+          "before_segments": 1,
+          "cpu_ms_1k": 30.7,
+          "docs_s": 23058.399647230835,
+          "structures": {
+            "inverted_index": 8394032,
+            "stored_fields": 22223111,
+            "doc_values": 5195409,
+            "points": 1620989,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              21993755
+            ],
+            [
+              "trace.id",
+              6233199
+            ],
+            [
+              "message",
+              3927355
+            ],
+            [
+              "_id",
+              805500
+            ],
+            [
+              "http.response.bytes",
+              570899
+            ],
+            [
+              "event.duration",
+              410823
+            ],
+            [
+              "user.name",
+              375402
+            ],
+            [
+              "client.ip",
+              373392
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.603167,
+                "median": 2.511166,
+                "max": 6.33825
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.437,
+                "median": 2.16,
+                "max": 7.110458
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 10.271083,
+                "median": 11.529791,
+                "max": 38.536167
+              },
+              "server": {
+                "min": 5,
+                "median": 5,
+                "max": 32
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.470291,
+                "median": 1.583292,
+                "max": 2.407709
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        },
+        {
+          "docs": 100000,
+          "before": 37561717,
+          "after": 37561717,
+          "bytes_per_doc": 375.61717,
+          "before_segments": 1,
+          "cpu_ms_1k": 34.7,
+          "docs_s": 21416.639680130116,
+          "structures": {
+            "inverted_index": 8395635,
+            "stored_fields": 22224796,
+            "doc_values": 5195409,
+            "points": 1620989,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "_source",
+              21995423
+            ],
+            [
+              "trace.id",
+              6233199
+            ],
+            [
+              "message",
+              3927355
+            ],
+            [
+              "_id",
+              807120
+            ],
+            [
+              "http.response.bytes",
+              570899
+            ],
+            [
+              "event.duration",
+              410823
+            ],
+            [
+              "user.name",
+              375402
+            ],
+            [
+              "client.ip",
+              373392
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 2.006458,
+                "median": 3.213,
+                "max": 7.328875
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 2
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 2.085166,
+                "median": 2.63225,
+                "max": 4.101541
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 10.674,
+                "median": 11.73925,
+                "max": 29.119
+              },
+              "server": {
+                "min": 5,
+                "median": 5,
+                "max": 15
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.572625,
+                "median": 1.867,
+                "max": 4.086917
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            }
+          }
+        }
+      ],
+      "longmsg-std-syn": [
+        {
+          "docs": 100000,
+          "before": 40270320,
+          "after": 40270320,
+          "bytes_per_doc": 402.7032,
+          "before_segments": 1,
+          "cpu_ms_1k": 30.3,
+          "docs_s": 22863.785332899908,
+          "structures": {
+            "inverted_index": 8381029,
+            "stored_fields": 24805976,
+            "doc_values": 5345409,
+            "points": 1620989,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "message._original",
+              24450987
+            ],
+            [
+              "trace.id",
+              6233199
+            ],
+            [
+              "message",
+              3927355
+            ],
+            [
+              "_id",
+              918130
+            ],
+            [
+              "http.response.bytes",
+              570899
+            ],
+            [
+              "event.duration",
+              410823
+            ],
+            [
+              "user.name",
+              375402
+            ],
+            [
+              "client.ip",
+              373392
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.507584,
+                "median": 2.152375,
+                "max": 3.951709
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.676917,
+                "median": 2.214791,
+                "max": 6.262542
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 4.194541,
+                "median": 5.97125,
+                "max": 7.458416
+              },
+              "server": {
+                "min": 1,
+                "median": 2,
+                "max": 2
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.181166,
+                "median": 1.417917,
+                "max": 1.968708
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        },
+        {
+          "docs": 100000,
+          "before": 40263652,
+          "after": 40263652,
+          "bytes_per_doc": 402.63652,
+          "before_segments": 1,
+          "cpu_ms_1k": 40.6,
+          "docs_s": 19136.032071989754,
+          "structures": {
+            "inverted_index": 8373517,
+            "stored_fields": 24806988,
+            "doc_values": 5345409,
+            "points": 1620989,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "message._original",
+              24451985
+            ],
+            [
+              "trace.id",
+              6233199
+            ],
+            [
+              "message",
+              3927355
+            ],
+            [
+              "_id",
+              910632
+            ],
+            [
+              "http.response.bytes",
+              570899
+            ],
+            [
+              "event.duration",
+              410823
+            ],
+            [
+              "user.name",
+              375402
+            ],
+            [
+              "client.ip",
+              373392
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.939416,
+                "median": 2.423542,
+                "max": 3.601709
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 2.020375,
+                "median": 3.257875,
+                "max": 9.425667
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 5
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 6.828125,
+                "median": 9.370041,
+                "max": 28.364
+              },
+              "server": {
+                "min": 2,
+                "median": 3,
+                "max": 15
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.706542,
+                "median": 2.014209,
+                "max": 5.778916
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            }
+          }
+        }
+      ],
+      "longmsg-logsdb": [
+        {
+          "docs": 100000,
+          "before": 25250692,
+          "after": 24705353,
+          "bytes_per_doc": 247.05353,
+          "before_segments": 3,
+          "cpu_ms_1k": 33.3,
+          "docs_s": 21410.41864182953,
+          "structures": {
+            "inverted_index": 7616132,
+            "stored_fields": 329839,
+            "doc_values": 15704379,
+            "points": 1014694,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "message._original",
+              11149044
+            ],
+            [
+              "trace.id",
+              6199603
+            ],
+            [
+              "message",
+              3685757
+            ],
+            [
+              "_id",
+              775697
+            ],
+            [
+              "http.response.bytes",
+              572655
+            ],
+            [
+              "event.duration",
+              380018
+            ],
+            [
+              "client.ip",
+              374270
+            ],
+            [
+              "user.name",
+              345339
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 1.50575,
+                "median": 1.996791,
+                "max": 3.014625
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.581,
+                "median": 2.0575,
+                "max": 2.936875
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 8.6265,
+                "median": 9.476333,
+                "max": 10.604833
+              },
+              "server": {
+                "min": 3,
+                "median": 4,
+                "max": 4
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.382792,
+                "median": 1.808125,
+                "max": 5.650834
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 4
+              }
+            }
+          }
+        },
+        {
+          "docs": 100000,
+          "before": 25255940,
+          "after": 24715593,
+          "bytes_per_doc": 247.15593,
+          "before_segments": 3,
+          "cpu_ms_1k": 59.6,
+          "docs_s": 14993.980947485774,
+          "structures": {
+            "inverted_index": 7616785,
+            "stored_fields": 339321,
+            "doc_values": 15704379,
+            "points": 1014694,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "message._original",
+              11149044
+            ],
+            [
+              "trace.id",
+              6199593
+            ],
+            [
+              "message",
+              3685757
+            ],
+            [
+              "_id",
+              785842
+            ],
+            [
+              "http.response.bytes",
+              572655
+            ],
+            [
+              "event.duration",
+              380018
+            ],
+            [
+              "client.ip",
+              374270
+            ],
+            [
+              "user.name",
+              345339
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 2.4545,
+                "median": 3.14425,
+                "max": 6.4645
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 3
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 1.990125,
+                "median": 3.236875,
+                "max": 5.682875
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 1
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 9.430209,
+                "median": 11.946916,
+                "max": 41.968584
+              },
+              "server": {
+                "min": 4,
+                "median": 5,
+                "max": 34
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.974458,
+                "median": 2.210583,
+                "max": 5.937792
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            }
+          }
+        }
+      ],
+      "longmsg-columnar": [
+        {
+          "docs": 100000,
+          "before": 19580484,
+          "after": 19020671,
+          "bytes_per_doc": 190.20671,
+          "before_segments": 3,
+          "cpu_ms_1k": 34.8,
+          "docs_s": 21538.78887437114,
+          "structures": {
+            "inverted_index": 4127673,
+            "stored_fields": 0,
+            "doc_values": 14568138,
+            "points": 0,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "message",
+              14801556
+            ],
+            [
+              "trace.id",
+              1600663
+            ],
+            [
+              "_id",
+              836736
+            ],
+            [
+              "http.response.bytes",
+              202565
+            ],
+            [
+              "client.ip",
+              165498
+            ],
+            [
+              "@timestamp",
+              164928
+            ],
+            [
+              "user.name",
+              161196
+            ],
+            [
+              "_recovery_source_size",
+              150000
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 2.323916,
+                "median": 2.644041,
+                "max": 3.303333
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 2.36425,
+                "median": 2.830542,
+                "max": 6.906167
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 0
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 5.653583,
+                "median": 6.285833,
+                "max": 9.6415
+              },
+              "server": {
+                "min": 2,
+                "median": 2,
+                "max": 3
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 1.2475,
+                "median": 1.405875,
+                "max": 5.361417
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 4
+              }
+            }
+          }
+        },
+        {
+          "docs": 100000,
+          "before": 19564036,
+          "after": 19032127,
+          "bytes_per_doc": 190.32127,
+          "before_segments": 3,
+          "cpu_ms_1k": 89.0,
+          "docs_s": 10720.163617517772,
+          "structures": {
+            "inverted_index": 4128306,
+            "stored_fields": 0,
+            "doc_values": 14577789,
+            "points": 0,
+            "norms": 0
+          },
+          "top_fields": [
+            [
+              "message",
+              14801556
+            ],
+            [
+              "trace.id",
+              1600663
+            ],
+            [
+              "_id",
+              847020
+            ],
+            [
+              "http.response.bytes",
+              202565
+            ],
+            [
+              "client.ip",
+              165498
+            ],
+            [
+              "@timestamp",
+              164928
+            ],
+            [
+              "user.name",
+              161196
+            ],
+            [
+              "_recovery_source_size",
+              150000
+            ]
+          ],
+          "query_ms": {
+            "term_count": {
+              "client": {
+                "min": 2.612542,
+                "median": 3.381125,
+                "max": 54.080167
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 48
+              }
+            },
+            "range_terms_agg": {
+              "client": {
+                "min": 2.6015,
+                "median": 2.8925,
+                "max": 5.060791
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 3
+              }
+            },
+            "fetch_100_source": {
+              "client": {
+                "min": 7.786875,
+                "median": 11.342084,
+                "max": 55.739833
+              },
+              "server": {
+                "min": 3,
+                "median": 5,
+                "max": 48
+              }
+            },
+            "match_message": {
+              "client": {
+                "min": 2.488917,
+                "median": 2.998375,
+                "max": 22.331667
+              },
+              "server": {
+                "min": 0,
+                "median": 0,
+                "max": 20
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drift": {
+      "base-std": {
+        "round2_vs_1_pct": -0.11100684042931741,
+        "vs_old_round_pct": [
+          0.047943117533466584,
+          -0.03160974026048535
+        ],
+        "old_bytes": [
+          100469061,
+          100437396
+        ]
+      },
+      "base-std-bc": {
+        "round2_vs_1_pct": 0.1862376361148277,
+        "vs_old_round_pct": [
+          -0.02490985837642068,
+          0.25689220219844433
+        ],
+        "old_bytes": [
+          64091091,
+          64029970
+        ]
+      },
+      "base-std-syn": {
+        "round2_vs_1_pct": -0.015597653649834786,
+        "vs_old_round_pct": [
+          0.04834823758612661,
+          -0.17297267984989206
+        ],
+        "old_bytes": [
+          45933422,
+          46028078
+        ]
+      },
+      "base-logsdb": {
+        "round2_vs_1_pct": 0.02389362314609844,
+        "vs_old_round_pct": [
+          -0.09385720740334724,
+          -0.012666229417868102
+        ],
+        "old_bytes": [
+          35389930,
+          35369642
+        ]
+      },
+      "base-columnar": {
+        "round2_vs_1_pct": -0.23746206262322822,
+        "vs_old_round_pct": [
+          0.21988027963142365,
+          -0.1541669346029395
+        ],
+        "old_bytes": [
+          19443308,
+          19469804
+        ]
+      },
+      "hicard-std": {
+        "round2_vs_1_pct": 0.11589216761425103,
+        "vs_old_round_pct": [
+          -0.022557571127146403,
+          0.21065093541519087
+        ],
+        "old_bytes": [
+          108473558,
+          108346540
+        ]
+      },
+      "hicard-std-bc": {
+        "round2_vs_1_pct": -0.012963155332512688,
+        "vs_old_round_pct": [
+          0.04618153528808122,
+          0.10372674308278818
+        ],
+        "old_bytes": [
+          73397300,
+          73345598
+        ]
+      },
+      "hicard-std-syn": {
+        "round2_vs_1_pct": -0.01841752014566378,
+        "vs_old_round_pct": [
+          -0.0456392630936886,
+          -0.06992495491170425
+        ],
+        "old_bytes": [
+          50062158,
+          50065102
+        ]
+      },
+      "hicard-logsdb": {
+        "round2_vs_1_pct": -0.44695921942176087,
+        "vs_old_round_pct": [
+          0.3925342137191201,
+          -0.07147707695396299
+        ],
+        "old_bytes": [
+          44315118,
+          44321902
+        ]
+      },
+      "hicard-columnar": {
+        "round2_vs_1_pct": -0.011548663621963051,
+        "vs_old_round_pct": [
+          -0.14615866084138895,
+          -0.012891358371081019
+        ],
+        "old_bytes": [
+          23864477,
+          23829917
+        ]
+      },
+      "fields200-std": {
+        "round2_vs_1_pct": 0.010287969924438478,
+        "vs_old_round_pct": [
+          -0.01085931259059425,
+          0.018367806370100936
+        ],
+        "old_bytes": [
+          195122848,
+          195085898
+        ]
+      },
+      "fields200-std-bc": {
+        "round2_vs_1_pct": 0.004843310624802477,
+        "vs_old_round_pct": [
+          -0.002618880276483715,
+          -0.021943363919207926
+        ],
+        "old_bytes": [
+          111765323,
+          111792340
+        ]
+      },
+      "fields200-std-syn": {
+        "round2_vs_1_pct": 0.08184453327775287,
+        "vs_old_round_pct": [
+          -0.040957747825387525,
+          0.1027713905044969
+        ],
+        "old_bytes": [
+          61253368,
+          61215480
+        ]
+      },
+      "fields200-logsdb": {
+        "round2_vs_1_pct": 0.03117171458759671,
+        "vs_old_round_pct": [
+          -0.00421221642804559,
+          0.02551362818496994
+        ],
+        "old_bytes": [
+          53178654,
+          53179422
+        ]
+      },
+      "fields200-columnar": {
+        "round2_vs_1_pct": -0.11378802491794904,
+        "vs_old_round_pct": [
+          0.08432392717687698,
+          -0.034536863288570085
+        ],
+        "old_bytes": [
+          20568302,
+          20569326
+        ]
+      },
+      "longmsg-std": {
+        "round2_vs_1_pct": -0.036129136587037536,
+        "vs_old_round_pct": [
+          0.04052337661397676,
+          -0.022102624543263172
+        ],
+        "old_bytes": [
+          64138288,
+          64155277
+        ]
+      },
+      "longmsg-std-bc": {
+        "round2_vs_1_pct": 0.01982197871330804,
+        "vs_old_round_pct": [
+          0.026427411143692403,
+          0.09137317088112606
+        ],
+        "old_bytes": [
+          37544351,
+          37527427
+        ]
+      },
+      "longmsg-std-syn": {
+        "round2_vs_1_pct": -0.016558100357777494,
+        "vs_old_round_pct": [
+          0.007661315707419014,
+          -0.05037242629470917
+        ],
+        "old_bytes": [
+          40267235,
+          40283944
+        ]
+      },
+      "longmsg-logsdb": {
+        "round2_vs_1_pct": 0.04144850713123649,
+        "vs_old_round_pct": [
+          -0.051525018782805354,
+          0.025383133757506116
+        ],
+        "old_bytes": [
+          24718089,
+          24709321
+        ]
+      },
+      "longmsg-columnar": {
+        "round2_vs_1_pct": 0.06022921063089104,
+        "vs_old_round_pct": [
+          -0.07329801068295394,
+          -0.08802610335140182
+        ],
+        "old_bytes": [
+          19034623,
+          19048895
+        ]
+      }
+    },
+    "baseline_comparison": {
+      "base-vs-std": [
+        {
+          "saving_pct": 64.82522016200825,
+          "double_ratio": 0.7034955967598351
+        },
+        {
+          "saving_pct": 64.77771648861825,
+          "double_ratio": 0.704445670227635
+        }
+      ],
+      "base-vs-std-bc": [
+        {
+          "saving_pct": 44.81990718207874,
+          "double_ratio": 1.1036018563584253
+        },
+        {
+          "saving_pct": 44.909322234639006,
+          "double_ratio": 1.10181355530722
+        }
+      ],
+      "hicard-vs-std": [
+        {
+          "saving_pct": 58.97699979757323,
+          "double_ratio": 0.8204600040485356
+        },
+        {
+          "saving_pct": 59.2076310396707,
+          "double_ratio": 0.815847379206586
+        }
+      ],
+      "hicard-vs-std-bc": [
+        {
+          "saving_pct": 39.41393791270947,
+          "double_ratio": 1.2117212417458105
+        },
+        {
+          "saving_pct": 39.67691312744055,
+          "double_ratio": 1.206461737451189
+        }
+      ],
+      "fields200-vs-std": [
+        {
+          "saving_pct": 72.74425329207477,
+          "double_ratio": 0.5451149341585045
+        },
+        {
+          "saving_pct": 72.73856185705938,
+          "double_ratio": 0.5452287628588125
+        }
+      ],
+      "fields200-vs-std-bc": [
+        {
+          "saving_pct": 52.42011991224669,
+          "double_ratio": 0.9515976017550661
+        },
+        {
+          "saving_pct": 52.407593495905424,
+          "double_ratio": 0.9518481300818915
+        }
+      ],
+      "longmsg-vs-std": [
+        {
+          "saving_pct": 61.496718446723285,
+          "double_ratio": 0.7700656310655342
+        },
+        {
+          "saving_pct": 61.46683771248876,
+          "double_ratio": 0.7706632457502247
+        }
+      ],
+      "longmsg-vs-std-bc": [
+        {
+          "saving_pct": 34.21426903937137,
+          "double_ratio": 1.3157146192125726
+        },
+        {
+          "saving_pct": 34.20004468911792,
+          "double_ratio": 1.3159991062176417
+        }
+      ]
+    },
+    "order_check": {
+      "base/std-bc/cpu_ms_1k": {
+        "candidate_minus_std": [
+          -18.900000000000002,
+          -0.36666666666666714
+        ],
+        "tie_or_reversal": false
+      },
+      "base/std-bc/docs_s": {
+        "candidate_minus_std": [
+          15071.508234457433,
+          1304.7094642613883
+        ],
+        "tie_or_reversal": false
+      },
+      "base/std-bc/term_count": {
+        "candidate_minus_std": [
+          -0.17879100000000037,
+          0.3811249999999997
+        ],
+        "tie_or_reversal": true
+      },
+      "base/std-bc/range_terms_agg": {
+        "candidate_minus_std": [
+          -1.599208,
+          0.3621249999999998
+        ],
+        "tie_or_reversal": true
+      },
+      "base/std-bc/fetch_100_source": {
+        "candidate_minus_std": [
+          4.0299570000000005,
+          6.600458
+        ],
+        "tie_or_reversal": false
+      },
+      "base/std-bc/match_message": {
+        "candidate_minus_std": [
+          -0.7887919999999999,
+          -0.13008299999999995
+        ],
+        "tie_or_reversal": false
+      },
+      "base/std-syn/cpu_ms_1k": {
+        "candidate_minus_std": [
+          -22.800000000000004,
+          -0.5999999999999996
+        ],
+        "tie_or_reversal": false
+      },
+      "base/std-syn/docs_s": {
+        "candidate_minus_std": [
+          20537.058784379966,
+          2401.4647824053172
+        ],
+        "tie_or_reversal": false
+      },
+      "base/std-syn/term_count": {
+        "candidate_minus_std": [
+          -0.781625,
+          0.29412499999999997
+        ],
+        "tie_or_reversal": true
+      },
+      "base/std-syn/range_terms_agg": {
+        "candidate_minus_std": [
+          -1.774874,
+          -0.07579100000000016
+        ],
+        "tie_or_reversal": false
+      },
+      "base/std-syn/fetch_100_source": {
+        "candidate_minus_std": [
+          -0.047083999999999904,
+          1.030875
+        ],
+        "tie_or_reversal": true
+      },
+      "base/std-syn/match_message": {
+        "candidate_minus_std": [
+          -1.1394989999999998,
+          -0.36829200000000006
+        ],
+        "tie_or_reversal": false
+      },
+      "base/logsdb/cpu_ms_1k": {
+        "candidate_minus_std": [
+          -9.26666666666667,
+          1.166666666666666
+        ],
+        "tie_or_reversal": true
+      },
+      "base/logsdb/docs_s": {
+        "candidate_minus_std": [
+          4291.37129512219,
+          -1049.424723816046
+        ],
+        "tie_or_reversal": true
+      },
+      "base/logsdb/term_count": {
+        "candidate_minus_std": [
+          -0.2806250000000001,
+          0.6751259999999999
+        ],
+        "tie_or_reversal": true
+      },
+      "base/logsdb/range_terms_agg": {
+        "candidate_minus_std": [
+          -1.6578749999999998,
+          -0.10099999999999998
+        ],
+        "tie_or_reversal": false
+      },
+      "base/logsdb/fetch_100_source": {
+        "candidate_minus_std": [
+          0.36516599999999944,
+          1.1770420000000001
+        ],
+        "tie_or_reversal": false
+      },
+      "base/logsdb/match_message": {
+        "candidate_minus_std": [
+          -1.301041,
+          -0.32883299999999993
+        ],
+        "tie_or_reversal": false
+      },
+      "base/columnar/cpu_ms_1k": {
+        "candidate_minus_std": [
+          -14.400000000000002,
+          -0.4666666666666668
+        ],
+        "tie_or_reversal": false
+      },
+      "base/columnar/docs_s": {
+        "candidate_minus_std": [
+          9117.830200379736,
+          2666.1280491086
+        ],
+        "tie_or_reversal": false
+      },
+      "base/columnar/term_count": {
+        "candidate_minus_std": [
+          -0.5910410000000001,
+          0.7355419999999999
+        ],
+        "tie_or_reversal": true
+      },
+      "base/columnar/range_terms_agg": {
+        "candidate_minus_std": [
+          5.3779580000000005,
+          5.401333
+        ],
+        "tie_or_reversal": false
+      },
+      "base/columnar/fetch_100_source": {
+        "candidate_minus_std": [
+          -0.21458399999999944,
+          0.523625
+        ],
+        "tie_or_reversal": true
+      },
+      "base/columnar/match_message": {
+        "candidate_minus_std": [
+          -1.2146240000000001,
+          0.24141700000000021
+        ],
+        "tie_or_reversal": true
+      },
+      "hicard/std-bc/cpu_ms_1k": {
+        "candidate_minus_std": [
+          -3.3000000000000007,
+          -0.13333333333333286
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/std-bc/docs_s": {
+        "candidate_minus_std": [
+          4521.186677159014,
+          596.9028897445387
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/std-bc/term_count": {
+        "candidate_minus_std": [
+          0.443333,
+          0.026542000000000066
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/std-bc/range_terms_agg": {
+        "candidate_minus_std": [
+          -0.17745799999999967,
+          -0.10616700000000012
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/std-bc/fetch_100_source": {
+        "candidate_minus_std": [
+          6.270251,
+          5.590917000000001
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/std-bc/match_message": {
+        "candidate_minus_std": [
+          0.33820800000000006,
+          0.28075000000000006
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/std-syn/cpu_ms_1k": {
+        "candidate_minus_std": [
+          -4.533333333333333,
+          -0.8333333333333321
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/std-syn/docs_s": {
+        "candidate_minus_std": [
+          5902.811184341794,
+          2357.5190458209836
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/std-syn/term_count": {
+        "candidate_minus_std": [
+          0.19570799999999977,
+          -0.22224999999999984
+        ],
+        "tie_or_reversal": true
+      },
+      "hicard/std-syn/range_terms_agg": {
+        "candidate_minus_std": [
+          -0.5653329999999999,
+          0.13724899999999973
+        ],
+        "tie_or_reversal": true
+      },
+      "hicard/std-syn/fetch_100_source": {
+        "candidate_minus_std": [
+          0.9890420000000004,
+          0.47295900000000035
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/std-syn/match_message": {
+        "candidate_minus_std": [
+          0.477959,
+          -0.2693749999999999
+        ],
+        "tie_or_reversal": true
+      },
+      "hicard/logsdb/cpu_ms_1k": {
+        "candidate_minus_std": [
+          8.733333333333334,
+          1.0
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/logsdb/docs_s": {
+        "candidate_minus_std": [
+          -8311.017747072925,
+          -1679.0786382385995
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/logsdb/term_count": {
+        "candidate_minus_std": [
+          -0.2558750000000001,
+          -0.030874999999999986
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/logsdb/range_terms_agg": {
+        "candidate_minus_std": [
+          -0.7949999999999995,
+          1.0518330000000002
+        ],
+        "tie_or_reversal": true
+      },
+      "hicard/logsdb/fetch_100_source": {
+        "candidate_minus_std": [
+          2.8240420000000004,
+          2.4148750000000003
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/logsdb/match_message": {
+        "candidate_minus_std": [
+          0.325083,
+          0.19083399999999995
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/columnar/cpu_ms_1k": {
+        "candidate_minus_std": [
+          4.566666666666666,
+          5.533333333333335
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/columnar/docs_s": {
+        "candidate_minus_std": [
+          -5381.043713738407,
+          -5852.116763398655
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/columnar/term_count": {
+        "candidate_minus_std": [
+          0.9302089999999996,
+          1.3729170000000002
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/columnar/range_terms_agg": {
+        "candidate_minus_std": [
+          10.686834000000001,
+          31.268999
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/columnar/fetch_100_source": {
+        "candidate_minus_std": [
+          0.9030839999999998,
+          0.40725000000000033
+        ],
+        "tie_or_reversal": false
+      },
+      "hicard/columnar/match_message": {
+        "candidate_minus_std": [
+          0.25412499999999993,
+          0.12812500000000004
+        ],
+        "tie_or_reversal": false
+      },
+      "fields200/std-bc/cpu_ms_1k": {
+        "candidate_minus_std": [
+          -6.200000000000003,
+          -3.0
+        ],
+        "tie_or_reversal": false
+      },
+      "fields200/std-bc/docs_s": {
+        "candidate_minus_std": [
+          982.8189287514815,
+          662.3115302452497
+        ],
+        "tie_or_reversal": false
+      },
+      "fields200/std-bc/term_count": {
+        "candidate_minus_std": [
+          -0.17495799999999995,
+          -0.7937509999999999
+        ],
+        "tie_or_reversal": false
+      },
+      "fields200/std-bc/range_terms_agg": {
+        "candidate_minus_std": [
+          0.06370699999999996,
+          -0.30874899999999994
+        ],
+        "tie_or_reversal": true
+      },
+      "fields200/std-bc/fetch_100_source": {
+        "candidate_minus_std": [
+          15.814248999999998,
+          13.240333999999999
+        ],
+        "tie_or_reversal": false
+      },
+      "fields200/std-bc/match_message": {
+        "candidate_minus_std": [
+          0.48241599999999996,
+          0.29537499999999994
+        ],
+        "tie_or_reversal": false
+      },
+      "fields200/std-syn/cpu_ms_1k": {
+        "candidate_minus_std": [
+          -10.700000000000003,
+          -4.599999999999994
+        ],
+        "tie_or_reversal": false
+      },
+      "fields200/std-syn/docs_s": {
+        "candidate_minus_std": [
+          1706.603059914385,
+          675.0353052834053
+        ],
+        "tie_or_reversal": false
+      },
+      "fields200/std-syn/term_count": {
+        "candidate_minus_std": [
+          -0.0610409999999999,
+          -0.8228339999999998
+        ],
+        "tie_or_reversal": false
+      },
+      "fields200/std-syn/range_terms_agg": {
+        "candidate_minus_std": [
+          -0.13033399999999995,
+          -0.25929099999999994
+        ],
+        "tie_or_reversal": false
+      },
+      "fields200/std-syn/fetch_100_source": {
+        "candidate_minus_std": [
+          2.0962080000000007,
+          4.070043
+        ],
+        "tie_or_reversal": false
+      },
+      "fields200/std-syn/match_message": {
+        "candidate_minus_std": [
+          0.5869169999999999,
+          -0.05066700000000002
+        ],
+        "tie_or_reversal": true
+      },
+      "fields200/logsdb/cpu_ms_1k": {
+        "candidate_minus_std": [
+          -0.9000000000000057,
+          15.299999999999997
+        ],
+        "tie_or_reversal": true
+      },
+      "fields200/logsdb/docs_s": {
+        "candidate_minus_std": [
+          297.48730362957576,
+          -1713.0810580568887
+        ],
+        "tie_or_reversal": true
+      },
+      "fields200/logsdb/term_count": {
+        "candidate_minus_std": [
+          -0.1210420000000001,
+          0.1482490000000003
+        ],
+        "tie_or_reversal": true
+      },
+      "fields200/logsdb/range_terms_agg": {
+        "candidate_minus_std": [
+          -0.207376,
+          0.3337500000000002
+        ],
+        "tie_or_reversal": true
+      },
+      "fields200/logsdb/fetch_100_source": {
+        "candidate_minus_std": [
+          3.894373999999999,
+          3.7590010000000014
+        ],
+        "tie_or_reversal": false
+      },
+      "fields200/logsdb/match_message": {
+        "candidate_minus_std": [
+          -0.05308299999999999,
+          0.018332999999999933
+        ],
+        "tie_or_reversal": true
+      },
+      "fields200/columnar/cpu_ms_1k": {
+        "candidate_minus_std": [
+          -2.9000000000000057,
+          30.700000000000003
+        ],
+        "tie_or_reversal": true
+      },
+      "fields200/columnar/docs_s": {
+        "candidate_minus_std": [
+          536.1069106061259,
+          -3004.3892046008114
+        ],
+        "tie_or_reversal": true
+      },
+      "fields200/columnar/term_count": {
+        "candidate_minus_std": [
+          0.864792,
+          0.355375
+        ],
+        "tie_or_reversal": false
+      },
+      "fields200/columnar/range_terms_agg": {
+        "candidate_minus_std": [
+          0.09333200000000019,
+          0.3732920000000002
+        ],
+        "tie_or_reversal": false
+      },
+      "fields200/columnar/fetch_100_source": {
+        "candidate_minus_std": [
+          2.5122920000000004,
+          4.742709
+        ],
+        "tie_or_reversal": false
+      },
+      "fields200/columnar/match_message": {
+        "candidate_minus_std": [
+          0.3919999999999999,
+          0.26787499999999986
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/std-bc/cpu_ms_1k": {
+        "candidate_minus_std": [
+          -1.5999999999999979,
+          -1.8999999999999986
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/std-bc/docs_s": {
+        "candidate_minus_std": [
+          816.1390016887017,
+          957.0457640569948
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/std-bc/term_count": {
+        "candidate_minus_std": [
+          0.6549159999999998,
+          1.2119590000000002
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/std-bc/range_terms_agg": {
+        "candidate_minus_std": [
+          -0.21862499999999985,
+          0.3080419999999999
+        ],
+        "tie_or_reversal": true
+      },
+      "longmsg/std-bc/fetch_100_source": {
+        "candidate_minus_std": [
+          6.746833,
+          5.642875
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/std-bc/match_message": {
+        "candidate_minus_std": [
+          0.12849999999999984,
+          0.1775
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/std-syn/cpu_ms_1k": {
+        "candidate_minus_std": [
+          -1.9999999999999964,
+          4.0
+        ],
+        "tie_or_reversal": true
+      },
+      "longmsg/std-syn/docs_s": {
+        "candidate_minus_std": [
+          621.5246873577744,
+          -1323.5618440833678
+        ],
+        "tie_or_reversal": true
+      },
+      "longmsg/std-syn/term_count": {
+        "candidate_minus_std": [
+          0.2961250000000002,
+          0.422501
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/std-syn/range_terms_agg": {
+        "candidate_minus_std": [
+          -0.16383400000000004,
+          0.9336669999999998
+        ],
+        "tie_or_reversal": true
+      },
+      "longmsg/std-syn/fetch_100_source": {
+        "candidate_minus_std": [
+          1.1882920000000006,
+          3.2736660000000004
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/std-syn/match_message": {
+        "candidate_minus_std": [
+          -0.03687499999999999,
+          0.32470900000000014
+        ],
+        "tie_or_reversal": true
+      },
+      "longmsg/logsdb/cpu_ms_1k": {
+        "candidate_minus_std": [
+          1.0,
+          23.0
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/logsdb/docs_s": {
+        "candidate_minus_std": [
+          -831.8420037126052,
+          -5465.6129685873475
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/logsdb/term_count": {
+        "candidate_minus_std": [
+          0.14054100000000003,
+          1.1432090000000001
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/logsdb/range_terms_agg": {
+        "candidate_minus_std": [
+          -0.3211249999999999,
+          0.9126669999999999
+        ],
+        "tie_or_reversal": true
+      },
+      "longmsg/logsdb/fetch_100_source": {
+        "candidate_minus_std": [
+          4.6933750000000005,
+          5.850541
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/logsdb/match_message": {
+        "candidate_minus_std": [
+          0.3533329999999999,
+          0.5210830000000002
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/columnar/cpu_ms_1k": {
+        "candidate_minus_std": [
+          2.5,
+          52.4
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/columnar/docs_s": {
+        "candidate_minus_std": [
+          -703.4717711709927,
+          -9739.43029855535
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/columnar/term_count": {
+        "candidate_minus_std": [
+          0.7877910000000001,
+          1.380084
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/columnar/range_terms_agg": {
+        "candidate_minus_std": [
+          0.4519169999999999,
+          0.568292
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/columnar/fetch_100_source": {
+        "candidate_minus_std": [
+          1.5028750000000004,
+          5.245709
+        ],
+        "tie_or_reversal": false
+      },
+      "longmsg/columnar/match_message": {
+        "candidate_minus_std": [
+          -0.0489170000000001,
+          1.3088749999999998
+        ],
+        "tie_or_reversal": true
+      }
+    },
+    "review": []
+  }
+}

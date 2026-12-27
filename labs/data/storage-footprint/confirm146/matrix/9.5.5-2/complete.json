@@ -1,0 +1,30 @@
+{
+  "end": "2026-12-27T10:28:54.686162+00:00",
+  "files": {
+    "ingest-ns.json": "0a635faee441bb9f3b9a96930d1268dd010fcdd678e16f456b588d838b6efb3d",
+    "start.json": "5973152e3b8f89a6e4be9d511354329df328999f60624f7398c0bd29c559ec6f",
+    "trial/hicard-std-syn.jsonl.gz": "461c238a902119a379ca8c48fbfb9b7e23c7fcfa9375951e71231be5eb8bbd2a",
+    "trial/longmsg-logsdb.jsonl.gz": "d8246741d85fb70f887a4f45e4a671cfc3364ec9aa0524b5c317443ce9a2aab4",
+    "trial/longmsg-columnar.jsonl.gz": "687cca0087ecf7310df8ff0ef6d3ac22beedc5196255e797899bb98691837abf",
+    "trial/hicard-logsdb.jsonl.gz": "86c5df5b6df31ca6b2f6e0ecfdbffecb4e15b5b32e1560d7499a64a8b7f65433",
+    "trial/fields200-std-syn.jsonl.gz": "9bfc5ecef8e74642296ab81cbd3aa99abb2516936383aa426fe7f5267d887e5f",
+    "trial/fields200-columnar.jsonl.gz": "b8a3faa22fdcc359ba4b61f32a99a965827bd9f5bf5d58f0ef39a0cd6e81faec",
+    "trial/base-std.jsonl.gz": "2762cb1e65a7c9ecbf53921b8eb505bf12ea76eb71e3bd11e8282de19332bd4d",
+    "trial/base-std-bc.jsonl.gz": "a7032a8fc8231f0031f82ab638ca679e448eaf36fd14e3ae83e38370c87f12fc",
+    "trial/fields200-logsdb.jsonl.gz": "e9cd3f8c485293523429b26b6cc904e59fd048b82849d9ee15d350e58727c3d0",
+    "trial/base-columnar.jsonl.gz": "7e7402c8e8665ec410fcfefce5595717df0f8b11a008098d2f9187ea17c9aa21",
+    "trial/hicard-std.jsonl.gz": "e62f816d49186811e4857c0513b141da539c9a42919d4fd22f7a22611273ce6a",
+    "trial/fields200-std-bc.jsonl.gz": "0388ba4799227ea3f4b4a5fdd0e38dbfda80cae65120ed0616f8b4e1c47178d3",
+    "trial/base-logsdb.jsonl.gz": "b7aec13b7e1016b58dc5b5b6b17da9efd3c591b37d8c896e9b466e03cb8dcac0",
+    "trial/longmsg-std-syn.jsonl.gz": "3962bf109f402a09cafda8897912327c4e1e7946c70a041f25873ffa4dd27fa0",
+    "trial/base-std-syn.jsonl.gz": "9e195fe8a7ea1bee9e431c25bfb5334b2dc51d2cef5fd08966012beb8323d5f3",
+    "trial/longmsg-std.jsonl.gz": "cc132f69037f3831bb9a546943a76bc7785c2ed3edc89db1b4843bfcc2e9865a",
+    "trial/node.jsonl.gz": "8b1da4d5c52450528b997085d3a5b194ed6874c83ffe8b83f6d54f0de81e578e",
+    "trial/fields200-std.jsonl.gz": "912b76b7ae5b990e07cfa5c4c047f89369f086e560f6457d7766fe26c2e91188",
+    "trial/hicard-std-bc.jsonl.gz": "f0bc5f30a7b3ec9f4d1a60b9e1717717f75450e93d5f290c285a4bf355fbab2c",
+    "trial/hicard-columnar.jsonl.gz": "59544707ac9eddba53f8af136a59a40f338d598989eca9e8772dc0314349e7e8",
+    "trial/environment.json": "1f3defc57e1e03a971608f7133aaa612e1c66e731a4883406fc66bffc4bc21b5",
+    "trial/longmsg-std-bc.jsonl.gz": "d302e7300ecc006057c7198afbfe59a8eccc6fd0251fa46342f1b9b9e6564219",
+    "trial/removed.json": "e369806b2c9039059eafaa8704e738aa5fbd0de4d0bfdb1dcc00c613786cc04d"
+  }
+}
