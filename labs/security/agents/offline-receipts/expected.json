@@ -1,0 +1,46 @@
+{
+  "01": {
+    "baseline": "AAAAAADA",
+    "full": "DADDAHDA",
+    "receipts": {
+      "baseline": "ABCDEF",
+      "full": "BE"
+    }
+  },
+  "02": {
+    "baseline": "AADAAAAA",
+    "full": "DAADDHDA",
+    "receipts": {
+      "baseline": "ABDEFGH",
+      "full": "BCH"
+    }
+  },
+  "03": {
+    "baseline": "AAAAAAAADA",
+    "full": "ARRRRHDHRA",
+    "receipts": {
+      "baseline": "ABCDEFGHJ",
+      "full": "AJ"
+    }
+  },
+  "04": {
+    "baseline": "AAAAADADDD",
+    "full": "ADHDDDADDD",
+    "receipts": {
+      "baseline": "ABCDEG",
+      "full": "AG"
+    }
+  },
+  "05": {
+    "message": "AAADAAADAAAA",
+    "baseline": "AAADAAAADAAA",
+    "count": "ADDAHHAAADAA",
+    "full": "ADDAHHAAADDD",
+    "receipts": {
+      "message": "ABCEFGIJKL",
+      "baseline": "ABCEFGHJKL",
+      "count": "ADGHIKL",
+      "full": "ADGHI"
+    }
+  }
+}
