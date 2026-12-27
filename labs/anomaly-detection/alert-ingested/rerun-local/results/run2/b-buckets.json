@@ -1,0 +1,170 @@
+[
+ {
+  "job_id": "timed-1",
+  "timestamp": 1798315800000,
+  "anomaly_score": 53.98588048634285,
+  "bucket_span": 300,
+  "initial_anomaly_score": 53.98588048634285,
+  "event_count": 5,
+  "is_interim": false,
+  "bucket_influencers": [
+   {
+    "job_id": "timed-1",
+    "result_type": "bucket_influencer",
+    "influencer_field_name": "bucket_time",
+    "initial_anomaly_score": 53.98588048634285,
+    "anomaly_score": 53.98588048634285,
+    "raw_anomaly_score": 23.050671663023696,
+    "probability": 1.9923675477338952e-25,
+    "timestamp": 1798315800000,
+    "bucket_span": 300,
+    "is_interim": false
+   }
+  ],
+  "processing_time_ms": 0,
+  "event": {
+   "ingested": 1798323481170
+  },
+  "result_type": "bucket"
+ },
+ {
+  "job_id": "timed-2",
+  "timestamp": 1798315800000,
+  "anomaly_score": 53.98588048634285,
+  "bucket_span": 300,
+  "initial_anomaly_score": 53.98588048634285,
+  "event_count": 5,
+  "is_interim": false,
+  "bucket_influencers": [
+   {
+    "job_id": "timed-2",
+    "result_type": "bucket_influencer",
+    "influencer_field_name": "bucket_time",
+    "initial_anomaly_score": 53.98588048634285,
+    "anomaly_score": 53.98588048634285,
+    "raw_anomaly_score": 23.050671663023696,
+    "probability": 1.9923675477338952e-25,
+    "timestamp": 1798315800000,
+    "bucket_span": 300,
+    "is_interim": false
+   }
+  ],
+  "processing_time_ms": 0,
+  "event": {
+   "ingested": 1798323481175
+  },
+  "result_type": "bucket"
+ },
+ {
+  "job_id": "timed-2",
+  "timestamp": 1798316100000,
+  "anomaly_score": 33.7877,
+  "bucket_span": 300,
+  "initial_anomaly_score": 53.98588048634285,
+  "event_count": 5,
+  "is_interim": false,
+  "bucket_influencers": [
+   {
+    "job_id": "timed-2",
+    "result_type": "bucket_influencer",
+    "influencer_field_name": "bucket_time",
+    "initial_anomaly_score": 53.98588048634285,
+    "anomaly_score": 33.7877,
+    "raw_anomaly_score": 8.315689787122386,
+    "probability": 1.3558435754919996e-11,
+    "timestamp": 1798316100000,
+    "bucket_span": 300,
+    "is_interim": false
+   }
+  ],
+  "processing_time_ms": 0,
+  "event": {
+   "ingested": 1798323481247
+  },
+  "result_type": "bucket"
+ },
+ {
+  "job_id": "timed-1",
+  "timestamp": 1798316100000,
+  "anomaly_score": 33.7877,
+  "bucket_span": 300,
+  "initial_anomaly_score": 53.98588048634285,
+  "event_count": 5,
+  "is_interim": false,
+  "bucket_influencers": [
+   {
+    "job_id": "timed-1",
+    "result_type": "bucket_influencer",
+    "influencer_field_name": "bucket_time",
+    "initial_anomaly_score": 53.98588048634285,
+    "anomaly_score": 33.7877,
+    "raw_anomaly_score": 8.315689787122386,
+    "probability": 1.3558435754919996e-11,
+    "timestamp": 1798316100000,
+    "bucket_span": 300,
+    "is_interim": false
+   }
+  ],
+  "processing_time_ms": 0,
+  "event": {
+   "ingested": 1798323481178
+  },
+  "result_type": "bucket"
+ },
+ {
+  "job_id": "timed-2",
+  "timestamp": 1798316400000,
+  "anomaly_score": 33.7877,
+  "bucket_span": 300,
+  "initial_anomaly_score": 46.10408213078314,
+  "event_count": 5,
+  "is_interim": false,
+  "bucket_influencers": [
+   {
+    "job_id": "timed-2",
+    "result_type": "bucket_influencer",
+    "influencer_field_name": "bucket_time",
+    "initial_anomaly_score": 46.10408213078314,
+    "anomaly_score": 33.7877,
+    "raw_anomaly_score": 7.082505834683904,
+    "probability": 1.9493619365252026e-10,
+    "timestamp": 1798316400000,
+    "bucket_span": 300,
+    "is_interim": false
+   }
+  ],
+  "processing_time_ms": 0,
+  "event": {
+   "ingested": 1798323481247
+  },
+  "result_type": "bucket"
+ },
+ {
+  "job_id": "timed-1",
+  "timestamp": 1798316400000,
+  "anomaly_score": 33.7877,
+  "bucket_span": 300,
+  "initial_anomaly_score": 46.10408213078314,
+  "event_count": 5,
+  "is_interim": false,
+  "bucket_influencers": [
+   {
+    "job_id": "timed-1",
+    "result_type": "bucket_influencer",
+    "influencer_field_name": "bucket_time",
+    "initial_anomaly_score": 46.10408213078314,
+    "anomaly_score": 33.7877,
+    "raw_anomaly_score": 7.082505834683904,
+    "probability": 1.9493619365252026e-10,
+    "timestamp": 1798316400000,
+    "bucket_span": 300,
+    "is_interim": false
+   }
+  ],
+  "processing_time_ms": 0,
+  "event": {
+   "ingested": 1798323481178
+  },
+  "result_type": "bucket"
+ }
+]

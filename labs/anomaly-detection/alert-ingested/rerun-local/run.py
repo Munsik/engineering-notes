@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -75,7 +76,9 @@ def wait_until(t, label):
 def search(index, query, size=10000, sort="@timestamp"):
     _, res = call("POST", index + "/_search?ignore_unavailable=true",
                   {"size": size, "query": query, "sort": [{sort: "asc"}]}, expect_ok=False, keep=False)
-    return [h["_source"] for h in res.get("hits", {}).get("hits", [])] if isinstance(res, dict) else []
+    if not (isinstance(res, dict) and "hits" in res):
+        return {"error": res}
+    return [h["_source"] for h in res["hits"]["hits"]]
 
 
 def rule_body(name):
@@ -150,6 +153,26 @@ def run_console(text):
             call(method, path)
 
 
+SNAPS = []
+STOP = threading.Event()
+
+
+def snapshot_loop():
+    """Every minute, the job's bucket results with score >= 1, to see renormalization against event.ingested."""
+    while not STOP.wait(60):
+        q = {"size": 1000, "sort": [{"timestamp": "asc"}], "query": {"bool": {"filter": [
+            {"term": {"job_id": "notes-96-ad-ingested"}}, {"term": {"result_type": "bucket"}},
+            {"range": {"anomaly_score": {"gte": 1}}}]}}}
+        try:
+            r = requests.post(ES + "/.ml-anomalies-*/_search?ignore_unavailable=true", json=q, auth=AUTH, timeout=60)
+            hits = r.json().get("hits", {}).get("hits", [])
+            SNAPS.append({"at": now().isoformat(timespec="seconds"), "status": r.status_code,
+                          "buckets": [{k: h["_source"].get(k) for k in ("timestamp", "anomaly_score", "is_interim", "event")}
+                                      for h in hits]})
+        except Exception as e:  # keep the loop alive and record the failure
+            SNAPS.append({"at": now().isoformat(timespec="seconds"), "error": repr(e)})
+
+
 def part_a():
     shutil.copy(SRC / "gen_ad.py", WORK / "gen_ad.py")
     print(subprocess.run([sys.executable, "-B", "gen_ad.py"], cwd=WORK, capture_output=True, text=True, check=True).stdout)
@@ -159,6 +182,8 @@ def part_a():
     run_console((WORK / "01-data.console").read_text())
     wait_until(at(9, 50), "job, open, datafeed")
     run_console((WORK / "02-job.console").read_text())
+    snapper = threading.Thread(target=snapshot_loop, daemon=True)
+    snapper.start()
     wait_until(at(12, 42), "rule1 (before ML saved object sync)")
     call("POST", "kbn:/api/alerting/rule/notes-96-ad-rule", rule_body("notes-96-ad-rule"))
     wait_until(at(21), "initialize ML saved objects, rule2")
@@ -173,16 +198,11 @@ def part_a():
     wait_until(at(72, 41), "rule4")
     call("POST", "kbn:/api/alerting/rule/notes-96-ad-rule4", rule_body("notes-96-ad-rule4"))
     save("a-rule4", call("GET", "kbn:/api/alerting/rule/notes-96-ad-rule4")[1])
-    snaps = []
-    while now() < at(97):
-        time.sleep(60)
-        snaps.append({"at": now().isoformat(timespec="seconds"),
-                      "buckets": [{k: b.get(k) for k in ("timestamp", "anomaly_score", "is_interim", "event")}
-                                  for b in search(".ml-anomalies-*", {"bool": {"filter": [
-                                      {"term": {"job_id": "notes-96-ad-ingested"}}, {"term": {"result_type": "bucket"}},
-                                      {"range": {"anomaly_score": {"gte": 1}}}]}}, sort="timestamp")]})
+    wait_until(at(97), "collect")
+    STOP.set()
+    snapper.join()
     save("a-plan", plan)
-    save("a-bucket-snapshots", snaps)
+    save("a-bucket-snapshots", SNAPS)
     save("a-event-log", search(".kibana-event-log-*", {"prefix": {"rule.id": "notes-96-ad-rule"}}))
     for rid in ["notes-96-ad-rule", "notes-96-ad-rule2", "notes-96-ad-rule3", "notes-96-ad-rule4"]:
         call("POST", f"kbn:/api/alerting/rule/{rid}/_disable", expect_ok=False)

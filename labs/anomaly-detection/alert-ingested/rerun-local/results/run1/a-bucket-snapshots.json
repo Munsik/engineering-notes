@@ -1,0 +1,7740 @@
+[
+ {
+  "at": "2026-12-26T20:50:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T20:51:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T20:52:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T20:53:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T20:54:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T20:55:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T20:56:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T20:57:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T20:58:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T20:59:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:00:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:01:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:02:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:03:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:04:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:05:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:06:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:07:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:08:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:09:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:10:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:11:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:12:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:13:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:14:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:15:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:16:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:17:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:18:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:19:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:20:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:21:50+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798320090123
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:22:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798320150110
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:23:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798320210118
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:24:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798320270118
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:25:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:26:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:27:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798320450118
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:28:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798320510109
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:29:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798320570119
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:30:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:31:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:32:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:33:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:34:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:35:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:36:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 35.03167787855129,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798320990114
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:37:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 35.03167787855129,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798321050129
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:38:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 55.868777725989496,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798321110111
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:39:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 52.14759372630522,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 31.47404009503414,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 26.012350851633943,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 8.512013048576843,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 19.821301745447595,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 55.868777725989496,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798321170120
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:40:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:41:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798321290114
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:42:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798321350119
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:43:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798321410117
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:44:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798321470115
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:45:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:46:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:47:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798321650123
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:48:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798321710113
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:49:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798321770113
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:50:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:51:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798321890118
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:52:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798321950110
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:53:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798322010118
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:54:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798322070111
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:55:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:56:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798322190115
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:57:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798322250120
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:58:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798322310123
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T21:59:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798322370109
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:00:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:01:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798322490117
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:02:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798322550111
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:03:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798322610111
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:04:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798322670112
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:05:51+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322730115
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:06:52+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322730115
+    }
+   },
+   {
+    "timestamp": 1798322700000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798322790114
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:07:52+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322730115
+    }
+   },
+   {
+    "timestamp": 1798322700000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798322850119
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:08:52+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322730115
+    }
+   },
+   {
+    "timestamp": 1798322700000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798322910112
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:09:52+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322730115
+    }
+   },
+   {
+    "timestamp": 1798322700000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798322970116
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:10:52+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322730115
+    }
+   },
+   {
+    "timestamp": 1798322700000,
+    "anomaly_score": 10.311433740709795,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798323030116
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:11:52+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322730115
+    }
+   },
+   {
+    "timestamp": 1798322700000,
+    "anomaly_score": 10.311433740709795,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798323030116
+    }
+   },
+   {
+    "timestamp": 1798323000000,
+    "anomaly_score": 4.063244397134514,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798323090115
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:12:52+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322730115
+    }
+   },
+   {
+    "timestamp": 1798322700000,
+    "anomaly_score": 10.311433740709795,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798323030116
+    }
+   },
+   {
+    "timestamp": 1798323000000,
+    "anomaly_score": 4.063244397134514,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798323150118
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:13:52+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322730115
+    }
+   },
+   {
+    "timestamp": 1798322700000,
+    "anomaly_score": 10.311433740709795,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798323030116
+    }
+   },
+   {
+    "timestamp": 1798323000000,
+    "anomaly_score": 10.311433740709795,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798323210116
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:14:52+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322730115
+    }
+   },
+   {
+    "timestamp": 1798322700000,
+    "anomaly_score": 10.311433740709795,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798323030116
+    }
+   },
+   {
+    "timestamp": 1798323000000,
+    "anomaly_score": 10.311433740709795,
+    "is_interim": true,
+    "event": {
+     "ingested": 1798323270111
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:15:52+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322730115
+    }
+   },
+   {
+    "timestamp": 1798322700000,
+    "anomaly_score": 10.311433740709795,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798323030116
+    }
+   },
+   {
+    "timestamp": 1798323000000,
+    "anomaly_score": 10.311433740709795,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798323330117
+    }
+   }
+  ]
+ },
+ {
+  "at": "2026-12-26T22:16:52+00:00",
+  "status": 200,
+  "buckets": [
+   {
+    "timestamp": 1798304400000,
+    "anomaly_score": 35.72517,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188265
+    }
+   },
+   {
+    "timestamp": 1798304700000,
+    "anomaly_score": 20.1202,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305000000,
+    "anomaly_score": 20.12191,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305600000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798305900000,
+    "anomaly_score": 6.93867,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798306200000,
+    "anomaly_score": 1.2937873369276116,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798318188276
+    }
+   },
+   {
+    "timestamp": 1798320000000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320330108
+    }
+   },
+   {
+    "timestamp": 1798320300000,
+    "anomaly_score": 10.02717,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798320630109
+    }
+   },
+   {
+    "timestamp": 1798320900000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321230116
+    }
+   },
+   {
+    "timestamp": 1798321200000,
+    "anomaly_score": 20.120203979543955,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321530126
+    }
+   },
+   {
+    "timestamp": 1798321500000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798321830106
+    }
+   },
+   {
+    "timestamp": 1798321800000,
+    "anomaly_score": 10.027171396193328,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322130124
+    }
+   },
+   {
+    "timestamp": 1798322100000,
+    "anomaly_score": 56.200910552666684,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322430116
+    }
+   },
+   {
+    "timestamp": 1798322400000,
+    "anomaly_score": 35.72341171288711,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798322730115
+    }
+   },
+   {
+    "timestamp": 1798322700000,
+    "anomaly_score": 10.311433740709795,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798323030116
+    }
+   },
+   {
+    "timestamp": 1798323000000,
+    "anomaly_score": 10.311433740709795,
+    "is_interim": false,
+    "event": {
+     "ingested": 1798323330117
+    }
+   }
+  ]
+ }
+]

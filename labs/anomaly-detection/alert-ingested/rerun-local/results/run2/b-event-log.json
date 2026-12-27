@@ -1,0 +1,2488 @@
+[
+ {
+  "@timestamp": "2026-12-26T22:17:41.571Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:17:41.570Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "8fb8e6f7-8bda-4fb3-9e9b-403494ab4910"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:17:40.803Z",
+    "schedule_delay": 767000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-1-1\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:17:42.988Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:17:41.570Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:17:42.988Z",
+   "duration": "1418000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "8fb8e6f7-8bda-4fb3-9e9b-403494ab4910",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 11,
+       "total_run_duration_ms": 1427,
+       "prepare_rule_duration_ms": 17,
+       "rule_type_run_duration_ms": 148,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 1,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 12,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:17:40.803Z",
+    "schedule_delay": 767000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-1-1"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-1-1: 'timed-1-1'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:17:43.572Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:17:43.572Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "f19cbd44-399a-4b90-ae94-45682a9b2fac"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:17:42.815Z",
+    "schedule_delay": 757000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-1-2\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:17:43.635Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:17:43.572Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:17:43.635Z",
+   "duration": "63000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "f19cbd44-399a-4b90-ae94-45682a9b2fac",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 11,
+       "total_run_duration_ms": 74,
+       "prepare_rule_duration_ms": 6,
+       "rule_type_run_duration_ms": 26,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 23,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:17:42.815Z",
+    "schedule_delay": 757000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-1-2"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-1-2: 'timed-1-2'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:17:45.575Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:17:45.575Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "bc506c8a-3b4a-4bb5-9059-0b20c6019cd6"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:17:44.829Z",
+    "schedule_delay": 746000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-2-1\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:17:45.635Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:17:45.575Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:17:45.635Z",
+   "duration": "60000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "bc506c8a-3b4a-4bb5-9059-0b20c6019cd6",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 12,
+       "total_run_duration_ms": 72,
+       "prepare_rule_duration_ms": 14,
+       "rule_type_run_duration_ms": 29,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 1,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 3,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:17:44.829Z",
+    "schedule_delay": 746000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-2-1"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-2-1: 'timed-2-1'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:17:47.582Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:17:47.582Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "82c358ce-0e4e-463c-952a-60d9858082d4"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:17:46.849Z",
+    "schedule_delay": 733000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-2-2\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:17:47.638Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:17:47.582Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:17:47.638Z",
+   "duration": "56000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "82c358ce-0e4e-463c-952a-60d9858082d4",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 11,
+       "total_run_duration_ms": 66,
+       "prepare_rule_duration_ms": 10,
+       "rule_type_run_duration_ms": 26,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 9,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:17:46.849Z",
+    "schedule_delay": 733000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-2-2"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-2-2: 'timed-2-2'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:18:42.054Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:18:42.053Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "1f1e0025-5b00-4a85-9f34-5b3c4188bd60"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:18:41.560Z",
+    "schedule_delay": 493000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-1-1\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:18:42.158Z",
+  "event": {
+   "provider": "alerting",
+   "action": "new-instance",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:18:42.033Z",
+   "duration": "0"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "kibana": {
+   "alert": {
+    "flapping": false,
+    "uuid": "7e3f5022-290e-4a58-af19-be3cec1e6130",
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "1f1e0025-5b00-4a85-9f34-5b3c4188bd60"
+     }
+    }
+   },
+   "alerting": {
+    "instance_id": "timed-1",
+    "action_group_id": "anomaly_score_match"
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "message": "xpack.ml.anomaly_detection_alert:timed-1-1: 'timed-1-1' created new alert: 'timed-1'",
+  "rule": {
+   "id": "timed-1-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-1-1"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:18:42.159Z",
+  "event": {
+   "provider": "alerting",
+   "action": "active-instance",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:18:42.033Z",
+   "duration": "0"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "kibana": {
+   "alert": {
+    "flapping": false,
+    "uuid": "7e3f5022-290e-4a58-af19-be3cec1e6130",
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "1f1e0025-5b00-4a85-9f34-5b3c4188bd60"
+     }
+    }
+   },
+   "alerting": {
+    "instance_id": "timed-1",
+    "action_group_id": "anomaly_score_match"
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "message": "xpack.ml.anomaly_detection_alert:timed-1-1: 'timed-1-1' active alert: 'timed-1' in actionGroup: 'anomaly_score_match'",
+  "rule": {
+   "id": "timed-1-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-1-1"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:18:42.167Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:18:42.053Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:18:42.167Z",
+   "duration": "114000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "1f1e0025-5b00-4a85-9f34-5b3c4188bd60",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 1,
+        "new": 1,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 21,
+       "total_run_duration_ms": 134,
+       "prepare_rule_duration_ms": 8,
+       "rule_type_run_duration_ms": 40,
+       "process_alerts_duration_ms": 6,
+       "persist_alerts_duration_ms": 46,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 8,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:18:41.560Z",
+    "schedule_delay": 493000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "active"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-1-1"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-1-1: 'timed-1-1'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:18:44.056Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:18:44.056Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "743d8079-9d56-4764-a7ba-574e603e6f05"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:18:43.561Z",
+    "schedule_delay": 495000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-1-2\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:18:44.185Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:18:44.056Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:18:44.185Z",
+   "duration": "129000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "743d8079-9d56-4764-a7ba-574e603e6f05",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 1,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 23,
+       "total_run_duration_ms": 152,
+       "prepare_rule_duration_ms": 6,
+       "rule_type_run_duration_ms": 29,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 86,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 4,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:18:43.561Z",
+    "schedule_delay": 495000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "active"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-1-2"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-1-2: 'timed-1-2'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:18:46.045Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:18:46.045Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "c85dd659-14bc-4c6f-b433-a28c6e586402"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:18:45.563Z",
+    "schedule_delay": 482000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-2-1\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:18:46.211Z",
+  "event": {
+   "provider": "alerting",
+   "action": "new-instance",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:18:46.034Z",
+   "duration": "0"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "kibana": {
+   "alert": {
+    "flapping": false,
+    "uuid": "a12fc3a5-45e2-489c-8258-81bffa205b3d",
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "c85dd659-14bc-4c6f-b433-a28c6e586402"
+     }
+    }
+   },
+   "alerting": {
+    "instance_id": "timed-2",
+    "action_group_id": "anomaly_score_match"
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "message": "xpack.ml.anomaly_detection_alert:timed-2-1: 'timed-2-1' created new alert: 'timed-2'",
+  "rule": {
+   "id": "timed-2-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-2-1"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:18:46.211Z",
+  "event": {
+   "provider": "alerting",
+   "action": "active-instance",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:18:46.034Z",
+   "duration": "0"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "kibana": {
+   "alert": {
+    "flapping": false,
+    "uuid": "a12fc3a5-45e2-489c-8258-81bffa205b3d",
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "c85dd659-14bc-4c6f-b433-a28c6e586402"
+     }
+    }
+   },
+   "alerting": {
+    "instance_id": "timed-2",
+    "action_group_id": "anomaly_score_match"
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "message": "xpack.ml.anomaly_detection_alert:timed-2-1: 'timed-2-1' active alert: 'timed-2' in actionGroup: 'anomaly_score_match'",
+  "rule": {
+   "id": "timed-2-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-2-1"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:18:46.219Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:18:46.045Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:18:46.219Z",
+   "duration": "174000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "c85dd659-14bc-4c6f-b433-a28c6e586402",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 1,
+        "new": 1,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 11,
+       "total_run_duration_ms": 185,
+       "prepare_rule_duration_ms": 7,
+       "rule_type_run_duration_ms": 64,
+       "process_alerts_duration_ms": 1,
+       "persist_alerts_duration_ms": 92,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 8,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:18:45.563Z",
+    "schedule_delay": 482000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "active"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-2-1"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-2-1: 'timed-2-1'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:18:49.045Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:18:49.045Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "efa921c8-7e5b-4ed3-9775-f49d23c50764"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:18:47.572Z",
+    "schedule_delay": 1473000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-2-2\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:18:49.240Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:18:49.045Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:18:49.239Z",
+   "duration": "194000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "efa921c8-7e5b-4ed3-9775-f49d23c50764",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 1,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 19,
+       "total_run_duration_ms": 213,
+       "prepare_rule_duration_ms": 15,
+       "rule_type_run_duration_ms": 44,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 122,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 10,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:18:47.572Z",
+    "schedule_delay": 1473000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "active"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-2-2"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-2-2: 'timed-2-2'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:19:43.112Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:19:43.101Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "aaee1f1f-41b3-488b-acbc-30ed91878a9d"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:19:41.560Z",
+    "schedule_delay": 1541000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-1-1\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:19:43.460Z",
+  "event": {
+   "provider": "alerting",
+   "action": "recovered-instance",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:18:42.033Z",
+   "end": "2026-12-26T22:19:43.058Z",
+   "duration": "61025000000"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "kibana": {
+   "alert": {
+    "flapping": false,
+    "uuid": "7e3f5022-290e-4a58-af19-be3cec1e6130",
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "aaee1f1f-41b3-488b-acbc-30ed91878a9d"
+     }
+    }
+   },
+   "alerting": {
+    "instance_id": "timed-1"
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "message": "xpack.ml.anomaly_detection_alert:timed-1-1: 'timed-1-1' alert 'timed-1' has recovered",
+  "rule": {
+   "id": "timed-1-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-1-1"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:19:43.467Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:19:43.101Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:19:43.467Z",
+   "duration": "366000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "aaee1f1f-41b3-488b-acbc-30ed91878a9d",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 1
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 55,
+       "total_run_duration_ms": 409,
+       "prepare_rule_duration_ms": 36,
+       "rule_type_run_duration_ms": 75,
+       "process_alerts_duration_ms": 8,
+       "persist_alerts_duration_ms": 188,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 6,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:19:41.560Z",
+    "schedule_delay": 1541000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-1-1"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-1-1: 'timed-1-1'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:19:46.062Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:19:46.062Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "dd218467-61aa-4993-8f73-65254983f020"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:19:43.561Z",
+    "schedule_delay": 2501000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-1-2\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:19:46.063Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:19:46.062Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "057ac63f-c18c-4022-be7e-7387e6a93bf7"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:19:45.563Z",
+    "schedule_delay": 499000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-2-1\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:19:46.504Z",
+  "event": {
+   "provider": "alerting",
+   "action": "recovered-instance",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:18:46.034Z",
+   "end": "2026-12-26T22:19:46.046Z",
+   "duration": "60012000000"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "kibana": {
+   "alert": {
+    "flapping": false,
+    "uuid": "a12fc3a5-45e2-489c-8258-81bffa205b3d",
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "057ac63f-c18c-4022-be7e-7387e6a93bf7"
+     }
+    }
+   },
+   "alerting": {
+    "instance_id": "timed-2"
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "message": "xpack.ml.anomaly_detection_alert:timed-2-1: 'timed-2-1' alert 'timed-2' has recovered",
+  "rule": {
+   "id": "timed-2-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-2-1"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:19:46.515Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:19:46.062Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:19:46.515Z",
+   "duration": "453000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "dd218467-61aa-4993-8f73-65254983f020",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 16,
+       "total_run_duration_ms": 469,
+       "prepare_rule_duration_ms": 11,
+       "rule_type_run_duration_ms": 24,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 398,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 15,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:19:43.561Z",
+    "schedule_delay": 2501000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-1-2"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-1-2: 'timed-1-2'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:19:46.520Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:19:46.062Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:19:46.520Z",
+   "duration": "458000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "057ac63f-c18c-4022-be7e-7387e6a93bf7",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 1
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 17,
+       "total_run_duration_ms": 474,
+       "prepare_rule_duration_ms": 13,
+       "rule_type_run_duration_ms": 24,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 397,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 15,
+       "update_alerts_duration_ms": 1
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:19:45.563Z",
+    "schedule_delay": 499000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-2-1"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-2-1: 'timed-2-1'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:19:49.072Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:19:49.071Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "64810f1f-4078-478b-9bf3-6034f7cdd7fa"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:19:49.026Z",
+    "schedule_delay": 45000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-2-2\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:19:49.536Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:19:49.071Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:19:49.536Z",
+   "duration": "465000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "64810f1f-4078-478b-9bf3-6034f7cdd7fa",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 17,
+       "total_run_duration_ms": 481,
+       "prepare_rule_duration_ms": 15,
+       "rule_type_run_duration_ms": 17,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 419,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 6,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:19:49.026Z",
+    "schedule_delay": 45000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-2-2"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-2-2: 'timed-2-2'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:20:43.083Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:20:43.082Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "0a3490c6-968b-466b-8096-a69ed8bbdc95"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:20:41.560Z",
+    "schedule_delay": 1522000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-1-1\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:20:43.780Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:20:43.082Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:20:43.780Z",
+   "duration": "698000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "0a3490c6-968b-466b-8096-a69ed8bbdc95",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 13,
+       "total_run_duration_ms": 710,
+       "prepare_rule_duration_ms": 15,
+       "rule_type_run_duration_ms": 19,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 653,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 6,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:20:41.560Z",
+    "schedule_delay": 1522000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-1-1"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-1-1: 'timed-1-1'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:20:46.086Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:20:46.086Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "7591d977-9339-42aa-b03e-1e52500fc018"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:20:43.561Z",
+    "schedule_delay": 2525000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-1-2\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:20:46.086Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:20:46.086Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "42ac11ef-3ea0-4e18-a0c5-b6fc7efddd60"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:20:45.563Z",
+    "schedule_delay": 523000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-2-1\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:20:46.128Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:20:46.086Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:20:46.128Z",
+   "duration": "42000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "7591d977-9339-42aa-b03e-1e52500fc018",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 14,
+       "total_run_duration_ms": 56,
+       "prepare_rule_duration_ms": 9,
+       "rule_type_run_duration_ms": 19,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 8,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-1-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:20:43.561Z",
+    "schedule_delay": 2525000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-1-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-1-2"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-1-2: 'timed-1-2'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:20:46.799Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:20:46.086Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:20:46.799Z",
+   "duration": "713000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "42ac11ef-3ea0-4e18-a0c5-b6fc7efddd60",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 15,
+       "total_run_duration_ms": 727,
+       "prepare_rule_duration_ms": 10,
+       "rule_type_run_duration_ms": 24,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 665,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 6,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-1",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:20:45.563Z",
+    "schedule_delay": 523000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-1",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-2-1"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-2-1: 'timed-2-1'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:20:49.094Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute-start",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:20:49.094Z"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "ca14444f-0e82-4712-a1be-78376aa842a8"
+     }
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:20:49.026Z",
+    "schedule_delay": 68000000
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml"
+  },
+  "message": "rule execution start: \"timed-2-2\"",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-26T22:20:49.140Z",
+  "event": {
+   "provider": "alerting",
+   "action": "execute",
+   "kind": "alert",
+   "category": [
+    "ml"
+   ],
+   "start": "2026-12-26T22:20:49.094Z",
+   "outcome": "success",
+   "end": "2026-12-26T22:20:49.140Z",
+   "duration": "46000000"
+  },
+  "kibana": {
+   "alert": {
+    "rule": {
+     "rule_type_id": "xpack.ml.anomaly_detection_alert",
+     "consumer": "alerts",
+     "execution": {
+      "uuid": "ca14444f-0e82-4712-a1be-78376aa842a8",
+      "metrics": {
+       "number_of_triggered_actions": 0,
+       "number_of_generated_actions": 0,
+       "alert_counts": {
+        "active": 0,
+        "new": 0,
+        "recovered": 0
+       },
+       "number_of_delayed_alerts": 0,
+       "number_of_searches": 0,
+       "es_search_duration_ms": 0,
+       "total_search_duration_ms": 0,
+       "claim_to_start_duration_ms": 16,
+       "total_run_duration_ms": 61,
+       "prepare_rule_duration_ms": 16,
+       "rule_type_run_duration_ms": 21,
+       "process_alerts_duration_ms": 0,
+       "persist_alerts_duration_ms": 0,
+       "trigger_actions_duration_ms": 0,
+       "process_rule_duration_ms": 3,
+       "update_alerts_duration_ms": 0
+      }
+     },
+     "revision": 0
+    }
+   },
+   "saved_objects": [
+    {
+     "rel": "primary",
+     "type": "alert",
+     "id": "timed-2-2",
+     "type_id": "xpack.ml.anomaly_detection_alert"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "task": {
+    "scheduled": "2026-12-26T22:20:49.026Z",
+    "schedule_delay": 68000000
+   },
+   "alerting": {
+    "outcome": "success",
+    "status": "ok"
+   },
+   "server_uuid": "ea1e523a-b1d2-4093-a2c6-4a38ebe2c650",
+   "version": "9.6.0"
+  },
+  "rule": {
+   "id": "timed-2-2",
+   "license": "platinum",
+   "category": "xpack.ml.anomaly_detection_alert",
+   "ruleset": "ml",
+   "name": "timed-2-2"
+  },
+  "tags": [
+   "notes-96"
+  ],
+  "message": "rule executed: xpack.ml.anomaly_detection_alert:timed-2-2: 'timed-2-2'",
+  "ecs": {
+   "version": "1.8.0"
+  }
+ }
+]
