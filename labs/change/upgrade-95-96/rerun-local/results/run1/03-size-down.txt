@@ -1,0 +1,3 @@
+# 2026-12-27T05:40:41Z restore pipeline size limit
+### PUT /_cluster/settings
+{"acknowledged":true,"persistent":{},"transient":{}}

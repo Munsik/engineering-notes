@@ -1,0 +1,3 @@
+# 2026-12-27T05:40:39Z raise pipeline size limit
+### PUT /_cluster/settings
+{"acknowledged":true,"persistent":{"ingest":{"pipeline":{"max_pipeline_size":"2mb"}}},"transient":{}}
