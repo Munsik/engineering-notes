@@ -67,3 +67,5 @@ operations/08-recoverability.md	0fd93e6ecc4a757a6196f2bc007c865f03a7b1c6916f5700
 change/04-data-definitions.md	a88c7e584bddaf1077469a47afcb8c9c42aa76ace9a4ab166e958973ea250f9b	52accfe51877e4ea1e7e73d7f31ef12a1a1911bd2ac4b12b183ce914bb58f206	batch165-review.md	E	E	E	E	E	E	E	E	E	E	E
 change/01-change-map.md	05938d70ce5027a995646ccb48c5f0f1c2d4e808894d415362783b24bf8923ce	35828e26673a55fd86192d804bc5001907ff502bef2b464eeb8052738a3b9cc1	batch166-review.md	E	E	E	E	E	E	E	E	E	E	E
 data/01-segments.md	801d19baf57abe856310c95ec3f165ba52947d0c2a0d1861ef689280ff3fd7a2	ddaafe6812e775f2626f72b7ae2ce545187cd546c9afb4167e1eb15ef4fb8ce9	batch166-review.md	E	E	E	E	E	E	E	E	E	E	E
+access/02-dls-fls.md	4ddf6f4acb7c3f0d71340e09777941f09971ceba9aaa41359bcc761037975c6e	7ded769484f47edb966104fa7c6c91d0e8127c43984f359da0ed6404e06ae720	batch167-review.md	E	E	E	E	E	E	E	E	E	E	E
+access/03-audit-log.md	43aad9b3228f558ee1066d163d5525ee538c77d72fd315fabe4c2125e1bcf6d7	6fe137f988cbb76e959d0ba120cecfe77ef1edf80d58d99f3d298d5a620d2228	batch167-review.md	E	E	E	E	E	E	E	E	E	E	E
