@@ -1,7 +1,7 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Decide whether to keep a nightly batch exception. Match analyst verdicts to incidents, count unresolved alerts at the deadline and test a daytime outage on the same host."
-translatedFrom: ea0379fae31653b273f81b0e2df6377fdd7c345e
+translatedFrom: c4398e52bc69c3bac7e410a6fefba02cb560c6b9
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -19,7 +19,7 @@ The completion rate assumes at most one matching verdict per alert. I added a ch
 - The Stack Management **Alerts** page in Kibana 9.5.5 displayed **Technical preview**. The [documentation](https://www.elastic.co/docs/explore-analyze/alerting/alerts/view-alerts) flags list filtering as a technical preview. The table below describes what worked in the lab.
 - Use an isolated lab. The generator deletes the existing `lab-loop-metrics` index, and cleanup can stop other jobs with the same prefix.
 - Creating anomaly detection jobs through Agent Builder is experimental in Stack 9.6. I tested it on Elastic Cloud Hosted 9.6.0 on December 14, 2026, and no test jobs remained when I checked again on December 20. I can no longer verify the original processing counts.
-- Two follow-up runs on local Elasticsearch 9.6.0 checked the true-positive share with unresolved alerts.
+- Two follow-up runs on one local Elasticsearch 9.6.0 node checked the true-positive share with unresolved alerts.
 - On December 27, 2026, I [reran the lab](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local) with the same generator and requests in two independent local 9.6.0 environments. The version and the time of day differ from the 9.5.5 run, so the scores differ.
 
 Anomaly detection rules require Platinum or Enterprise on [self-managed deployments](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud). Only existing customers can renew or expand a self-managed Platinum subscription. The [custom workflow](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting) in this lab requires Enterprise on both. Even if the verdict query succeeds, check permissions to run ML jobs and alerting rules separately.
@@ -99,7 +99,7 @@ FROM .ml-anomalies-*
 | SORT max_score DESC
 ```
 
-The two rows in the [9.5.5 lab results](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json) give these provisional priorities.
+The two rows saved in the [9.5.5 lab results](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json) give these provisional priorities. They are summary values from one run.
 
 | host.name | max_score | buckets | criticality | Priority |
 | --- | --- | --- | --- | --- |
@@ -115,14 +115,14 @@ There are four places in Elastic where a verdict can live.
 
 | Where | Strengths | Limits |
 | --- | --- | --- |
-| The alert's workflow status and workflow tags | **Acknowledge** and **Edit tags** right on the Alerts page. Stored in `kibana.alert.workflow_status` and `kibana.alert.workflow_tags` on the alert document, so ES\|QL can count them | The Alerts page shows a technical preview label in 9.5.5. In the lab, Acknowledge worked but the document did not record who changed it, and Edit tags failed with "Failed to update tags for alert". This test did not verify a public API for updating ML alert status or tags |
+| The alert's workflow status and workflow tags | **Acknowledge** and **Edit tags** right on the Alerts page. Stored in `kibana.alert.workflow_status` and `kibana.alert.workflow_tags` on the alert document, so ES\|QL can count them | The Alerts page shows a technical preview label in 9.5.5. In one test on the 9.5.5 lab, Acknowledge worked but the document did not record who changed it, and Edit tags failed with "Failed to update tags for alert". This test did not verify a public API for updating ML alert status or tags |
 | Case | Keeps the investigation, several alerts and attachments in one place | Hard to count verdicts in fixed fields |
 | A verdict index | Fixed fields make counting easy. Can be joined to alerts with `LOOKUP JOIN` | You have to build the way verdicts get written |
 | Annotation | Shows on the Single Metric Viewer and Anomaly Explorer charts | I found no API that creates annotations in the public Elasticsearch or Kibana API reference. You create them in the Kibana UI |
 
 ![The row menu of an anomaly detection alert on the Stack Management Alerts page. The alert is already acknowledged, so the menu shows Unacknowledge, then Mark as untracked, Snooze and Edit tags. The page title has a Technical preview label.](../../../../../assets/ml-ad/loop-alert-row-actions.jpg)
 
-Store the verdict and reviewer in the verdict index, the investigation in a Case and chart notes in annotations. In this lab the acknowledgment status alone could not identify the reviewer.
+Store the verdict and reviewer in the verdict index, the investigation in a Case and chart notes in annotations. In the 9.5.5 lab the acknowledgment status alone could not identify the reviewer.
 
 Create the verdict index in lookup mode. It has to sit on the right side of a `LOOKUP JOIN` with the alert documents.
 
@@ -273,7 +273,7 @@ FROM .alerts-ml.anomaly-detection.alerts-default
 
 Check the denominator before using the rate. We [joined three synthetic alerts to two verdicts on 9.6.0](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting), then duplicated one verdict. In both runs the join grew from three to four rows, and labeled rows rose from two to three. The apparent completion rate went from 2/3 to 3/4 even though only two alerts had a decision. Compare row counts before and after the join. If the lookup holds a history, retain only the verdict in effect for each alert ID at the reporting cutoff.
 
-In the [9.5.5 lab record](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json), five of the six 15-minute buckets for `h12` scored at least 75. From 09:15 through 10:15 KST the scores were 99 four times and then 81. The 10:30 score was 53. One alert document for this host contained four values in `kibana.alert.anomaly_score`.
+In the [9.5.5 lab record](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json), five of the six 15-minute buckets for `h12` scored at least 75. From 09:15 through 10:15 KST the scores were 99 four times and then 81. The 10:30 score was 53. One alert document for this host contained four values in `kibana.alert.anomaly_score`. This was seen once on 9.5.5, and the record keeps only a summary of the rule settings (severity 75, record, a 12-hour lookback, topNBuckets 48).
 
 Did the rule miss a bucket? The saved record doesn’t map each alert score to a bucket. Check the window the rule used at execution time. Match each incident in the ledger to an alert UUID and a notification record. Use `MV_MAX(kibana.alert.anomaly_score)` to sort by the highest score.
 
@@ -343,7 +343,7 @@ In the earlier example with five synthetic alerts, the true-positive share acros
 
 **A drop in alert volume alone doesn’t justify keeping a nightly batch exception or concluding that false positives fell.**
 
-After the change, the lab showed no 2 a.m. anomaly record for `h07`. The incident alert came from `h12`. We still don’t know whether a daytime outage on `h07` would trigger an alert.
+After the change, the lab showed no 2 a.m. anomaly record for `h07`. In the local reruns, a control job without the exception kept a record at the same time. The incident alert came from `h12`. We still don’t know whether a daytime outage on `h07` would trigger an alert.
 
 As the on-call lead, match verdicts by alert ID to the incident ledger before and after the change. Count alerts still awaiting a verdict at the deadline separately. Replay the same input to test another host during the batch and the affected host outside the window. Keep the exception only if batch alerts decline and every required alert still fires. If any are missing, restore the previous settings and verify that the alerts return.
 
