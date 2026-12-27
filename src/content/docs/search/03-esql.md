@@ -18,10 +18,11 @@ sidebar:
 
 :::note[기준]
 - Elasticsearch와 Kibana 9.5.x가 기준입니다. 9.6.0 실측은 따로 표시했습니다. 2026년 12월 21일 공식 문서에서 Stack 기준 기능 상태와 제약을 대조했습니다. 자체 운영과 Elastic Cloud Hosted(ECH)를 다룹니다. 여러 index의 문서 식별과 라우팅 조건은 2026년 12월 23일에 확인했습니다.
-- [실험 A–G](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql)는 로컬 9.5.7 단일 노드(Basic, vCPU 1개, JVM heap 1GB, 보안 끔)에서 실행했습니다. 시간 표의 두 값은 같은 노드에서 연달아 실행한 두 회차 각각의 중앙값입니다. [측정 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/run.py)는 회차마다 A·B·D는 2회 예열 후 10회, C는 2회 후 15회, E는 3회 후 15회, G는 1회 후 8회 측정합니다. [공통 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/search/common.py)는 ES|QL 응답에 `took`이 없으면 왕복 시간을 씁니다. 개별 시간과 대체 여부는 남지 않아 과거 요약값으로만 봅니다. C·D·E·G는 실행 시각 기준 최근 4시간(`NOW() - 4 hours`)을 조건으로 써 경계 시각이 기록되지 않았습니다.
-- 데이터: synthetic 로그 100만 건(`lab-logs`, 명시 mapping, `message`는 `match_only_text`)과 30만 건(`lab-map-dynamic`, dynamic 기본 mapping, `message`는 `text`). 생성기는 [`labs/_datagen/loggen.py`](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen)입니다.
-- [실험 H](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_h.json)는 ECH 9.5.5의 동작 기록입니다. [Dev Tools 예제](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql.console)는 본문과 시간 범위, 행 수, 담당 팀 예시가 일부 다릅니다. 생성·삭제 요청은 이름이 겹치지 않는 격리 환경에서만 실행하세요.
-- runtime search의 9.6 동작은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 다시 확인했습니다. 20만 건 표는 12월 18일 재측정 값이고, option과 analyzer는 문서 한 건으로 따로 확인했습니다.
+- [기존 실험 A–G](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql)는 로컬 9.5.7 단일 노드(Basic, vCPU 1개, 힙 1GB, 보안 끔)에서 실행했습니다. [측정 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/run.py)와 같은 노드에서 연속으로 잰 두 회차의 요약이 남아 있습니다. F는 조건별로 한 번씩 기록했습니다. [공통 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/search/common.py)는 ES|QL 응답에 `took`이 없으면 왕복 시간을 씁니다. 개별 시간과 대체 여부, C·D·E·G의 정확한 시작·종료 시각을 확인할 수 없어 당시 시간으로 속도를 비교하지 않습니다.
+- 당시 [로그 생성기](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen)로 만든 합성 로그는 `lab-logs` 100만 건(`message`는 `match_only_text`), `lab-map-dynamic` 30만 건(`text`)이었습니다. 아래의 소규모 대조에는 별도 입력을 썼습니다.
+- [실험 H](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_h.json)는 ECH 9.5.5의 단일 실행 기록입니다. [Dev Tools 예제](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql.console)는 본문과 시간 범위, 행 수, 담당 팀 예시가 일부 다릅니다. 생성·삭제 요청은 이름이 겹치지 않는 격리 환경에서만 실행하세요.
+- ECH 9.6.0의 20만 건 시간 표는 2026년 12월 18일 기록입니다. 12월 14일 한 문서로 시험한 옵션과 분석기는 별도로 다룹니다.
+- **12월 27일 로컬 대조**에는 9.5.7과 9.6.0에서 버전별로 새 Basic 단일 노드 두 곳씩을 썼습니다. 각 노드는 CPU 1개, 메모리 2,600 MiB, 힙 1 GiB입니다. 별도 표시가 없으면 네 회차의 결과가 같았습니다. 노드당 각 조건은 한 번씩 실행했고 예열이나 캐시 초기화는 하지 않았습니다. 문서와 집계값을 비교하는 실험입니다. [한국어 계획](https://github.com/Munsik/engineering-notes/blob/f7e90db8004f37d71ee72f38fe299e55235bef20/labs/search/esql/confirm154/PLAN.ko.md) · [영어 계획](https://github.com/Munsik/engineering-notes/blob/f7e90db8004f37d71ee72f38fe299e55235bef20/labs/search/esql/confirm154/PLAN.md) · [요청과 응답](https://github.com/Munsik/engineering-notes/tree/f7e90db8004f37d71ee72f38fe299e55235bef20/labs/search/esql/confirm154/captures)
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
@@ -52,7 +53,7 @@ sidebar:
 | 분석 | `CHANGE_POINT` | 변화 지점 찾기(Platinum 필요) | 9.2 GA |
 | | [`SAMPLE`](https://www.elastic.co/docs/reference/query-languages/esql/commands/sample) | 무작위 표본 | 9.5 GA |
 
-2026년 12월 23일에 확인한 공식 구독표의 ES|QL 항목에는 자체 운영 Basic과 ECH Standard가 포함됩니다. [CHANGE_POINT](https://www.elastic.co/docs/reference/query-languages/esql/commands/change-point)와 [CATEGORIZE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/grouping-functions/categorize)에는 Platinum 라이선스가 필요합니다. GA는 구독 등급을 뜻하지 않습니다. `RERANK`와 `COMPLETION`은 여기서 실행하지 않았습니다. 사용할 추론 서비스의 구독 조건과 호출 비용은 [자체 운영](https://www.elastic.co/subscriptions) 또는 [ECH](https://www.elastic.co/subscriptions/cloud) 기준으로 확인하세요.
+2026년 12월 27일에 확인한 공식 구독표의 ES|QL 항목에는 자체 운영 Basic과 ECH Standard가 포함됩니다. [CHANGE_POINT](https://www.elastic.co/docs/reference/query-languages/esql/commands/change-point)와 [CATEGORIZE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/grouping-functions/categorize)에는 Platinum 라이선스가 필요합니다. GA는 구독 등급을 뜻하지 않습니다. `RERANK`와 `COMPLETION`은 여기서 실행하지 않았습니다. 사용할 추론 서비스의 구독 조건과 호출 비용은 [자체 운영](https://www.elastic.co/subscriptions) 또는 [ECH](https://www.elastic.co/subscriptions/cloud) 기준으로 확인하세요.
 
 ### 자주 쓰는 함수
 
@@ -97,12 +98,12 @@ FROM lab-logs METADATA _score
 | LIMIT 10
 ```
 
-[실험 F](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_f.json)는 `pool`로 메시지만 조회한 요청과 `connection pool exhausted`로 점수까지 요청한 결과를 한 건씩 남겼습니다. 후자의 점수는 3.0입니다. 검색어와 반환 열이 모두 달라 이 값으로 전체 문서의 점수 분포나 점수 계산 비용은 알 수 없습니다.
+[기존 F](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_f.json)에서는 점수를 요청할 때 검색어도 바꿨습니다. 12월 27일에는 뒤의 문자열 실험에 쓴 여섯 문서에서 검색어를 `pool`로 고정했습니다. `text`와 `match_only_text` 모두 `METADATA _score` 요청 여부와 관계없이 a부터 e까지 다섯 건이 일치했습니다. 점수를 요청하면 다섯 건 모두 양수였습니다. 이 결과로 점수 계산 비용이나 순위의 품질을 판단할 수 없습니다.
 
 ### 검색 함수는 앞쪽에 둔다
 
 색인된 필드의 검색 함수는 `FROM`에 가까운 `WHERE`에 둡니다. 사이에 어떤 명령이 오는지가 중요합니다([위치 제약](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-position)).
-한 번 실행한 9.5.7 실험 F에서 `EVAL x = 1` 뒤의 `MATCH(message, "pool")`은 원래 필드인 `message`를 검색해 100,110건을 찾았습니다. `STATS`로 묶은 `message`를 검색하면 오류가 났습니다. 한 번 실행한 ECH 9.5.5 실험 H에서도 `STATS`와 `LIMIT` 뒤의 검색이 각각 거절됐습니다.
+로컬 대조에서 `EVAL x = 1` 뒤의 `MATCH(message, "pool")`도 두 매핑에서 원래 필드인 `message`를 검색해 a부터 e까지 찾았습니다. `match_only_text`에서 `message`로 묶은 `STATS` 뒤에 같은 검색을 두면 HTTP 400이었습니다. 한 문서로 따로 확인한 H에서도 색인된 `message`를 대상으로 한 `MATCH`는 `STATS` 뒤와 `LIMIT` 뒤에서 각각 거절됐습니다.
 
 index가 없는 값(`EVAL`로 계산한 열, `STATS` 결과)을 `MATCH`로 찾는 runtime search는 9.5에서 preview, 9.6에서 GA입니다([Runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)). 쓸 때는 열의 타입을 먼저 봅니다. `CONCAT` 같은 문자열 함수는 `keyword`를 돌려주므로, 그 열에 건 `MATCH`는 값 전체가 같아야만 맞습니다. 단어 하나로 찾으려면 `TO_TEXT`를 써서 `text`로 바꿉니다.
 
@@ -132,12 +133,12 @@ index가 없는 값(`EVAL`로 계산한 열, `STATS` 결과)을 `MATCH`로 찾�
 | B | cart | payment failed |
 | C | payment | payment failed |
 
-두 회차 모두 `WHERE MATCH(message, "payment")`는 B와 C를 찾았습니다. 이 조건을 `WHERE service.name == "payment"`로 **교체**하자 A와 C가 나왔습니다. 2건이라는 숫자는 같지만 `cart`의 장애 B가 일반 요청 A로 바뀌었습니다.
+두 회차 모두 `WHERE MATCH(message, "payment")`는 B와 C를 찾았습니다. 이 조건을 `WHERE service.name == "payment"`로 **교체**하자 A와 C가 나왔습니다. 2건이라는 숫자는 같지만 `cart`의 장애 B가 일반 요청 A로 바뀌었습니다. 결제 서비스가 남긴 모든 로그가 목적이라면 A와 C가 맞습니다.
 
-서비스 조건을 **추가**하면 어떤 문서가 남을까요? 다음은 같은 세 문서에 두 가지 검색을 적용했을 때의 예상 결과입니다. 세 문서 실험에서는 이 두 조합을 실행하지 않았습니다.
+서비스 조건을 **추가**하면 어떤 문서가 남을까요? 12월 27일 로컬 대조에서는 같은 세 문서를 넣고 매번 ID 목록과 건수를 따로 조회했습니다. 조건을 교체하면 이번에도 B·C가 A·C로 바뀌었고 원래 조건으로 돌리면 B·C가 돌아왔습니다.
 
-- **메시지**에서 단어를 찾으면 B와 C가 일치합니다. 서비스 조건을 추가하면 C만 남습니다.
-- 시간 표 4행처럼 **메시지와 서비스명을 합친 열**에서는 세 문서 모두 일치합니다. A에도 서비스명으로 `payment`가 들어가기 때문입니다. 7행처럼 서비스 조건을 추가하면 A와 C가 남습니다.
+- **메시지**를 검색하면 B와 C가 나왔습니다. 서비스 조건을 추가하면 C만 남았고 필터를 빼자 B와 C가 돌아왔습니다.
+- 시간 표 4행처럼 **메시지와 서비스명을 합친 열**을 검색하면 세 문서 모두 나왔습니다. A에도 서비스명으로 `payment`가 들어갑니다. 7행처럼 서비스로 먼저 거르면 A와 C가 남았고 필터를 빼자 세 문서가 모두 돌아왔습니다.
 
 [여러 index](https://www.elastic.co/docs/reference/query-languages/esql/commands/from)를 함께 검색하면 `_id`까지 같아도 문서가 바뀔 수 있습니다. 한 클러스터에서 기본 라우팅을 쓰고 `message`는 `text`, `service.name`은 `keyword`로 설정해 두 건만 저장했습니다. 두 문서의 `_id`는 모두 `42`입니다.
 
@@ -156,13 +157,17 @@ FROM logs-a,logs-b METADATA _index, _id
 
 [ES|QL REST API](https://www.elastic.co/docs/reference/query-languages/esql/esql-rest)의 `documents_found`는 작업량을 가늠하는 값입니다. 앞선 시간 표의 1행에서는 이 값이 1인데도 집계값은 25,000이었습니다. [부분 응답 여부](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query)와 [반환 한도](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit)는 따로 확인하세요. `is_partial`이 `false`여도 기본 설정에서 `LIMIT`을 생략하면 최대 1,000행만 받습니다.
 
+12월 27일 로컬 HTTP 기록 560개 중 ES|QL 요청은 380개입니다. 모두 `allow_partial_results=false`를 지정했습니다. 성공한 368개는 모두 `is_partial=false`였고 나머지 12개는 위치 제약으로 예상한 HTTP 400이었습니다. 기본 한도 1,000행을 적용한다는 경고가 160개 응답에 붙었습니다. 이 중 156개는 한 행짜리 집계였고 4개는 앞서 센 거절 응답이었습니다. 경고만으로 잘림 여부를 판단할 수 없습니다.
+
 원본과 시간 범위를 고정하세요. 부분 응답이면 비교를 멈추고, 문서 목록이 반환 한도에 닿으면 두 식 모두 한도보다 적은 행을 반환하도록 시간 범위를 겹치지 않게 나누세요. 필수 문서가 양쪽에서 모두 빠지면 두 결과만 비교해서는 놓칩니다. 구간마다 기대 목록과 두 결과를 대조해 문서별 누락·추가 횟수와 필드 값이 없는 문서를 기록한 뒤 [핵심 판단](#key-takeaway)을 적용하세요.
 
 시간 표 2행은 9.6.0에서 측정했습니다. [`CONCAT`의 반환 타입](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/string-functions/concat)은 `keyword`라서 `payment`만으로는 `request handled payment`와 일치하지 않습니다.
 
 **ECH 9.5.5에서 0건이 나온 이유는 확인 필요**
 
-[실험 H](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/labs/search/esql/results/exp_h.json)에서 `pool`을 찾았을 때 `message`는 1건, `m = CONCAT(message, " ", svc)`는 0건이었습니다. [현재 코드](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/labs/search/esql/run.py#L166-L180)에 있는 전체 값 `connection pool exhausted a` 검색과 `TO_TEXT` 변환 후 검색은 당시 기록에 없습니다. 같은 문서 한 건으로 두 조건을 다시 실행하세요. 값 전체를 검색하거나 `TO_TEXT`로 변환한 뒤 `pool`을 검색하면 각각 1건이 예상됩니다. 어느 쪽이든 다르게 나오면 열 타입만으로 0건을 설명하기 어렵습니다.
+[ECH 9.5.5의 H](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/labs/search/esql/results/exp_h.json)에서 `pool`은 `message`에서 1건, `m = CONCAT(message, " ", svc)`에서 0건이었습니다. [코드](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/labs/search/esql/run.py#L166-L180)에 있는 전체 값 검색과 `TO_TEXT` 대조는 당시 기록에 없습니다.
+
+로컬 9.5.7과 9.6.0에서는 `message`가 `connection pool exhausted`, `svc`가 `a`인 한 문서를 썼습니다. `pool`은 색인한 메시지에서 1건, 결합한 `keyword`에서 0건이었습니다. 결합한 값 전체인 `connection pool exhausted a`는 1건이었습니다. 결합한 열을 `TO_TEXT`로 바꾸면 `pool`은 1건, `absent`는 0건이었습니다. 다시 결합한 `keyword`에서 `pool`을 찾으면 0건이었습니다. 이 대조로 당시 ECH에서 빠진 두 응답까지 알 수는 없습니다.
 
 [9.5의 runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)는 `MATCH`와 `:`만 지원합니다. 위치 제한은 색인된 필드와 같고 option을 받지 않습니다. `text`는 standard analyzer로 분석하며 검색 결과는 `_score`에 반영되지 않습니다.
 
@@ -170,7 +175,7 @@ FROM logs-a,logs-b METADATA _index, _id
 
 `METADATA _score`를 요청하면 `text` 식에 대한 `MATCH`는 일치한 검색어마다 `boost`(기본 1.0)를 더합니다. 같은 검색어를 반복해도 각각 셉니다. `MATCH_PHRASE`는 구가 맞은 행에 한 번 더합니다. `FORK`나 하위 query를 둔 `FROM` 뒤에서는 검색을 각 갈래로 넘기지 못하면 필터만 적용되고 점수는 더하지 않습니다.
 
-위치 제한과 option, analyzer는 12월 14일 ECH 9.6.0에서 문서 한 건으로 시험했습니다. 아래 결과는 요청마다 남긴 주석에서 읽었습니다. ECH 실행의 원본 응답과 반복 기록은 없습니다. 2026-12-27 로컬 Elasticsearch 9.6.0 새 노드 두 곳에서 같은 요청을 두 번씩 보내자 17개 결과가 모두 주석과 같았고 오류는 모두 HTTP 400이었습니다([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/6ae484a397009ebaa9c7ce9e75d103f4b0e76d14/labs/search/esql/rerun-local)). `message`(`text`)는 `connection pool exhausted`, `svc`(`keyword`)는 `a`입니다. 요청은 [`labs/search/console/03-esql-runtime-search-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql-runtime-search-96.console)에 있습니다.
+12월 14일 ECH 9.6.0의 [콘솔 요청](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql-runtime-search-96.console)에는 결과 주석만 남았습니다. 12월 27일의 [별도 로컬 재실행](https://github.com/Munsik/engineering-notes/tree/6ae484a397009ebaa9c7ce9e75d103f4b0e76d14/labs/search/esql/rerun-local)에서 새 9.6.0 노드 두 곳에 각각 두 번씩 보냈습니다. 매번 17개 중 13개가 성공하고 4개는 HTTP 400으로 거절됐습니다. 아래는 주석과 일치한 로컬 결과입니다. `message`(`text`)는 `connection pool exhausted`, `svc`(`keyword`)는 `a`입니다. 이 재실행의 라이선스 조회 기록은 비어 있습니다.
 
 | query | 결과 |
 | --- | --- |
@@ -183,7 +188,17 @@ FROM logs-a,logs-b METADATA _index, _id
 
 계산한 `text` 열에서 `MATCH_PHRASE`는 `pool exhausted`를 찾았고 역순 구는 찾지 못했습니다. `MATCH`로 `pool missing`을 검색하면 기본 OR에서는 일치했고 AND에서는 일치하지 않았습니다. `pol`에 `fuzziness: 1`을 주면 일치했습니다. `pool exhausted pool`의 점수는 3.0이었습니다.
 
-`english` analyzer 예제는 원래 `pool`이 든 메시지에 `Pools`를 붙였습니다. 이 입력으로는 어간 추출 때문에 검색됐는지 알 수 없습니다. 확인하려면 `Pools`만 있는 값을 `english`와 `standard`로 비교하세요. 원래의 `text` 필드에 `TO_TEXT(message, {"analyzer":"english"})`를 적용한 요청은 400 오류로 기록됐습니다. 로컬 9.6.0 두 노드에서 `TO_TEXT("Pools", {"analyzer":"english"})`와 `standard`로 만든 값에 `MATCH(s, "pool")`을 적용하자 두 번 모두 둘 다 0건이었습니다. 이 결과로는 어간 추출 때문에 검색됐다고 볼 수 없습니다. 상수로 만든 값이라 필드에서 만든 식과 같은지는 확인하지 않았습니다.
+콘솔의 `english` 예제는 이미 `pool`이 있는 메시지에 `Pools`를 붙여 어간 추출의 효과를 가릴 수 있습니다. 색인한 `text` 필드에 `TO_TEXT(message, {"analyzer":"english"})`를 적용한 요청은 HTTP 400이었습니다. 별도로 상수 `Pools`만 변환해 `pool`을 찾자 두 노드의 두 회차 모두 `standard`와 `english`에서 0건이었습니다.
+
+12월 27일 Basic 대조 중 **9.6.0 두 노드**에만 `title`이 `Pools`, `description`이 `available`인 한 문서를 넣었습니다. [Analyze API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-analyze)에서 `Pools`의 토큰은 `standard`가 `pools`, `english`가 `pool`이었습니다. 아래는 각 식을 `TO_TEXT`로 변환할 때 분석기를 지정하고, 변환한 열에서 `MATCH`로 단수와 복수를 따로 찾은 건수입니다.
+
+| 변환할 값 | `standard`로 변환 후 `pool` / `pools` | `english`로 변환 후 `pool` / `pools` |
+| --- | --- | --- |
+| `"Pools"` | 0 / 1 | 0 / 1 |
+| `CONCAT(title, " ", description)` | 0 / 1 | 1 / 1 |
+| `CONCAT(title, "")` | 0 / 1 | 1 / 1 |
+
+첫째와 셋째 식의 문자열은 같아도 `english`에서 단수 검색 결과가 달랐습니다. 상수나 토큰만으로 필드에서 만든 식의 동작을 예측하지 마세요. 쓰려는 식을 그대로 시험하세요. 차이가 난 내부 원인은 확인하지 않았습니다.
 
 색인된 `message`를 그대로 그룹 키로 쓰거나 `text`에 다시 `TO_TEXT`를 적용하면 필드의 성격이 유지돼 위치 제약을 받습니다. `WHERE`에서 계산한 열을 검색하는 경우와 `EVAL`에서 [SCORE()](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/score)로 점수를 구하는 경우도 구분하세요. 후자는 9.3부터 preview입니다.
 
@@ -191,15 +206,15 @@ FROM logs-a,logs-b METADATA _index, _id
 
 ## 문자열 찾기: LIKE 대 검색 함수
 
-[실험 A](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_a.json)의 각 회차에서 마지막으로 기록한 건수는 세 식 모두 `lab-logs` 100,110건, `lab-map-dynamic` 29,948건입니다. 시간은 회차별 중앙값(ms)입니다.
+기존 [A](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_a.json)에서는 세 조건의 건수가 같았지만 두 인덱스의 크기가 달랐습니다. 12월 27일에는 다음 여섯 메시지를 두 매핑에 똑같이 넣었습니다. a는 `connection pool exhausted`, b는 `exhausted pool`, c는 `POOL exhausted now`, d는 `pool almost exhausted`, e는 `pool healthy`, f는 `request handled`입니다.
 
-| 필드 타입 | `LIKE "*pool exhausted*"` | `MATCH(..., {"operator":"AND"})` | `MATCH_PHRASE` |
-| --- | --- | --- | --- |
-| `match_only_text`(100만 건) | 6,323 / 6,113 | 23 / 27 | 3,550 / 3,463.5 |
-| `text`(30만 건) | 626 / 568 | 15 / 12.5 | 11.5 / 9 |
+| `message` 매핑 | `LIKE "*pool exhausted*"` | `MATCH` 두 단어 AND | `MATCH_PHRASE` | `LIKE` 원복 |
+| --- | --- | --- | --- | --- |
+| `match_only_text` | a | a b c d | a c | a |
+| `text` | a | a b c d | a c | a |
 
 - `LIKE`는 문자열 패턴, `MATCH`의 AND는 두 단어, `MATCH_PHRASE`는 분석한 구를 찾습니다. 예를 들어 표준 분석기에서 `exhausted pool`은 이 중 AND에만 맞습니다. [8.18과 9.0부터](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance) `LIKE`도 Lucene으로 넘길 수 있지만 앞에 와일드카드를 붙이면 여전히 비용이 클 수 있습니다.
-- [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)에는 위치 정보가 없어 구를 확인할 때 `_source`를 읽습니다. 두 index의 문서 수도 달라 표의 행 간 차이를 필드 타입만의 효과로 볼 수 없습니다. [02](../02-query-dsl/#mapping이-검색을-바꾸는-지점)에서 mapping을 비교하는 방법을 확인하세요.
+- [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)에는 위치 정보가 없어 구를 확인할 때 `_source`를 읽습니다. 표는 일치한 ID를 보여 줍니다. 두 매핑의 비용 차이는 별도로 측정하세요. [02](../02-query-dsl/#mapping이-검색을-바꾸는-지점)에서 매핑을 비교하는 방법을 확인하세요.
 
 ## Lucene pushdown
 
@@ -223,36 +238,35 @@ POST _query
 }
 ```
 
-[실험 B](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_b.json)에서 두 요청 모두 125,063건을 셌습니다. 아래 표에는 `profile.drivers[].operators[].operator` 중 구별에 필요한 이름만 적었습니다. 시간은 profile을 끈 별도 요청의 회차별 중앙값입니다.
+[기존 B](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_b.json)에는 실행 계획의 일부가 남았습니다. 12월 27일에는 별도 문서 a부터 e까지에 `payment`, `Payment`, `payroll`, `cart`, `payment`를 차례로 넣었습니다. 아래는 ID 조회와 별도로 같은 조건으로 집계한 `profile.drivers[].operators[].operator` 중 일부입니다. 실행 계획을 요청한 집계와 요청하지 않은 집계 모두 ID 개수와 같았습니다.
 
-| 조건 | 주요 operator | 시간(ms) |
+| 조건 | 집계의 주요 연산자 | 일치한 ID |
 | --- | --- | --- |
-| `service.name == "payment"` | `LuceneCountOperator` | 7.5 / 12 |
-| `log.level IN ("ERROR", "WARN")` | `LuceneCountOperator` | 9.5 / 11.5 |
-| `http.response.status_code >= 500` | `LuceneCountOperator` | 9.5 / 10 |
-| `CIDR_MATCH(host.ip, "10.0.0.0/25")` | `LuceneCountOperator` | 12 / 7.5 |
-| `service.name LIKE "pay*"` | `LuceneCountOperator` | 11.5 / 9 |
-| `TO_LOWER(service.name) == "payment"` | `LuceneCountOperator` | 9.5 / 9.5 |
-| `EVAL s = CONCAT(service.name, "") \| WHERE s == "payment"` | `LuceneSourceOperator` + `ValuesSourceReaderOperator` + `FilterOperator` | 156 / 69 |
+| `service.name == "payment"` | `LuceneCountOperator` | a e |
+| `log.level IN ("ERROR", "WARN")` | `LuceneCountOperator` | a c d |
+| `http.response.status_code >= 500` | `LuceneCountOperator` | a c |
+| `CIDR_MATCH(host.ip, "10.0.0.0/25")` | `LuceneCountOperator` | a b |
+| `service.name LIKE "pay*"` | `LuceneCountOperator` | a c e |
+| `TO_LOWER(service.name) == "payment"` | `LuceneCountOperator` | a b e |
+| `EVAL s = CONCAT(service.name, "") \| WHERE s == "payment"` | `LuceneSourceOperator` + `ValuesSourceReaderOperator` + `EvalOperator` + `FilterOperator` | a e |
 
 Discover의 처리 문서 수는 단서입니다. 집계값과 차이가 크면 실행 계획을 열어 후속 필터를 확인하세요.
 
-![Discover ES|QL 편집기 아래의 처리 문서 수. 계산한 열에 조건을 건 위쪽 query는 60K, 아래쪽의 직접 비교는 1로 표시됩니다(ECH 9.5.5 lab).](../../../assets/search/esql-documents-processed.jpg)
-
-이 9.5.7 기록에서는 `TO_LOWER`를 써도 `LuceneCountOperator`가 보였습니다. `CONCAT`을 쓰면 두 회차 모두 `FilterOperator`가 추가됐습니다.
-`Payment`처럼 대문자가 섞여 있으면 `TO_LOWER`를 빼면서 결과가 달라질 수 있습니다. 함수 제거 전후에 같은 문서가 남는지 확인하세요.
+처리한 문서 수만으로 어느 쿼리가 더 빠른지 알 수 없습니다. 로컬 집계에서는 `CONCAT`으로 바꿔도 ID는 a·e였지만 계산과 필터가 보였습니다. 직접 비교로 돌리면 a·e와 `LuceneCountOperator`가 다시 나왔습니다. 다른 데이터나 버전에서도 같은 실행 계획이 나오는지는 다시 확인하세요.
+`TO_LOWER`에서도 `LuceneCountOperator`가 보였습니다. 하지만 이 함수를 빼면 `Payment`인 b가 빠집니다. 같은 연산자가 보인다는 이유로 함수를 제거하지 마세요.
 
 ## text 필드에서 생기는 차이
 
 검색 함수를 쓰지 않으면 `text` 필드는 `keyword`처럼 동작합니다. 대소문자를 구분하고 전체 문자열이 같아야 합니다([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-keyword-fallback)).
-dynamic 기본 mapping(`text` + `.keyword`)으로 넣은 index에서 실험 F로 조건마다 한 번씩 확인했습니다.
+12월 27일 F에서는 앞의 여섯 메시지를 썼습니다. 기본 동적 매핑에서 `message`와 `host.name`은 모두 `text`이고 `.keyword` 하위 필드가 있었습니다. a의 호스트명은 `host-00007`입니다.
 
-| 조건 | 결과 |
+| 조건 | 일치한 ID |
 | --- | --- |
-| `message == "pool exhausted"` | 0건 |
-| `MATCH(message, "pool exhausted", {"operator":"AND"})` | 29,948건 |
-| `host.name == "HOST-00007"` | 0건 |
-| `host.name == "host-00007"` | 1,499건 |
+| `message == "pool exhausted"` | 없음 |
+| `message == "connection pool exhausted"` | a |
+| `MATCH(message, "pool exhausted", {"operator":"AND"})` | a b c d |
+| `host.name == "HOST-00007"` | 없음 |
+| `host.name == "host-00007"` | a |
 
 원래 값을 그대로 담는 하위 필드가 있으면 [실행 계획](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance#prefer-fields-backed-by-doc-values)에서 그 필드의 doc values를 대신 읽을 수 있습니다. [기본 dynamic mapping](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)의 `.keyword`에는 `ignore_above: 256`이 있습니다. 이 경우 원래 `text` 값을 읽으려면 `_source`에 접근합니다. 직접 `.keyword`를 지정하면 256자를 넘는 값이 검색에서 빠질 수 있습니다. 한국어 분석은 [04](../04-korean-analysis/#esql에서-nori-필드)에서 대조합니다.
 
@@ -262,13 +276,16 @@ dynamic 기본 mapping(`text` + `.keyword`)으로 넣은 index에서 실험 F로
 
 ### KEEP과 LIMIT
 
-| query | 열 | 행 | JSON 크기(바이트) | 시간(ms) |
-| --- | --- | --- | --- | --- |
-| `KEEP` 없음, `LIMIT 1000` | 22 | 1,000 | 427,724 / 427,724 | 91 / 65 |
-| `KEEP` 4개 열, `LIMIT 1000` | 4 | 1,000 | 124,253 / 124,253 | 62 / 51 |
-| `KEEP` 4개 열, `LIMIT 100` | 4 | 100 | 12,663 / 12,664 | 25 / 21 |
+12월 27일 C·D·E에서는 합성 문서 87건을 썼습니다. 2026년 11월 29일 UTC 10시부터 14시 직전까지 85건 중 ERROR가 81건입니다. 나머지 두 건은 시작 1ms 전과 종료 시각의 ERROR입니다. C는 구간 안의 ERROR를 `@timestamp` 내림차순, `row_key` 오름차순으로 정렬했습니다. 아래 두 버전의 수치는 각각 두 회차의 JSON 바이트 수입니다.
 
-[실험 C](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_c.json)는 각 회차의 마지막 응답을 Python에서 JSON으로 다시 직렬화해 UTF-8 바이트 수를 쟀습니다. 실제 전송량은 확인하지 않았습니다. 1,000행을 유지하면서 열을 줄인 첫 두 행은 호출하는 쪽이 네 열만 쓸 때 비교하세요. 마지막 행에서는 반환 건수까지 바뀝니다.
+| 조건 | 열 | 행 | 9.5.7 | 9.6.0 |
+| --- | --- | --- | --- | --- |
+| 전체, `LIMIT 10` | 6 | 10 | 1,402 / 1,402 | 1,449 / 1,449 |
+| `KEEP`, `LIMIT 10` | 4 | 10 | 1,030 / 1,030 | 1,076 / 1,075 |
+| `KEEP`, `LIMIT 5` | 4 | 5 | 748 / 748 | 793 / 795 |
+| `KEEP`, `LIMIT 10` 원복 | 4 | 10 | 1,029 / 1,030 | 1,076 / 1,075 |
+
+[기존 C](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_c.json)처럼 메타데이터를 포함한 전체 응답을 Python의 `json.dumps`로 다시 직렬화해 UTF-8 바이트 수를 쟀습니다. 실제 전송량은 확인하지 않았습니다. 처음 두 조건과 원복에서 `h13-11`부터 `h13-02`까지의 행 키·시각·호스트·로그 수준이 모두 같았습니다. 호출자가 네 열만 쓰는 경우에만 두 결과를 같은 작업으로 비교하세요. 한도를 5로 줄이면 `h13-07`까지만 남습니다. 열 건이 필요한 화면이라면 비교를 중지하세요.
 
 일반 `FROM`의 [기본 반환량과 상한](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit)은 각각 1,000행과 10,000행입니다. `TS`와 `PROMQL`에는 별도 설정이 있습니다. [9.6.0 격리 실험 두 회차](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/esql-limits/README.ko.md)([영문 절차](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/esql-limits/README.md)) 모두 10,003행을 정렬해 요청했을 때 10,000행을 받았습니다. 상한만 10,003으로 높이면 명시한 10,003행을 받았고, `LIMIT`을 생략하면 여전히 1,000행이었습니다.
 
@@ -285,7 +302,7 @@ FROM lab-logs
   BY service.name
 ```
 
-[9.5.7의 회차별 중앙값](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_d.json)은 `CASE`와 `SUM` 조합이 193 / 121ms, 집계별 `WHERE`가 111.5 / 84ms였습니다. 두 회차 모두 후자가 빨랐습니다. 회차별 표본은 `auth` 한 그룹뿐입니다. 두 식 모두 전체 125,099건, 오류 7,589건, 경고 15,078건이었습니다. 다른 그룹의 값까지 같은지는 확인하지 못했습니다.
+[기존 D](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_d.json)에 남은 표본은 `auth` 한 그룹입니다. 12월 27일에는 위 예시의 상대 시각을 C와 같은 고정 구간으로 바꿔 전체 85건의 ID를 확인했습니다. `CASE`와 `SUM` 조합, 집계별 `WHERE`, 원래 조합으로 돌아간 뒤의 값이 모두 같았습니다. 전체·오류·경고 순서로 `auth`는 2·0·0건, `cart`는 38·37·1건, `payment`는 45·44·1건입니다.
 
 [9.6.0 trial 단일 노드 두 회차](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation)에서는 500, 503, 200과 코드가 없는 문서 한 건을 넣었습니다. 그룹 없이 500 이상을 세자 두 식 모두 2건이었습니다. 200만 남기거나 코드 없는 문서만 남기면 두 식 모두 0이었습니다. 404만 남겨 입력이 비면 `SUM(CASE(...))`은 `null`, 조건부 `COUNT(*)`는 0이었습니다.
 
@@ -293,13 +310,22 @@ FROM lab-logs
 
 ### DISSECT 대 GROK
 
-[두 회차의 중앙값](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_g.json)은 `DISSECT`가 1,764 / 1,714.5ms, `GROK`이 1,891.5 / 2,141ms였습니다. 이 실험은 필드 읽기와 파싱 시간을 분리하지 않았습니다. 형식이 다른 행을 섞어 누락된 필드를 먼저 비교하세요. 각 회차 마지막 응답에서 `st`가 `null`이 아닌 행은 모두 12,536건이었습니다. 추출값이 같은지는 이 기록으로 알 수 없습니다.
+[기존 G](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_g.json)에서는 상태가 있는 행 수만 비교했고 필드를 읽는 시간과 파싱 시간을 분리하지 않았습니다. 12월 27일에는 같은 시간 구간에 별도의 `payment` 로그 네 건을 넣었습니다. `DISSECT`와 `GROK` 모두 두 메시지에서 메서드·경로·상태·소요 시간(ms)·사용자를 각각 `GET /p 200 31 uma`, `POST /cart 503 7 jin`으로 읽었습니다.
+
+첫 메시지의 상태만 `BAD`로 바꾸면 `DISSECT`는 문자열을 그대로 읽지만 상태에 숫자를 요구한 `GROK`은 다섯 값이 모두 `null`이었습니다. 형식 밖의 네 번째 메시지는 두 패턴 모두 다섯 값이 `null`이었습니다. `DISSECT`, `GROK`, `DISSECT` 순으로 상태가 있는 행은 3·2·3건입니다. 필요한 형식과 값부터 확인하세요.
 
 ### Query DSL과 상위 10개 그룹 비교
 
-[실험 E](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_e.json)는 요청 시각 기준 최근 4시간의 ERROR를 host별로 셌습니다. 회차별 중앙값은 Query DSL `terms`가 3 / 4ms, ES|QL `STATS`가 20 / 18ms였습니다. 두 회차 모두 1위는 `host-00171`의 345건입니다. 저장한 순위는 1위뿐이고 시작 시각도 DSL은 `gte`, ES|QL은 `>`로 달랐습니다. 따라서 어느 쪽이 같은 일을 더 빨리 했는지는 판단을 보류합니다.
+[기존 E](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_e.json)는 1위만 남았고 시작 조건도 DSL은 `gte`, ES|QL은 `>`로 달랐습니다. 12월 27일에는 단일 샤드에서 각 조건의 ERROR 전체 ID 목록과 호스트별 상위 10개 집계를 대조했습니다. 두 방식 모두 건수 내림차순, 동률이면 호스트명 오름차순으로 정렬했습니다. 네 조건 각각에서 DSL과 ES|QL의 ID와 순위별 건수가 모두 일치했습니다.
 
-다시 잴 때는 양쪽의 시작·종료 시각과 경계 포함 여부를 고정하고 동률 정렬 기준과 10개 그룹을 모두 맞추세요. 여러 shard의 [terms 집계](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation)는 건수가 근사값일 수 있습니다. 이 실험은 DSL 요청에만 `request_cache=false`를 지정했습니다. [request cache](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache)는 `now`가 들어간 요청 대부분에 적용되지 않습니다.
+| 시간 조건 | 전체 ERROR | 10위 | 상위 10개 밖의 ERROR |
+| --- | --- | --- | --- |
+| 시작 포함, 끝 제외 | 81 | `h03` 3건 | 6 |
+| 양쪽 제외 | 80 | `h04` 3건 | 5 |
+| 양쪽 포함 | 82 | `h03` 3건 | 7 |
+| 시작 포함, 끝 제외로 원복 | 81 | `h03` 3건 | 6 |
+
+시작 시각의 `h03-00`을 빼자 10위 동률이 깨졌습니다. 반대로 종료 시각의 한 건을 추가하면 상위 10개는 그대로여도 집계 대상이 달라집니다. 여러 샤드의 [terms 집계](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation)는 건수가 근사값일 수 있습니다. 여기서는 DSL 요청에만 `request_cache=false`를 지정했습니다. 시간을 비교하려면 [요청 캐시](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache)의 적용 조건부터 맞추세요.
 
 ### 그 밖의 공식 권장
 
@@ -426,25 +452,25 @@ POST _query?format=txt
 
 | 도구 | 상태와 참고 자료 | 쓰임 |
 | --- | --- | --- |
-| Discover와 dashboard의 Inspect | [성능 가이드](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance) | 보낸 query와 서버의 `took`을 확인하고 Kibana 렌더링과 구분 |
+| Discover와 dashboard의 Inspect | [성능 가이드](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance) | 보낸 쿼리와 서버 `took`을 확인합니다. 화면의 요청 시간을 렌더링 시간으로 해석하지 마세요. |
 | `profile: true` | 응답 형식 변경 가능 | operator별 처리 시간과 필터 위치 조사 |
-| [Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity) | 9.4 preview | 조회는 클러스터 `monitor`와 Kibana 읽기, 취소는 `manage`와 전체 권한 필요 |
-| [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs) | 9.4 preview, 9.6 GA | 설정한 시간 이상 걸린 요청을 노드의 `*_querylog.json`에 기록. data stream 수집은 따로 설정. [ES\|QL 파일 로그](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-log)는 9.1 GA |
+| [Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity) | 9.4 preview | 조회에는 클러스터 `monitor`와 Kibana Query activity 읽기 권한, 취소 요청에는 클러스터 `manage`와 Query activity 전체 권한이 필요합니다. |
+| [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs) | 9.4 preview, 9.6 GA | 기본값은 꺼짐. 활성화하면 설정한 시간 기준을 충족한 요청을 조정 노드의 `*_querylog.json`에 기록합니다. 데이터 스트림 수집은 따로 설정합니다. 기존 [ES\|QL 파일 로그](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-log)는 9.1 GA입니다. |
 
-![Discover Inspect의 Statistics 탭. 처리한 문서 수와 Elasticsearch의 query 처리 시간(12ms)을 Kibana에 표시된 요청 시간(57ms)과 나눠 봅니다.](../../../assets/search/esql-inspect-statistics.jpg)
+Query logging은 기존 ES|QL 파일 로그를 대체합니다. 비동기 기록이 부하를 감당하지 못하면 일부 항목이 빠질 수 있습니다. 원래 요청 수는 별도 기록과 대조하세요.
 
-![Query activity 화면. 실행 중인 query를 언어와 상관없이 보고, 오른쪽 버튼으로 취소합니다.](../../../assets/search/query-activity.jpg)
+느린 요청을 조사할 때는 쿼리와 조회 구간, 처리한 문서 수, 서버의 `took`, Kibana에 표시된 요청 시간을 함께 남기세요. 아직 실행 중이라면 Query activity에서 어떤 작업인지 확인하고 담당자와 취소 여부를 결정하세요.
 
 ## 판단 기준
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**다른 서비스가 남긴 결제 오류까지 찾아야 한다면 서비스명으로 먼저 거르지 마세요.**
+**반환 행이 줄었다면 빨라져도 같은 작업의 성능 개선으로 인정하지 마세요.**
 
-세 문서 실험의 두 회차 모두 메시지에서 `payment`를 찾으면 `cart`의 오류 B와 `payment`의 오류 C가 나왔습니다. 서비스명으로 조건을 교체하면 B 대신 일반 요청 A가 들어와 여전히 2건입니다. 결제 서비스가 남긴 로그 전체가 목적이라면 A와 C가 맞습니다. 메시지에도 `payment`가 있어야 한다면 두 조건을 함께 쓰세요. 이때 예상 결과는 C 한 건입니다.
+다른 서비스가 남긴 결제 오류까지 필요하다면 `payment` 서비스로 먼저 거르지 마세요. 메시지에서 `payment`를 찾으면 `cart`의 결제 오류 B와 `payment`의 결제 오류 C가 남습니다. 여기에 서비스 조건을 더하면 B가 빠지고 C만 남습니다. 메시지 조건을 서비스 조건으로 바꾸면 정상 요청 A와 C가 남습니다. 두 건이라는 합계는 같아도 필요한 오류 하나를 놓칩니다.
 
-먼저 `cart`의 `payment failed`처럼 빠져서는 안 되는 로그와 제외할 로그를 정하세요. 원본과 시간 범위를 고정하세요. 한 클러스터에서 기본 라우팅을 쓴다면 집계 전에 `(_index, _id)`별 횟수를 대조하세요. 부분 응답이거나 문서 목록이 반환 한도에 닿으면 비교를 멈추세요. 두 결과 모두 기대 목록과 일치하고 반환 행과 집계값이 같을 때만 실행 계획과 회차별 시간을 비교하세요.
+먼저 포함할 로그와 제외할 로그를 적고 입력과 시간 범위를 고정하세요. 한 클러스터의 기본 라우팅에서는 집계 전 `(_index, _id)`별 횟수를 기대 목록과 대조하세요. 부분 응답이거나 목록이 반환 한도에 닿으면 비교를 멈추세요. 두 결과 모두 기대 목록과 맞고 반환 행과 집계값까지 같을 때만 실행 계획과 시간을 비교하세요.
 
 </aside>
 
