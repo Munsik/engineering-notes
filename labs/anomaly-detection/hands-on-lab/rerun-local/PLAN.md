@@ -46,3 +46,7 @@ E5 E1 advanced 예측 672건을 `detector_index` × `partition_field_value`로 �
 - 13이 다르면 "탐지기별 내역은 미확인"을 유지하거나 측정값으로만 바꾼다.
 - 핵심 판단 박스는 바꾸지 않는다(독해 시험 자극 고정).
 - 재실행 결과와 무관하게: 12-18 재실험은 "한 클러스터에서 연달아"로, 9.5.5 값은 "한 번 실행"으로 범위를 적는다.
+
+## 실행 기록
+
+- 첫 1회차(2026-12-27)는 A0를 통과했다(범위 5,259,983,837 ms, 3·1,001·448, 14,074건, 설치일 차이 정확히 14일). A2의 `_update_by_query`가 400(`null_pointer_exception`)으로 멈췄다. 샘플 매핑에서 `timestamp`는 `@timestamp`의 alias라 `_source`에 `timestamp`가 없다. 스크립트가 `@timestamp`를 옮기도록만 고쳤고(`timestamp_range`는 Lab과 피드가 쓰지 않아 그대로 둔다), 기대값은 바꾸지 않았다. 멈춘 기록은 `results/aborted-run1/`에 그대로 두고 새 환경 두 곳에서 처음부터 다시 실행한다.

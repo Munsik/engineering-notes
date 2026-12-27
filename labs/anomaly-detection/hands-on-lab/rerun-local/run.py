@@ -137,7 +137,9 @@ def main():
         a0["delta_ms"] = delta
         call("POST", f"{IDX}/_update_by_query?refresh=true&conflicts=abort", {
             "script": {"lang": "painless", "params": {"d": delta}, "source":
-                       "ctx._source.timestamp = Instant.parse(ctx._source.timestamp).plusMillis(params.d).toString();"}})
+                       # `timestamp` is an alias of `@timestamp` in the sample mapping; only `@timestamp` is in _source.
+                       "def t = ctx._source['@timestamp']; ctx._source['@timestamp'] = t instanceof Number ? "
+                       "t + params.d : Instant.parse(t).plusMillis(params.d).toString();"}})
         a0["aligned"] = lab0()
         a0["aligned_ok"] = (a0["aligned"]["min_t"]["value"] == MIN_1218 and a0["aligned"]["max_t"]["value"] == MAX_1218)
     save("a0-input", a0)
