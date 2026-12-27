@@ -1,7 +1,7 @@
 ---
 title: "Investigating repeated node-left events in Elasticsearch"
 description: "Match the node-left reason on the master at the time to the same node’s rejoin and shutdown records. Check master changes and failed reads separately."
-translatedFrom: 5e545ed870a3a9fa12cc7553163ec553f35ec96f
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 07. Unstable cluster
   order: 7

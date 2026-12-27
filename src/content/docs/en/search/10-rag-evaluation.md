@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG and AI agent answers with three LLM judges"
 description: "With the cited passages, a reviewer and GPT-5.2 each accepted 30 of 36 answers. GPT-5.2 missed a critical error. Compare verdicts on saved answers before switching judges."
-translatedFrom: 7e9227151e5910da27ba5a70d9a3dff338b45630
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10

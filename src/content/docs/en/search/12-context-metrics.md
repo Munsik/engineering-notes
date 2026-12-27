@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG retrieval and model inputs with Recall, MRR and nDCG"
 description: "The top manual may contain an access limit that the prompt omits. Score Elasticsearch rankings with six metrics and check which facts reach the model."
-translatedFrom: 0fb3022d572eb846db6fcceb1223203d036a3a5a
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12
@@ -246,7 +246,7 @@ The notes from that run describe a failed check. When given one section, the mod
 The [run log](https://github.com/Munsik/engineering-notes/actions/runs/50284754270) and [ranked IDs and scoring code](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics) are public. I indexed the 65 sections of the 18 fictional IT manuals from note 06. Each indexed passage combined the title, section heading and body. All sections were visible, with no permission filters.
 
 - The [workflow](https://github.com/Munsik/engineering-notes/blob/d134db557220272dd6d457c3d67316b68e21cac7/.github/workflows/measure-context.yml) used a [trial license](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/license-settings) (`xpack.license.self_generated.type=trial`). I did not test this RRF configuration on a Basic license.
-- A GitHub Ubuntu runner hosted a single Elasticsearch 9.6.0 node with one primary shard, no replicas and a 768 MB heap. I compared BM25 using [Nori](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori) with 384-dimensional [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) embeddings. With only 65 sections, [script_score](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-script-score-query) could score cosine similarity exhaustively.
+- A GitHub Ubuntu runner hosted a single Elasticsearch 9.6.0 node with one primary shard, no replicas and a 768 MB heap. I compared BM25 using [Nori](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori) with 384-dimensional [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) embeddings. For exact kNN over 65 sections, [script_score](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-script-score-query) computed cosine similarity for every section.
 - [RRF](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever) fused up to ten hits per branch with a rank constant of 60. A [multilingual cross-encoder](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1) reranked just the ten RRF candidates. Elasticsearch handled search and RRF. ONNX Runtime on the same runner handled embeddings and reranking.
 - I rebuilt the index for each of two runs. All four methods returned the same ordered IDs across runs through rank ten for all 72 questions, 36 each from notes 06 and 10. Repeating the same questions does not double the sample size.
 

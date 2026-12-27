@@ -1,7 +1,7 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: 59e0f4c52f42e30b6252f89841cdefa8b506bca5
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 03. ES|QL
   order: 3

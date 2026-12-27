@@ -1,7 +1,7 @@
 ---
 title: "Capacity limits when running hundreds of Elasticsearch ML jobs"
 description: "Find out why 101 of 600 jobs waited on one ML node. After an upgrade, check job assignment and the return to real-time processing separately."
-translatedFrom: 2fafb4c17eadb87701ebd7f337536d7a5f7b8706
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 11. Many jobs
   order: 11

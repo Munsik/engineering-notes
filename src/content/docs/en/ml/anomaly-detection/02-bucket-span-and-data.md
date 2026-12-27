@@ -1,7 +1,7 @@
 ---
 title: "Choosing a bucket span and datafeed delay for Elasticsearch ML"
 description: "Compare anomaly duration with the number of events per bucket. Measure arrival delays before setting the datafeed query delay."
-translatedFrom: 8dd0bd18bcd196b6e3bb016b51fb173651e424e0
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 02. Bucket span and data
   order: 2

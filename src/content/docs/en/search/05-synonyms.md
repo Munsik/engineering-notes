@@ -1,7 +1,7 @@
 ---
 title: "Updating Elasticsearch synonyms at search time without reindexing"
 description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
-translatedFrom: 050aff92d29f2174b0e79dda81c3a4d99ff9a657
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 05. Synonyms API
   order: 5

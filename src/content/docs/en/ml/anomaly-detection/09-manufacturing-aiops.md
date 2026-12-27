@@ -1,7 +1,7 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: 00b3be3f019f4c6abf7686b08cc5d0125ff5381b
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
@@ -1970,7 +1970,7 @@ On December 18, 2026, two new jobs on ECH 9.6.0 (four data nodes) each processed
 
 In the 15 minutes starting at 00:00 UTC on November 14, 2026, the input contained 1,530 `TrackIn` transactions. Neither job returned a finalized anomaly record. In the same window on November 15, each job returned four anomaly records for 150 transactions. The generator set the failure rate independently to 35%, so the number of failures is unknown.
 
-On 2026-12-27 we sent the same requests again on two independent local Elasticsearch 9.6.0 single nodes and kept the raw responses ([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/6ae484a397009ebaa9c7ce9e75d103f4b0e76d14/labs/field-validation/rerun-local)). In both environments both jobs processed 1,352 summaries, the November 14 00:00 interval returned 0 records and the November 15 00:00 interval returned one record for each of the four detectors. The observed values and scores (94.89) matched ECH, and the model estimates differed only after the tenth decimal place. The two local environments matched each other.
+On 2026-12-27 we sent the same requests again on two independent local Elasticsearch 9.6.0 single nodes and kept the raw responses ([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/6ae484a397009ebaa9c7ce9e75d103f4b0e76d14/labs/field-validation/rerun-local)). In both environments both jobs processed 1,352 summaries, the November 14 00:00 interval returned 0 records and the November 15 00:00 interval returned one record for each of the four detectors. The observed values and scores (94.89) matched ECH, and the estimates differed slightly in the raw responses. In the units shown in the table they agreed to two decimal places. The two local environments matched each other.
 
 `typical` is the model estimate. The [record score](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records) normalizes the model probability on a 0–100 scale. Higher scores indicate more unusual behavior. Here, throughput equals the 15-minute count divided by 15. A drop in both metrics does not establish two incidents. Group alerts by service and time. If a confirmed incident scores low, check the aggregation interval and missing buckets first.
 

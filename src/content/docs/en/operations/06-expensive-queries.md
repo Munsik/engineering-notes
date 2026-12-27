@@ -1,7 +1,7 @@
 ---
 title: "Finding and limiting expensive Elasticsearch queries"
 description: "Inspect long-running search tasks. Choose limits and alternatives according to the cause, such as large aggregations, deep pagination or leading wildcards."
-translatedFrom: 90ac096c5e4fb3a54eccb6b81c5282cb6eab6911
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 06. Heavy queries
   order: 6

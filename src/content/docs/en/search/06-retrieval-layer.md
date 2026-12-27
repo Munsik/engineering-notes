@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: 89d1c36f3c87a326df4669502f3b6af1631d2ea2
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
@@ -373,7 +373,7 @@ On 9.5.5, setting the reranking window to 30 while leaving the underlying RRF wi
 | rrf (window 30) + reranker v3 (window 30) | 0.972 | 0.986 | 225 ms | 288 ms |
 | linear 0.3 / 0.7 + reranker v3 | 0.972 | 0.986 | 149 ms | 216 ms |
 
-- RRF alone put the answer first for 30 of 36 queries. With v3 the count rose to 35. The archive lacks per-query rankings, so we cannot identify which queries improved or verify that every answer started in the top three.
+- RRF alone put the answer first for 30 of 36 queries. With v3 the count rose to 35. The archive lacks per-query rankings, so we cannot identify which queries improved. For queries with multiple correct sections, we cannot tell whether all those sections ranked in the top three before reranking.
 - Widening **both** the RRF and v3 windows from 10 to 30 left Hit@1 and MRR unchanged. The 19th observations rose by 74 ms for `took` and 80 ms for round-trip time. For a follow-up, keep the final response `size` at 10 and test the RRF and reranking windows in this order, 10/10 → 30/10 → 30/30. We did not measure the middle configuration.
 - With v3, RRF and linear fusion had the same two quality scores at the one weight combination tested.
 - Adding v3 to RRF increased the reported `took` by 90 ms and round-trip time by 97 ms. These differences compare separately sorted 19th observations. They cannot tell us the overhead on any one request. [When to change the window](#key-takeaway)
@@ -406,7 +406,7 @@ See the Elasticsearch [`_rank_eval`](https://www.elastic.co/docs/reference/elast
 
 ## Hit rate before and after fusion
 
-We built two fresh local 9.6.0 indices per model from 65 sections in 18 documents and measured hit rates on the same 36 questions with labeled answers. The eight questions without a gold section fall outside this metric. Hit@3 is the fraction with at least one gold section in the first three. In both runs standard-analyzer BM25 hit 30/36, exact BGE-M3 cosine search hit 36/36 and RRF over up to ten results per list with constant 60 dropped to **35/36**.
+We built two fresh local 9.6.0 indices per model from 65 sections in 18 documents and measured hit rates on the same 36 questions with labeled answers. The eight questions without a gold section fall outside this metric. Hit@3 is the fraction with at least one gold section in the first three. In both runs standard-analyzer BM25 hit 30/36, BGE-M3 exact kNN using cosine similarity across all 65 sections hit 36/36 and RRF over up to ten results per list with constant 60 dropped to **35/36**.
 
 With EmbeddingGemma-2 270M, fusion raised Hit@3 from 32/36 to 34/36. We checked both saved runs against the [questions in corpus order](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/search/retrieval-layer/corpus.json), starting at 1. In each run, questions 17–20 gained a hit and questions 13 and 34 lost one. For question 34, about moving files without a USB drive, the correct section, `laptop-replace#3`, fell from first in vector search to ninth after fusion.
 

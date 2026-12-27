@@ -1,7 +1,7 @@
 ---
 title: "How Lucene segments change inside an Elasticsearch shard"
 description: "A document can become searchable before space from its previous version is reclaimed. Check refresh when GET and search disagree, and check merges and file references when storage stays high."
-translatedFrom: a93c95458f6380de0d16e68cd21365acc1913037
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 01. Segment lifecycle
   order: 1

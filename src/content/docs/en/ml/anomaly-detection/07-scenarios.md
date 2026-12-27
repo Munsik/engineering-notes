@@ -1,7 +1,7 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Compare 12 Kibana anomaly detection configurations. Match source averages to final records before adopting a rule that can hide 16% iowait."
-translatedFrom: bb1e4c372da8d4ab5207e809d00430fb3e27c1f1
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -267,7 +267,7 @@ Which is right depends on what can be shared.
 | Setup | `low_request_rate` (`low_count`), `response_code_rates` (`count` partitioned by response code), `url_scanning` (`high_distinct_count` over client IP). All 1h | The same three detectors in one job, sharing a 1h bucket span |
 | Viewing results | Each job has its own swim lane. | One overall score, plus top influencers (client IP, response code) across detectors. |
 | Aggregation | Only `low_request_rate` uses aggregated input (`summary_count_field_name: doc_count`). | `summary_count_field_name` applies to every detector, so it cannot be carried over. The job reads source documents. |
-| Forecast | Forecast `low_request_rate` and `response_code_rates` separately. Forecasts are unsupported for `url_scanning`. | The lab records contain forecast results, but we did not check which detectors produced them. The API does not support forecasts for jobs with `over_field_name`. Keep metrics that need forecasts separate. |
+| Forecast | Forecast `low_request_rate` and `response_code_rates` separately. Forecasts are unsupported for `url_scanning`. | The earlier Hosted summary does not identify which detectors produced forecasts. In the separate local comparison in part 08, only detectors 0 and 2 returned forecasts. The API does not support forecasts for jobs with `over_field_name`. Keep metrics that need forecasts separate. |
 | Model plot | Can be turned on or off per job. | Set once for the whole job. |
 | Alerting | Three rules, or one job group. | One rule covers everything. To route detectors differently, use record results and a KQL filter. |
 | Changes | Recreate only the job that changes. | Changing even one detector means recreating and retraining the whole job. |

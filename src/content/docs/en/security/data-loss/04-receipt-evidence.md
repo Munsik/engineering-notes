@@ -1,7 +1,7 @@
 ---
 title: "Does a successful transfer prove a data leak?"
 description: "Separate sender success from receipt, access and onward sharing."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 head:
   - tag: script
     attrs:

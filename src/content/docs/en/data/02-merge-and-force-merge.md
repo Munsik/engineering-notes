@@ -1,7 +1,7 @@
 ---
 title: "When to force merge an Elasticsearch index"
 description: "Check for late writes, estimate temporary space per shard and compare search latency with your target before you schedule a force merge."
-translatedFrom: 13c86d254bc57ebc4d260dad9d96b92e64fd71be
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 02. Merge and force merge
   order: 2

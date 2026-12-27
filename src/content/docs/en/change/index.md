@@ -1,7 +1,7 @@
 ---
 title: Change management
 description: Version upgrades, cluster configuration changes, data definition changes such as templates and pipelines, and Kibana object changes such as dashboards and rules, split into what can and cannot be rolled back, with safe procedures for changing them and ways to manage them as code.
-translatedFrom: 4fdbe1518316c0cffd4ad20244a2a75ef64f3518
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: Overview
   order: 0

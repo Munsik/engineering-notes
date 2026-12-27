@@ -1,7 +1,7 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: 78c2fd4262d9ec85401b6cff86407e10033a1872
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 08. Major upgrades
   order: 8

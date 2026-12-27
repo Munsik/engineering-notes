@@ -1,7 +1,7 @@
 ---
 title: "How far should an agent trust a document it reads?"
 description: "Distinguish a request found in a document from work the user actually assigned."
-translatedFrom: 9bcea7714e3225741ccb89ee9aa42da636291aee
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 head:
   - tag: script
     attrs:

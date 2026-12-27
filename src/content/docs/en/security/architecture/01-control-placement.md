@@ -1,7 +1,7 @@
 ---
 title: "Should you protect the most critical server first?"
 description: "Approval can expire after a file leaves the ledger. Check where each sender can stop a transfer and which jobs reach the receiver without passing through the shared service."
-translatedFrom: dd1a04e11226965395b0623a9a4711cfad619638
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 head:
   - tag: script
     attrs:

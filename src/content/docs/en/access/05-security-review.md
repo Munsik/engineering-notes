@@ -1,7 +1,7 @@
 ---
 title: "Evidence for an Elastic Stack security review"
 description: "Pair security settings with evidence of actual behavior. Identify the records needed to verify which fields reach an external AI service and where it processes them."
-translatedFrom: 1574dc647f34dd5f5a827d7c51c08699c4edc467
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 05. Security review
   order: 5

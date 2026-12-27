@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch node exits and JVM or OS memory errors"
 description: "Align Elasticsearch, JVM and operating system logs with the process exit time. Check what the exit code and container state establish, then investigate HTTP 429 separately."
-translatedFrom: 5ea5413775aa3bc3df50f5aa7c7a5c858d5b8861
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 03. Node failures
   order: 3

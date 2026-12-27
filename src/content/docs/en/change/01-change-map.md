@@ -1,7 +1,7 @@
 ---
 title: "Planning Elastic Stack changes and rollback options"
 description: "Identify the authoritative copy and recovery method for each layer, from the platform to Kibana objects. Test recovery before making irreversible changes."
-translatedFrom: e201885e65aabb1dade65b2a9122a8032883b321
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 01. What changes
   order: 1

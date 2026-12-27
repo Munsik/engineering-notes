@@ -1,7 +1,7 @@
 ---
 title: "Recovering from Elasticsearch flood-stage write blocks"
 description: "Free space after a flood-stage block. Check the high watermark on every node hosting a shard of the index, then verify the block has cleared before testing a write."
-translatedFrom: 5e545ed870a3a9fa12cc7553163ec553f35ec96f
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 04. Disk full
   order: 4

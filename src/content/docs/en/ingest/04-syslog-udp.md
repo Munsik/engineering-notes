@@ -1,7 +1,7 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: 3c704a49b9a220b1d0408a9da45910053a9a476f
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 04. UDP syslog
   order: 4

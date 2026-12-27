@@ -1,7 +1,7 @@
 ---
 title: "Collecting Elasticsearch diagnostics in an air-gapped network"
 description: "Agree on export limits and recipients before collecting diagnostics. Match responses to incident logs on site and verify service recovery separately from collection success."
-translatedFrom: 37721be935f7e8c8451946009210cb65aaad7072
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 09. Offline diagnostics
   order: 9

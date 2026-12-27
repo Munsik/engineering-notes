@@ -1,7 +1,7 @@
 ---
 title: "Detecting Agent Builder failures with tool and chat spans"
 description: "Two requests with a string argument in 9.6.0 produced chat span errors and no tool spans. Check the caller’s records when a trace is missing."
-translatedFrom: 97044d3f0051c3472d38f87e410789cf5ba621a1
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 11. Agent traces and alerts
   order: 11

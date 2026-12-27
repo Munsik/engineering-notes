@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch node changes and rolling restart checks"
 description: "Before removing a node, check that the remaining nodes can elect a master and take the shards. Verify cluster health between steps."
-translatedFrom: d5034ff55ec69e94e7aef70c3a0d827caf929191
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 07. Cluster configuration
   order: 7

@@ -1,7 +1,7 @@
 ---
 title: Security and access control
 description: Access control for when several teams share Elastic or sensitive data goes in. Role and space design, hiding documents and fields with DLS and FLS, audit logs, API key lifecycle, and how to answer security review questions, with lab measurements.
-translatedFrom: e345c7fc4bf6835a3fcef6dd1c6416e0e779b8c9
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: Overview
   order: 0

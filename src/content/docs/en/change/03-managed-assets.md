@@ -1,7 +1,7 @@
 ---
 title: "Preserving custom settings across Elastic integration upgrades"
 description: "After an integration upgrade, check that events still reach your custom pipeline. Verify settings on the new write index separately."
-translatedFrom: 146c0718e3d3ab522f1daac8acd74b51eb70fd01
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 03. Managed assets
   order: 3

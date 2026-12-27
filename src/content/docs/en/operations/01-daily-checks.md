@@ -1,7 +1,7 @@
 ---
 title: "Daily Elasticsearch cluster health checks and alert thresholds"
 description: "For a 429, compare the error with breaker trips and rejections on the same node. Track heap after GC, check user impact and review disk and shard capacity."
-translatedFrom: ad21dbbb7a9a32e52fba5fa08a367562453d7d2c
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 01. Daily checks
   order: 1

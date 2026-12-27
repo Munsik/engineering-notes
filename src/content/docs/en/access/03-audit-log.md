@@ -1,7 +1,7 @@
 ---
 title: "Tracing data access with Elasticsearch and Kibana audit logs"
 description: "Distinguish permission to search from evidence that a document was returned. Check who requested a permission change, what it targeted and whether to log sensitive request bodies."
-translatedFrom: cbbb7964917165f48ccdbf80c029a19751ecf489
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 03. Audit logs
   order: 3

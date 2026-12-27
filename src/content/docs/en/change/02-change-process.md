@@ -1,7 +1,7 @@
 ---
 title: "Elastic Stack change checks and rollback criteria"
 description: "A template change leaves existing mappings in place. Decide who will check the first order and error rate on the next write index, and when recovery must begin."
-translatedFrom: 146c0718e3d3ab522f1daac8acd74b51eb70fd01
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 02. Change procedure
   order: 2

@@ -1,7 +1,7 @@
 ---
 title: "Moving Kibana saved objects and rules between environments"
 description: "Check destination IDs and copy counts after a Kibana import. For on-call alerts, match the rule execution and action result to a test notification received at the intended destination."
-translatedFrom: 1574dc647f34dd5f5a827d7c51c08699c4edc467
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 05. Kibana objects
   order: 5

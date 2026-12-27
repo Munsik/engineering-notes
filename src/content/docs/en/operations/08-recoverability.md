@@ -1,7 +1,7 @@
 ---
 title: "Planning replicas and snapshots for Elasticsearch node failures"
 description: "Spread shard copies across failure domains and test a snapshot restore for accidental deletion. Compare order IDs and amounts with the ledger before switching over."
-translatedFrom: e5c07f966c0e06a06d345ea1475c0e5ed0f00c28
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 08. Recoverability
   order: 8

@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch DLS and FLS with multiple roles"
 description: "DLS limits which documents a user can read. FLS limits the fields. Check the documents and fields returned with all applicable read grants on the same index."
-translatedFrom: e2d1e8d330482c8ea8160a8c380ff0e0e982d7b6
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 02. DLS and FLS
   order: 2

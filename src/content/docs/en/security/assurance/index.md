@@ -1,7 +1,7 @@
 ---
 title: Control assessment
 description: Compare configuration with business outcomes to determine what an audit can substantiate.
-translatedFrom: 0321b75d6bc65eabcee6f9ececac99b88832f86d
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: Overview
   order: 0

@@ -1,7 +1,7 @@
 ---
 title: "Troubleshooting slow searches and indexing in Elasticsearch"
 description: "Find the node whose queue grew during a search or indexing slowdown. Compare rejection counts and running tasks, then distinguish server time from the user’s wait."
-translatedFrom: a8f2994fac97c5744399965c501f1ac8b01b0d3c
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 05. Slow cluster
   order: 5

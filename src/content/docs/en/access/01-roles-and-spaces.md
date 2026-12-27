@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch roles and Kibana spaces for multi-team access"
 description: "Check access after a team transfer. Review Kibana space privileges separately from the documents and fields visible under all assigned roles."
-translatedFrom: 18d4859bfdb9c427d9c222abb48b49baa799b4bd
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 01. Roles and spaces
   order: 1

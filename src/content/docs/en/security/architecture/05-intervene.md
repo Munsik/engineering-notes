@@ -1,7 +1,7 @@
 ---
 title: "When should you block an action and when should you investigate?"
 description: "Check the payment ledger and the stop record. Identify which payments you can still stop and which have settled and need a recovery review."
-translatedFrom: f0ae9dcd2404ef2803bd455e760f86e008f9de44
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 head:
   - tag: script
     attrs:

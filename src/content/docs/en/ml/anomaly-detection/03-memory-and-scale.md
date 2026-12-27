@@ -1,7 +1,7 @@
 ---
 title: "Estimating model_memory_limit and node capacity in Elasticsearch ML"
 description: "When hosts change, count distinct names across the full period and per 15-minute bucket. Check peak memory, the effective limit and node assignment."
-translatedFrom: 29fadb7250f61e3d3019b93fb3c29edd956ef1cc
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 03. Memory and scale
   order: 3

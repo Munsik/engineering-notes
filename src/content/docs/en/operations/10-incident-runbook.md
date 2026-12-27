@@ -1,7 +1,7 @@
 ---
 title: "The first 30 minutes of an Elasticsearch incident"
 description: "Assess service impact and split recovery and evidence collection. If mitigation cannot wait, act first. Then check the same search for failed shards and reconcile IDs with the source."
-translatedFrom: 37721be935f7e8c8451946009210cb65aaad7072
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 10. First 30 minutes
   order: 10

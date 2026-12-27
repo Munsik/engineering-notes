@@ -1,7 +1,7 @@
 ---
 title: Security architecture
 description: Choose where to stop a transaction along multiple routes. Compare the remaining exposure with the effect on legitimate work.
-translatedFrom: 2dbd2032c1dab1f4768176a0e17ede6132f0d34f
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: Overview
   order: 0

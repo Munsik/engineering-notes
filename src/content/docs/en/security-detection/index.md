@@ -1,7 +1,7 @@
 ---
 title: Security detection engineering
 description: Choose the behaviors to detect, identify logs that distinguish them from ordinary work and design SIEM rules. Change conditions and see which cases become false positives or false negatives.
-translatedFrom: 5d41c848217e79ca4620d513ea39cee42bd38620
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: Overview
   order: 0

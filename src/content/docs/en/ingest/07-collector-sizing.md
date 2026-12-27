@@ -1,7 +1,7 @@
 ---
 title: "Sizing CPU and memory for Elastic Agent, Logstash and Fleet Server"
 description: "Compare CPU time and application latency for the same workload. Size the Logstash queue for the bytes that accumulate during a downstream outage."
-translatedFrom: 13c86d254bc57ebc4d260dad9d96b92e64fd71be
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 07. Collector sizing
   order: 7
@@ -154,7 +154,7 @@ On December 18, 2026, Agent 9.5.5 and Elasticsearch 9.6.0 shared a Rancher Deskt
 - CPU is the increase in Agent container CPU time divided by elapsed time, expressed as a percentage of one core. We read the CPU counter after each count, so the measurement intervals differ slightly. For RSS we summed `VmRSS` across container processes at each poll and kept the maximum. Shared pages can count twice and peaks between samples can escape detection.
 - The `throughput` preset had the highest mean CPU utilization and peak sampled RSS in both runs. For 16,000 events, [container CPU time](https://docs.kernel.org/admin-guide/cgroup-v2.html) was 399.024 / 363.814 ms for `throughput` versus 420.825 / 380.311 ms for `balanced`. Dividing the first run’s CPU times by 16,000 gives about 24.94 and 26.30 µs per event respectively. A preset changes several settings together. Two runs cannot establish long-term cost or isolate the effect of any one setting.
 
-We sent synthetic logs of the same size and count through Logstash 9.5.5 with a 512 MiB test heap and two workers. Time to the first full count was 6.59 / 3.70 seconds with a memory queue and 4.78 / 3.79 seconds with a [persistent queue](https://www.elastic.co/docs/reference/logstash/persistent-queues). We observed a full count earlier with the persistent queue only in the first run. In the second, the persistent queue took 0.09 seconds longer. The final polling intervals overlapped, so we cannot tell which batch actually became searchable first.
+We sent synthetic logs of the same size and count through Logstash 9.5.5 with a 512 MiB test heap and two workers. Time to the first full count was 6.59 / 3.70 seconds with a memory queue and 4.78 / 3.79 seconds with a [persistent queue](https://www.elastic.co/docs/reference/logstash/persistent-queues). We observed a full count earlier with the persistent queue only in the first run. In the second run we cannot tell which batch became searchable first. The transition occurred between 3.2600 and 3.7025 seconds for the memory queue and between 3.3213 and 3.7918 seconds for the persistent queue. Those intervals overlap. The 0.09-second gap is between the first polls that found all events.
 
 Each queue type started with a fresh JVM. Worker count and checkpoint settings stayed fixed. These comparisons cannot isolate disk write costs, throughput per core or the cost of checkpointing every write. Measure sustained capacity with a production-sized queue.
 
