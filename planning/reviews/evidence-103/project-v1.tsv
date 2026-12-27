@@ -71,3 +71,5 @@ access/02-dls-fls.md	4ddf6f4acb7c3f0d71340e09777941f09971ceba9aaa41359bcc7610379
 access/03-audit-log.md	43aad9b3228f558ee1066d163d5525ee538c77d72fd315fabe4c2125e1bcf6d7	6fe137f988cbb76e959d0ba120cecfe77ef1edf80d58d99f3d298d5a620d2228	batch167-review.md	E	E	E	E	E	E	E	E	E	E	E
 change/02-change-process.md	f6001eda6bdb6522df1edf4593fc050a199e0a771ce29a338f080d9a0eec000b	10e31c39f8b4e715acdeb7649bb99c802262596184247eb5b550e00ae05249a5	batch168-review.md	E	E	E	E	E	E	E	E	E	E	E
 change/03-managed-assets.md	13edebfd41d2308f69c15959124286ff9d3f0eede673e8394e01feb634c9389f	d5637d05f9691ed52e4ddbe7de8113a2b7d27f3f701f3ea8e089d39442d38565	batch168-review.md	E	E	E	E	E	E	E	E	E	E	E
+operations/01-daily-checks.md	97835e1f2d0c968a91044ae3ba2cf21e836aa046caea4d1db4554de680f6d7ec	b0eceac073f992eae76501ed5c004eeadca3bf4af64a6cbe7904d2c595727bfa	batch169-review.md	E	E	E	E	E	E	E	E	E	E	E
+operations/02-red-yellow.md	ca25d80c4350034d8871ef2af1a93dfeb47b6f9fdee3a0cdcf3e7b6992f5df90	f5b4ff0b2935ed6cca3c1066fd874a6474aa2e4a42471493403338daf2620fa8	batch169-review.md	E	E	E	E	P	E	E	E	E	E	E

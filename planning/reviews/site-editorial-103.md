@@ -117,8 +117,8 @@
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
-| [한](../../src/content/docs/operations/01-daily-checks.md) · [영](../../src/content/docs/en/operations/01-daily-checks.md) | heap 사용률 한 번으로 당직자를 호출하기 전에 GC 뒤 회복 여부와 서비스 영향을 확인하세요. | Before paging on a heap spike, check recovery after GC and the effect on users. |
-| [한](../../src/content/docs/operations/02-red-yellow.md) · [영](../../src/content/docs/en/operations/02-red-yellow.md) | 미할당 건수만으로는 조회 영향을 알 수 없습니다. 먼저 shard의 종류를 확인하세요. | One unassigned shard is not enough information to predict read failures. |
+| [한](../../src/content/docs/operations/01-daily-checks.md) · [영](../../src/content/docs/en/operations/01-daily-checks.md) | 힙 사용률이 한 번 높았다는 사실만으로는 당직자를 호출할 근거가 부족합니다. | A single high heap reading isn’t enough to page the on-call engineer. |
+| [한](../../src/content/docs/operations/02-red-yellow.md) · [영](../../src/content/docs/en/operations/02-red-yellow.md) | 복제본만 미할당이면 기본 샤드로 읽을 수 있습니다. 그래도 다음 노드 정비는 일단 미루세요. | The primary can still serve reads when only a replica is missing. Put the next maintenance step on hold. |
 | [한](../../src/content/docs/operations/03-node-failure-triage.md) · [영](../../src/content/docs/en/operations/03-node-failure-triage.md) | 노드가 사라지면 먼저 이전 프로세스의 종료 여부와 시각을 확인하세요. | When a node disappears, first establish whether and when the old process exited. |
 | [한](../../src/content/docs/operations/04-disk-full.md) · [영](../../src/content/docs/en/operations/04-disk-full.md) | flood-stage로 쓰기가 막히면 먼저 디스크 공간을 확보하세요. 공간이 부족한 상태에서 차단을 수동으로 풀지 마세요. | Free disk space first when a flood-stage block stops writes. Leave the block in place while space is short. |
 | [한](../../src/content/docs/operations/05-slow-cluster.md) · [영](../../src/content/docs/en/operations/05-slow-cluster.md) | 요청이 느려진 시간에 검색 대기열이 길어진 노드부터 확인하세요. | Start with the node whose search queue grew during the slowdown. |
