@@ -1,25 +1,25 @@
 ---
 title: "Elasticsearch DLS and FLS with multiple roles"
-description: "DLS limits which documents a user can read. FLS limits the fields. Check whether another role grants unrestricted access to the same index."
-translatedFrom: 3c4b9f8f74f915c796355a2d3bd8fe81b0130b78
+description: "DLS limits which documents a user can read. FLS limits the fields. Check the documents and fields returned with all applicable read grants on the same index."
+translatedFrom: e2d1e8d330482c8ea8160a8c380ff0e0e982d7b6
 sidebar:
   label: 02. DLS and FLS
   order: 2
 ---
 
-Two departments share an index. Staff should see their own department’s records, with salaries hidden even there. What do document-level security (DLS) and field-level security (FLS) change in the results and in query latency?
+Two departments share an index. Staff should see their own department’s records, but salaries must stay hidden even within the department. What do document-level security (DLS) and field-level security (FLS) change in the results and in query latency?
 
 :::note[Scope]
-Checked December 20, 2026. [DLS and FLS](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level) are generally available in Stack 9.6. Both [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) list them under Platinum and Enterprise. We recalculated the figures from [individual responses on a local 9.6.0 trial](https://github.com/Munsik/engineering-notes/tree/3d8a83328dbc1b5ed922994ec6f7f03a99588762/labs/access).
+We checked the documentation against the archived results on December 28, 2026. [DLS and FLS](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level) are generally available in Stack 9.6. Both [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) list them under Platinum and Enterprise. The performance tables summarize [individual responses from local 9.6.0 Trial runs](https://github.com/Munsik/engineering-notes/tree/3d8a83328dbc1b5ed922994ec6f7f03a99588762/labs/access).
 
-For new self-managed customers, Platinum is no longer available. Existing subscribers can renew or expand their subscriptions.
+New self-managed customers can no longer buy Platinum. Existing subscribers can renew or expand their subscriptions.
 :::
 
 [Key takeaway](#key-takeaway)
 
 ## Settings
 
-This example grants the payments team read access. It assumes `org.id` is a keyword. The document filter goes in `query` and the field restrictions in `field_security`. Exclude subfields of salary and identification numbers as well.
+This read-only role for the payments team assumes `org.id` is a `keyword` field. The `query` selects the department. The `field_security` rule excludes salary and identification numbers along with their subfields.
 
 ```json
 POST _security/role/data-payment-logs-read
@@ -38,35 +38,53 @@ POST _security/role/data-payment-logs-read
 }
 ```
 
+The `*` in `grant` can expose new fields that do not match an exclusion. If you know which fields people need, list those explicitly. Verify the result with all the user’s other read grants in effect.
+
 Check the [documented restrictions](https://www.elastic.co/docs/deploy-manage/security/limitations) first. Design accounts with document or field restrictions for read-only use. Update operations, including those in bulk requests, are unsupported. The DLS role query cannot contain `has_child` or `has_parent`. This restriction does not apply to those queries in a search request.
 
 ## Performance
 
-We indexed 20,000 synthetic documents on one primary with no replica. For a document number starting at zero, the department is the remainder after division by 20. The salary is 3,000 plus the remainder after division by 7,000. Each search requested an exact count, the mean salary and one hit.
+The measurement used the `sample` index, separate from `logs-app-*` in the configuration example. We indexed 20,000 synthetic documents on one primary with no replicas. For document numbers 0 through 19,999, the department is the remainder after division by 20. The salary is 3,000 plus the remainder after division by 7,000.
 
-`all` grants unrestricted read access. `department` limits results to department 3. `masked` hides salary only. `both` applies both restrictions. `both_plus_read` adds another role with unrestricted read access to the same index. We cleared both caches before each condition and ran 13 searches with the request cache off. The second node ran the conditions in reverse order.
+`all` grants unrestricted read access. `department` limits results to department 3. `masked` hides salary only. `both` applies both restrictions. `both_plus_read` adds unrestricted read access to the same index. We configured each case through role descriptors on an API key.
 
-[Search response time (`took`)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) measures server processing time. Timings below are milliseconds, run one / run two. After setting aside the first request, we averaged the sixth and seventh sorted times of the remaining twelve. Counts and mean salaries agreed across runs.
+Each run used a fresh node and made 13 searches under each of five conditions. We reversed the order in the second run. Before each condition, we requested a reset of the query and request caches. We did not retain the reset responses. We disabled the request cache for every search. In all 130 responses, we checked the exact match count, the salary aggregation and the fields in the single hit returned. Counts and means agreed across runs.
 
-| Grant | Hits | Mean salary | First | Median | Range |
-| --- | --- | --- | --- | --- | --- |
-| `all` | 20,000 | 6,349.5 | 43 / 2 | 2 / 1 | 1–8 / 1–2 |
-| `department` | 1,000 | 6,343 | 15 / 9 | 2 / 1 | 1–6 / 1–7 |
-| `masked` | 20,000 | null | 5 / 2 | 1 / 2 | 1–3 / 1–9 |
-| `both` | 1,000 | null | 4 / 13 | 2 / 2 | 1–5 / 1–2 |
-| `both_plus_read` | 20,000 | 6,349.5 | 1 / 38 | 1 / 2 | 1–3 / 1–5 |
+[`took` in a search response](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) measures server processing time. We did not measure end-to-end latency at the client.
 
-In both runs, the first condition tested had the slowest initial request. Within a condition, the two medians differed by at most 1 ms. With salary hidden, the mean was null. A null mean does not imply zero pay, and a shorter time for a different result tells us little about efficiency. Check for equivalent business results before reversing the order and comparing the initial and repeated requests separately.
+| Grant | Matching documents | Mean salary |
+| --- | ---: | ---: |
+| `all` | 20,000 | 6,349.5 |
+| `department` | 1,000 | 6,343 |
+| `masked` | 20,000 | `null` |
+| `both` | 1,000 | `null` |
+| `both_plus_read` | 20,000 | 6,349.5 |
+
+Compare the two cases that matched 1,000 documents from department 3. The mean salary was 6,343 for `department` and `null` for `both`. A null mean when salary is hidden does not mean zero pay. We sorted by `_doc` and requested one hit. Within each run and condition, all 13 responses returned the same document ID. That sample cannot establish field visibility across all 20,000 documents.
+
+Timings below are in milliseconds. Each cell gives the first request, then the median and range for the next 12 requests. We sorted those 12 values and averaged the sixth and seventh to obtain the median.
+
+| Grant | Run 1, first / median / range | Run 2, first / median / range |
+| --- | --- | --- |
+| `all` | 43 / 2 / 1–8 | 2 / 1 / 1–2 |
+| `department` | 15 / 2 / 1–6 | 9 / 1 / 1–7 |
+| `masked` | 5 / 1 / 1–3 | 2 / 2 / 1–9 |
+| `both` | 4 / 2 / 1–5 | 13 / 2 / 1–2 |
+| `both_plus_read` | 1 / 1 / 1–3 | 38 / 2 / 1–5 |
+
+The slowest first request switched from `all` in run one to `both_plus_read` in run two. Each was the first condition on its node. For a given condition, the two medians differed by 0–1 ms. These runs cannot isolate the cost of the execution order or of a security setting. First establish that the workload returns equivalent documents, fields and aggregates, then compare initial and repeated requests separately.
 
 The [original 9.5.5 collector](https://github.com/Munsik/engineering-notes/blob/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/labs/access/run_in_kibana.js#L55-L59) stored only the seventh value as `median` in the [summary](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/results/ech-9.5.5.json). The sixth value and individual responses are unavailable, so the comparison excludes those timings.
 
 ## What still leaks
 
-The [security limitations](https://www.elastic.co/docs/deploy-manage/security/limitations) explain that DLS does not change the global index statistics used for scoring. Aggregations can reveal information about inaccessible documents. If even the size of another team's dataset is sensitive, consider separate indices and check access to each one.
+The [security limitations](https://www.elastic.co/docs/deploy-manage/security/limitations) explain that DLS leaves the global index statistics used for scoring unchanged. Aggregations can reveal information about inaccessible documents. If even another team’s data volume or field names are sensitive, consider separate indices and check read access to each one. The salary test cannot establish that these other details stayed private.
 
 ## When several roles combine
 
-We tested the [role combination rules](../01-roles-and-spaces/#when-several-roles-combine) [twice with four tickets](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review). Restricting access to A returned two tickets with mean salary 4,000. Hiding salary and contact details as well gave a null mean on those same tickets. Adding unrestricted read access exposed salaries and contacts on all four tickets across both teams, with a mean of 4,500. Counts and means agreed in both runs. This smaller test checked every field of every returned document.
+For roles granting read access to the same index, [document filters combine with OR and the allowed fields form a union](../01-roles-and-spaces/#when-several-roles-combine). An unrestricted grant can remove a restriction imposed by another role.
+
+In a [separate test](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review) with four synthetic tickets, we checked every field on every returned hit in both runs. Access to department A alone returned IDs 0 and 2 with a mean salary of 4,000. Hiding salary and contact details left just the department and ticket number on those same two hits, with a null mean salary. Adding unrestricted read access exposed salaries and contact details on all four tickets across both departments. The mean for those four tickets was 4,500.
 
 ## Operational checks
 
@@ -76,22 +94,24 @@ We tested the [role combination rules](../01-roles-and-spaces/#when-several-role
 
 ## Decision guide
 
-Each document contained `team` and `private`. The limited role exposed only `team` on team A’s document. An additional unrestricted read role exposed both fields on both teams’ documents. This comparison did not measure latency. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
+[Two other local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103) used two documents, each containing `team` and `private`. The limited role exposed only `team` on team A’s document. Adding unrestricted read access to the same index exposed both fields on both documents. This comparison did not measure latency.
+
+[Key takeaway](#key-takeaway)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Pause approval if an employee can read a teammate’s salary despite a policy that hides it.**
+**If a team member can see a salary that policy keeps private, put approval on hold.**
 
-A test that excludes other teams’ records can miss this exposure. In our test, adding unrestricted read access to the same index revealed salaries in both departments. Apply all the employee’s roles together. Approve only after the user sees the permitted documents and the salary field stays hidden.
+Hiding other departments’ records can still leave salaries visible within a team. Check every read grant for the identity that runs the search. Correct excessive access, then confirm that no permitted documents are missing and no other documents appear. Verify that salaries stay hidden in both hits and aggregations.
 
 </aside>
 
 | Decision | Guide |
 | --- | --- |
-| Split index or DLS | Split if data volume or field names are sensitive too; DLS if only document content is |
-| DLS query | `term` or `terms` on keyword fields. Compute complex conditions into a permission field at ingest |
-| FLS | Put sensitive fields and their multi-fields in `except` together |
-| Several roles | No unrestricted role on the same index. Split the index if teams need different FLS |
-| Checking performance | Compare initial and repeated requests separately for equivalent results |
-| Operational watch | Count documents missing the permission field |
+| Index boundaries and DLS | Consider separate indices if departments need different field access or even data volume is sensitive. |
+| Document filter | Use `term` or `terms` on `keyword` fields. If you calculate access fields at ingest, account for later permission changes. |
+| Field restrictions | Consider an explicit list of allowed fields. With `except`, check sensitive fields and their subfields together. |
+| Multiple roles | Look for other roles granting unrestricted read access to the same index. |
+| Performance | Separate first and repeated requests for equivalent results. |
+| Monitoring | Track documents missing a field needed for access decisions. |
