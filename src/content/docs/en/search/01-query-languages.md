@@ -1,7 +1,7 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Choose a language the target API or UI supports. Compare matching IDs over the same time window to catch differences between word searches and whole-value comparisons."
-translatedFrom: 08a97d6ca454ca0e77fc08e1d2f089a22286f73c
+translatedFrom: 511f7b160fa2d302751041bc1f7bd952a427f8cf
 sidebar:
   label: 01. Choosing a query language
   order: 1
@@ -13,9 +13,9 @@ If the application needs sorting and highlighting, you can keep the Kibana Query
 
 :::note[Scope]
 - The examples use Elasticsearch and Kibana 9.5.x. We identify results from [Elastic Stack 9.6.0](https://www.elastic.co/docs/release-notes) separately. We checked the documentation and subscription tables on December 25, 2026.
-- Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1 GB JVM heap, Basic license, security off). Test code and results are in [`labs/search/query-languages/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-languages).
-- Load the sample data into `lab-logs` before running the [Dev Tools examples](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/01-query-languages.console).
-- On self-managed 9.6.0, we compared IDs for seven expressions in two runs. The [self-managed subscription table](https://www.elastic.co/subscriptions) includes the SQL API in Basic and lists JDBC and ODBC clients separately under paid tiers.
+- The [counts for seven expressions](https://github.com/Munsik/engineering-notes/tree/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/query-languages) come from one run on a local Elasticsearch 9.5.7 node (1 vCPU, 1 GB JVM heap, Basic, security disabled). Two separate 9.6.0 runs recorded sequence numbers for the same filters.
+- Load the sample data into `lab-logs` before running the [Dev Tools examples](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/console/01-query-languages.console).
+- Before switching queries, identify the target documents in the source and decide how often each should appear. We use results from self-managed 9.6.0 to illustrate this check. The [self-managed subscription table](https://www.elastic.co/subscriptions) includes the SQL API in Basic and lists JDBC and ODBC clients separately under paid tiers.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -38,7 +38,7 @@ To reuse a KQL expression in `_search`, pass it to the Query DSL [`kql` query](h
 
 For example, a bare `payment` in the DSL `kql` query can match other fields depending on the default search fields. Specify `service.name: "payment"` to restrict the search to that service. Both interfaces default to `case_insensitive: false`. With the option enabled, the DSL reference describes case-insensitive matching for field names and for terms in `keyword` and `text` fields. The ES|QL function reference specifies this behavior for `keyword` fields. Compare IDs before assuming the same behavior for field names or analyzed text.
 
-![The language menu in the Discover search bar. KQL and Lucene are picked on the same screen, and "Query in ES|QL" at the top right switches to the ES|QL editor.](../../../../assets/search/discover-language-switch.jpg)
+In Discover, use the language menu next to the search bar to switch between KQL and [Lucene](https://www.elastic.co/docs/explore-analyze/query-filter/languages/lucene-query-syntax). In [ES|QL mode](https://www.elastic.co/docs/explore-analyze/discover/try-esql), name the source in `FROM`. Check that it covers the same indices as the original data view.
 
 ## Choosing a language
 
@@ -84,7 +84,7 @@ GET lab-logs/_eql/search
 
 ## Measured: the same condition in each language
 
-We searched 1 million synthetic logs on 9.5.7 for ERROR or WARN events from the `payment` service with a status code of at least 500. The seven expressions returned equal counts in [one recorded run](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-languages/results/result.json).
+We searched 1 million synthetic logs on 9.5.7 for ERROR or WARN events from the `payment` service with a status code of at least 500. The seven expressions returned equal counts in [one recorded run](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/query-languages/results/result.json). The table establishes the counts for this input only.
 
 | Method | Condition | Count |
 | --- | --- | --- |
@@ -159,7 +159,7 @@ For a word search on a `text` field, check the operator first.
 
 Test an existing KQL expression with `KQL()`. For a Query DSL `match` query, use [`MATCH(field, query)`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/match). The functions take different inputs. Check for missing and unexpected IDs as in [Search 03](../03-esql/#how-text-fields-behave).
 
-![Using the KQL function in Discover’s ES|QL editor](../../../../assets/search/discover-esql-kql-function.jpg)
+Removing `http.response.status_code >= 500` from the `KQL()` example can admit payment WARN and ERROR events with lower status codes. Keep all three conditions in Discover and check the matching documents before applying `STATS`.
 
 ## Which language each feature accepts
 
@@ -180,13 +180,13 @@ Check where you plan to enter the condition. Even within an Elasticsearch query 
 | ML anomaly detection datafeed | Query DSL | [Create datafeed API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed) |
 | Watcher | Query DSL in the search input. Unavailable on Serverless | [Watcher](https://www.elastic.co/docs/explore-analyze/alerting/watcher) |
 
-Inspect saved dashboard and rule queries separately. For example, an Elasticsearch query rule reads only the four DSL fields listed above. Pasting an entire `_search` request into the rule leaves `size` and `sort` unused. After choosing a query type in the editor below, check the rule’s time window and how many documents it sends to actions.
+Inspect saved dashboard and rule queries separately. An Elasticsearch query rule reads only the four DSL fields listed above. Pasting an entire `_search` request into the rule leaves `size` and `sort` unused.
 
 The [self-managed subscription matrix](https://www.elastic.co/subscriptions) lists single-cluster ES|QL and the SQL API under Basic. Check where you plan to run the query. Basic excludes Watcher. The matrix lists SLOs and anomaly detection jobs under Platinum and Enterprise. Self-managed Platinum is for existing customers only. Elastic Workflows is listed under Enterprise. For Elastic Cloud Hosted, check your plan in the [cloud subscription matrix](https://www.elastic.co/subscriptions/cloud). Even if your ES|QL query runs on Basic, using it as a tool in [Agent Builder](https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder) on the Elastic Stack requires an Enterprise subscription.
 
 Both Agent Builder tools in the table are generally available as of Elastic Stack 9.3. The Workflows step types reference lists general availability as of 9.4. Check the version for each step you use. After saving a rule, check that the [API key it uses for background tasks](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query) can read the target indices.
 
-![Creating an Elasticsearch query rule. One rule type offers KQL or Lucene, Query DSL and ES|QL.](../../../../assets/search/es-query-rule-query-type.jpg)
+In an [Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query), the query type affects what triggers an alert. For KQL, Lucene or Query DSL, check the time window, threshold and number of documents sent to actions. For ES|QL, check whether the rule creates one alert for all matches or one per result row. One aggregated row can represent many documents.
 
 ## What changes when you move a condition
 
@@ -214,11 +214,11 @@ Both Agent Builder tools in the table are generally available as of Elastic Stac
 
 ## Comparing document IDs at equal counts
 
-We generated a million logs with seed 42 and added a source sequence field `seq` on local 9.6.0. We ran each of seven expressions twice on one index for payment WARN or ERROR events with status codes of at least 500. All three DSL queries, three ES|QL expressions and SQL returned 677 documents each time.
+We generated a million logs with seed 42 and added a source sequence field `seq` on local 9.6.0. We ran each of seven expressions twice on one index for payment WARN or ERROR events with status codes of at least 500. All three DSL queries, three ES|QL expressions and SQL returned 677 documents each time. The available records contain no advance criteria for this seven-expression comparison.
 
 Each result contained 677 distinct `seq` values. The number of IDs present on just one side was zero throughout. We used 5,000 for `_search` size and ES|QL `LIMIT`. The SQL request set `fetch_size` to 5,000. The [script](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/replay/language.py) checked that the SQL response had no cursor and saved sorted sequence numbers for each search. Those lists cannot tell us whether the original responses were partial or in what order the results arrived. Evaluate latency and ranking separately.
 
-[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language2.json)
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/replay) · [Shared lab guide](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/replay/results/language2.json)
 
 All seven expressions could miss the same event. To check for that, we ran the [log generator](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/_datagen/loggen.py) twice with the same settings and selected qualifying IDs directly from the generated records. Each run yielded 455 events with status 500 and 222 with status 503. Those 677 IDs matched every saved list across both runs of the seven expressions. We did not query the original index again.
 
@@ -257,7 +257,14 @@ FROM logs-23, logs-24 METADATA _index, _id
 
 Expect one occurrence each of `(logs-23, a)` and `(logs-24, b)`. Reversing their order leaves the investigation list unchanged. If the response is partial, retrieve the full results again even if you see both pairs.
 
-In [two runs on self-managed Elasticsearch 9.6.0 with a Trial license](https://github.com/Munsik/engineering-notes/tree/c5ffa1047b3c7a591ffa37d64ce4c331b3eeceb2/labs/editorial-103/identity-and-restart), both filters returned one row for `a` and one for `b`. The second filter changed the source of `b` from `logs-24` to `logs-23`.
+We checked the source of each returned document using the [archived test records](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/identity-and-restart/README.md) ([Korean](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/identity-and-restart/README.ko.md)). Two fresh runs on self-managed Elasticsearch 9.6.0 Trial used the same four documents and changed only the ES|QL `WHERE` condition. Both responses had `is_partial` set to `false` in [run 1](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/identity-and-restart/run1.json) and [run 2](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/identity-and-restart/run2.json).
+
+| Condition | Index and ID pairs returned once each | Compared with the target list |
+| --- | --- | --- |
+| `service.name == "payment"` | `(logs-23, a)`, `(logs-24, b)` | Both target documents |
+| `_index == "logs-23"` | `(logs-23, a)`, `(logs-23, b)` | Misses today’s payment error and includes yesterday’s order error |
+
+Using the second result would omit today’s payment error from the investigation. The synthetic documents contained only a service name. This test checked which documents the queries returned. It did not measure failures in a real service or completed investigations.
 
 With [custom routing](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field), different shards of the same index can contain the same `_id`. In that case, use an event identifier you have verified is unique in the source. If several logs describe one payment and you investigate each payment once, group by payment ID.
 
@@ -271,7 +278,7 @@ In [two runs on self-managed 9.6.0 Basic](https://github.com/Munsik/engineering-
 
 An investigation needs every document with at least one red tag. The `keyword` field `tag` contains red for a, both red and blue for b, and only blue for c. Document d has no tag field. Which IDs should survive the filter?
 
-We ran the [isolated test](https://github.com/Munsik/engineering-notes/tree/fb3b79906c12560bd44ba22a1a14af49544f25f7/labs/editorial-103/search-scope) on two fresh installations of self-managed Elasticsearch 9.6.0 Basic. A Query DSL `term` query for red returned a and b both times. This ES|QL query returned only a.
+We ran the [isolated test](https://github.com/Munsik/engineering-notes/tree/fb3b79906c12560bd44ba22a1a14af49544f25f7/labs/editorial-103/search-scope) on two fresh installations of self-managed Elasticsearch 9.6.0 Basic. A Query DSL `term` query for red returned a and b both times. This ES|QL query returned only a. The [test plan](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/search-scope/plan.ko.md) identified both a and b as targets in advance. Switching to this query would miss b.
 
 ```esql
 FROM items METADATA _id

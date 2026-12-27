@@ -1,7 +1,7 @@
 ---
 title: "Korean search in Elasticsearch with Nori and user dictionaries"
 description: "Use _analyze to inspect compounds and prefixes. After an index-time dictionary change, reindex existing documents to replace their stored tokens."
-translatedFrom: ff9eb396d97a599aecb2bc3fd8ef7efaa148b0c5
+translatedFrom: 511f7b160fa2d302751041bc1f7bd952a427f8cf
 sidebar:
   label: 04. Korean analyzer
   order: 4
@@ -11,10 +11,10 @@ You changed only how the search analyzer splits Korean queries. A search for 폰
 
 :::note[Scope]
 - The original tests used Elasticsearch 9.5.x with analysis-nori. We rechecked analysis and dictionary deployment requirements on December 25, 2026. For self-managed clusters, install the [plugin](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori) version that matches Elasticsearch on every node and restart each node.
-- Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off, Basic). The product catalog is 100,000 synthetic documents with made-up brands. Test code and results are in [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
-- The [Dev Tools examples](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console) in `04-korean-analysis.console` create and delete test indices. Use an isolated environment, check for name collisions and stop after creating `lab-catalog-v2`. Follow the [checks below](#rolling-out-a-change) before switching.
+- The [original experiments](https://github.com/Munsik/engineering-notes/tree/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis) ran once each. A–G used a local Elasticsearch 9.5.7 node (1 vCPU, 1 GB JVM heap, security disabled, Basic). H used Elastic Cloud Hosted (ECH) 9.5.5. The catalog contains 100,000 synthetic products with made-up brands.
+- The [Dev Tools examples](https://github.com/Munsik/engineering-notes/tree/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/console) in `04-korean-analysis.console` create and delete test indices. Use an isolated environment, check for name collisions and stop after creating `lab-catalog-v2`. Follow the [checks below](#rolling-out-a-change) before switching.
 - Morphological analysis follows the mecab-ko-dic dictionary that Nori uses. The tokens below come from this version, and some words may be analyzed differently in other versions.
-- Two local runs on Elasticsearch 9.6.0 covered tokens, index size and search results. Reindexing was tested on 9.6.0 Basic and alias switching on a 9.6.0 trial; each section links its records.
+- Two local 9.6.0 runs covered A, B, C and H. Results for D–G apply only to the original 9.5.7 run. For the decision to switch, we use separate 9.6.0 tests of phrase matches on the new index with Basic and alias targets with Trial.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -48,7 +48,7 @@ GET _analyze
 }
 ```
 
-![The result of `_analyze` with `attributes` and `explain`. Each token carries `leftPOS` (part of speech) and `posType`, so you can see in advance which tokens the part-of-speech filter will drop.](../../../../assets/search/analyze-nori-explain.jpg)
+Run the request and inspect `leftPOS` (part of speech) and `posType` (morphological type) under `detail.tokenizer.tokens`. [Experiment A](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_a.json) preserves the token lists for that sentence. The `discard` tokenizer alone kept the particles 와 and 를. The default `nori` analyzer dropped both. The saved lists omit the individual tag values.
 
 ## One sentence, five ways
 
@@ -89,11 +89,11 @@ If only new documents match, see the [Key takeaway](#key-takeaway) for when to r
 
 ## How decompound_mode changes search
 
-[Experiment C](https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_c.json) compared three Nori modes and the standard analyzer on 100,000 synthetic products. The expected counts come from category labels. For the query 폰 (phone), I counted smartphones (7,173) and phone cases (7,131). A substring test would also include wireless earphones (무선이어폰, 7,204). Matching the expected count alone does not prove that the same products matched.
+[Experiment C](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_c.json) compared three Nori modes and the standard analyzer on 100,000 synthetic products. The expected counts reflect the chosen categories. For the query 폰 (phone), I counted smartphones (7,173) and phone cases (7,131). A substring test would also include wireless earphones (무선이어폰, 7,204). Matching the expected count alone does not prove that the same products matched.
 
-The 폰 row uses the three same-mode controls in [experiment G](https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_g.json). The standard analyzer was not recorded for this query.
+The 폰 row uses the three same-mode controls in [experiment G](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_g.json). The standard analyzer was not recorded for this query.
 
-| Search term | Expected | standard | `discard` | `mixed` | `none` |
+| Search term | Expected count | standard | `discard` | `mixed` | `none` |
 | --- | --- | --- | --- | --- | --- |
 | 이어폰 (earphones) | 7,204 | 0 | 7,204 | 7,204 | 7,204 |
 | 무선 이어폰 (wireless earphones) | 7,204 | 0 | 7,204 | 7,204 | 7,204 |
@@ -107,13 +107,13 @@ The 폰 row uses the three same-mode controls in [experiment G](https://github.c
 | `title` | 0.50MB | 0.96MB | 1.08MB | 0.82MB |
 | `description` | 1.64MB | 2.12MB | 2.64MB | 1.80MB |
 
-- `discard` splits 휴대폰 into `휴대` and `폰`. The default OR query can also match 스마트폰 (smartphone) on `폰`. In the 100,000-product catalog, `match` returned 14,304 hits and `match_phrase` returned 7,131. [Experiment H](https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_h.json) used 50 phone cases and 50 smartphones on ECH 9.5.5. The default `match` returned 100 hits. Requiring both tokens with either `operator: "and"` or `minimum_should_match: "100%"` returned 50 hits each. The phrase query also returned 50.
+- `discard` splits 휴대폰 into `휴대` and `폰`. The default OR query can also match 스마트폰 (smartphone) on `폰`. In the 100,000-product catalog, `match` returned 14,304 hits and `match_phrase` returned 7,131. [Experiment H](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_h.json) used 50 phone cases and 50 smartphones on ECH 9.5.5. The default `match` returned 100 hits. Requiring both tokens with either `operator: "and"` or `minimum_should_match: "100%"` returned 50 hits each. The phrase query also returned 50.
 - With `none`, 휴대폰 matched 7,131 documents. The shorter query 폰 returned none.
 - With `mixed`, both counts matched expectations. Its `description` inverted index used 2,635,837 bytes, about 24% more than the 2,118,536 bytes for `discard` (1 MB = 1,000,000 bytes). [Article 05](../05-synonyms/#when-rules-drop-out-with-nori) shows how a compound can make a rule disappear when the search analyzer uses `mixed` with `lenient: true`.
 
 ### Different modes for indexing and search
 
-I also tested indexing with `mixed` and searching with `discard` or `none`.
+[Experiment G](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_g.json) held the index analyzer at `mixed` and compared `discard` with `none` at search time. The table shows counts from one 9.5.7 run. The record does not identify the missing products by ID.
 
 | Search term | Index `mixed` / search `discard` | Index `mixed` / search `none` |
 | --- | --- | --- |
@@ -136,7 +136,7 @@ The same problem can reverse the meaning.
 | 비급여 항목 안내 (guide to non-covered items) | 급여, 항목, 안내 | 비급여, 항목, 안내 | 비, 급여, 항목, 안내 |
 | 비정상 종료와 재시작 (abnormal shutdown and restart) | 정상, 종료, 시작 | 비정상, 종료, 시작 | 비, 정상, 종료, 재, 시작 |
 
-![The default `nori` analyzer on "비정상 종료와 재시작" (abnormal shutdown and restart). The prefixes "비" (non-) and "재" (re-) are dropped, leaving only `정상` (normal), `종료` (shutdown) and `시작` (start).](../../../../assets/search/analyze-xpn-removed.jpg)
+In [experiment B](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_b.json), default `nori` reduced 비정상 종료와 재시작 (abnormal shutdown and restart) to 정상 (normal), 종료 (shutdown) and 시작 (start). In [experiment H](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_h.json), adding 비정상 to the dictionary kept that word intact. The prefix 재 (re-) still disappeared from 재시작. If both distinctions matter, test 재시작 as a separate query too.
 
 If a search for 정상 종료 (normal shutdown) also finds 비정상 종료 (abnormal shutdown), compare the two token streams above.
 
@@ -148,7 +148,7 @@ When a status must equal 정상 (normal), compare the entire value. In a [test w
 ### Do not copy the default list from the documentation
 
 To change `stoptags`, you copy the default list and remove a few entries. But the default list in the official documentation (`IC`, `MAG`, `MAJ`, `MM`, `SP`, `SSC`, `SSO`, `SC`, `SE`, `XPN`, `XSA`, `XSN`, `XSV`, `UNA`, `NA`, `VSV`) leaves out endings (`EP`, `EF`, `EC`, `ETN`, `ETM`) and particles (`JKS`, `JKC`, `JKG`, `JKO`, `JKB`, `JKV`, `JKQ`, `JX`, `JC`).
-The actual default is Lucene's `KoreanPartOfSpeechStopFilter.DEFAULT_STOP_TAGS`, which includes endings and particles (checked in `lucene/analysis/nori/src/java/org/apache/lucene/analysis/ko/KoreanPartOfSpeechStopFilter.java` on the apache/lucene main branch).
+[Experiment B](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/run.py#L53-L73) compared a list based on Lucene’s `KoreanPartOfSpeechStopFilter.DEFAULT_STOP_TAGS` with the list in the documentation, removing `XPN` from each. The Lucene list used in the test includes endings and particles.
 
 | stoptags | "비정상 종료와 재시작" |
 | --- | --- |
@@ -210,7 +210,7 @@ We installed Nori on self-managed 9.6.0 Basic for the three-title test. On Hoste
 
 The analyzer reads the dictionary when the index opens and does not read it again. After a dictionary change, the tokens of documents already indexed stay as they were ([Dictionary update behavior for CJK analyzers](https://www.elastic.co/blog/dictionary-update-behavior-for-elasticsearch-cjk-language-analyzers)).
 
-[Experiment D](https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_d.json) indexed one document, 오픈서치에서 이관한 사례. The token probe used 오픈서치에서, including the particle. The phrase query used 오픈서치.
+[Experiment D](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/korean-analysis/results/exp_d.json) indexed one document, 오픈서치에서 이관한 사례. The token probe used 오픈서치에서, including the particle. The phrase query used 오픈서치. This example comes from a single 9.5.7 run. For a cutover, check document IDs as well, as in the 도시교통 test below.
 
 | Step | Tokens for 오픈서치에서 | `match_phrase` hits |
 | --- | --- | --- |
@@ -223,14 +223,16 @@ After the index reopened, the tokens changed and the same phrase no longer found
 
 Running [`_analyze`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-analyze) today applies the current settings. Check whether the field [stored term vectors](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/term-vector) at index time. Without stored vectors, [`_termvectors`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-termvectors) may compute them on demand. In that case, reconstruct the analysis from the original text, dictionary and settings. If those are missing too, leave the cause unresolved.
 
-In a [separate test](https://github.com/Munsik/engineering-notes/tree/b03f8da93f5791b30bde6c10e269db77bb8d0471/labs/editorial-103/stored-terms) on self-managed Elasticsearch 9.6.0 Basic, we indexed one synthetic title, 도시교통 (urban transportation). In both runs, reindexing into a new index returned 1 for `created`, 0 for `version_conflicts` and an empty `failures` array. Which index returned ID `a` depended on how the query analyzer split the title.
+In the [도시교통 (urban transportation) test](https://github.com/Munsik/engineering-notes/tree/b03f8da93f5791b30bde6c10e269db77bb8d0471/labs/editorial-103/stored-terms), we indexed one synthetic title with ID `a` on each fresh node running self-managed Elasticsearch 9.6.0 Basic. The [test plan](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/stored-terms/plan.ko.md) specified the expected IDs for two queries on each index in advance. In [run 1](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/stored-terms/run1.json) and [run 2](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/editorial-103/stored-terms/run2.json), reindexing returned 1 for `created`, 0 for `version_conflicts` and an empty `failures` array.
+
+On both indices, analyzing 도시교통 with `splitko` produced 도시 at position 0 and 교통 at position 1. With `wholeko`, only 도시교통 appeared at position 0. The table shows the results of separate phrase searches on each index.
 
 | [`match_phrase` analyzer](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-match-query-phrase) for 도시교통 | Original index `before` stored 도시 and 교통 | New index `after` stored 도시교통 |
 | --- | --- | --- |
 | `splitko` searched for 도시 and 교통 | `a` | No hits |
 | `wholeko` searched for 도시교통 | No hits | `a` |
 
-Both runs gave the same results. We ran the phrase searches separately because `term_vector: yes` stored terms without positions. If you pool the IDs from both indices, you see `a` for either analyzer. If the application still specifies `splitko`, it will miss the document on the new index. [Hold off on switching the alias](#key-takeaway) in that case.
+Both runs gave the same results. We ran the phrase searches separately because `term_vector: yes` stored terms without positions. If you pool the IDs from both indices, you see `a` for either analyzer. If the application still specifies `splitko`, it will miss the document on the new index. [Hold off on switching the alias](#key-takeaway) in that case. This test copied one document to a new index. It did not replace the dictionary in place or change the source document during the copy.
 
 ### Rolling out a change
 
@@ -250,7 +252,7 @@ For a data stream, [update the index template and roll over](https://www.elastic
 
 #### Testing the switch with four products
 
-Run the [Dev Tools file](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/04-korean-analysis.console) through `PUT lab-catalog-v2` and stop there. These requests load four products into `v1`, point the `lab-catalog` alias at it and create an empty `v2` with 누리폰 (a fictional phone brand) in its dictionary. [Reindexing](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) requires `_source` on the source documents. Set up the destination settings and mappings first.
+Run the [Dev Tools file](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/search/console/04-korean-analysis.console) through `PUT lab-catalog-v2` and stop there. These requests load four products into `v1`, point the `lab-catalog` alias at it and create an empty `v2` with 누리폰 (a fictional phone brand) in its dictionary. [Reindexing](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) requires `_source` on the source documents. Set up the destination settings and mappings first.
 
 Skip the file’s remaining `match` query and alias switch. Run the requests below one step at a time. For this exercise, the phrase 누리폰 should return only ID `4`, 누리폰 전용 투명 케이스 (a clear case for this brand). Exclude IDs `1`, `2` and `3`. The actual search results are unverified.
 
@@ -413,11 +415,11 @@ PUT catalog-v1
 
 ## Matching counts with different index sizes
 
-We indexed 100,000 products twice from seed 42 on 9.6.0 with analysis-nori. Token examples, the tokens for the user dictionary rules (비급여, 비정상) and match counts agreed across runs. Experiments D to G were not part of this replay. A match for `이어폰` returned 7,204 documents in all three Nori modes and zero with standard. In a separate 100-document fixture `휴대폰` matched 100 using OR and 50 using AND.
+We indexed 100,000 products twice from seed 42 on 9.6.0 with analysis-nori. Token examples, the tokens for the user dictionary rules (비급여, 비정상) and match counts agreed across runs. Experiments D to G were not part of this replay. A match for `이어폰` returned 7,204 documents in all three Nori modes and zero with standard. In a separate 100-document fixture `휴대폰` matched 100 using OR and 50 using AND. This comparison had no recorded acceptance criteria in advance. The sizes below describe this sample. Check your own catalog before sizing production storage.
 
 [`_disk_usage`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage) reported 961,063 / 960,742 bytes for `discard`, 1,080,039 / 1,079,628 for `mixed` and 816,149 / 816,648 for `none`. The API has been experimental since 7.15. Those figures cover only the inverted index for `title`. The API may skip parts of a small index, making the figures less accurate. If space is tight, compare product IDs to see whether `mixed` finds more of the expected products for queries that need both whole compounds and their parts.
 
-[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [nori1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori1.json) · [nori2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori2.json)
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/replay) · [Shared lab guide](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [nori1.json](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/replay/results/nori1.json) · [nori2.json](https://github.com/Munsik/engineering-notes/blob/c72b7f9803163bc287b6af320b95e1d55fcae6bf/labs/replay/results/nori2.json)
 
 ## Decision guide
 
@@ -435,8 +437,8 @@ In the 도시교통 test, reindexing succeeded, but a query that split the word 
 | Situation | Recommendation |
 | --- | --- |
 | Korean `text` fields | Compare misses with Nori and standard. Check prefix handling |
-| `decompound_mode` | `discard` for both index and search. Handle compound-noun precision with query options and subfields |
-| Wanting to use `mixed` | Only if the search analyzer has no synonyms. Check the index size increase |
+| `decompound_mode` | Start testing with `discard` for both indexing and search. Compare misses and false positives for partial terms and required phrases across modes |
+| Considering `mixed` | Consider this mode when the search analyzer has no synonyms, since compound rules can drop out. Check matches for whole compounds and their parts alongside inverted index size |
 | Different modes for index and search | Test required phrases with both modes before switching |
 | Words whose meaning depends on a prefix | Add each as a single word to `user_dictionary_rules` and retest for unwanted phrase matches |
 | Writing `stoptags` yourself | Start from the Lucene default list. The documentation list leaves out particles and endings |
