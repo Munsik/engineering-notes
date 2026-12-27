@@ -694,3 +694,5 @@ data/05-tiers-and-retention.md	C12,C13	P	batch142-review.md · 핵심 판단이 
 search/02-query-dsl.md	C12,C13	P	batch142-review.md · J는 ECH에서 코드 없이 한 번, F 시간은 9.5.7 한 묶음, A–G 회차는 같은 노드 연속이며 결과는 중앙값만 있다. 9.6.0 재실행은 9.5.7 시간을 확인하지 못하므로 하지 않고 범위를 본문에 밝혔다.
 change/06-dashboards-as-code.md	C26	E	batch143-review.md · 제목과 운영 주문을 구분했다. 31b 한영 단답과 설명은 두 회차 N, 서술형은 ID와 시각을 지목했다. 소형 모델 한국어 제한 단답은 Y였다.
 ml/anomaly-detection/05-noise-and-exceptions.md	C26	P	batch143-review.md · 영어 설명형의 근거는 주문 장애가 빠진 사례이나 결론은 N이다. 다른 형식의 일치로 상쇄하지 않는다.
+change/11-upgrade-95-96.md	C12	E	batch144-review.md · 기존 경로를 보존한 독립 업그레이드 두 건의 전후 원문, 관리 주체·조회용 인덱스·저장된 정의와 벡터 형식의 복구를 대조했다.
+data/06-mappings-and-fields.md	C13	E	batch144-review.md · 새 9.5.5 환경과 12,000개 항목 상태, 마지막 ID와 무시된 키, 매퍼별 구성 및 9.6.0 두 노드의 실측을 보관했다. 이전 집계는 분리했다.

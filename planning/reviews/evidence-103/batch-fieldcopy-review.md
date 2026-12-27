@@ -69,3 +69,8 @@
 ## 2026-12-26 · 효과 주장과 출처 계보 재심
 
 - V04 data/06-mappings-and-fields.md · 원고 해시가 matrix와 같아 112회차 출처·기본값표를 재사용했다. 2026-12-26 출처 42개가 HTTP 200이고 해시가 바뀐 4개(9.5.5 추정식 raw L372–373, mapping 갱신 API, 기존 필드 변경 불가 절, 자체 관리형 구독표의 logsdb Basic·synthetic _source Enterprise)는 내용이 같았다. 효과 주장 13건을 정의·구현 동작과 나눴다. 한도 상향보다 입력 구조 변경을 앞세우는 권고는 Mapping explosion 문서와 2022년 Elastic 블로그로 이어지는 공급사 계보이고, 같은 문서의 '10000은 사용 사례에 따라 영향이 작다'는 고정 목록에서만 한도를 시험하라는 본문과 충돌하지 않는다. total_fields.limit 기본 1,000은 7.17~현행이 같고 ignore_dynamic_beyond_limit은 8.13에 생겨 8.x 문서는 false만, 현행은 logsdb true를 적는다. 실험 A(exp_a_field_count.json 51217408바이트=50,017 KiB)와 9.6.0 시간(replay/results/mapping.json)을 원값으로 대조했다. 일반 웹 검색 범위에서 Elasticsearch 필드 수·입력 구조 효과를 다룬 2023~2026 동료 심사 연구와 반대 결과는 찾지 못했고 μSlope(OSDI 2024)는 인접 연구다. 131회차에 출처 없는 빈도 주장('흔한 원인')을 Mapping explosion 문서 표현으로 바꾸고, flattened의 Kibana 미완전 지원과 통합 자산 덮어쓰기·@custom 위험을 공식 문서 문구로 한영 모두 더했다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [131회차](batch131-review.md)
+
+## 2026-12-27 · [144회차의 독립 확인](batch144-review.md)
+
+- V05 data/06-mappings-and-fields.md 7044287, 370c08f, 5a4cdee, a13e5db와 ea8badd에서 비교별 기준을 실행 전에 정했다. [독립 반복](../../../labs/data/mappings-and-fields/confirm144)은 조건당 새 노드 두 곳씩이다. 항목 12,000개, 마지막 ID의 표본 대조와 5만 필드 노드 추정량의 불일치를 남겼다. 시간 비교는 다섯 크기와 두 순서, 각 노드 세 주기, 쌍별 중앙값·범위와 역전 횟수를 사용했다. 생성 포함 5만 필드에서는 3/12에서 동적 매핑이 빨라 전체 구간 우위를 주장하지 않는다. 거부·누락·재색인·복구는 노드당 63개 요청의 응답을 재검산했다. 운영 성능과 당시 입력의 복원은 범위 밖이다.
+- V11 data/06-mappings-and-fields.md HTTP 400과 201, 123건과 1,877건의 분모, 세 UUID 경로와 한 표본, 노드와 인덱스의 KiB, 6쌍씩 두 노드의 역전 방향과 후속 조치를 양 언어에서 대조했다. 실제 독자 검증과 공개 승인은 미확인이다.
