@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: 1525a0268fb5587d3410d2c555af60c324ec6cb1
+translatedFrom: 9438591e225d4ecb4563bf17277df36d2b9bc579
 sidebar:
   label: 06. Mappings and field count
   order: 6
@@ -11,7 +11,8 @@ The collector got a 201 for a log yesterday, but a search by request ID finds no
 
 :::note[Scope]
 - The tests used Elasticsearch 9.5.5 and 9.6.0. We checked the documentation on December 22, 2026, and revisited the field limit settings on December 24.
-- According to the experiment README, measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1 GB JVM heap) with a Basic license. The result files do not include version or license responses. Experiment code and results are in [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields).
+- According to the experiment README, the original measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1 GB JVM heap) with a Basic license. Those result files do not include version or license responses. Experiment code and results are in [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields).
+- On December 27, 2026, we [repeated A–D](https://github.com/Munsik/engineering-notes/tree/b4b69da913d6f2d52ecadb4907046c24b4da3854/labs/data/mappings-and-fields/confirm144) on two fresh 9.5.5 Basic nodes, each with one CPU and a 1 GiB heap. We saved the environment responses and every Bulk item. The tables below retain the original figures. We also ran two separate controls twice each.
 - Two local runs on Elasticsearch 9.6.0 compared index creation and write times with dynamic and explicit mappings. All tests used synthetic inputs.
 - The [self-managed subscription matrix](https://www.elastic.co/subscriptions) lists logsdb under Basic and synthetic `_source` for logsdb under Enterprise. Columnar indices are in technical preview. The exceptions for columnar indices below come from the documentation. We did not test them. The documented changes for 9.7 do not apply to the deployments covered here. See the [9.6.0 release notes](https://www.elastic.co/docs/release-notes/elasticsearch).
 :::
@@ -48,6 +49,10 @@ For each row, the test wrote the same content twice to a fresh index using separ
 - For example, 300 backing indices like the last row on one data node would add up to an estimated 14.31 GiB (50,017 KiB × 300 ÷ 1,048,576). The test did not run that configuration.
 - The first write includes mapping updates. The gap also includes initialization and refresh effects and excludes propagation across nodes.
 
+**Check which index accounts for the increase.** In the two new runs with 50,000 numeric fields, the node-wide estimate grew by 50,063 and 50,017 KiB. The final count was 50,063 in both runs. The initial counts were 0 and 46. Those responses do not identify the other indices.
+
+In [two separate runs](https://github.com/Munsik/engineering-notes/tree/b4b69da913d6f2d52ecadb4907046c24b4da3854/labs/data/mappings-and-fields/confirm144), we requested [node statistics](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-stats) with `level=indices`. The test index accounted for 50,017 KiB in both runs. The deprecation log and ILM history indices contributed 46 and 34 KiB respectively. After we deleted the test index, the total returned to 80 KiB each time. In two small controls, one numeric field and `@timestamp` gave 18 mappers. Field capabilities listed 16 metadata fields. A second numeric field raised the count to 19. Do not subtract 16 from the field limit based on that statistic.
+
 <span id="what-happened-when-the-limit-was-raised-cases-from-the-field"></span>
 
 ### Before raising the field limit
@@ -71,7 +76,7 @@ After a 201, check where the document went. Match the `items` in the [bulk respo
 - The [mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit) default `index.mapping.total_fields.ignore_dynamic_beyond_limit` to `true` in `logsdb` and in `logsdb_columnar` indices created before 9.7. The default elsewhere is `false`. Check the creation version and effective settings with `_settings?include_defaults=true` on the write index. When enabled, excess dynamic fields remain unmapped and their names appear in `_ignored`.
 - Columnar indices created before 9.7 lose values ignored this way. Check for an independent copy of the input before attempting recovery. Starting in 9.7, enabling this option when creating a columnar index produces a warning and Elasticsearch removes the setting. You cannot enable it later either. A write that exceeds the limit fails.
 - [Logsdb](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure) stores the original source without the qualifying subscription and can use [synthetic `_source`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field) with it. Compare arrays and keys with the input before replay.
-- Allow one mapper for `@timestamp`, two for `message` and its `.keyword`, and one for the `attr` object. That leaves 996 slots, enough for 498 strings if each adds `text` and `.keyword`. Capacity depends on the template and existing mappings.
+- In both [new runs](https://github.com/Munsik/engineering-notes/tree/b4b69da913d6f2d52ecadb4907046c24b4da3854/labs/data/mappings-and-fields/confirm144), `@timestamp`, `message`, `message.keyword` and the `attr` object used four slots. Each of the 498 mapped strings used two more, one for `text` and one for `keyword`. That accounted for all 996 remaining slots. Check your own template and existing mappings before using that number.
 
 For the rate in [Ingest 06](../../ingest/06-flow-dashboard/), fix the target and time window. Divide the number of documents matching an `exists` query on [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field) by all documents in the regular index for that window. A document with 702 ignored names counts once. The logsdb results above give a ratio of one document out of one. The denominator excludes rejections and items redirected to the failure store. Leave the rate undefined if the denominator is zero.
 
@@ -90,6 +95,10 @@ The [Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/m
 The `bulk()` function in [Experiment C](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields/run.py) subtracted the number of items with `status` of 300 or higher from the response item count. It treated a missing `status` as 200. The first error in the standard index reported a field limit violation. The [saved results](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields/results/exp_c_uuid_keys.json) omit the remaining error details.
 
 The `properties` count includes child properties and excludes multi-fields. A count of 999 tells you little about remaining capacity. Each `term` query used the `events` value under one UUID from the first or last document. One hit means that combination matched once across the index. The test used `_count`, so it never retrieved matching IDs. It did not query the remaining keys. It also did not retain the last item’s response or its `_ignored` names, so the cause of zero hits remains unconfirmed.
+
+In the [two new runs](https://github.com/Munsik/engineering-notes/tree/b4b69da913d6f2d52ecadb4907046c24b4da3854/labs/data/mappings-and-fields/confirm144), all 12,000 Bulk items had a status code. In each run, standard accepted 123 documents and rejected 1,877 at the field limit, including the last one. Logsdb and `flattened` each accepted all 2,000 documents.
+
+We looked up the last returned ID and then added a `term` filter for the sampled UUID’s `events` value of 570. Both logsdb runs returned the document by ID alone. Its source contained the value, but `_ignored` listed all three UUID paths. The additional filter returned no hits. With `flattened`, the filter returned the expected ID both times. To verify that a required value is searchable, test it together with the ID.
 
 With [`flattened`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened) on `monitoring.dataset`, that path uses one mapping by default as new UUIDs arrive.
 
