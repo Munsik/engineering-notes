@@ -1,6 +1,6 @@
 ---
 title: "Elasticsearch role과 Kibana space의 권한 경계"
-description: "Kibana space로 화면과 저장된 객체를 나누고 Elasticsearch role로 읽을 수 있는 데이터를 제한합니다. 여러 role을 받은 사용자는 권한을 합친 결과로 검증합니다."
+description: "부서 이동 후 이전 팀의 로그를 여전히 읽을 수 있는지 확인합니다. Kibana 공간의 접근 권한과 모든 역할을 합친 문서·필드 열람 범위를 따로 대조합니다."
 related:
   - access/02-dls-fls
   - access/04-api-keys
@@ -13,9 +13,9 @@ sidebar:
 인사팀에서 부서를 옮긴 직원이 이전 팀의 로그를 계속 읽을 수 있는지 묻습니다. Kibana에서 예전 dashboard가 사라졌습니다. 같은 계정으로 index를 직접 조회하면 어떻게 될까요?
 
 :::note[기준]
-2026년 12월 20일에 확인했습니다. 자체 구축과 Elastic Cloud Hosted(ECH)의 Stack 9.6 기준입니다. [역할 관리](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/kibana-role-management)와 [Kibana 공간](https://www.elastic.co/docs/deploy-manage/manage-spaces)은 정식 기능입니다. [자체 구축](https://www.elastic.co/subscriptions)은 Basic부터, [ECH](https://www.elastic.co/subscriptions/cloud)는 Standard부터 두 기능을 쓸 수 있습니다. 아래 SAML 연동과 문서·필드 수준 보안은 두 구독표 모두 Platinum과 Enterprise에 표시됩니다.
+2026년 12월 28일에 공식 문서와 기존 시험 기록을 대조했습니다. 자체 구축과 Elastic Cloud Hosted(ECH)의 Stack 9.6 기준입니다. [역할 관리](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/kibana-role-management)와 [Kibana 공간](https://www.elastic.co/docs/deploy-manage/manage-spaces)은 정식 기능입니다. [자체 구축](https://www.elastic.co/subscriptions)은 Basic부터, [ECH](https://www.elastic.co/subscriptions/cloud)는 Standard부터 두 기능을 쓸 수 있습니다. 아래 SAML 연동과 문서·필드 수준 보안은 두 구독표 모두 Platinum과 Enterprise에 표시됩니다.
 
-[로컬 9.6.0 Trial 재현 기록](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review)을 사용했습니다. 외부 인증과 브라우저 화면은 시험하지 않았습니다.
+[로컬 9.6.0 Trial의 티켓 실험](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review)과 아래 두 실험은 각각 다른 합성 자료를 사용했습니다. 외부 인증이나 브라우저 화면은 시험하지 않았습니다.
 
 자체 구축 Platinum은 기존 고객의 갱신과 확장만 가능하고 신규 판매는 종료됐습니다.
 :::
@@ -34,9 +34,11 @@ flowchart TB
   K --> S[("saved object<br/>dashboard, rule, data view")]
 ```
 
-[클러스터 권한](https://www.elastic.co/docs/reference/elasticsearch/security-privileges)은 상태 조회 같은 운영 작업을, 인덱스 권한은 데이터에 대한 작업을 정합니다. Kibana 권한은 공간별로 어떤 기능을 쓸 수 있는지 정합니다. 한 역할에 세 가지를 함께 정의할 수 있습니다.
+[클러스터 권한](https://www.elastic.co/docs/reference/elasticsearch/security-privileges)은 상태 조회 같은 운영 작업을, 인덱스 권한은 데이터에 허용할 작업을 정합니다. Kibana 권한은 공간별로 사용할 기능을 정합니다. 한 역할에 세 가지 권한을 함께 넣을 수 있으므로 업무 역할을 그대로 두면 예전 팀의 데이터 권한까지 남을 수 있습니다.
 
-## space는 데이터 경계가 아니다
+<span id="space는-데이터-경계가-아니다"></span>
+
+## 공간 접근 권한과 인덱스 읽기 권한
 
 [공간 설정](https://www.elastic.co/docs/deploy-manage/manage-spaces)에서 메뉴를 숨겨도 사용자의 권한은 그대로입니다. 인사팀 공간에 접근할 권한을 회수하면 그 공간의 대시보드는 열 수 없습니다. 그래도 다른 역할이 `logs-*`에 제한 없는 `read`를 주고 Elasticsearch에 직접 접속할 수 있다면 `logs-hr-*`에 있는 문서를 읽을 수 있습니다. Dev Tools 메뉴를 숨긴 뒤에도 같은 검사가 필요합니다.
 
@@ -44,7 +46,7 @@ flowchart TB
 
 ## 역할을 나누는 방법
 
-예를 들어 부서 4곳에서 같은 업무 3가지를 담당한다면 조합마다 역할을 만들 때 12개가 필요합니다. 업무와 데이터 범위를 독립적으로 부여할 수 있다면 업무 역할 3개와 데이터 역할 4개로 운영할 수 있습니다. 이때 `job-analyst`에는 필요한 공간의 Discover 권한만, `data-payment-logs-read`에는 결제 로그 읽기 권한만 두는 방식입니다.
+부서 4곳에 같은 업무 3가지가 있으면 조합마다 역할을 하나씩 만들 때 12개가 필요합니다. 업무와 데이터 범위를 독립적으로 부여할 수 있다면 업무 역할 3개와 데이터 역할 4개로 나눌 수 있습니다. 예를 들어 `job-analyst`는 필요한 공간의 Discover만, `data-payment-logs-read`는 결제 로그 읽기만 허용합니다. 같은 업무로 부서를 옮길 때는 공간의 범위도 새 부서에 맞는지 확인하세요.
 
 [기본 역할](https://www.elastic.co/docs/reference/elasticsearch/roles)인 `viewer`와 `editor`는 이름이 점으로 시작하지 않는 인덱스에 읽기 권한도 줍니다. `kibana_admin`은 모든 공간에 걸쳐 Kibana 기능을 허용합니다. 필요한 범위보다 넓다면 사용자 지정 역할로 바꾸세요.
 
@@ -66,13 +68,15 @@ PUT _security/role_mapping/payment-analysts
 }
 ```
 
-## 여러 role이 합쳐질 때
+<span id="여러-role이-합쳐질-때"></span>
 
-[같은 인덱스의 읽기 권한](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)에서 문서 수준 보안(DLS)의 조건은 OR로 합쳐지고 필드 수준 보안(FLS)은 허용 필드의 합집합을 취합니다. 그래서 두 역할이 서로 다른 부서를 가리켜도 한쪽에서 허용한 필드가 다른 쪽 문서까지 보일 수 있습니다. 부서마다 달리 가려야 한다면 인덱스를 분리하는 방법도 검토하세요.
+## 여러 역할의 권한이 합쳐지는 방식
+
+[같은 인덱스의 읽기 권한](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)을 합칠 때 문서 수준 보안(DLS)의 조건은 OR로 연결하고, 필드 수준 보안(FLS)은 허용 필드의 합집합을 사용합니다. 역할마다 정해 둔 부서와 필드의 짝은 유지되지 않습니다. 한 역할이 허용한 필드가 다른 역할로 읽는 문서에도 보일 수 있습니다. 부서별로 가릴 필드가 다르면 인덱스를 나눌 수 있는지 검토하세요.
 
 ## 권한 확인
 
-[호출자의 권한 검사](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-has-privileges)와 실제 검색을 함께 하세요. 다음은 시험용 요청입니다. 운영에서는 실제 애플리케이션, 권한과 공간 이름으로 바꾸세요.
+[호출자의 권한 검사](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-has-privileges)로 인덱스 읽기 권한과 지정한 공간의 기능 권한을 따로 확인하세요. 아래 예시는 결제·인사 로그와 결제 공간의 Discover 권한을 묻습니다. 여기서 `payment`는 공간 ID입니다. 표시 이름이 바뀌어도 이 값은 그대로입니다. 요청의 애플리케이션과 기능 권한 이름은 대상 배포에서 확인하세요. 어떤 문서와 필드가 보이는지는 검색 결과와 대조해야 합니다.
 
 ```json
 GET _security/user/_privileges
@@ -88,43 +92,49 @@ POST _security/user/_has_privileges
 }
 ```
 
-[API 키에 역할을 지정하면](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key) 지정한 권한과 발급자 권한의 교집합이 적용됩니다. 발급자가 이전 부서 문서를 읽지 못하면 시험에 사용한 키도 그 문서를 못 읽을 수 있습니다. 실제 이관 판단에는 이동 후 역할 구성이 같은 시험 계정으로 양쪽 부서를 확인하세요.
+[API 키에 역할을 지정하면](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key) 지정한 권한과 생성 당시 소유자의 권한이 겹치는 범위만 허용됩니다. [키를 갱신하면](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-update-api-key) 메타데이터만 바꾸더라도 소유자의 권한을 그 시점에 다시 반영합니다. 발급자부터 이전 부서의 문서를 읽을 수 없다면 그 키로는 직원에게 남은 권한을 놓칠 수 있습니다. 이관을 판단할 때는 새로 인증한 직원의 전체 역할과 시험 계정의 역할 구성이 일치하는지 먼저 확인하세요.
 
 <span id="같은-인덱스에서-두-역할을-합치면"></span>
 
-## 한 index에 적용되는 두 역할
+<span id="한-index에-적용되는-두-역할"></span>
 
-로컬 9.6.0 Trial에 부서마다 문서 두 건씩 넣고 같은 검색을 두 환경에서 한 번씩 비교했습니다. 문서별로 반환된 `_source` 필드 수를 더하면 노출 범위가 얼마나 넓어졌는지 볼 수 있습니다.
+## 한 인덱스에 적용되는 두 역할
 
-| API 키에 부여한 읽기 범위 | 문서 수 1회 / 2회 | 필드 수 합계 1회 / 2회 |
+2026년 12월 18일 로컬 9.6.0 Trial의 두 회차에서 부서마다 문서 두 건을 준비했습니다. 회차마다 서로 다른 역할 조합을 부여한 두 API 키로 같은 검색을 비교했습니다. 필드 수는 반환된 모든 문서의 `_source` 필드를 문서별로 세어 더한 값입니다.
+
+| 키별 읽기 권한 | 문서 수 1회 / 2회 | 필드 수 합계 1회 / 2회 |
 | --- | --- | --- |
-| 부서 0의 `public` | 2 / 2 | 2 / 2 |
-| 여기에 부서 1의 `extra`를 허용하는 역할 추가 | 4 / 4 | 8 / 8 |
+| 부서 0의 `public`만 | 2 / 2 | 2 / 2 |
+| 부서 0의 `public`과 부서 1의 `extra`를 별도 역할로 허용 | 4 / 4 | 8 / 8 |
 
-두 번째 조건에서 부서 0의 `extra`도 노출됐습니다. 문서 수와 필드 수 모두 회차 간 차이는 0이었습니다. 허용 범위를 초과하면 두 역할을 함께 주는 매핑부터 점검하세요. 두 Discover 권한 이름을 함께 부여한 상태에서 권한 검사는 지정한 공간에서만 참이었고 기본 공간에서는 거짓이었습니다. 한 이름으로 다른 이름까지 허용되는지, 메뉴가 실제로 보이는지는 확인하지 않았습니다.
+두 역할을 합치자 부서 0의 문서에도 `extra`가 보였습니다. 문서 네 건에 `public`과 `extra`가 모두 보였으므로 필드 수 합계는 8개였습니다. 문서 수와 필드 수 모두 회차 간 차이는 0이었습니다. 부서 0에서 `extra`를 가려야 한다면 두 역할을 함께 주는 매핑부터 검토하세요.
 
-[환경과 실행 코드](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [1회차](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access1.json) · [2회차](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access2.json)
+반면 두 키의 공간 권한 검사 결과는 같았습니다. Discover 권한 이름 두 개를 함께 부여했을 때 둘 다 지정 공간에서는 참, 기본 공간에서는 거짓이었습니다. 한 이름으로 다른 이름까지 허용되는지, 실제 메뉴가 보이는지는 확인하지 않았습니다.
 
-[별도 티켓 실험](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review)에서도 A 부서의 티켓 두 건만 보이던 키에 전체 읽기를 더하자 네 건의 연락처가 모두 보였습니다. 과거 9.5.5의 부서별 집계는 요청별 응답이 없어 이 비교에서 제외했습니다.
+[환경과 실행 코드](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/replay) · [1회차](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access1.json) · [2회차](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access2.json)
+
+12월 20일 [별도 티켓 실험](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review)에서는 권한 조합마다 새 키를 사용했습니다. 두 회차의 결과는 같았습니다. 문서와 필드를 제한한 키로는 A 부서 티켓 두 건의 부서와 티켓 번호만 보였습니다. 같은 인덱스에 전체 읽기까지 허용한 조건에서는 A와 B의 네 건 모두에서 연락처가 보였습니다. 과거 9.5.5 부서별 집계는 요청별 응답이 없어 비교에서 제외했습니다.
+
+[핵심 판단](#key-takeaway)
 
 ## 판단 기준 요약
 
-제한된 역할만 쓴 계정은 두 문서 중 하나만 읽었습니다. 같은 index에 제한 없는 읽기 역할을 더하자 두 문서가 모두 보였습니다. 이 비교는 index 권한만 시험했습니다. Kibana 공간은 바꾸지 않았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
+12월 19일에는 [로컬 9.6.0에서 두 시험 계정의 권한을 두 번 비교](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)했습니다. 한 계정은 두 문서 중 한 건만 읽었고, 같은 인덱스에 제한 없는 읽기 역할도 받은 계정은 두 건을 모두 읽었습니다. 두 회차 모두 인덱스 권한만 비교했습니다. Kibana 공간을 바꾸거나 직원이 직접 로그인한 결과는 아닙니다.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**부서를 옮긴 직원이 예전 팀의 로그를 여전히 읽을 수 있는지 시험 계정으로 확인하세요.**
+**예전 대시보드가 사라져도 이전 팀의 로그를 읽을 수 있습니다. 화면만 보고 이관을 끝내지 마세요.**
 
-이전 부서의 dashboard가 사라져도 다른 role이 같은 index에 읽기 권한을 줄 수 있습니다. 이동 후의 모든 role을 적용하고 새 부서 문서와 이전 부서 문서를 한 건씩 조회하세요. 이전 부서 문서까지 보이면 접근 종료 처리를 보류하고 role mapping을 확인하세요.
+이동 후의 모든 역할을 적용한 시험 계정으로 두 팀에서 존재를 확인한 문서를 한 건씩 대조하세요. 새 팀의 업무에 필요한 문서와 필드는 보이고 이전 팀의 문서는 보이지 않아야 합니다. 이전 팀 문서가 보이거나 새 팀의 문서나 필드가 빠지면 이관을 보류하고 역할과 매핑을 점검하세요. 검색 결과가 불완전할 때도 확인을 마칠 때까지 기다리세요.
 
 </aside>
 
 | 결정 | 기준 |
 | --- | --- |
-| role 단위 | 업무 role과 데이터 role로 나눔. 업무 role에는 index 권한을 넣지 않음 |
-| 부서 데이터 분리 | index를 나눌 수 있으면 index 권한, 섞여 있으면 DLS |
-| space | dashboard, rule을 나누는 용도. 데이터 접근 통제로 쓰지 않음 |
-| 사용자 연결 | SSO group을 role mapping으로 |
-| 기본 role | 필요한 space와 index보다 범위가 넓으면 직접 정의 |
-| DLS, FLS가 있는 index | 그 index에 제한 없는 role이 함께 붙지 않게 점검 |
+| 역할 분리 | 업무 역할에는 기능 권한을, 데이터 역할에는 인덱스 권한을 둡니다. |
+| 부서 데이터 분리 | 인덱스를 나누면 인덱스 권한으로, 함께 쓰면 DLS로 읽을 문서를 제한합니다. |
+| 공간 | 대시보드와 규칙을 나눕니다. 데이터 접근은 별도로 확인합니다. |
+| 사용자 연결 | SSO 그룹의 역할 매핑과 실제 부여된 역할을 대조합니다. |
+| 기본 역할 | 필요한 공간이나 인덱스보다 넓게 허용하면 사용자 지정 역할을 검토합니다. |
+| DLS와 FLS | 같은 인덱스에 더 넓은 권한을 주는 다른 역할이 있는지 확인합니다. |
