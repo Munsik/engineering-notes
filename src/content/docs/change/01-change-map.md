@@ -110,7 +110,7 @@ GET review-*/_mapping
 
 배포 자동화에는 전용 계정을 쓰고 대상별로 권한을 나눕니다. 예를 들어 [`manage_index_templates`](https://www.elastic.co/docs/reference/elasticsearch/security-privileges)는 인덱스 템플릿 관리 전반을 허용합니다. 템플릿 하나에만 적용되는 권한으로 오해하지 마세요. 배포 목록과 승인 절차에서도 대상을 제한하세요.
 
-[탐지 규칙 수정 API](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)에 API 키로 인증하면 그 키가 규칙에 연결됩니다. 키를 삭제하거나 사용자가 비활성화되면 규칙 실행이 멈춥니다. 이전 키와 권한이 달라도 동작이 바뀔 수 있습니다. 키를 교체할 때는 기존 키를 폐기하기 전에 새 키로 시험 규칙을 갱신하고 다음 실행에서 예상 이벤트가 탐지되는지 확인하세요.
+[탐지 규칙 수정 API](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)에 API 키로 인증하면 그 키가 규칙에 연결됩니다. 키를 삭제하거나 사용자가 비활성화되면 규칙 실행이 멈춥니다. 이전 키와 권한이 달라도 동작이 바뀔 수 있습니다. 먼저 새 키로 시험 규칙을 갱신하고 다음 실행에서 예상 이벤트가 탐지되는지 확인하세요. 그런 다음 기존 키를 쓰는 운영 규칙을 모두 새 키로 전환하세요. 규칙별로 다음 실행 결과를 확인한 뒤에 기존 키를 폐기하세요.
 
 ## 정리
 
