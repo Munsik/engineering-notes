@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch cold and frozen tiers for long-term retention"
 description: "Choose a tier by access frequency and acceptable latency. Before using frozen storage, test uncached reads and check how far detection rules look back."
-translatedFrom: c01996f039aa62e98fa78968e8c41d95feabd9fc
+translatedFrom: 7d6f9e47b6f9a4e4aa40af05edf8ebc6e34dc990
 sidebar:
   label: 05. Old data
   order: 5
@@ -14,9 +14,10 @@ The previous comparison mixed local client round trips with ECH server times. Co
 :::
 
 :::note[Scope]
-- We compared tiers on Elasticsearch 9.5.5 and tested closed indices on 9.6.0. We rechecked retention on December 22, 2026, and transition requirements and subscription tiers on December 25.
+- We checked retention on December 22, 2026, and transition requirements and subscription tiers on December 25. On December 27, we checked search coverage and writes after restore on Elasticsearch 9.5.5 and 9.6.0. We tested closed ledgers only on 9.6.0.
 - [Searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) require Enterprise on both [self-managed clusters](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted (ECH)](https://www.elastic.co/subscriptions/cloud). Check your deployment’s subscription before moving data. These tier transitions do not apply to Serverless.
-- Measurements ran on a local single-node Elasticsearch 9.5.5 (1GB JVM heap, 1GB shared cache) with a trial license. The environment comes from the README, and the results do not include a version response. The snapshot repository is an `fs` repository on the same disk. First-query latency on an S3 repository was measured separately on Elastic Cloud Hosted 9.5.5 (see "First query on an S3 repository" below). Experiment code and results are in [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention).
+- The [earlier lab](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention) README describes a single local Elasticsearch 9.5.5 Trial node with a 1 GB heap, a 1 GB shared cache and an `fs` repository on the same disk. No version response survives. We measured first access to S3 separately on ECH 9.5.5.
+- The [follow-up plan and responses](https://github.com/Munsik/engineering-notes/tree/ed10811f664e73fa8008bfc004dc72a549298267/labs/data/tiers-and-retention/confirm151) cover two runs per version. Each used a fresh local Trial node with one CPU, 3 GiB of memory, a 1 GiB heap, a 1 GiB shared cache and an `fs` repository. One node served all tiers. These runs measured neither a detection rule nor S3 latency.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -99,8 +100,10 @@ One million log documents went into a logsdb data stream. After a rollover, the 
 | Fully mounted | 110MB | `data_cold,data_warm,data_hot` | 0.5s |
 | Partially mounted | 0MB | `data_frozen` | 0.3s |
 
-The [setup record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/setup.jsonl) shows 3.2 seconds to create the snapshot. The snapshot time and the mount times in the table each come from one run with a local `fs` repository. The mount times exclude the subsequent first search.
-The partial mount reported 0 for `store.size` in MB. That column omits the shared cache on the node. Check the actual disk usage and the cache allocation separately.
+The [earlier setup record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/setup.jsonl) shows 3.2 seconds to create the snapshot. We timed creation and each mount once on a local `fs` repository. Mount times include the wait for green. The first search came later.
+A partial mount can show 0 MB for `store.size`. Check the shared cache and total disk use on the node separately.
+
+In the follow-up, we compared primary shards before the first comparison search. The source, full mount and partial mount each held f1 and f2. In that order, the sizes were 5,641, 5,641 and 0 bytes on 9.5.5 and 5,894, 5,894 and 0 bytes on 9.6.0. Each size differed by 0 bytes between runs on the same version. Each node also reserved 1 GiB for the shared cache. Two documents cannot establish production capacity.
 
 ### First query and repeated queries
 
@@ -112,7 +115,7 @@ The [local client](https://github.com/Munsik/engineering-notes/blob/main/labs/da
 | `service.name` term count | 5 / 17 | 4 / 8 | 6 / 11 | 4 / 10 | 103 / 115 | 6 / 9 |
 | Fetch 100 ERROR docs sorted by time | 241 / 341 | 102 / 113 | 135 / 156 | 117 / 119 | 1,885 / 1,869 | 104 / 100 |
 
-Raw results are in [`results/latency.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency.jsonl).
+The earlier [local query summaries](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency.jsonl) omit the individual times for the ten repeats.
 
 - Even the regular index went from 157 to 408 ms for the first range aggregation after the restart. These timings cannot isolate the effect of clearing the cache from other restart effects.
 - On the partial mount, fetching 100 documents first took 1,885 / 1,869 ms. Repeat medians were 104 / 100 ms.
@@ -152,7 +155,9 @@ With the ILM poll interval set to 5 seconds and the policy shortened to "roll ov
 | 74 | `partial-.ds-ilm-lab-...-000001` | frozen / complete |
 
 The clock started just before ingestion of the 120,000 documents began. The table rounds each step’s first observation to the nearest second. A step may finish between polls 2 seconds apart. This is a single run, so it shows no variation in step timing. The record shows no clone step.
-In the data stream's backing index list, the original was replaced by the `partial-` index, and the snapshot name had the form `<date>-<index name>-<policy name>-<random string>`. Raw results are in [`results/ilm.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/ilm.jsonl).
+In the [earlier record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/ilm.jsonl), an index with the `partial-` prefix replaced the original backing index in the data stream. The snapshot name followed the pattern `<date>-<index name>-<policy name>-<random string>`.
+
+The follow-up triggered rollover at two documents. The ILM poll interval stayed at 5 seconds and the minimum age at 20 seconds after rollover. Each run produced a new write index. We read both i1 and i2 from the partial mount that replaced the first backing index. From the first create request to observing both the replacement and completion of the frozen phase, the times were 40.454 and 46.591 seconds on 9.5.5 and 46.549 and 46.512 seconds on 9.6.0. We checked roughly every 2 seconds. The different input sizes also rule out a speed comparison with the earlier 74 seconds.
 
 ### Turning it back into a regular index
 
@@ -175,8 +180,13 @@ POST _snapshot/lab-repo/snap-1/_restore?wait_for_completion=true
 }
 ```
 
-For `indices`, use the value of `index.store.snapshot.index_name`, not the mounted index name. If ILM force merged on a clone, it holds an intermediate name such as `fm-clone-*`.
-The separate [restore record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/restore.jsonl) also shows 3.2 seconds for one million documents (110 MB) restored to a regular index. One matching pair does not establish equal creation and recovery times. Allow space on the target tier for the full regular index while both copies exist. Verify counts and searches, remove the mounted index, then check other users of the snapshot and its retention policy before considering deletion.
+Read the repository and snapshot names from the mounted index settings. For `indices`, use the exact value of `index.store.snapshot.index_name`. If ILM ran the force merge on a clone, this can be an intermediate name such as `fm-clone-*`.
+
+The [earlier restore](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/restore.jsonl) also took 3.2 seconds for one million documents (110 MB). We measured creation and restore once each. The matching times could be a coincidence. The record contains no write attempt after restore.
+
+**Can you edit the restored regular index?** The example lists only `index.lifecycle.name` among the [settings to ignore on restore](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-restore). In the follow-up, we [blocked writes](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-block) on the source with `index.blocks.write=true` before taking the snapshot. The new regular index inherited the block in both runs on each version. The index was green and we could read f1 and f2, but creating r1 returned HTTP 403 (`cluster_block_exception`). We cleared the block only on the restored lab index. The same request then returned HTTP 201 and r1 appeared only there.
+
+In production, check why the block exists and who can authorize changes. Allow room for the full index on the target tier while both copies exist. Verify documents, searches and any required writes before switching consumers. Check dependencies before removing the mount. Keep the source snapshot until you have removed all its mounts and checked other uses and the retention policy.
 
 ## Queries and rules that touch frozen data
 
@@ -213,7 +223,7 @@ The full mount, `full-lab`, listed `data_cold,data_warm,data_hot`. If there were
 
 #### When frozen shards are unavailable
 
-When a frozen node restarts or drops out, the partially mounted shards on it cannot be used. I reproduced this state once in the ECH 9.5.5 lab (one frozen node) and compared requests. Instead of actually restarting the node, I added an allocation setting that excludes the frozen node to the partially mounted index, then closed and opened it so its shard stayed unassigned. The targets were the regular, fully mounted and partially mounted indices from the S3 experiment. The loader defaults to one million documents. The saved results do not establish the full count for each index.
+The earlier ECH 9.5.5 lab had one frozen node. We excluded it from allocation for the partial mount, then closed and reopened that index to leave its shard unassigned. The node stayed online. We compared requests once across the regular index and both mounts from the S3 experiment. The loader defaults to one million documents. The record does not establish each index’s actual count.
 
 | Request | Result |
 | --- | --- |
@@ -223,7 +233,25 @@ When a frozen node restarts or drops out, the partially mounted shards on it can
 | ES\|QL, no `filter` | `is_partial: true` |
 | ES\|QL, `filter` excluding `data_frozen` | `is_partial: false` |
 
-The last row of the [ECH record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl) omits the HTTP status, the missing document count and the shard state the code queried. A response can omit required shards when partial results are allowed. If an audit needs frozen data, keep it in scope. Use `allow_partial_search_results=false` for the [search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) and `allow_partial_results=false` for the [ES|QL API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query). Only the Query DSL test explicitly disallowed partial results. After recovery, rerun the same interval and compare the results with the list of required indices.
+The last row of the [ECH record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl) omits the HTTP status, the missing document count and the shard state. Only the Query DSL test disallowed partial results. There is no record of a search after recovery.
+
+**An audit requires four entries across three ledgers. Which entries would you get back if you retried or excluded frozen?**
+
+The [local follow-up](https://github.com/Munsik/engineering-notes/tree/ed10811f664e73fa8008bfc004dc72a549298267/labs/data/tiers-and-retention/confirm151) used only synthetic entries from November 2026 UTC. The regular index `tier151-hot` held h1, the full mount `tier151-full` held c1 and the partial mount `tier151-part` held f1 and f2. We left the storage comparison’s full mount, `tier151-control`, out of these searches. We named the three ledgers explicitly, used no date filter and requested up to 20 results.
+
+Each ledger had one primary shard and no replicas. We excluded the only node from allocation for the partial mount, then closed and reopened that index. We repeated the requests while only that primary shard was unassigned. Then we cleared the allocation exclusion, waited for green and searched again. We checked shard states before and after each set of requests.
+
+We used `allow_partial_search_results` for the [search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) and `allow_partial_results` for the [ES|QL API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query). We started with all ledgers and partial results allowed. Then we either set the option to `false` or kept it enabled and excluded `data_frozen`. Both APIs returned the following results.
+
+| Request | Healthy | Unassigned | Retry before recovery | Recovered |
+| --- | --- | --- | --- | --- |
+| All ledgers, partial allowed | 4 | 2, partial | 2, partial | 4 |
+| All ledgers, partial disabled | 4 | HTTP 503 | HTTP 503 | 4 |
+| Exclude frozen, partial allowed | 2 | 2 | 2 | 2 |
+
+Each entry count came with HTTP 200. Every two-entry result contained only h1 and c1. For partial responses, the search API reported `_shards.failed: 1` and ES|QL reported `is_partial: true`. With frozen excluded, the search API reported zero failed shards and one skipped shard. ES|QL reported `is_partial: false`. Neither API returned results with HTTP 503.
+
+We made 48 requests on each version, 9.5.5 and 9.6.0 (4 states × 3 conditions × 2 APIs × 2 runs). All 16 requests excluding frozen on each version missed f1 and f2. The retry observed the same unassigned shard. After recovery, each unfiltered response matched all four expected combinations of `_index`, `_id` and `entry` exactly once. That establishes coverage. Check the rule execution history separately for completion time.
 
 ### Detection rules
 
@@ -238,7 +266,7 @@ Recommendations from the same page:
 - [Searchable snapshot indices](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) have no replicas by default. A missing shard can cause a partial rule run failure, and the same can happen during or after an upgrade. When the shards are healthy again, manually rerun the rules for the affected time window. Before that, use the rule execution history and failed shards to identify the gap.
 - Indicator match and event correlation rules can still fail when a targeted shard is unavailable despite the filter. Before narrowing the index pattern to hot data, check that it covers all required events.
 
-How a wide-pattern search and a tier-excluding search differ when frozen shards are unavailable is covered above in ["When frozen shards are unavailable"](#when-frozen-shards-are-unavailable).
+The [unassigned shard test](#when-frozen-shards-are-unavailable) shows how disallowing partial results and narrowing the search scope differ.
 
 ## Rules for running a snapshot repository
 
@@ -275,7 +303,7 @@ It is not built into Elasticsearch. It is a separate Python tool ([elastic/deepf
 
 ## A successful search missed a ledger
 
-An audit needs document a from `ledger-old` and b from `ledger-new`. Before approving a move, predict whether the search would report a failure if one ledger were closed.
+An audit needs document a from `ledger-old` and b from `ledger-new`. Before closing the old ledger, predict whether the search will fail and which documents it will return.
 
 In the [isolated test](https://github.com/Munsik/engineering-notes/tree/fb3b79906c12560bd44ba22a1a14af49544f25f7/labs/editorial-103/search-scope), we created two regular indices on self-managed Elasticsearch 9.6.0 Basic. We searched `ledger-*` with the [Search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search), setting both `allow_no_indices=false` and `allow_partial_search_results=false`. By default, the wildcard expands to open indices. The new ledger alone still gives the search a target.
 
@@ -292,9 +320,11 @@ What if the count and every [document ID](https://www.elastic.co/docs/reference/
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Hold off on moving to frozen if the first rule run misses its deadline or skips any required ledger. Fast repeat searches do not change that decision.**
+**Hold off on moving to frozen if the first rule run misses its deadline or skips any required ledger.** Fast repeat searches do not change that decision.
 
-On Hosted 9.5.5, the server took 1,832 ms and 1,789 ms to fetch 100 hits on first access to a partially mounted index. The respective medians for repeats were 64.5 ms and 53 ms. These timings cannot tell you when the rule finished. As the operator, check the completion time in the rule execution history for a run that started with an empty cache. Compare the ledgers searched with the audit inventory. If a ledger is missing, recover the affected interval. If the first run finishes late, keep the data on its current tier. Reconsider the move only when the records show that the first run searched every required ledger and finished on time.
+In the local tests on 9.5.5 and 9.6.0, every ES|QL search that excluded frozen reported `is_partial: false` but found only two of four required entries. This happened even with healthy shards.
+
+First, compare the actual `_index` and `_id` pairs with the audit inventory. If entries are missing, correct the search scope or shard issue and rerun the rule for the affected interval. Check search records and rule execution history for a first run with the required data absent from cache. Reconsider the move only when those records show full coverage and an on-time finish.
 
 </aside>
 
@@ -307,17 +337,19 @@ flowchart TD
     C -- No --> D{"Is a query taking seconds OK?<br/>(investigation, audit, hunting)"}
     D -- No --> COLD["cold (fully mounted)"]
     D -- Yes --> E{"Rare searches that<br/>can wait for a restore?"}
-    E -- No --> FROZEN["frozen (partially mounted)"]
+    E -- No --> G{"With a cold cache, did the first run<br/>cover all required entries and finish on time?"}
+    G -- Yes --> FROZEN["Consider frozen<br/>(partial mount)"]
+    G -- No or unknown --> HOLD["Keep the current tier"]
     E -- Yes --> ARC["Keep only the snapshot<br/>(delete_searchable_snapshot: false)"]
 ```
 
 | Situation | Recommendation |
 | --- | --- |
-| General logs retained for a year | Choose when to move from hot to frozen after testing query deadlines |
+| General logs retained for a year | Choose when to move to frozen after checking that the first run covers every required entry and finishes on time |
 | Security logs | Allow at least 24 hours across hot and warm and account for rule lookback and ingestion delay |
 | Frozen node sizing | Check whether frequently read data fits in the shared cache and whether searches meet the deadline on a cache miss |
 | Moving from hot to frozen | Check disk headroom and concurrent work on the nodes running the force merge before the move |
-| Frozen data needs changes | Restore from the original snapshot into a new regular index. Make sure the target tier has disk for the full size |
+| Frozen data needs changes | Reserve space for the full index and restore the original snapshot to a new regular index. Check write blocks and verify the write result |
 | Running the repository | One writing cluster per repository, read-only everywhere else. Never delete mounted snapshots |
 
 ## References

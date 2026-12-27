@@ -1,7 +1,7 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: 143ec381e708e81fe0dca8c2254e879cd4d6d4a0
+translatedFrom: 7d6f9e47b6f9a4e4aa40af05edf8ebc6e34dc990
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -11,8 +11,8 @@ You took a snapshot before the upgrade. How would you recover the next two hours
 
 :::note[Scope]
 - This recovery plan covers self-managed Elasticsearch upgrades from 8.19.x to 9.5.x or 9.6.0. The upgrade paths and snapshot restore requirements were checked on December 21, 2026, and the known issues again on December 26, 2026.
-- The [November 30, 2026 test summary](https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md) for Elastic Cloud Hosted 9.5.5 records a narrower snapshot than the one in the [preflight commands](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console). It included a lab data stream and feature states. The restore was skipped to protect the shared Kibana saved objects. Individual responses were unavailable for review.
-- The [Hosted 9.6.0 tokenizer check](#known-issues-in-9x) was separate from two local single-node runs. Each local run restored a snapshot on 8.19.10 and then upgraded to 9.6.0. Neither run tested recovery of orders received after the upgrade.
+- The [November 30, 2026 summary](https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md) for Elastic Cloud Hosted 9.5.5 describes a narrower snapshot than the one in the [preflight example](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console). It covered a lab data stream and feature states. We skipped the restore to protect shared Kibana data. The individual responses are unavailable.
+- Separately from the [tokenizer checks](#known-issues-in-9x), we restored an 8.19.10 snapshot on 8.19.10 and upgraded to 9.6.0 in two local runs. Neither run tested recovery of post-cutover orders on the earlier version.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -56,7 +56,7 @@ Check the [subscription requirements for remote searches](https://www.elastic.co
 
 ## A dedicated pre-upgrade snapshot
 
-If the pre-upgrade snapshot expires before the rollback deadline, the recovery copy may be gone when you need it. Check its name, completion status, required feature states and retention deadline against the change plan.
+The change owner should check the snapshot name, completion status, required feature states and retention deadline against the change plan. If the snapshot expires before the rollback window closes, there may be no copy left to restore.
 
 This example creates a manual snapshot outside [SLM retention](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/create-snapshots). It selects three feature states. Add any others you need. The version numbers in the example name do not establish a supported upgrade path.
 
@@ -74,9 +74,25 @@ PUT _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7?wait_for_completion=false
 GET _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7?filter_path=snapshots.state,snapshots.indices,snapshots.data_streams,snapshots.feature_states,snapshots.shards,snapshots.failures
 ```
 
-With [`wait_for_completion=false`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-create), the initial response acknowledges the request. [Check the snapshot](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-get) for `SUCCESS` and compare its indices, data streams and feature states with your inventory. Stop if the state is `PARTIAL` or required items are missing. Exclude the snapshot from cleanup scripts until the recovery window closes.
+With [`wait_for_completion=false`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-create), the first response, `accepted: true`, confirms receipt. [Check the snapshot](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-get) for `SUCCESS` and compare its indices, data streams and feature states with your inventory. Postpone the upgrade if the state is `PARTIAL` or required items are missing. Exclude the snapshot from cleanup scripts until the rollback window closes.
 
 If the production cluster still has write access to the snapshot repository during the rehearsal, [register it as read-only](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot) on the recovery cluster. Concurrent writes from both clusters can corrupt the repository. After registration, verify that the recovery cluster can see the pre-upgrade snapshot.
+
+**All eight snapshots succeeded. Four omitted required data.**
+
+In [isolated tests on December 27](https://github.com/Munsik/engineering-notes/tree/ed10811f664e73fa8008bfc004dc72a549298267/labs/change/restore-gate/confirm151), we ran self-managed Elasticsearch 9.5.5 and 9.6.0 twice each, starting with a fresh single node every time. All four runs used Basic and required both a synthetic order index and a data stream of receipts. With writes paused, we took one snapshot of orders alone and another of both resources. We excluded global state and feature states.
+
+As predicted, both snapshots reached `SUCCESS` in every run. The orders-only snapshot captured one shard. Including the stream raised that to two. We could not have recovered the receipts from the first snapshot.
+
+From the snapshot containing both resources, we restored just the order index under a new name on the same node. The cutoff ledger showed A canceled and B paid. A search for paid orders should therefore return only B. All four runs gave the same results.
+
+| Changes on the restored copy | All orders | Paid orders |
+| --- | --- | --- |
+| Immediately after restore | A | A |
+| Added only the payment for B | A, B | A, B |
+| Also applied the cancellation of A | A, B | B |
+
+Adding B brought the count up to two, but A still appeared as paid. Only after we applied the cancellation at business revision 2 for A did the order states and query results match the ledger. This test did not restore the stream or change versions.
 
 ## Preparation
 
@@ -108,7 +124,7 @@ GET _migration/deprecations
 GET kbn:/api/upgrade_assistant/status
 ```
 
-In the [8.19 response to `GET _migration/deprecations`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-deprecations), review the warnings under `cluster_settings`, `node_settings`, `index_settings`, `data_streams`, `templates`, `ilm_policies` and `ml_settings`. The Hosted 9.5.5 summary lacks the individual responses to both requests. It can’t tell you which warnings apply to your 8.19 cluster or whether it’s ready to upgrade.
+In the [8.19 response to `GET _migration/deprecations`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-deprecations), review `cluster_settings`, `node_settings`, `index_settings`, `data_streams`, `templates`, `ilm_policies` and `ml_settings` for warnings. An empty warning list on 9.x cannot establish readiness on 8.19. Check both responses on the 8.19 deployment you intend to upgrade.
 
 ### Clients
 
@@ -136,9 +152,15 @@ Follow the [Kibana production guidance](https://www.elastic.co/docs/deploy-manag
 Use the [known issues for the target patch](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues) to plan recovery tests.
 
 - **Snapshot repositories on 9.6.0.** If an `s3` repository uses third-party storage that is not fully compatible with Amazon S3, snapshot creation or repository analysis may fail after the upgrade. Test a new snapshot and restore on the target version.
-- **`simple_pattern` tokenizer.** The 9.6.0 issue lists failures for `ab|ac` and a pattern combining two date formats. The [December 14 Hosted test notes](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console) report successful `_analyze` calls for both patterns. Only `ab|ac` has a record of creating and opening a new index. The discrepancy remains unexplained. Withhold a compatibility decision until you test the existing patterns on the target build and verify that the shards of the affected indices open.
+- **`simple_pattern` tokenizer.** Elastic warns that `ab|ac` and a pattern combining two date formats can fail on 9.6.0. The [December 14 Hosted 9.6.0 notes](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console) describe one run. They report successful analysis of both patterns, but only the letter pattern has a record of creating and opening an index.
 
-  In [two separate local runs](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis), each on a fresh Elasticsearch 9.6.0 node, both patterns returned the same tokens in standalone analysis and through their respective new indices. Both indices reached green. You still need to check whether the existing indices reopen after an upgrade.
+  In [two earlier local 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis), each pattern returned the same tokens in standalone analysis and through a new index when given the same text.
+
+  On [the four nodes tested on December 27](https://github.com/Munsik/engineering-notes/tree/ed10811f664e73fa8008bfc004dc72a549298267/labs/change/restore-gate/confirm151/raw), the control pattern `[a-z]+` worked on every node. For standalone analysis with `POST _analyze`, both 9.5.5 nodes returned HTTP 400 and `please determinize the incoming automaton first` for both the letter and date patterns. Both 9.6.0 nodes returned HTTP 200 for both patterns. The input `abac xx ab` yielded `ab`, `ac`, `ab`. The dates came back in order as `12/14/2026` and `2026-12-14`.
+
+  In this round we created new analyzer indices only on 9.6.0. The letter and date indices both reached green on each node. The shorter input `abac` returned `ab` and `ac`. The unchanged date input returned the same two date tokens.
+
+  The published source also differs. The [9.5.5 tag](https://raw.githubusercontent.com/elastic/elasticsearch/v9.5.5/modules/analysis-common/src/main/java/org/elasticsearch/analysis/common/SimplePatternTokenizerFactory.java) passes the pattern string directly. The [9.6.0 tag](https://raw.githubusercontent.com/elastic/elasticsearch/v9.6.0/modules/analysis-common/src/main/java/org/elasticsearch/analysis/common/SimplePatternTokenizerFactory.java) converts the expression to a deterministic finite automaton first. This distinction alone cannot establish compatibility for your deployment. Postpone cutover until you verify that the existing index shards open on the target build and produce the expected tokens.
 - **`term` filter with an expensive clause**: in a bool query, when the value of a `term` filter is missing from a segment but sorts between values that are present, 9.x no longer skips the other required clauses for that segment. With an expensive sibling such as a `wildcard` with a leading wildcard or a `query_string`, searches can be much slower than on 8.19. A `terms` query with a single value skips the segment as 8.19 did. This defect also came with the Lucene 10 upgrade. When you compare representative query latency in the rehearsal, include queries of this shape.
 - **Cluster state encryption password**: listed from 9.5.0 and fixed in 9.5.9 and 9.6.1. Once the encryption key exists, a node without the password (`cluster.state.encryption.active_password_id` and the matching `cluster.state.encryption.password.<id>`) cannot write cluster state to disk. Running `POST _nodes/reload_secure_settings` before every node's keystore has the password can cause it. The error message contains `cannot wrap PEK for disk`.
 
@@ -200,11 +222,11 @@ Restoring an 8.x snapshot directly into a 9.x cluster is not a shortcut around t
 
 ## Watching after the upgrade
 
-- Verify that infrequent jobs such as weekly batches or month-end reports finish correctly. Keep the recovery snapshot and replay inputs until you can check those results.
+- Verify that infrequent jobs such as weekly batches or month-end reports finish correctly.
 - Compare representative query latency, indexing throughput, merge time and heap usage patterns with the baseline from before the upgrade.
 - Look for new mapping conflicts in the failure store and collector errors.
 - Keep collecting the deprecation log for the next major. Fixing things now makes the next upgrade lighter.
-- When the observation period ends, decide whether to keep the pre-upgrade snapshot, and record the results in the plan.
+- Retain the snapshot and replay inputs until you have checked the infrequent jobs and the rollback window has closed. Then apply your retention policy and record the decision and check results in the change plan.
 
 ## Choosing a patch version
 
@@ -222,9 +244,9 @@ The default is the latest patch of the target minor. But if the latest patch has
 
 The [test script](https://github.com/Munsik/engineering-notes/blob/1bcd54f87ec8da86243e94378eee06c1a1b1e7a8/labs/replay/major.py) set `include_global_state: false` when both taking and restoring the snapshot. Neither run tested restoration of global state or the license.
 
-On each of two fresh volume pairs we snapshotted 12 documents and Kibana feature state. We deleted the Data View, stopped Kibana and deleted the index. The restore request on 8.19.10 took 0.50 / 0.61 s with 11/11 successful shards each time. After upgrading on the same data volume, the cluster UUID, sequence 0–11 and `fixture*` Data View matched.
+Each run used a fresh pair of volumes. We backed up 12 documents and the Kibana feature state. We deleted the Data View, stopped Kibana and deleted the index. The restore requests on 8.19.10 took 0.50 s and 0.61 s respectively. Both runs restored all 11 shards and returned 12 documents. After upgrading on the same data volume to 9.6.0, we confirmed the cluster UUID was unchanged and verified sequence numbers 0–11 and the `fixture*` Data View.
 
-Measured from the start of each 9.6.0 container, Elasticsearch passed its health check in 12.22 / 10.83 s. Kibana was available in 16.16 / 12.96 s. The [test notes](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/README.md) report a 45-second timeout while creating the index in a pilot. The pilot JSON contains only 8.19.10 startup data. We stopped competing experiments and raised the timeout to 120 seconds, so the cause remains uncertain. For gaps or delays inspect shard recovery and saved object migration logs. This single-node rehearsal with security disabled does not measure production downtime, rolling upgrades or a return to the old version after upgrading.
+Measured from the start of each 9.6.0 container, Elasticsearch passed its health check in 12.22 s and 10.83 s. Kibana became available in 16.16 s and 12.96 s. The [pilot notes](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/README.md) report a timeout while creating the index. Only 8.19.10 startup data survived in the JSON, so we cannot establish the cause. We excluded that attempt from the two completed runs. For gaps or delays, inspect shard recovery and saved object migration logs. This single-node rehearsal with security disabled did not measure production downtime, rolling upgrades or a return to the earlier version after cutover.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [major1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major1.json) · [major2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major2.json) · [major-timeout.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major-timeout.json)
 
