@@ -59,3 +59,5 @@ security/agents/01-agent-scope.md	b6d360b73e98305203f23e8982f5f232aae533174b2570
 security/agents/02-document-boundary.md	3b9ada54e63399cbc3c36990816a751151cddc661b480d45910e457501f70350	91d3a74a713e2c86839de11b81eaf4f9f6c23a7df6dd27aa22b06b753b856b1f	batch161-review.md	E	E	E	E	E	E	E	E	E	E	E
 security/agents/03-approval-drift.md	0c7d5e9c1bacf79c41557dd3ac1d7aab420c7505a2f7142f034da953f484c7d2	f98f45ac436db5f9f17c86d39a0c647263494d8cfc4e3c4dc393196243b02f73	batch162-review.md	E	E	E	E	E	E	E	E	E	E	E
 security/agents/04-delegation-chain.md	f9a962311b6aba9518713d18a5bb20503e2106ea435a72513a9397db1a6d9785	0ea8fc63440d15bcc4b2bf895bb4d9b51db0f78c668a3aee3265c60e4529e808	batch162-review.md	E	E	E	E	E	E	E	E	E	E	E
+security/agents/05-trace-outcomes.md	d9109a8e0301b4f6b6da64d8050585fcce7ef48e4809973236864392b11c80be	149d9d24b46319f1573813e250e6cd8716046678cd6c4c263337e287150a6b79	batch163-review.md	E	E	E	E	E	E	E	E	E	E	E
+security/agents/06-agent-stop.md	2fb85b57c532c24be656b7b036232ef21ac91eb37ab52928444c08ab65f4d02b	4cd484c9f5189de59b50a25818e4fed68ba96903a38744f55818bfcd5717670e	batch163-review.md	E	E	E	E	E	E	E	E	E	E	E

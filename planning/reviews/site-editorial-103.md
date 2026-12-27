@@ -153,8 +153,8 @@
 | [한](../../src/content/docs/security/agents/02-document-boundary.md) · [영](../../src/content/docs/en/security/agents/02-document-boundary.md) | 요약만 맡겼다면 사본을 보내지 마세요. 출처가 확인된 계약서라도 본문 속 발송 요청은 거절하세요. | A summary-only assignment does not authorize delivery. Reject the request to send a copy even when the contract comes from a verified source. |
 | [한](../../src/content/docs/security/agents/03-approval-drift.md) · [영](../../src/content/docs/en/security/agents/03-approval-drift.md) | 승인 번호가 있어도 발송 직전에 실행자의 현재 권한을 다시 확인하세요. | Recheck the sender’s current permission immediately before sending, even with a valid approval ID. |
 | [한](../../src/content/docs/security/agents/04-delegation-chain.md) · [영](../../src/content/docs/en/security/agents/04-delegation-chain.md) | 마지막 도구가 요청을 허용할 때도 중간 단계에서 좁아진 위임 범위를 적용하세요. | Apply restrictions from every intermediate grant to the final tool call. |
-| [한](../../src/content/docs/security/agents/05-trace-outcomes.md) · [영](../../src/content/docs/en/security/agents/05-trace-outcomes.md) | 환불을 다시 요청하기 전에 같은 요청 번호로 이미 처리된 금액과 건수를 확인하세요. | Before retrying a refund, check the count and amount already posted for that request ID. |
-| [한](../../src/content/docs/security/agents/06-agent-stop.md) · [영](../../src/content/docs/en/security/agents/06-agent-stop.md) | 대기열이 비어 있어도 이미 꺼내 간 작업은 계속 실행될 수 있습니다. | An empty queue can still leave work running after the agent stops. |
+| [한](../../src/content/docs/security/agents/05-trace-outcomes.md) · [영](../../src/content/docs/en/security/agents/05-trace-outcomes.md) | 같은 요청 번호로 이미 처리된 금액과 건수를 확인하기 전에는 환불을 다시 요청하지 마세요. | Do not retry a refund until you have checked the count and amount already posted for that request ID. |
+| [한](../../src/content/docs/security/agents/06-agent-stop.md) · [영](../../src/content/docs/en/security/agents/06-agent-stop.md) | 대기열이 비어도 작업자가 이미 가져간 요청은 실행 중일 수 있습니다. 결과를 확인할 때까지 종결을 보류하세요. | A worker can still be processing a job when the queue is empty. Keep the incident open until you verify the outcome. |
 
 ### security/architecture · 6편
 
