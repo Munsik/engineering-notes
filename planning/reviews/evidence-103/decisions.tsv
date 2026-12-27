@@ -708,3 +708,5 @@ security/architecture/01-control-placement.md	C25,C26,C29,C33,C39,C40,C41	E	batc
 security/architecture/02-second-control.md	C25,C26,C29,C33,C39,C40,C41	E	batch149-review.md · 첫 실습과 별도 실습의 업무 기준, 추가 C와 F의 오차단, 누락 신호별 원장 저장과 재시도 응답을 대조했다. 한영의 비용 판단과 작은 모델의 오답도 확인했다.
 security/architecture/03-network-boundary.md	C25,C26,C29,C33,C39,C40,C41	E	batch150-review.md · 정상 지점의 보고서와 다른 지점의 거절을 함께 대조했다. 판정이 맞아도 오래된 응답과 잘못된 지점의 행을 따로 확인한다.
 security/architecture/04-outage-policy.md	C25,C26,C29,C33,C39,C40,C41	E	batch150-review.md · 온라인 승인과 장애 중 대체 증명의 우선순위를 구분했다. 지급 번호와 최초 저장 시도를 대조하고 저장한 표식 수가 같아도 지급 번호가 달라지는 경우를 확인했다.
+change/08-major-upgrade.md	C12,C13,C25,C26	E	batch151-review.md · 9.5.5와 9.6.0에서 각 두 차례, 130개 응답과 요구 목록, 취소 반영과 대표 조회를 확인했다. 과거 단회 자료는 제외했다.
+data/05-tiers-and-retention.md	C12,C13,C25,C26	E	batch151-review.md · 두 버전별 두 회차의 원본, 96개 검색, 동일 원본의 마운트와 복원 후 쓰기, ILM 완료 관측을 검산했다. ECH의 단회 이력과 기한은 판정에서 제외했다.
