@@ -65,6 +65,36 @@ const caseLabels={
       "Control tests"
     ]
   ],
+  "20": [
+    [
+      "지급 검토",
+      "Payment review"
+    ],
+    [
+      "지급 검토",
+      "Payment review"
+    ],
+    [
+      "긴급 지급",
+      "Emergency payment"
+    ],
+    [
+      "증빙 검토",
+      "Evidence review"
+    ],
+    [
+      "별도 신고",
+      "Separate report"
+    ],
+    [
+      "재시도",
+      "Retry"
+    ],
+    [
+      "추가 증빙",
+      "Additional evidence"
+    ]
+  ],
   "21": [
     [
       "업무 화면",
@@ -197,6 +227,32 @@ const caseLabels={
       "After recovery"
     ]
   ],
+  "35": [
+    [
+      "원장 복원",
+      "Ledger restore"
+    ],
+    [
+      "원장 복원",
+      "Ledger restore"
+    ],
+    [
+      "원장 복원",
+      "Ledger restore"
+    ],
+    [
+      "원장 복원",
+      "Ledger restore"
+    ],
+    [
+      "원장 복원",
+      "Ledger restore"
+    ],
+    [
+      "원장 복원",
+      "Ledger restore"
+    ]
+  ],
   "36": [
     [
       "4월 정기 운영",
@@ -243,7 +299,7 @@ function evidence(plan,key,en){
       return en?'Review not applicable':'연장 검토 해당 없음';
     }
     if(value===null)return name+(en?' unknown':' 미확인');
-    if(field==='violation'){
+    if(field==='violation' && String(plan.sequence)!=='20'){
       assert([0,1].includes(value));
       return en?(value?'Violation tests':'Normal controls'):(value?'위반 시험':'정상 대조군');
     }
@@ -254,6 +310,9 @@ function evidence(plan,key,en){
     assert([0,1].includes(value));
     if(String(plan.sequence)==='13' && field==='limited'){
       return en?(value?'Balance check':'Payment'):(value?'잔액 조회':'지급 요청');
+    }
+    if(String(plan.sequence)==='20' && field==='signal' && !en){
+      return name+(value?' 있음':' 없음');
     }
     if(String(plan.sequence)==='22' && field==='reader' && !en){
       return name+(value?' 있음':' 없음');
@@ -326,6 +385,12 @@ async function inspect(browser,lang,width){
     }
     await more.click();
     const chosen=await fields.first().inputValue();
+    if(['20','35'].includes(String(plan.sequence))){
+      assert.equal(keys[Number(chosen)],'B');
+      assert.equal(await panel.textContent(),'');
+      assert(await lab.locator('.sd-show').isDisabled());
+      assert.equal((await lab.locator('.sd-evidence span').allInnerTexts()).join(' · '),evidence(plan,'B',en));
+    }
     const hints=new Set();
     for(const [j,m] of Object.keys(plan.methods).entries()){
       await fields.last().selectOption(String(j));

@@ -41,6 +41,18 @@ async function exercise(browser,width,lang) {
           assert.equal(await picker.locator('option:checked').textContent(),caption);
           assert.equal(await box.locator('tbody tr').nth(Object.keys(raw).indexOf(k)).locator('td').first().textContent(),caption);
         }
+        if(n==='35'){
+          assert.equal(first,'B');
+          const caption=k+' · '+(lang==='ko'?'마감 대조':'Closing review');
+          const cells=box.locator('tbody tr').nth(Object.keys(raw).indexOf(k)).locator('td');
+          assert.equal(await picker.locator('option:checked').textContent(),caption);
+          assert.equal(await cells.nth(0).textContent(),caption);
+          assert.equal(await out.textContent(),'');
+          assert.equal(data.display,data.inputs);
+          assert.equal(await cells.nth(1).textContent(),data.display);
+          const results=[r.before,r.after].map(v=>conf.outcomes[['1','0','?'].indexOf(fmt(v))]);
+          assert.equal(await cells.nth(2).textContent(),results.join(' → '));
+        }
         if(n==='36'){
           const parts=data.display.split(' · ');
           const caption=k+' · '+parts[0]+' · '+parts.at(-1);
