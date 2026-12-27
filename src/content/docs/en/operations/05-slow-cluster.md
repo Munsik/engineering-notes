@@ -1,7 +1,7 @@
 ---
 title: "Troubleshooting slow searches and indexing in Elasticsearch"
 description: "Find the node whose queue grew during a search or indexing slowdown. Compare rejection counts and running tasks, then distinguish server time from the user’s wait."
-translatedFrom: 5ea5413775aa3bc3df50f5aa7c7a5c858d5b8861
+translatedFrom: a8f2994fac97c5744399965c501f1ac8b01b0d3c
 sidebar:
   label: 05. Slow cluster
   order: 5
@@ -74,7 +74,9 @@ The 429 responses preserved the state at rejection. All six failures in each run
 
 The `completed` counter also rose from 32 to 41 during each parallel batch. The pool completed nine tasks, yet only four HTTP requests succeeded. One search can involve several tasks. Even after `query` finishes, rejection during `fetch` can fail the request. Count successes from the responses.
 
-Two empty queue samples cannot rule out waiting between them. They cannot tell us how long any particular request waited or establish a safe concurrency limit in production.
+Two empty queue samples cannot rule out waiting between them. They cannot tell us how long a particular request waited.
+
+The table covers only searches of synthetic documents. We have no observations of customer traffic, so the number of rejections in production is unknown. Do not use these counts to set a production concurrency limit.
 
 [Key takeaway](#key-takeaway)
 
