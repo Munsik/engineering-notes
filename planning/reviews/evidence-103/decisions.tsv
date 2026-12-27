@@ -737,3 +737,5 @@ operations/07-unstable-cluster.md	C12,C13,C14,C25,C26,C27,C29,C42,C43,C44,C45,C4
 operations/04-disk-full.md	C07,C12,C13,C14,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch164-review.md · 구독과 설정 근거를 분리하고, 파일 제거 직후와 차단 해제 확인 뒤 같은 ID에 쓴 결과를 대조했다.
 operations/08-recoverability.md	C12,C13,C14,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch165-review.md · 복원과 검색의 실패 필드를 분리했다. 두 회차의 원장 대조 예시에서 삭제 의도에 따라 복구 여부를 정하고 이후 주문을 보존한다.
 change/04-data-definitions.md	C07,C12,C13,C14,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch165-review.md · 두 세대에 같은 입력을 보내는 기존 기록에서 모의 응답과 실제 쓰기의 차이를 확인했다. 쓰기 재개와 배포 확대를 나눴다.
+change/01-change-map.md	C12,C13,C14,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch166-review.md · 같은 템플릿 레이블과 서로 다른 타입을 대조했다. 가져오기 200과 실제 성공 수를 분리하고 주문 표시를 확인하기 전에는 변경을 보류하도록 했다.
+data/01-segments.md	C12,C13,C14,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch166-review.md · 검색용과 커밋된 세그먼트가 모두 0일 때의 목록을 확인하고 과거 적재량과 관측 시점 문서 수를 구분했다. 별도 삭제 기록을 _count로 바로잡았다.

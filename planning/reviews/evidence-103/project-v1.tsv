@@ -65,3 +65,5 @@ operations/07-unstable-cluster.md	3f075e5a9b8bc1a6d7fdd33075d28f7b86a572c717bc3e
 operations/04-disk-full.md	5e5b7ffb58a7219334145184ea8533e9c8723740a5f87ab5c04de12834b94950	690fa349ef7b34493d78a2a949d4f55f109991c538304a0848456b961dedac8d	batch164-review.md	E	E	E	E	E	E	E	E	E	E	E
 operations/08-recoverability.md	0fd93e6ecc4a757a6196f2bc007c865f03a7b1c6916f570088428032c8bdafbb	b116dcadc3604a821e46521636091f6e97b60e27114d11f60a8c47345c53cd11	batch165-review.md	E	E	E	E	E	E	E	E	E	E	E
 change/04-data-definitions.md	a88c7e584bddaf1077469a47afcb8c9c42aa76ace9a4ab166e958973ea250f9b	52accfe51877e4ea1e7e73d7f31ef12a1a1911bd2ac4b12b183ce914bb58f206	batch165-review.md	E	E	E	E	E	E	E	E	E	E	E
+change/01-change-map.md	05938d70ce5027a995646ccb48c5f0f1c2d4e808894d415362783b24bf8923ce	35828e26673a55fd86192d804bc5001907ff502bef2b464eeb8052738a3b9cc1	batch166-review.md	E	E	E	E	E	E	E	E	E	E	E
+data/01-segments.md	801d19baf57abe856310c95ec3f165ba52947d0c2a0d1861ef689280ff3fd7a2	ddaafe6812e775f2626f72b7ae2ce545187cd546c9afb4167e1eb15ef4fb8ce9	batch166-review.md	E	E	E	E	E	E	E	E	E	E	E

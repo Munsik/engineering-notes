@@ -52,7 +52,7 @@
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
-| [한](../../src/content/docs/change/01-change-map.md) · [영](../../src/content/docs/en/change/01-change-map.md) | 클러스터 설정만으로는 Kibana dashboard를 복구할 수 없습니다. | Cluster settings alone cannot restore a Kibana dashboard. |
+| [한](../../src/content/docs/change/01-change-map.md) · [영](../../src/content/docs/en/change/01-change-map.md) | 대시보드가 열려도 예상한 주문이 보이지 않으면 변경을 미루세요. | Defer the change if the dashboard opens but the expected orders are missing. |
 | [한](../../src/content/docs/change/02-change-process.md) · [영](../../src/content/docs/en/change/02-change-process.md) | Template을 저장한 직후 오류가 없더라도 배포 확대는 보류하세요. | Do not expand the rollout on the strength of an error-free template update. |
 | [한](../../src/content/docs/change/03-managed-assets.md) · [영](../../src/content/docs/en/change/03-managed-assets.md) | 패키지 업데이트 뒤에도 남아야 하는 변환은 지원되는 사용자 정의 지점에 두세요. | Put persistent transformations in a supported customization hook. |
 | [한](../../src/content/docs/change/04-data-definitions.md) · [영](../../src/content/docs/en/change/04-data-definitions.md) | 이전 세대에서만 쓰기가 실패했다면 당시 쓰기 인덱스의 매핑부터 확인하세요. | If writes fail only on the older generation, check its mapping first. |
@@ -68,7 +68,7 @@
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
-| [한](../../src/content/docs/data/01-segments.md) · [영](../../src/content/docs/en/data/01-segments.md) | 검색 지연과 디스크 회수를 분리해서 진단하세요. | Diagnose search visibility and disk reclamation separately. |
+| [한](../../src/content/docs/data/01-segments.md) · [영](../../src/content/docs/en/data/01-segments.md) | 새 문서가 검색되는 시점과 이전 버전의 공간이 회수되는 시점은 따로 조사하세요. | Investigate search visibility and disk space reclamation separately. |
 | [한](../../src/content/docs/data/02-merge-and-force-merge.md) · [영](../../src/content/docs/en/data/02-merge-and-force-merge.md) | 쓰기가 끝난 index에서만 force merge의 이득을 따져 보세요. | Evaluate a force merge only once writes have stopped. |
 | [한](../../src/content/docs/data/03-storage-footprint.md) · [영](../../src/content/docs/en/data/03-storage-footprint.md) | 배열 순서나 키 구조가 바뀌어 앱이 잘못된 결과를 내면 LogsDB 전환을 보류하고 원문 저장을 유지하세요. | Put the LogsDB migration on hold and keep the original source if a change in array order or key structure breaks an application. |
 | [한](../../src/content/docs/data/04-shards-and-bulk.md) · [영](../../src/content/docs/en/data/04-shards-and-bulk.md) | 기본 샤드 수를 늘려도 쓰기가 고르게 나뉜다는 보장은 없습니다. 노드별로 실제 처리한 건수를 비교하세요. | More primary shards do not guarantee balanced writes. Compare the actual write counts on each node. |
