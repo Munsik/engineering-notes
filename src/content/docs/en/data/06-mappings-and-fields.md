@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: 9438591e225d4ecb4563bf17277df36d2b9bc579
+translatedFrom: 397f3d994468ede9674597e99e24250ef782a1f0
 sidebar:
   label: 06. Mappings and field count
   order: 6
@@ -164,6 +164,8 @@ On a single local 9.6.0 node, each fresh index received 100 to 50,000 numeric fi
 | 1,000 | Explicit | 61.05 / 91.48 | 34.61 / 24.00 | 26.94 / 14.06 | 95.66 / 115.48 |
 
 At 50,000 numeric fields, explicit mapping had the faster first write in both runs. Including creation time narrowed the gap. At 1,000 fields, the faster option by total time changed between runs. Compare first writes if you can create the index before the first log arrives. If ingestion has to wait for creation, compare the sum of the two requests. The test measured neither rollover time nor propagation across nodes, so we cannot tell which option would complete a rollover faster.
+
+We then [repeated the comparison on two new 9.6.0 Basic nodes](https://github.com/Munsik/engineering-notes/tree/5a7f6746e9617b5df5fe0d88c6a05fb583530360/labs/data/mappings-and-fields/confirm144), reversing the order and collecting six pairs per size on each node. At 50,000 fields, explicit mapping shortened the first write in all 12 pairs. When we included creation time, it was faster in six of six pairs on the first node and three of six on the second. On the second node, the paired difference ranged from 150.46 ms in favor of dynamic mapping to 689.95 ms in favor of explicit mapping. At 1,000 fields, explicit mapping was faster overall in 10 of 12 pairs. These are repeated measurements on two nodes. Measure the interval your application actually waits for.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/pilot-dataenv.json)
 
