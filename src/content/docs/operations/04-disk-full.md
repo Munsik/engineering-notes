@@ -1,6 +1,6 @@
 ---
 title: "Elasticsearch 디스크 부족과 flood-stage 읽기 전용 차단 해제"
-description: "먼저 디스크 여유 공간을 확보하고 shard 이동을 확인합니다. 사용량이 high watermark 아래로 내려가면 Elasticsearch가 쓰기 차단을 자동으로 해제합니다."
+description: "flood-stage 쓰기 차단이 걸리면 먼저 공간을 확보합니다. 대상 인덱스의 샤드가 있는 모든 노드에서 high 기준과 여유 공간을 대조하고 차단 해제 뒤 쓰기를 시험합니다."
 related:
   - operations/02-red-yellow
   - data/02-merge-and-force-merge
@@ -13,7 +13,7 @@ sidebar:
 로그를 쓰던 인덱스에서 HTTP 429와 함께 `cluster_block_exception`이 돌아왔습니다. 오류에 `flood-stage`와 `read-only-allow-delete`가 보입니다. 공간을 비운 직후에도 같은 요청이 실패한다면, 디스크 사용률과 인덱스 차단 설정 중 무엇을 확인해야 할까요?
 
 :::note[적용 범위]
-- 직접 운영하는 Elasticsearch 9.x 기준입니다. 2026년 12월 20일 [공식 문서](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors)를 확인하고 9.6.0 Basic에서 [두 번 실험했습니다](https://github.com/Munsik/engineering-notes/tree/d219c56e5eabba872079a85abb73240f242b7e2c/labs/operations/flood-release). Serverless에는 이 노드 관리 절차를 적용하지 않습니다.
+- 직접 운영하는 Elasticsearch 9.x 기준입니다. 2026년 12월 28일 [공식 문서](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors)를 대조했습니다. 12월 20일에는 Elasticsearch 9.6.0 Basic에서 [단일 노드 실험](https://github.com/Munsik/engineering-notes/tree/d219c56e5eabba872079a85abb73240f242b7e2c/labs/operations/flood-release)을 두 번 진행했습니다. Serverless에는 이 노드 관리 절차를 적용하지 않습니다.
 - [조회 명령 모음](https://github.com/Munsik/engineering-notes/blob/d219c56e5eabba872079a85abb73240f242b7e2c/labs/operations/disk-full.console)에서 `water`를 대상 인덱스 이름으로 바꾸세요. 클러스터와 해당 인덱스에 대한 모니터링 권한, 설정 조회 권한을 먼저 확인하세요.
 :::
 
@@ -66,7 +66,7 @@ GET _cat/recovery?v&active_only=true
 | [보관 기한이 지난 인덱스 삭제](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-delete) | 삭제 승인과 복구 요건을 확인합니다. 데이터 스트림의 현재 쓰기 인덱스는 먼저 롤오버해 쓰기 대상을 바꿔야 합니다. |
 | [복제본 임시 축소](https://www.elastic.co/docs/troubleshoot/elasticsearch/decrease-disk-usage-data-node) | 해당 노드에 줄일 복제본이 있는지 봅니다. 이미 미할당인 복제본을 줄여도 공간은 늘지 않습니다. [복제본이 0개](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules)면 유일한 사본을 잃을 수 있습니다. |
 
-[임계값 임시 상향](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors)으로 디스크 용량이 늘지는 않습니다. 임시 변경 전에 복제본 수와 임계값, 상한을 기록하고 증설 후 원래 값으로 복원하세요. 디스크 사용률이 실제 high 기준 아래로 내려가면 차단이 자동으로 풀립니다. [인덱스 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-settings)에서 `index.blocks.read_only_allow_delete`가 사라졌는지 확인하고 허용된 시험 문서로 쓰기를 확인하세요. 전용 [마스터 노드](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-master-node-out-of-disk)와 [다른 역할의 노드](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-other-node-out-of-disk)는 각각의 공간 확보 절차를 따르세요.
+[임계값 임시 상향](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors)으로 디스크 용량이 늘지는 않습니다. 임시 변경 전에 복제본 수와 임계값, 상한을 기록하고 증설 후 원래 값으로 복원하세요. 해당 인덱스의 샤드가 있는 모든 노드에서 사용률이 실제 high 기준 아래로 내려가면 차단이 자동으로 풀립니다. [인덱스 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-settings)에서 `index.blocks.read_only_allow_delete`가 사라졌는지 확인한 뒤 허용된 시험 문서로 쓰기를 확인하세요. 전용 [마스터 노드](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-master-node-out-of-disk)와 [다른 역할의 노드](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-other-node-out-of-disk)는 각각의 공간 확보 절차를 따르세요.
 
 ## 디스크가 이유 없이 늘 때
 
@@ -86,38 +86,60 @@ GET _cat/recovery?v&active_only=true
 
 ## 공간 확보 후 쓰기 재개 시간
 
-2026년 12월 18일 Rancher Desktop의 Elasticsearch 9.6.0 노드 3대 중 한 대에 replica 없는 index를 고정했습니다. 데이터 경로를 256 MiB tmpfs로 제한하고 247 MiB 파일을 썼습니다. 호스트 디스크는 채우지 않았습니다. [flood stage](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors)는 95%, high는 90%, 디스크 통계 갱신 주기는 10초로 설정했습니다.
+2026년 12월 18일의 기록은 Rancher Desktop에서 Elasticsearch 9.6.0 노드 세 대로 구성한 한 클러스터의 두 회차입니다. 복제본이 없는 인덱스를 한 노드에 고정하고, 256 MiB 메모리 파일 시스템(tmpfs)에 247 MiB 시험 파일을 만들었습니다. 호스트 디스크는 채우지 않았습니다. 당시 구독 유형을 확인할 라이선스 응답은 남아 있지 않습니다.
 
-| 회차 | 차단 관측 시 사용률 | 파일 생성 후 차단까지 | 파일 삭제 후 자동 해제까지 | 쓰기 HTTP 상태 |
-| --- | --- | --- | --- | --- |
-| 1 | 96.55% | 7.33초 | 9.93초 | 201 → 429 → 200 |
-| 2 | 96.57% | 9.88초 | 9.92초 | 200 → 429 → 200 |
+디스크 통계 갱신 주기는 10초로 설정했습니다. [flood-stage](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) 95%와 high 90%는 기본값입니다. 이전 실험에서 두 임계값을 따로 지정하거나 실제 적용값을 조회한 기록은 없습니다.
 
-사용률은 100 × (1 − 사용 가능 바이트 ÷ 전체 바이트)입니다. 0.5초 간격으로 차단 설정이 처음 나타나고 사라진 시점을 확인했습니다. 같은 ID를 써서 최초 생성만 201입니다. 차단까지 걸린 시간은 두 번에 2.55초 차이가 났습니다. 공간을 비워도 다음 통계 갱신 전에는 쓰기가 계속 막힐 수 있습니다.
+| 세 노드의 과거 기록 | 1회 | 2회 |
+| --- | --- | --- |
+| 차단 관측 시 사용률 | 96.55% | 96.57% |
+| 파일 생성 후 차단 관측까지 | 7.328초 | 9.879초 |
+| 파일 제거 후 해제 관측까지 | 9.933초 | 9.921초 |
+| 차단 전·차단 중·해제 후 쓰기 HTTP 상태 | 201 → 429 → 200 | 200 → 429 → 200 |
 
-두 번 모두 429의 원인은 `cluster_block_exception`이었습니다. 재시도 횟수를 늘리기 전에 공간을 확보하고, 계속 막히면 해당 index의 모든 shard가 놓인 노드의 여유 공간과 차단 설정을 확인하세요. 이 실험은 용량에 따른 차단 동작만 봅니다. 실제 디스크 I/O와 shard 이동 시간은 포함하지 않았습니다.
+사용률은 100 × (1 − 사용 가능 바이트 ÷ 전체 바이트)입니다. 차단 설정을 조회하고 다음 조회까지 0.5초 기다렸습니다. 같은 인덱스와 문서 ID를 다시 사용해 최초 생성만 201이고 두 번째 회차의 첫 쓰기는 200입니다. 회차 간 차이는 차단 관측까지 2.551초, 해제 관측까지 0.012초였습니다.
+
+두 회차 모두 차단 중 쓰기는 `cluster_block_exception`과 함께 HTTP 429를 반환했습니다. 파일을 지운 뒤 차단 설정이 사라진 것을 확인하고 다시 썼습니다. 이때는 파일을 지운 직후의 쓰기를 시험하지 않았습니다.
 
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks) · [disk.py](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/disk.py) · [water.json](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/water.json)
 
 ### 공간을 비운 직후의 쓰기
 
-2026년 12월 20일 [새 실험과 원본 응답](https://github.com/Munsik/engineering-notes/tree/d219c56e5eabba872079a85abb73240f242b7e2c/labs/operations/flood-release)에서는 회차마다 Elasticsearch 9.6.0 Basic 노드 한 대를 새로 띄웠습니다. 기본 샤드 하나, 복제본 0개, 256 MiB 메모리 파일 시스템에 247 MiB 시험 파일, 통계 갱신 주기 10초로 맞췄습니다. 같은 ID와 본문으로 쓰고 차단 중에는 그 문서의 삭제도 시도했습니다.
+2026년 12월 20일 [단일 노드 실험](https://github.com/Munsik/engineering-notes/tree/d219c56e5eabba872079a85abb73240f242b7e2c/labs/operations/flood-release)의 예비 실행에서는 설정 응답에 필터를 적용하자 빈 객체가 돌아왔습니다. 조회 90회 안에 차단 설정을 확인하지 못해 중단했습니다. 이 기록만으로 차단이 걸리지 않았다고 볼 수 없습니다. 정식 두 회차에서는 필터를 빼고 인덱스 설정 전체를 읽었습니다.
 
-| 회차 | 차단 후 사용률 | 차단 관측까지 | 즉시 재시도 후 해제 관측까지 | 생성 → 차단 중 쓰기 → 파일 삭제 직후 쓰기 → 해제 후 쓰기 |
-| --- | --- | --- | --- | --- |
-| 1 | 96.56% | 8.253초 | 10.058초 | 201 → 429 → 429 → 200 |
-| 2 | 96.56% | 7.645초 | 9.503초 | 201 → 429 → 429 → 200 |
+정식 회차마다 Elasticsearch 9.6.0 Basic 노드 한 대를 새로 띄웠습니다. 기본 샤드는 하나, 복제본은 0개였습니다. 두 회차 모두 클러스터 설정 응답의 `defaults`에서 flood-stage 95%, high 90%, 디스크 통계 갱신 주기 10초를 확인했습니다. 갱신 주기는 실험에서 10초로 지정했습니다. 제품 기본값은 30초입니다.
 
-두 번 모두 차단 중 문서 삭제도 429로 실패했습니다. 시험 파일을 지운 직후에도 쓰기는 실패했고 차단 설정이 사라진 뒤에야 성공했습니다. 차단과 해제 관측 시간의 회차 간 차이는 각각 0.608초와 0.555초입니다. 조회 사이에 0.5초씩 기다렸고 요청 처리 시간도 포함됩니다. 앞선 실험과 해제 시간 측정 시작점이 다릅니다. 이 결과로 운영 환경에서 기다릴 시간을 정할 수는 없습니다.
+실행 전에는 256 MiB tmpfs에서 여유 공간이 253 MiB 이상인지 먼저 확인하도록 정했습니다. 247 MiB 시험 파일을 만든 뒤 차단 설정이 나타나고, 파일을 지운 뒤 그 설정이 사라지는지 확인하는 절차입니다. 각 단계에서 최대 90회까지 조회하고, 해제를 확인하면 같은 문서 ID와 본문으로 다시 쓰도록 했습니다.
+
+| 단일 노드 관측 | 1회 | 2회 |
+| --- | --- | --- |
+| 차단 확인 뒤 사용률 | 96.56% | 96.56% |
+| 파일 생성 후 차단 관측까지 | 8.253초 | 7.645초 |
+| 즉시 재시도 완료 후 해제 관측까지 | 10.058초 | 9.503초 |
+| 문서 생성 | 201 | 201 |
+| 차단 중 쓰기 | 429 | 429 |
+| 차단 중 문서 삭제 | 429 | 429 |
+| 파일 제거 직후 쓰기 | 429 | 429 |
+| 해제 확인 뒤 쓰기 | 200 | 200 |
+
+두 회차 모두 차단 설정이 `true`로 나타났다가 사라졌고, 해제 확인 뒤 같은 문서를 갱신했습니다. 차단 중 쓰기와 문서 삭제, 시험 파일을 지운 직후의 쓰기에서 돌아온 429는 모두 `cluster_block_exception`이었습니다. 첫 정식 회차가 끝난 뒤 이 세 요청의 429 응답과 오류 유형을 검산 조건에 넣었습니다. 즉시 재시도가 언제나 실패한다고 가정하지 않았습니다.
+
+표의 시간은 각 회차에서 관측한 값입니다. 차단과 해제 관측까지 걸린 시간의 회차 간 차이는 각각 0.608초와 0.555초였습니다. 조회 사이의 0.5초 대기와 요청 처리 시간도 포함합니다. 해제 관측 시간은 세 노드 실험에서는 파일을 제거한 직후부터, 단일 노드 실험에서는 즉시 재시도를 마친 뒤부터 쟀습니다.
+
+두 실험의 시간으로 운영 환경의 재시도 간격을 정할 수 없습니다. 물리 디스크의 처리량과 샤드 이동 시간, 밀린 쓰기를 모두 처리하는 데 걸리는 시간은 측정하지 않았습니다.
+
+[핵심 판단](#key-takeaway)
 
 ## 판단 기준
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**디스크가 가득 찼다면 쓰기 차단을 수동으로 풀지 말고 먼저 공간을 확보하세요.**
+**flood-stage로 쓰기가 막히면 먼저 디스크 공간을 확보하세요. 공간이 부족한 상태에서 차단을 수동으로 풀지 마세요.**
 
-다른 노드에도 여유가 없으면 샤드를 옮기기 어렵습니다. 샤드 이동을 확인하고, 해당 노드의 사용률이 high watermark 아래로 내려가면 쓰기를 다시 시험하세요. 그때도 실패하면 남은 차단 설정을 조사하세요.
+단일 노드 실험에서는 시험 파일을 지운 직후에도 두 번 모두 쓰기가 429로 실패했습니다. 차단 설정이 사라진 것을 확인한 뒤 같은 문서를 쓰자 두 번 모두 200이었습니다.
+
+먼저 해당 인덱스의 샤드가 있는 모든 노드에서 여유 공간과 샤드 이동을 확인하세요. 같은 티어에 받을 곳이 없으면 샤드가 이동하지 못할 수 있습니다. 관련 노드 모두에서 사용률이 실제 high 기준 아래로 내려가면 차단 설정이 사라졌는지 확인하고, 그다음 허용된 시험 문서로 쓰기를 확인하세요. 또 실패하면 오류 유형부터 대조하세요. 다른 오류라면 이 절차를 멈추고 새 원인을 조사하세요.
 
 </aside>
 

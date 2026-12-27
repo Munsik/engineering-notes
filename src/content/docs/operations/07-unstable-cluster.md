@@ -1,6 +1,6 @@
 ---
 title: "Elasticsearch에서 node-left가 반복되거나 마스터가 바뀔 때"
-description: "이탈 당시 마스터가 기록한 사유를 재합류 로그와 대조합니다. 연결 단절, 응답 지연, 재시작을 구분하고 실제 문서 조회에 미친 영향을 확인합니다."
+description: "이탈 당시 마스터의 node-left 사유를 같은 노드의 재합류·종료 기록과 대조합니다. 마스터가 바뀐 시각과 문서 조회 실패도 따로 확인합니다."
 related:
   - operations/03-node-failure-triage
   - data/06-mappings-and-fields
@@ -13,14 +13,14 @@ sidebar:
 같은 노드가 빠졌다가 돌아왔습니다. 마스터에는 `disconnected`가 남았습니다. 방화벽부터 점검해야 할까요? [노드 이탈 진단 절차](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)에 따라 먼저 같은 노드의 다음 합류 기록을 찾으세요. 프로세스가 재시작했을 때도 연결은 끊깁니다.
 
 :::note[적용 범위]
-2026년 12월 20일 직접 운영하는 Linux 환경 기준으로 확인했습니다. [새 실험](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left)은 Docker의 Elasticsearch 9.6.0 Basic에서 보안을 끄고 진행했습니다. [직접 운영하는 환경의 구독표](https://www.elastic.co/subscriptions)에서 클러스터 구성과 `flattened` 필드 타입은 Basic에 포함됩니다. 관리형 서비스의 호스트 설정과 역할별 접근 권한은 시험하지 않았습니다.
+직접 운영하는 Linux 환경이 대상입니다. 2026년 12월 28일 공식 문서를 대조했습니다. 12월 20일 [두 노드 실험](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left)은 Docker의 Elasticsearch 9.6.0 Basic에서 보안을 끄고 진행했습니다. [직접 운영하는 환경의 구독표](https://www.elastic.co/subscriptions)에서 클러스터 구성과 `flattened` 필드 타입은 Basic에 포함됩니다. 관리형 서비스의 호스트 설정과 역할별 접근 권한은 시험하지 않았습니다.
 :::
 
 [핵심 판단](#key-takeaway)
 
 ## 통계보다 로그를 본다
 
-[현재 마스터](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-master)와 [노드별 역할과 가동 시간](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes)을 확인합니다. [상태 보고서](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report)에서 마스터의 안정성을 살피고 [클러스터 상태](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health)에서 샤드 할당 상태를 확인하세요. 아래 [조회 예제](https://github.com/Munsik/engineering-notes/blob/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/unstable-cluster.console)는 클러스터 모니터링 권한(`monitor`)이 필요합니다.
+[현재 마스터](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-master)와 [노드별 역할과 가동 시간](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes)을 확인합니다. [상태 보고서](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report)에서 마스터의 안정성을 살피고 [클러스터 상태](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health)에서 샤드 할당 상태를 확인하세요. [조회 예제](https://github.com/Munsik/engineering-notes/blob/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/unstable-cluster.console) 중 아래 네 요청에는 클러스터 모니터링 권한(`monitor`)이 필요합니다.
 
 ```console
 GET _cat/master?v&h=node
@@ -77,52 +77,75 @@ flowchart TD
 
 [클러스터 상태](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/cluster-state-overview)에는 인덱스 매핑과 샤드 배치 정보가 들어갑니다. 보통 바뀐 부분을 전송합니다. [대기 작업](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-pending-tasks)에 `put-mapping`이 쌓이면 [클러스터 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-stats)에서 필드 수의 추세를 보고 [필드 기능 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-field-caps)로 대상 인덱스에 어떤 필드가 생겼는지 확인합니다. [설정 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings)에서 읽은 기본값과 실제 적용한 값도 구분하세요.
 
+조회 예제의 `_field_caps`에는 대상 인덱스 권한도 필요합니다. 권한을 확인할 때는 API 문서의 `view_index_metadata`와 `read` 항목을 보세요. 설정 조회 예제의 `filter_path`는 `defaults` 일부만 남깁니다. 이 응답만으로 모든 노드에 같은 설정이 적용됐다고 판단할 수 없습니다. 운영 환경에서는 명시적으로 지정한 클러스터 설정과 노드별 설정도 대조하세요.
+
 [매핑이 급증](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion)하면 값이 달라질 때마다 새 키가 생기는지 확인하세요. [기본 한도 1,000개](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)에는 객체 매핑과 별칭도 포함됩니다. 키를 예측하기 힘들면 [`flattened`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened)로 객체를 한 필드로 매핑할 수 있습니다. 하위 값은 키워드처럼 색인하므로 숫자 범위 검색이 필요하면 별도 숫자 필드를 검토하세요.
 
 ### 문서를 받았는데 필드 검색이 안 되는 경우
 
-[두 회차](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left) 모두 기본 샤드가 하나인 인덱스 두 개에 `seq`를 미리 매핑하고 필드 한도를 1로 정했습니다. 같은 문서 `{"seq":1,"extra":42}`를 두 인덱스에 보내고 `index.mapping.total_fields.ignore_dynamic_beyond_limit`만 다르게 설정했습니다.
+2026년 12월 20일 [두 노드 실험](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left)에서 노드를 멈추기 전에 필드 검색을 따로 확인했습니다. 각 회차에 인덱스 두 개를 만들고 기본 샤드 한 개씩을 `lead`에 배치했습니다. 복제본은 두지 않았습니다. `seq`를 미리 매핑하고 필드 한도를 1로 정한 뒤 `index.mapping.total_fields.ignore_dynamic_beyond_limit`만 다르게 설정했습니다. 두 인덱스에 같은 문서 `{"seq":1,"extra":42}`를 보냈습니다.
 
-| 설정값 | 문서 쓰기 | 전체 조회 | extra가 42인 문서 검색 |
-| --- | --- | --- | --- |
-| `false` | HTTP 400 · `document_parsing_exception` | 0건 | 0건 |
-| `true` | HTTP 201 | 1건 | 0건 |
+정식 두 회차에서는 `false`일 때 한도 초과로 문서가 거절되고, `true`일 때 문서는 저장돼도 새 필드는 검색되지 않을 것으로 예상했습니다. 두 회차의 결과는 같았습니다.
 
-두 회차에서 응답 코드와 건수는 같았습니다. 문서를 받은 쪽은 [원문](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)에 `extra: 42`가 남았지만 [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)에 `extra`가 기록됐습니다. 검색에 필요한 필드라면 쓰기 성공률과 별도로 실제 값으로 조회되는지 확인하세요. 이 시험에서는 필드 한도 초과가 노드 이탈을 일으키는지 측정하지 않았습니다.
+| 확인 항목 | `false` | `true` |
+| --- | --- | --- |
+| 문서 쓰기 | HTTP 400 | HTTP 201 |
+| 전체 조회 | 0건 | 1건 |
+| `extra`가 42인 문서 검색 | 0건 | 0건 |
+
+HTTP 400의 오류 유형은 `document_parsing_exception`이었고 원인에 필드 한도 초과가 명시됐습니다. HTTP 201을 받은 쪽은 [원문](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)에 `extra: 42`가 남았지만 [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)에 `extra`가 기록됐습니다. 필요한 필드가 있다면 쓰기 성공률과 함께 해당 값이 검색되는지 확인하세요. 이 비교로 필드 증가와 노드 이탈의 인과관계를 알 수는 없습니다.
 
 <span id="green인데-조회가-먼저-끊긴-33초"></span>
 
-## green일 때 조회가 끊긴 이유
+<span id="green일-때-조회가-끊긴-이유"></span>
 
-2026년 12월 18일 [Rancher Desktop의 9.6.0 노드 세 대](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks) 중 마스터 후보 두 대는 그대로 두고 데이터 노드 n3의 Docker 네트워크만 분리했습니다. `single`은 n3에만, `paired`는 n1과 n3에 한 부씩 있었습니다. [측정 코드](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/partition.py)는 n1에서 상태를 확인한 뒤 `preference=_local`로 single과 paired를 차례로 읽었습니다. 문서 조회의 클라이언트 제한 시간은 0.8초였습니다.
+## green 확인 뒤 조회가 실패한 사례
 
-| 회차 | 두 노드와 red를 처음 관측 | single 성공 | paired 성공 | 재연결 후 세 노드와 green을 처음 관측 |
-| --- | --- | --- | --- | --- |
-| 1 | 32.502초 | 0/28 | 28/28 | 0.422초 |
-| 2 | 32.856초 | 0/28 | 28/28 | 0.863초 |
+2026년 12월 18일에는 [Rancher Desktop에서 Elasticsearch 9.6.0 노드 세 대](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks)로 별도 실험을 진행했습니다. 한 클러스터에서 마스터 후보 두 대는 그대로 두고 데이터 노드 `n3`의 Docker 네트워크를 두 차례 분리했다가 다시 연결했습니다. 당시 구독 유형을 확인할 라이선스 응답은 남아 있지 않습니다. `single`은 `n3`에만, `paired`는 `n1`과 `n3`에 한 부씩 있었습니다. [측정 코드](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/partition.py)는 `n1`에서 상태를 본 뒤 `preference=_local`로 `single`과 `paired`의 문서를 차례로 읽었습니다. 조회마다 클라이언트 제한 시간은 0.8초였습니다.
 
-[과거 원본](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/partition.json)에서 분리 중 각 인덱스의 조회 시도 28건 중 HTTP 200인 비율은 두 회차 모두 0%와 100%였습니다. 매회 single은 시간 초과 26번, HTTP 502 한 번, 503 한 번 순서였습니다. 502의 원인은 상태 코드만으로 알 수 없습니다. 처음 27번은 조회 직전 상태가 green이었습니다. 상태와 조회는 동시에 측정하지 않았습니다.
+| 분리·재연결 기록 | 1회 | 2회 |
+| --- | --- | --- |
+| 두 노드와 red를 처음 관측 | 32.502초 | 32.856초 |
+| `single` 조회 성공 | 0/28 | 0/28 |
+| `paired` 조회 성공 | 28/28 | 28/28 |
+| 재연결 후 세 노드와 green을 처음 관측 | 0.422초 | 0.863초 |
 
-시간은 네트워크 명령 종료부터 해당 상태를 처음 확인할 때까지입니다. 중간 조회와 대기를 포함하며 두 회차 차이는 분리 후 0.354초, 재연결 후 0.441초였습니다. 성공률이 높을수록 이 경로에서 해당 문서를 더 자주 읽을 수 있었다는 뜻입니다. 다른 샤드와 실제 사용자 요청도 확인하세요.
+[과거 원본](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/partition.json)에서 분리 중 회차별로 각 인덱스를 28번씩 읽었습니다. 시간 초과를 포함하고 분리 전과 재연결 뒤의 조회는 제외했습니다. `single`은 매회 시간 초과 26번, HTTP 502 한 번, 503 한 번 순이었습니다. HTTP 200 비율은 두 회차 모두 `single`이 0%, `paired`가 100%였습니다.
+
+처음 27번은 상태 확인에서 green을 본 뒤 `single` 조회가 실패했습니다. 조회가 실패한 순간에도 여전히 green이었는지는 알 수 없습니다. 당시 마스터의 이탈 로그나 502 응답 본문이 없어 해당 이탈 사유와 502의 원인도 확정할 수 없습니다.
+
+시간은 네트워크 명령이 끝난 뒤 해당 상태를 처음 확인할 때까지입니다. 중간 조회와 대기를 포함하며 두 회차 차이는 분리 후 0.354초, 재연결 후 0.441초였습니다. 이 한 문서의 결과를 사용자 전체에 적용하지 말고 다른 샤드의 조회와 실제 사용자 요청을 확인하세요.
 
 ## 프로세스가 멈춘 경우와 다시 시작한 경우
 
-2026년 12월 20일 [별도의 두 노드 실험](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left)에서 마스터 후보는 lead 하나였습니다. 두 회차 모두 peer 컨테이너를 일시 정지했다가 재개하고, 재합류한 뒤 강제 종료하고 다시 시작했습니다. 앞선 세 노드 실험과 달리 노드의 네트워크를 분리하지 않았습니다.
+2026년 12월 20일의 [두 노드 실험](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left)에서는 네트워크를 분리하지 않았습니다. 기동 직후 라이선스 조회가 HTTP 404였던 예비 두 회차는 제외했습니다. 정식 두 회차에서는 매번 새 클러스터를 만들어 Basic 라이선스를 확인한 뒤 진행했습니다. 마스터 후보는 `lead` 하나였습니다.
 
-| 조치 | 마스터의 이탈 기록 | 재합류 기록 | 한 노드로 관측하기까지 1회 / 2회 |
-| --- | --- | --- | --- |
-| 일시 정지 | `followers check retry count exceeded` · 시간 초과 3회 | 재시작 표시 없음 | 32.268초 / 32.429초 |
-| 강제 종료 | `disconnected` | `joining after restart` | 0.065초 / 0.059초 |
+첫 예비 결과가 나온 뒤 정식 두 회차의 비교 기준을 정했습니다. `peer`를 일시 정지하면 확인 요청이 세 번 시간 초과되고, 재개 후 합류 기록에는 재시작 표시가 없어야 합니다. 그다음 강제 종료하면 `disconnected`가, 다시 시작하면 `joining after restart`가 있어야 합니다. 각 조치에서 한 노드로 줄었다가 두 노드와 green으로 돌아오는지도 확인했습니다.
 
-각 조치가 끝난 뒤 노드 수가 하나라는 상태 응답을 받기까지 걸린 시간의 회차 간 차이는 일시 정지 0.161초, 강제 종료 0.006초였습니다. 로그가 찍히기까지의 시간이나 복구 시간은 아닙니다. 일시 정지만으로도 확인 요청이 실패했고 강제 종료해도 연결 단절로 기록됐습니다. 운영 환경에서 같은 로그를 보더라도 당시 노드의 정지나 종료 기록이 없다면 원인을 단정하지 마세요.
+각 회차에서 같은 노드 ID로 `peer`의 이탈 두 건과 재합류 두 건을 연결했습니다. 회차가 바뀌면 노드 ID도 달라졌습니다. 두 회차 모두 조치할 때마다 노드 수가 2대에서 1대로 줄었다가 다시 2대로 돌아왔습니다. 한 대만 남았을 때도 상태는 green이었습니다. 시험 인덱스의 기본 샤드는 모두 `lead`에 있었고 복제본은 없었습니다.
+
+| 두 회차의 관측 | 일시 정지 후 재개 | 강제 종료 후 재시작 |
+| --- | --- | --- |
+| 이탈 사유 | `followers check retry count exceeded` · 시간 초과 3회 | `disconnected` |
+| 재합류 | 재시작 표시 없음 | `joining after restart` |
+| 한 노드로 확인하기까지 · 1회 | 32.268초 | 0.065초 |
+| 한 노드로 확인하기까지 · 2회 | 32.429초 | 0.059초 |
+
+표의 시간은 일시 정지 또는 강제 종료 명령이 끝난 뒤 노드가 한 대라는 상태 응답을 받을 때까지 잰 값입니다. 회차 간 차이는 일시 정지 0.161초, 강제 종료 0.006초였습니다. 상태 조회에는 70초 제한을 뒀습니다. 표의 값은 그 안에서 관측한 시간이며 로그가 찍히거나 서비스가 복구되기까지 걸린 시간은 알 수 없습니다. 두 회차의 조치 순서는 같았습니다.
+
+두 회차 모두 예상한 이탈과 재합류 기록이 남았습니다. 일시 정지만으로도 확인 요청이 시간 안에 끝나지 않았고, 네트워크를 분리하지 않아도 프로세스가 종료되자 연결이 끊겼습니다. 선출된 마스터의 상실은 시험하지 않았고, 두 회차의 이탈 기록에 `lagging`은 없었습니다.
+
+[핵심 판단](#key-takeaway)
 
 ## 판단 기준
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**노드가 반복해서 이탈하면 당시 master가 남긴 node-left 사유부터 읽으세요.**
+**이탈 당시 마스터의 `node-left` 사유를 먼저 읽고, 같은 노드 ID의 다음 합류 기록과 대조하세요.**
 
-연결 단절과 상태 반영 지연은 점검할 곳이 다릅니다. 해당 시각의 연결 기록이나 노드 부하와 맞지 않으면 원인을 확정하지 마세요.
+`disconnected`만으로 방화벽 문제를 확정할 수 없습니다. 두 회차 모두 강제 종료 뒤에 이 기록이 남았습니다. `joining after restart`가 있으면 해당 노드의 종료 사유와 재시작 시각부터 확인하세요.
+
+재합류 기록과 종료 기록의 시각이 맞지 않거나 기록이 부족하다면 원인 판단을 보류하세요. 같은 시간대의 양쪽 전송 로그와 노드 부하를 대조하고, 사용자 영향은 실제 조회 결과로 확인하세요.
 
 </aside>
