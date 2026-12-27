@@ -1,7 +1,7 @@
 ---
 title: "Reducing false positives in Elasticsearch anomaly detection"
 description: "Limit a maintenance exception to the approved host and time window. Check final records for order server incidents during maintenance and batch server incidents outside it."
-translatedFrom: 08a97d6ca454ca0e77fc08e1d2f089a22286f73c
+translatedFrom: 90dbd756a54d1a1dd628eb9b23d3c1be03764900
 sidebar:
   label: 05. Noise and exceptions
   order: 5
@@ -77,6 +77,8 @@ A recount of the [saved results](https://github.com/Munsik/engineering-notes/blo
 
 With a [different local input for host h12](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/repeat-96/local-ml.json), the [generator](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/anomaly-detection/operating-loop/gen_metrics.py) raised latency for 11 samples. At five minutes per sample, that represents 55 minutes. Both runs produced four final records for that hour in the baseline job and none in the job with the rule. The input differed, so the comparison cannot isolate the effect of duration.
 
+On 2026-12-27 we tested the console input formula and the h12 input separately in [two local 9.6.0 Trial environments](https://github.com/Munsik/engineering-notes/tree/006509778ac489433ee2eb3b1d922268e236143b/labs/repeat-96/exceptions143), reversing job order in the second. In both environments, the console input produced 1 record scoring at least 75 before the rule and 2 afterward. The bucket scoring at least 90 moved from 18:00 to 18:15. For h12, final records fell from 4 to 0 in both environments.
+
 The test did not isolate the cause of the score changes. The input had no host field, so it cannot show whether another host's incident would still surface. The test did not measure alerts or notifications. [Key takeaway](#key-takeaway)
 
 ### Example rules by situation
@@ -118,6 +120,21 @@ In a [separate experiment](https://github.com/Munsik/engineering-notes/tree/1958
 Each job processed 8,064 samples. The [post data API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-data) used in this experiment is deprecated.
 
 Without a rule, each host produced one final record. Applying `skip_result` to all means above 120 ms suppressed both. Restricting the same condition to `batch` left one record for `orders`. Both runs gave the same result. The order server scored 97.34, as it did without the rule. The [records request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) used `exclude_interim=true` to retrieve final records. Notification delivery remains unverified. [Key takeaway](#key-takeaway)
+
+### A batch incident after maintenance
+
+In a [separate test](https://github.com/Munsik/engineering-notes/tree/006509778ac489433ee2eb3b1d922268e236143b/labs/repeat-96/exceptions143) we scheduled batch maintenance and an order incident at 18:00 UTC on 2026-12-16, followed by a batch incident alone at 20:00. Unexpectedly, both environments also returned a record for the order server at 20:00 with a mean of 56.33 ms. Checking timestamps alone could make you think the job had recorded the batch incident.
+
+We moved the second incident to 21:00 and used two fresh nodes. Each job processed 4,032 samples per host, 8,064 in total. The table shows only final records that matched the host and bucket start of the three events in our ledger. Both runs agreed.
+
+| Exception | Batch maintenance at 18:00 | Order incident at 18:00 | Batch incident at 21:00 |
+| --- | --- | --- | --- |
+| None | Present | Present | Present |
+| 15-minute mean above 120 ms | Absent | Absent | Absent |
+| Same condition, batch server only | Absent | Present | Absent |
+| Batch server only, from 18:00 up to but excluding 18:15 | Absent | Present | Present |
+
+With the last rule the order incident scored 97.34 and the batch incident scored 91.69. The unrounded scores differed by 0 between runs. We set the rule before starting each job. We did not test live rule changes or notification delivery.
 
 ### Checking filter lists when you clone a job
 
@@ -187,13 +204,13 @@ Korea has no DST, so if you only look at data from Korea there is nothing to do.
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before applying the exception, match the incident log to the final records for both the order server incident during maintenance and the batch server incident outside that window.**
+**Before applying an exception, check that other incidents in the same time window still appear in the final records.**
 
-In the synthetic test, both servers averaged over 120 ms for 15 minutes. Suppressing results by latency alone hid both records. Restricting the rule to the batch server kept the order server record. But the rule still matches if the batch server averages over 120 ms after maintenance. If approval covers only the maintenance window, do not deploy that rule as written. Withdraw any proposal that also exempts the order server.
+When the batch and order servers slowed down together, suppressing every 15-minute mean above 120 ms hid the order incident too. Limiting the rule to the batch server kept the order incident but still hid a batch incident after maintenance. In our synthetic test, restricting both the host and the maintenance window preserved both incidents.
 
-First, save both test jobs’ filter IDs and items. If the jobs share an ID, give the proposed rule its own list. If someone already edited the shared list, give the baseline job a separate list with the original items. Defer the comparison if you cannot establish the original scope.
+First save both test jobs’ filter IDs and items. If they share an ID, give the proposed rule its own list. If someone already edited the shared list, give the baseline job a separate list with the original items. Defer the comparison if you cannot establish the original scope.
 
-Replay the same input and compare both jobs’ final records with the incident log. Record scores and misses by job, detector and host before, during and after maintenance. Withdraw the proposal if only the proposed job misses either incident. Defer adoption if the baseline misses an incident or you could not test an incident outside maintenance.
+Replay the same input. Match each host and time in the incident log to the final records for each job and detector. Record scores and misses before, during and after maintenance. Withdraw the proposal if it exempts the order server or if only the proposed job misses either incident. Defer adoption if the baseline misses an incident or you could not test one outside maintenance.
 
 </aside>
 

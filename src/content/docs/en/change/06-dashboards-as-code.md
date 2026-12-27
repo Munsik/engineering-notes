@@ -1,7 +1,7 @@
 ---
 title: "Deploying Kibana dashboards from Git with CI/CD"
 description: "Deploy the reviewed definition to a test space and then to production. Check data view references in each environment and compare the deployed dashboard with Git."
-translatedFrom: 36303e32af931cf1bc862b6ec6f7699e729c4940
+translatedFrom: 90dbd756a54d1a1dd628eb9b23d3c1be03764900
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
@@ -74,6 +74,8 @@ In [two fresh deployments](https://github.com/Munsik/engineering-notes/blob/6735
 
 In both trials **omitting the range cleared the previous stored range**. Separately, we [queried Elasticsearch](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-search) with [an inclusive start and exclusive end](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query). We found 1 order from 10:00–11:00 and 0 from 11:00–12:00. The difference between trials was 0 for each window. We specified both search windows explicitly. We did not measure which window the browser selected after omission or what the panel displayed.
 
+On 2026-12-27 we [repeated the test in two fresh environments](https://github.com/Munsik/engineering-notes/tree/006509778ac489433ee2eb3b1d922268e236143b/labs/change/dashboard-time). Both returned `true → false → true` for `timeRestore` as we saved, omitted and restored the range. Both direct searches again returned 1 order in the first window and 0 in the second. You still need to check whether the order appears on the deployed dashboard.
+
 [Go to the key takeaway](#key-takeaway)
 
 ## When the definitions match but the order is missing
@@ -87,8 +89,10 @@ The [web log example](https://github.com/Munsik/engineering-notes/blob/67357004b
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Verify the deployed dashboard with a record unique to production.**
+**Matching titles alone cannot establish that a dashboard shows production data, so check an order unique to production.**
 
-Look up the document by ID and timestamp. If the dashboard opens but the record is missing, first check that the dashboard time filter and any panel time ranges include the document’s timestamp. In the test, resending the definition without `time_range` dropped the saved time range. If the time range is correct, compare the data view each panel references (its ID or the inline `data_view_spec`) with the change in Git.
+Look up the order by ID and timestamp, then check whether it appears on the dashboard. In our test, saving the same dashboard without `time_range` cleared its saved range. If the order is missing, first check whether the dashboard and panel time ranges include its timestamp.
+
+If the ranges are correct, inspect the panel’s data view (its ID or inline `data_view_spec`) and the indices and filters in the actual request. Update the deployment baseline only after the live definition matches the approved Git version and you can see the production order.
 
 </aside>
