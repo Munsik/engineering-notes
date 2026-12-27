@@ -1,0 +1,19 @@
+[
+  "POST",
+  "/lab-fields-50000/_doc?refresh=true",
+  201,
+  {
+    "_index": "lab-fields-50000",
+    "_id": "YLPHtqIB8xsCqif2W7VY",
+    "_version": 1,
+    "result": "created",
+    "forced_refresh": true,
+    "_shards": {
+      "total": 1,
+      "successful": 1,
+      "failed": 0
+    },
+    "_seq_no": 0,
+    "_primary_term": 1
+  }
+]

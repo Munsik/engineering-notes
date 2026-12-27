@@ -1,0 +1,15 @@
+[
+  "GET",
+  "/_stats?expand_wildcards=all&filter_path=indices.*.total.mappings,indices.*.primaries.mappings,indices.*.uuid",
+  200,
+  {
+    "indices": {
+      ".ds-.logs-elasticsearch.deprecation-default-2026.12.27-000001": {
+        "uuid": "r1pMcwj0Q--LSuBvRP88AA"
+      },
+      ".ds-ilm-history-7-2026.12.27-000001": {
+        "uuid": "Spztk99LTMuyZ2tuhsepiA"
+      }
+    }
+  }
+]
