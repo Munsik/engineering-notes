@@ -2,7 +2,8 @@
 # Run the 9.6.0-side requests of change/11 on a fresh node. Usage: ES=localhost:PORT bash run.sh results/runN
 # Uses the original scripts in .. unchanged; see PLAN.md for the four additions.
 set -u
-OUT=$(cd "$(dirname "$1")" && pwd)/$(basename "$1"); mkdir -p "$OUT"
+[ -e /tmp/big-pipeline.json ] && { echo "/tmp/big-pipeline.json exists; remove it first"; exit 1; }
+mkdir -p "$1"; OUT=$(cd "$1" && pwd)
 HERE=$(cd "$(dirname "$0")" && pwd); UP=$HERE/..
 export ES=${ES:-localhost:9200}; E=$ES
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
