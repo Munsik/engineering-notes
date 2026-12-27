@@ -37,13 +37,13 @@ flowchart LR
 
 | 질문 | 확인할 설정 | 함께 제출할 기록 |
 | --- | --- | --- |
-| 개인을 구분할 수 있는가 | [인증 영역](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/authentication-realms)과 [그룹 매핑](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/mapping-users-groups-to-roles) | 개인별 로그인과 인사 이동 후 역할을 대조한 결과 |
+| 개인을 구분할 수 있는가 | [인증 영역](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/authentication-realms)과 [그룹별 역할 부여 설정](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/mapping-users-groups-to-roles) | 개인별 로그인과 인사 이동 후 역할을 대조한 결과 |
 | 공용 계정과 장기 미사용 키는 누가 관리하는가 | 계정 대장과 키 만료 정책 | 비상 계정 사용 이력, [이전 키의 거절 결과](../04-api-keys/) |
 | 세션은 언제 끝나는가 | [Kibana 세션 설정](https://www.elastic.co/docs/reference/kibana/configuration-reference/security-settings)의 `idleTimeout`과 `lifespan` | 유휴 시간과 전체 수명을 구분한 재인증 시험 |
 
 ## 권한
 
-[역할과 공간](../01-roles-and-spaces/)을 검토할 때는 관리자 권한과 그룹을 통한 부여, 개별 예외를 모두 확인하세요. 대시보드가 사라져도 다른 역할이 문서 읽기를 허용할 수 있습니다. 실제 호출 주체에게 부여한 모든 역할을 기준으로 [문서와 필드 제한](../02-dls-fls/)이 각각 지켜졌는지 대조합니다. 필요한 문서가 보이는지와 금지한 필드가 가려졌는지를 따로 기록하세요.
+[역할과 공간](../01-roles-and-spaces/)을 검토할 때는 관리자 권한과 그룹을 통한 부여, 개별 예외를 모두 확인하세요. 화면에서 dashboard가 사라져도 다른 역할이 문서 읽기를 허용할 수 있습니다. 실제 호출 주체에게 부여한 모든 역할을 기준으로 [문서와 필드 제한](../02-dls-fls/)이 각각 지켜졌는지 대조합니다. 필요한 문서가 보이는지와 금지한 필드가 가려졌는지를 따로 기록하세요.
 
 ## 암호화
 
@@ -96,7 +96,7 @@ B 문서가 보이면 부서 필터를, 연락처가 보이면 필드 허용 목
 
 격리된 HTTP 환경에서 접근 제어와 감사 기록만 확인했습니다. TLS, SSO, 장기 보존, 외부 AI 전송과 규정 준수 여부는 별도 근거가 필요합니다. [환경](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/field-validation) · [권한과 요청](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/field-validation/access.py) · [검색 응답과 감사 필드](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/field-validation/access.json)
 
-12월 20일 [별도 시험](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review)에서는 급여 필드를 추가하고 회차마다 새 노드를 사용했습니다. 두 제한을 적용한 키와 같은 인덱스의 전체 읽기 역할까지 받은 키를 비교했습니다. 두 회차 모두 B 노출률은 0/2에서 2/2로, 연락처 노출률은 0/2에서 4/4로 바뀌었습니다. 입력이 달라 앞의 표와 합산하지 않았습니다.
+12월 20일 [별도 시험](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review)에서는 급여 필드를 추가하고 회차마다 새 노드를 사용했습니다. 두 제한을 적용한 키와 같은 index를 제한 없이 읽는 역할까지 받은 키를 비교했습니다. 두 회차 모두 B 노출률은 0/2에서 2/2로, 연락처 노출률은 0/2에서 4/4로 바뀌었습니다. 입력이 달라 앞의 표와 합산하지 않았습니다.
 
 [핵심 판단](#key-takeaway)
 
@@ -105,15 +105,17 @@ B 문서가 보이면 부서 필터를, 연락처가 보이면 필드 허용 목
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**로그인 증빙만 있다면 외부 AI로 보낸 데이터에 대한 심의는 보류하세요.**
+**로그인 기록만 있다면 외부 AI 전송 심의를 보류하세요.**
 
-인증 성공 기록으로는 어떤 필드가 전송됐는지, 어디서 처리됐는지 알 수 없습니다. 연동 담당자에게 같은 요청의 전송 필드 목록과 처리 위치 기록을 요청하세요. 허용한 필드와 지역에 맞는지 각각 대조하고, 근거가 부족한 항목은 보류합니다.
+연동 담당자에게 같은 요청에 대한 두 가지 기록을 받으세요. 어떤 필드를 보냈는지, 서비스가 어디서 처리했는지 확인해야 합니다.
+
+전송한 필드는 허용 목록과, 처리 위치는 허용 지역과 대조하세요. 필드가 모두 허용 범위에 들어도 처리 위치를 모르면 필드 검토 결과만 기록하고 위치 판단은 보류합니다. 담당자와 재확인 날짜를 정하세요.
 
 </aside>
 
 | 심의 항목 | 설정과 대조할 기록 |
 | --- | --- |
-| 인증 | 인증 영역과 역할 매핑, 개인별 로그인과 이동 후 역할 |
+| 인증 | 인증 영역과 그룹별 역할, 개인별 로그인과 이동 후 역할 |
 | 권한 | 전체 역할, 필요한 문서와 금지한 필드의 조회 결과 |
 | 암호화 | 전송 구간별 TLS, 저장 장치와 백업 저장소의 암호화 |
 | 감사 | 권한 변경의 원본·수집본과 별도 보관·복원 기록 |
