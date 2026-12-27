@@ -1,0 +1,27 @@
+sha256:8aa3b18f6a26880f4c2fa1ffb37a48213e201b0b6a1a47412c66b1f5d533de91
+{
+  "name" : "d4a3398bbf1e",
+  "cluster_name" : "docker-cluster",
+  "cluster_uuid" : "1GraAMr9TEGmmE-lcNfrFg",
+  "version" : {
+    "number" : "9.5.7",
+    "build_flavor" : "default",
+    "build_type" : "docker",
+    "build_hash" : "d16690c781d994379d7d7be885c266543c2f6991",
+    "build_date" : "2026-11-19T00:34:54.990835033Z",
+    "build_snapshot" : false,
+    "lucene_version" : "10.5.2",
+    "minimum_wire_compatibility_version" : "8.19.0",
+    "minimum_index_compatibility_version" : "8.0.0"
+  },
+  "tagline" : "You Know, for Search"
+}
+
+{
+  "license" : {
+    "status" : "active",
+    "type" : "basic"
+  }
+}
+
+{"nodes":{"F8LxLn-bTsu5VB03VCJetg":{"settings":{"xpack":{"security":{"enabled":"false"},"ml":{"enabled":"false"}}},"os":{"allocated_processors":1},"jvm":{"mem":{"heap_max_in_bytes":1073741824}}}}}
