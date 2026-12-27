@@ -1,7 +1,7 @@
 ---
 title: "Does stopping an agent stop work already in progress?"
 description: "After stopping an agent, use the run ID to check work in flight, scheduled retries and downstream outcomes."
-translatedFrom: 2451994802d5475703c91d223ebe3518c66f7eeb
+translatedFrom: c08b792a46983dbdfb04c2a47d0cd8343a34494b
 head:
   - tag: script
     attrs:
@@ -119,7 +119,7 @@ D and E showed the same correction. Only E had a scheduled retry. That entry alo
 
 In follow-up case B the queue held zero jobs while one was still in flight. Record when you saw the stop status. Use the run ID to compare accepted jobs with the ones workers claimed.
 
-Block new requests, verify that execution stopped and confirm revocation of delegated access. Clear scheduled sends and retries, then check downstream results and any corrections. For irreversible changes, record the remaining impact and whether an authorized owner accepts it.
+Block new requests, verify that execution stopped and confirm revocation of delegated access. Clear scheduled sends and retries, then check downstream results and any corrections. If a result is missing, keep the incident open and use the job ID to get the downstream record. For irreversible changes, record the remaining impact and whether an authorized owner accepts it.
 
 Reopen the incident if a late send comes to light after its scheduled time. Track resolution of each job separately from approval to close the incident.
 

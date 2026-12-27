@@ -1,7 +1,7 @@
 ---
 title: "How far can you trace an AI agent’s work?"
 description: "Before retrying a refund, use its request ID to check the number of postings, the approved amount and any pending attempts."
-translatedFrom: 2451994802d5475703c91d223ebe3518c66f7eeb
+translatedFrom: c08b792a46983dbdfb04c2a47d0cd8343a34494b
 head:
   - tag: script
     attrs:
@@ -92,11 +92,11 @@ A denied confirmation does not authorize another refund. If the ledger shows zer
 <aside id="key-takeaway" data-next="Before retrying, look up posted amounts, refund counts and pending work by request ID." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before retrying a refund, check the count and amount already posted for that request ID.**
+**Do not retry a refund until you have checked the count and amount already posted for that request ID.**
 
 In the first exercise the agent and tool both reported success in A, B and C. Their ledger counts were one, zero and two. A successful second call leaves the outcome of the first call unknown.
 
-Hold the retry if the link is unverified or the ledger is unavailable. With zero postings, check for pending work first. With one, verify the approved amount and look for any other pending attempt. With two, stop retries and request a correction if you confirm a duplicate.
+Hold the retry if the link is unverified or the ledger is unavailable. Even with zero postings, check for pending attempts. With one, compare the posted amount with the approved amount. If the amounts differ or another attempt is pending, withhold confirmation and do not retry. With two, stop retries and request a correction if you confirm a duplicate.
 
 If the first call had no reply, look up the original refund ID with the payment provider before submitting another request. Before telling the customer the funds arrived, verify the credit to their account with the provider.
 
