@@ -1,7 +1,7 @@
 ---
 title: "Checking Elasticsearch ML jobs and datafeeds when alerts stop"
 description: "A restart can leave earlier gaps. Compare source records with finalized buckets to decide whether to replay data or check rule runs and delivery."
-translatedFrom: 52488548b0005cf327bb77672d1fe83aedd07306
+translatedFrom: 050aff92d29f2174b0e79dda81c3a4d99ff9a657
 sidebar:
   label: 06. Operations checklist
   order: 6
@@ -337,9 +337,11 @@ For each job in each run, three finalized buckets exceeded the threshold, scorin
 
 A successful check can find no matches. The logs do not list every bucket read on each check. If the first anomaly requires action, test alert volume with one match required. Replaying historical input in a batch cannot measure the time from an actual incident to delivery.
 
-The [runner](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local/run.py) did not retain Bulk request bodies or individual item responses. Separate files preserve the samples, buckets and execution logs for test B. The links below refer to an earlier test on one cluster.
+The [runner](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local/run.py) did not retain Bulk request bodies or individual item responses. Separate files preserve the samples, buckets and execution logs for test B.
 
-[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay/results/timing.json)
+In a separate earlier test on a single cluster, we measured the time from each job’s first `event.ingested` timestamp to its first alert with one match required. It was 41.23 seconds for `timed-1` and 47.26 seconds for `timed-2`. We kept those observations separate from the two environments above. The links below document that earlier test.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [Archived code](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/replay/results/timing.json)
 
 [Key takeaway](#key-takeaway)
 
