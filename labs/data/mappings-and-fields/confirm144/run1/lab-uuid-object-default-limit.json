@@ -1,0 +1,19 @@
+{
+  "status_counts": {
+    "201": 123,
+    "400": 1877
+  },
+  "last": {
+    "_index": "lab-uuid-object-default-limit",
+    "_id": "pkXDtqIBfkdzR1Q67VBy",
+    "status": 400,
+    "error": {
+      "type": "document_parsing_exception",
+      "reason": "[1:191] failed to parse: Limit of total fields [1000] has been exceeded while adding new fields [3]",
+      "caused_by": {
+        "type": "illegal_argument_exception",
+        "reason": "Limit of total fields [1000] has been exceeded while adding new fields [3]"
+      }
+    }
+  }
+}

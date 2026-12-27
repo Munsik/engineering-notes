@@ -1,0 +1,37 @@
+[
+  {
+    "fields": 100,
+    "mapping_json_bytes": 2882,
+    "estimated_overhead_delta_bytes": 119808,
+    "first_doc_ms(dynamic mapping update)": 279,
+    "second_doc_ms(same fields)": 75
+  },
+  {
+    "fields": 1000,
+    "mapping_json_bytes": 28083,
+    "estimated_overhead_delta_bytes": 1041408,
+    "first_doc_ms(dynamic mapping update)": 171,
+    "second_doc_ms(same fields)": 83
+  },
+  {
+    "fields": 5000,
+    "mapping_json_bytes": 140083,
+    "estimated_overhead_delta_bytes": 5137408,
+    "first_doc_ms(dynamic mapping update)": 317,
+    "second_doc_ms(same fields)": 110
+  },
+  {
+    "fields": 20000,
+    "mapping_json_bytes": 560084,
+    "estimated_overhead_delta_bytes": 20497408,
+    "first_doc_ms(dynamic mapping update)": 902,
+    "second_doc_ms(same fields)": 400
+  },
+  {
+    "fields": 50000,
+    "mapping_json_bytes": 1400084,
+    "estimated_overhead_delta_bytes": 51264512,
+    "first_doc_ms(dynamic mapping update)": 2051,
+    "second_doc_ms(same fields)": 999
+  }
+]
