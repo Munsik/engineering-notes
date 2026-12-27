@@ -135,3 +135,7 @@ Git 이력에 남은 캡처 문서 세 개에서 현재 파일명 37개를 찾�
 ## 156회차 사용 위치 변경
 
 [한국어](https://github.com/Munsik/engineering-notes/commit/29fadb7250f61e3d3019b93fb3c29edd956ef1cc)와 [영어](https://github.com/Munsik/engineering-notes/commit/2a4076d85e4dcee15f1f9329946f92c2bfee1893) 이상 탐지 08에서 설정과 응답을 기준으로 제품 화면 네 장을 대체했다. 작업 생성 화면은 01, 예측 화면은 04에서 여전히 인용한다. 작업 목록과 작업 설정 두 파일은 현행 원고에 남지 않았다. 70개 원본의 기존 이력을 보존한다. 103쌍 중 24쌍이 50개를 언어별 50곳에 사용한다.
+
+## 157회차 사용 위치 변경
+
+[한국어](https://github.com/Munsik/engineering-notes/commit/511f7b160fa2d302751041bc1f7bd952a427f8cf)와 [영어](https://github.com/Munsik/engineering-notes/commit/1b45130026c092f441312d06871144dc737a4ec4) 검색 01의 화면 세 장을 언어별 조회 절차와 규칙 단위 설명으로 바꿨다. 검색 04의 분석 결과 화면 두 장은 입력과 토큰, 조건별 ID로 대체했다. 원본 70개의 기존 이력을 유지한다. 현재 22쌍에서 파일 45개를 언어별 45곳에 사용한다.

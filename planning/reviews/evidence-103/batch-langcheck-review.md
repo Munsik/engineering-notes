@@ -55,3 +55,12 @@ Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, �
 
 - V04 search/01-query-languages.md · 구독표·API 기본값(정의·의무), EQL·ES|QL·라우팅 동작(구현)을 나눠 출처를 달았고 효과 주장이 없다. 기능표 모든 셀을 현재 문서의 상태·버전·Serverless 배지와 대조했다. [110회차](batch110-review.md)
 - V09 search/01-query-languages.md · 한영 요점의 결정·사례·첫 기록·전환 조건이 같다. 31b 진단이 한영 N으로 두 회차 같고 31b 설명형과 gemma4:latest 자유 단답도 한영 N이다. gemma4:latest 제한 응답의 한국어 Y·영어 U는 불일치로 기록한다. 320·1280px 일반 진입과 직행을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다.
+
+## 157회차 기존 관찰과 적용 범위
+
+[재검산](batch157-review.md) · [출처](batch157-sources.tsv)
+
+- V05 search/01-query-languages.md 110차에서 지적한 [9.5.7 집계](../../../labs/search/query-languages/results/result.json)는 표현별 한 번이며 원래 ID가 없다. [9.6.0 목록 생성](../../../labs/replay/language.py)은 같은 인덱스에 대한 두 차례의 정렬된 순번뿐이다. 일곱 표현의 우열이나 일반적인 동치를 판단하지 않았다. 별도 [74차의 실험 기록](../../../labs/editorial-103/identity-and-restart/README.ko.md)과 [실제 1회차](../../../labs/editorial-103/identity-and-restart/run1.json)·[2회차](../../../labs/editorial-103/identity-and-restart/run2.json)를 사용했다. 9.6.0 Trial의 네 합성 문서에서 두 조건은 모두 a와 b를 한 번씩 반환했지만 b의 출처가 logs-24에서 logs-23으로 바뀌어 결제 오류가 한 건 빠진다. 응답 네 건 모두 is_partial은 false다. 이 사례는 현재 남은 기록의 사후 대조다. 가상의 응답을 다룬 query-plan을 제품의 선행 비교로 쓰지 않았다. [다중값](../../../labs/editorial-103/search-scope/plan.ko.md)·[반복 행](../../../labs/editorial-103/scope-recheck/plan.ko.md)·[라우팅](../../../labs/editorial-103/targets-and-routing/plan.ko.md)의 사전 예상과 각 두 회차도 대조했다. 시간 초과·실패 샤드·부분 응답이나 누락·중복이 있으면 교체를 보류한다. 실제 조사와 성능은 미확인이다.
+- V07 search/01-query-languages.md [로그 생성기](../../../labs/_datagen/loggen.py), [기존 세 조건과 집계](../../../labs/search/query-languages/run.py), [저장 순번](../../../labs/replay/results/language1.json) 및 [둘째 목록](../../../labs/replay/results/language2.json), 직접 지정한 네 문서와 실제 ES|QL의 인덱스·ID별 횟수를 대조했다. 기존 Discover 언어 메뉴와 KQL 함수, Elasticsearch 쿼리 규칙 화면 세 곳은 공식 모드·조건·경보 단위 설명으로 바꿨다. 화면 속 별도 시간 범위·건수·호스트·경고를 세 조건 실측에 합치지 않았다. [기존 파일과 출처](../asset-sources.md)는 보존하고 제삼자 제품 화면의 재배포나 재허락은 인정하지 않았다.
+- V09 search/01-query-languages.md 교체하려는 조건이 다른 문서를 찾으면 건수가 같아도 중지한다.
+- V11 search/01-query-languages.md 한영 각 86회 인용을 대조하고 같은 주소의 절별 링크를 구별했다.

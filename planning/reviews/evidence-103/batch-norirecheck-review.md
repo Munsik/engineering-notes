@@ -53,3 +53,12 @@ Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, �
 
 - V04 search/04-korean-analysis.md · 정의·의무(공식 문서의 기본값·등급·한도), 구현 동작(9.5.7·9.6.0·ECH 실험)을 나눠 출처를 달았다. 순위 개선 같은 효과 주장이 없어 대조할 연구 주장이 없다. 효과 문장이 생기면 다시 심사한다. [111회차](batch111-review.md)
 - V09 search/04-korean-analysis.md · 한영 요점의 결정·사례·첫 기록·전환 조건이 같다. 31b 진단이 한영 Y로 두 회차 같고 31b 설명형과 gemma4:latest 자유 단답도 한영 Y다. gemma4:latest 제한 응답의 한영 N은 불일치로 기록한다. 320·1280px 일반 진입과 직행을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다.
+
+## 157회차 기존 관찰과 적용 범위
+
+[재검산](batch157-review.md) · [출처](batch157-sources.tsv)
+
+- V05 search/04-korean-analysis.md 111차의 [옛 A–H](../../../labs/search/korean-analysis/)는 각각 1회다. [로컬 9.6.0 첫째](../../../labs/replay/results/nori1.json)·[둘째](../../../labs/replay/results/nori2.json)는 A·B·C·H만 담으며 C의 역색인 바이트는 다르다. 사전 계획 없는 자료를 별칭 전환의 증거로 쓰지 않았다. [실행 전 대상과 철회 기준](../../../labs/editorial-103/stored-terms/plan.ko.md)에 따라 9.6.0 Basic 새 노드마다 합성 제목 도시교통 한 건을 색인한 [첫 회차](../../../labs/editorial-103/stored-terms/run1.json)·[둘째 회차](../../../labs/editorial-103/stored-terms/run2.json)를 대조했다. 분리와 결합 질의 순으로 before에서 a·없음, after에서 없음·a였다. 재색인 생성 1건·충돌 0건·실패 없음이어도 splitko를 계속 쓰면 새 인덱스에서 필수 ID를 놓친다. term_vector yes는 단어 집합, 질의 분석은 위치, 구문 실행은 ID의 근거다. [slop 복귀](../../../labs/editorial-103/page-and-position/plan.md)와 [별칭 대상](../../../labs/editorial-103/alias-and-version/plan.ko.md)도 각 두 번 대조했다. 복사 중 변경분 또는 필수 구문별 새 인덱스 결과가 미확인이면 전환을 보류한다. 성능·재현율·실서비스 전환 성공은 미확인이다.
+- V07 search/04-korean-analysis.md [합성 상품 생성기](../../../labs/search/catalog.py), [문장·모드·사전·품사 목록](../../../labs/search/korean-analysis/run.py), [실험 A](../../../labs/search/korean-analysis/results/exp_a.json)의 전체 문장 토큰과 [실험 B](../../../labs/search/korean-analysis/results/exp_b.json)·[실험 H](../../../labs/search/korean-analysis/results/exp_h.json)의 접두사 결과를 대조했다. 화면 두 장 대신 요청에서 확인할 속성과 원문에 보존된 토큰을 구분했다. 상세 화면은 문장의 앞부분만 분석했고 실험 A에는 각 품사 값이 없다. 별도 합성 제목의 분석기와 저장 단어, 구문 검색 ID는 요청과 응답으로 확인했다. [기존 자산 이력](../asset-sources.md)은 보존하고 화면의 촬영 환경, 제삼자 자료의 공개·재허락 권리는 별도다.
+- V09 search/04-korean-analysis.md 색인과 질의 양쪽을 분석하고 새 인덱스 단독으로 필수 구문마다 확인한다.
+- V11 search/04-korean-analysis.md 한영 각 67회 인용을 대조했다. 원고별 세 경로가 같은 요점으로 연결된다.

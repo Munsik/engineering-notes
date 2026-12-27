@@ -720,3 +720,5 @@ search/05-synonyms.md	C12,C13,C26,C46	E	batch155-review.md · 이전 A–H 자�
 ml/anomaly-detection/06-operations.md	C13,C26,C46	E	batch155-review.md · 로컬 두 환경에서 원본이 있는 실행과 결과에 한정했다. 입력 처리 미확인 시 정상 판정을 보류하는 첫 조치를 대조했다.
 ml/anomaly-detection/03-memory-and-scale.md	C12,C13,C26	E	batch156-review.md · 두 환경의 순방향·역방향 호스트 작업 통계에서 종값과 최고치, 표시 상한을 구분했다.
 ml/anomaly-detection/08-hands-on-lab.md	C13,C26,C42,C45	E	batch156-review.md · 9.6.0의 기간별 원본과 예외만 바꾼 별도 기록을 구분했다. 캘린더와 규칙을 동시에 바꾼 결과로는 단일 원인을 추론하지 않는다.
+search/01-query-languages.md	C12,C13,C26	E	batch157-review.md · 문서와 출처별 횟수를 비교하고 동일 건수 안의 누락을 구별했다.
+search/04-korean-analysis.md	C12,C13,C26	E	batch157-review.md · 분석기와 저장 토큰, 필수 구문의 ID, 별칭 전환을 구분했다.
