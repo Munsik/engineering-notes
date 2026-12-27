@@ -1,7 +1,7 @@
 ---
 title: "Checking Elasticsearch ML jobs and datafeeds when alerts stop"
 description: "A restart can leave earlier gaps. Compare source records with finalized buckets to decide whether to replay data or check rule runs and delivery."
-translatedFrom: 81b7b3835910c1ff784a175f56eb62c9e1857214
+translatedFrom: 0409055529504f57aa193a03385c4b2e7cc8cef0
 sidebar:
   label: 06. Operations checklist
   order: 6
@@ -16,7 +16,7 @@ This checklist covers real-time anomaly detection jobs and Kibana Classic Alerti
 
 [The alerting guide](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) covers the Stack and Elasticsearch, Observability and Security projects on Serverless. [Elastic’s availability guide](https://www.elastic.co/docs/get-started/versioning-availability) treats features as generally available (GA) unless it specifies another stage. For Serverless, check the project tier. Machine learning is available in [Observability](https://www.elastic.co/docs/solutions/observability/observability-serverless-feature-tiers) Complete and in [Security](https://www.elastic.co/docs/solutions/security/security-serverless-feature-tiers) Analytics Essentials and Complete. These tables alone cannot confirm the UI or behavior of either rule below.
 
-The rule execution examples come from the [Elastic Cloud Hosted 9.6.0 lab](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested) and a local replay of synthetic data on 9.6.0. On December 26, 2026, both cases were [repeated](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested/rerun-local) in two independent local 9.6.0 environments with the same input and operation times.
+The rule execution examples come from the [Elastic Cloud Hosted 9.6.0 lab](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested) and a local replay of synthetic data on 9.6.0. On December 26, 2026, both cases were [repeated](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local) in two independent local 9.6.0 environments with the same input and operation times.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -194,7 +194,7 @@ The [December 14, 2026 Elastic Cloud Hosted 9.6.0 summary](https://github.com/Mu
 - When renormalization lowered the 08:00 bucket score from 53.1 to 35.7, `event.ingested` stayed the same. The revised score was below 50, so the absence of a new alert cannot establish whether the rule reevaluated it.
 - After several minutes of failures, rule1 opened an alert for the 08:00 bucket on its first successful run at 11:24:44.
 
-Both runs of the December 26 [local repeat](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested/rerun-local) showed the same four behaviors. Bucket boundaries differed, so times and scores differ. After the finalized spike2 result was indexed, rule1 opened its alert 13.8 and 14.2 seconds later. For about four minutes before that, the same bucket's interim result (55.9 points) was rewritten every minute, each time with a new `event.ingested`. rule1 and rule2 exclude interim results, and they ran four times in that period without opening an alert. Renormalization changed the scores of 8 and 9 finalized results, and none of their `event.ingested` values changed.
+Both runs of the December 26 [local repeat](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local) showed the same four behaviors. Bucket boundaries differed, so times and scores differ. After the finalized spike2 result was indexed, rule1 opened its alert 13.8 and 14.2 seconds later. For about four minutes before that, the same bucket's interim result (55.9 points) was rewritten every minute, each time with a new `event.ingested`. rule1 and rule2 exclude interim results, and they ran four times in that period without opening an alert. Renormalization changed the scores of 8 and 9 finalized results, and none of their `event.ingested` values changed.
 
 `recovered` describes the alert. To verify service recovery, check whether requests succeeded again on the affected path.
 
@@ -339,7 +339,7 @@ Both jobs had qualifying buckets at 12:45, 12:50 and 12:55 UTC. The highest scor
 
 The elapsed time runs from each job’s first `event.ingested` to the corresponding rule’s first `new-instance`. A successful run can have zero matches. The export does not list the buckets each run read. If the first anomaly warrants action, test alert volume with one match required. This replay processed historical input in a batch with no notification actions. The time from a live incident to receipt remains unknown.
 
-On December 26, two fresh local environments [repeated](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested/rerun-local) the replay with the same input and rules. Three buckets again crossed the threshold. The single-match rules opened alerts after 41 to 45 seconds, and the two-match rules opened none in either run.
+Two fresh local environments (2026-12-26) [repeated](https://github.com/Munsik/engineering-notes/tree/92e2d9a0088eba2840bdfd5abd73847b80dccad0/labs/anomaly-detection/alert-ingested/rerun-local) the replay with the same input and rules. Three buckets again crossed the threshold. The single-match rules opened alerts after 41 to 45 seconds, and the two-match rules opened none in either run.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/timing.json)
 
