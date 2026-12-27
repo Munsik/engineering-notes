@@ -50,3 +50,12 @@ Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, �
 ## 2026-12-26 · 수기 요약 범위와 forecast 조건 재심
 
 - V04 ml/anomaly-detection/06-operations.md · 정의(API·문서 제약), 구현(ECH·로컬 관측), 효과 주장(없음)을 나누고 버전·배포·구독을 남겼다. forecast 시작 조건을 API 문서의 열린 job 요건으로 바로잡았다. [122회차](batch122-review.md)
+
+## 155회차 보존한 응답 재검산
+
+[반례와 원자료](batch155-review.md) · [인용 대조](batch155-sources.tsv)
+
+- V05 ml/anomaly-detection/06-operations.md `labs/anomaly-detection/alert-ingested/rerun-local`의 계획과 92e2d9a0088eba2840bdfd5abd73847b80dccad0 자료를 다시 계산했다. 각 회차의 ES·Kibana ID가 다르고 활성 Trial, 5분 버킷, 6시간 조회, 임시 제외, 규칙 8개 모두 외부 동작이 비었다. A는 합성 780+15건으로 초기 9회 실패 후 성공, 임시 점수 35.0→55.9 동안 각 규칙 4회 실행·무경보와 확정 뒤 신규 경보를 분리했다. B의 1,440건 중 15건이 900ms다. 작업 둘마다 25점 이상 확정 버킷 3개로 54.0·33.8·33.8점이다. 규칙별 4회 성공 중 첫 기록 이후 3회, 연속 1회 조건에서만 첫 새 경보가 보였다. 아래의 분모·실패·반증 범위까지만 검토했다.
+- V07 ml/anomaly-detection/06-operations.md 기존 `alert-rule.jpg`는 Record 75 설정 예시라 Bucket 25·50 실험을 입증하지 않는다. 호출을 빼고 정상적인 과거 분석 종료와 의도치 않은 감시 중단을 한영으로 설명했다. 원본과 이력은 유지한다. 현재 본문에서 해당 그림을 참조하지 않음을 확인했다.
+- V09 ml/anomaly-detection/06-operations.md `reader/retest122/revision/responses1.jsonl` 및 2회차 한국어 U, `revision-31b-1.jsonl` 및 2회차 영어 U가 남는다. 다른 방식의 N은 별도로 보존한다. 이번 대리 독해는 아래에서 따로 판정한다.
+- V11 ml/anomaly-detection/06-operations.md 두 언어에서 미확인과 정상 판정 보류, 구간 경계, 점수, 실행·경보·수신 시각의 차이를 대조했다. 외부 링크 54회, 표 행 83개, 핵심 판단 진입 2회가 각각 같다. 표 폭, 새 경보 뒤 상태, 앵커, 언어 전환을 확인했다.

@@ -127,3 +127,7 @@ Git 이력에 남은 캡처 문서 세 개에서 현재 파일명 37개를 찾�
 [한국어](https://github.com/Munsik/engineering-notes/commit/49af9a38e02d6461a1b78101ada9b9cd8987cf8f)와 [영어](https://github.com/Munsik/engineering-notes/commit/aae1accfe2ffcb8230db93e4044b6287897ef957) 검색 02에서 Search Profiler·동적 매핑 화면 두 장을, 검색 03에서 Discover 처리 문서 수·Inspect·Query activity 화면 세 장을 제외했다. 기존 그림 대신 요청과 필드·ID·집계, 실행 계획을 확인하는 방법을 적었다. 이전 파일과 기록은 보존했다.
 
 103쌍의 현재 원고에서 27쌍이 56개를 언어별 58곳에 사용한다. 양 언어의 순서와 대체 텍스트 존재, 70개 원본과 기존 확인 시점의 바이트를 대조했다. 새 사용 권한을 인정하지 않았다.
+
+## 155회차 사용 위치 변경
+
+[한국어](https://github.com/Munsik/engineering-notes/commit/52488548b0005cf327bb77672d1fe83aedd07306)와 [영어](https://github.com/Munsik/engineering-notes/commit/590bd0e2ac1a8ede691fabfd8037e211337d8caa)에서 검색 05의 동의어 규칙·세트·질의 설명 화면 세 장을 실제 저장한 설정과 응답으로 대체했다. 이상 탐지 06에서는 실험과 설정이 다른 규칙 생성 화면을 빼고 데이터 피드 중단의 두 경우를 설명했다. 원본 70개와 기존 기록은 보존한다. 103쌍 중 25쌍이 현재 52개를 언어별 54곳에서 사용한다. 기존 권리 확인 범위는 유지한다.

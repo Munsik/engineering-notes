@@ -59,3 +59,12 @@ PR #100 cdaecbfdaf6ba485a8e9818e210b2f49bc356507의 6-5 기획, 양 언어 색�
 
 - V04 search/05-synonyms.md · 정의(동의어·구독·Serverless 문서)와 구현 관측(9.5.7·9.6.0·ECH)을 나눠 버전·배포·구독을 남겼다. 효과 주장이 없다. [119회차](batch119-review.md)
 - V09 search/05-synonyms.md · 한영 요점의 결정·사례·첫 기록·전환 조건이 같다. 기대 N인 전이 질문에 31b 단답·설명형과 gemma4:latest 자유 단답·제한 응답이 한영 N으로 두 회차 같았다. 320·1280px 한영 화면을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다.
+
+## 155회차 보존한 응답 재검산
+
+[반례와 원자료](batch155-review.md) · [인용 대조](batch155-sources.tsv)
+
+- V05 search/05-synonyms.md [실행 전 기준](https://github.com/Munsik/engineering-notes/commit/04bc10738c8a6f43458e73611809c58d31ab1be6)과 [두 환경의 원본](../../../labs/search/synonyms/rerun-local/results/)을 확인했다. 각 환경에서 233건 중 준비 5건, A–H 181건, 추가 대조 47건이다. 기존 검색어와 새 검색어로 각각 찾아야 하는 문서 ID를 비교한다. 이전 9.5.x 기록은 요약만 있어 독립 반복으로 세지 않았다. 캐시의 잔존 시간과 운영 부하에 대한 주장은 보류한다.
+- V07 search/05-synonyms.md 화면 세 장을 제거하고 [실험 E](../../../labs/search/synonyms/results/exp_e.json)의 규칙 ID, [실험 F의 코드](../../../labs/search/synonyms/run.py)와 실험 H의 쿼리 설명을 대조했다. 검증 결과와 실제 상품 검색을 구분했다. 입력의 출처는 합성 상품명과 명시한 규칙이다. 화면의 게시 범위와 제품 권한을 새로 판단하지 않았다.
+- V09 search/05-synonyms.md 기존 표현이 사라지면 새 표현이 맞아도 배포를 보류한다. 같은 총수에서 다른 표현만 남는 사례가 있다. 요점의 두 언어 해시와 질문을 유지했다.
+- V11 search/05-synonyms.md 한영 링크는 각각 47종 64회로 같다. 색인을 여는 요청이 성공해도 검색이 불가능할 수 있어 영문 제목 한 곳을 고치고 기존 앵커를 유지했다. 코드와 나머지 절 제목은 유지했다.
