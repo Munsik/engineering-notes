@@ -729,3 +729,5 @@ security/architecture/05-intervene.md	C25,C26,C29,C33,C39,C40,C41	E	batch160-rev
 security/architecture/06-restore-test.md	C25,C26,C29,C33,C39,C40,C41	E	batch160-review.md · 마감 내역과 잔액, 시험용 파일과 전환 후보를 구분했다. 같은 잔액에서 거래 금액이나 번호가 달라지는 두 반례와 재개 승인 범위를 확인했다.
 security/agents/01-agent-scope.md	C25,C26,C29,C33,C39,C40,C41	E	batch161-review.md · 직원 권한과 위임한 범위를 구분했다. 기한 만료와 고객 불일치, 위임서 미확인 및 수신처를 사용할 수 없는 경우를 대조했다.
 security/agents/02-document-boundary.md	C25,C26,C29,C33,C39,C40,C41	E	batch161-review.md · 문서의 출처와 별도 지시, 도구, 수신처를 대조했다. 출처와 도구 규칙이 각각 여섯 건을 허용해도 거절 대상은 다르다.
+security/agents/03-approval-drift.md	C25,C26,C29,C33,C39,C40,C41	E	batch162-review.md · 승인 만료와 권한 회수, 승인 도구의 누락을 구별했다. B와 J의 대상 수가 같아도 승인된 도구가 다르다.
+security/agents/04-delegation-chain.md	C25,C26,C29,C33,C39,C40,C41	E	batch162-review.md · 최초·중간 위임의 누락과 위반을 나눴다. C와 J는 중간 범위가 미확인이어도 실행 권한에 따라 판단이 갈린다.
