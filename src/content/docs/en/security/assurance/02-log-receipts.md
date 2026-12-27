@@ -1,7 +1,7 @@
 ---
 title: "How do you know security logs are arriving?"
 description: "Equal counts can hide missing events. Reconcile individual IDs and check whether each event was searchable when the rule ran."
-translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
+translatedFrom: 9cd4645f6e01b7ded9145d199aff9e9d2074f460
 head:
   - tag: script
     attrs:
@@ -16,7 +16,7 @@ head:
       rel: stylesheet
       href: /engineering-notes/labs/security-decisions/compare.css
 sidebar:
-  label: "02. How do you know security logs are arriving?"
+  label: "02. Log delivery and search timing"
   order: 2
 related:
   - security/assurance/01-enforcement-proof
@@ -35,7 +35,7 @@ Two test events produced two searchable rows. Both rows have the same event ID. 
 
 **Does the collector have the source ID?**
 
-One row follows one source event ID. This first table uses a receipt flag and the time of the first hit. Require a receipt and exactly one searchable copy within five minutes of emission. Time runs from emission to first search hit. Zero copies means a confirmed absence at close.
+One row follows one source event ID. The first table compares the receipt flag, the number of stored copies and the time to the first search hit. Require a receipt and exactly one searchable copy within five minutes of emission. Time runs from emission to first search hit. Zero copies means a confirmed absence at close.
 
 <div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
 
@@ -77,7 +77,7 @@ The late arrival (E) is searchable but misses the five-minute response window. A
 
 ## Follow-up exercise · Search timestamps before collection
 
-<section id="recheck-12" data-recheck="{&quot;methods&quot;:[&quot;Count and upper bound&quot;,&quot;Order and deadlines&quot;],&quot;outcomes&quot;:[&quot;Pass&quot;,&quot;Investigate&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;In order&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute 3 · Copies 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → 3 · Copies 1&quot;,&quot;reference&quot;:&quot;Pass&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute 3 · Copies 1&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Negative delay&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute -1 · Copies 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → -1 · Copies 1&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute -1 · Copies 1&quot;,&quot;target&quot;:&quot;?&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Reversed times&quot;,&quot;inputs&quot;:&quot;Receipt minute 4 · First hit minute 3 · Copies 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 4 → 3 · Copies 1&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Receipt minute 4 · First hit minute 3 · Copies 1&quot;,&quot;target&quot;:&quot;?&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;At deadline&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute 5 · Copies 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → 5 · Copies 1&quot;,&quot;reference&quot;:&quot;Pass&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute 5 · Copies 1&quot;,&quot;target&quot;:&quot;1&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;Late search&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute 6 · Copies 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → 6 · Copies 1&quot;,&quot;reference&quot;:&quot;Investigate&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute 6 · Copies 1&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Missing receipt&quot;,&quot;inputs&quot;:&quot;Receipt minute ? · First hit minute 3 · Copies 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → ? → 3 · Copies 1&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Receipt minute unknown · First hit minute 3 · Copies 1&quot;,&quot;target&quot;:&quot;?&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;Duplicate&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute 3 · Copies 2&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → 3 · Copies 2&quot;,&quot;reference&quot;:&quot;Investigate&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute 3 · Copies 2&quot;,&quot;target&quot;:&quot;0&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;Confirmed absence&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute ? · Copies 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → ? · Copies 0&quot;,&quot;reference&quot;:&quot;Investigate&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute unknown · Copies 0&quot;,&quot;target&quot;:&quot;0&quot;},&quot;I&quot;:{&quot;name&quot;:&quot;Both stages late&quot;,&quot;inputs&quot;:&quot;Receipt minute 6 · First hit minute 7 · Copies 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 6 → 7 · Copies 1&quot;,&quot;reference&quot;:&quot;Investigate&quot;,&quot;display&quot;:&quot;Receipt minute 6 · First hit minute 7 · Copies 1&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-12" data-recheck="{&quot;methods&quot;:[&quot;Count and upper bound&quot;,&quot;Order and deadlines&quot;],&quot;outcomes&quot;:[&quot;Pass&quot;,&quot;Investigate&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Receipt at 1 min · hit at 3 min&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute 3 · Copies 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → 3 · Copies 1&quot;,&quot;reference&quot;:&quot;Pass&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute 3 · Copies 1&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Hit at −1 min&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute -1 · Copies 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;The first hit was recorded one minute before the event was emitted. Checking only the five-minute upper bound misses this. Verify the clocks and timestamps before calculating a delay.&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute -1 · Copies 1&quot;,&quot;target&quot;:&quot;?&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Receipt at 4 min · hit at 3 min&quot;,&quot;inputs&quot;:&quot;Receipt minute 4 · First hit minute 3 · Copies 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;The first hit at minute 3 predates receipt at minute 4. Both are within five minutes, but the order is inconsistent. Check the clocks and the event ID.&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Receipt minute 4 · First hit minute 3 · Copies 1&quot;,&quot;target&quot;:&quot;?&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;Hit at 5 min&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute 5 · Copies 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → 5 · Copies 1&quot;,&quot;reference&quot;:&quot;Pass&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute 5 · Copies 1&quot;,&quot;target&quot;:&quot;1&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;Hit at 6 min&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute 6 · Copies 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → 6 · Copies 1&quot;,&quot;reference&quot;:&quot;Investigate&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute 6 · Copies 1&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Receipt time unknown&quot;,&quot;inputs&quot;:&quot;Receipt minute ? · First hit minute 3 · Copies 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → ? → 3 · Copies 1&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Receipt minute unknown · First hit minute 3 · Copies 1&quot;,&quot;target&quot;:&quot;?&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;Two stored copies&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute 3 · Copies 2&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → 3 · Copies 2&quot;,&quot;reference&quot;:&quot;Investigate&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute 3 · Copies 2&quot;,&quot;target&quot;:&quot;0&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;No stored copy&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute ? · Copies 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → ? · Copies 0&quot;,&quot;reference&quot;:&quot;Investigate&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute unknown · Copies 0&quot;,&quot;target&quot;:&quot;0&quot;},&quot;I&quot;:{&quot;name&quot;:&quot;Receipt at 6 min · hit at 7 min&quot;,&quot;inputs&quot;:&quot;Receipt minute 6 · First hit minute 7 · Copies 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 6 → 7 · Copies 1&quot;,&quot;reference&quot;:&quot;Investigate&quot;,&quot;display&quot;:&quot;Receipt minute 6 · First hit minute 7 · Copies 1&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
 Start the clock at emission. The first check requires one copy and a search time no greater than five minutes. The second also checks that emission, receipt and search occurred in order, all within five minutes of emission.
 
@@ -92,15 +92,15 @@ This separate set has 9 cases. IDs restart at A.
 
 | Case | Inputs | Results in order |
 | --- | --- | --- |
-| A · In order | Receipt minute 1 · First hit minute 3 · Copies 1 | Pass → Pass |
-| B · Negative delay | Receipt minute 1 · First hit minute -1 · Copies 1 | Pass → Unresolved |
-| C · Reversed times | Receipt minute 4 · First hit minute 3 · Copies 1 | Pass → Unresolved |
-| D · At deadline | Receipt minute 1 · First hit minute 5 · Copies 1 | Pass → Pass |
-| E · Late search | Receipt minute 1 · First hit minute 6 · Copies 1 | Investigate → Investigate |
-| F · Missing receipt | Receipt minute unknown · First hit minute 3 · Copies 1 | Pass → Unresolved |
-| G · Duplicate | Receipt minute 1 · First hit minute 3 · Copies 2 | Investigate → Investigate |
-| H · Confirmed absence | Receipt minute 1 · First hit minute unknown · Copies 0 | Investigate → Investigate |
-| I · Both stages late | Receipt minute 6 · First hit minute 7 · Copies 1 | Investigate → Investigate |
+| A · Receipt at 1 min · hit at 3 min | Receipt minute 1 · First hit minute 3 · Copies 1 | Pass → Pass |
+| B · Hit at −1 min | Receipt minute 1 · First hit minute -1 · Copies 1 | Pass → Unresolved |
+| C · Receipt at 4 min · hit at 3 min | Receipt minute 4 · First hit minute 3 · Copies 1 | Pass → Unresolved |
+| D · Hit at 5 min | Receipt minute 1 · First hit minute 5 · Copies 1 | Pass → Pass |
+| E · Hit at 6 min | Receipt minute 1 · First hit minute 6 · Copies 1 | Investigate → Investigate |
+| F · Receipt time unknown | Receipt minute unknown · First hit minute 3 · Copies 1 | Pass → Unresolved |
+| G · Two stored copies | Receipt minute 1 · First hit minute 3 · Copies 2 | Investigate → Investigate |
+| H · No stored copy | Receipt minute 1 · First hit minute unknown · Copies 0 | Investigate → Investigate |
+| I · Receipt at 6 min · hit at 7 min | Receipt minute 6 · First hit minute 7 · Copies 1 | Investigate → Investigate |
 
 </details>
 
@@ -115,13 +115,13 @@ Check clock skew and ID reuse first. Replaying F before recovering its receipt c
 <aside id="key-takeaway" data-next="Look up collector receipt and first search time by source event ID. Check the clocks if timestamps run backward." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**A search today cannot establish what the rule could see when it ran. Check the earlier query records.**
+**Finding an event now does not prove the rule could see it when it ran. Check the query records from that run.**
 
 Two search hits for the same ID can hide a missing event. One test even showed a search hit before the collector received the event.
 
-Record receipt and first search time for each test ID. Trace gaps along the route. If timestamps run backward, check the clocks and records before calculating latency.
+For each test ID, record the receipt time, the first recorded search hit and the number of stored copies. In this test, expect one copy and a first hit within five minutes of emission. Investigate missing or duplicate IDs. Check the clocks and records before calculating latency if the timestamps are out of order.
 
-If an event appears later, retain the original miss and the time it first became searchable. Both matter when checking what the rule could see at execution time.
+If the event appears later, keep the original miss and the time of the first recorded hit. Without a query record from the original run, leave visibility at that time unresolved.
 
 </aside>
 
