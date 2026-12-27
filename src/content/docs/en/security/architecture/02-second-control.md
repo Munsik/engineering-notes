@@ -1,7 +1,7 @@
 ---
 title: "What does a second security control actually add?"
 description: "Identify violations blocked only by the second control and those missed by both. Include the cost of interrupting legitimate transfers."
-translatedFrom: 4bd06ed851b9d22ff1813596b10a65f6d1083374
+translatedFrom: ef02ea99cd8733f636299c4ee2397a2359a836c8
 head:
   - tag: script
     attrs:
@@ -168,4 +168,4 @@ Each exercise still has eight transfers. We tested three configurations in the f
 
 The four logs matched byte for byte across runs. Withdraw the affected finding if a decision, submission, reply or stored row differs from the plan, including the one deliberately missing reply. Check each attempt against the job ID, version and contents within its test case.
 
-[Expected results](https://github.com/Munsik/engineering-notes/blob/a9594f0de5adac56e8ca4e6be4a29e6ea0f89925/labs/security/architecture/02-second-control/expected.json) · [Sender](https://github.com/Munsik/engineering-notes/blob/a9594f0de5adac56e8ca4e6be4a29e6ea0f89925/labs/security/architecture/02-second-control/run.py) · [Receiver](https://github.com/Munsik/engineering-notes/blob/a9594f0de5adac56e8ca4e6be4a29e6ea0f89925/labs/security/architecture/02-second-control/receiver.py) · [Run 1 receipts](https://github.com/Munsik/engineering-notes/blob/a9594f0de5adac56e8ca4e6be4a29e6ea0f89925/labs/security/architecture/02-second-control/run1/receipts.jsonl) · [Run 2 receipts](https://github.com/Munsik/engineering-notes/blob/a9594f0de5adac56e8ca4e6be4a29e6ea0f89925/labs/security/architecture/02-second-control/run2/receipts.jsonl) · [Verification](https://github.com/Munsik/engineering-notes/blob/a9594f0de5adac56e8ca4e6be4a29e6ea0f89925/labs/security/architecture/02-second-control/verify.py)
+[Plan in Korean](https://github.com/Munsik/engineering-notes/blob/a9594f0de5adac56e8ca4e6be4a29e6ea0f89925/labs/security/architecture/02-second-control/PLAN.ko.md) · [Expected results](https://github.com/Munsik/engineering-notes/blob/a9594f0de5adac56e8ca4e6be4a29e6ea0f89925/labs/security/architecture/02-second-control/expected.json) · [Sender](https://github.com/Munsik/engineering-notes/blob/a9594f0de5adac56e8ca4e6be4a29e6ea0f89925/labs/security/architecture/02-second-control/run.py) · [Receiver](https://github.com/Munsik/engineering-notes/blob/a9594f0de5adac56e8ca4e6be4a29e6ea0f89925/labs/security/architecture/02-second-control/receiver.py) · [Run 1 receipts](https://github.com/Munsik/engineering-notes/blob/a9594f0de5adac56e8ca4e6be4a29e6ea0f89925/labs/security/architecture/02-second-control/run1/receipts.jsonl) · [Run 2 receipts](https://github.com/Munsik/engineering-notes/blob/a9594f0de5adac56e8ca4e6be4a29e6ea0f89925/labs/security/architecture/02-second-control/run2/receipts.jsonl) · [Verification](https://github.com/Munsik/engineering-notes/blob/a9594f0de5adac56e8ca4e6be4a29e6ea0f89925/labs/security/architecture/02-second-control/verify.py)
