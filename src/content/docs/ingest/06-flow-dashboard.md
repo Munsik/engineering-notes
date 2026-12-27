@@ -241,7 +241,7 @@ A에 관측 시각 1초 전의 기록을 추가하자 두 번 모두 표가 다�
 
 ## dashboard를 코드로 관리하기
 
-[Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards)는 Stack 9.4에서 실험 단계였고 9.5에서 정식 출시되면서 호환성이 깨지는 변경이 있었습니다. Serverless에서도 정식 출시됐으며 2026년 7월 13일에 호환성이 바뀌었습니다. 이전 JSON은 검증 환경에서 대상 버전에 먼저 적용한 뒤 [패널과 참조 대상](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)을 비교하세요.
+[Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards)는 Stack 9.4에서 실험 단계였고 9.5에서 정식 출시되면서 breaking change가 있었습니다. Serverless에서도 정식 출시됐고, 2026년 7월 13일에 breaking change가 적용됐습니다. 이전 JSON은 검증 환경에서 대상 버전에 먼저 적용한 뒤 [패널과 참조 대상](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)을 비교하세요.
 
 이 글의 dashboard는 [`labs/ingest/flow-dashboard/dashboard.json`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/flow-dashboard)에 있습니다. lab(9.5.5)에서 아래 요청으로 만들었습니다. [같은 ID에 다시 `PUT`](https://www.elastic.co/docs/api/kibana/operation/operation-upsert-dashboard)하면 요청에 빠진 패널은 삭제됩니다. 일부만 고칠 때는 먼저 `GET /api/dashboards/{id}`로 현재 정의를 받아 수정한 뒤 전체를 보내세요.
 
