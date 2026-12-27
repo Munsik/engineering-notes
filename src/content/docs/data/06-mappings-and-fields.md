@@ -170,6 +170,8 @@ sidebar:
 
 5만 개에서는 첫 쓰기만 보면 두 번 모두 사전 정의가 빨랐습니다. 생성 시간까지 더하면 차이가 줄었습니다. 1,000개에서는 합계가 더 짧은 쪽이 회차마다 달랐습니다. 첫 로그를 받기 전에 index를 만들 수 있다면 첫 쓰기 시간을 비교하세요. 생성까지 기다려야 한다면 두 요청의 합을 비교하세요. 실제 rollover 시간과 노드 간 전파 비용은 측정하지 않았으므로 어느 쪽이 rollover를 더 빨리 마칠지는 알 수 없습니다.
 
+이후 [새 9.6.0 Basic 노드 두 곳](https://github.com/Munsik/engineering-notes/tree/5a7f6746e9617b5df5fe0d88c6a05fb583530360/labs/data/mappings-and-fields/confirm144)에서 실행 순서를 바꿔 가며 필드 수별로 노드당 여섯 쌍씩 비교했습니다. 5만 개에서는 첫 쓰기만 보면 사전 정의가 12쌍 모두 빨랐습니다. 생성 시간까지 더하면 첫 번째 노드에서 6쌍 모두, 두 번째 노드에서는 6쌍 중 3쌍만 빨랐습니다. 두 번째 노드에서는 동적 매핑이 150.46ms 빠른 경우도, 사전 정의가 689.95ms 빠른 경우도 있었습니다. 1,000개에서는 사전 정의가 12쌍 중 10쌍에서 전체 시간을 줄였습니다. 두 노드에서 반복 측정한 결과이므로 실제 서비스가 기다리는 구간을 정해 직접 비교하세요.
+
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/pilot-dataenv.json)
 
 ## 한도를 높인 뒤 기존 문서 찾기
