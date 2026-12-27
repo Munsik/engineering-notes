@@ -171,8 +171,8 @@
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
-| [한](../../src/content/docs/security/assurance/01-enforcement-proof.md) · [영](../../src/content/docs/en/security/assurance/01-enforcement-proof.md) | 차단 실적을 보고하기 전에 거절된 주문이 실제로 저장됐는지 확인하세요. | Before counting a block, check whether the denied order was saved. |
-| [한](../../src/content/docs/security/assurance/02-log-receipts.md) · [영](../../src/content/docs/en/security/assurance/02-log-receipts.md) | 지금 검색되는 이벤트가 룰 실행 시점에도 보였는지 확인하려면 당시의 조회 기록이 필요합니다. | A search today cannot establish what the rule could see when it ran. Check the earlier query records. |
+| [한](../../src/content/docs/security/assurance/01-enforcement-proof.md) · [영](../../src/content/docs/en/security/assurance/01-enforcement-proof.md) | 거절 응답이 나갔어도 원장에 주문이 남았다면 차단에 실패한 것입니다. 후속 처리를 멈추고 주문 정정을 요청하세요. | A rejected order may still need correction. If the ledger shows the order was saved, the block failed. Stop further processing and request a correction. |
+| [한](../../src/content/docs/security/assurance/02-log-receipts.md) · [영](../../src/content/docs/en/security/assurance/02-log-receipts.md) | 지금 검색된다는 사실만으로는 룰 실행 당시에도 보였는지 알 수 없습니다. 그때의 조회 기록을 확인하세요. | Finding an event now does not prove the rule could see it when it ran. Check the query records from that run. |
 | [한](../../src/content/docs/security/assurance/03-denominator.md) · [영](../../src/content/docs/en/security/assurance/03-denominator.md) | 탐지율을 보고할 때는 결과를 모르는 시험도 함께 보여 주세요. | Report unresolved tests alongside the detection rate. |
 | [한](../../src/content/docs/security/assurance/04-joint-misses.md) · [영](../../src/content/docs/en/security/assurance/04-joint-misses.md) | 양쪽 경보를 모두 요구했더니 한쪽에서만 잡은 실제 위반 두 건이 조사에서 빠졌습니다. | Requiring both alerts excluded two real violations caught by only one system in this exercise. |
 | [한](../../src/content/docs/security/assurance/05-exception-expiry.md) · [영](../../src/content/docs/en/security/assurance/05-exception-expiry.md) | 예외 기한이 남아 있어도 약속한 대조 작업을 건너뛰었다면 오늘 반출은 기본 승인 절차로 돌리세요. | Return today’s exports to standard approval if the promised reconciliation was skipped, even while the exception is current. |

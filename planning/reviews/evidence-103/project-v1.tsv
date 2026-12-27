@@ -43,3 +43,5 @@ search/03-esql.md	7b51906f52bf170e23b228a85a68ac72c81d5e3ede3f1defdbbfc7c9503e39
 ml/anomaly-detection/07-scenarios.md	6e9e46417b678424b435fd6b63bafe5c446244ee7825715b4de2c5f1a8210584	42f44e7aa5b802c1b5ea741b0aa06c1335fd6dab39c274df2d1dd221d120f639	batch-cases07-review.md	E	E	E	E	P	E	P	E	E	E	E
 ml/anomaly-detection/08-hands-on-lab.md	bd7207b7eedff43174d730a19439ca5aae54e807304b8269838c6ceee1f44825	ec3bd2f86ca606b8cda54cc11f8ab5d9f772b4d3736047bba3598ceb7d55e170	batch65-review.md	E	E	E	E	P	E	P	E	P	E	E
 search/06-retrieval-layer.md	7dbb942fd6dc819dcb014c12b55538ee2a390a68e9623f15f7909c61f7c4efbe	30d74d5c380135f2d5f7d22b132de25e41549671fb84380bc1d9aed4ced54fca	batch65-review.md	E	E	E	P	P	E	P	E	P	E	E
+security/assurance/01-enforcement-proof.md	64c4864f62a7b33be3329d578d84c0e8bb254f64f60d0722667b065c62d2221c	3695cb12533bb690eb224c36127b1b58835e5e3f8a3f651cdd0ababb6d876451	batch145-review.md	E	E	E	E	E	E	E	E	E	E	E
+security/assurance/02-log-receipts.md	febd1410ba7734210294a28385c790c49e28c33e01c7584c6d6691b64d5c9685	d649839c062f2b2ba702aa18b620cddc575370d1474b3944e4e37e7774279916	batch145-review.md	E	E	E	E	E	E	E	E	E	E	E

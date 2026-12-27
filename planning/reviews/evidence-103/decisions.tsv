@@ -696,3 +696,5 @@ change/06-dashboards-as-code.md	C26	E	batch143-review.md · 제목과 운영 주
 ml/anomaly-detection/05-noise-and-exceptions.md	C26	P	batch143-review.md · 영어 설명형의 근거는 주문 장애가 빠진 사례이나 결론은 N이다. 다른 형식의 일치로 상쇄하지 않는다.
 change/11-upgrade-95-96.md	C12	E	batch144-review.md · 기존 경로를 보존한 독립 업그레이드 두 건의 전후 원문, 관리 주체·조회용 인덱스·저장된 정의와 벡터 형식의 복구를 대조했다.
 data/06-mappings-and-fields.md	C13	E	batch144-review.md · 새 9.5.5 환경과 12,000개 항목 상태, 마지막 ID와 무시된 키, 매퍼별 구성 및 9.6.0 두 노드의 실측을 보관했다. 이전 집계는 분리했다.
+security/assurance/01-enforcement-proof.md	C25,C26,C29,C33,C39,C40,C41	E	batch145-review.md · 거절 뒤 저장된 주문의 후속 처리 중지와 정정, 승인 한도 재검산, 한영 설명과 표·예측·결과 링크 대조. 영문 중간 서술 오류와 한국어 제한 단답 불일치도 보존.
+security/assurance/02-log-receipts.md	C25,C26,C29,C33,C39,C40,C41	E	batch145-review.md · 접수·저장·시각과 당시 조회 기록을 분리했다. 추가 실습의 D·G·F를 도식에 대응시켰다. 한국어 제한 단답 불일치와 한영 설명형 결과를 함께 기록.
