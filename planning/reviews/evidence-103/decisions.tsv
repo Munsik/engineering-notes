@@ -688,3 +688,5 @@ change/11-upgrade-95-96.md	C12	P	batch139-review.md · 9.6.0 쪽 동작은 새 �
 ml/anomaly-detection/09-manufacturing-aiops.md	C13	E	batch140-review.md · ECH 응답은 filter_path로 축약한 원본이 남아 있고 환경과 실행 완료는 README 기록임을 본문에 밝혔다. 같은 요청을 독립 로컬 9.6.0 두 곳에서 응답 원문·환경과 함께 다시 남겼고 인용한 오프라인 검사 7개를 두 번씩 재확인했다.
 ml/anomaly-detection/09-manufacturing-aiops.md	C12	P	batch140-review.md · ML 부분은 독립 로컬 두 환경에서 반복했지만 요점이 기대는 workflow 승인 분기와 AI 단계는 ECH 배포 한 곳의 관측이고 유료 추론 커넥터라 로컬에서 반복하지 않았다.
 search/03-esql.md	C12,C13	P	batch140-review.md · 12월 14일 콘솔은 독립 로컬 9.6.0 두 곳에서 두 번씩 반복해 원본을 남겼지만 실험 A–G는 9.5.7 요약값, H는 ECH 9.5.5 단일 기록이고 로컬에 9.5.x 이미지가 없다.
+search/05-synonyms.md	C12,C13	E	batch141-review.md · 실험 A–H를 바꾸지 않은 코드로 독립 로컬 9.6.0 두 곳에서 다시 실행해 응답 원문·환경·코드 해시를 남겼고 사전 등록한 판정 필드가 두 곳 모두 원래 결과와 같았다. 9.5.7·ECH 값은 한 번 실행한 요약으로 표시했고 콘솔 응답 미보존, 노드 하나의 두 회차를 본문에 밝혔다.
+ml/anomaly-detection/11-many-jobs.md	C12,C13	P	batch141-review.md · 9.6.0 로컬 두 환경에서 설정 범위·개수 한도·분할 비교를 원문과 함께 반복했지만 600개 할당, 재오픈, 자동 확장, upgrade mode 수치는 ECH 9.5.5 손 요약 한 번뿐이다.
