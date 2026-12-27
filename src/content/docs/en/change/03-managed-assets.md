@@ -1,7 +1,7 @@
 ---
 title: "Preserving custom settings across Elastic integration upgrades"
 description: "After an integration upgrade, check that events still reach your custom pipeline. Verify settings on the new write index separately."
-translatedFrom: b698264c983028bbf30264c8239cbf1ec492f2fe
+translatedFrom: 146c0718e3d3ab522f1daac8acd74b51eb70fd01
 sidebar:
   label: 03. Managed assets
   order: 3
@@ -119,8 +119,8 @@ If the entry pipeline skipped the call, verify which hook the package supports a
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Keep transformations in a supported customization hook and verify that events still reach it after an upgrade.**
+**If required masking disappears after an upgrade, pause the rollout and first check whether the entry pipeline calls `@custom`.**
 
-If required masking is missing, pause the rollout. Before recreating the pipeline or waiting for rollover, replay the same synthetic event from the entry point. Check the call to `@custom` and the processors that follow it. Resume only after confirming that the stored test document also masks the value.
+Keep persistent transformations in a supported customization hook. Send the same synthetic event through the entry pipeline. Check the call condition and the output of later processors. The original value can still be exposed even if you can retrieve the pipeline or see a test marker. Resume only after confirming that the value is masked in the target field and in any copies of the original message in the stored test document.
 
 </aside>

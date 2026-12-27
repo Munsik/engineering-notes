@@ -1,7 +1,7 @@
 ---
 title: "Elastic Stack change checks and rollback criteria"
 description: "A template change leaves existing mappings in place. Decide who will check the first order and error rate on the next write index, and when recovery must begin."
-translatedFrom: b698264c983028bbf30264c8239cbf1ec492f2fe
+translatedFrom: 146c0718e3d3ab522f1daac8acd74b51eb70fd01
 sidebar:
   label: 02. Change procedure
   order: 2
@@ -125,9 +125,9 @@ The following are example rollout criteria. The trials above did not measure pro
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Hold the rollout even if writes to the old index still succeed after the template change.**
+**Do not expand the rollout just because a template change produced no errors.** Writes to the old index leave the new mapping untested.
 
-In a test environment, send the same input before and after rollover. The on-call engineer should check that the new write index has the mapping specified by the [index template](https://www.elastic.co/docs/manage-data/data-store/templates) and that the first order landed there. Proceed only if the new generation’s ingestion error rate is within the normal range. Hold the rollout if there were no writes to assess or any outcome is unknown.
+Send the same input before and after rollover in a test environment. The on-call engineer should compare the new write index mapping with the [index template](https://www.elastic.co/docs/manage-data/data-store/templates). Expansion requires the first order to land there and the ingestion error rate to stay within its normal range. Keep the rollout on hold if there were no attempts or responses are missing. Investigate any rejection immediately. If rejections persist, stop the rollout and start recovery by the agreed deadline.
 
 </aside>
 
