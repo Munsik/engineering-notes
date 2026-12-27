@@ -14,7 +14,8 @@ sidebar:
 
 :::note[기준]
 - 2026년 12월 14일 로컬 self-managed 단일 노드에서 확인했습니다. Elasticsearch 9.5.7을 띄워 테스트 객체를 만들고, 노드를 멈춘 뒤 같은 data path로 9.6.0을 띄웠습니다. 첫 회차는 요청을 손으로 보냈고, 재실행은 같은 요청을 스크립트로 묶어 새 data path에서 처음부터 돌렸습니다. 실험 README에 따르면 security와 ML은 껐습니다. 결과 파일에는 이 설정의 응답이 없습니다. 합성 데이터를 사용했습니다. 인덱스를 삭제하는 실습 셸 스크립트는 격리 환경에서만 실행하세요.
-- 2026-12-27에는 9.6.0 새 노드 두 곳에서 같은 테스트 객체를 업그레이드 없이 처음 만들어 9.6.0 쪽 동작을 반복했습니다([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/b554be86a65bf68947fc5f0498af72d71897d0c4/labs/change/upgrade-95-96/rerun-local)). 로컬에 9.5.x 이미지가 없어 업그레이드 경로는 반복하지 않았습니다.
+- 2026-12-27에는 9.6.0 새 노드 두 곳에서 같은 테스트 객체를 업그레이드 없이 처음 만들어 9.6.0 쪽 동작을 반복했습니다([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/b554be86a65bf68947fc5f0498af72d71897d0c4/labs/change/upgrade-95-96/rerun-local)).
+- 같은 날 빈 볼륨 두 개를 따로 준비해 [9.5.7에서 9.6.0으로 두 번 업그레이드](https://github.com/Munsik/engineering-notes/tree/61fa8afa2262ed0c8e54002b5fb1f0486da039c0/labs/change/upgrade-95-96/confirm144)했습니다. 각 회차에서 재시작 전후의 클러스터 ID가 같았고, 두 회차의 ID는 달랐습니다. 두 버전 모두 활성 Basic, CPU 1개, JVM 힙 1 GiB였고 보안과 ML은 껐습니다. 아래에서 ‘첫 회차’와 ‘재실행’은 12월 14일 기록을 가리킵니다.
 - rolling upgrade, 여러 노드, Kibana와 integration이 있는 클러스터는 재현하지 않았습니다. Elastic Cloud Hosted(ECH) 9.6.0에서 `metrics` 정책을 쓰는 TSDS를 새로 만들어 확인한 요청과 결과 요약은 [`metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/change/metrics-lifecycle-96.console)에 있습니다. 결과는 요청 위 주석으로만 남아 있고 원본 응답은 없습니다.
 - [9.6.0의 변경 목록](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes)과 기존 두 회차의 기록을 2026년 12월 25일에 대조했습니다. 9.6.0은 시험한 버전입니다. 실제 배포할 패치 버전의 알려진 문제도 확인하세요.
 - 원래 업그레이드 기록에는 구독 등급이 없습니다. 아래의 별도 벡터 시험에서는 Basic을 확인했습니다. 대상 환경의 [자체 관리형](https://www.elastic.co/subscriptions) 또는 [Hosted](https://www.elastic.co/subscriptions/cloud) 구독과 배포 계정의 API 권한을 각각 확인하세요.
@@ -49,6 +50,8 @@ sidebar:
 2026-12-27 9.6.0 새 노드 두 곳에서 `include_defaults`로 조회한 값도 위 표와 같았습니다.
 
 9.5.7 첫 회차에서 `data_streams.lifecycle.minimum.enabled`를 미리 끄려 하자 HTTP 400과 `not recognized`가 돌아왔습니다. 재실행에서는 이 요청을 보내지 않았습니다.
+
+[12월 27일에 반복한 두 업그레이드](https://github.com/Munsik/engineering-notes/tree/61fa8afa2262ed0c8e54002b5fb1f0486da039c0/labs/change/upgrade-95-96/confirm144)에서도 여섯 항목은 모두 비어 있었고 9.5.7은 이 설정을 거부했습니다. 두 번 모두 `notes-tsds-preferfalse`의 기존 인덱스를 그대로 유지하자 관리 주체가 ILM에서 데이터 스트림 수명주기로 바뀌었습니다. 9.6.0에서 최소 수명주기를 끄면 ILM으로 돌아갔고 설정을 지우면 다시 데이터 스트림 수명주기가 적용됐습니다. 기본 metrics 스트림은 1세대가 ILM에 남았고 rollover 뒤 2세대부터 데이터 스트림 수명주기를 사용했습니다.
 
 ## 업그레이드 전에 대상 찾기
 
@@ -95,7 +98,7 @@ version 9.5.7
 
 ## TSDS의 lifecycle
 
-시계열 데이터 스트림(TSDS) 세 개와 일반 스트림 하나를 같은 데이터 경로에서 업그레이드했습니다. `notes-tsds-preferfalse`만 두 버전에서 따로 만들어 비교했습니다. 9.5.7에서는 첫 회차에 한 번 만들었고, 9.6.0 열은 두 회차 모두 9.6.0에서 새로 만든 스트림의 결과입니다.
+12월 14일에는 시계열 데이터 스트림(TSDS) 세 개와 일반 스트림 하나를 같은 데이터 경로에서 업그레이드했습니다. `notes-tsds-preferfalse`만 두 버전에서 따로 만들어 비교했습니다. 9.5.7에서는 첫 회차에 한 번 만들었고, 9.6.0 열은 두 회차 모두 9.6.0에서 새로 만든 스트림의 결과입니다.
 
 | data stream | 정의 | 9.5.7 | 9.6.0 첫 확인 | 9.6.0 rollover 뒤 |
 | --- | --- | --- | --- | --- |
@@ -144,6 +147,7 @@ ES|QL `LOOKUP JOIN`에서 오른쪽에 두는 인덱스는 `index.mode: lookup`�
 - 첫 회차 실행 기록에서 07:31:31을 보면 `notes-plain-ttl`은 이미 사라졌고 `notes-lookup2`는 남아 있었습니다.
 - 재실행 때는 두 인덱스 모두 조회 시점에 남아 있었습니다. 삭제 완료를 다시 확인한 기록은 없습니다.
 - 2026-12-27 9.6.0 새 노드 두 곳에서는 정책을 붙인 조회용 인덱스 생성이 승인됐습니다. `unmanaged_reason`과 두 400 응답이 위와 같았고, 13분 30초 뒤 두 번 모두 `notes-plain-ttl`만 사라졌습니다.
+- [12월 27일의 업그레이드 두 번](https://github.com/Munsik/engineering-notes/tree/61fa8afa2262ed0c8e54002b5fb1f0486da039c0/labs/change/upgrade-95-96/confirm144)에서는 9.5.7에서 첫 조회용 인덱스가 404를 반환할 때까지 기다린 뒤 노드를 멈췄습니다. 나머지 두 인덱스에는 12분 정책을 적용했습니다. 설정을 마친 뒤 재시작 시간을 포함해 일반 인덱스의 마지막 200은 각각 732초와 734초, 첫 404는 742초와 744초에 확인했습니다. 조회용 인덱스는 매번 200이었습니다. 조회 간격이 있어 정확한 삭제 시각은 알 수 없습니다.
 
 삭제가 필요하면 별도 정리 절차와 담당자를 정하고, 참조하는 조인과 보관 요건을 확인하세요. `move` 승인 응답만으로는 삭제 완료를 확인할 수 없습니다.
 
@@ -185,7 +189,9 @@ could not create pipeline [notes-new] because the maximum number of pipelines [2
 | 9.6.0 | `[1.0, 2.0, 3.0]` | `[1.0, 2.0, 3.0]` |
 | 9.6.0, `{"field": "v", "format": "binary"}` | `["P4AAAEAAAABAQAAA"]` | `["P4AAAEAAAABAQAAA"]` |
 
-표의 `format: binary` 행과 `_source`는 재실행에서만 조회했습니다. 9.6.0 재실행의 `_source`에는 두 입력 형식이 그대로 남았습니다. 2026-12-27 9.6.0 새 노드 두 곳에서 처음 만든 인덱스도 표의 9.6.0 두 행과 같았습니다. 문자열을 디코딩하는 클라이언트는 `fields`에 `format: binary`를 지정하거나 숫자 배열을 처리하도록 바꾸고 두 문서로 시험하세요. 새 인덱스의 [기본 설정](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector)인 `exclude_source_vectors: true`는 이 비교에서 시험하지 않았습니다.
+12월 14일에는 표의 `format: binary` 행과 `_source`를 재실행에서만 조회했습니다. 9.6.0 재실행의 `_source`에는 두 입력 형식이 그대로 남았습니다. 2026-12-27 9.6.0 새 노드 두 곳에서 처음 만든 인덱스도 표의 9.6.0 두 행과 같았습니다. 문자열을 디코딩하는 클라이언트는 `fields`에 `format: binary`를 지정하거나 숫자 배열을 처리하도록 바꾸고 두 문서로 시험하세요. 새 인덱스의 [기본 설정](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector)인 `exclude_source_vectors: true`는 이 비교에서 시험하지 않았습니다.
+
+[12월 27일의 두 업그레이드](https://github.com/Munsik/engineering-notes/tree/61fa8afa2262ed0c8e54002b5fb1f0486da039c0/labs/change/upgrade-95-96/confirm144) 모두 표의 세 행과 일치했고 원문 형식도 유지됐습니다. 같은 두 환경에서 큰 파이프라인을 기존 이름과 새 이름으로 PUT하자 모두 400이었습니다. 파이프라인은 각각 총 23개였고 설명이 있는 정의는 18개였습니다. 기존 파이프라인의 시뮬레이션에 성공해도 재배포는 실패할 수 있으므로 PUT 응답까지 남기세요.
 
 같은 두 입력을 [별도 시험](https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/editorial-103/vector-and-exclusions)에서 새 9.6.0 노드에 넣었습니다. 자체 관리형 Basic에서 Base64 문자열만 처리하는 코드는 기본 형식으로 두 건 모두 읽지 못했습니다. `binary`를 지정하면 두 건 모두 원래 좌표 (1, 2, 3)으로 복원했고, 설정을 요청에서 빼면 다시 두 건 모두 읽지 못했습니다. 두 회차의 결과가 같았습니다. 이 클라이언트라면 응답 형식을 맞출 때까지 [전환을 미루세요](#key-takeaway).
 
