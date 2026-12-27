@@ -1,7 +1,7 @@
 ---
 title: "When does a security exception become a risk?"
 description: "Identify when an exception must stop before expiry and what a renewal requires."
-translatedFrom: ddf06fe8780627ea0daecc8193f7d9a1bed947f4
+translatedFrom: e8727e1f38c448b7d31812168e5bafdca9e44c08
 head:
   - tag: script
     attrs:
@@ -74,11 +74,11 @@ Both E and F have five days left on a third renewal. Only F qualifies because on
 <aside id="key-takeaway" data-next="Match yesterday’s transactions to the reconciliation record and check the review behind any renewal." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If the required reconciliation was skipped, restore standard approval. The exception cannot cover tonight’s export even if it has days left.**
+**Restore standard approval for export C. The owner skipped the required ledger reconciliation, so C cannot use the exception today even with three days left.**
 
-First, the export owner should match the previous day’s transactions to the reconciliation log. In the exercise, A, B and C were all in scope with three days left.
+First, the export owner should match the previous day’s transactions to the reconciliation log. In the exercise, A, B and C are all in scope and have the same time left. What matters here is whether the owner completed the next-day check.
 
-A has a record of the check and qualifies for the exception. B has no record. Put B on hold and verify the dates and scope again after recovering the evidence. In C the owner skipped reconciliation. Use standard approval for C and investigate exports during the gap and their impact.
+A has a record of the check and qualifies for the exception. B has no record, so the check is unconfirmed. Put B on hold and verify the dates and scope again after recovering the evidence. For C, investigate the exports during the gap and their impact.
 
 Record the actual completion time of any late check. For a renewal, also verify that someone reviewed the reason for the extension.
 
