@@ -77,6 +77,13 @@ async function read(browser, lang, width) {
     for (const mode of ['click', 'direct', 'leave']) {
       assert.ok(await lateDiagrams(browser, origin, 'en', 1280, mode), 'Late diagram navigation: ' + mode);
     }
+    // The old URL lands on a span above the heading, not on the heading itself.
+    for (const lang of ['ko', 'en']) for (const width of [320, 1280]) {
+      for (const mode of ['direct', 'leave']) {
+        assert.ok(await lateDiagrams(browser, origin, lang, width, mode, true),
+          'Legacy section link: ' + lang + ' ' + width + ' ' + mode);
+      }
+    }
   } finally {
     await browser.close();
   }

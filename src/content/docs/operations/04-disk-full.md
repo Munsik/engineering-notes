@@ -35,17 +35,22 @@ sidebar:
 
 비율 기준에서 필요한 여유 공간은 비율로 계산한 값과 상한(max headroom) 중 작은 쪽입니다. [기본 상한](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings)은 해당 임계값을 직접 지정하지 않았을 때만 적용됩니다. 전용 frozen 노드의 flood-stage 상한 기본값은 20GB입니다.
 
-예를 들어 일반 데이터 노드의 디스크가 10TB라면 5%는 약 500GB입니다. 기본 설정에서는 상한이 100GB라서 사용률이 약 99%를 넘어야 차단됩니다. 반대로 flood-stage를 `95%`로 직접 지정하고 상한을 생략하면 약 500GB를 남겨야 합니다. [클러스터 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings)에서 직접 지정한 값과 기본값을 함께 확인하세요. 바이트로 정한 임계값은 남은 공간을 뜻합니다.
+예를 들어 일반 데이터 노드의 디스크가 10TB라면 5%는 약 500GB입니다. 기본 설정에서는 상한이 100GB라서 사용률이 약 99%를 넘어야 차단됩니다. 세 임계값을 각각 `85%`, `90%`, `95%`로 직접 지정하고 상한을 생략하면 약 500GB를 남겨야 합니다. [클러스터 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings)에서 직접 지정한 값과 기본값을 함께 확인하세요. 비율은 사용량, 바이트는 남은 공간을 뜻합니다. low, high, flood-stage에 두 방식을 섞어 쓸 수 없습니다.
 
 ## read-only 풀기
+
+먼저 실패한 항목의 오류에 `cluster_block_exception`과 flood-stage 사유가 함께 있는지 확인하세요. 429만으로는 디스크 차단을 판별할 수 없습니다. 비율 기준이면 사용률이 실제 high 기준보다 낮아야 하고, 바이트 기준이면 여유 공간이 지정한 값보다 많아야 합니다.
 
 ```mermaid
 flowchart TD
     A["오류에서 flood-stage 확인"] --> B["해당 인덱스의 샤드와 노드별 여유 공간 확인"]
     B --> C["공간 확보 후 샤드 이동 점검"]
-    C --> D{"관련 노드 모두<br/>실제 high 기준 아래인가?"}
-    D -- 예 --> E["차단 설정 확인 후 쓰기 시험"]
-    D -- 아니오 --> C
+    C --> D{"해당 노드 모두 high 기준을<br/>충족할 만큼 공간이 있나?"}
+    D -- 아니오 --> F["이동 제약과 증설 필요성 확인"]
+    D -- 미확인 --> G["최신 통계와 설정 다시 확인"]
+    D -- 예 --> E{"차단 설정이 사라졌나?"}
+    E -- 아니오 또는 미확인 --> G
+    E -- 예 --> H["실패했던 경로에서 승인된 쓰기 시험"]
 ```
 
 ```console
@@ -58,7 +63,7 @@ GET water/_settings?flat_settings=true
 GET _cat/recovery?v&active_only=true
 ```
 
-[샤드 목록](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-shards)에서 찾은 노드를 [디스크 사용량](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-allocation)과 대조합니다. [인덱스 크기](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-indices)는 삭제 후보를 찾는 데 쓰고, [디스크 상태 보고서](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report)로 영향 범위를 봅니다. [진행 중인 복구](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-recovery)가 없는데도 샤드가 남으면 [할당 설명 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain)에 해당 인덱스와 샤드 번호, 기본 샤드 여부를 지정해 이동을 막은 조건을 확인하세요.
+[샤드 목록](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-shards)에서 찾은 노드를 [디스크 사용량](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-allocation)과 대조합니다. [인덱스 크기](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-indices)는 삭제 후보를 찾는 데 쓰고, [디스크 상태 보고서](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report)로 영향 범위를 봅니다. [진행 중인 복구](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-recovery)가 없는데도 샤드가 남으면 [할당 설명 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain)에 해당 인덱스와 샤드 번호, 기본 샤드 여부를 지정해 이동을 막은 조건을 확인하세요. 여러 복제본 중 하나를 조사한다면 `current_node`로 해당 노드를 지정하세요.
 
 | 선택지 | 먼저 확인할 사항 |
 | --- | --- |
@@ -66,7 +71,9 @@ GET _cat/recovery?v&active_only=true
 | [보관 기한이 지난 인덱스 삭제](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-delete) | 삭제 승인과 복구 요건을 확인합니다. 데이터 스트림의 현재 쓰기 인덱스는 먼저 롤오버해 쓰기 대상을 바꿔야 합니다. |
 | [복제본 임시 축소](https://www.elastic.co/docs/troubleshoot/elasticsearch/decrease-disk-usage-data-node) | 해당 노드에 줄일 복제본이 있는지 봅니다. 이미 미할당인 복제본을 줄여도 공간은 늘지 않습니다. [복제본이 0개](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules)면 유일한 사본을 잃을 수 있습니다. |
 
-[임계값 임시 상향](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors)으로 디스크 용량이 늘지는 않습니다. 임시 변경 전에 복제본 수와 임계값, 상한을 기록하고 증설 후 원래 값으로 복원하세요. 해당 인덱스의 샤드가 있는 모든 노드에서 사용률이 실제 high 기준 아래로 내려가면 차단이 자동으로 풀립니다. [인덱스 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-settings)에서 `index.blocks.read_only_allow_delete`가 사라졌는지 확인한 뒤 허용된 시험 문서로 쓰기를 확인하세요. 전용 [마스터 노드](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-master-node-out-of-disk)와 [다른 역할의 노드](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-other-node-out-of-disk)는 각각의 공간 확보 절차를 따르세요.
+[임계값 임시 상향](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors)으로 디스크 용량이 늘지는 않습니다. 임시 변경 전에 복제본 수와 임계값, 상한을 기록하고 증설 후 원래 값으로 복원하세요. 해당 인덱스의 샤드가 있는 모든 노드에서 high 기준에서 요구하는 양보다 여유 공간이 많아지면 차단이 자동으로 풀립니다. [인덱스 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-settings)에서 `index.blocks.read_only_allow_delete`가 사라졌는지 확인한 뒤 허용된 시험 문서로 쓰기를 확인하세요. 전용 [마스터 노드](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-master-node-out-of-disk)와 [다른 역할의 노드](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-other-node-out-of-disk)는 각각의 공간 확보 절차를 따르세요.
+
+롤오버로 쓰기 대상이 바뀌었다면 새 인덱스에 기록한 결과와 이전 인덱스의 차단 해제 여부를 따로 확인하세요. 밀린 요청을 재개하기 전에 벌크 응답의 항목별 오류와 이미 처리한 문서 ID를 대조하세요.
 
 ## 디스크가 이유 없이 늘 때
 
@@ -139,7 +146,9 @@ GET _cat/recovery?v&active_only=true
 
 단일 노드 실험에서는 시험 파일을 지운 직후에도 두 번 모두 쓰기가 429로 실패했습니다. 차단 설정이 사라진 것을 확인한 뒤 같은 문서를 쓰자 두 번 모두 200이었습니다.
 
-먼저 해당 인덱스의 샤드가 있는 모든 노드에서 여유 공간과 샤드 이동을 확인하세요. 같은 티어에 받을 곳이 없으면 샤드가 이동하지 못할 수 있습니다. 관련 노드 모두에서 사용률이 실제 high 기준 아래로 내려가면 차단 설정이 사라졌는지 확인하고, 그다음 허용된 시험 문서로 쓰기를 확인하세요. 또 실패하면 오류 유형부터 대조하세요. 다른 오류라면 이 절차를 멈추고 새 원인을 조사하세요.
+해당 인덱스의 샤드가 있는 모든 노드에서 여유 공간과 샤드 이동을 확인하세요. 한 곳이라도 high 기준에 필요한 공간이 부족하면 같은 티어에서 샤드를 받을 노드를 찾거나 용량을 늘리세요.
+
+공간이 충분해도 차단 설정이 남아 있으면 최신 통계와 설정을 다시 확인하세요. 차단이 풀리면 실패했던 경로에서 승인된 시험 문서를 써 보세요. 오류가 달라졌다면 이 절차를 멈추고 새 원인을 조사하세요.
 
 </aside>
 

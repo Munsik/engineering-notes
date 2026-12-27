@@ -11,7 +11,12 @@ function alignAfterDiagrams(hash: string) {
     return; // Malformed percent escape in an incoming URL.
   }
   const target = document.getElementById(id);
-  if (!target || (!fragments.has(hash) && !target.matches('main .sl-markdown-content :is(h2,h3,h4,h5,h6)'))) return;
+  if (!target) return;
+  // Old section URLs point to an empty span in its own paragraph. These
+  // aliases move with the heading when a diagram above finishes loading.
+  const alias = target.matches('main .sl-markdown-content p > span[id]:only-child:empty')
+    && !target.parentElement?.textContent?.trim();
+  if (!fragments.has(hash) && !alias && !target.matches('main .sl-markdown-content :is(h2,h3,h4,h5,h6)')) return;
   const pending = Array.from(document.querySelectorAll('main pre.mermaid:not([data-processed])'))
     .filter(node => node.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
   if (!pending.length) return;
