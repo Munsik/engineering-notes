@@ -1,7 +1,7 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: d584472a03e6bb735a4f54263c3567bc41a9c2c9
+translatedFrom: e32ec88236295056a9981193d88172fc49b40b0b
 sidebar:
   label: 03. ES|QL
   order: 3
@@ -15,7 +15,7 @@ Equal counts can hide different matches. The revised comparisons account for emp
 
 :::note[Scope]
 - The examples target Elasticsearch and Kibana 9.5.x on self-managed deployments and Elastic Cloud Hosted (ECH). Measurements on 9.6.0 are labeled separately. Stack feature status and limitations were checked against the documentation on December 21, 2026. The checks on document identity across indices and routing were updated on December 23, 2026.
-- [Experiments A–G](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql) ran on one local 9.5.7 node (Basic, 1 vCPU, 1 GB JVM heap, security disabled). Each pair of times shows the median for each round. The [script](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/run.py) uses two warmups and ten timed requests per round for A, B and D, two and 15 for C, three and 15 for E, and one and eight for G. The [timer](https://github.com/Munsik/engineering-notes/blob/main/labs/search/common.py) falls back to round-trip time if an ES|QL response lacks `took`. The archived summaries omit individual timings and any use of that fallback.
+- [Experiments A–G](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql) ran on one local 9.5.7 node (Basic, 1 vCPU, 1 GB JVM heap, security disabled). Each pair of times shows the median of each of two back-to-back rounds on the same node. The [script](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/run.py) uses two warmups and ten timed requests per round for A, B and D, two and 15 for C, three and 15 for E, and one and eight for G. The [timer](https://github.com/Munsik/engineering-notes/blob/main/labs/search/common.py) falls back to round-trip time if an ES|QL response lacks `took`. The archived summaries omit individual timings and any use of that fallback, so treat them as historical summaries. C, D, E and G filtered on `NOW() - 4 hours`, so the exact window was not recorded.
 - Data: 1 million synthetic log documents (`lab-logs`, explicit mapping, `message` as `match_only_text`) and 300,000 documents (`lab-map-dynamic`, default dynamic mapping, `message` as `text`). The generator is [`labs/_datagen/loggen.py`](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen).
 - [Experiment H](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_h.json) records behavior on ECH 9.5.5. The [Dev Tools examples](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql.console) differ in some time windows, row limits and sample owners. Run create and delete requests only in an isolated environment with unused names.
 - The 9.6 behavior of runtime search was rechecked on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The table uses the December 18 rerun. Options and analyzers were checked separately with a single document.
@@ -99,7 +99,7 @@ FROM lab-logs METADATA _score
 ### Put search functions early
 
 For an indexed field, put the search in a `WHERE` near `FROM`. The [position restrictions](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-position) depend on which commands come between them.
-In experiment F on 9.5.7, `MATCH(message, "pool")` searched the original `message` field after `EVAL x = 1` and found 100,110 documents. The search failed after grouping by `message` with `STATS`. Experiment H on ECH 9.5.5 recorded errors after both `STATS` and `LIMIT`.
+In a single run of experiment F on 9.5.7, `MATCH(message, "pool")` searched the original `message` field after `EVAL x = 1` and found 100,110 documents. The search failed after grouping by `message` with `STATS`. A single run of experiment H on ECH 9.5.5 recorded errors after both `STATS` and `LIMIT`.
 
 Runtime search, which uses `MATCH` on values that are not indexed (columns computed with `EVAL`, `STATS` results), is preview in 9.5 and GA in 9.6 ([Runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)). When you use it, check the column type first. String functions such as `CONCAT` return `keyword`, so `MATCH` on that column only matches when the whole value is equal. To search for a single word, convert the column to `text` with `TO_TEXT`.
 
@@ -167,7 +167,7 @@ In 9.6, `MATCH_PHRASE` and `MATCH` can search computed columns. On a `text` expr
 
 With `METADATA _score`, runtime `MATCH` on a `text` expression adds `boost` (default 1.0) for each matching query term, including repetitions. `MATCH_PHRASE` adds the boost once per matching row. After `FORK` or a `FROM` with subqueries, a runtime search only filters rows unless it can run inside the branches.
 
-The December 14 ECH 9.6.0 test used one document. The results below come from request comments. Raw responses and repeat runs are unavailable. `message` (`text`) was `connection pool exhausted` and `svc` (`keyword`) was `a`. The requests are in [`labs/search/console/03-esql-runtime-search-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql-runtime-search-96.console).
+The December 14 ECH 9.6.0 test used one document. The results below come from request comments. Raw responses and repeat runs of the ECH test are unavailable. On 2026-12-27 we sent the same requests twice on each of two fresh local Elasticsearch 9.6.0 nodes, and all 17 results matched the comments, with every error returned as HTTP 400 ([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/6ae484a397009ebaa9c7ce9e75d103f4b0e76d14/labs/search/esql/rerun-local)). `message` (`text`) was `connection pool exhausted` and `svc` (`keyword`) was `a`. The requests are in [`labs/search/console/03-esql-runtime-search-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql-runtime-search-96.console).
 
 | Query | Result |
 | --- | --- |
@@ -180,7 +180,7 @@ The December 14 ECH 9.6.0 test used one document. The results below come from re
 
 On the computed `text` column, `MATCH_PHRASE` matched `pool exhausted` but missed the reversed phrase. `MATCH` found `pool missing` with the default OR and missed it with AND. A search for `pol` matched with `fuzziness: 1`. The score for `pool exhausted pool` was 3.0.
 
-The `english` analyzer example appended `Pools` to a message that already contained `pool`. This cannot isolate the effect of stemming. To test it, compare `english` and `standard` on `Pools` alone. The recorded request applying `TO_TEXT(message, {"analyzer":"english"})` directly to the original `text` field returned HTTP 400.
+The `english` analyzer example appended `Pools` to a message that already contained `pool`. This cannot isolate the effect of stemming. To test it, compare `english` and `standard` on `Pools` alone. The recorded request applying `TO_TEXT(message, {"analyzer":"english"})` directly to the original `text` field returned HTTP 400. On two local 9.6.0 nodes, `MATCH(s, "pool")` on values built with `TO_TEXT("Pools", {"analyzer":"english"})` and with `standard` returned 0 in both rounds for both analyzers. This result does not show that stemming caused the match. The values came from a constant, and we did not check whether a field-derived expression behaves the same.
 
 Grouping by the indexed `message` field keeps its identity. So does applying `TO_TEXT` to a field already mapped as `text`. Position restrictions still apply. To calculate a score in `EVAL`, see [SCORE()](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/score) (preview since 9.3).
 
@@ -294,7 +294,7 @@ Show total rows and rows with a code on the alert. If a service disappears from 
 
 ### Comparing the top ten groups with Query DSL
 
-[Experiment E](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_e.json) grouped ERROR events by host over four hours. Round medians were 3 / 4 ms for Query DSL `terms` and 20 / 18 ms for ES|QL `STATS`. Both rounds put `host-00171` first with 345 events. The archive keeps only first place. DSL used `gte` at the start of the window and ES|QL used `>`. The timings cannot establish a winner for equivalent work.
+[Experiment E](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_e.json) grouped ERROR events by host over the four hours before each request. Round medians were 3 / 4 ms for Query DSL `terms` and 20 / 18 ms for ES|QL `STATS`. Both rounds put `host-00171` first with 345 events. The archive keeps only first place. DSL used `gte` at the start of the window and ES|QL used `>`. The timings cannot establish a winner for equivalent work.
 
 For a repeat, fix both endpoints and their inclusivity. Align tie-breaking and compare all ten groups. [Terms counts](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation) can be approximate across shards. Only the DSL request set `request_cache=false`. Most queries using `now` cannot use the [request cache](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache).
 
