@@ -1,7 +1,7 @@
 ---
 title: "How Lucene segments change inside an Elasticsearch shard"
 description: "A document can become searchable before space from its previous version is reclaimed. Check refresh when GET and search disagree, and check merges and file references when storage stays high."
-translatedFrom: 6a285ac610f17c257d2da3beee534bf2ccdfa2ef
+translatedFrom: a93c95458f6380de0d16e68cd21365acc1913037
 sidebar:
   label: 01. Segment lifecycle
   order: 1
@@ -81,6 +81,8 @@ In 9.5.5, the writer [packs new segments by default](https://github.com/elastic/
 [Experiment A](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/data/segments-and-merge/lab.js) ran on November 25, 2026 on two Hosted 9.5.5 hot nodes with 8 GB of memory, 4 GB of heap and two vCPUs each. For each condition we sent one million synthetic logs generated with the same seed in batches of 2,000. Only the unset case waited 40 seconds before loading, so idle state also varied.
 
 The saved summaries for [run one](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/data/segments-and-merge/results/raw.json) and [run two](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/data/segments-and-merge/results/raw_run2.json) show the samples taken 15 seconds after loading, before manual refresh. One MB is one million bytes.
+
+We sent one million documents per condition, but the primary shard’s `docs.count` varied at the time of the sample. Before manual refresh it was 968,000 and 972,000 with the interval unset, and 741,901 and 744,000 at `-1`. Both runs at `1s` and `30s` already showed one million. After manual refresh, all four conditions showed one million in both runs. The earlier counts alone cannot establish data loss or support a comparison of storage cost per document.
 
 | Interval and run | Segments, searchable / committed | Primary store (MB) |
 | --- | ---: | ---: |
