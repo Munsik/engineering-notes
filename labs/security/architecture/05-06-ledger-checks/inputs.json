@@ -1,0 +1,26 @@
+{
+  "boundary": {"H": "1?0", "I": "1?1", "J": "10?"},
+  "payments": [
+    ["P1", null, [[10,"ask","11"], [12,"apply"], [13,"send"], [14,"retry"]]],
+    ["P2", null, [[10,"ask","11"], [11,"send"], [12,"apply"]]],
+    ["P3", null, [[1,"send"], [2,"ask","11"], [4,"apply"]]],
+    ["P4", "P3", [[10,"ask","01"], [12,"apply"], [13,"send"]]],
+    ["P5", "P3", [[10,"ask","10"], [12,"apply"], [13,"send"]]],
+    ["P6", null, [[10,"ask","1?"], [12,"apply"], [13,"send"], [14,"ask","10"], [15,"apply"], [16,"retry"]]],
+    ["P7", null, [[10,"ask","11"], [12,"apply"], [12,"send"]]],
+    ["P8", null, [[10,"ask","11"], [12,"send"], [12,"apply"]]],
+    ["P9", null, [[10,"ask","11"], [11,"analyst"], [12,"apply"], [13,"send"]]],
+    ["P10", null, [[10,"ask","11"], [11,"revise"], [12,"apply"], [13,"ask","10"], [14,"apply"], [15,"send"]]]
+  ],
+  "restore": {
+    "source": [[1,100],[2,-20]],
+    "statement": {"entries": [[1,100],[2,-20]], "balance": 80},
+    "probe": [3,-5],
+    "checks": [
+      ["R1",false,"clean"],
+      ["R2",true,"clean"],
+      ["R3",true,"tested"],
+      ["R4",true,"renumbered"]
+    ]
+  }
+}
