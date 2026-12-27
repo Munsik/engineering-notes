@@ -17,7 +17,7 @@ sidebar:
 - 2026년 11월에 공식 문서와 API를 대조하고, 12월 25일에 APM 탐지기와 워크플로의 제공 단계 및 실행 권한을 다시 확인했습니다. Kibana 제공 job과 alert 문서 구조는 [elastic/kibana](https://github.com/elastic/kibana) main 브랜치를, workflow 작성 관례는 [elastic/workflows](https://github.com/elastic/workflows) 예제를 참고했습니다.
 - 가상의 생산망을 대상으로 만든 설계 예시입니다. index와 필드 이름, 임계값은 예시이며 실제 시험한 범위는 아래에 표시했습니다.
 - Workflow 전체 YAML은 저장소 [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/anomaly-detection/manufacturing)에 있습니다.
-- Elastic Cloud Hosted(ECH) 9.6.0에서 A2 detector 네 개를 두 job으로 시험했습니다. 두 job의 결과를 축약한 승인 workflow에 총 여섯 번 전달했습니다.
+- Elastic Cloud Hosted(ECH) 9.6.0 배포 한 곳에서 A2 detector 네 개를 넣은 같은 설정의 job 두 개를 시험했습니다. 두 job의 결과를 축약한 승인 workflow에 총 여섯 번 전달했습니다.
 
 이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 승인에 쓰는 [Elastic Workflows](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting)는 두 배포 형태에서 Enterprise가 필요합니다. 자체 구축형 Platinum은 기존 Platinum 구독의 갱신과 확장만 가능합니다. (2026-12-25)
 :::
@@ -1963,9 +1963,9 @@ custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중�
 
 ## 실측한 구간은 A2 탐지부터 승인 뒤의 분기까지입니다
 
-2026년 12월 18일 ECH 9.6.0(데이터 노드 4대)에서 새 job 두 개에 같은 합성 입력을 넣었습니다. 각 job은 `mes / TrackIn`의 15분 집계 1,352개를 처리하고 종료했습니다. 처음 14일간 구간별 건수는 1,500~1,590건입니다. 15일째 첫 구간에 장애를 한 번 넣고 정상 구간 7개를 더 보냈습니다. 배포 버전과 데이터 노드 수는 실습 README의 기록이며, 공개한 ML 응답에는 들어 있지 않습니다.
+2026년 12월 18일 ECH 9.6.0(데이터 노드 4대)에서 새 job 두 개에 같은 합성 입력을 넣었습니다. 각 job은 `mes / TrackIn`의 15분 집계 1,352개를 처리하고 종료했습니다. 처음 14일간 구간별 건수는 1,500~1,590건입니다. 15일째 첫 구간에 장애를 한 번 넣고 정상 구간 7개를 더 보냈습니다. 배포 버전과 데이터 노드 수는 실습 README의 기록이며, 공개한 ML 응답에는 들어 있지 않습니다. 두 job은 같은 배포에서 실행했으므로 독립된 환경의 반복은 아닙니다.
 
-| A2 detector | 장애 구간의 모델 예상값 → 관측값 | 조회 시점 record score 1회 / 2회 |
+| A2 detector | 장애 구간의 모델 예상값 → 관측값 | 조회 시점 record score job 1 / job 2 |
 | --- | --- | --- |
 | 응답 시간 | 50.54 → 600 ms | 94.89 / 94.89 |
 | 분당 처리량 | 100.06 → 10건 | 94.89 / 94.89 |
@@ -1974,9 +1974,11 @@ custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중�
 
 2026년 11월 14일 00:00 UTC부터 15분간 합성 입력에는 `TrackIn` 1,530건이 있었고 두 job 모두 확정 이상 레코드를 한 건도 반환하지 않았습니다. 11월 15일 같은 시간에는 150건에 job별로 이상 레코드가 네 개씩 나왔습니다. 입력 생성기가 실패율 35%를 따로 지정했으므로 실패 건수는 알 수 없습니다.
 
+2026-12-27에는 서로 독립인 로컬 Elasticsearch 9.6.0 단일 노드 두 곳에서 같은 요청을 다시 보내고 응답 원문을 남겼습니다([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/6ae484a397009ebaa9c7ce9e75d103f4b0e76d14/labs/field-validation/rerun-local)). 두 환경 모두 두 job이 1,352건을 처리했고, 11월 14일 00:00 구간은 0건, 11월 15일 00:00 구간은 네 탐지기에 한 건씩이었습니다. 관측값과 점수(94.89)는 ECH와 같았고 예상값은 소수점 아래 열째 자리 이후만 달랐습니다. 로컬 두 환경의 결과는 서로 같았습니다.
+
 `typical`은 모델 예상값입니다. [record score](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records)는 모델이 계산한 확률을 0~100으로 정규화한 값이며 높을수록 이례적입니다. 이 입력에서 분당 처리량은 15분 건수를 15로 나눈 값입니다. 두 지표가 함께 내려갔다고 장애를 두 건으로 세지 마세요. 같은 서비스와 시간대의 경보를 묶고, 확인된 장애의 점수가 낮다면 집계 간격과 누락 구간부터 확인하세요.
 
-Workflow에는 각 작업의 장애 구간 응답을 두 번씩, 전날 응답을 한 번씩 수동으로 전달했습니다. 실제 사용한 커넥터는 `.anthropic-claude-4.8-opus-chat_completion`입니다. `ai.prompt`에 실패율이 20%를 초과하고 건수가 예상값의 절반 미만이면 `line_stop_risk`로 분류하라고 지정했습니다. [승인 단계](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval)는 [resume API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume)로 응답했습니다.
+Workflow에는 각 작업의 장애 구간 응답을 두 번씩, 전날 응답을 한 번씩 수동으로 전달했습니다. 두 작업의 공개 응답은 내용이 같아 장애 입력 네 번과 전날 입력 두 번은 각각 같은 문자열이었고, 여섯 실행 모두 같은 배포와 커넥터를 썼습니다. 로컬 반복에서는 이 workflow를 실행하지 않았습니다. AI 단계가 ECH의 유료 추론 커넥터를 쓰기 때문입니다. 실제 사용한 커넥터는 `.anthropic-claude-4.8-opus-chat_completion`입니다. `ai.prompt`에 실패율이 20%를 초과하고 건수가 예상값의 절반 미만이면 `line_stop_risk`로 분류하라고 지정했습니다. [승인 단계](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval)는 [resume API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume)로 응답했습니다.
 
 | 입력과 응답 | AI 단계 소요 시간(ms) 1회 / 2회 | 승인 대기 진입 | 모의 조치 표시 |
 | --- | --- | --- | --- |
