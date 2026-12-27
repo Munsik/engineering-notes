@@ -104,9 +104,9 @@ def console(path):
     return parse_console(Path(path).read_text())
 
 
-def run_requests(reqs):
+def run_requests(reqs, strict=True):
     for method, path, body, nd in reqs:
-        call(method, path, body, nd, expect_ok=method != "DELETE")
+        call(method, path, body, nd, expect_ok=strict and method != "DELETE")
 
 
 def body_of(reqs, path):
@@ -199,7 +199,7 @@ def exp_a():
     collect("a-22", t_start, rules, classic, "notes-96-ua-notify")
     wait_until(t0 + dt.timedelta(minutes=30), "A second collection")
     collect("a-30", t_start, rules, classic, "notes-96-ua-notify")
-    run_requests(console(SRC / "04-cleanup.console"))
+    run_requests(console(SRC / "04-cleanup.console"), strict=False)
 
 
 def exp_b():
