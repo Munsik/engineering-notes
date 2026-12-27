@@ -1,7 +1,7 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: e32ec88236295056a9981193d88172fc49b40b0b
+translatedFrom: dbd7aab424d9659699dc6a44bc123571c20347b8
 sidebar:
   label: 03. ES|QL
   order: 3
@@ -15,10 +15,11 @@ Equal counts can hide different matches. The revised comparisons account for emp
 
 :::note[Scope]
 - The examples target Elasticsearch and Kibana 9.5.x on self-managed deployments and Elastic Cloud Hosted (ECH). Measurements on 9.6.0 are labeled separately. Stack feature status and limitations were checked against the documentation on December 21, 2026. The checks on document identity across indices and routing were updated on December 23, 2026.
-- [Experiments A–G](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql) ran on one local 9.5.7 node (Basic, 1 vCPU, 1 GB JVM heap, security disabled). Each pair of times shows the median of each of two back-to-back rounds on the same node. The [script](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/run.py) uses two warmups and ten timed requests per round for A, B and D, two and 15 for C, three and 15 for E, and one and eight for G. The [timer](https://github.com/Munsik/engineering-notes/blob/main/labs/search/common.py) falls back to round-trip time if an ES|QL response lacks `took`. The archived summaries omit individual timings and any use of that fallback, so treat them as historical summaries. C, D, E and G filtered on `NOW() - 4 hours`, so the exact window was not recorded.
-- Data: 1 million synthetic log documents (`lab-logs`, explicit mapping, `message` as `match_only_text`) and 300,000 documents (`lab-map-dynamic`, default dynamic mapping, `message` as `text`). The generator is [`labs/_datagen/loggen.py`](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen).
-- [Experiment H](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_h.json) records behavior on ECH 9.5.5. The [Dev Tools examples](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql.console) differ in some time windows, row limits and sample owners. Run create and delete requests only in an isolated environment with unused names.
-- The 9.6 behavior of runtime search was rechecked on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The table uses the December 18 rerun. Options and analyzers were checked separately with a single document.
+- [Earlier experiments A–G](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql) used one local 9.5.7 node (Basic, one vCPU, 1 GB heap, security disabled). We have the [script](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/run.py) and summaries of two consecutive rounds on that node. F has one observation per condition. The [timer](https://github.com/Munsik/engineering-notes/blob/main/labs/search/common.py) uses round-trip time when an ES|QL response lacks `took`. The archive omits individual timings, any use of that fallback and the exact time windows in C, D, E and G. We leave those timings out of the comparison.
+- The earlier [generator](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen) supplied one million synthetic logs in `lab-logs` (`message` as `match_only_text`) and 300,000 in `lab-map-dynamic` (`text`). The small comparisons below use separate inputs.
+- [Experiment H](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_h.json) records one run on ECH 9.5.5. The [Dev Tools examples](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql.console) differ in some time windows, row limits and sample owners. Run create and delete requests only in an isolated environment with unused names.
+- The table for 200,000 documents uses ECH 9.6.0 timings from December 18, 2026. The December 14 option and analyzer checks used one document.
+- **Local checks on December 27** used two fresh single-node Basic clusters per version, 9.5.7 and 9.6.0. Each had one CPU, 2,600 MiB of memory and a 1 GiB heap. The four runs agreed unless noted. We ran each condition once per node without warming up or clearing caches. These checks compare documents and aggregate values. [Plan in Korean](https://github.com/Munsik/engineering-notes/blob/f7e90db8004f37d71ee72f38fe299e55235bef20/labs/search/esql/confirm154/PLAN.ko.md) · [Plan in English](https://github.com/Munsik/engineering-notes/blob/f7e90db8004f37d71ee72f38fe299e55235bef20/labs/search/esql/confirm154/PLAN.md) · [Requests and responses](https://github.com/Munsik/engineering-notes/tree/f7e90db8004f37d71ee72f38fe299e55235bef20/labs/search/esql/confirm154/captures)
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
@@ -49,7 +50,7 @@ These [commands](https://www.elastic.co/docs/reference/query-languages/esql/esql
 | Analysis | `CHANGE_POINT` | Detect change points (requires Platinum) | GA in 9.2 |
 | | [`SAMPLE`](https://www.elastic.co/docs/reference/query-languages/esql/commands/sample) | Random sample | GA in 9.5 |
 
-As of December 23, 2026, the subscription tables list ES|QL under self-managed Basic and ECH Standard. [CHANGE_POINT](https://www.elastic.co/docs/reference/query-languages/esql/commands/change-point) and [CATEGORIZE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/grouping-functions/categorize) require a Platinum license. GA describes release status. The tests did not run `RERANK` or `COMPLETION`. Check the selected inference service and its charges for [self-managed deployments](https://www.elastic.co/subscriptions) or [ECH](https://www.elastic.co/subscriptions/cloud).
+As of December 27, 2026, the subscription tables list ES|QL under self-managed Basic and ECH Standard. [CHANGE_POINT](https://www.elastic.co/docs/reference/query-languages/esql/commands/change-point) and [CATEGORIZE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/grouping-functions/categorize) require a Platinum license. GA describes release status. The tests did not run `RERANK` or `COMPLETION`. Check the selected inference service and its charges for [self-managed deployments](https://www.elastic.co/subscriptions) or [ECH](https://www.elastic.co/subscriptions/cloud).
 
 ### Common functions
 
@@ -94,12 +95,12 @@ FROM lab-logs METADATA _score
 | LIMIT 10
 ```
 
-[Experiment F](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_f.json) saved one result for `pool` with only the message and one for `connection pool exhausted` with a score of 3.0. Both the search terms and the output columns changed. These samples cannot establish a score distribution or the cost of scoring.
+[Earlier experiment F](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_f.json) changed the search terms when requesting scores. On December 27 we searched for `pool` in the six documents from the string comparison below. For both `text` and `match_only_text`, documents a through e matched with and without `METADATA _score`. All five had positive scores when requested. This leaves scoring cost and ranking quality open.
 
 ### Put search functions early
 
 For an indexed field, put the search in a `WHERE` near `FROM`. The [position restrictions](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-position) depend on which commands come between them.
-In a single run of experiment F on 9.5.7, `MATCH(message, "pool")` searched the original `message` field after `EVAL x = 1` and found 100,110 documents. The search failed after grouping by `message` with `STATS`. A single run of experiment H on ECH 9.5.5 recorded errors after both `STATS` and `LIMIT`.
+In the local checks, `MATCH(message, "pool")` after `EVAL x = 1` still searched the original `message` field and matched a through e under both mappings. With `match_only_text`, the same search after grouping by `message` with `STATS` returned HTTP 400. In a separate one-document check for H, `MATCH` on the indexed `message` field failed after `STATS` and after `LIMIT`.
 
 Runtime search, which uses `MATCH` on values that are not indexed (columns computed with `EVAL`, `STATS` results), is preview in 9.5 and GA in 9.6 ([Runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)). When you use it, check the column type first. String functions such as `CONCAT` return `keyword`, so `MATCH` on that column only matches when the whole value is equal. To search for a single word, convert the column to `text` with `TO_TEXT`.
 
@@ -129,12 +130,12 @@ Suppose a `cart` message says `payment failed`. Row 4 finds it, but row 7 misses
 | B | cart | payment failed |
 | C | payment | payment failed |
 
-In both runs, `WHERE MATCH(message, "payment")` found B and C. **Replacing** it with `WHERE service.name == "payment"` returned A and C. The count stayed at two. A routine request (A) replaced the failure logged by `cart` (B).
+In both runs, `WHERE MATCH(message, "payment")` found B and C. **Replacing** it with `WHERE service.name == "payment"` returned A and C. The count stayed at two. A routine request (A) replaced the failure logged by `cart` (B). If you want every log from the payment service, A and C are correct.
 
-What if you **add** the service filter instead? Here’s what to expect on the same three documents. The experiment did not run these two combinations.
+What if you **add** the service filter? In the December 27 local checks we indexed the same three documents and requested the IDs and count separately at each step. Replacing the condition again changed B and C to A and C. Restoring it brought back B and C.
 
-- **Search the message alone.** Of the two matches, B and C, only C survives the service filter.
-- **Search the combined column in row 4 of the timing table.** All three documents match because A contains `payment` in the service name. Adding the filter as in row 7 leaves A and C.
+- **Search the message.** B and C matched. Adding the service filter left only C. Removing it brought back B and C.
+- **Search the combined column as in row 4 of the timing table.** All three matched because A includes `payment` in the service name. Filtering by service first, as in row 7, left A and C. Removing the filter restored all three.
 
 When you [search multiple indices](https://www.elastic.co/docs/reference/query-languages/esql/commands/from), even matching IDs can hide a change in results. We indexed two documents on one cluster with default routing, mapping `message` as `text` and `service.name` as `keyword`. Both have `_id` set to `42`.
 
@@ -153,13 +154,17 @@ FROM logs-a,logs-b METADATA _index, _id
 
 The [ES|QL REST API](https://www.elastic.co/docs/reference/query-languages/esql/esql-rest) describes `documents_found` as a rough measure of effort. Row 1 in the timing table reports 1 while counting 25,000. Check for [partial responses](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query) and [row limits](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit) separately. Even when `is_partial` is `false`, a query without `LIMIT` returns at most 1,000 rows by default.
 
+Of the 560 local HTTP records from December 27, 380 are ES|QL requests. All set `allow_partial_results=false`. The 368 successes reported `is_partial=false`. The other 12 were expected HTTP 400 responses for command placement. The default 1,000-row limit triggered warnings on 160 responses, including 156 single-row aggregates and four of those rejections. The warning alone cannot establish truncation.
+
 Freeze the input and time window. Stop if either response is partial. If either document list reaches the limit, split the time window into nonoverlapping intervals small enough for both queries to stay below the limit. Comparing just the two results will miss any required document absent from both. For each interval, check both results against the expected list. Record missing and extra rows per document and flag documents with missing field values. Return to the [key takeaway](#key-takeaway).
 
 The zero count in row 2 comes from 9.6.0. [`CONCAT` returns a `keyword`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/string-functions/concat), and the full value `request handled payment` differs from `payment`.
 
 **Why the search returned zero on ECH 9.5.5 remains unverified**
 
-In [experiment H](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/labs/search/esql/results/exp_h.json), searching for `pool` matched one document on `message` and none on `m = CONCAT(message, " ", svc)`. The archive lacks two comparisons in the [current script](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/labs/search/esql/run.py#L166-L180). Use the same single document to search for the full value `connection pool exhausted a`, then try `pool` after converting the column with `TO_TEXT`. Expect one match in each case. If either result differs, the column type alone may not explain the zero count.
+In [experiment H on ECH 9.5.5](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/labs/search/esql/results/exp_h.json), `pool` matched one document on `message` and none on `m = CONCAT(message, " ", svc)`. The archive lacks the full-value and `TO_TEXT` checks in the [script](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/labs/search/esql/run.py#L166-L180).
+
+On local 9.5.7 and 9.6.0 we used one document with `connection pool exhausted` in `message` and `a` in `svc`. Searching for `pool` matched the indexed message and missed the combined `keyword`. The full value `connection pool exhausted a` matched. After we converted the combined column with `TO_TEXT`, `pool` matched and `absent` missed. Searching the combined `keyword` for `pool` again gave zero. These checks cannot recover the two missing ECH results.
 
 [Runtime search in 9.5](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search) supports only `MATCH` and `:`. Indexed field position restrictions apply. Runtime search accepts no options, uses the standard analyzer for `text` and contributes nothing to `_score`.
 
@@ -167,7 +172,7 @@ In 9.6, `MATCH_PHRASE` and `MATCH` can search computed columns. On a `text` expr
 
 With `METADATA _score`, runtime `MATCH` on a `text` expression adds `boost` (default 1.0) for each matching query term, including repetitions. `MATCH_PHRASE` adds the boost once per matching row. After `FORK` or a `FROM` with subqueries, a runtime search only filters rows unless it can run inside the branches.
 
-The December 14 ECH 9.6.0 test used one document. The results below come from request comments. Raw responses and repeat runs of the ECH test are unavailable. On 2026-12-27 we sent the same requests twice on each of two fresh local Elasticsearch 9.6.0 nodes, and all 17 results matched the comments, with every error returned as HTTP 400 ([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/6ae484a397009ebaa9c7ce9e75d103f4b0e76d14/labs/search/esql/rerun-local)). `message` (`text`) was `connection pool exhausted` and `svc` (`keyword`) was `a`. The requests are in [`labs/search/console/03-esql-runtime-search-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql-runtime-search-96.console).
+Only comments on the [console requests](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql-runtime-search-96.console) record the December 14 ECH 9.6.0 results. In a [separate local rerun](https://github.com/Munsik/engineering-notes/tree/6ae484a397009ebaa9c7ce9e75d103f4b0e76d14/labs/search/esql/rerun-local) on December 27 we ran the 17 requests twice on each of two fresh 9.6.0 nodes. Each round had 13 successes and four HTTP 400 responses. The local results below matched the comments. The document held `connection pool exhausted` in `message` (`text`) and `a` in `svc` (`keyword`). The license records for this rerun are empty.
 
 | Query | Result |
 | --- | --- |
@@ -180,7 +185,17 @@ The December 14 ECH 9.6.0 test used one document. The results below come from re
 
 On the computed `text` column, `MATCH_PHRASE` matched `pool exhausted` but missed the reversed phrase. `MATCH` found `pool missing` with the default OR and missed it with AND. A search for `pol` matched with `fuzziness: 1`. The score for `pool exhausted pool` was 3.0.
 
-The `english` analyzer example appended `Pools` to a message that already contained `pool`. This cannot isolate the effect of stemming. To test it, compare `english` and `standard` on `Pools` alone. The recorded request applying `TO_TEXT(message, {"analyzer":"english"})` directly to the original `text` field returned HTTP 400. On two local 9.6.0 nodes, `MATCH(s, "pool")` on values built with `TO_TEXT("Pools", {"analyzer":"english"})` and with `standard` returned 0 in both rounds for both analyzers. This result does not show that stemming caused the match. The values came from a constant, and we did not check whether a field-derived expression behaves the same.
+The console example for `english` appends `Pools` to a message that already contains `pool`, which can mask the effect of stemming. Applying `TO_TEXT(message, {"analyzer":"english"})` to the original `text` field returned HTTP 400. In a separate check on the literal `Pools`, searching for `pool` gave zero with both `standard` and `english` in both rounds on each node.
+
+In the December 27 Basic checks, **only the two 9.6.0 nodes** received a document with `Pools` in `title` and `available` in `description`. For `Pools` the [Analyze API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-analyze) returned `pools` with `standard` and `pool` with `english`. We set the analyzer on `TO_TEXT` for each expression, then searched the converted column with `MATCH` separately for the singular and plural.
+
+| Input to `TO_TEXT` | Matches for `pool` / `pools` with `standard` | Matches for `pool` / `pools` with `english` |
+| --- | --- | --- |
+| `"Pools"` | 0 / 1 | 0 / 1 |
+| `CONCAT(title, " ", description)` | 0 / 1 | 1 / 1 |
+| `CONCAT(title, "")` | 0 / 1 | 1 / 1 |
+
+The first and third expressions produced the same string, yet the singular search differed with `english`. Test the expression you plan to use. A literal or token list alone cannot predict the result for a field expression. The internal cause remains open.
 
 Grouping by the indexed `message` field keeps its identity. So does applying `TO_TEXT` to a field already mapped as `text`. Position restrictions still apply. To calculate a score in `EVAL`, see [SCORE()](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/score) (preview since 9.3).
 
@@ -188,15 +203,15 @@ For frequent searches on the same combination, test a separate field populated a
 
 ## Finding text: LIKE versus search functions
 
-In [experiment A](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_a.json), each round's final counts for all three expressions were 100,110 on `lab-logs` and 29,948 on `lab-map-dynamic`. Times are medians by round in ms.
+The three conditions in [earlier experiment A](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_a.json) gave equal counts within each index, but the indices differed in size. On December 27 we indexed the same six messages under both mappings. They were a `connection pool exhausted`, b `exhausted pool`, c `POOL exhausted now`, d `pool almost exhausted`, e `pool healthy` and f `request handled`.
 
-| Field type | `LIKE "*pool exhausted*"` | `MATCH(..., {"operator":"AND"})` | `MATCH_PHRASE` |
-| --- | --- | --- | --- |
-| `match_only_text` (1 million documents) | 6,323 / 6,113 | 23 / 27 | 3,550 / 3,463.5 |
-| `text` (300,000 documents) | 626 / 568 | 15 / 12.5 | 11.5 / 9 |
+| `message` mapping | `LIKE "*pool exhausted*"` | `MATCH` with both terms (AND) | `MATCH_PHRASE` | Restored `LIKE` |
+| --- | --- | --- | --- | --- |
+| `match_only_text` | a | a b c d | a c | a |
+| `text` | a | a b c d | a c | a |
 
 - `LIKE` tests a string pattern, `MATCH` with AND requires both terms, and `MATCH_PHRASE` checks a phrase. With standard analysis, only AND would match `exhausted pool` here. [Since 8.18 and 9.0](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance), Lucene can handle `LIKE`, though leading wildcards can still be costly.
-- [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text) lacks positions, so phrase verification reads `_source`. The indices also have different document counts. The difference between rows cannot isolate the effect of field type. See [02](../02-query-dsl/#where-the-mapping-changes-search) for mapping comparisons.
+- [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text) lacks positions, so phrase verification reads `_source`. The table shows matching IDs. Measure costs separately for the two mappings. See [02](../02-query-dsl/#where-the-mapping-changes-search) for mapping comparisons.
 
 ## Lucene pushdown
 
@@ -220,36 +235,35 @@ POST _query
 }
 ```
 
-The two queries counted 125,063 documents each in [experiment B](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_b.json). The table lists selected names from `profile.drivers[].operators[].operator`. Times are round medians from separate requests with profiling off.
+[Earlier experiment B](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_b.json) preserved part of each plan. On December 27 a separate set of documents a through e had service names `payment`, `Payment`, `payroll`, `cart` and `payment` in that order. We fetched IDs separately. The table shows selected entries from `profile.drivers[].operators[].operator` for counts using the same conditions. Counts with and without profiling matched the number of IDs.
 
-| Condition | Selected operators | Time (ms) |
+| Condition | Selected operators for the count | Matching IDs |
 | --- | --- | --- |
-| `service.name == "payment"` | `LuceneCountOperator` | 7.5 / 12 |
-| `log.level IN ("ERROR", "WARN")` | `LuceneCountOperator` | 9.5 / 11.5 |
-| `http.response.status_code >= 500` | `LuceneCountOperator` | 9.5 / 10 |
-| `CIDR_MATCH(host.ip, "10.0.0.0/25")` | `LuceneCountOperator` | 12 / 7.5 |
-| `service.name LIKE "pay*"` | `LuceneCountOperator` | 11.5 / 9 |
-| `TO_LOWER(service.name) == "payment"` | `LuceneCountOperator` | 9.5 / 9.5 |
-| `EVAL s = CONCAT(service.name, "") \| WHERE s == "payment"` | `LuceneSourceOperator` + `ValuesSourceReaderOperator` + `FilterOperator` | 156 / 69 |
+| `service.name == "payment"` | `LuceneCountOperator` | a e |
+| `log.level IN ("ERROR", "WARN")` | `LuceneCountOperator` | a c d |
+| `http.response.status_code >= 500` | `LuceneCountOperator` | a c |
+| `CIDR_MATCH(host.ip, "10.0.0.0/25")` | `LuceneCountOperator` | a b |
+| `service.name LIKE "pay*"` | `LuceneCountOperator` | a c e |
+| `TO_LOWER(service.name) == "payment"` | `LuceneCountOperator` | a b e |
+| `EVAL s = CONCAT(service.name, "") \| WHERE s == "payment"` | `LuceneSourceOperator` + `ValuesSourceReaderOperator` + `EvalOperator` + `FilterOperator` | a e |
 
 Treat the document count in Discover as a clue. If it differs sharply from the aggregate, inspect the plan for a later filter.
 
-![Documents processed, shown below the Discover ES|QL editor. The top query, with a condition on a computed column, shows 60K. The direct comparison below shows 1 (ECH 9.5.5 lab).](../../../../assets/search/esql-documents-processed.jpg)
-
-On 9.5.7, `TO_LOWER` still used `LuceneCountOperator`. Both rounds with `CONCAT` showed an additional `FilterOperator`.
-Removing `TO_LOWER` could exclude a value such as `Payment`. Check that the same documents match with and without the function.
+A smaller document count alone cannot establish which query is faster. In the local counts, switching to `CONCAT` kept IDs a and e but exposed calculation and filtering steps. Restoring direct equality brought back `LuceneCountOperator` with the same IDs. Check the actual plan on your data and version.
+`TO_LOWER` also showed `LuceneCountOperator`. Removing the function drops b, whose service is `Payment`. The shared operator name alone cannot justify that change.
 
 ## How text fields behave
 
 Without search functions, a `text` field behaves like `keyword`. Comparisons are case sensitive and need the whole string to match ([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-keyword-fallback)).
-Experiment F ran each condition once on an index with default dynamic mapping (`text` + `.keyword`).
+The December 27 check for F used the six messages above. Default dynamic mapping gave both `message` and `host.name` the type `text` with a `.keyword` subfield. Document a had the host name `host-00007`.
 
-| Condition | Result |
+| Condition | Matching IDs |
 | --- | --- |
-| `message == "pool exhausted"` | 0 |
-| `MATCH(message, "pool exhausted", {"operator":"AND"})` | 29,948 |
-| `host.name == "HOST-00007"` | 0 |
-| `host.name == "host-00007"` | 1,499 |
+| `message == "pool exhausted"` | None |
+| `message == "connection pool exhausted"` | a |
+| `MATCH(message, "pool exhausted", {"operator":"AND"})` | a b c d |
+| `host.name == "HOST-00007"` | None |
+| `host.name == "host-00007"` | a |
 
 The [planner](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance#prefer-fields-backed-by-doc-values) can use doc values from a subfield that preserves the original value. [Default dynamic mapping](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword) sets `ignore_above: 256` on `.keyword`. Reading the original `text` value then requires `_source`. Querying `.keyword` directly can miss values longer than 256 characters. See [04](../04-korean-analysis/#nori-fields-in-esql) for Korean analysis.
 
@@ -259,13 +273,16 @@ The [performance guide](https://www.elastic.co/docs/reference/query-languages/es
 
 ### KEEP and LIMIT
 
-| Query | Columns | Rows | JSON size (bytes) | Time (ms) |
-| --- | --- | --- | --- | --- |
-| No `KEEP`, `LIMIT 1000` | 22 | 1,000 | 427,724 / 427,724 | 91 / 65 |
-| Four columns, `LIMIT 1000` | 4 | 1,000 | 124,253 / 124,253 | 62 / 51 |
-| Four columns, `LIMIT 100` | 4 | 100 | 12,663 / 12,664 | 25 / 21 |
+The December 27 checks for C, D and E used 87 synthetic documents. On November 29, 2026, the window from 10:00 UTC up to but excluding 14:00 held 85 documents, including 81 errors. Two more errors fell 1 ms before the start and exactly at the end. C sorted errors in the window by `@timestamp` descending, then `row_key` ascending. Each version column gives JSON bytes for the two runs.
 
-[Experiment C](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_c.json) measured UTF-8 bytes after Python reserialized the last response of each round as JSON. Wire size is unknown. Compare the first two rows only if the caller needs just those four columns. The third row changes the number of results too.
+| Selection | Columns | Rows | 9.5.7 | 9.6.0 |
+| --- | --- | --- | --- | --- |
+| All, `LIMIT 10` | 6 | 10 | 1,402 / 1,402 | 1,449 / 1,449 |
+| `KEEP`, `LIMIT 10` | 4 | 10 | 1,030 / 1,030 | 1,076 / 1,075 |
+| `KEEP`, `LIMIT 5` | 4 | 5 | 748 / 748 | 793 / 795 |
+| `KEEP`, restored `LIMIT 10` | 4 | 10 | 1,029 / 1,030 | 1,076 / 1,075 |
+
+As in [earlier experiment C](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_c.json), we counted UTF-8 bytes after Python’s `json.dumps` reserialized the entire response, including metadata. Wire size remains unknown. For the first two selections and the restored limit, row keys `h13-11` through `h13-02` had identical timestamps, hosts and log levels. Compare the first two as equivalent work only if the caller needs just those four columns. A limit of five stops at `h13-07`. Stop the comparison if the view needs ten rows.
 
 For ordinary `FROM` queries, the [default result size and upper limit](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit) are 1,000 and 10,000 rows. `TS` and `PROMQL` have separate settings. [Two isolated runs on 9.6.0](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/esql-limits/README.md) ([Korean procedure](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/esql-limits/README.ko.md)) each returned 10,000 of 10,003 requested rows in sorted order. Raising only the upper limit to 10,003 returned all 10,003 when explicitly requested. Omitting `LIMIT` still returned 1,000.
 
@@ -282,7 +299,7 @@ FROM lab-logs
   BY service.name
 ```
 
-The [9.5.7 run medians](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_d.json) were 193 / 121 ms for `CASE` with `SUM` and 111.5 / 84 ms for per-aggregation `WHERE`. The latter was faster in both runs. The archive contains one sample group per round. Both expressions gave 125,099 events, 7,589 errors and 15,078 warnings for `auth`. Other groups remain unverified.
+[Earlier experiment D](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_d.json) retained a sample for just one group, `auth`. On December 27 we replaced the relative time above with the fixed window from C and checked all 85 IDs. We compared `CASE` with `SUM`, per-aggregation `WHERE` and the original combination again. The totals, errors and warnings agreed for every service. They were 2, 0 and 0 for `auth`, 38, 37 and 1 for `cart`, and 45, 44 and 1 for `payment`.
 
 [Two single-node 9.6.0 trial runs](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation) used codes 500, 503 and 200 plus one document without a code. Without grouping, both expressions counted two codes at or above 500. Both gave zero when only 200 remained or only the document without a code remained. Filtering for 404 left no input. Then `SUM(CASE(...))` returned `null` and conditional `COUNT(*)` returned zero.
 
@@ -290,13 +307,22 @@ Show total rows and rows with a code on the alert. If a service disappears from 
 
 ### DISSECT versus GROK
 
-[Median times by run](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_g.json) were 1,764 / 1,714.5 ms for `DISSECT` and 1,891.5 / 2,141 ms for `GROK`. The measurements combine field access and parsing. Compare missing fields on a mix of message formats before choosing a parser. Each final count was 12,536 rows with a non-null `st`. The archive does not establish that the extracted values matched.
+[Earlier experiment G](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_g.json) compared only counts of rows with a status and combined field access and parsing time. On December 27 we used four separate `payment` logs in the same window. For two messages, `DISSECT` and `GROK` both extracted the method, path, status, duration in milliseconds and user as `GET /p 200 31 uma` and `POST /cart 503 7 jin`.
+
+When only the first status changed to `BAD`, `DISSECT` kept the string. Our `GROK` pattern required a numeric status, so all five fields were `null`. For the fourth message, outside both patterns, all five fields were `null` in both cases. Counts of rows with a status were three, two and three for `DISSECT`, `GROK` and `DISSECT` again. Check the formats and values you need before choosing.
 
 ### Comparing the top ten groups with Query DSL
 
-[Experiment E](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_e.json) grouped ERROR events by host over the four hours before each request. Round medians were 3 / 4 ms for Query DSL `terms` and 20 / 18 ms for ES|QL `STATS`. Both rounds put `host-00171` first with 345 events. The archive keeps only first place. DSL used `gte` at the start of the window and ES|QL used `>`. The timings cannot establish a winner for equivalent work.
+[Earlier experiment E](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_e.json) kept only first place. DSL used `gte` at the start and ES|QL used `>`. On December 27 we compared all error IDs and the top ten host groups on a single shard. Both queries sorted by count descending and broke ties by host name ascending. DSL and ES|QL agreed on the IDs, hosts and counts at every rank for each window.
 
-For a repeat, fix both endpoints and their inclusivity. Align tie-breaking and compare all ten groups. [Terms counts](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation) can be approximate across shards. Only the DSL request set `request_cache=false`. Most queries using `now` cannot use the [request cache](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache).
+| Time window | All errors | Tenth place | Errors outside top ten |
+| --- | --- | --- | --- |
+| Include start, exclude end | 81 | `h03` with 3 | 6 |
+| Exclude both | 80 | `h04` with 3 | 5 |
+| Include both | 82 | `h03` with 3 | 7 |
+| Restore inclusive start, exclusive end | 81 | `h03` with 3 | 6 |
+
+Excluding `h03-00` at the start broke the tie for tenth place. Including the event at the end changed the input set while leaving the entire top ten unchanged. [Terms counts](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation) can be approximate across shards. Only the DSL requests here specified `request_cache=false`. Align the [request cache](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache) conditions before comparing timings.
 
 ### Other official recommendations
 
@@ -423,25 +449,25 @@ An unmatched service keeps its row with `null` in `team` and `oncall`. Check for
 
 | Tool | Status and reference | Use |
 | --- | --- | --- |
-| Inspect in Discover and dashboards | [Performance guide](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance) | Compare the submitted query and server `took` with Kibana rendering time |
+| Inspect in Discover and dashboards | [Performance guide](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance) | Check the submitted query and server `took`. Do not infer rendering time from the displayed request time. |
 | `profile: true` | Unstable response format | Inspect operator times and filter placement |
-| [Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity) | Preview since 9.4 | Viewing requires cluster `monitor` and Kibana read access. Cancellation requires `manage` and full Query activity access |
-| [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs) | Preview in 9.4, GA in 9.6 | Writes requests at or above a duration threshold to `*_querylog.json` on the node. Shipping them to a data stream is configured separately. The [ES\|QL file log](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-log) went GA in 9.1 |
+| [Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity) | Preview since 9.4 | Viewing requires cluster `monitor` and Kibana Query activity read access. Requesting cancellation requires cluster `manage` and Query activity all access. |
+| [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs) | Preview in 9.4, GA in 9.6 | Off by default. When enabled, it writes requests that meet the duration threshold to `*_querylog.json` on the coordinating node. Configure shipping to a data stream separately. The earlier [ES\|QL file log](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-log) went GA in 9.1. |
 
-![The Statistics tab in Discover Inspect. It shows the number of documents processed and the Elasticsearch query time (12 ms) separately from the request time Kibana displays (57 ms).](../../../../assets/search/esql-inspect-statistics.jpg)
+Query logging supersedes the earlier log. Asynchronous logging can drop entries under load. Check the expected request count against a separate record.
 
-![The Query activity page. Running queries are listed regardless of language and can be canceled with the button on the right.](../../../../assets/search/query-activity.jpg)
+For a slow request, save the query, time range, number of documents processed, server `took` and Kibana request duration together. If a query is still running, identify its owner and purpose in Query activity before deciding whether to cancel it.
 
 ## Decision guide
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If you need payment failures logged by other services, skip the service prefilter.**
+**If a faster query returns fewer rows, reject it as a speedup for the same task.**
 
-In both runs of the three-document test, searching messages for `payment` found failure B from `cart` and failure C from `payment`. Replacing the message condition with a service filter swapped B for a routine request, A. The count stayed at two. If you want every log from the payment service, A and C are correct. If the message must also mention `payment`, use both conditions and expect only C.
+If you need payment failures logged by other services, keep those services in scope. Searching messages for `payment` finds failures B from `cart` and C from `payment`. Adding a filter for the `payment` service drops B and leaves only C. Replacing the message search with that filter returns routine request A and failure C. The count is still two, yet a required failure is missing.
 
-First list the logs you must include, such as `payment failed` from `cart`, and the ones to exclude. Freeze the input and time window. On a single cluster with default routing, compare counts per `(_index, _id)` before aggregating. Stop if either response is partial or either list of documents reaches the row limit. Compare plans and timings across runs only when both results match the expected list and agree on output rows and aggregates.
+List the logs to include and exclude. Freeze the input and time window. On a single cluster with default routing, compare counts for each `(_index, _id)` with that list before aggregating. Stop if either response is partial or either list reaches the row limit. Compare plans and timings only when both results match the expected list and agree on returned rows and aggregates.
 
 </aside>
 

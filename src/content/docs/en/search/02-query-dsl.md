@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch bool queries and minimum_should_match defaults"
 description: "Use filter for conditions that need no score. When a bool query has must or filter, should defaults to zero required matches. Set minimum_should_match when needed."
-translatedFrom: c9ea5c62da6e4907e8d9a2f649a7ec29ae2f67a6
+translatedFrom: dbd7aab424d9659699dc6a44bc123571c20347b8
 sidebar:
   label: 02. Query DSL
   order: 2
@@ -14,8 +14,10 @@ The current entry count is `cache_size`. We previously confused it with cumulati
 :::
 
 :::note[Scope]
-- The subscription tables we checked on December 25, 2026, list Query DSL starting with Basic for [self-managed deployments](https://www.elastic.co/subscriptions) and Standard for [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud). We ran experiments A through G locally on 9.5.7 Basic and I and J on Elastic Cloud Hosted (ECH) 9.5.5. We did not keep the code for I and J. The ID comparisons on 9.6.0 identify which runs used Basic or Trial. We did not test Serverless.
-- We ran experiments A through G on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). A through D and G used 1 million synthetic logs (`lab-logs`, one primary, one segment after force merge). E used 1 million numeric IDs. F used 300,000 logs from the same generator. On a single node, cache statistics and result counts mean more than absolute times. Rounds were back-to-back repeats on the same node. The result files keep medians and selected response fields, not individual responses or timings. Test code and results are in [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl).
+- The subscription tables we checked on December 25, 2026, list Query DSL starting with Basic for [self-managed deployments](https://www.elastic.co/subscriptions) and Standard for [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud). We did not test Serverless. The 9.6.0 ID comparisons below identify which runs used Basic or Trial.
+- The [earlier A–G lab](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl) README describes one local 9.5.7 Basic node with 1 vCPU, a 1 GB heap and security off. A–D and G used one million synthetic logs (`lab-logs`, one primary, one segment after force merge). E used one million numeric IDs. F used 300,000 logs from the same generator. We kept summaries of consecutive runs on that node. The version response and individual timings are unavailable.
+- I and J are summaries from Elastic Cloud Hosted (ECH) 9.5.5. We did not retain the ECH scripts. The repository’s `exp_i` is a local comparison.
+- On December 27, 2026, we ran a separate test twice on 9.5.7 and twice on 9.6.0. Each run used a fresh local Basic node with 1 CPU and a 1 GiB heap. Compare the new synthetic inputs in the [English plan](https://github.com/Munsik/engineering-notes/blob/f7e90db8004f37d71ee72f38fe299e55235bef20/labs/search/query-dsl/confirm154/PLAN.md) or [Korean plan](https://github.com/Munsik/engineering-notes/blob/f7e90db8004f37d71ee72f38fe299e55235bef20/labs/search/query-dsl/confirm154/PLAN.ko.md) with the [recorded requests and responses](https://github.com/Munsik/engineering-notes/tree/f7e90db8004f37d71ee72f38fe299e55235bef20/labs/search/query-dsl/confirm154/captures). Unless noted, the follow-up results below held in both runs on each version.
 - Expensive query types (large terms aggregations, deep pagination, leading wildcards, scripts) and protection settings are covered in [Operations 06](../../operations/06-expensive-queries/).
 - Run the [Dev Tools examples](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/console/02-query-dsl.console) in a dedicated lab. The first search adds a time filter, so its count can differ from the all-time counts below.
 :::
@@ -69,9 +71,13 @@ Which clause tracked the change? In the [ECH 9.5.5 test](https://github.com/Muns
 | `term`, `range`, `term` + `range` | 0 |
 | `terms`, `term` + `terms`, `terms` + `range`, all three | 1 |
 
-Only combinations containing `terms` increased the insertion count. These counters do not identify the cached entry. When changing the field or list length, vary one condition at a time and compare insertions and hits separately.
+In the earlier ECH summary, only combinations containing `terms` increased the insertion count. The counters do not identify the cached entry.
 
-![Search Profiler. Conditions in `must` show up in the Lucene query with `+`, conditions in `filter` with `#`. A `#` clause is not scored.](../../../../assets/search/search-profiler-must-filter.jpg)
+The follow-up used 16,384 synthetic documents in one segment with the request cache off. We cleared the caches before each block of 40 searches and sent no separate warmup requests. Exactly four of the seven `must` combinations added one entry each. All four contained `terms`.
+
+With all three conditions, `must` and `filter` each matched 2,048 documents. The filter recorded 74 hits and 50 misses, a hit rate of 59.7% over 124 cache lookups. We checked the ten hits returned by each request for membership. We did not compare the full ID lists or rank the queries by speed.
+
+In Search Profiler, check whether a clause contributes to the score. Compare the matching IDs first. If ranking matters, compare scores for those same IDs before moving a clause from `must` to `filter`.
 
 ## The four bool clauses
 
@@ -102,7 +108,17 @@ What `should` does depends on what else is in the same `bool`.
 
 The second row keeps every payment log. To require a failure and use it for scoring, set the minimum to 1 as in the third row. If failures only determine eligibility, nest a separate `bool` inside `filter` as below. The outer service filter leaves the inner default unchanged.
 
-The last two counts agree, but the experiment did not save document IDs. Compare IDs against the same snapshot before and after the change. For example, keep payment logs with ERROR 200 or INFO 503 and exclude payment INFO 200 and another service’s ERROR.
+Experiment D did not retain the IDs for the last two rows. Did the same documents match and receive the same scores?
+
+In the follow-up, we indexed seven separate records. Payment logs were a (ERROR 200), b (INFO 503), c (INFO 200), e (ERROR 503) and g (WARN 500). Cart logs were d (ERROR 503) and f (INFO 200). We kept the payment filter fixed across three searches.
+
+| Failure criteria | Returned IDs | IDs scoring above zero |
+| --- | --- | --- |
+| `should` in the same `bool`, default minimum | a, b, c, e, g | a, b, e |
+| `minimum_should_match: 1` in the same `bool` | a, b, e | a, b, e |
+| A separate `bool` with only `should` inside the filter | a, b, e | None |
+
+Both runs on each version agreed. Restoring the default brought c and g back. For a view that needs only suspected failures and no score boost, use the filter below.
 
 ```console
 GET lab-logs/_search
@@ -213,7 +229,7 @@ On experiment F’s 300,000 documents, the first request returned zero matches a
 | `term host.ip: 10.0.0.0/24` | 0 | 300,000 | 300,000 |
 | `match_phrase message`, `size: 10` | 6ms | 357.5ms | 322.5ms |
 
-![The Mappings tab of an index loaded without a mapping. `host.name` became Text plus a keyword multi-field, and `host.ip` became Text instead of ip.](../../../../assets/search/index-mapping-dynamic-host.jpg)
+If a host or subnet disappears from the results, inspect the mapping of the target index. For an exact host name, find the `keyword` field. For a CIDR query, confirm that `host.ip` is mapped as `ip`.
 
 We divided primary store bytes (`store_bytes`) by 1,000,000 and rounded to the nearest MB. The field counts exclude names starting with an underscore. All three `_field_caps` responses report `text` for `message`. Check the actual mapping with `GET <index>/_mapping/field/message`.
 
@@ -225,6 +241,8 @@ We divided primary store bytes (`store_bytes`) by 1,000,000 and rounded to the n
 3. [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text) checks the source for phrase positions. Requesting up to ten hits gave the times above. [Counting the same phrase](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_f.json) with no hits returned took 0.5 ms, 1 ms and 1.5 ms in table order. After three warmup requests per condition, the medians cover 20 requests at `size: 10` and 10 for the exact count. We have one batch per condition, so we cannot compare variation across batches. Retest with the result size and sort used by your application.
 
    The requests differed in both result size and `track_total_hits`. The count test left request caching enabled after three warmup requests. Without cache counters, the timings cannot isolate the cost of checking the source.
+
+In the follow-up, we indexed the same two documents in fresh indices, changing one field mapping at a time. Document x contained `host-00007`, `10.0.0.7` and `connection pool exhausted`. Document y used a different name and subnet and reversed the last two words. Dynamic mapping split `host-00007` into `host` and `00007`. Only a `term` on `host.name.keyword` found x. After we mapped the name as `keyword`, a `term` on `host.name` found x. A lookup for `10.0.0.0/24` found x only after we mapped `host.ip` as `ip`. Changing the message from `text` to `match_only_text` still returned only x with its words in the right order.
 
 ### Mapping choices for search
 
@@ -238,7 +256,7 @@ We divided primary store bytes (`store_bytes`) by 1,000,000 and rounded to the n
 | One value throughout an index | `constant_keyword` | A constant can simplify filters |
 | A `keyword` used only for sorting and aggregation | `index: false` with doc values enabled | Weigh storage savings against future lookup costs |
 
-This is the template I start from when creating a new log index. Unknown strings become `keyword`, and only known fields get explicit types. It goes the same way as the logs data stream default mapping, for cases where you use a regular index.
+This template for a regular log index maps known fields explicitly and uses `keyword` for other strings. In a fresh lab, index one document and check the CIDR, numeric range and user filters together.
 
 ```console
 PUT _index_template/lab-app-logs
@@ -283,7 +301,9 @@ GET lab-app-logs-2026.11/_search
 }
 ```
 
-We indexed one million numeric IDs as both `long` and `keyword`. In [experiment E](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_e.json), the median `took` across 300 filtered lookups per field was 0 ms in both rounds. Millisecond resolution could not distinguish them. We separately profiled a `term` query for the first 101 IDs. The median query node times were 43.8 µs and 42.2 µs for `long`, then 51.7 µs and 43.2 µs for `keyword`. Estimated disk use was 10.2 MB and 16.5 MB respectively.
+In the follow-up, the three filters together returned only the ID assigned at ingestion. Changing the CIDR, lower bound or user one at a time to miss the document returned zero hits each time. Restoring the original filters brought the same ID back.
+
+In the earlier lab, we indexed one million numeric IDs as both `long` and `keyword`. In [experiment E](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_e.json), the median `took` across 300 filtered lookups per field was 0 ms in both rounds. Millisecond resolution could not distinguish them. We separately profiled a `term` query for the first 101 IDs. The median query node times were 43.8 µs and 42.2 µs for `long`, then 51.7 µs and 43.2 µs for `keyword`. Estimated disk use was 10.2 MB and 16.5 MB respectively.
 
 [Experiment J on ECH 9.5.5](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_j_numeric_id_ech-9.5.5.json) used two million unique IDs in one segment. Each cell reports median profiled query time over 20 requests with `size: 0`, `track_total_hits: true` and the request cache disabled. Only the 1,000-ID case appears in both rounds.
 
@@ -296,11 +316,15 @@ We indexed one million numeric IDs as both `long` and `keyword`. In [experiment 
 
 In round one, 100 account IDs matched 99,457 documents. The medians were 10.9 ms for `long` and 12.0 ms for `keyword`. The 100 unique IDs in the table were tested only in round two and matched 100 documents. The faster field changed, but both the round and the match count changed too. We cannot isolate the cause. When [mapping numeric identifiers](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/number), first decide whether you need range searches. Then reproduce both the list length and the number of documents per ID.
 
+**Should `0007` and `7` be distinct?** In the follow-up, three documents stored the strings `0007`, `7` and `8` alongside the numbers 7, 7 and 8. The string `7` matched one document and the number 7 matched two. Keep the original string as `keyword` if leading zeros matter.
+
+On a separate index, we tested the `index_terms` option for `long` documented in the [9.6.0 release notes](https://www.elastic.co/docs/release-notes/elasticsearch). We changed only that option to `true`. Both 9.5.7 runs rejected the mapping (HTTP 400). Both runs on 9.6.0 accepted it. Single-value, list and range searches on 9.6.0 returned the same IDs as the default mapping. This test cannot explain the timings in experiment J.
+
 ## Work to do at index time
 
 Test these options from the tuning guide with your own queries ([Tune for search speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)).
 
-- If `multi_match` or `query_string` runs slowly across multiple fields, try collecting the values in one field with `copy_to`. Repeat the search and compare the matching documents and timings.
+- If `multi_match` or `query_string` runs slowly across multiple fields, try collecting the values in one field with `copy_to`. Repeat the search and compare the matching documents and timings. In the example below, index documents with `title` and `description` after the `PUT` and before searching.
 
   ```console
   PUT lab-copyto
@@ -350,7 +374,7 @@ Elasticsearch has two search caches.
 | `now-1h/m` to `now/m` | 34, 38 | 9, 5 | 0, 0 |
 
 
-[Date rounding](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query) changes which documents qualify. At 10:15:30, the rounded interval runs from 09:15:00 through the last millisecond of 10:15. Keep the original bounds if the view needs the exact preceding hour.
+[Rounding dates](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query) can change the result. Of the seven payment and cart logs in the follow-up, only b and c fell between 09:15:30 and 10:15:30 UTC inclusive on November 29, 2026. Adding `||/m` to both fixed dates widened the interval to 09:15:00.000 through 10:15:59.999 and brought in a, d and g. Restoring the original bounds returned only b and c. Keep the original bounds for an exact one-hour lookback.
 
 [Experiment G](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_g.json) used `size: 0` and compared a relative range intended to cover the dataset (`now-4h/m` through `now/m`) with the absolute timestamps of the first and last documents. Both recorded 19 request cache hits in 20 requests in each round. We lack the request timestamps and aggregation results, so we cannot tell whether both ranges covered the same documents or which clauses Elasticsearch rewrote.
 
@@ -381,11 +405,15 @@ GET lab-logs/_stats/query_cache,request_cache?filter_path=_all.primaries.query_c
 
 Compare `request_cache.hit_count` before and after the test with no competing requests. In [QueryCacheStats](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/cache/query/QueryCacheStats.java#L94-L112), `query_cache.cache_count` counts document ID sets added over time and `cache_size` counts those still held. After three insertions and one eviction from an initially empty cache, the values are 3 and 2 respectively.
 
+The follow-up grouped 16,384 documents by service using the same `size: 0` request body four times per setting. The request cache recorded zero hits and zero misses when disabled, then three hits and one miss when enabled. Both services returned 8,192 documents each time. This request used no relative time filter.
+
 ### Don't count every hit
 
-`track_total_hits` defaults to 10,000. It counts exactly up to 10,000 hits and returns `"relation": "gte"` beyond that ([The search API](https://www.elastic.co/docs/solutions/search/the-search-api)).
+The [default threshold](https://www.elastic.co/docs/solutions/search/the-search-api) for `track_total_hits` is 10,000. For larger sets, check `relation` in the response. `gte` gives a lower bound and `eq` gives the exact count.
 
-[Experiment C](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_c.json) matched 900,108 documents sorted by descending `@timestamp`. Each round used 30 requests per setting. The two medians were 14 ms and 14.5 ms with the default, 13 ms and 15.5 ms with `true`, and 8 ms both times with `false`. The default and `true` traded places. Use the default for a lower bound, `true` for an exact count and `false` if you do not display a count. The test filtered on `labels.env=prod`. The ERROR listing below is a separate example.
+[Experiment C](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_c.json) matched 900,108 documents sorted by descending `@timestamp`. Each round used 30 requests per setting. The two medians were 14 ms and 14.5 ms with the default, 13 ms and 15.5 ms with `true`, and 8 ms both times with `false`. The default and `true` traded places. Use the default for a lower bound, `true` for an exact count and `false` if you do not display a count. The test filtered on `labels.env=prod`.
+
+Of the 16,384 documents in the follow-up, 12,288 were production logs. The search returned 10,000 (`gte`) by default and 12,288 (`eq`) with `true`. With `false`, the total field was absent. The latest ten IDs stayed in the same order. The ERROR listing below is a separate example.
 
 ```console
 GET lab-logs/_search
