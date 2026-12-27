@@ -1,7 +1,7 @@
 ---
 title: "Do two security systems detecting the same threat make you safer?"
 description: "Separate duplicate hits, cases added by the second detector and joint misses."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+translatedFrom: 0321b75d6bc65eabcee6f9ececac99b88832f86d
 head:
   - tag: script
     attrs:
@@ -16,14 +16,14 @@ head:
       rel: stylesheet
       href: /engineering-notes/labs/security-decisions/compare.css
 sidebar:
-  label: "04. Do two security systems detecting the same threat make you safer?"
+  label: "04. Single alerts and joint misses"
   order: 4
 related:
   - security-detection/05-alert-exceptions
   - security/assurance/03-denominator
 ---
 
-Two systems each flag four test incidents. Analysts propose acting only when both agree. What happens to cases visible to just one detector?
+In a drill, each security system flagged four incidents. Analysts propose investigating only incidents that triggered both alerts. What would they miss by ignoring alerts from just one system?
 
 [Try the cases](#decision-28) · [Follow-up exercise](#recheck-28) · [Key takeaway](#key-takeaway)
 
@@ -35,7 +35,7 @@ Two systems each flag four test incidents. Analysts propose acting only when bot
 
 **Do the alerts refer to the same incident?**
 
-The first exercise covers six violations and two legitimate events verified separately. Count repeat alerts from the same system for the same event once. Both logs are complete here. The follow-up introduces missing records.
+A separate ledger identifies six violations and two legitimate activities. Both systems have complete alert histories. Count repeat alerts from the same system for the same incident once. Predict which incidents the selected rule will send for review.
 
 <div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
 
@@ -44,14 +44,14 @@ The first exercise covers six violations and two legitimate events verified sepa
 
 | Case | Available evidence |
 | --- | --- |
-| Shared hit (A) | First alert yes · Second alert yes · Shared source yes |
-| Merged retries (B) | First alert yes · Second alert yes · Shared source yes |
-| First only (C) | First alert yes · Second alert no · Shared source no |
-| Second only (D) | First alert no · Second alert yes · Shared source no |
-| Shared outage (E) | First alert no · Second alert no · Shared source yes |
-| Miss after recovery (F) | First alert no · Second alert no · Shared source no |
-| Valid bulk read (G) | First alert yes · Second alert no · Shared source no |
-| Approved change (H) | First alert no · Second alert yes · Shared source no |
+| Alert comparison (A) | First alert yes · Second alert yes · Shared source yes |
+| Retry review (B) | First alert yes · Second alert yes · Shared source yes |
+| First system log (C) | First alert yes · Second alert no · Shared source no |
+| Second system log (D) | First alert no · Second alert yes · Shared source no |
+| Shared source check (E) | First alert no · Second alert no · Shared source yes |
+| Recovery check (F) | First alert no · Second alert no · Shared source no |
+| Bulk read (G) | First alert yes · Second alert no · Shared source no |
+| Change request (H) | First alert no · Second alert yes · Shared source no |
 
 </details>
 
@@ -61,7 +61,7 @@ The first exercise covers six violations and two legitimate events verified sepa
 
 ## Joint misses and single-system alerts
 
-Both systems have complete alert histories for these eight incidents. The last column shows false alarms and misses against the separate incident review.
+We checked the incidents selected by each rule against the ledger. The last column lists legitimate cases flagged for review and violations the rule missed.
 
 | Rule | Decisions (8 cases) | False positives and misses |
 | --- | --- | --- |
@@ -69,9 +69,13 @@ Both systems have complete alert histories for these eight incidents. The last c
 | Either system | Alert 6 · Suppress 2 · Unresolved 0 | E, F, G, H |
 | Both systems | Alert 2 · Suppress 6 · Unresolved 0 | C, D, E, F |
 
-Each system reports four alerts, three true and one false. Taking the union raises detected violations from three of six to four of six. It also raises false alarms from one to two.
+The first system flagged violations A, B and C and legitimate activity G. The second flagged violations A, B and D and legitimate activity H. Compared with using only the first system, investigating either alert adds one detection, D, and one false positive, H.
 
-Requiring agreement eliminates these false alarms but keeps only two violations. Neither system flags the outage (E) or the post-recovery miss (F). Sharing a source alone cannot establish a common cause.
+Requiring both alerts leaves only A and B. It removes the false positives but also drops C and D. Neither system alerted on violations E and F. The systems shared a source for E and used separate sources for F. Those facts alone cannot establish why they missed either incident.
+
+In the first exercise, compare the two alert columns and the shared source column. C and G have the same three values, yet only C is a violation. D and H also match, yet only D is a violation. A deterministic binary rule using only those three values must misclassify at least two of these eight incidents. Count deferred decisions separately.
+
+In [a recalculation of both runs](https://github.com/Munsik/engineering-notes/blob/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/labels.py), reclassifying G alone as a violation raises the number of violations flagged by either system from four to five. Both systems still miss E and F. This calculation changes a reference label without generating new alerts.
 
 <span id="follow-up-exercise--no-alert-or-no-evidence"></span>
 
@@ -79,9 +83,9 @@ Requiring agreement eliminates these false alarms but keeps only two violations.
 
 <section id="recheck-28" data-recheck="{&quot;methods&quot;:[&quot;Both required&quot;,&quot;Either sufficient&quot;],&quot;outcomes&quot;:[&quot;Alert&quot;,&quot;No alert&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Test label&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Both alert&quot;,&quot;inputs&quot;:&quot;First alert 1 · Second alert 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Violation&quot;,&quot;display&quot;:&quot;First alert yes · Second alert yes&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;First only&quot;,&quot;inputs&quot;:&quot;First alert 1 · Second alert 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Violation&quot;,&quot;display&quot;:&quot;First alert yes · Second alert no&quot;,&quot;target&quot;:&quot;1&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Second only&quot;,&quot;inputs&quot;:&quot;First alert 0 · Second alert 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Violation&quot;,&quot;display&quot;:&quot;First alert no · Second alert yes&quot;,&quot;target&quot;:&quot;1&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;Neither alerts&quot;,&quot;inputs&quot;:&quot;First alert 0 · Second alert 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Normal&quot;,&quot;display&quot;:&quot;First alert no · Second alert no&quot;,&quot;target&quot;:&quot;0&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;First alert and gap&quot;,&quot;inputs&quot;:&quot;First alert 1 · Second alert ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Violation&quot;,&quot;display&quot;:&quot;First alert yes · Second alert unknown&quot;,&quot;target&quot;:&quot;1&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;First quiet and gap&quot;,&quot;inputs&quot;:&quot;First alert 0 · Second alert ?&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Recover the missing evidence to tell whether either source alerted.&quot;,&quot;reference&quot;:&quot;Normal&quot;,&quot;display&quot;:&quot;First alert no · Second alert unknown&quot;,&quot;target&quot;:&quot;0&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;Gap and second alert&quot;,&quot;inputs&quot;:&quot;First alert ? · Second alert 1&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Normal&quot;,&quot;display&quot;:&quot;First alert unknown · Second alert yes&quot;,&quot;target&quot;:&quot;0&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;Gap and second quiet&quot;,&quot;inputs&quot;:&quot;First alert ? · Second alert 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Recover the missing evidence to tell whether either source alerted.&quot;,&quot;reference&quot;:&quot;Violation&quot;,&quot;display&quot;:&quot;First alert unknown · Second alert no&quot;,&quot;target&quot;:&quot;1&quot;},&quot;I&quot;:{&quot;name&quot;:&quot;Both unknown&quot;,&quot;inputs&quot;:&quot;First alert ? · Second alert ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Recover the missing evidence to tell whether either source alerted.&quot;,&quot;reference&quot;:&quot;Normal&quot;,&quot;display&quot;:&quot;First alert unknown · Second alert unknown&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
-These nine combinations are separate from the original eight cases. Each system can report an alert, confirm no alert or have a missing record. Compare requiring both alerts with accepting either alert.
+This exercise covers nine combinations of alert evidence from two systems. “Yes” means the system raised an alert. “No” means the records confirm it did not. “Unknown” means the records are unavailable.
 
-This separate set has 9 cases. IDs restart at A.
+These are different incidents. Case IDs restart at A. Predict the second rule’s decision when an alert from either system is enough to start an investigation.
 
 **Both required → Either sufficient**
 
@@ -106,24 +110,24 @@ This separate set has 9 cases. IDs restart at A.
 
 </section>
 
-Across nine combinations, requiring both yields one alert, five non-hits and three unresolved decisions. Accepting either yields five, one and three. Each rule leaves three combinations unresolved, but the sets differ. One alert settles E under the second rule. F still needs the missing record.
+In the follow-up exercise, requiring both alerts yields one alert, five decisions with no alert and three unresolved cases. Accepting either alert yields five alerts, one decision with no alert and three unresolved cases. The first rule leaves E, G and I unresolved. The second leaves F, H and I unresolved.
 
-In the first exercise, weigh the added detection D against the extra false alarm H. These nine combinations test missing evidence. Assign recovery of missing telemetry separately from alert review.
+In follow-up case E, the first system alerted and the second record is missing. In F, the first system was silent and the second record is missing. That silence rules out a joint alert in F. To tell whether either system alerted, recover the second record.
 
-**Can these inputs distinguish the cases?** C and G have identical values in all three columns. So do D and H. Each pair has one violation. Any deterministic binary rule using only those columns must get at least two of the eight cases wrong. In [a replay of both runs](https://github.com/Munsik/engineering-notes/blob/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/labels.py), changing only G to a violation raises true positives for either signal from four to five. Both systems still miss E and F. This bound applies only to the synthetic cases. Count deferred decisions separately.
+The first line of the result compares the second rule with the test ledger. Assign incident review and recovery of missing records separately.
 
 ## Applying the decision
 
 <aside id="key-takeaway" data-next="Match alerts by incident ID. If collection failed, check the source records first." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Requiring both alerts excluded two real violations caught by only one system in this exercise.**
+**Investigate an incident even if only one system raised an alert.**
 
-Of six violations, four triggered at least one alert and two triggered both. False positives fell from two to zero.
+In the first exercise, investigating either alert caught four of six violations. Requiring both alerts cut false positives from two to zero but missed C and D, leaving only two detections. Neither system alerted on E or F.
 
-Review what would be lost by discarding each single-system alert. Distinguish a confirmed absence of alerts from an unavailable log. If collection may have failed, match source records to receipts.
+Match both alert histories to the incident ledger by ID. Start the investigation on the first alert. If you cannot confirm an alert and a record is missing, leave alert status unresolved. Recover the source and delivery records, then check again.
 
-In the follow-up exercise, the second alert opens an investigation for G, a false positive against the incident ledger. H is a real violation even though the available source is silent and the other record is missing.
+In the follow-up exercise, the second system flagged G, which the ledger shows was legitimate. In H, the first record is missing and the second system was silent. The ledger confirms a violation in H. Investigate it while recovering the missing record.
 
 </aside>
 
@@ -135,9 +139,9 @@ flowchart TD
   D -->|No| D2["Defer until missing records are recovered"]
 ```
 
-Start with incidents present only in the reference ledger. Check ingestion, matching and delivery separately. Replay the unique detections after recovery.
+Follow the alert branch for C and D in the first exercise and G in the follow-up. E and F in the first exercise follow the branch for two systems confirmed silent. In follow-up case H, only the alert status is unresolved. The ledger still establishes the violation.
 
-A costly automatic block may require two signals while a single signal still triggers review. Eight labeled inputs cannot demonstrate statistical independence.
+For incidents found only in the ledger, check collection, matching and alert delivery. Repeat the tests after recovery to check whether the missing alerts arrive. If automated blocking could interrupt legitimate work, you can require two signals for a block and still investigate a single alert. The first eight incidents cannot establish statistical independence.
 
 ## Experiment and sources
 
