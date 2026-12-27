@@ -74,11 +74,11 @@ Both E and F have five days left on a third renewal. Only F qualifies because on
 <aside id="key-takeaway" data-next="Match yesterday’s transactions to the reconciliation record and check the review behind any renewal." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Restore standard approval for export C. The owner skipped the required ledger reconciliation, so C cannot use the exception today even with three days left.**
+**If the owner skipped the required reconciliation, restore standard approval. In C, the owner skipped the check with three days left on the exception.**
 
-First, the export owner should match the previous day’s transactions to the reconciliation log. In the exercise, A, B and C are all in scope and have the same time left. What matters here is whether the owner completed the next-day check.
+First, the export owner should match the previous day’s transactions to the reconciliation log. A, B and C are all in scope with the same time left. The next-day ledger check determines what to do.
 
-A has a record of the check and qualifies for the exception. B has no record, so the check is unconfirmed. Put B on hold and verify the dates and scope again after recovering the evidence. For C, investigate the exports during the gap and their impact.
+A has a record of the check and qualifies for the exception. B has no record. Put B on hold until you recover the evidence and verify the dates and scope again. For C, follow the standard approval process and investigate the impact of exports made during the gap.
 
 Record the actual completion time of any late check. For a renewal, also verify that someone reviewed the reason for the extension.
 
