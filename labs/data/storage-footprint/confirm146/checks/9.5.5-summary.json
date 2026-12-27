@@ -1,0 +1,397 @@
+{
+  "version": "9.5.5",
+  "phase": "checks",
+  "environment": {
+    "basic": [
+      {
+        "cluster": "1YIYKlNvRXu6ngrVkMHbvA",
+        "image_id": "sha256:13b4a40bb095774f5fda635e45fd5677cc6a26565e42b24997b0c72b88e75984",
+        "build": {
+          "number": "9.5.5",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "48acba663b09e70b115dd879329141506c377890",
+          "build_date": "2026-09-30T22:12:03.984586187Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.1",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "runtime": {
+          "os": {
+            "arch": "aarch64",
+            "allocated_processors": 1
+          },
+          "jvm": {
+            "version": "27",
+            "mem": {
+              "heap_max_in_bytes": 1073741824
+            }
+          }
+        },
+        "client": [
+          "Darwin",
+          "25.6.0",
+          "arm64",
+          "3.14.2",
+          "2.32.3"
+        ],
+        "license_checks": 3
+      },
+      {
+        "cluster": "kCBRVm6uSKu6yumaTx4Emw",
+        "image_id": "sha256:13b4a40bb095774f5fda635e45fd5677cc6a26565e42b24997b0c72b88e75984",
+        "build": {
+          "number": "9.5.5",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "48acba663b09e70b115dd879329141506c377890",
+          "build_date": "2026-09-30T22:12:03.984586187Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.1",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "runtime": {
+          "os": {
+            "arch": "aarch64",
+            "allocated_processors": 1
+          },
+          "jvm": {
+            "version": "27",
+            "mem": {
+              "heap_max_in_bytes": 1073741824
+            }
+          }
+        },
+        "client": [
+          "Darwin",
+          "25.6.0",
+          "arm64",
+          "3.14.2",
+          "2.32.3"
+        ],
+        "license_checks": 3
+      }
+    ],
+    "trial": [
+      {
+        "cluster": "T70t1lSqTR2PKmBPjpyh5A",
+        "image_id": "sha256:13b4a40bb095774f5fda635e45fd5677cc6a26565e42b24997b0c72b88e75984",
+        "build": {
+          "number": "9.5.5",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "48acba663b09e70b115dd879329141506c377890",
+          "build_date": "2026-09-30T22:12:03.984586187Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.1",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "runtime": {
+          "os": {
+            "arch": "aarch64",
+            "allocated_processors": 1
+          },
+          "jvm": {
+            "version": "27",
+            "mem": {
+              "heap_max_in_bytes": 1073741824
+            }
+          }
+        },
+        "client": [
+          "Darwin",
+          "25.6.0",
+          "arm64",
+          "3.14.2",
+          "2.32.3"
+        ],
+        "license_checks": 2
+      },
+      {
+        "cluster": "v2m6ihLDRCOMxJh66JQjgw",
+        "image_id": "sha256:13b4a40bb095774f5fda635e45fd5677cc6a26565e42b24997b0c72b88e75984",
+        "build": {
+          "number": "9.5.5",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "48acba663b09e70b115dd879329141506c377890",
+          "build_date": "2026-09-30T22:12:03.984586187Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.1",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "runtime": {
+          "os": {
+            "arch": "aarch64",
+            "allocated_processors": 1
+          },
+          "jvm": {
+            "version": "27",
+            "mem": {
+              "heap_max_in_bytes": 1073741824
+            }
+          }
+        },
+        "client": [
+          "Darwin",
+          "25.6.0",
+          "arm64",
+          "3.14.2",
+          "2.32.3"
+        ],
+        "license_checks": 2
+      }
+    ]
+  },
+  "basic": {
+    "plain-std": {
+      "mode": "stored",
+      "source": {
+        "@timestamp": "2026-12-24T12:00:30Z",
+        "service": {
+          "name": "red"
+        },
+        "route": [
+          "b",
+          "a",
+          "b"
+        ]
+      },
+      "warning": []
+    },
+    "plain-std-syn": {
+      "mode": "stored",
+      "source": {
+        "@timestamp": "2026-12-24T12:00:30Z",
+        "service": {
+          "name": "red"
+        },
+        "route": [
+          "b",
+          "a",
+          "b"
+        ]
+      },
+      "warning": []
+    },
+    "plain-logsdb": {
+      "mode": "stored",
+      "source": {
+        "@timestamp": "2026-12-24T12:00:30Z",
+        "service": {
+          "name": "red"
+        },
+        "route": [
+          "b",
+          "a",
+          "b"
+        ]
+      },
+      "warning": []
+    },
+    "plain-columnar": {
+      "mode": "columnar_stored",
+      "source": {
+        "@timestamp": "2026-12-24T12:00:30.000Z",
+        "route": [
+          "b",
+          "a",
+          "b"
+        ],
+        "service.name": "red"
+      },
+      "warning": []
+    },
+    "direct-control": {
+      "host": "keyword",
+      "sort": [
+        "@timestamp"
+      ],
+      "order": [
+        "desc"
+      ]
+    },
+    "template-index": {
+      "host": null,
+      "sort": [
+        "@timestamp"
+      ],
+      "order": [
+        "desc"
+      ]
+    },
+    "template-ds": {
+      "host": "keyword",
+      "sort": [
+        "host.name",
+        "@timestamp"
+      ],
+      "order": [
+        "asc",
+        "desc"
+      ]
+    },
+    "logs-footprint-default": {
+      "host": "keyword",
+      "sort": [
+        "host.name",
+        "@timestamp"
+      ],
+      "order": [
+        "asc",
+        "desc"
+      ]
+    }
+  },
+  "trial": {
+    "plain-std": {
+      "mode": "stored",
+      "source": {
+        "@timestamp": "2026-12-24T12:00:30Z",
+        "service": {
+          "name": "red"
+        },
+        "route": [
+          "b",
+          "a",
+          "b"
+        ]
+      },
+      "warning": []
+    },
+    "plain-std-syn": {
+      "mode": "synthetic",
+      "source": {
+        "@timestamp": "2026-12-24T12:00:30.000Z",
+        "route": [
+          "a",
+          "b"
+        ],
+        "service": {
+          "name": "red"
+        }
+      },
+      "warning": []
+    },
+    "plain-logsdb": {
+      "mode": "synthetic",
+      "source": {
+        "@timestamp": "2026-12-24T12:00:30.000Z",
+        "route": [
+          "b",
+          "a",
+          "b"
+        ],
+        "service": {
+          "name": "red"
+        }
+      },
+      "warning": []
+    },
+    "plain-columnar": {
+      "mode": "synthetic",
+      "source": {
+        "@timestamp": "2026-12-24T12:00:30.000Z",
+        "route": [
+          "b",
+          "a",
+          "b"
+        ],
+        "service.name": "red"
+      },
+      "warning": []
+    },
+    "direct-control": {
+      "host": "keyword",
+      "sort": [
+        "@timestamp"
+      ],
+      "order": [
+        "desc"
+      ]
+    },
+    "template-index": {
+      "host": null,
+      "sort": [
+        "@timestamp"
+      ],
+      "order": [
+        "desc"
+      ]
+    },
+    "template-ds": {
+      "host": "keyword",
+      "sort": [
+        "host.name",
+        "@timestamp"
+      ],
+      "order": [
+        "asc",
+        "desc"
+      ]
+    },
+    "logs-footprint-default": {
+      "host": "keyword",
+      "sort": [
+        "host.name",
+        "@timestamp"
+      ],
+      "order": [
+        "asc",
+        "desc"
+      ]
+    },
+    "fid-std": {
+      "top_keys": [
+        "@timestamp",
+        "host",
+        "message",
+        "dns",
+        "links",
+        "service.name",
+        "debug"
+      ],
+      "matches_previous": true
+    },
+    "fid-std-syn": {
+      "top_keys": [
+        "@timestamp",
+        "debug",
+        "dns",
+        "host",
+        "links",
+        "message",
+        "service"
+      ],
+      "matches_previous": true
+    },
+    "fid-logsdb": {
+      "top_keys": [
+        "@timestamp",
+        "debug",
+        "dns",
+        "host",
+        "links",
+        "message",
+        "service"
+      ],
+      "matches_previous": true
+    },
+    "fid-columnar": {
+      "top_keys": [
+        "@timestamp",
+        "dns.answers",
+        "host.name",
+        "links.span_id",
+        "links.trace_id",
+        "message",
+        "service.name"
+      ],
+      "matches_previous": true
+    }
+  }
+}

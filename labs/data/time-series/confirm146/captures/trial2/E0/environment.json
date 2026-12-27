@@ -1,0 +1,190 @@
+{
+  "before": {
+    "version": {
+      "name": "aab97fa53531",
+      "cluster_name": "docker-cluster",
+      "cluster_uuid": "5vNf9KS0S2S07hv2_JLCtg",
+      "version": {
+        "number": "9.5.5",
+        "build_flavor": "default",
+        "build_type": "docker",
+        "build_hash": "48acba663b09e70b115dd879329141506c377890",
+        "build_date": "2026-09-30T22:12:03.984586187Z",
+        "build_snapshot": false,
+        "lucene_version": "10.5.1",
+        "minimum_wire_compatibility_version": "8.19.0",
+        "minimum_index_compatibility_version": "8.0.0"
+      },
+      "tagline": "You Know, for Search"
+    },
+    "license": {
+      "license": {
+        "status": "active",
+        "type": "trial"
+      }
+    },
+    "node": {
+      "_nodes": {
+        "total": 1,
+        "successful": 1,
+        "failed": 0
+      },
+      "nodes": {
+        "pgnEEIrlRE6_xr4mAgXWqA": {
+          "settings": {
+            "xpack": {
+              "security": {
+                "enabled": "false"
+              },
+              "ml": {
+                "enabled": "false"
+              }
+            }
+          },
+          "os": {
+            "allocated_processors": 1
+          },
+          "jvm": {
+            "mem": {
+              "heap_max_in_bytes": 1073741824
+            }
+          }
+        }
+      }
+    },
+    "fs": {
+      "_nodes": {
+        "total": 1,
+        "successful": 1,
+        "failed": 0
+      },
+      "nodes": {
+        "pgnEEIrlRE6_xr4mAgXWqA": {
+          "fs": {
+            "timestamp": 1798365722104,
+            "total": {
+              "total_in_bytes": 105088212992,
+              "free_in_bytes": 74433196032,
+              "available_in_bytes": 69047762944
+            }
+          }
+        }
+      }
+    },
+    "settings": {
+      "defaults": {
+        "cluster.routing.allocation.disk.reroute_interval": "60s",
+        "cluster.routing.allocation.disk.threshold_enabled": "true",
+        "cluster.routing.allocation.disk.watermark.flood_stage": "95%",
+        "cluster.routing.allocation.disk.watermark.flood_stage.frozen": "95%",
+        "cluster.routing.allocation.disk.watermark.flood_stage.frozen.max_headroom": "20GB",
+        "cluster.routing.allocation.disk.watermark.flood_stage.max_headroom": "100GB",
+        "cluster.routing.allocation.disk.watermark.high": "90%",
+        "cluster.routing.allocation.disk.watermark.high.max_headroom": "150GB",
+        "cluster.routing.allocation.disk.watermark.low": "85%",
+        "cluster.routing.allocation.disk.watermark.low.max_headroom": "200GB",
+        "data_stream.past_tsdb_index_creation_enabled": "false",
+        "data_streams.past_tsdb_index_interval": "1d",
+        "indices.merge.disk.check_interval": "5s",
+        "indices.merge.disk.watermark.high": "95%",
+        "indices.merge.disk.watermark.high.max_headroom": "100gb"
+      },
+      "persistent": {},
+      "transient": {}
+    }
+  },
+  "after": {
+    "version": {
+      "name": "aab97fa53531",
+      "cluster_name": "docker-cluster",
+      "cluster_uuid": "5vNf9KS0S2S07hv2_JLCtg",
+      "version": {
+        "number": "9.5.5",
+        "build_flavor": "default",
+        "build_type": "docker",
+        "build_hash": "48acba663b09e70b115dd879329141506c377890",
+        "build_date": "2026-09-30T22:12:03.984586187Z",
+        "build_snapshot": false,
+        "lucene_version": "10.5.1",
+        "minimum_wire_compatibility_version": "8.19.0",
+        "minimum_index_compatibility_version": "8.0.0"
+      },
+      "tagline": "You Know, for Search"
+    },
+    "license": {
+      "license": {
+        "status": "active",
+        "type": "trial"
+      }
+    },
+    "node": {
+      "_nodes": {
+        "total": 1,
+        "successful": 1,
+        "failed": 0
+      },
+      "nodes": {
+        "pgnEEIrlRE6_xr4mAgXWqA": {
+          "settings": {
+            "xpack": {
+              "security": {
+                "enabled": "false"
+              },
+              "ml": {
+                "enabled": "false"
+              }
+            }
+          },
+          "os": {
+            "allocated_processors": 1
+          },
+          "jvm": {
+            "mem": {
+              "heap_max_in_bytes": 1073741824
+            }
+          }
+        }
+      }
+    },
+    "fs": {
+      "_nodes": {
+        "total": 1,
+        "successful": 1,
+        "failed": 0
+      },
+      "nodes": {
+        "pgnEEIrlRE6_xr4mAgXWqA": {
+          "fs": {
+            "timestamp": 1798365740020,
+            "total": {
+              "total_in_bytes": 105088212992,
+              "free_in_bytes": 74433171456,
+              "available_in_bytes": 69047738368
+            }
+          }
+        }
+      }
+    },
+    "settings": {
+      "defaults": {
+        "cluster.routing.allocation.disk.reroute_interval": "60s",
+        "cluster.routing.allocation.disk.threshold_enabled": "true",
+        "cluster.routing.allocation.disk.watermark.flood_stage": "95%",
+        "cluster.routing.allocation.disk.watermark.flood_stage.frozen": "95%",
+        "cluster.routing.allocation.disk.watermark.flood_stage.frozen.max_headroom": "20GB",
+        "cluster.routing.allocation.disk.watermark.flood_stage.max_headroom": "100GB",
+        "cluster.routing.allocation.disk.watermark.high": "90%",
+        "cluster.routing.allocation.disk.watermark.high.max_headroom": "150GB",
+        "cluster.routing.allocation.disk.watermark.low": "85%",
+        "cluster.routing.allocation.disk.watermark.low.max_headroom": "200GB",
+        "data_stream.past_tsdb_index_creation_enabled": "false",
+        "data_streams.past_tsdb_index_interval": "1d",
+        "indices.merge.disk.check_interval": "5s",
+        "indices.merge.disk.watermark.high": "95%",
+        "indices.merge.disk.watermark.high.max_headroom": "100gb"
+      },
+      "persistent": {},
+      "transient": {}
+    }
+  }
+}

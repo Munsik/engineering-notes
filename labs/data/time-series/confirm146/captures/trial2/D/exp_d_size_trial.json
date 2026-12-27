@@ -1,0 +1,24 @@
+{
+  "standard": {
+    "indexed": 120000,
+    "load_s": 6.1,
+    "docs": 120000,
+    "store_bytes": 7195643,
+    "bytes_per_doc": 60.0
+  },
+  "logsdb": {
+    "indexed": 120000,
+    "load_s": 3.9,
+    "docs": 120000,
+    "store_bytes": 3089863,
+    "bytes_per_doc": 25.7
+  },
+  "time_series": {
+    "indexed": 120000,
+    "load_s": 4.6,
+    "docs": 120000,
+    "store_bytes": 2004411,
+    "bytes_per_doc": 16.7
+  },
+  "license": "trial"
+}

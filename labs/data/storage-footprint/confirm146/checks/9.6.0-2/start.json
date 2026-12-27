@@ -1,0 +1,15 @@
+{
+  "version": "9.6.0",
+  "phase": "checks",
+  "run": 2,
+  "sources": {
+    "loggen.py": "0c0300df468d5c522d8db8dc83a5f48f166b3d1f84f4ab8aa2e90643a1e33138",
+    "run.py": "7ee4f35ff5a50f5166d709da9ae39f130debf7e06f16621c726e738293aba97e",
+    "fidelity.py": "bf4982f6600e03bac8399ec2f149c4927971541710f0d6023e4432fb574fec77",
+    "columnar-96.console": "289008bdd463bc8a1ee8f5ec82b2ff222beaddd6cee24564fc6cec4e416051bf",
+    "PLAN.md": "66917d126a02a3da4769f62cbbb67f859daf88a2921d52f3a565c1bc55023605",
+    "inputs.py": "03bcec488b53c3af3e0e7427083352424016efc565752b2dfab3f998c765f0c3",
+    "capture.py": "3ef31eeac6a9a9eb4d5573b9e2ca5c880d05dec0028c44864743815c79194dfc"
+  },
+  "start": "2026-12-27T10:04:30.305748+00:00"
+}
