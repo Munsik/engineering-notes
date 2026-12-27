@@ -681,3 +681,7 @@ detection/02-universal-alerting.md	C12	E	batch138-review.md · 사전 계획 뒤
 detection/02-universal-alerting.md	C13	P	batch138-review.md · 로컬 원본은 보존했지만 본문의 ECH 수치는 요약만 있고 원본이 없다.
 ml/anomaly-detection/10-operating-loop.md	C12	E	batch138-review.md · 사전 계획 뒤 독립 로컬 9.6.0 두 곳에서 운영 루프와 판정 집계를 반복했다. 대조 작업으로 예외 효과를 분리했고 triage 구간 수 편차를 기록했다.
 ml/anomaly-detection/10-operating-loop.md	C13	P	batch138-review.md · 로컬 원본은 보존했지만 본문의 9.5.5 수치는 요약만 있고 원본이 없다.
+ml/anomaly-detection/08-hands-on-lab.md	C12	E	batch139-review.md · 사전 계획 뒤 독립 로컬 9.6.0 두 환경에 샘플을 새로 설치하고 2026-12-18 시각으로 맞춰 Web logs 확인과 Lab 2·3·7 요청을 반복했다. 13개 기대값 중 통합 작업 3위 점수(97.03, 기대 97.24) 하나가 두 환경 모두 어긋나 기록했고 한 클러스터 두 회차의 범위를 본문에 밝혔다.
+ml/anomaly-detection/08-hands-on-lab.md	C13	P	batch139-review.md · 새 실행은 전체 응답을 보존했지만 본문의 9.5.5 Lab 3·7 값과 기여도 점수는 원 응답이 없다.
+change/11-upgrade-95-96.md	C13	E	batch139-review.md · 9.5.7→9.6.0 두 회차 원본이 저장소에 있고 첫 회차 수집 방법·단일 회차 항목·없는 환경 응답을 본문에 밝혔다. ECH 콘솔 요약은 로컬 9.6.0 두 회 원본으로 따로 확인했고 환경·라이선스·기본값 응답을 남겼다.
+change/11-upgrade-95-96.md	C12	P	batch139-review.md · 9.6.0 쪽 동작은 새 노드 두 곳에서 반복했지만 로컬에 9.5.x 이미지가 없어 업그레이드 경로를 독립 환경에서 반복하지 못했다.
