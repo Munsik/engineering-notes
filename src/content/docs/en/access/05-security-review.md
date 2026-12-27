@@ -1,7 +1,7 @@
 ---
 title: "Evidence for an Elastic Stack security review"
 description: "Pair security settings with evidence of actual behavior. Identify the records needed to verify which fields reach an external AI service and where it processes them."
-translatedFrom: 4a9e4d1f187b1bcca3526f16309730d77a2b2370
+translatedFrom: 4497b41fcf1635e3e21628a9bbdfeb869024ffd4
 sidebar:
   label: 05. Security review
   order: 5
@@ -19,7 +19,9 @@ For new self-managed customers, Platinum is no longer available. Existing subscr
 
 [Key takeaway](#key-takeaway)
 
-## How a review goes
+<span id="how-a-review-goes"></span>
+
+## Steps in a security review
 
 ```mermaid
 flowchart LR
@@ -52,7 +54,7 @@ When reviewing [roles and spaces](../01-roles-and-spaces/), include administrati
 
 ## Auditing
 
-[Audit logging](../03-audit-log/) defaults to off in Elasticsearch and Kibana. Self-managed Basic excludes it. For ECH, check your subscription and log forwarding settings. The [Cloud audit trail](https://www.elastic.co/docs/deploy-manage/monitor/cloud-audit-trail) records management activity. Use deployment audit logs to investigate searches. Compare the original and ingested records of one change to see whether they identify the actor and target. Document retention, deletion privileges and a restore test before expiry. A search grant alone cannot identify the documents returned or the fields later sent to an external service.
+[Audit logging](../03-audit-log/) defaults to off in Elasticsearch and Kibana. Self-managed Basic excludes it. For ECH, check your subscription and log forwarding settings. The [Cloud audit trail](https://www.elastic.co/docs/deploy-manage/monitor/cloud-audit-trail) records management activity. Use deployment audit logs to investigate searches. Compare the original and ingested records of one change to see whether they identify the actor and target. Document retention, deletion privileges and a restore test before expiration. A search grant alone cannot identify the documents returned or the fields later sent to an external service.
 
 ## Data location
 
@@ -70,7 +72,9 @@ The [routing documentation](https://www.elastic.co/docs/explore-analyze/elastic-
 
 Match installed versions to the [security advisory review](../../change/09-security-advisory/). Include affected configurations, interim measures, deployment dates and verification after the change.
 
-## One search under four sets of permissions
+<span id="one-search-under-four-sets-of-permissions"></span>
+
+## Documents and fields returned under four sets of permissions
 
 Suppose department A must see both of its own tickets, no tickets from B and no contact details. On December 18, 2026, we used a single Elasticsearch 9.6.0 Trial node in Rancher Desktop. Each department had two synthetic tickets with `department`, `ticket` and `contact` fields. We compared four read configurations twice on that node. Each search covered all documents and used a fresh API key with only `read`.
 
@@ -100,9 +104,11 @@ A [separate study](https://github.com/Munsik/engineering-notes/tree/800018e10189
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Leave the outbound AI data question open if all you have is evidence of sign-in.**
+**Keep the outbound AI data review open if you only have a sign-in record.**
 
-A successful login cannot establish which fields left the system or where they were processed. Ask the integration owner for the fields sent and the processing location for the same request. Compare each with the approved scope. Keep any unsupported item open.
+Ask the integration owner for two records from the same request. Which fields went to the service, and where did it process them?
+
+Check the fields against the approved list and the processing location against the allowed regions. If the fields match but the location is unknown, record the field check and leave the location open. Agree on a date to review the missing evidence.
 
 </aside>
 

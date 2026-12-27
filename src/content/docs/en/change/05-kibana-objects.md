@@ -1,7 +1,7 @@
 ---
 title: "Moving Kibana saved objects and rules between environments"
 description: "Check destination IDs and copy counts after a Kibana import. For on-call alerts, match the rule execution and action result to a test notification received at the intended destination."
-translatedFrom: 4a9e4d1f187b1bcca3526f16309730d77a2b2370
+translatedFrom: 4497b41fcf1635e3e21628a9bbdfeb869024ffd4
 sidebar:
   label: 05. Kibana objects
   order: 5
@@ -48,7 +48,9 @@ The pilot reported zero objects exported and one imported. A single record witho
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/replay/results/objects-pilot.json)
 
-### Does importing the same file twice preserve the ID?
+<span id="does-importing-the-same-file-twice-preserve-the-id"></span>
+
+### Destination IDs after two imports of the same file
 
 Each of the [two trials](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/run.py) on December 21 started with a fresh deployment. We created `order-view` in the source space without any indices or documents matching `orders-*`. Within each deployment we assigned one option to each of two empty destination spaces. In both trials we imported [the first trial’s export](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/sample.ndjson) twice into each space and listed every destination ID after each import.
 
@@ -67,11 +69,14 @@ If the goal was to update one object but two views have the same title, pause de
 
 ## Rules and API keys
 
-A data view can exist even when the rule lacks access to the data. When you use the Stack UI to create or edit a [Kibana Classic Alerting rule](https://www.elastic.co/docs/explore-analyze/alerts-cases/alerts/alerting-setup), its API key captures your privileges at that point. Editing a [Universal Alerting rule](https://www.elastic.co/docs/explore-analyze/alerting/esql/manage/authorization) leaves its key in place. Check who created the rule, last enabled it or last rotated its key. If results change after a production edit, check who made it and whether they can read the target indices.
+A data view can exist even when the rule lacks access to the data. Identify the rule type before you investigate a permissions change.
+
+- When you use the Stack UI to create or edit a [Kibana Classic Alerting rule](https://www.elastic.co/docs/explore-analyze/alerts-cases/alerts/alerting-setup), its API key captures your privileges at that point. Check who last saved the rule and what they could read then.
+- Editing a [Universal Alerting rule](https://www.elastic.co/docs/explore-analyze/alerting/esql/manage/authorization) leaves its key in place. Check who created the rule, last enabled it or last rotated its key. The last editor may be a different person.
 
 For [Elastic Security detection rules](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule), distinguish the stable `rule_id` you can assign at creation from the generated `id`. When an [API-key-authenticated import](https://www.elastic.co/docs/api/kibana/operation/operation-importrules) creates or updates a rule, it assigns the caller’s key. Deleting that key or deactivating the user can stop the affected rule.
 
-The import response includes skipped rules in `success_count`. Check `created`, `updated` and `skipped` separately in `rules_summary`. When [overwriting detection rules with a matching `rule_id`](https://www.elastic.co/docs/solutions/security/detect-and-alert/manage-detection-rules), Stack 9.5.0 through 9.5.5 updated every match. Since 9.5.6, an unchanged rule, including its enabled state, counts as a successful import but keeps its key and owner. In 9.6.0, use the rule’s API key update action under an account with the intended privileges, then inspect the execution history.
+The detection rule import response includes skipped rules in `success_count`. This field differs from `successCount` in the saved object example above. Check `created`, `updated` and `skipped` separately in `rules_summary`. When [overwriting detection rules with a matching `rule_id`](https://www.elastic.co/docs/solutions/security/detect-and-alert/manage-detection-rules), Stack 9.5.0 through 9.5.5 updated every match. Since 9.5.6, an unchanged rule, including its enabled state, counts as a successful import but keeps its key and owner. In 9.6.0, use the rule’s API key update action under an account with the intended privileges, then inspect the execution history.
 
 If a rule failed authentication and no action ran, compare the failure time with the history of the associated key. Authentication failure alone cannot establish that the key was retired.
 
@@ -92,7 +97,7 @@ On self-managed deployments, distinguish the [saved object encryption key](https
 ## Tracing a missing on-call notification
 
 1. Use the test order’s time and ID to find the corresponding rule execution. Check the destination space, data view and search window for that order. If [rule execution failed](https://www.elastic.co/docs/troubleshoot/kibana/alerts), start with `alerting` entries and authentication errors in the Kibana log.
-2. If an alert fired but no action ran, check the [action conditions and frequency](https://www.elastic.co/docs/explore-analyze/alerts-cases/alerts/create-manage-rules). For a failed action, look for the connector ID and error in the `actions` log.
+2. If an alert fired but no action ran, check for a maintenance window and review the [action conditions and frequency](https://www.elastic.co/docs/explore-analyze/alerts-cases/alerts/create-manage-rules). For a failed action, look for the connector ID and error in the `actions` log.
 3. If the action succeeded, match its connector ID and destination to the receipt for the same test notification. Without a matching receipt, keep the migration open and check the delivery path.
 
 [Can view on the dashboard](https://www.elastic.co/docs/explore-analyze/dashboards/sharing) restricts editing and deletion by space users. They can still duplicate it, and the owner or a Kibana administrator can change the setting. It tells you nothing about the rule’s execution privileges.
@@ -100,8 +105,10 @@ On self-managed deployments, distinguish the [saved object encryption key](https
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Even after a successful import, keep the rule migration open until the on-call engineer receives the test notification.**
+**Keep the migration open until you can verify that the on-call engineer received the test notification.**
 
-Check that the rule read the test order. For the same alert, match the action result and connector ID to the record at the intended destination. Correct any gap, repeat the test and verify receipt.
+A successful import cannot tell you whether the rule ran. Find the run that read the test order. Check the action result, connector ID and configured destination for that alert.
+
+An action can succeed without a confirmed receipt. Trace the delivery, correct any problem and use a fresh test order that meets the notification conditions. Match that alert to a receipt at the intended destination before signing off.
 
 </aside>
