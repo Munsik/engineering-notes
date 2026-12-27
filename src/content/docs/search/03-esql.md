@@ -18,7 +18,7 @@ sidebar:
 
 :::note[기준]
 - Elasticsearch와 Kibana 9.5.x가 기준입니다. 9.6.0 실측은 따로 표시했습니다. 2026년 12월 21일 공식 문서에서 Stack 기준 기능 상태와 제약을 대조했습니다. 자체 운영과 Elastic Cloud Hosted(ECH)를 다룹니다. 여러 index의 문서 식별과 라우팅 조건은 2026년 12월 23일에 확인했습니다.
-- [실험 A–G](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql)는 로컬 9.5.7 단일 노드(Basic, vCPU 1개, JVM heap 1GB, 보안 끔)에서 실행했습니다. 시간 표의 두 값은 각 회차의 중앙값입니다. [측정 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/run.py)는 회차마다 A·B·D는 2회 예열 후 10회, C는 2회 후 15회, E는 3회 후 15회, G는 1회 후 8회 측정합니다. [공통 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/search/common.py)는 ES|QL 응답에 `took`이 없으면 왕복 시간을 씁니다. 개별 시간과 대체 여부는 남지 않아 과거 요약값으로만 봅니다.
+- [실험 A–G](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql)는 로컬 9.5.7 단일 노드(Basic, vCPU 1개, JVM heap 1GB, 보안 끔)에서 실행했습니다. 시간 표의 두 값은 같은 노드에서 연달아 실행한 두 회차 각각의 중앙값입니다. [측정 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/run.py)는 회차마다 A·B·D는 2회 예열 후 10회, C는 2회 후 15회, E는 3회 후 15회, G는 1회 후 8회 측정합니다. [공통 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/search/common.py)는 ES|QL 응답에 `took`이 없으면 왕복 시간을 씁니다. 개별 시간과 대체 여부는 남지 않아 과거 요약값으로만 봅니다. C·D·E·G는 실행 시각 기준 최근 4시간(`NOW() - 4 hours`)을 조건으로 써 경계 시각이 기록되지 않았습니다.
 - 데이터: synthetic 로그 100만 건(`lab-logs`, 명시 mapping, `message`는 `match_only_text`)과 30만 건(`lab-map-dynamic`, dynamic 기본 mapping, `message`는 `text`). 생성기는 [`labs/_datagen/loggen.py`](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen)입니다.
 - [실험 H](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_h.json)는 ECH 9.5.5의 동작 기록입니다. [Dev Tools 예제](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql.console)는 본문과 시간 범위, 행 수, 담당 팀 예시가 일부 다릅니다. 생성·삭제 요청은 이름이 겹치지 않는 격리 환경에서만 실행하세요.
 - runtime search의 9.6 동작은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 다시 확인했습니다. 20만 건 표는 12월 18일 재측정 값이고, option과 analyzer는 문서 한 건으로 따로 확인했습니다.
@@ -102,7 +102,7 @@ FROM lab-logs METADATA _score
 ### 검색 함수는 앞쪽에 둔다
 
 색인된 필드의 검색 함수는 `FROM`에 가까운 `WHERE`에 둡니다. 사이에 어떤 명령이 오는지가 중요합니다([위치 제약](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-position)).
-9.5.7 실험 F에서 `EVAL x = 1` 뒤의 `MATCH(message, "pool")`은 원래 필드인 `message`를 검색해 100,110건을 찾았습니다. `STATS`로 묶은 `message`를 검색하면 오류가 났습니다. ECH 9.5.5 실험 H에서도 `STATS`와 `LIMIT` 뒤의 검색이 각각 거절됐습니다.
+한 번 실행한 9.5.7 실험 F에서 `EVAL x = 1` 뒤의 `MATCH(message, "pool")`은 원래 필드인 `message`를 검색해 100,110건을 찾았습니다. `STATS`로 묶은 `message`를 검색하면 오류가 났습니다. 한 번 실행한 ECH 9.5.5 실험 H에서도 `STATS`와 `LIMIT` 뒤의 검색이 각각 거절됐습니다.
 
 index가 없는 값(`EVAL`로 계산한 열, `STATS` 결과)을 `MATCH`로 찾는 runtime search는 9.5에서 preview, 9.6에서 GA입니다([Runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)). 쓸 때는 열의 타입을 먼저 봅니다. `CONCAT` 같은 문자열 함수는 `keyword`를 돌려주므로, 그 열에 건 `MATCH`는 값 전체가 같아야만 맞습니다. 단어 하나로 찾으려면 `TO_TEXT`를 써서 `text`로 바꿉니다.
 
@@ -170,7 +170,7 @@ FROM logs-a,logs-b METADATA _index, _id
 
 `METADATA _score`를 요청하면 `text` 식에 대한 `MATCH`는 일치한 검색어마다 `boost`(기본 1.0)를 더합니다. 같은 검색어를 반복해도 각각 셉니다. `MATCH_PHRASE`는 구가 맞은 행에 한 번 더합니다. `FORK`나 하위 query를 둔 `FROM` 뒤에서는 검색을 각 갈래로 넘기지 못하면 필터만 적용되고 점수는 더하지 않습니다.
 
-위치 제한과 option, analyzer는 12월 14일 ECH 9.6.0에서 문서 한 건으로 시험했습니다. 아래 결과는 요청마다 남긴 주석에서 읽었습니다. 원본 응답과 반복 기록은 없습니다. `message`(`text`)는 `connection pool exhausted`, `svc`(`keyword`)는 `a`입니다. 요청은 [`labs/search/console/03-esql-runtime-search-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql-runtime-search-96.console)에 있습니다.
+위치 제한과 option, analyzer는 12월 14일 ECH 9.6.0에서 문서 한 건으로 시험했습니다. 아래 결과는 요청마다 남긴 주석에서 읽었습니다. ECH 실행의 원본 응답과 반복 기록은 없습니다. 2026-12-27 로컬 Elasticsearch 9.6.0 새 노드 두 곳에서 같은 요청을 두 번씩 보내자 17개 결과가 모두 주석과 같았고 오류는 모두 HTTP 400이었습니다([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/6ae484a397009ebaa9c7ce9e75d103f4b0e76d14/labs/search/esql/rerun-local)). `message`(`text`)는 `connection pool exhausted`, `svc`(`keyword`)는 `a`입니다. 요청은 [`labs/search/console/03-esql-runtime-search-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql-runtime-search-96.console)에 있습니다.
 
 | query | 결과 |
 | --- | --- |
@@ -183,7 +183,7 @@ FROM logs-a,logs-b METADATA _index, _id
 
 계산한 `text` 열에서 `MATCH_PHRASE`는 `pool exhausted`를 찾았고 역순 구는 찾지 못했습니다. `MATCH`로 `pool missing`을 검색하면 기본 OR에서는 일치했고 AND에서는 일치하지 않았습니다. `pol`에 `fuzziness: 1`을 주면 일치했습니다. `pool exhausted pool`의 점수는 3.0이었습니다.
 
-`english` analyzer 예제는 원래 `pool`이 든 메시지에 `Pools`를 붙였습니다. 이 입력으로는 어간 추출 때문에 검색됐는지 알 수 없습니다. 확인하려면 `Pools`만 있는 값을 `english`와 `standard`로 비교하세요. 원래의 `text` 필드에 `TO_TEXT(message, {"analyzer":"english"})`를 적용한 요청은 400 오류로 기록됐습니다.
+`english` analyzer 예제는 원래 `pool`이 든 메시지에 `Pools`를 붙였습니다. 이 입력으로는 어간 추출 때문에 검색됐는지 알 수 없습니다. 확인하려면 `Pools`만 있는 값을 `english`와 `standard`로 비교하세요. 원래의 `text` 필드에 `TO_TEXT(message, {"analyzer":"english"})`를 적용한 요청은 400 오류로 기록됐습니다. 로컬 9.6.0 두 노드에서 `TO_TEXT("Pools", {"analyzer":"english"})`와 `standard`로 만든 값에 `MATCH(s, "pool")`을 적용하자 두 번 모두 둘 다 0건이었습니다. 이 결과로는 어간 추출 때문에 검색됐다고 볼 수 없습니다. 상수로 만든 값이라 필드에서 만든 식과 같은지는 확인하지 않았습니다.
 
 색인된 `message`를 그대로 그룹 키로 쓰거나 `text`에 다시 `TO_TEXT`를 적용하면 필드의 성격이 유지돼 위치 제약을 받습니다. `WHERE`에서 계산한 열을 검색하는 경우와 `EVAL`에서 [SCORE()](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/score)로 점수를 구하는 경우도 구분하세요. 후자는 9.3부터 preview입니다.
 
@@ -297,7 +297,7 @@ FROM lab-logs
 
 ### Query DSL과 상위 10개 그룹 비교
 
-[실험 E](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_e.json)는 최근 4시간의 ERROR를 host별로 셌습니다. 회차별 중앙값은 Query DSL `terms`가 3 / 4ms, ES|QL `STATS`가 20 / 18ms였습니다. 두 회차 모두 1위는 `host-00171`의 345건입니다. 저장한 순위는 1위뿐이고 시작 시각도 DSL은 `gte`, ES|QL은 `>`로 달랐습니다. 따라서 어느 쪽이 같은 일을 더 빨리 했는지는 판단을 보류합니다.
+[실험 E](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_e.json)는 요청 시각 기준 최근 4시간의 ERROR를 host별로 셌습니다. 회차별 중앙값은 Query DSL `terms`가 3 / 4ms, ES|QL `STATS`가 20 / 18ms였습니다. 두 회차 모두 1위는 `host-00171`의 345건입니다. 저장한 순위는 1위뿐이고 시작 시각도 DSL은 `gte`, ES|QL은 `>`로 달랐습니다. 따라서 어느 쪽이 같은 일을 더 빨리 했는지는 판단을 보류합니다.
 
 다시 잴 때는 양쪽의 시작·종료 시각과 경계 포함 여부를 고정하고 동률 정렬 기준과 10개 그룹을 모두 맞추세요. 여러 shard의 [terms 집계](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation)는 건수가 근사값일 수 있습니다. 이 실험은 DSL 요청에만 `request_cache=false`를 지정했습니다. [request cache](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache)는 `now`가 들어간 요청 대부분에 적용되지 않습니다.
 
