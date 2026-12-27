@@ -42,10 +42,10 @@
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
-| [한](../../src/content/docs/access/01-roles-and-spaces.md) · [영](../../src/content/docs/en/access/01-roles-and-spaces.md) | 부서를 옮긴 직원이 예전 팀의 로그를 여전히 읽을 수 있는지 시험 계정으로 확인하세요. | Use a test account to check whether an employee who changed teams can still read the former team’s logs. |
+| [한](../../src/content/docs/access/01-roles-and-spaces.md) · [영](../../src/content/docs/en/access/01-roles-and-spaces.md) | 예전 대시보드가 사라져도 이전 팀의 로그를 읽을 수 있습니다. 화면만 보고 이관을 끝내지 마세요. | The employee may still be able to read the former team’s logs. Don’t sign off on the transfer just because the dashboard is gone. |
 | [한](../../src/content/docs/access/02-dls-fls.md) · [영](../../src/content/docs/en/access/02-dls-fls.md) | 자기 부서의 급여도 비공개라면 금액이 보이는 순간 접근 승인을 보류하세요. | If a team member can see a salary that policy keeps private, put approval on hold. |
 | [한](../../src/content/docs/access/03-audit-log.md) · [영](../../src/content/docs/en/access/03-audit-log.md) | 검색 허용 기록 두 건으로 문서 두 건이 반환됐다고 판단할 수 없습니다. | Two search grants do not prove that two documents were returned. |
-| [한](../../src/content/docs/access/04-api-keys.md) · [영](../../src/content/docs/en/access/04-api-keys.md) | 정기 교체 때는 새 키로 예약 작업을 확인한 뒤 이전 키를 무효화하세요. | During routine rotation, verify the scheduled job with the new key before invalidating the old one. |
+| [한](../../src/content/docs/access/04-api-keys.md) · [영](../../src/content/docs/en/access/04-api-keys.md) | 정기 교체 때는 모든 예약 작업을 확인할 때까지 이전 키를 유지하세요. | During routine rotation, keep the old key until you have verified every scheduled job. |
 | [한](../../src/content/docs/access/05-security-review.md) · [영](../../src/content/docs/en/access/05-security-review.md) | 심의 답변에는 설정마다 운영 환경에서 확인한 기록을 붙이세요. | Pair each review answer with evidence from the running system. |
 
 ### change · 11편

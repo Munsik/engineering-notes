@@ -749,3 +749,5 @@ operations/03-node-failure-triage.md	C12,C13,C14,C25,C26,C27,C29,C42,C43,C44,C45
 operations/05-slow-cluster.md	C12,C13,C14,C15,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch170-review.md · 누계 차이, 거부 시점의 대기 수, 완료된 작업 수와 실제 HTTP 성공 수의 차이를 확인했다.
 operations/09-offline-diagnostics.md	C12,C13,C14,C15,C21,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch171-review.md · 두 회차에서 진단 요청 37건과 복제본 배치, 사용자 응답을 구분했다. 현장 수집 권한과 반출 승인, 기록 공백을 확인했다.
 operations/10-incident-runbook.md	C07,C12,C13,C14,C15,C21,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch171-review.md · 같은 검색을 안전하게 확인할 조건과 부분 결과의 샤드 실패, 후속 적재 시점을 대조했다. ID 기준의 사전 확정 여부는 추가 V05에 남겼다.
+access/01-roles-and-spaces.md	C07,C12,C13,C14,C15,C19,C21,C23,C25,C26,C27,C29,C42,C43,C44,C45,C49	E	batch172-review.md · 이동 후의 역할과 공간 권한, 시험 계정과 조건별 키, 허용 문서와 필드를 분리했다. 지정 공간 권한 검사만 같아도 노출 범위가 달랐다.
+access/04-api-keys.md	C07,C12,C13,C14,C15,C19,C20,C21,C25,C26,C27,C29,C42,C43,C44,C45,C46,C49	E	batch172-review.md · 만료와 무효화, 일반 REST 키와 규칙·워크플로, 수동 검색과 예약 실행 완료를 구분했다. 양 언어에서 예전 화면을 걷어 내고 검증 절차를 남겼다.
