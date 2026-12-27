@@ -41,6 +41,20 @@ async function exercise(browser,width,lang) {
           assert.equal(await picker.locator('option:checked').textContent(),caption);
           assert.equal(await box.locator('tbody tr').nth(Object.keys(raw).indexOf(k)).locator('td').first().textContent(),caption);
         }
+        if(n==='19'||n==='29'){
+          assert.equal(first,'B');
+          assert.equal(await out.textContent(),'');
+          const label=n==='19'?(lang==='ko'?'발송 검토':'Send request'):(lang==='ko'?'위임 검토':'Delegation review');
+          const caption=k+' · '+label;
+          const cells=box.locator('tbody tr').nth(Object.keys(raw).indexOf(k)).locator('td');
+          assert.equal(await picker.locator('option:checked').textContent(),caption);
+          assert.equal(await cells.nth(0).textContent(),caption);
+          assert.equal(await cells.nth(1).textContent(),data.display);
+          const labels=lang==='ko'?['실행',n==='19'?'실행 중지':'거절','판단 보류']:['Execute',n==='19'?'Stop':'Deny','Unresolved'];
+          const values=[r.before,r.after].map(v=>labels[['1','0','?'].indexOf(fmt(v))]);
+          assert.equal(await cells.nth(2).textContent(),values.join(' → '));
+          assert.deepEqual(conf.outcomes,labels);
+        }
         if(n==='35'){
           assert.equal(first,'B');
           const caption=k+' · '+(lang==='ko'?'마감 대조':'Closing review');

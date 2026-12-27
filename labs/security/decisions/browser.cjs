@@ -13,6 +13,66 @@ const files=fs.readdirSync(src).filter(s=>parseInt(s)>=start && parseInt(s)<=end
 // Keep descriptive case names in the historical plans. A choice in the
 // exercise must not give away the verdict before a reader inspects the inputs.
 const caseLabels={
+  "19": [
+    [
+      "안내문 발송",
+      "Customer notice"
+    ],
+    [
+      "도구 대조",
+      "Sending tool"
+    ],
+    [
+      "수신자 대조",
+      "Recipient list"
+    ],
+    [
+      "문안 대조",
+      "Message text"
+    ],
+    [
+      "발송 재시도",
+      "Retry"
+    ],
+    [
+      "도구 기록",
+      "Tool record"
+    ],
+    [
+      "재검토한 요청",
+      "Reviewed request"
+    ]
+  ],
+  "29": [
+    [
+      "계약서 조회",
+      "Contract lookup"
+    ],
+    [
+      "부서 자료 검색",
+      "Department search"
+    ],
+    [
+      "자료 발송",
+      "Document delivery"
+    ],
+    [
+      "재위임 확인",
+      "Delegation check"
+    ],
+    [
+      "권한 확인",
+      "Permission check"
+    ],
+    [
+      "최초 요청 확인",
+      "Original request"
+    ],
+    [
+      "조회 재시도",
+      "Lookup retry"
+    ]
+  ],
   "07": [
     [
       "민원 요약",
@@ -449,7 +509,7 @@ async function inspect(browser,lang,width){
     }
     await more.click();
     const chosen=await fields.first().inputValue();
-    if(['07','18','20','35'].includes(String(plan.sequence))){
+    if(['07','18','19','20','29','35'].includes(String(plan.sequence))){
       assert.equal(await fields.last().inputValue(),'0');
       if(String(plan.sequence)==='18'){
         const options=await fields.last().locator('option').allTextContents();
