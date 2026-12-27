@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing red or yellow Elasticsearch health and unassigned shards"
 description: "Identify the missing shard copy, check whether reads and writes can complete, and decide whether maintenance can proceed."
-translatedFrom: 836bbc5591b0e2d9f217e8658408207b10d1a819
+translatedFrom: 483664b88ffe99e5b2340727edc5204bcbc2c72e
 sidebar:
   label: 02. Red and yellow
   order: 2
@@ -10,7 +10,7 @@ sidebar:
 The cluster is yellow and searches still work. Can the next node go down for maintenance? Identify the affected indices and locate the remaining readable shard copies.
 
 :::note[Scope]
-We checked the documentation for self-managed Elasticsearch 9.x and tested locally on 9.6.0 Basic on December 20, 2026. Use these [read-only requests](https://github.com/Munsik/engineering-notes/blob/789e830295f922699e0b88c979d1d49175657193/labs/operations/red-yellow.console) in Kibana Dev Tools. [Elastic Cloud Hosted](https://www.elastic.co/docs/deploy-manage/stack-settings) restricts some settings. The node restart below took place locally.
+On December 28, 2026, we compared the self-managed Elasticsearch 9.x documentation with archived results from a local 9.6.0 Basic write test. Use the [read-only requests](https://github.com/Munsik/engineering-notes/blob/789e830295f922699e0b88c979d1d49175657193/labs/operations/red-yellow.console) in Kibana Dev Tools. [Elastic Cloud Hosted](https://www.elastic.co/docs/deploy-manage/stack-settings) restricts some settings. The node restart below was a separate local test.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -26,33 +26,43 @@ Check [cluster health](https://www.elastic.co/docs/api/elasticsearch/operation/o
 
 ### Why one write failed and the next succeeded on a yellow index
 
-We requested one primary and one replica on a single node. We tried to write the same document with the same ID and a two-second timeout. Only the [index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) parameter `wait_for_active_shards` changed.
+Each run used a fresh node with one primary and one replica requested. Only the primary was active. We tried to write one synthetic document twice with the same ID and body, changing only `wait_for_active_shards` in the [index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) from `all` to `1`. Both runs used the same order and a two-second timeout.
 
 | Required active copies | HTTP status in runs 1 and 2 | Document count after each attempt |
 | --- | --- | --- |
 | All (`all`) | 503 / 503 | 0 / 0 |
 | One (`1`, the default on this index) | 201 / 201 | 1 / 1 |
 
-In both runs the successful response reported two total copies, one successful and zero failed in `_shards`. **Zero failures did not mean the replica stored the document.** The setting controls how many copies must be active before a write starts. Check both the application request and the index setting `index.write.wait_for_active_shards`.
+In both runs, `all` required two active copies. With only one active, the request failed with `unavailable_shards_exception`. The write with `1` reported two total copies, one successful and zero failed in `_shards`. **Only the primary stored the document, even though the response listed zero failures.**
 
-In each run, immediately after we observed yellow index health, the [health report](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report) showed a green `shards_availability` indicator and mentioned a replica being created. These were sequential observations. They tell us nothing about the duration of that difference. Check the number and location of active copies before maintenance. [Requests and responses from two isolated runs](https://github.com/Munsik/engineering-notes/tree/789e830295f922699e0b88c979d1d49175657193/labs/operations/yellow-write)
+This setting controls how many copies must be active before a write starts. Replication can still fail after the check passes. Compare the application request with the index setting `index.write.wait_for_active_shards` and inspect the successful copy count in the response. The two-second timeout was a request setting. We did not compare elapsed times.
+
+In both runs, a yellow index health check was followed by a green `shards_availability` indicator in the [health report](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report). The report described a replica being created. Sequential checks cannot tell us how long the difference lasted. Verify the number and location of active copies before maintenance. The [two runs](https://github.com/Munsik/engineering-notes/tree/789e830295f922699e0b88c979d1d49175657193/labs/operations/yellow-write) each recorded 19 request and response pairs after startup.
 
 ### One stopped node, two colors
 
-A local 9.6.0 cluster had one master and data nodes A and B. Both indices had one primary and 800 documents. One had a replica. The other had no replica and was pinned to B. In each of two rounds on the same cluster, we restricted allocation to `primaries`, shut B down cleanly, restarted it and removed the restriction after it rejoined. Both the replica count and node placement constraints differed between indices.
+A separate local 9.6.0 cluster had one master and data nodes A and B. Each of two indices had one primary and 800 documents. One had a replica. The other had no replica and was pinned to B. Both the replica count and placement constraints differed.
 
-| While B was down | Active primaries / all active copies | Unassigned | Health | `_count` |
-| --- | ---: | ---: | --- | --- |
-| One replica | 1 / 1 | 1 | yellow | 200, 800 documents |
-| No replica, pinned to B | 0 / 0 | 1 | red | 503, unavailable |
+We ran two rounds on the same cluster. In each round we limited new allocation to `primaries`, shut B down cleanly, restarted it and removed the restriction after it rejoined.
 
-Both runs agreed. **Each index had one unassigned shard.** Check active primaries in [per-index health](https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status) first. A 503 must never be counted as zero documents. Both returned 800 after recovery. B retained its disk, so permanent loss was outside this test. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+| While B was down | Health and active copies | `_count` response |
+| --- | --- | --- |
+| One replica requested | Yellow, only the primary active | 200, 800 documents |
+| No replica, pinned to B | Red, no active copies | 503, count unavailable |
+
+In both rounds, [per-index health](https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status) showed **one unassigned shard in each index**. Only the index with an active primary reported a count of 800. A 503 on the other index cannot be counted as zero documents.
+
+After B rejoined, `_count` reported 800 for both indices. Yet the index with a replica requested was still yellow with just one active copy. It regained a second active copy only after we lifted the allocation restriction. B returned with its original disk. We did not test recovery after permanent disk loss. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+[Key takeaway](#key-takeaway)
 
 Even a 200 response can contain partial results after a shard failure. For reconciliation, use the [search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) with `allow_partial_search_results=false` and `track_total_hits: true`. Check `timed_out`, `_shards.failed` and `hits.total.relation`. Exclude failed searches from loss calculations and rerun them with the same bounds after recovery.
 
 ## Reading order
 
-In [two single-node runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness), we left one shard unassigned at a time. A missing replica gave HTTP 200 with no failed shards. With the primary of a new empty index missing, the search gave HTTP 200 with `_shards.failed: 1` when partial results were allowed and 503 when they were disabled. We requested `size: 0`, so the document lists were empty. Both 200 responses reported `hits.total.value: 1` and `relation: eq`, but the failed shard counts were zero and one respectively. No document was missing in this test, yet one search could not reach every shard.
+In a [separate single-node test on 9.6.0](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness), we left one shard unassigned at a time. In both runs, a missing replica gave HTTP 200 with no failed shards. With the primary of a new empty index missing, the search returned 200 with `_shards.failed: 1` when partial results were allowed and 503 when they were disabled.
+
+Both searches allowing partial results used `size: 0`, so the document lists were empty. Both reported `hits.total.value: 1` and `relation: eq`, yet the failed shard counts were zero and one. No documents were missing because the unavailable index was empty. If an index contains data, the count alone cannot tell you what a failed shard left out.
 
 ```mermaid
 flowchart TD
@@ -81,9 +91,9 @@ GET _cluster/allocation/explain
 
 Copy the index and shard number from the unassigned row in the [shard listing](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-shards). Use `primary: false` for `prirep: r` as above and `true` for `p`. Replace the example index `logs-app-default` and shard number 0 with the values from that row.
 
-The field `unassigned.reason` describes **how the shard became unassigned**. Read the per-node decisions in the [allocation explanation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain) to see **what prevents placement now**. In both trials `REPLICA_ADDED` recorded the new replica. The only node already held the primary, so `same_shard` returned `NO`.
+The field `unassigned.reason` records **how the shard became unassigned**. Read the per-node decisions in the [allocation explanation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain) to see **what prevents placement now**. In both runs of the single-node write test, the shard listing showed `REPLICA_ADDED`. The explanation showed `same_shard` returning `NO` because the only node already held the primary.
 
-Without a target the API selects an unassigned shard. With none available, both trials returned HTTP 400 with `There are no unassigned shards in this cluster`. Other 400 responses can have different causes. [Specify the shard](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards) to avoid investigating the wrong one.
+Without a target the API selects an unassigned shard. Before we added the replica in the write test, none was unassigned. Both runs returned HTTP 400 with `There are no unassigned shards in this cluster`. Other 400 responses can have different causes. [Specify the shard](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards) to avoid investigating the wrong one.
 
 ## Fixes by cause
 
@@ -113,14 +123,14 @@ If the node cannot return, determine which indices you can [restore from a snaps
 
 ## Decision guide
 
-A single node served the document while health was yellow with one replica requested. Setting replicas to zero turned health green without adding a copy. Color alone cannot establish availability during maintenance. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
+In both single-node write runs, reducing the replica count from one to zero turned health from yellow to green. There was still just one active copy and one document. [Two earlier local 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103) also found the same document before and after that change. If the node scheduled for maintenance holds the only copy, stopping it can interrupt reads even when health is green.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**One unassigned shard is not enough information to predict read failures.**
+**If only a replica is unassigned, the primary can serve reads.** Defer maintenance on the next node until you know which copies will remain active and where.
 
-Check the unassigned row’s `prirep` in `_cat/shards`. A missing primary (`p`) puts reads at risk. If only a replica (`r`) is missing, the primary can still serve reads but another failure could interrupt service. Defer further maintenance until the constraint in allocation explain is resolved and the shard is assigned.
+Check `prirep` on the unassigned row in `_cat/shards`. A `p` marks a primary and an `r` a replica. A missing primary can lead to failed or partial reads. Resolve the constraint in the allocation explanation and verify that the required copies are active again. Check that each shard will still have a readable copy elsewhere and that writes can meet their requirements. For a master-eligible node, verify that [a majority of the current voting configuration](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/modules-discovery-quorums) will remain available. Wait for the cluster to stabilize before continuing.
 
 </aside>
 
@@ -129,7 +139,7 @@ Check the unassigned row’s `prirep` in `_cat/shards`. A missing primary (`p`) 
 | Red, cause unknown | Save the health report and allocation explain output before restarting anything |
 | Yellow while a node restarts | Check node return and active copies. Request an explanation for any remaining unassigned shard |
 | Yellow does not clear after maintenance | Check `cluster.routing.allocation.enable` |
-| An index with 0 replicas is red | Check whether the node can return, which snapshot is usable and what needs replaying |
+| Red index with no replicas | Check whether the node can return, which snapshot is usable and what needs replaying |
 
 ## References
 
