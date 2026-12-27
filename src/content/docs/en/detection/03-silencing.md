@@ -1,7 +1,7 @@
 ---
 title: "Kibana alert suppression and what happens after maintenance"
 description: "Choose between acknowledging one alert and snoozing a series. Check which services a maintenance window covers and who receives the first notification afterward."
-translatedFrom: 5e557d1d49699b7c1acc259b581bbaf910a4d2f2
+translatedFrom: ff07026b515152dbd3b4d919e2d867945b1100b5
 sidebar:
   label: 03. Pausing notifications
   order: 3
@@ -164,7 +164,7 @@ The next test used 14:27 as its reference time and one rule for three services. 
 | `notes96-mw2` | `data.service.name`, `group_hash` | All skipped | Skipped. No receipt through 14:47, after the window ended |
 | `notes96-out` | None | All sent | Sent |
 
-`.alert-actions` recorded six suppressions for `notes96-mw2` and five for `notes96-mw1`. The workflow received recovery notifications at 14:36:25 for both `notes96-mw1`, which matched by name alone, and `notes96-out`, which was outside the scope. No receipt for `notes96-mw2` appeared through 14:47. Both local runs also showed no recovery notification only for `notes96-mw2` (five suppressions, four for `notes96-mw1`). The design changed the service and its filter together, so the difference cannot be attributed to the `group_hash` condition alone.
+`.alert-actions` recorded six suppressions for `notes96-mw2` and five for `notes96-mw1`. The workflow received recovery notifications at 14:36:25 for both `notes96-mw1`, which matched by name alone, and `notes96-out`, which was outside the scope. No receipt for `notes96-mw2` appeared through 14:47. Both local runs also showed no recovery notification only for `notes96-mw2` (five suppressions, four for `notes96-mw1`). That design changed the service and its filter together. On December 27, two local 9.6.0 environments repeated the test on one service and alternated only the window condition. In all eight cycles, the service name condition let the recovery notification through, and adding `group_hash` stopped it. The `data` of every recovery event was empty. In this test, the `group_hash` condition made the difference ([experiment 5](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing/rerun-local)).
 
 Read `group_hash` from `.rule-events` for the rule you plan to test. Replace the placeholder with the observed value. Check for the same value in other rules before expanding the filter to match on the hash alone.
 
