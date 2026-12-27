@@ -24,9 +24,9 @@ sidebar:
 ```mermaid
 flowchart TD
     A["서비스 영향과 시작 시각 확인"] --> B{"완화가 급한가?"}
-    B -->|예| C["복구와 증거 수집을 분담"]
+    B -->|예| C["먼저 피해를 줄이고 놓친 기록 표시"]
     B -->|아니요| D["요청과 노드 상태 보존 후 조치"]
-    C --> E["같은 조회로 결과와 누락 여부 확인"]
+    C --> E["안전한 재조회나 동등한 요청으로 ID 대조"]
     D --> E
 ```
 
@@ -64,12 +64,12 @@ GET _cluster/settings?flat_settings=true
 ```
 
 - [실행 중인 작업](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list)과 [클러스터 상태 변경 대기열](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-pending-tasks)은 목적이 다릅니다. 같은 작업이 양쪽에 보일 수 있으므로 건수를 단순히 더하지 마세요. [Hot threads](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-hot-threads)는 짧은 구간의 표본입니다. [스레드 하나만으로 특정 요청을 지목할 수는 없습니다](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage).
-- [수집 시험](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence)은 상태별로 같은 GET 12건을 실행했습니다. 설정 조회를 앞뒤에 한 번씩 포함했습니다. 녹색일 때는 두 회차 모두 11건이 200이었고, 대상 없는 [할당 설명](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain)만 미할당 샤드가 없어 400이었습니다. 복제본 하나가 미할당이 되자 두 회차 모두 12건이 200이었습니다. [수집 결과를 읽는 순서](../09-offline-diagnostics/#읽는-순서)에 따라 응답 본문을 확인하세요.
+- [수집 시험](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence)은 상태별로 같은 GET 12건을 실행했습니다. 설정 조회를 앞뒤에 한 번씩 포함했습니다. 녹색일 때는 두 회차 모두 11건이 200이었고, 샤드를 지정하지 않은 [할당 설명](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain)만 미할당 샤드가 없어 400이었습니다. 복제본 하나가 미할당 상태가 되자 두 회차 모두 12건이 200이었습니다. [수집 결과를 읽는 순서](../09-offline-diagnostics/#읽는-순서)에 따라 응답 본문을 확인하세요.
 - 노드가 응답하지 않으면 해당 노드의 서비스 로그, GC 로그와 OS 기록을 보관합니다. 재시작 전 상태를 수집하지 못했다면 비어 있는 시간대도 적습니다.
 
 ### 녹색으로 돌아온 뒤에도 문서가 한 건인 이유
 
-[이전 두 회차](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness)는 `size: 0`으로 일치 건수만 확인했습니다. [12월 20일 별도 검색 시험 두 회차](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence/hits)에서는 `auditread-*` 범위와 `match_all`, `track_total_hits: true`를 유지하고 `size`를 2로 바꿔 반환된 ID도 확인했습니다. 회차마다 요청과 응답 43쌍을 기록했습니다. 첫 번째 인덱스에는 ID 1을 넣었고 두 번째 인덱스는 비어 있는 동안 기본 샤드의 할당을 막았습니다.
+[이전 두 회차](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness)는 `size: 0`으로 일치 건수만 확인했습니다. [12월 20일 별도 검색 시험 두 회차](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence/hits)에서는 `auditread-*` 범위와 `match_all`, `track_total_hits: true`를 유지하고 `size`를 2로 바꿔 반환된 ID도 확인했습니다. 회차마다 기록한 요청과 응답 43쌍 중 이 범위를 검색한 것은 10쌍입니다. 다섯 가지 상태에서 부분 결과를 허용할 때와 허용하지 않을 때를 각각 확인했습니다. 첫 번째 인덱스에는 ID 1을 넣었고 두 번째 인덱스는 비어 있는 동안 기본 샤드의 할당을 막았습니다.
 
 | 시점 | 부분 결과 허용 | 검색 응답과 문서 ID |
 | --- | --- | --- |
@@ -137,9 +137,11 @@ GET _cluster/settings?flat_settings=true
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**복구를 미룰 수 없다면 즉시 피해를 줄이고 놓친 기록을 적으세요. 조치 뒤 안전하게 반복할 수 있는 같은 검색을 다시 보내세요.**
+**복구가 급하면 먼저 피해를 줄이고 어떤 기록을 놓쳤는지 남기세요.** 재시작이 꼭 필요한지 따로 판단하세요. 복구를 늦추지 않고 확보할 수 있다면 실패한 요청의 시각과 응답부터 보관하고, 실행 중인 작업과 스레드 상태도 남깁니다.
 
-가능하면 재시작 전에 실패한 요청의 시각과 응답, 실행 중인 작업과 스레드 상태를 남깁니다. 재현이 위험하다면 새로 들어온 동등한 요청으로 확인하세요. 녹색 복귀 뒤에도 실패한 샤드 수와 검색된 ID를 원천의 업무 기록과 대조해야 합니다.
+조치 뒤에는 같은 검색을 안전하게 반복할 수 있을 때만 다시 보내세요. 재실행에 위험이 있다면 같은 조건으로 새로 들어온 요청의 응답을 확인하세요.
+
+상태가 녹색으로 돌아와도 검색 결과가 온전한지는 별도로 확인해야 합니다. 실패한 샤드 수를 확인하고, 같은 시간대에 원천 시스템에 기록된 ID와 검색된 ID를 대조하세요. 차이가 있으면 원인을 확인할 때까지 재적재를 보류하세요.
 
 </aside>
 
