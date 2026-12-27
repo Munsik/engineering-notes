@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch bool queries and minimum_should_match defaults"
 description: "Use filter for conditions that need no score. When a bool query has must or filter, should defaults to zero required matches. Set minimum_should_match when needed."
-translatedFrom: 6090878193f8d365ddbad22f73c84264526b0d03
+translatedFrom: c9ea5c62da6e4907e8d9a2f649a7ec29ae2f67a6
 sidebar:
   label: 02. Query DSL
   order: 2
@@ -14,8 +14,8 @@ The current entry count is `cache_size`. We previously confused it with cumulati
 :::
 
 :::note[Scope]
-- The subscription tables we checked on December 25, 2026, list Query DSL starting with Basic for [self-managed deployments](https://www.elastic.co/subscriptions) and Standard for [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud). We ran experiments A through G locally on 9.5.7 Basic and I and J on Elastic Cloud Hosted (ECH) 9.5.5. The ID comparisons on 9.6.0 identify which runs used Basic or Trial. We did not test Serverless.
-- We ran experiments A through G on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). A through D and G used 1 million synthetic logs (`lab-logs`, one primary, one segment after force merge). E used 1 million numeric IDs. F used 300,000 logs from the same generator. On a single node, cache statistics and result counts mean more than absolute times. Test code and results are in [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl).
+- The subscription tables we checked on December 25, 2026, list Query DSL starting with Basic for [self-managed deployments](https://www.elastic.co/subscriptions) and Standard for [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud). We ran experiments A through G locally on 9.5.7 Basic and I and J on Elastic Cloud Hosted (ECH) 9.5.5. We did not keep the code for I and J. The ID comparisons on 9.6.0 identify which runs used Basic or Trial. We did not test Serverless.
+- We ran experiments A through G on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). A through D and G used 1 million synthetic logs (`lab-logs`, one primary, one segment after force merge). E used 1 million numeric IDs. F used 300,000 logs from the same generator. On a single node, cache statistics and result counts mean more than absolute times. Rounds were back-to-back repeats on the same node. The result files keep medians and selected response fields, not individual responses or timings. Test code and results are in [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl).
 - Expensive query types (large terms aggregations, deep pagination, leading wildcards, scripts) and protection settings are covered in [Operations 06](../../operations/06-expensive-queries/).
 - Run the [Dev Tools examples](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/console/02-query-dsl.console) in a dedicated lab. The first search adds a time filter, so its count can differ from the all-time counts below.
 :::
@@ -199,7 +199,7 @@ GET lab-map-dynamic/_count
 GET lab-map-dynamic/_mapping/field/host.*
 ```
 
-The first request returns zero matches and the second returns 1,499. Use the third response to inspect the type and subfields of `host.ip`.
+On experiment F’s 300,000 documents, the first request returned zero matches and the second returned 1,499. Use the third response to inspect the type and subfields of `host.ip`.
 
 | Item | Default dynamic | Explicit mapping | Logs data stream default |
 | --- | --- | --- | --- |
@@ -217,7 +217,7 @@ The first request returns zero matches and the second returns 1,499. Use the thi
 
 We divided primary store bytes (`store_bytes`) by 1,000,000 and rounded to the nearest MB. The field counts exclude names starting with an underscore. All three `_field_caps` responses report `text` for `message`. Check the actual mapping with `GET <index>/_mapping/field/message`.
 
-1. With default dynamic mapping, strings that pass neither date nor numeric detection get two fields. `text` and `.keyword` (`ignore_above` 256) ([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). The dynamic index used 24.4% more storage than the explicit one. The difference was 25,171,202 bytes against a baseline of 103,213,820 bytes. Several field types also changed, so the comparison cannot isolate the cost of multi-fields.
+1. With default dynamic mapping, strings that pass neither date nor numeric detection get two fields. `text` and `.keyword` (`ignore_above` 256) ([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). In one 9.5.7 measurement, the dynamic index used 24.4% more storage than the explicit one. The difference was 25,171,202 bytes against a baseline of 103,213,820 bytes. Several field types also changed, so the comparison cannot isolate the cost of multi-fields.
    - A `term` on `host.name` returns nothing. The standard analyzer stored it as `host` and `00007`. You have to use `host.name.keyword`.
    - IPs are not mapped as `ip`, so CIDR lookups do not work.
    - Values longer than 256 characters do not go into `.keyword`, so exact-match searches miss them.
@@ -342,7 +342,7 @@ Elasticsearch has two search caches.
 
 ([Shard request cache](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache))
 
-[Experiment B](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_b.json) ran each case 20 times per round. Each pair shows counter increases in rounds one and two. Both searches aggregated by service. One also requested up to ten hits. The other requested no hits.
+[Experiment B](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_b.json) ran each case 20 times per round. Each pair shows counter increases in rounds one and two. The request cache recorded no misses in any case either, so it was never consulted. Both searches aggregated by service. One also requested up to ten hits. The other requested no hits.
 
 | Range (`gte`, `lte`) | Query cache hits (`size: 10`) | Misses (`size: 10`) | Request cache hits (`size: 0`) |
 | --- | --- | --- | --- |
