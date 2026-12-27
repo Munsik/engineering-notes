@@ -128,9 +128,9 @@ GET trial-events/_mapping
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**템플릿을 바꾼 뒤 기존 인덱스에 오류 없이 쓰고 있어도 다른 서비스로 확대하지 마세요.**
+**템플릿 변경 직후에는 배포 확대를 보류하세요.** 기존 인덱스에 쓴 결과로는 새 매핑이 적용됐는지 알 수 없습니다.
 
-검증 환경에서 롤오버 전후에 같은 시험 입력을 보내세요. 당직자는 새 쓰기 인덱스의 매핑이 [인덱스 템플릿](https://www.elastic.co/docs/manage-data/data-store/templates)과 일치하는지, 첫 주문이 그 인덱스에 저장됐는지 확인합니다. 새 세대의 적재 오류율이 평소 범위 안에 있을 때만 확대하세요. 쓰기 시도가 없거나 확인하지 못한 결과가 있으면 확대를 보류하세요.
+검증 환경에서 롤오버 전후에 같은 입력을 보내세요. 당직자는 새 쓰기 인덱스의 매핑을 [인덱스 템플릿](https://www.elastic.co/docs/manage-data/data-store/templates)과 대조하세요. 첫 주문이 새 인덱스에 저장됐고 적재 오류율이 평소 범위 안에 있을 때만 확대하세요. 시도가 없거나 응답이 빠지면 계속 보류합니다. 주문이 거절되면 즉시 원인을 확인하세요. 거절이 계속되면 배포를 중단하고 시한 내에 복구를 시작하세요.
 
 </aside>
 
