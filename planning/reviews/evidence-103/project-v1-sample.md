@@ -70,3 +70,12 @@
 - V05 change/06-dashboards-as-code.md 직전 결과를 읽고 9bf800f에 새 시험의 입력·독립 기대값·철회 조건을 먼저 고정했다. Basic 9.6.0 두 환경에서 주문 ID와 시각을 고정하고 같은 패널의 시간만 지정·생략·복원했다. GET과 내보내기는 두 번 모두 참·거짓·참이다. 독립 검색 두 구간의 건수는 각각 1건과 0건이며 회차 간 편차는 0이다. 두 응답의 셸 재생은 각각 9건으로 별도 집계했다. 브라우저가 선택한 시간·실제 배포는 범위 밖이다. [새 원본](../../../labs/change/dashboard-time/repeat143)과 [실행 전 기준](../../../labs/change/dashboard-time/PLAN-143.md)을 대조했다.
 - V09 change/06-dashboards-as-code.md 운영 주문 ID와 시각을 대조하며 제목 일치만으로 배포 완료를 판단하지 않는다. 두 언어와 두 회차에서 31b 설명·단답, 자유 단답이 모두 N이며 서술형은 운영 주문을 먼저 확인했다. 작은 모델의 한국어 제한 단답 Y는 그대로 남겼다. 도입과 실험 뒤의 링크를 사용한다. 브라우저 예측 실습이 없는 글이다. [원문과 재시험](../../../labs/editorial-103/reader/retest143)을 참고한다.
 - V11 change/06-dashboards-as-code.md 개정본의 양 언어에서 10:30 UTC 주문, 두 시간대, 시간 복원 플래그, 정의와 실제 표시를 각각 확인할 조건을 대조했다. 일반·직행·언어 이동은 143회차 화면 검사에 기록한다. 실제 독자 참여와 최종 승인은 미확인이다.
+
+## 153회차 기존 원본 재검산
+
+[반례와 원자료](batch153-review.md) · [인용 대조](batch153-sources.tsv)
+
+- V05 change/06-dashboards-as-code.md [두 묶음](../../../labs/change/dashboard-time)의 raw와 repeat143을 check.py로 따로 검산했다. 모든 회차에서 timeRestore는 참·거짓·참이고 구간별 조회는 1건과 0건이었다. 기본 비교의 결과와 사전 계획을 별도로 고정한 반복을 나눴다. 브라우저 자동 선택과 운영 배포는 검증하지 않았다.
+- V07 change/06-dashboards-as-code.md 예전 화면 두 장 대신 저장소의 [예시 JSON](../../../labs/change/dashboards-as-code/dashboards/web-logs-overview.json)에서 두 패널의 data_source와 metrics를 읽어 표를 만들었다. median은 bytes를, unique_count는 clientip를 쓴다. IP 수는 방문자 수와 다를 수 있다. 주문 receipt와 그 시간은 실행기에 선언한 합성 입력이다. Web logs의 실데이터나 제품 화면을 새로 배포하지 않는다.
+- V09 change/06-dashboards-as-code.md 원래 핵심 판단의 두 언어 해시는 그대로다. 제목 일치만으로 운영 데이터임을 증명할 수 없다는 답과 첫 조치를 다시 확인했다. 제한 단답의 오류는 아래에 남긴다.
+- V11 change/06-dashboards-as-code.md 두 언어에서 39개 주소를 각각 42회 인용한다. 새 표의 집계 연산과 필드, 도식, 경고가 있는 GET과 전체 교체 PUT의 구별을 확인했다. 두 폭에서 3개 표의 끝과 두 경로의 요점 진입을 확인했다.

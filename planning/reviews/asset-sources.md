@@ -117,3 +117,7 @@ Git 이력에 남은 캡처 문서 세 개에서 현재 파일명 37개를 찾�
 [한국어](https://github.com/Munsik/engineering-notes/commit/a05fad547c5c647fe1b026e222a42a6a2405b6fd)와 [영어](https://github.com/Munsik/engineering-notes/commit/1461dd649fdd122cb0fe3c12296987d6be788e32) 수집 02에서 `ingest-streams-data-quality.jpg`, 이상 탐지 10에서 `loop-alert-row-actions.jpg`와 `loop-explorer-h07.jpg`를 인용하던 부분을 제거했다. 세 사진으로 새 시험 결과를 설명할 수 없어 저장한 응답을 사용했다. 기존 파일과 위의 과거 출처 이력은 보존했다.
 
 103쌍을 다시 대조했다. 현재 31쌍에서 그림 65개를 각 언어 67곳에 사용한다. 한영 순서와 대체 텍스트 존재를 확인했다. 기존 파일 70개는 게시 확인 시점과 바이트가 같다. 새 재사용 권한을 인정하지 않는다.
+
+## 153회차 사용 위치 변경
+
+[한국어](https://github.com/Munsik/engineering-notes/commit/ff56ac2544c090841af1fa95bf6caeb35c188d92)와 [영어](https://github.com/Munsik/engineering-notes/commit/6a7911ab691dd7c8fc98abbc100284d87fc029a3)에서 변경 06의 `dashboard-export-json.jpg`·`dashboard-deployed.jpg`를 설정 확인 절차와 원본 JSON을 읽은 지표 표로 대체했다. 이상 탐지 05의 `job-rule.jpg`·`settings.jpg`는 비교 연산자의 경계와 작업별 기록 항목으로 대체했다. 네 원본과 과거 이력은 보존한다. 검토 당시 70개 파일의 바이트는 같고 103쌍 중 29쌍에서 61개를 언어별 63곳에 사용한다. 기존의 별도 권리 확인 범위는 유지한다.
