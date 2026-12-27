@@ -16,7 +16,8 @@ Kibana 샘플 웹 로그에서 특정 구간의 이상을 제외하려고 합니
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 원래 실습 결과와 화면은 Elastic Cloud Hosted 9.5.5에서 얻었습니다. 아래에서 수정한 종료 시각과 예외별 비교 절차는 당시 환경에서 다시 실행하지 않았습니다. 샘플 데이터는 추가한 날짜를 기준으로 시각이 정해지기 때문에, 설치 시점에 따라 날짜가 다를 수 있습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. [ES|QL `.ml-anomalies` view](../04-reading-results/#esql로-결과-조회하기)는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 이 실습의 작업 결과로 확인했습니다.
 
 2026년 12월 23일에 데이터 피드의 시간 경계와 예외 설정, 예측 제약을 공식 문서와 다시 대조했습니다.
-- 그보다 앞선 2026년 12월 18일에는 로컬 Elasticsearch 9.6.0 체험판 환경에서 Web logs 예측과 스냅샷 복원을 두 차례 확인했습니다.
+- 그보다 앞선 2026년 12월 18일에는 로컬 Elasticsearch 9.6.0 체험판 환경에서 Web logs 예측과 스냅샷 복원을 한 클러스터에서 연달아 두 차례 확인했습니다.
+- 2026-12-27에는 서로 독립인 9.6.0 환경 두 곳에 샘플을 새로 설치해 같은 확인과 Lab 2·3·7의 요청을 한 번씩 반복하고 응답 전체를 보존했습니다([`rerun-local`](https://github.com/Munsik/engineering-notes/tree/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local)).
 
 샘플 데이터를 볼 수 있어도 ML 작업을 실행할 수 있는지는 따로 확인해야 합니다. 자체 구축과 Elastic Cloud Hosted에서 이상 탐지 작업과 Lab 6의 이상 탐지 알림 규칙에는 Platinum 또는 Enterprise가 필요합니다. Lab 5의 별도 합성 실험은 활성 체험판에서 실행했습니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-24)
 
@@ -28,7 +29,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다
 ## 준비
 
 - 격리된 실습 환경의 Kibana Dev Tools Console에서 실행하세요. [데이터 피드 생성](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)에는 클러스터의 `manage_ml`과 샘플 인덱스의 `read` 권한이 필요합니다.
-- 데이터는 [Kibana 샘플 Web logs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)(`kibana_sample_data_logs`)입니다. Kibana 홈의 샘플 데이터 화면에서 추가하세요. 아래 필드 이름(`timestamp`, `clientip`, `url.keyword`, `response.keyword`, `event.dataset`)은 Kibana가 제공하는 샘플 작업 설정과 같습니다. 비교를 마칠 때까지 [한 번 설치한 Web logs](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)를 그대로 사용하세요. 9.6.0 재실험에서는 각 작업이 매회 14,074건을 처리했습니다. 이 재실험의 데이터 피드는 `min_t.value`보다 1밀리초 앞에서 시작했고 종료 시각은 `max_t.value`보다 1시간 뒤였습니다. Lab 2의 종료 시각 절차와는 다릅니다. 다시 설치하면 건수가 같아도 시각이 달라질 수 있습니다.
+- 데이터는 [Kibana 샘플 Web logs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)(`kibana_sample_data_logs`)입니다. Kibana 홈의 샘플 데이터 화면에서 추가하세요. 아래 필드 이름(`timestamp`, `clientip`, `url.keyword`, `response.keyword`, `event.dataset`)은 Kibana가 제공하는 샘플 작업 설정과 같습니다. 비교를 마칠 때까지 [한 번 설치한 Web logs](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)를 그대로 사용하세요. 한 클러스터에서 두 번 분석한 9.6.0 재실험에서는 각 작업이 매회 14,074건을 처리했습니다. 이 재실험의 데이터 피드는 `min_t.value`보다 1밀리초 앞에서 시작했고 종료 시각은 `max_t.value`보다 1시간 뒤였습니다. Lab 2의 종료 시각 절차와는 다릅니다. 다시 설치하면 건수가 같아도 시각이 달라질 수 있습니다. 2026-12-27 새 환경 두 곳에 다시 설치하자 건수와 범위는 같았고 시각은 정확히 14일 늦었습니다.
 - 샘플에는 미래 시각의 로그도 있습니다. 데이터 피드를 시작할 때 No end time 대신 `end`로 종료 시각을 지정하세요.
 - 먼저 Kibana 샘플 작업 3개를 만드세요(Lab 1). 같은 항목을 작업 하나로 분석한 뒤(Lab 2) 결과를 비교하세요(Lab 3).
 - 이 페이지의 Dev Tools 요청은 저장소의 [`labs/anomaly-detection/hands-on-lab.console`](https://github.com/Munsik/engineering-notes/blob/7e891b7f7c49af5a90a7c1d4f83722a606544981/labs/anomaly-detection/hands-on-lab.console)에 순서대로 모아 두었습니다. 요청을 하나씩 실행하세요. Lab 2의 종료 시각과 Lab 5의 점검 일정은 아래 설명에 맞춰 바꾸세요.
@@ -174,17 +175,17 @@ GET _ml/anomaly_detectors/low_request_rate,response_code_rates,url_scanning/resu
 
 Lab 4와 5에서 레코드가 사라졌는지 확인하려면 [레코드 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)를 한 번 더 하세요. 위 레코드 요청은 50점 이상 중 최대 10건만 보여 줍니다. 각 작업이 닫히면 같은 분석 구간에서 `exclude_interim: true`를 유지하고 `record_score`를 빼세요. `page.from`을 0부터 10씩 늘려 모든 페이지를 저장하세요. 수집한 건수가 응답의 `count`와 맞는지 확인하고, 점수가 50점 아래로 내려간 사례와 레코드 자체가 없어진 사례를 구분하세요.
 
-기존 실습(Elastic Cloud Hosted 9.5.5)에서 두 탐지기가 같은 1시간 버킷에 높은 점수를 매겼습니다. 이 절의 9.5.5 값(아래 표, 기여도, 탐지기 2, overall buckets 구간 수)은 원 응답이 저장소에 없습니다. 9.6.0 재실험에서도 탐지기 1과 0이 2027-01-16 12:00(UTC) 버킷에서 99.62점과 98.81점을 받았지만 actual과 typical은 저장하지 않았습니다.
+한 번 실행한 기존 실습(Elastic Cloud Hosted 9.5.5)에서 두 탐지기가 같은 1시간 버킷에 높은 점수를 매겼습니다. 이 절의 9.5.5 값(아래 표, 기여도, 탐지기 2, overall buckets 구간 수)은 원 응답이 저장소에 없습니다. 9.6.0 재실험에서도 탐지기 1과 0이 2027-01-16 12:00(UTC) 버킷에서 99.62점과 98.81점을 받았지만 actual과 typical은 저장하지 않았습니다. 2026-12-27 독립 환경 두 곳에서 샘플 시각을 2026-12-18 설치와 같게 맞추고 다시 분석했을 때는 두 레코드의 actual이 88과 101, typical이 1과 약 1.17이었습니다. 같은 시간의 원본 로그에서도 그 IP의 고유 URL은 88개, 404는 101건이었습니다. 9.5.5 표와 같은 숫자지만 같은 샘플을 9.6.0에서 분석한 결과이며 9.5.5 원 응답을 대신하지 않습니다.
 
 | detector | entity | actual | typical | record score |
 | --- | --- | --- | --- | --- |
 | 1 (client IP별 URL 다양성) | client IP 하나 | URL 88개 | 1개 | 99 |
 | 0 (응답코드별 요청 수) | 404 | 101건 | 약 1.2건 | 98 |
 
-기여도 상위에는 같은 IP(100점)와 404(99점)가 보였습니다. 이 IP가 404 응답 101건을 모두 받았을까요? 해당 시간의 원본 로그에서 IP와 응답코드를 함께 확인하기 전에는 스캐닝으로 단정하지 마세요.
-이때 전체 요청 수도 크게 늘었습니다. 감소만 찾는 탐지기 2(`low_count`)에는 결과가 없었습니다.
+9.5.5에서는 기여도 상위에 같은 IP(100점)와 404(99점)가 보였습니다. 두 환경에서는 각각 99.62점과 98.81점이었습니다. 이 IP가 404 응답 101건을 모두 받았을까요? 두 환경에서 해당 시간의 원본 로그를 IP와 응답코드로 함께 집계하니 100건이 이 IP였고 1건은 다른 IP였습니다. 이렇게 원본을 확인하기 전에는 스캐닝으로 단정하지 마세요.
+이때 전체 요청 수도 크게 늘었습니다. 두 환경에서 그 시간 요청은 124건으로 시간당 중앙값 6건보다 훨씬 많았습니다. 9.5.5에서는 감소만 찾는 탐지기 2(`low_count`)에 결과가 없었고, 두 환경에서도 이 버킷에는 탐지기 2 레코드가 없었습니다. 탐지기 2의 최고 점수는 다른 버킷(2027-01-05 12:00)에 있었습니다.
 
-[Overall buckets](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-overall-buckets)는 여기서 작업별 최고 점수 중 상위 `top_n`개의 평균을 씁니다. 당시 1, 2, 3으로 바꾸자 50점 이상인 구간이 각각 3개, 2개, 1개였습니다. 평균이 50점이어도 각 작업이 모두 50점을 넘었다는 뜻은 아닙니다.
+[Overall buckets](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-overall-buckets)는 여기서 작업별 최고 점수 중 상위 `top_n`개의 평균을 씁니다. 9.5.5 한 번의 실행에서 1, 2, 3으로 바꾸자 50점 이상인 구간이 각각 3개, 2개, 1개였습니다. 2026-12-27 두 환경에서 Kibana 샘플 작업 세 개를 같은 구간으로 돌렸을 때도 3개, 2개, 1개였습니다. 평균이 50점이어도 각 작업이 모두 50점을 넘었다는 뜻은 아닙니다.
 
 Kibana Anomaly Explorer에서 `lab-weblogs-advanced`를 열어 보면 같은 내용이 화면으로 보입니다([04장](../04-reading-results/)에 캡처를 넣어 두었습니다).
 
@@ -291,7 +292,7 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_forecast
 { "duration": "7d" }
 ```
 
-9.5.5 실습의 결과입니다. 원 응답은 저장소에 없습니다. [9.6.0 재실험](#고정한-web-logs로-예측과-복원-반복하기)은 샘플 작업 대신 Lab 2 설정과 그 설정에서 탐지기 하나만 남긴 작업을 썼고, 두 회차 모두 같은 건수와 오류가 나왔습니다.
+한 번 실행한 9.5.5 실습의 결과입니다. 원 응답은 저장소에 없습니다. 2026-12-27 독립 환경 두 곳에서 Kibana 샘플 작업으로 반복했을 때도 `low_request_rate`는 168건, `url_scanning`은 같은 400 오류였습니다. 같은 두 환경에서 통합 작업의 예측 672건은 탐지기 0의 응답코드 3개마다 168건과 탐지기 2의 168건이었고, population 탐지기 1에는 없었습니다. [9.6.0 재실험](#고정한-web-logs로-예측과-복원-반복하기)은 샘플 작업 대신 Lab 2 설정과 그 설정에서 탐지기 하나만 남긴 작업을 썼고, 두 회차 모두 같은 건수와 오류가 나왔습니다.
 
 | job | 결과 |
 | --- | --- |
@@ -328,9 +329,11 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_reset
 
 ## 고정한 Web logs로 예측과 복원 반복하기
 
-Kibana 9.6.0에 샘플을 한 번 설치하고 같은 로그 14,074건을 두 번 분석했습니다. 로그 시각은 UTC 기준 2026-12-06부터 2027-02-04까지입니다. 매번 작업을 새로 만들었습니다. 탐지기 3개를 묶어 1시간 단위로 분석한 작업은 두 번 모두 레코드 118건을 남겼고 최고 점수는 99.62였습니다.
+2026-12-18에는 Kibana 9.6.0에 샘플을 한 번 설치하고 같은 클러스터에서 연달아 같은 로그 14,074건을 두 번 분석했습니다. 로그 시각은 UTC 기준 2026-12-06부터 2027-02-04까지입니다. 매번 작업을 새로 만들었습니다. 탐지기 3개를 묶어 1시간 단위로 분석한 작업은 두 번 모두 레코드 118건을 남겼고 최고 점수는 99.62였습니다.
 
 두 실험에서 스냅샷을 한 개씩 만든 날짜는 2026년 12월 18일입니다. 그런데 두 번 모두 복원 전 최고 점수를 받은 레코드의 버킷 시작 시각은 2027년 1월 16일 12시(UTC)였습니다. 샘플에는 미래 시각의 로그도 있습니다. 보관한 스냅샷 목록에는 ID와 생성 시각만 있어 이 스냅샷으로 해당 버킷 이전의 모델로 돌아갈 수 있는지 판단할 수 없습니다.
+
+2026-12-27 독립 환경 두 곳에서 샘플 시각을 2026-12-18 설치와 같게 맞추고 [반복](https://github.com/Munsik/engineering-notes/tree/01b6dbf3e082c89bfa33202ef5450d5caa345088/labs/anomaly-detection/hands-on-lab/rerun-local)했습니다. 두 번 모두 레코드 118건과 1·2위 점수(99.62, 98.81)는 같았습니다. 3위(탐지기 2, 2027-01-05 12:00)는 2026-12-18의 97.24점과 달리 두 번 모두 97.03점이었고, 5위는 91.92점과 77.05점으로 달랐습니다. 같은 입력과 이미지에서도 낮은 순위의 점수는 회차마다 달라질 수 있습니다. 이번에는 스냅샷 응답 전체를 보존했습니다. 마지막 레코드 시각이 마지막 로그와 같아, 복원 직전과 직후 모두 118건이었고 초기화 뒤 0건이었습니다.
 
 **레코드 0건은 초기화 뒤에 확인한 값입니다.** 두 번 모두 복원 직후에는 건수를 조회하지 않아 복원으로 몇 건이 사라졌는지 모릅니다. 다시 실습할 때는 복원 직전과 직후에 Lab 3의 레코드 조회에서 점수 조건을 빼고 같은 구간을 조회하세요. 한 페이지가 10건이므로 `page.from`을 10씩 늘려 확정 레코드를 모두 대조한 뒤 데이터를 다시 넣으세요.
 
@@ -338,11 +341,11 @@ Kibana 9.6.0에 샘플을 한 번 설치하고 같은 로그 14,074건을 두 �
 
 [1회차](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json)와 [2회차](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json) 모두 [조회 코드](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/replay/hands.py)가 통합 작업의 레코드를 점수 내림차순으로 다섯 건만 저장했습니다. 80점 이상을 조사한다면 118건 중 몇 건을 확인해야 할까요?
 
-첫 회에는 정확히 **4건**입니다. 4위는 94.70점, 5위는 77.05점이므로 그 뒤에 80점 이상이 있을 수 없습니다. 둘째 회에는 5위가 84.74점이어서 **최소 5건**입니다. 나머지 113건의 점수가 없어 정확한 건수는 모릅니다. 두 회차의 5위는 시각과 탐지기 번호가 같지만 대상까지 같은지, 왜 점수가 달라졌는지는 알 수 없습니다.
+첫 회에는 정확히 **4건**입니다. 4위는 94.70점, 5위는 77.05점이므로 그 뒤에 80점 이상이 있을 수 없습니다. 둘째 회에는 5위가 84.74점이어서 **최소 5건**입니다. 나머지 113건의 점수가 없어 정확한 건수는 모릅니다. 2026-12-27 두 환경에서 `record_score: 80`으로 센 건수는 5건과 4건이었습니다. 두 회차의 5위는 시각과 탐지기 번호가 같지만 대상까지 같은지, 왜 점수가 달라졌는지는 알 수 없습니다.
 
 재시험할 때는 [레코드 조회 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)에서 같은 시간 범위와 임시 결과 포함 여부를 고정하고 `record_score`를 80으로 지정해 응답의 `count`를 보관하세요. 이 수치로 통지 건수까지 알 수는 없습니다.
 
-7일 예측 결과 문서는 매번 low_count 단독 168건, 통합 672건이었고 population 단독은 HTTP 400이었습니다. 결과 수는 시계열과 시점별 행의 합입니다. 많아도 예측이 정확하다는 뜻은 아닙니다. 예측이 필요하면 대상 시계열을 분리하고 실제값과 비교하세요. 샘플을 재설치하면 날짜가 달라집니다. UI와 캘린더 설정은 반복 범위에서 제외했습니다.
+7일 예측 결과 문서는 2026-12-18 두 회차와 2026-12-27 두 환경 모두 low_count 단독 168건, 통합 672건이었고 population 단독은 HTTP 400이었습니다. 결과 수는 시계열과 시점별 행의 합입니다. 많아도 예측이 정확하다는 뜻은 아닙니다. 예측이 필요하면 대상 시계열을 분리하고 실제값과 비교하세요. 샘플을 재설치하면 날짜가 달라집니다. UI와 캘린더 설정은 반복 범위에서 제외했습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [web1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json) · [web2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json)
 
