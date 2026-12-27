@@ -169,7 +169,7 @@ POST kbn:/api/maintenance_window
 | `notes96-mw2` | `data.service.name`, `group_hash` | 모두 건너뜀 | 건너뜀. 점검 종료 뒤 14:47까지 수신 기록 없음 |
 | `notes96-out` | 없음 | 모두 나감 | 나감 |
 
-`.alert-actions`에서 `notes96-mw2`의 `suppress`는 6건, `notes96-mw1`은 5건이었습니다. 14:36:25에는 서비스 이름만 조건에 넣은 `notes96-mw1`과 점검 대상 밖의 `notes96-out`에서 회복 통지가 들어왔습니다. `notes96-mw2`는 14:47까지 수신이 없었습니다. 로컬 두 번에서도 `notes96-mw2`만 회복 통지가 없었습니다(`suppress` 5건, `notes96-mw1` 4건). 서비스와 필터를 함께 바꾼 설계라 이 차이를 `group_hash` 조건만의 효과로 단정할 수 없습니다.
+`.alert-actions`에서 `notes96-mw2`의 `suppress`는 6건, `notes96-mw1`은 5건이었습니다. 14:36:25에는 서비스 이름만 조건에 넣은 `notes96-mw1`과 점검 대상 밖의 `notes96-out`에서 회복 통지가 들어왔습니다. `notes96-mw2`는 14:47까지 수신이 없었습니다. 로컬 두 번에서도 `notes96-mw2`만 회복 통지가 없었습니다(`suppress` 5건, `notes96-mw1` 4건). 이 설계는 서비스와 필터를 함께 바꿨습니다. 그래서 12월 27일 로컬 9.6.0 두 곳에서 서비스 하나에 window 조건만 번갈아 바꿔 다시 쟀습니다. 여덟 주기 모두 서비스 이름 조건에서는 회복 통지가 나갔고, `group_hash`를 더하면 회복 통지가 없었습니다. 회복 이벤트의 `data`는 매번 비어 있었습니다. 이 시험에서 차이를 가른 것은 `group_hash` 조건이었습니다([실험 5](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing/rerun-local)).
 
 점검할 경보의 `group_hash`는 해당 규칙의 `.rule-events`에서 확인합니다. 위 예시의 꺾쇠 부분은 실제 값으로 바꾸세요. 같은 값이 다른 규칙에도 있는지 확인하지 못했다면 해시만으로 범위를 넓히지 마세요.
 
