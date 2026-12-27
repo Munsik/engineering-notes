@@ -1,0 +1,588 @@
+{
+ "run1": {
+  "input_sha256": {
+   "exp1-notify": "d83664677a4c1a8493a10b12ac19b0d6959ca6fb5f1c49072a8b220ed2630b09",
+   "exp1-rule-events": "07fa6d7dda013cfa876157f20c13c698c6d8901a5416fdddc86571b22738f672",
+   "exp1-alert-actions": "598e580f515afce35f4c46b02fa39fa4234af480bc32d081bb07b90dd5527b3a",
+   "exp1-meta": "b2553a1a40aa420ab8a5a8d71e5a6db71799f83716476193dfd195d6175e2bae"
+  },
+  "T0": "2026-12-26T15:51:00.000Z",
+  "plan_minutes": {
+   "T0": "+0:00",
+   "breach_start": "+2:00",
+   "ack_alpha": "+5:00",
+   "deactivate_beta": "+7:00",
+   "delta_stops": "+9:00",
+   "unack_alpha": "+10:00",
+   "mw_start": "+12:00",
+   "ui_snooze_eps": "+13:00",
+   "mw_end": "+16:00",
+   "policy_snooze": "+18:00",
+   "classic_snooze": "+18:00",
+   "policy_snooze_until": "+22:00",
+   "breach_end": "+26:00",
+   "end": "+34:00"
+  },
+  "B1_no_data_events": [
+   "+11:49"
+  ],
+  "B1_delta_rep1": [
+   "+3:04",
+   "+3:58",
+   "+5:01",
+   "+5:58",
+   "+7:01",
+   "+7:58",
+   "+9:01",
+   "+10:01",
+   "+10:58",
+   "+12:01i"
+  ],
+  "B1_delta_pst3": [
+   "+3:01",
+   "+6:58",
+   "+10:58",
+   "+12:01i"
+  ],
+  "B3_beta_pst3": [
+   "+3:01",
+   "+6:58",
+   "+9:58",
+   "+13:58",
+   "+18:01",
+   "+22:01",
+   "+26:05",
+   "+28:08i"
+  ],
+  "B3_beta_pst3_active_gaps_s": [
+   237,
+   180,
+   240,
+   243,
+   240,
+   244
+  ],
+  "B3_beta_rep1": [
+   "+3:04",
+   "+3:58",
+   "+5:01",
+   "+5:58",
+   "+7:01",
+   "+7:58",
+   "+9:01",
+   "+10:01",
+   "+10:58",
+   "+12:01",
+   "+12:58",
+   "+14:01",
+   "+15:01",
+   "+15:58",
+   "+16:58",
+   "+18:04",
+   "+22:58",
+   "+23:58",
+   "+25:02",
+   "+25:59",
+   "+26:59",
+   "+28:02i"
+  ],
+  "B5_rep1_records": 87,
+  "B5_rep1_service_minutes": 60,
+  "B5_rep1_same_alert_status_event_twice": 0,
+  "B6_int3_payloads": [
+   [
+    "+17:58",
+    [
+     [
+      "alpha",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+17:58",
+    [
+     [
+      "beta",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+17:58",
+    [
+     [
+      "gamma",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+21:58",
+    [
+     [
+      "beta",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+21:58",
+    [
+     [
+      "eps",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+21:58",
+    [
+     [
+      "alpha",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+21:58",
+    [
+     [
+      "gamma",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+26:02",
+    [
+     [
+      "alpha",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+26:02",
+    [
+     [
+      "beta",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+26:02",
+    [
+     [
+      "gamma",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+26:02",
+    [
+     [
+      "eps",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+28:05",
+    [
+     [
+      "alpha",
+      "inactive"
+     ],
+     [
+      "beta",
+      "inactive"
+     ],
+     [
+      "eps",
+      "inactive"
+     ],
+     [
+      "gamma",
+      "inactive"
+     ]
+    ]
+   ]
+  ],
+  "B7_crit": [
+   [
+    "+3:07",
+    [
+     [
+      "gamma",
+      "active"
+     ]
+    ]
+   ]
+  ],
+  "B8_meta_status_changes": {
+   "long": [
+    [
+     "+9:52",
+     "pending"
+    ],
+    [
+     "+10:52",
+     "active"
+    ],
+    [
+     "+13:52",
+     "recovering"
+    ],
+    [
+     "+14:52",
+     "active"
+    ],
+    [
+     "+14:52",
+     "inactive"
+    ],
+    [
+     "+15:52",
+     "active"
+    ],
+    [
+     "+29:53",
+     "recovering"
+    ],
+    [
+     "+30:53",
+     "inactive"
+    ]
+   ],
+   "nodata": [
+    [
+     "+11:52",
+     "pending"
+    ],
+    [
+     "+12:52",
+     "active"
+    ],
+    [
+     "+16:52",
+     "recovering"
+    ],
+    [
+     "+17:52",
+     "inactive"
+    ]
+   ]
+  },
+  "B9_actions": {
+   "crit fire": 1,
+   "crit notified": 1,
+   "crit throttled": 20,
+   "int3 fire": 15,
+   "int3 notified": 12,
+   "int3 throttled": 25,
+   "meta-long unmatched": 94,
+   "meta-nodata unmatched": 7,
+   "pst3 fire": 33,
+   "pst3 notified": 33,
+   "pst3 throttled": 67,
+   "rep1 fire": 87,
+   "rep1 notified": 87
+  }
+ },
+ "run2": {
+  "input_sha256": {
+   "exp1-notify": "ec12dffb2cc197c5037288a449d7bcb808a4a50ca25ad7c6ca33fbb7e1b769db",
+   "exp1-rule-events": "3e71658707dd468b7c63a1d0e311739b3b9cdf7177dd9d35b7bb28c4b86f507a",
+   "exp1-alert-actions": "197db041472443d52d2fdac97345bd4cd99afd890b9ab87ad2d6502e69f497ed",
+   "exp1-meta": "d669af6faa16e27e521b87f44761cccd6151e0d59f500250396f232ccb488e09"
+  },
+  "T0": "2026-12-26T18:15:00.000Z",
+  "plan_minutes": {
+   "T0": "+0:00",
+   "breach_start": "+2:00",
+   "ack_alpha": "+5:00",
+   "deactivate_beta": "+7:00",
+   "delta_stops": "+9:00",
+   "unack_alpha": "+10:00",
+   "mw_start": "+12:00",
+   "ui_snooze_eps": "+13:00",
+   "mw_end": "+16:00",
+   "policy_snooze": "+18:00",
+   "classic_snooze": "+18:00",
+   "policy_snooze_until": "+22:00",
+   "breach_end": "+26:00",
+   "end": "+34:00"
+  },
+  "B1_no_data_events": [
+   "+11:29"
+  ],
+  "B1_delta_rep1": [
+   "+2:40",
+   "+3:40",
+   "+4:40",
+   "+5:40",
+   "+6:43",
+   "+7:40",
+   "+8:40",
+   "+9:40",
+   "+10:44",
+   "+11:41i"
+  ],
+  "B1_delta_pst3": [
+   "+2:40",
+   "+6:40",
+   "+10:40",
+   "+11:44i"
+  ],
+  "B3_beta_pst3": [
+   "+2:40",
+   "+6:40",
+   "+10:40",
+   "+14:41",
+   "+18:44",
+   "+22:47",
+   "+26:44",
+   "+28:47i"
+  ],
+  "B3_beta_pst3_active_gaps_s": [
+   240,
+   240,
+   241,
+   243,
+   243,
+   237
+  ],
+  "B3_beta_rep1": [
+   "+2:43",
+   "+3:40",
+   "+4:40",
+   "+5:40",
+   "+6:43",
+   "+7:40",
+   "+8:40",
+   "+10:44",
+   "+11:41",
+   "+12:44",
+   "+13:44",
+   "+14:44",
+   "+15:41",
+   "+16:41",
+   "+17:41",
+   "+22:41",
+   "+23:41",
+   "+24:41",
+   "+25:41",
+   "+26:38",
+   "+27:41",
+   "+28:41i"
+  ],
+  "B5_rep1_records": 90,
+  "B5_rep1_service_minutes": 90,
+  "B5_rep1_same_alert_status_event_twice": 0,
+  "B6_int3_payloads": [
+   [
+    "+18:41",
+    [
+     [
+      "beta",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+18:41",
+    [
+     [
+      "gamma",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+18:41",
+    [
+     [
+      "alpha",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+21:41",
+    [
+     [
+      "eps",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+22:44",
+    [
+     [
+      "beta",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+22:44",
+    [
+     [
+      "gamma",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+22:44",
+    [
+     [
+      "alpha",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+25:44",
+    [
+     [
+      "eps",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+26:41",
+    [
+     [
+      "alpha",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+26:41",
+    [
+     [
+      "gamma",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+26:41",
+    [
+     [
+      "beta",
+      "active"
+     ]
+    ]
+   ],
+   [
+    "+28:44",
+    [
+     [
+      "alpha",
+      "inactive"
+     ],
+     [
+      "beta",
+      "inactive"
+     ],
+     [
+      "eps",
+      "inactive"
+     ],
+     [
+      "gamma",
+      "inactive"
+     ]
+    ]
+   ]
+  ],
+  "B7_crit": [
+   [
+    "+2:43",
+    [
+     [
+      "gamma",
+      "active"
+     ]
+    ]
+   ]
+  ],
+  "B8_meta_status_changes": {
+   "long": [
+    [
+     "+9:32",
+     "pending"
+    ],
+    [
+     "+10:32",
+     "active"
+    ],
+    [
+     "+13:32",
+     "recovering"
+    ],
+    [
+     "+14:32",
+     "active"
+    ],
+    [
+     "+14:32",
+     "inactive"
+    ],
+    [
+     "+15:32",
+     "active"
+    ],
+    [
+     "+30:29",
+     "recovering"
+    ],
+    [
+     "+31:29",
+     "inactive"
+    ]
+   ],
+   "nodata": [
+    [
+     "+12:29",
+     "pending"
+    ],
+    [
+     "+13:29",
+     "active"
+    ],
+    [
+     "+16:29",
+     "recovering"
+    ],
+    [
+     "+17:29",
+     "inactive"
+    ]
+   ]
+  },
+  "B9_actions": {
+   "crit fire": 1,
+   "crit notified": 1,
+   "crit throttled": 21,
+   "int3 fire": 15,
+   "int3 notified": 12,
+   "int3 throttled": 26,
+   "meta-long unmatched": 98,
+   "meta-nodata unmatched": 6,
+   "pst3 fire": 33,
+   "pst3 notified": 33,
+   "pst3 throttled": 70,
+   "rep1 fire": 90,
+   "rep1 notified": 90
+  }
+ }
+}
