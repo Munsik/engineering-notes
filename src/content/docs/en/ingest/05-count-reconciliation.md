@@ -1,7 +1,7 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 575a13a1815b1af40352ab3d0cf78278f2d51457
+translatedFrom: 5ed9f453431c885e46d196d09ee32fe329bff149
 sidebar:
   label: 05. Count reconciliation
   order: 5
@@ -18,7 +18,7 @@ I removed loss rates and an explanation of where packets went missing because th
 - The [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store) is GA from Stack 9.1. [Data Set Quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring) is in beta on both Stack and Serverless.
 - The [reconciliation lab](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/reconciliation) includes ES|QL examples and fingerprint configurations.
 
-December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+- We checked [reconciliation and recovery by sequence number](https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts) twice with the same local inputs. We use the [December 18, 2026 records](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96) and other historical results only to check the arithmetic for those examples.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -97,7 +97,7 @@ Before filtering by sequence range, use `WHERE labels.seq IS NULL OR MV_COUNT(la
 
 In [two runs on 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/76bf0651044f1a70f5ec3eb8587923a0d152445c/labs/editorial-103/sequence-and-subfields), we indexed the same numeric arrays under two mappings. For `[7, 7]`, `MV_COUNT` returned 2 for `long` and 1 for `keyword`. For `[7, 8]`, both returned 2. Keyword [doc values](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/doc-values) keep only one copy of each distinct value. After we rewrote the first document with `[7]`, both returned 1. If a keyword count is 1, check the sender’s original record to see how many sequence values it contained.
 
-In [two recorded runs on a single 9.6.0 trial node](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation), the test omitted 5,001–5,300 from 1–20,000 and indexed 12,001–12,050 twice. Both runs stored 19,750 documents with 19,700 distinct IDs, 50 repeated IDs and 300 missing IDs. `duplicated` counts IDs that repeat. Three copies of one ID add one to this count and two to the excess copy count.
+`duplicated` counts IDs that repeat. Three copies of one ID give one repeated ID and two extra copies. Consider [two archived runs on a single 9.6.0 Trial node](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation). The input omitted 5,001–5,300 from 1–20,000 and included 12,001–12,050 twice. Each run had 19,750 documents, 19,700 distinct IDs and 50 repeated IDs. Subtracting only the document count gives a shortfall of 250 even though 300 IDs are missing.
 
 ### Ten sent and ten stored, yet two missing
 
@@ -113,22 +113,43 @@ FROM logs-lab.syslog-*
 | KEEP received, stored, duplicated, missing, extra
 ```
 
-| ECH 9.6.0 results, one new index per run | Missing by observed span | Missing by sender range | Extra copies |
+The [local test plan and records](https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts) fix the sender’s success list at 1 through 10 for one source and run. Each run used a fresh Elasticsearch 9.6.0 node, with Trial specified in the runner. We wrote the complete input and the input missing both ends to separate regular indices. After each `_refresh`, we ran `STATS copies = COUNT(*) BY seq`. The test uses `seq` for the field called `labels.seq` above. We calculated the table from the counts returned for each ID.
+
+| Stage | Stored documents | Distinct IDs | Missing IDs | Extra copies |
+| --- | ---: | ---: | ---: | ---: |
+| Complete control | 10 | 10 | 0 | 0 |
+| IDs 1 and 10 missing, ID 4 three times | 10 | 8 | 2 | 2 |
+| Add IDs 1 and 10 | 12 | 10 | 0 | 2 |
+| Rewrite both additions with the same document IDs | 12 | 10 | 0 | 2 |
+| Remove the two known extra copies of ID 4 | 10 | 10 | 0 | 0 |
+
+The counts matched in both runs at all five stages. As predicted, 12 documents represented 10 distinct IDs after both the initial repair and the retry. Withhold sign-off if either run returns partial results or any count by ID differs from the prediction. We built the gaps and duplicates into the input. This test cannot measure or locate transport loss.
+
+`received` counts distinct IDs within the sender’s range. Three copies of ID 4 give one repeated ID (`duplicated`) and two extra copies (`extra`). Missing both ends gives 8/10, or **80%** coverage.
+
+Can those counts tell us which IDs are missing? Take the [archived ECH responses](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-sequence.json) and compare the observed range with a fixed list of successful sends, IDs 1 through 10. The calculations matched in both archived runs.
+
+| Input in the archive | Missing within observed range | Missing from sender’s list | Extra copies |
 | --- | ---: | ---: | ---: |
 | Complete | 0 | 0 | 0 |
 | Both ends missing, 4 three times | 0 | 2 | 2 |
 | 5 and 9 missing, 4 three times | 2 | 2 | 2 |
 | Both ends missing, 4 three times, plus 11 | 1 | 2 | 2 |
 
-The counts agreed in the [responses from both runs](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-sequence.json). The file holds responses only, without the request bodies or a version response. Version 9.6.0 comes from the notes taken during the run. The document counts and values in each response match the four inputs generated by `console.py` in the same folder. `received` counts distinct in-range IDs. Three copies of ID 4 give one repeated ID (`duplicated`) and two extra copies (`extra`). With both endpoints missing, eight distinct IDs out of ten sent give **80%** coverage. Exclude out-of-range IDs such as 11 from the numerator and investigate them separately.
-
-Compare the test that omitted IDs 1 and 10 with the one that omitted 5 and 9. Both show two missing IDs and two extra copies when you use the sender’s range. Those counts alone can’t identify the missing IDs. We built the gaps and duplicates into the inputs, so neither test measures network loss or locates it.
+Omitting IDs 1 and 10 or IDs 5 and 9 gives two missing IDs and two extra copies against the sender’s range. Adding 11 to the first case makes the observed range 2 through 11, with only 10 missing inside it. Exclude 11 from the numerator and investigate it separately. We built the omissions and duplicates into the examples. The run notes list 9.6.0, but the original requests and version response are unavailable. These examples cannot establish version-specific behavior or network loss.
 
 Set the filters to match your source, run and sender range. Run the query above through the first `STATS` to see the stored count for each sequence number. A partial response or a truncated list of rows can hide IDs. Compare the complete results with each successful send for the same source and run. At the cutoff, look up any missing IDs again. Check the retry history for IDs with multiple copies. [Key takeaway](#key-takeaway)
 
 ### On the ingest path
 
-In the [UDP test](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled), we requested a shutdown of one of two Logstash nodes. Both runs sent IDs 0–63,999. In the [first run](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/path-1-stop-256.json), all 63,706 stored IDs were distinct, leaving 294 missing. In the [second](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/path-2-stop-256.json), 53,306 stored documents suggest a shortfall of 10,694. Only 51,706 IDs were distinct, leaving 12,294 missing. The 1,600 extra copies concealed that many gaps. The runs differed too much to infer a typical loss rate. Compare paths and receiver counters in [04](../04-syslog-udp/#what-the-lab-showed).
+Recount missing IDs and extra copies in the [archived UDP records](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled). Each run requested a shutdown of one of two Logstash instances. The reference set for each run contains 64,000 IDs from 0 through 63,999.
+
+| Run | Stored documents | Distinct IDs | Missing IDs | Extra copies |
+| --- | ---: | ---: | ---: | ---: |
+| [1](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/path-1-stop-256.json) | 63,706 | 63,706 | 294 | 0 |
+| [2](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/path-2-stop-256.json) | 53,306 | 51,706 | 12,294 | 1,600 |
+
+Subtracting the second run’s stored document count suggests a shortfall of 10,694. Subtracting 51,706 distinct IDs from 64,000 gives 12,294 missing IDs. The 1,600 extra copies account for the difference. These archived IDs cannot tell us the effect of the shutdown request, where loss occurred or what loss rate to expect. Compare paths and receiver counters in [04](../04-syslog-udp/#what-the-lab-showed).
 
 The following example assumes sequence numbers and timestamps. Narrow the investigation to individual minutes and then reconcile against the sender’s ID list.
 
@@ -155,9 +176,9 @@ FROM logs-lab.syslog-*
 
 Subtract one from a sequence starting at 1 to keep 1–1,000 together. Only block 5 appears in the 20,000-ID example. Its 700 distinct IDs span 5,301–6,000, accounting for every ID except the first 300 in that block. Derive the last block’s expected size from the sender.
 
-For a second test we omitted 2,001–3,000 and 5,001–5,300 from 1–7,000 and repeated 5,301. Both endpoints arrived, yet subtracting the row count gave 1,299 missing. The query above again returned only block 5. Block 2 had no rows to aggregate. Reconciling against the sender’s list revealed all 1,300 missing IDs.
+What if a whole block goes missing? The second input in the same example omitted 2,001–3,000 and 5,001–5,300 from 1–7,000 and repeated 5,301. Subtracting the document count gives a shortfall of 1,299 even though 1,300 IDs are missing. The query shows only block 5 because block 2 has no rows to aggregate.
 
-An empty result can still hide a gap. In [two runs on 9.6.0 with blocks of three](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting), the expected range was 1–12. We repeated 2 and omitted 7–9. After deduplication, blocks 0, 1 and 3 each contained three entries. Filtering for `present < 3` would miss block 2 entirely. Build a list of expected block IDs and counts from the sender and fill absent IDs with zero before comparing.
+The [archived example with blocks of three](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting) repeated 2 and omitted 7–9 from 1–12. After deduplication, blocks 0, 1 and 3 each contain three IDs. Applying `present < 3` gives an empty result even though block 2 is missing. Build the expected block IDs and sizes from the sender’s list and fill absent blocks with zero before comparing.
 
 [`COUNT_DISTINCT`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct) is approximate. For exact counts, group by ID and count the groups as in the test. Exclude [partial results](https://www.elastic.co/docs/reference/query-languages/esql/esql-rest) (`is_partial: true`) from sign-off. Check the [row limit](https://www.elastic.co/docs/reference/query-languages/esql/limitations) when exporting groups. If you partition the query, keep all copies of an ID in the same partition.
 
@@ -178,7 +199,9 @@ What if even the distinct counts match? Keep the successful sends from the first
 
 ### Receipt and simulated storage
 
-In a [separate test](https://github.com/Munsik/engineering-notes/tree/3b2e86b36a6b2c281aa28abbcb77e6cdf39aa63b/labs/editorial-103/ids-and-source), we made either message 2 or message 4 too large to send over IPv4 loopback. In both runs, the receiver got all five messages in the control and all four successful sends in each error case. We simulated the stored list in the table and added the missing successful ID. That left five entries with four unique IDs. Replaying the missing event still left a duplicate of ID 5.
+The [IPv4 loopback test](https://github.com/Munsik/engineering-notes/tree/3b2e86b36a6b2c281aa28abbcb77e6cdf39aa63b/labs/editorial-103/ids-and-source) attempted IDs 1 through 5 over one second. We compared a control with two cases where only message 2 or only message 4 was too large to send. In both runs the socket received all five control messages and all four successful sends in each error case. A mismatch between the successful sends and received IDs or an unexpected error would have invalidated the comparison.
+
+We simulated storage and repair with the same list, `1, 3, 5, 5`, for both error cases. As predicted, when send 2 failed, only ID 4 needed to be added. When send 4 failed, only ID 2 needed to be added. Each addition left five entries with four distinct IDs and one extra copy of ID 5. No replay went to a real store.
 
 ## Without sequence numbers: comparing counts
 
@@ -204,7 +227,17 @@ Use a stable `_id` from the first write. For a regular log data stream, this ass
 - The [Filebeat deduplication guide](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication) shows a fingerprint written to `@metadata._id` and used as the document ID. The [Agent fingerprint processor](https://www.elastic.co/docs/reference/fleet/fingerprint-processor) page has no such example, and its default target field is `fingerprint`. Whether Agent uses `@metadata._id` as the document ID when you target it was not checked. [Agent processors](https://www.elastic.co/docs/reference/fleet/agent-processors) run before Logstash and ingest pipelines. Check that all three fields already exist and remain stable on retries.
 - If `beat.stats.libbeat.output.events.duplicates` rises, check the source IDs and output destination. Record duplicates reported by the collector separately from extra copies still in storage.
 - If Agent creates the fingerprint and sends through Logstash, put `document_id => "%{[@metadata][_id]}"` in the Logstash Elasticsearch output so that value becomes the document ID. The official Logstash output example also passes `document_id` only when `[@metadata][_id]` exists ([Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), [03](../03-no-gap-ingest/#pattern-1-agent-to-several-logstash-nodes)). In the [Kafka example in 03](../03-no-gap-ingest/#back-end-consuming-agents), the ingest pipeline [copies](https://www.elastic.co/docs/reference/ingest-processor/set-processor) `@metadata._id` to `_id` only if the message contains that value. Check the actual Kafka message first.
-- To generate the ID in Logstash, set `concatenate_sources => true` on the [fingerprint filter](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-fingerprint) to include all three fields. Choose one of the two configurations below. Do not assume they produce identical hashes. If a data stream [create operation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) conflicts, the [Logstash Elasticsearch output](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch) logs a warning and drops the item with status 409 without retrying. On December 25, 2026, [two local runs](https://github.com/Munsik/engineering-notes/tree/f48e1853867dfe8d494be6361a6287fcd8bb970e/labs/editorial-103/ledger-and-migration) with Logstash 9.5.5 (output 12.1.6) and Elasticsearch 9.6.0 confirmed this. An event that matched another on the three fields and differed only in `seq` was not stored, and Logstash logged one 409 warning and exited with code 0. With `seq` included in the hash, the event was stored. Before relying on three fields, check whether the source legitimately repeats identical values.
+- To generate the ID in Logstash, set `concatenate_sources => true` on the [fingerprint filter](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-fingerprint) to include all three fields. Choose one of the two configurations below. Do not assume they produce identical hashes. If a data stream [create operation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) conflicts, the [Logstash Elasticsearch output](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch) logs a warning and drops the item with status 409 without retrying.
+
+In the [two planned local runs on December 25, 2026](https://github.com/Munsik/engineering-notes/tree/f48e1853867dfe8d494be6361a6287fcd8bb970e/labs/editorial-103/ledger-and-migration), we sent five synthetic events through Logstash 9.5.5 (output 12.1.6) to two regular log data streams in Elasticsearch 9.6.0. Each run used an isolated single node with security disabled. Events e2 and e3 matched on `message`, `host.name` and `@timestamp`. Both `seq` and `event_id` differed. One stream used the three matching fields for the ID. The other added `seq`.
+
+| Stage | Stored with three fields | Stored with `seq` added | New 409 warning lines across both destinations |
+| --- | ---: | ---: | ---: |
+| Send five events | 4 | 5 | 1 |
+| Resend e1 | 4 | 5 | 2 |
+| Roll over both streams and resend e1 | 5 | 6 | 0 |
+
+Both runs matched the plan. Logstash exited with code 0 in the first stage even though e3 was missing from the three-field stream. At the final stage, each stream held one e1 with the same ID in each of two generations. Revisit the replay decision if you see a retry or an additional document after a 409 against the same write target. If legitimate events can still share every input to the fingerprint, revise the ID scheme first.
 
 ```yaml
 # processors on an Agent integration (advanced settings). Document ID link not tested here
@@ -287,7 +320,7 @@ The [Logstash settings](https://www.elastic.co/docs/reference/logstash/logstash-
 
 Check [when the DLQ input can read an event](https://www.elastic.co/docs/reference/logstash/dead-letter-queues). The temporary file must become a segment first. This happens when the file fills up or after `dead_letter_queue.flush_interval` (5,000 ms by default) has elapsed since the last write. Do not finalize the count based on a zero reading immediately after an error.
 
-This example [converts](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-mutate) only `qty` values with units and applies the [deduplication approach](#finding-and-preventing-duplicates). See `dlq.py` below for the paths, destination, authentication and error logging used in the test. Here `drop` skips other events while the cursor advances. Preserve the source records for other errors and the list of IDs to repair before running it.
+This example [converts](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-mutate) only `qty` values with units and [builds IDs from three fields](#finding-and-preventing-duplicates). First check that those fields distinguish actual events. The cursor advances even for events skipped by `drop`. Preserve the original records for other errors and list the IDs to repair. The lab’s `dlq.py` below logs every item and forwards only selected events. It also uses different paths and authentication.
 
 ```ruby
 input {
@@ -344,7 +377,7 @@ Here is one way to automate the daily comparison.
 
 ## An empty DLQ can hide missing fields
 
-On December 18, 2026, the local test used Elasticsearch 9.6.0 and Logstash 9.5.5. Two records were valid, four had units appended to integer `qty` and two had invalid `code` values. The test used a custom index template for `logs-ops.dlq-default` and enabled the Logstash DLQ. Both runs started each configuration with a fresh stream and empty DLQ, varying only [`ignore_malformed`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-malformed). This did not test failure handling under the built-in `logs` template.
+If all eight documents are present, can you search every field? We recounted the December 18, 2026 records from local Elasticsearch 9.6.0 and Logstash 9.5.5. Each input contained two valid records, four with units appended to integer `qty` values and two with invalid `code` values. The setup used a custom template for `logs-ops.dlq-default` and the Logstash DLQ. For each [`ignore_malformed`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-malformed) setting, two runs started with a fresh stream and an empty DLQ. Their counts matched. The table shows counts per run. This did not test the built-in `logs` template’s failure store behavior.
 
 | Observed after sending eight records | Setting read from the lab index (`true`) | `ignore_malformed: false` |
 | --- | ---: | ---: |
@@ -353,17 +386,17 @@ On December 18, 2026, the local test used Elasticsearch 9.6.0 and Logstash 9.5.5
 | Read from DLQ | 0 | 6 |
 | Total after first replay → second replay | 8 → 8 | 6 → 6 |
 
-Every count matched across runs. By document count alone the default stream received 100%, yet 6/8 documents (75%) lacked a searchable integer field. When [ignored fields](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field) rise, compare input formats with mappings. The DLQ cannot repair documents it never received.
+Where the index reported `true`, we found 8/8 documents (100%), but 6/8 (75%) lacked a searchable integer field. Compare [ignored fields](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field) with the original input and mapping. Rereading the DLQ cannot repair a document it never received.
 
-With strict parsing, all six DLQ `TRACE` records showed status 400, but none matched the old `cannot be changed from type` condition. Checking the actual error and value format before stripping units restored all four eligible records, or 4/6 of all failures. Two `code` errors remain unresolved. Replaying with a new cursor preserved all four SHA-256 IDs and added zero documents. These counts cannot establish how many 409 responses occurred.
+With `false`, all six DLQ `TRACE` entries showed status 400. None matched the old `cannot be changed from type` condition. The stored records after replay included the four `qty` items with their units removed. That covers 4/4 targeted records but only 4/6 failures. Two `code` errors remained unresolved.
+
+After rereading the same DLQ with a new cursor, the four SHA-256 IDs were unchanged and there were zero additional documents. We do not count that second pass over the same failures as an independent run. These counts cannot establish the number of 409 responses or the recovery rate for other errors.
 
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [dlq.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/dlq.py) · [strict.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/strict.py) · [dlq-1/ignored.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/ignored.json) · [dlq-1/dlq-retry1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/dlq-retry1.json) · [dlq-2/dlq-retry2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-2/dlq-retry2.json)
 
 ## Decision guide
 
-We expected IDs 1 through 10 and indexed 10 documents. Grouping by ID with ES|QL returned 8 distinct IDs and three copies of ID 4. The fixture deliberately contained gaps and duplicates. It cannot estimate transport loss. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
-
-In a [separate 9.6.0 trial test](https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts), adding IDs 1 and 10 brought the distinct count to 10 but the document count to 12. Writing the two documents again with the same document IDs left the count at 12. In both runs, each sequence number had exactly one document only after we removed the two known extra copies of ID 4 from the synthetic input. In production, check the original records and replay history before choosing which copy to keep.
+The [earlier ten-record example](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103) and the [recovery test](https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts) illustrate two checks. Once you add IDs 1 and 10, every ID on the sender’s list appears. ID 4 still has three copies, so a path that requires one document per ID cannot pass yet. We marked the extra copies in advance for the test. In production, compare the originals and replay history before deleting any copy.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

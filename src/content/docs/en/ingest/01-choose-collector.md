@@ -1,7 +1,7 @@
 ---
 title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
 description: "Which events can you recover if a log file disappears during an outage? Compare direct delivery from Elastic Agent, Logstash queues and Kafka using sender records and replay options."
-translatedFrom: a1b5efeedf9037c576b9c698a0ed4bd6f8a3f8ea
+translatedFrom: 5ed9f453431c885e46d196d09ee32fe329bff149
 sidebar:
   label: 01. Choosing a collector
   order: 1
@@ -68,7 +68,9 @@ The four packages linked above list the Basic subscription. For Kibana 9.x, File
 
 For server logs, check [how Filestream identifies files and handles migration](https://www.elastic.co/docs/reference/integrations/filestream). By default, it waits until the file reaches 1,024 bytes. If the application closes a file after writing a single 512-byte line including the newline, the event may never reach the queue. Check how often the application rotates small files. Changing `Fingerprint length` also changes how Filestream identifies files.
 
-In [two runs with the standalone Filebeat 9.5.5 filestream input](https://github.com/Munsik/engineering-notes/tree/f72ed2c811cf76d6b420bf588a6972df3c677563/labs/editorial-103/rules-and-short-files), we appended one 512-byte line at a time and checked console output six seconds after each step. Neither run showed a line at 512 bytes. At 1,024 bytes, one run showed two lines and the other showed one. Reaching the file size threshold doesn’t mean all lines appear immediately. In two separate runs, we saw one line about six seconds after the third write and all three after about 18 seconds. We didn’t wait that long in the original runs, so the fate of the remaining lines is unknown. Check the destination separately to confirm storage.
+In the [standalone Filebeat 9.5.5 test](https://github.com/Munsik/engineering-notes/tree/f72ed2c811cf76d6b420bf588a6972df3c677563/labs/editorial-103/rules-and-short-files), we kept the default file identity and a one-second scan interval. We wrote three 512-byte lines, including newlines, to one file and checked the console about six seconds after each write. At 512, 1,024 and 1,536 bytes we expected cumulative counts of 0, 2 and 3. We saw 0, 2 and 2 in the first run and 0, 1 and 1 in the second. Reaching the file size threshold gives you no safe time to delete the file.
+
+Both follow-up runs showed 0, 1 and 1 at the same checkpoints and all three lines about 18 seconds after the last write. We stopped the first two runs before that checkpoint. The console samples cannot explain the delay or confirm storage. Check the sequence numbers at the destination before deleting the file.
 
 When you migrate from Custom Logs (Deprecated), the read position does not carry over, so Filestream may reread files. Removing the old input and adding the new one in a single policy change can also leave a gap. Keep the originals and reconcile sent and stored sequence numbers on both sides of the switch.
 
@@ -103,22 +105,22 @@ Check [Filebeat’s limits on rotation and deletion](https://www.elastic.co/docs
 
 On December 18, 2026, Agent 9.5.5 read 16,000 synthetic 512-byte lines and sent them to a single Elasticsearch 9.6.0 node with a trial license on Rancher Desktop (arm64, 2 vCPUs, 5.79 GiB). We ran each path twice under normal conditions and twice with a pause. Logstash ran without transformation filters. We varied the queue in Logstash 9.5.5 and then added Kafka 3.9.1 upstream. Each file totaled 8,192,000 bytes including newlines. The lines contained repeated characters apart from the run label and sequence number.
 
-We timed the first `_count` response of 16,000 from the moment the file became available. In the outage runs, we paused the local Elasticsearch container before publishing the file. The resume command returned 10.25 to 10.52 seconds after publication. The last column subtracts that interval from each outage run’s elapsed time.
+Each path had two normal runs and two runs with the destination paused, giving 16 records. Once `_count` returned 16,000, we waited three seconds, called `_refresh` and reconciled the documents. **At that check all 16 runs had 16,000 documents and 16,000 distinct sequence numbers.** None were missing from 0 through 15,999, none fell outside that range and total minus distinct was zero. The archive holds sampled counts and reconciliation summaries. It cannot establish the contents of individual documents or the outcome of later retries.
 
-| Path from Agent | Normal time to full count (s), runs 1 / 2 | Normal absolute difference (s) | Time to full count after resume (s), runs 1 / 2 |
+The table uses archived polls. The normal column measures time from file publication to the first `_count` response showing 16,000. In the pause condition we published the file while the local Elasticsearch container was paused. The resume command returned 10.25 to 10.52 seconds after publication. The final column subtracts that interval from the total elapsed time.
+
+| Path from Agent | Normal polls (s), runs 1 / 2 | Absolute difference (s) | After resume (s), runs 1 / 2 |
 | --- | --- | --- | --- |
 | Direct (balanced) | 3.75 / 2.30 | 1.45 | 1.43 / 1.39 |
 | Logstash memory queue | 6.59 / 3.70 | 2.89 | 3.40 / 2.36 |
 | Logstash persistent queue | 4.78 / 3.79 | 0.98 | 2.30 / 2.37 |
 | Kafka → Logstash memory queue | 5.34 / 3.35 | 1.99 | 3.36 / 2.44 |
 
-A lower time means we observed the full count sooner. We took absolute differences before rounding. For the PQ, 4.7758 and 3.7918 seconds differ by 0.9840 seconds, shown as 0.98. Reading and buffering can continue during the pause. The first direct outage run took 1.43 seconds after resume and 11.85 seconds from file publication.
+We calculated the difference between normal runs before rounding. The PQ readings were 4.7758 and 3.7918 seconds, a difference of 0.9840 seconds shown as 0.98. In the first paused run for direct delivery the full count appeared 1.43 seconds after resume and 11.85 seconds after file publication. The collector could read and buffer events during the pause.
 
-In all 16 runs, we waited another 3 seconds after the full count, called `_refresh` and read every document. Each sequence number from 0 through 15,999 appeared once. We counted missing IDs in the expected range and calculated duplicates as total documents minus distinct IDs. Both counts were zero, with no IDs outside the range. The check excludes later retries. We kept the source file and never killed a process, so the runs did not test recovery after a collector crash.
+Can a poll tell us when the documents were stored? In the second normal run, the last two polls came at 2.8861 and 3.3520 seconds for Kafka and at 3.2600 and 3.7025 seconds for the memory queue. The intervals overlap. We cannot see what happened between polls. The runs also followed a fixed order. Adding Kafka with one broker, one partition and a replication factor of one changed the Logstash input plugin as well. These records cannot establish throughput by path or isolate the effect of Kafka.
 
-Direct delivery had the shortest observed time to a full count in both normal runs. We also observed it earlier with Kafka than with the memory queue alone. In run two, the last two polls came at 2.8861 and 3.3520 seconds for Kafka and at 3.2600 and 3.7025 seconds for the memory queue. The intervals overlap. Either path could have made the full batch searchable first.
-
-The Kafka test used one broker, one partition and a replication factor of one. We ran the paths in a fixed order. Adding Kafka also changed the Logstash input plugin. Decide whether you need replay or independent consumers, then test [storage capacity](../07-collector-sizing/) and drain rate for the longest expected outage.
+We kept the source file available and paused only the destination. We did not test recovery after killing the collector or deleting the file. Decide whether you need replay or independent consumers, then test [storage capacity](../07-collector-sizing/) and drain rate for the longest expected outage.
 
 [Environment and procedure](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [Routing settings](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/collect.py) · [Samples](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [Logstash persistent queues](https://www.elastic.co/docs/reference/logstash/persistent-queues)
 
@@ -126,7 +128,7 @@ The Kafka test used one broker, one partition and a replication factor of one. W
 
 The sender recorded `a` and `b` once each. Would you delete the originals if a search returned two documents?
 
-In a [separate test](https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets), we created a regular index in each of two self-managed Elasticsearch 9.6.0 Basic environments. The `_id` identified a document in that index. The `event` field held the sender’s ID. After creating both documents, we used the [index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) to overwrite only `_id=2`. This API cannot update an existing data stream document that way.
+The [test plan and records](https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets) use the sender’s list as the reference. Each ID must appear once. Each of two runs used a fresh self-managed Elasticsearch 9.6.0 Basic node and a regular index with one shard and no replicas. `_id` identified the document and `event` held the sender’s ID. After creating both documents, we used the [index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) to change and then restore only `_id=2`. This API cannot update an existing data stream document that way. We expected the missing and duplicate counts each to go from zero to one and back to zero.
 
 | Test action | Retrieved `event` values (documents 1 / 2) | Compared with the sender’s list |
 | --- | --- | --- |
@@ -134,7 +136,7 @@ In a [separate test](https://github.com/Munsik/engineering-notes/tree/08533d5c0f
 | Write a to document 2 | a / a | One missing b and one extra a |
 | Write the retained b to document 2 | a / b | Each ID appears once again |
 
-Both environments returned two hits every time. We deliberately changed the stored document to create the middle result. No collector or queue participated in the test. The results cannot identify the cause of duplicates in production.
+Every search in both runs returned two documents. Counts by sender ID matched the table. If even one response is partial or a count differs from the expected value, withhold approval to delete the originals. We created the middle state by overwriting a document. This test cannot identify the cause of duplicates in a collector or queue.
 
 In production, get the sender’s list for the same interval first. If no record identifies the expected IDs, keep the originals and leave collection unverified. If the list is available but `b` is still queued, defer replay and check again after the queue drains. Resending `b` after it arrives could create a duplicate.
 
@@ -142,13 +144,13 @@ In production, get the sender’s list for the same interval first. If no record
 
 At the end of the collection path, the [Bulk API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) reports item results in submission order. In [a synthetic test sent directly to Elasticsearch 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/e7320d60df96327346a7ef111ca4080bf46b5932/labs/editorial-103/source-and-retry), the expected quantities for business keys a and b were 1 and 2. Elasticsearch generated the document IDs. We sent `bad` for b’s integer quantity. The request returned HTTP 200 with `errors` set to `true`. The item statuses were 201 for a and 400 for b. After correcting b’s quantity to 2, should you resend both?
 
-In both runs, resending the batch left two copies of a and one of b. Retrying b alone left one of each. Keep each item result with its input. If you lost the response, reconcile the stored business keys and values before deciding what to retry. This test did not exercise automatic retries by a collector.
+Each run used a fresh node. We reproduced the same initial failure in two indices and changed only which items we resent. Both runs matched the prediction. Resending everything left two copies of a and one of b. Retrying b alone left one a with quantity 1 and one b with quantity 2. Keep each item response with its input. If you cannot confirm the first success or match the response order to your records, defer selective replay and check stored business keys and values first. We did not test automatic retries by a collector.
 
 If you assign document IDs, can you discard the source after a conflict?
 
 [In two runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions), we sent three single-item Bulk API `create` requests to the same regular index using default routing. Each used ID `b`, with quantities of 1, 1 and 2 in order. All three HTTP responses were 200. The item statuses were 201, 409 and 409. A GET after each write attempt returned a quantity of 1. Only the last conflict involved a different quantity. A 409 [confirms that the ID already exists](https://www.elastic.co/docs/api/elasticsearch/operation/operation-create). It cannot tell you how many units actually shipped. Keep the source. Compare the sender’s record with the stored value and verify which is correct before making a correction.
 
-Can you delete the source when the Bulk API returns `errors: false`? We needed to keep both order a and probe b, but a [`drop` processor](https://www.elastic.co/docs/reference/ingest-processor/drop-processor) discarded probes. In [two runs on self-managed 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null), a returned 201 `created` and b returned 200 `noop`. Only a appeared in search. The test pipeline had no other processors, so we resent just b without the pipeline and found one copy of each. In production, check the drop policy first. If the discard was authorized, do not replay the event.
+Can you delete the source once you see `errors: false`? The [two archived runs on self-managed 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null) required keeping order a and probe b. The pipeline contained just a [`drop` processor](https://www.elastic.co/docs/reference/ingest-processor/drop-processor) for probes. Both runs returned 201 `created` for a and 200 `noop` for b, and only a appeared in search. After resending just b without the pipeline, we found one copy of each. These records cannot establish automatic retries by a collector. Check the drop policy first. If the discard was authorized, do not replay the event.
 
 [Key takeaway](#key-takeaway)
 
