@@ -9,7 +9,7 @@ Loads ../../../repeat-96/ml.py unchanged as a module (it talks to http://127.0.0
 import hashlib, importlib.util, json, os, sys, time
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-ML = HERE.parents[2] / "repeat-96" / "ml.py"
+ML = HERE.parents[3] / "repeat-96" / "ml.py"
 out = Path(sys.argv[1]).resolve(); out.mkdir(parents=True)
 spec = importlib.util.spec_from_file_location("ml_rerun", ML)
 ml = importlib.util.module_from_spec(spec); spec.loader.exec_module(ml)
