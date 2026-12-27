@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. Check the first divergence against the source's send records to tell a drop at the source from a downstream bottleneck."
-translatedFrom: 52d4cec901d3336c3c416a20b43922df7520277d
+translatedFrom: f751d3aeb5ea139a033dccdb971e8318b182ffb6
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -10,14 +10,14 @@ sidebar:
 Collector input and Elasticsearch indexing throughput have both dropped. Should you add collectors? A quieter source can make both numbers fall. First, check the sender’s log for the number of successful sends over the same interval. The first panel doesn’t show that count.
 
 :::note[Correction, December 21, 2026]
-We withdrew the UDP loss estimate and the claim about where events went missing in the screenshot. We could not verify the original send and receive records. The trials below used separate data.
+We withdrew an earlier UDP loss estimate and the proposed location of the loss because we could not verify the original send and receive records. The UDP figures below use a separate archive of send results and stored IDs.
 :::
 
 :::note[Scope]
 - We rechecked the silence filter, built-in Agent alerts and Dashboards API on December 21, 2026.
 - The Dashboards API became generally available in Stack 9.5.
-- The screenshots and panel definitions cover Stack 9.5.5.
-- Follow-up on Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 (local) covered delivery by sender ID and ACK coverage at the receiver.
+- The panel definitions come from a Stack 9.5.5 lab. The bucket sizes and filters below refer to the saved JSON and query file.
+- We compared synthetic sender, receiver and storage records in Elasticsearch 9.6.0. ACK and delivery figures come from a separate UDP archive using Filebeat and Logstash 9.5.5.
 
 [Collector configuration files](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose)
 :::
@@ -30,7 +30,7 @@ We withdrew the UDP loss estimate and the claim about where events went missing 
 | --- | --- | --- | --- |
 | Source | Count sent by the source (where available) | | The source system |
 | Agent input | Events processed per input (`filebeat_input.events_processed_total`) | UDP `filebeat_input.system_packet_drops`, `filebeat_input.receive_queue_length` | `metrics-elastic_agent.filebeat_input-*` |
-| Agent output | `beat.stats.libbeat.output.events.acked` | `pipeline.queue.filled.pct` (a ratio between 0 and 1), `pipeline.events.dropped`, `output.events.failed` | `metrics-elastic_agent.elastic_agent-*` (Agent 9.5.3 in the lab), `metrics-elastic_agent.filebeat-*` (additional pattern to check) |
+| Agent output | `beat.stats.libbeat.output.events.acked` | `pipeline.queue.filled.pct` (a ratio between 0 and 1), `pipeline.events.dropped`, `output.events.failed` | `metrics-elastic_agent.elastic_agent-*`, `metrics-elastic_agent.filebeat-*` |
 | Logstash | `logstash.pipeline.total.events.in` (counter), `logstash.pipeline.total.flow.input_throughput` | `total.flow.queue_backpressure`, `total.flow.worker_utilization`, DLQ | Logstash integration (`metrics-logstash.pipeline-*`) |
 | Elasticsearch | Document growth per data stream, indexing rate | Failure store count, `_ignored` rate | The data stream itself, Stack Monitoring |
 | Delay | `event.ingested` - `@timestamp` | | The data stream itself |
@@ -53,12 +53,15 @@ Before choosing a view, check how you collect metrics and which failures the sys
 - If [Streams](https://www.elastic.co/docs/solutions/observability/streams/streams) shows no failed documents, check the target data stream’s [failure store settings and read permissions](https://www.elastic.co/docs/solutions/observability/streams/manage-data-quality). The [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store) has been generally available since Stack 9.1. Even when enabled, it excludes rejections caused by backpressure and document version conflicts. Check the sender’s write responses.
 - [Data Set Quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring) is in beta on both Stack and Serverless. Only Serverless lets you open failed documents directly in Discover from this page. This example doesn’t use [Streams Map](https://www.elastic.co/docs/manage-data/ingest/streams/streams-map), a preview feature on Serverless.
 
-![Part of Elastic Agent's Agent metrics dashboard, showing memory usage, maximum queue usage, acked events per second (succeeded, failed) and problem events.](../../../../assets/ingest/ingest-agent-dashboard.jpg)
+Open `View more agent metrics` from Agent details in Fleet and select one Agent in `[Elastic Agent] Agent metrics`. The elastic_agent 2.9.6 package also includes UDP and TCP input dashboards. To find the first discrepancy between sending and storage, work through the path in order.
 
-The screen shows the `[Elastic Agent] Agent metrics` dashboard for one lab Agent (9.5.3). It opens from View more agent metrics in the Agent details in Fleet. As the dashboard's own note says, it is only meaningful with a single Agent selected. The same package also includes dashboards per input type, such as `[Elastic Agent] UDP Input Metrics` and `TCP Input Metrics` (checked against the dashboard list in elastic_agent package 2.9.6).
-![Logstash Pipelines Overview showing worker utilization and events received per second on the same timeline](../../../../assets/ingest/ingest-logstash-pipeline.jpg)
+| Where to look | Compare over the same interval | Additional record |
+| --- | --- | --- |
+| One Agent | Input count, output ACKs and queue usage | Successful sends from that source |
+| `[Metrics Logstash] Pipelines Overview` | Input volume and worker utilization by node | Usual values on that node and pipeline |
+| Elasticsearch | Stored documents and ingest delay | Distinct IDs from the same send window |
 
-The `[Metrics Logstash] Pipelines Overview` dashboard shows Worker Utilization starting to rise around 23:11, stepping up again around 23:16 and peaking near 23:25. Both times are read from the chart's time axis; the underlying time series was not kept. To measure how much work shifted [when one Logstash node stopped](../03-no-gap-ingest/#pattern-1-agent-to-several-logstash-nodes), compare input counts per node over the same interval.
+[When one Logstash node stops](../03-no-gap-ingest/#pattern-1-agent-to-several-logstash-nodes), compare input counts on the remaining nodes over the same interval. Worker utilization alone cannot show how many additional events went to each node.
 
 ## Building your own flow dashboard
 
@@ -68,7 +71,15 @@ The ES|QL panels in this example do not depend on data view IDs. [After moving t
 
 ### Panel layout
 
-P1 in the [dashboard JSON](https://github.com/Munsik/engineering-notes/blob/main/labs/ingest/flow-dashboard/dashboard.json) uses two-minute buckets. The examples below use five minutes. Match the intervals before comparing counts. The output warning table is an optional addition.
+The panel list below follows the [deployment JSON](https://github.com/Munsik/engineering-notes/blob/main/labs/ingest/flow-dashboard/dashboard.json). Check three differences before running `panels.esql` separately. The output warning table is an optional addition.
+
+| Panel | Deployment JSON | `panels.esql` |
+| --- | --- | --- |
+| P1 throughput | Two-minute buckets | Five-minute buckets |
+| P3 Agent queue | Excludes `*monitoring*` components, no 15-minute query limit | Last 15 minutes, no such component exclusion |
+| P5 UDP | One-minute buckets | Five-minute buckets |
+
+Match the time range and components first. Even at a steady rate, a five-minute total can be much larger than a one-minute total.
 
 | Row | Panel | What to check |
 | --- | --- | --- |
@@ -88,7 +99,7 @@ These examples adapt panels from the [lab setup](https://github.com/Munsik/engin
 
 First, check where the metrics land and which indices the query reads.
 
-- [Starting in Agent 9.2](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector), self-monitoring runs on the embedded OpenTelemetry Collector by default. [The elastic_agent package](https://www.elastic.co/docs/reference/integrations/elastic_agent) 2.9.6 defines the `beat.stats.*` fields in both the `elastic_agent.elastic_agent` and `elastic_agent.filebeat` datasets. In our Agent 9.5.3 lab, these metrics appeared in `metrics-elastic_agent.elastic_agent-*` by `component.id`. The Agent never created `metrics-elastic_agent.filebeat-*`. This observation survives only in a panel definition comment and working notes; the index list from that time was not kept. That is why the sample queries read both patterns. If you run multiple versions, check which metrics each pattern actually matches.
+- In [Agent 9.2](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector), self-monitoring uses the embedded OpenTelemetry Collector by default with the Elasticsearch output. The [elastic_agent package](https://www.elastic.co/docs/reference/integrations/elastic_agent) 2.9.6 defines `beat.stats.*` fields in both the `elastic_agent.elastic_agent` and `elastic_agent.filebeat` datasets. The examples query both patterns. For each Agent version and output, check which dataset and `component.id` actually report the metric.
 - [`TS`](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) and [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase) became generally available in Stack 9.4. A wildcard in `TS` silently skips matching indices outside `time_series` mode. Check that all expected indices are covered before estimating the increase in the cumulative `acked` counter. If samples are missing around a restart, check the count against the sender’s ledger.
 
 P2 groups delays by event time (`@timestamp`). A late document contributes to the storage line in P1 at ingest time (`event.ingested`) and to P2 at its original event time. Events that have yet to arrive are absent from the delay calculation. Even with a low p95, check P7 for gaps in arrivals.
@@ -124,12 +135,12 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 | SORT t
 ```
 
-The two conditions were added after reconciling the numbers in the lab.
+Review both exclusions for your deployment.
 
-- `*monitoring*` components send Agent's own metrics and logs, so they are excluded.
-- An Agent using the Elasticsearch output (9.5.4) reported the same events with the same `acked` value under both the input component (`udp-default`) and the output component (`elasticsearch-default`). Adding both doubles the count. After switching to the Logstash output, the `elasticsearch-*` component no longer appeared. Both observations survive only in lab notes; the responses from that time weren’t kept. Compare `acked` per component once on your version before applying this filter.
+- The `*monitoring*` filter removes components that send the Agent’s own metrics and logs.
+- The example also excludes `elasticsearch-*`. If `udp-default` and `elasticsearch-default` each count ACKs for the same events, summing them counts those events twice. If only the excluded component reports them, the filter can hide the data you need. Compare destinations and event populations by component. Matching counts alone cannot establish duplication.
 
-`INCREASE` returns a double, so results can include decimals. If you need a per-second value, use `RATE`. Our lab notes record that counting the same periods with `TO_LONG`, as the difference between maximum and minimum, gave smaller values than `INCREASE`. That output wasn’t kept, so this article draws no conclusion about the size or cause of the gap.
+`INCREASE` returns a double, so the result may be fractional. Use `RATE` for a per-second value. Notes about overlapping components and differences in a calculation using `TO_LONG` lack the original responses. They cannot justify applying this filter to your data.
 
 Logstash input count. `logstash.pipeline.total.events.in` is a counter, and since `in` is an ES|QL reserved word, wrap the field name in backticks. Flow metrics are under `logstash.pipeline.total.flow` (checked on lab 9.5.5 with `logstash` package 2.11.3).
 
@@ -153,9 +164,16 @@ FROM metrics-logstash.pipeline-*
 | SORT t
 ```
 
-![The custom ingest flow dashboard. Three lines, Agent output acks, Logstash input and Elasticsearch storage, move almost on top of each other, with an ingest delay chart and an Agent queue usage table below.](../../../../assets/ingest/ingest-flow-dashboard.jpg)
+Even if the three lines in P1 overlap, events can go missing before reaching the Agent. Check the [UDP receiver records](../04-syslog-udp/#what-the-lab-showed) and [compare successful sends with stored IDs](../05-count-reconciliation/) for the same interval.
 
-The lines for Agent acknowledgments, Logstash input and Elasticsearch writes nearly overlap. This view cannot tell you which events went missing before they reached the Agent. Check the [UDP receiver records](../04-syslog-udp/#what-the-lab-showed), then [compare successful sends with stored IDs](../05-count-reconciliation/) for the same interval.
+In the [synthetic comparison and its two recorded runs](https://github.com/Munsik/engineering-notes/tree/6d8116d696bc628930bd8c7a2afa99cd7861e358/labs/editorial-103/keys-and-senders), the first minute had four successful sends, four receipts and four stored events. In the second minute both receipts and stored events fell to two. The sender’s count distinguishes the cases.
+
+| Successful send IDs in minute two | Received and stored IDs at first check | Sent IDs missing from storage | IDs still missing at next check |
+| --- | --- | --- | --- |
+| 1, 2 | 1, 2 | None | None |
+| 1, 2, 3, 4 | 1, 2 | 3, 4 | None |
+
+Each run used a fresh Elasticsearch 9.6.0 Trial node. We queried the records available at each checkpoint with ES|QL. Sequence numbers restarted every minute, so we compared each ID within its original send window. In the second case the synthetic input made receipt and storage of IDs 3 and 4 visible at the next check. Both runs matched the predictions. Stop the comparison if results are partial or you cannot identify the original send window. The exercise measures neither network delay nor the benefit of adding collectors.
 
 The next query flags increases in duplicates, excessive requests or dropped events at the Agent output. The guidance below applies when the Agent writes directly to Elasticsearch. If you route events through Logstash, check the Logstash output for Elasticsearch write responses.
 
@@ -179,9 +197,16 @@ We ran this query on the synthetic 9.6.0 data below. The fields were checked aga
 - If `toomany` rises, look for HTTP 429 responses in the same interval. Check the [rejection reason](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests), write queue and indexing pressure before adding capacity.
 - `dropped` counts events the Agent gave up sending after a permanent error. One example is a mapping conflict when writing directly to a data stream without a failure store ([02](../02-where-to-parse/#where-failed-documents-go)). Beats also counts documents sent to the failure store as `output.events.failure_store`, but package 2.9.6 has no definition for this field. Count failure store documents with the `::failures` query in the panel definitions.
 
-A single missing timestamp can put a healthy source on P7’s list. In [two runs on self-managed 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/9c86b0f0067b5e6ea42123b8637f2a9cf3454768/labs/editorial-103/objects-and-receipts), we assigned two arrivals to each of hosts A and B in one dataset, at 08:44 and 08:59 UTC. We evaluated the query as of 09:00. Clearing only the timestamp on B’s 08:59 document made B appear silent for 16 minutes. Clearing both timestamps removed B from the table. The table was still empty after we restored both timestamps.
+What happens when arrival times are missing? In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/9c86b0f0067b5e6ea42123b8637f2a9cf3454768/labs/editorial-103/objects-and-receipts), we assigned each of hosts A and B in one dataset two arrivals, at 08:44 and 08:59 UTC. We fixed the evaluation time at 09:00 UTC. As in the example above, we checked the preceding day through that time for hosts silent for at least 15 minutes. We did not run the dashboard filters or an alert rule.
 
-If you can identify documents by sender ID for that interval, compare `COUNT(*)` with `COUNT(event.ingested)` by host before filtering on arrival time. B always had two documents. The count with timestamps went from 2 to 1 to 0 and back to 2. If the counts differ, leave the gap unconfirmed and check where the pipeline assigns timestamps.
+| Change to B’s documents | B documents / valid timestamps | Host in table | Silence status for B |
+| --- | --- | --- | --- |
+| Keep both timestamps | 2 / 2 | None | Below threshold |
+| Clear only 08:59 | 2 / 1 | B, 16 minutes | Unknown |
+| Clear both | 2 / 0 | None | Unknown |
+| Restore both | 2 / 2 | None | Below threshold |
+
+As predicted, only the second stage showed B in both runs on self-managed Elasticsearch 9.6.0 Trial. If you can identify the documents by sender ID for that interval, compare `COUNT(*)` with `COUNT(event.ingested)` by host before filtering by arrival time. If you expect one timestamp per document and the counts differ, check where the pipeline sets the timestamp. A source with no documents requires a separate inventory.
 
 ## Alerting on gaps
 
@@ -239,15 +264,15 @@ On December 18, 2026 we ran the [TS](https://www.elastic.co/docs/reference/query
 
 Both runs excluded the healthy series and the two filtered components. The duplicate percentage is `100 × Δduplicates ÷ Δacked`. High values warrant checking retransmissions and ID collisions. Keep `null` distinct from 0%. Four rejections with zero acknowledgments justify a separate alert on `toomany`.
 
-An explicit guard, `CASE(acked > 0, ROUND(dup * 100.0 / acked, 1), null)`, returned the same rows. Server `took` for original/guarded was 715/96 ms and 48/49 ms. Fixed execution order leaves first-run costs confounded. This tests aggregation over synthetic counters. We did not induce live Agent loss.
+The explicit guard `CASE(acked > 0, ROUND(dup * 100.0 / acked, 1), null)` returned the same rows in both runs. The synthetic counters show how the calculation handles a zero denominator. They cannot establish actual Agent losses, panel rendering or query speed.
 
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [counters.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/counters.py) · [counter1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/counter1.json) · [counter2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/counter2.json)
 
 ## Full ACK coverage can hide gaps
 
-We started a fresh standalone Filebeat 9.5.5 instance for each trial. We divided the final output acknowledgment count (`acked`) by the [UDP receive count](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp) (`received_events_total`). ACK coverage reached 100% in all 12 trials across three routes (direct, two Logstash nodes, one node stopped), two loads and two runs each.
+Use the last samples in the UDP archive to compare the two denominators. We started a fresh standalone Filebeat 9.5.5 instance for each trial. We divided the final output acknowledgment count (`acked`) by the [UDP receive count](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp) (`received_events_total`). ACK coverage reached 100% in all 12 trials across three routes (direct, two Logstash nodes, one node stopped), two loads and two runs each.
 
-With one Logstash node stopped, we sent 8,000 events per second in each run. Delivery is the share of the 64,000 successfully sent IDs per run found in Elasticsearch 9.6.0, counting each ID once.
+In two runs targeting 8,000 events per second, the script launched the sender and requested shutdown of one Logstash node just before taking the third sample. The records do not show when shutdown completed. The final samples came about 13.36 and 12.29 seconds into the runs. For each run, delivery is the number of distinct sent IDs subsequently found in Elasticsearch 9.6.0 divided by the 64,000 successful sends.
 
 | Run | Receives and ACKs, each | Stored documents | Distinct IDs | Delivery |
 | --- | --- | --- | --- | --- |
@@ -260,7 +285,7 @@ Calculating the delivery gap between runs from distinct counts gives `(50,063 �
 
 The [Filebeat output](https://www.elastic.co/docs/reference/beats/filebeat/understand-filebeat-logs) counter `failed` reached 3,200 in both runs. On the same route at 500 events per second, it reached 130 and 260 even though every ID arrived in both runs. Failed sends can be retried, so keep them separate from missing IDs. Zero receives leave ACK coverage undefined. Check the output backlog when coverage is low. When coverage is high but delivery is low, compare sender, receiver and storage records.
 
-In [two synthetic scenarios](https://github.com/Munsik/engineering-notes/tree/6d8116d696bc628930bd8c7a2afa99cd7861e358/labs/editorial-103/keys-and-senders), the collector received four events in one minute and two in the next. Storage counts fell by the same amount. When the sender sent only two events in the second minute, both were accounted for. When it still sent four, IDs 3 and 4 from that minute were missing until the next check. Both runs on Elasticsearch 9.6.0 with a trial license gave the same result when we queried the records with ES|QL and compared IDs by sending interval. We did not measure network delay.
+The two ratios answer different questions. Compare the final ACK count with receipts. To investigate missing events, look up IDs from the original send interval. These two observations cannot establish a typical loss rate or a threshold for adding collectors.
 
 [Key takeaway](#key-takeaway)
 
@@ -275,7 +300,7 @@ In [two synthetic scenarios](https://github.com/Munsik/engineering-notes/tree/6d
 
 If sends fell too, check the source’s job schedule. If sends held steady but receives fell, inspect the delivery path and collector input. If receives held steady while the queue kept filling, check the output destination first. Reconsider adding collectors if the input repeatedly hits capacity under the same load while the network and output still have headroom.
 
-In two high-load trials with one Logstash node stopped, ACKs covered 100% of received events, yet storage held only 60.19% and 78.22% of the IDs sent successfully. Even if the silence table is empty, the on-call engineer should check the last arrival for each registered source and match IDs from the original send window against stored IDs. Leave completeness unverified if sender records are unavailable or any IDs are still missing from storage. Name an owner and set a time to check again. At that check, separate late arrivals from IDs still missing.
+In the synthetic example, receipts and stored events fell from four to two. When sends also fell to two, both were accounted for. When the source still sent four, IDs 3 and 4 appeared only at the next check. Even if the silence table is empty, the on-call engineer should check the last arrival for each registered source and match IDs from the original send window against stored IDs. Leave completeness unverified if sender records are unavailable or any IDs are still missing from storage. Name an owner and set a time to check again. At that check, separate late arrivals from IDs still missing.
 
 </aside>
 
