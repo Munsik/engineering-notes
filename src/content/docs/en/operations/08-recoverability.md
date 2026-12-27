@@ -1,7 +1,7 @@
 ---
 title: "Planning replicas and snapshots for Elasticsearch node failures"
-description: "Set recovery time and data loss targets. Spread replicas across failure domains and test snapshot frequency and restore time against those targets."
-translatedFrom: 0fca444182cac8fb78d91452d3b6eb898b4d0f8a
+description: "Spread shard copies across failure domains and test a snapshot restore for accidental deletion. Compare order IDs and amounts with the ledger before switching over."
+translatedFrom: 50947100e2db99a05cd68f10839c58f9b2aae64f
 sidebar:
   label: 08. Recoverability
   order: 8
@@ -10,9 +10,9 @@ sidebar:
 Someone deleted order A and the deletion reached the replica. Yesterday’s backup restores to the same number of orders as the live index. If you switch to the restored index, will today’s orders survive? [If no readable copy remains](../02-red-yellow/#when-no-copy-is-left), locate a recovery source first.
 
 :::note[Scope and prerequisites]
-Checked on December 20, 2026 for self-managed Elasticsearch 9.x. Shard allocation awareness and snapshot lifecycle management (SLM) are generally available. [Hosted and ECE](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/shard-allocation-awareness) handle zone placement for you. Leave the [default Hosted policy](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore) `cloud-snapshot-policy` and its `found-snapshots` repository in place.
+We checked the documentation on December 28, 2026. This guide covers shard allocation awareness and snapshot lifecycle management (SLM) on self-managed Elasticsearch 9.x. [Hosted and ECE](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/shard-allocation-awareness) handle zone placement for you. Leave the [default Hosted policy](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore) `cloud-snapshot-policy` and its `found-snapshots` repository in place.
 
-The [self-managed subscription matrix](https://www.elastic.co/subscriptions) includes snapshot and restore APIs and SLM in Basic. It lists cross-cluster replication (CCR) and machine learning (ML) anomaly detection under Platinum and Enterprise. Platinum is closed to new self-managed customers. All clusters participating in CCR need the same subscription tier. [Inspection requests](https://github.com/Munsik/engineering-notes/blob/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/recoverability.console) · [9.6.0 Basic experiment](https://github.com/Munsik/engineering-notes/tree/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/restore-gap)
+The [self-managed subscription matrix](https://www.elastic.co/subscriptions) includes snapshot and restore APIs and SLM in Basic. It lists cross-cluster replication (CCR) and machine learning (ML) anomaly detection under Platinum and Enterprise. Platinum is closed to new self-managed customers. All participating clusters need the same license type with CCR support. Check the privileges for each operation separately. [Inspection requests](https://github.com/Munsik/engineering-notes/blob/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/recoverability.console) · [9.6.0 Basic experiment](https://github.com/Munsik/engineering-notes/tree/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/restore-gap)
 :::
 
 [Key takeaway](#key-takeaway)
@@ -34,7 +34,7 @@ The recovery time objective (RTO) sets a deadline for restoring service after an
 
 A [resilient cluster](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience) has at least three master-eligible nodes and at least two nodes for each required role. Keep at least two copies of each ordinary shard, counting the primary. Searchable snapshot indices are an exception to this copy recommendation.
 
-In a [two-data-node cluster with a tiebreaker](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-small-clusters), all three nodes are master-eligible. Either data node must be able to become master. The independent third node only votes. Keep client traffic off it. Two nodes alone cannot guarantee an election after the loss of either node.
+In a [two-data-node cluster with a tiebreaker](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-small-clusters), all three nodes vote. Both data nodes must be eligible to serve as master. The independent voting-only node cannot become master. Keep client traffic off it. Two nodes alone cannot guarantee an election after the loss of either node.
 
 ### The cost and risk of zero replicas
 
@@ -94,18 +94,27 @@ POST _snapshot/backup-repo/SNAPSHOT_NAME/_restore?wait_for_completion=true
 GET _cluster/health/orders-test,restored-orders-test
 ```
 
-[Waiting for completion](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-restore) waits for primary recovery attempts to finish. Even failed attempts count as finished. Inspect `shards.failed` and run a business query against the restore. The example leaves aliases and global state out, so rehearse cutover separately.
+[Waiting for completion](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-restore) lets primary shard recovery attempts finish, including attempts that fail. Check `snapshot.shards.failed` in the restore response. Run a representative business query against the restored index and check `_shards.failed` and `timed_out` in the search response. The example excludes aliases and global state, so rehearse cutover separately.
 
 ### Two order lists with the same count
 
-On a single 9.6.0 Basic node with one primary and no replicas, we indexed synthetic orders A and B. For this test we skipped the daily schedule. We [ran an SLM policy manually](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-slm-execute-lifecycle), confirmed success, added C and deleted A. We restored under a new name. Both indices were green and the amount-sorted searches had no failed shards. Which order would a cutover lose?
+On December 20, 2026 we ran this comparison twice, each time on a fresh Elasticsearch 9.6.0 Basic node with one primary shard and no replicas. We compared live and restored orders. The experiment did not test the propagation of the deletion to a replica in the opening scenario.
 
-| Same inputs in fresh containers | Before backup | Live after deletion | Restored |
-| --- | --- | --- | --- |
-| [Trial 1](https://github.com/Munsik/engineering-notes/blob/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/restore-gap/raw/run1.jsonl) | A, B | B, C | A, B |
-| [Trial 2](https://github.com/Munsik/engineering-notes/blob/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/restore-gap/raw/run2.jsonl) | A, B | B, C | A, B |
+We wrote synthetic orders A and B and [ran an SLM policy manually](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-slm-execute-lifecycle). This was a separate policy from the daily example. We allowed up to 60 status checks and waited for `SUCCESS` before adding C and deleting A. We restored the snapshot under a new index name. Which order would a cutover lose?
 
-Both trials returned two orders in each index. Counts differed by zero between runs at every stage. Only B appeared in both lists. Switching to the restore would recover A but lose C. Check the ledger. If the deletion was a mistake, recover just A and verify C and all order amounts. Leave A out if the deletion was intentional. This test did not measure scheduled execution or time to resume service. [Key takeaway](#key-takeaway)
+| Order IDs and amounts | [Run 1](https://github.com/Munsik/engineering-notes/blob/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/restore-gap/raw/run1.jsonl) | [Run 2](https://github.com/Munsik/engineering-notes/blob/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/restore-gap/raw/run2.jsonl) |
+| --- | --- | --- |
+| Before backup | A 10, B 20 | A 10, B 20 |
+| Live after adding C and deleting A | B 20, C 30 | B 20, C 30 |
+| Restored | A 10, B 20 | A 10, B 20 |
+
+Switching to the restore would bring A back but leave out C, which arrived after the backup. The live and restored indices each contained two orders. Only B appeared in both. The counts at each stage differed by zero between runs.
+
+The write order tells us to expect only A and B in the restore. Each run recorded 18 request and response pairs. After the runs, we compared the IDs and amounts in the searches sorted by amount with the original writes. Health for the two indices was green. No shards failed during restore or search. The saved search responses omitted `timed_out`, so they cannot establish whether the searches timed out.
+
+Keep this temporary repository out of production. It disappears with the test container. The test index had no aliases. We did not test the example’s alias exclusion option, scheduled execution or retention. We did not reinsert A separately or switch the service over, so we cannot report time to resume service.
+
+[Key takeaway](#key-takeaway)
 
 ## Rolling restart
 
@@ -143,9 +152,11 @@ Elastic recommends keeping the concurrency defaults. Check disk and network head
 
 ### The node returns with a copy still missing
 
-We rechecked the one-replica `protected` index in the [earlier 9.6.0 records](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/local-restart.json). The [script](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/restart.py) restarts one of two data nodes on a machine that also runs a master. It lifts the allocation restriction after the node rejoins. In [both rounds](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96), node counts went 3 → 2 → 3 → 3 and active copies went 2 → 1 → 1 → 2. The count was 800 documents at every stage, a difference of zero between rounds.
+Separately from the snapshot test, we reviewed the one-replica `protected` index in the [earlier 9.6.0 records](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/local-restart.json). The [script](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/restart.py) runs a master and two data nodes on the same host. It restarts one data node and lifts the allocation restriction after the node returns.
 
-Just after rejoining, one of two configured copies was active, or 50%. A lower share leaves fewer copies for the next failure. Even at 100%, check whether the copies share a failure domain. This test did not simulate a zone outage.
+In [both runs](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96), the node counts before the stop, during the outage, just after rejoining and after allocation recovered were 3 → 2 → 3 → 3. Active copies went 2 → 1 → 1 → 2 and unassigned shards went 0 → 1 → 1 → 0. Every stage had 800 documents, a difference of zero between runs.
+
+Immediately after the node returned, only one of two configured copies was active. The 50% figure describes the share of active copies. It says nothing about the proportion of documents lost. Before restarting the next node, check that all required copies are active and in separate failure domains. This experiment did not simulate a zone outage.
 
 ## Removing a node permanently
 
@@ -166,9 +177,11 @@ Remove master-eligible nodes one at a time and allow the voting configuration to
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If a deletion reached the replica, test a restore from a snapshot taken before the deletion.**
+**A replica that has applied a deletion cannot undo it. Restore a snapshot from before the deletion under a separate name. Compare order IDs and amounts with the ledger.**
 
-Restore into a separate environment and look up the deleted document. Revisit snapshot frequency if the restored point is too old and the recovery procedure if service resumes too late.
+In both runs the live index held B and C and the restored index held A and B. Switching to the restore would omit the new order C even though the counts match.
+
+Check the deletion log and approval record for A. If the intent is unclear, leave the live index unchanged. If it was a mistake, recover only A. Verify its amount against the ledger and confirm that B and C are still present and unchanged. Leave A out if the deletion was approved. If the recovery point is too old, revisit backup frequency. If service resumes too late, review the recovery procedure. Before restarting the next node, verify the original allocation settings and the number and placement of active copies.
 
 </aside>
 
