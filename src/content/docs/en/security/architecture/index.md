@@ -1,7 +1,7 @@
 ---
 title: Security architecture
 description: Choose where to stop a transaction along multiple routes. Compare the remaining exposure with the effect on legitimate work.
-translatedFrom: 4bd06ed851b9d22ff1813596b10a65f6d1083374
+translatedFrom: 2dbd2032c1dab1f4768176a0e17ede6132f0d34f
 sidebar:
   label: Overview
   order: 0
@@ -17,8 +17,8 @@ Restricting access to the ledger still leaves previously exported files in the q
 | [02. What does a second security control actually add?](02-second-control/) | [Count the violations only the second control stops, the ones both miss and the legitimate transfers they interrupt.](02-second-control/#decision-21) |
 | [03. What does network segmentation protect?](03-network-boundary/) | [Separate denied direct connections from requests handled by an approved intermediary.](03-network-boundary/#decision-22) |
 | [04. Should a security outage stop the business?](04-outage-policy/) | [Decide which reads may continue and which payments must wait during an approval outage.](04-outage-policy/#decision-13) |
-| [05. When should you block an action and when should you investigate?](05-intervene/) | [Compare the options available before and after a payment settles.](05-intervene/#decision-20) |
-| [06. Does a successful backup mean you can recover?](06-restore-test/) | [Restore a backup and test for missing transactions, incorrect balances and failed new writes.](06-restore-test/#decision-35) |
+| [05. When should you block an action and when should you investigate?](05-intervene/) | [Compare your options while a payment awaits approval and after it settles.](05-intervene/#decision-20) |
+| [06. Does a successful backup mean you can recover?](06-restore-test/) | [Restore a backup, compare transaction IDs, amounts and balances, and check whether a test entry was saved.](06-restore-test/#decision-35) |
 
 ## Common questions
 
