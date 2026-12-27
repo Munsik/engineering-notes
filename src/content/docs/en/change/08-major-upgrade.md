@@ -1,7 +1,7 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: 7d6f9e47b6f9a4e4aa40af05edf8ebc6e34dc990
+translatedFrom: 5781594611315663f19ab608b754abe36a7dcfb4
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -50,7 +50,7 @@ With Kafka, record the [replay position and retention deadline for each partitio
 
 The [self-managed subscription matrix, page 3](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf) includes the snapshot and restore APIs and SLM starting at Basic. The [current subscription page](https://www.elastic.co/subscriptions) lists CCR for Platinum and Enterprise, but a 9.x leader still cannot replicate orders to an 8.19 follower. Keep the source orders and replay positions available for recovery on the earlier version.
 
-Check the [subscription requirements for remote searches](https://www.elastic.co/subscriptions) on self-managed clusters. Basic covers `_search` with the legacy certificate model. The advanced API key model and cross-cluster ES|QL require Enterprise. Only existing customers can renew or expand Platinum subscriptions.
+Check the [subscription requirements for remote searches](https://www.elastic.co/subscriptions) on self-managed clusters. Basic covers `_search` with the legacy certificate model. The advanced API key model and cross-cluster ES|QL require Enterprise. Only existing customers can renew or expand Platinum subscriptions. All clusters participating in a cross-cluster operation must have the same subscription tier.
 
 [Self-managed licenses](https://www.elastic.co/docs/deploy-manage/license) apply per cluster. A [full restore including global cluster state](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot) also restores the license in effect when the snapshot was taken. After restoring, use an account with the `monitor` cluster privilege to check the recovery cluster’s license type and status with [`GET /_license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get). Compare any expiration date with the recovery deadline. Install a valid license if the restored one has expired. If a required feature is unavailable, postpone cutover until you have tested an alternative. For Hosted, check the subscription with your Elastic Cloud organization.
 
@@ -99,6 +99,7 @@ Adding B brought the count up to two, but A still appeared as paid. Only after w
 ### Upgrade path
 
 - Moving from 8.x to 9.1 or later requires 8.19.x. The 8.18.x to 9.0.x path is an exception. Check [supported paths](https://www.elastic.co/docs/deploy-manage/upgrade) and rule out targets released before your current version. The [preparation guide](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade) recommends starting from the latest 8.19 patch.
+- If you use Enterprise Search on 8.x, migrate any App Search, Workplace Search or Elastic Web Crawler workloads first. Remove Enterprise Search before upgrading. It is unavailable from 9.0 onward.
 - Upgrading from a release candidate build is not supported.
 
 ### Upgrade Assistant and deprecations
@@ -152,7 +153,8 @@ Follow the [Kibana production guidance](https://www.elastic.co/docs/deploy-manag
 Use the [known issues for the target patch](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues) to plan recovery tests.
 
 - **Snapshot repositories on 9.6.0.** If an `s3` repository uses third-party storage that is not fully compatible with Amazon S3, snapshot creation or repository analysis may fail after the upgrade. Test a new snapshot and restore on the target version.
-- **`simple_pattern` tokenizer.** Elastic warns that `ab|ac` and a pattern combining two date formats can fail on 9.6.0. The [December 14 Hosted 9.6.0 notes](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console) describe one run. They report successful analysis of both patterns, but only the letter pattern has a record of creating and opening an index.
+- **Successful snapshots in Azure repositories.** On 9.5.5 through 9.5.8, an `azure` repository can occasionally store data incorrectly even when the snapshot succeeds. The problem may surface only during restore. The fix in 9.5.9 does not repair existing snapshots. Check repository integrity and test the required snapshot in a separate restore.
+- **`simple_pattern` tokenizer.** Elastic warns that `ab|ac` and a pattern combining two date formats can fail on 9.6.0. The [December 14 Hosted 9.6.0 notes](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console) describe one run. They report successful analysis of both patterns, but only the letter pattern has a record of creating and opening an index. Elastic lists 9.5.7, 9.6.1 and 9.7.0 as the versions that include the fix.
 
   In [two earlier local 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis), each pattern returned the same tokens in standalone analysis and through a new index when given the same text.
 
@@ -189,7 +191,7 @@ Upgrade ingest components in the order Agent, Beats, Logstash, custom clients, a
 
 ## On the day
 
-1. Decide [which notifications to suppress](../02-change-process/#suppressing-alerts) before starting. Creating a [maintenance window](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows) requires the `All` privilege for Maintenance Windows in Kibana. [Platinum and Enterprise](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf) include this feature. If you have an existing Gold subscription, check your contract. If the feature is unavailable, brief the on-call team on which alerts to expect and which incidents require immediate action.
+1. Decide [which notifications to suppress](../02-change-process/#suppressing-alerts) before starting. Creating a [maintenance window](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows) requires the `All` privilege for Maintenance Windows in Kibana. The [self-managed subscription matrix](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf) lists this feature for Platinum and Enterprise only. The Basic and Gold columns are blank. If the feature is unavailable, brief the on-call team on which alerts to expect and which incidents require immediate action.
 2. Run the pre-checks (green, no recoveries in progress, free disk).
 3. If you use a queue, record replay positions by partition and verify all earlier changes have landed. Pause unrecoverable writes as planned.
 4. Verify the dedicated snapshot succeeded and includes all required data. Retain the change history needed for recovery.
@@ -230,7 +232,9 @@ Restoring an 8.x snapshot directly into a 9.x cluster is not a shortcut around t
 
 ## Choosing a patch version
 
-The default is the latest patch of the target minor. But if the latest patch has only just come out, check the known issues first. For example, the [known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues) give a temporary workaround for `s3` repository errors with storage not fully compatible with Amazon S3 after upgrading to 9.5.5: upgrade to at least 9.5.6 and change a client setting. The criteria for choosing a version are in [choosing a version in 09](../09-security-advisory/#choosing-which-version-to-go-to).
+Before choosing the latest patch in the target minor, check the request and error message against the [known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues). Two problems on 9.5.5 affect some third-party `s3` repositories. The workaround for a missing `Content-MD5` header on `DeleteObjects` requires at least 9.5.6. A `Content-SHA256` mismatch on upload has a different workaround that requires at least 9.5.8 in the 9.5 series or 9.6.1 in the 9.6 series.
+
+The version alone does not establish compatibility. If the storage product is not fully compatible with Amazon S3, ask its supplier for a fix and test snapshot creation and restore on the target deployment. See [choosing a version in 09](../09-security-advisory/#choosing-which-version-to-go-to) for the selection criteria.
 
 ## ECH, ECE and ECK
 
@@ -269,9 +273,11 @@ Hold the cutover if you mistakenly wrote paid at revision 3 and the cancellation
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Postpone cutover until you can recover new orders on the previous version and run a representative business query successfully.**
+**A successful snapshot does not guarantee a return to the previous version.** Restore the pre-upgrade snapshot in a separate environment and replay the orders received after cutover. Check each order’s latest state and run a representative business query.
 
-Both runs restored 12 documents on 8.19.10 and upgraded to 9.6.0. Neither included orders received after cutover. Have the change owner restore the pre-upgrade snapshot in a separate environment and replay the gap. The latest status of each order must match the ledger, and a representative business query must succeed. If either check fails or recovery takes too long, postpone cutover and repeat the rehearsal.
+All four orders-only snapshots in the isolated tests succeeded even though the required intake records were missing. After restoring orders, replaying just the missing payment brought the count back in line but left a canceled order on the list of paid orders.
+
+Before the recovery deadline, the change owner must confirm that the latest status of each order on the previous version matches the closing ledger and that the business query succeeds. If either check is incomplete, postpone cutover and repeat the test.
 
 </aside>
 

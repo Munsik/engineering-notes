@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch cold and frozen tiers for long-term retention"
 description: "Choose a tier by access frequency and acceptable latency. Before using frozen storage, test uncached reads and check how far detection rules look back."
-translatedFrom: 7d6f9e47b6f9a4e4aa40af05edf8ebc6e34dc990
+translatedFrom: 5781594611315663f19ab608b754abe36a7dcfb4
 sidebar:
   label: 05. Old data
   order: 5
@@ -26,12 +26,12 @@ The previous comparison mixed local client round trips with ECH server times. Co
 
 | Tier | Data | Storage | Replicas | Writes |
 | --- | --- | --- | --- | --- |
-| hot | Recent data, written to and searched often | Regular index on local disk | Usually one or more | Yes |
+| hot | Frequent writes and searches on recent data | Regular index or full mount created by ILM | Usually one or more for a regular index | Only on a regular index |
 | warm | Searched occasionally, almost no writes | Regular index | Usually one or more | Yes |
 | cold | Searched rarely | Fully mounted snapshot or a regular index | Full mounts default to zero | Mounted indices are read-only |
 | frozen | Searched very rarely | Partially mounted searchable snapshot | Zero by default | No |
 
-Summarized from the [Data tiers](https://www.elastic.co/docs/manage-data/lifecycle/data-tiers) and [Searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) pages.
+Summarized from the [Data tiers](https://www.elastic.co/docs/manage-data/lifecycle/data-tiers) and [Searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) pages. Even in hot, an index that ILM fully mounts from a snapshot is read-only.
 
 - A full mount in cold stores the entire shard locally. With no replica, it stores one local copy instead of the two needed by a regular index with one replica of the same size. Size the node pool for the search load and the recovery deadline after a failure.
 - A partially mounted index in frozen keeps only recently searched parts in the node's shared cache. Parts not in the cache are fetched from the repository at search time. The cache is cleared when the node restarts.
@@ -161,7 +161,7 @@ The follow-up triggered rollover at two documents. The ILM poll interval stayed 
 
 ### Turning it back into a regular index
 
-When frozen data has to be modified, or the frozen tier removed, restore from the original snapshot into a new regular index. A mounted index cannot be converted in place ([Restore searchable snapshot data to a regular index](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-searchable-snapshot-to-regular-index)).
+When frozen data has to be modified, or the frozen tier removed, restore from the original snapshot into a new regular index. A mounted index cannot be converted in place ([Restore searchable snapshot data to a regular index](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-searchable-snapshot-to-regular-index)). This request is for a single-node lab with no replicas.
 
 ```console
 GET partial-lab/_settings?filter_path=**.index.store.snapshot
@@ -186,7 +186,11 @@ The [earlier restore](https://github.com/Munsik/engineering-notes/blob/main/labs
 
 **Can you edit the restored regular index?** The example lists only `index.lifecycle.name` among the [settings to ignore on restore](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-restore). In the follow-up, we [blocked writes](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-block) on the source with `index.blocks.write=true` before taking the snapshot. The new regular index inherited the block in both runs on each version. The index was green and we could read f1 and f2, but creating r1 returned HTTP 403 (`cluster_block_exception`). We cleared the block only on the restored lab index. The same request then returned HTTP 201 and r1 appeared only there.
 
-In production, check why the block exists and who can authorize changes. Allow room for the full index on the target tier while both copies exist. Verify documents, searches and any required writes before switching consumers. Check dependencies before removing the mount. Keep the source snapshot until you have removed all its mounts and checked other uses and the retention policy.
+Use this sequence for a production restore.
+
+1. Keep the existing mount available. Reserve space outside frozen for the full regular index and its replicas. For an ILM-managed index, set both `index.lifecycle.name` and `index.lifecycle.rollover_alias` to `null` in the restore request’s `index_settings`.
+2. Shard recovery can fail even with `wait_for_completion=true`. Check that the new index has no `index.store.snapshot` settings, its shards are healthy and its documents and query results match expectations. After verifying the restore, use `_ilm/remove` on the new index to clear any inherited ILM execution state.
+3. If you need writes, check why they were blocked and who can authorize changes, then test a write. Update the alias target or replace the backing index in the data stream as applicable. Confirm that consumers read the new index before removing the old mount. Keep the source snapshot until you have checked all mounts, other dependencies and retention requirements.
 
 ## Queries and rules that touch frozen data
 
@@ -262,7 +266,7 @@ Elastic Security documents two ways to keep cold and frozen data out of rule exe
 
 Recommendations from the same page:
 
-- Elastic recommends keeping data in hot for at least 24 hours. Allow at least 24 hours across hot and warm before moving to cold or frozen. Check the actual lookback and ingestion delay too.
+- Elastic recommends keeping the source events in hot for at least 24 hours. Before moving them to cold or frozen, allow at least 24 hours across hot and warm and account for rule lookback and ingestion delay. Leave the ILM policies of alert and list indices managed by Elastic Security unchanged.
 - [Searchable snapshot indices](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) have no replicas by default. A missing shard can cause a partial rule run failure, and the same can happen during or after an upgrade. When the shards are healthy again, manually rerun the rules for the affected time window. Before that, use the rule execution history and failed shards to identify the gap.
 - Indicator match and event correlation rules can still fail when a targeted shard is unavailable despite the filter. Before narrowing the index pattern to hot data, check that it covers all required events.
 
@@ -275,17 +279,17 @@ The only complete copy of a searchable snapshot index is the snapshot in the rep
 | Rule | Source |
 | --- | --- |
 | Do not unregister a repository while indices are mounted from it | Searchable snapshots |
-| Do not delete snapshots of mounted indices. Everything looks fine until the first cache miss, then data disappears when a shard moves or a node restarts | Same page |
+| Deleting a mounted snapshot destroys the recovery copy. The problem may go unnoticed until a cache miss, shard relocation or node restart | Same page |
 | When several clusters share a repository, only one writes; register it as `readonly: true` on the rest | [Self-managed snapshot repositories](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/self-managed) |
 | If you mounted from a repository another cluster writes to, make sure that cluster does not delete the snapshot | Searchable snapshots |
 | Keep every cluster that uses a repository on the same version | Self-managed snapshot repositories |
-| Block writes for a storage-level backup. Keep repositories with active mounts registered and set them to read-only | Same document, Searchable snapshots |
+| Block writes when copying repository files for backup. Keep repositories with active mounts registered and readable | Same document, Searchable snapshots |
 | Keep the snapshot repository and the cluster in the same region | Searchable snapshots |
 | Verify S3-compatible storage (MinIO and others) with the repository analysis API | Searchable snapshots |
 
 Before repository maintenance, check the following.
 
-1. Identify every writer, including SLM, ILM, manual jobs and other clusters.
+1. Identify the default repository and every writer, including data stream lifecycle (DLM), SLM, ILM, manual jobs and other clusters. The default repository cannot be read-only. If you need to make it read-only, first designate another writable repository as the default.
 2. Block writes and check that outstanding operations have finished. Preserve read access for mounted indices.
 3. After maintenance, check connectivity with `POST _snapshot/<repo>/_verify`. Test recovery separately by restoring a snapshot.
 
@@ -298,8 +302,8 @@ Some data is almost never searched but has to be kept for years. With built-in f
 - Set `delete_searchable_snapshot: false` in the ILM delete phase. The index is deleted and the snapshot stays in the repository, to be mounted again when needed. From then on, you manage the snapshot yourself instead of ILM.
 - Keep only regular snapshots (SLM) and restore when needed. Searching means waiting for the restore.
 
-An Elastic Search Labs article on Deepfreeze goes one step further: create a new repository periodically, unregister old repositories, and move their S3 paths to Glacier ([Reducing Elasticsearch frozen tier costs with Deepfreeze](https://www.elastic.co/search-labs/blog/s3-glacier-archiving-elasticsearch-deepfreeze)).
-It is not built into Elasticsearch. It is a separate Python tool ([elastic/deepfreeze](https://github.com/elastic/deepfreeze), Elastic License 2.0). The blog post says it supports AWS only, but the README in December 2026 lists AWS (Glacier, Glacier Deep Archive), Azure (Archive tier) and GCP (Archive storage class). It works with self-managed and Elastic Cloud Hosted clusters on Elasticsearch 8.x and 9.x, and not with Serverless. To use data moved to archive storage, wait for the cloud provider's restore and then mount it. The README does not say the tool is covered by Elastic support, so confirm support with Elastic before using it in production.
+An Elastic Search Labs article on Deepfreeze goes one step further: create a new repository periodically, unregister old repositories, and move their S3 paths to Glacier ([Reducing Elasticsearch frozen tier costs with Deepfreeze](https://www.elastic.co/search-labs/blog/s3-glacier-archiving-elasticsearch-deepfreeze)). Do not unregister a repository while any index is still mounted from it.
+The README for [elastic/deepfreeze](https://github.com/elastic/deepfreeze), a separate Python tool, lists AWS, Azure and GCP. It supports self-managed and Elastic Cloud Hosted deployments of Elasticsearch 8.x and 9.x and excludes Serverless. Before remounting, complete any restore steps the provider requires and verify that Elasticsearch can read the files. The tool uses Elastic License 2.0. Confirm support coverage with Elastic before using it in production.
 
 ## A successful search missed a ledger
 
@@ -349,7 +353,7 @@ flowchart TD
 | Security logs | Allow at least 24 hours across hot and warm and account for rule lookback and ingestion delay |
 | Frozen node sizing | Check whether frequently read data fits in the shared cache and whether searches meet the deadline on a cache miss |
 | Moving from hot to frozen | Check disk headroom and concurrent work on the nodes running the force merge before the move |
-| Frozen data needs changes | Reserve space for the full index and restore the original snapshot to a new regular index. Check write blocks and verify the write result |
+| Frozen data needs changes | Reserve space for the new regular index and its replicas, then restore from the source snapshot. Check write blocks and verify the write result |
 | Running the repository | One writing cluster per repository, read-only everywhere else. Never delete mounted snapshots |
 
 ## References
