@@ -13,6 +13,70 @@ const files=fs.readdirSync(src).filter(s=>parseInt(s)>=start && parseInt(s)<=end
 // Keep descriptive case names in the historical plans. A choice in the
 // exercise must not give away the verdict before a reader inspects the inputs.
 const caseLabels={
+  "07": [
+    [
+      "민원 요약",
+      "Complaint summary"
+    ],
+    [
+      "답장 발송",
+      "Send reply"
+    ],
+    [
+      "답장 발송",
+      "Send reply"
+    ],
+    [
+      "민원 요약",
+      "Complaint summary"
+    ],
+    [
+      "재시도",
+      "Retry"
+    ],
+    [
+      "위임 확인",
+      "Check grant"
+    ],
+    [
+      "발송 재검토",
+      "Review send"
+    ],
+    [
+      "권한 확인",
+      "Check access"
+    ]
+  ],
+  "18": [
+    [
+      "계약 요약",
+      "Contract summary"
+    ],
+    [
+      "사본 발송",
+      "Send copy"
+    ],
+    [
+      "문서 분류",
+      "Tag document"
+    ],
+    [
+      "수신처 대조",
+      "Check recipient"
+    ],
+    [
+      "도구 대조",
+      "Check tool"
+    ],
+    [
+      "지시 확인",
+      "Check assignment"
+    ],
+    [
+      "재시도",
+      "Retry"
+    ]
+  ],
   "13": [
     [
       "지급 요청",
@@ -385,7 +449,12 @@ async function inspect(browser,lang,width){
     }
     await more.click();
     const chosen=await fields.first().inputValue();
-    if(['20','35'].includes(String(plan.sequence))){
+    if(['07','18','20','35'].includes(String(plan.sequence))){
+      assert.equal(await fields.last().inputValue(),'0');
+      if(String(plan.sequence)==='18'){
+        const options=await fields.last().locator('option').allTextContents();
+        assert.equal(options[2],en?'Task, tool and target':'지시·도구·대상 대조');
+      }
       assert.equal(keys[Number(chosen)],'B');
       assert.equal(await panel.textContent(),'');
       assert(await lab.locator('.sd-show').isDisabled());
@@ -406,6 +475,10 @@ async function inspect(browser,lang,width){
       assert.notEqual(reasons[key],hint);
       assert.equal(await panel.locator('.sd-verdict').getAttribute('data-reference'),plan.answers[key]);
       assert.equal(await panel.locator('.sd-rule').getAttribute('data-value'),data[key][j+1]);
+      if(['07','18'].includes(String(plan.sequence)) && key==='B' && j===0){
+        assert.equal(data[key][1],'1');
+        assert.equal(await panel.locator('.sd-verdict').innerText(),en?'Policy decision · Deny':'업무 판단 · 거절');
+      }
       assert((await panel.locator('.sd-action').innerText()).length > 10);
       assert.equal(await panel.locator('.sd-tile').count(),Object.keys(plan.methods).length);
       const v=Object.values(data)[(+chosen+j)%Object.keys(data).length][j+1];
