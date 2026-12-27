@@ -1,7 +1,7 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: a75ec7826f5fdc51c1bdd3141f5a973aa4932a5f
+translatedFrom: 0e53ea6c65e9f3b99d66ce59f589389b942462eb
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -17,9 +17,9 @@ Where storage goes inside segment files is covered in [01. Segment lifecycle](..
 :::note[Scope]
 - Elasticsearch 9.6.0 (Lucene 10.5.2). I compared the results with an earlier run on 9.5.5 (Lucene 10.5.1). The official documentation was rechecked in December 2026.
 - [`logsdb` has been generally available since 8.17](https://www.elastic.co/search-labs/blog/elasticsearch-logsdb-index-mode) on self-managed clusters and Elastic Cloud Hosted. Automatic enablement depends on your deployment and upgrade history. `columnar` and `logsdb_columnar` are tech preview in 9.5 and 9.6 ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). The defaults that changed in 9.6 are in [Columnar defaults changed in 9.6](#columnar-defaults-changed-in-96).
-- Footnote 15 of the [self-managed subscription matrix](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf) lists synthetic `_source` as an Enterprise feature starting in 8.17. The size tests used a trial license. The Basic observations come from separate lab notes.
-- The test environment is a local single-node Elasticsearch 9.6.0 (4 vCPUs, 1GB JVM heap), measured on December 14, 2026. 9.5.5 was measured on November 26, 2026 on a different machine (1 vCPU, 1GB JVM heap). The indexing client ran on the same machine, so treat indexing throughput and query latency as trends only. The size numbers can be taken as measured. Because the machines differ, I do not compare indexing throughput or query latency across versions. Experiment code and results are in [`labs/data/storage-footprint/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint).
-- The Elastic Cloud Hosted 9.6.0 notes from December 14, 2026 cover columnar defaults for `text`, `ignore_above` and `ignore_malformed`. The original responses are unavailable.
+- The [self-managed subscription matrix](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf) (footnote 15) and the [Elastic Cloud Hosted matrix](https://www.elastic.co/subscriptions/cloud) (footnote 13) list synthetic `_source` as an Enterprise feature starting in 8.17. Both Basic and Hosted Standard include LogsDB and columnar modes for logs. The matrices list synthetic source for each mode separately. The size comparison used a trial license.
+- The [new comparison](https://github.com/Munsik/engineering-notes/tree/4f11b92971f5efc06161c3ea157957d6e0c50e61/labs/data/storage-footprint/confirm146) ran on December 27, 2026. Each version used two fresh single-node Trial clusters with one CPU and a 1 GiB heap. The second run reversed all 20 combinations. The earlier [`labs/data/storage-footprint/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint) runs used different machines on November 26 (9.5.5, one vCPU) and December 14 (9.6.0, four vCPUs), each with a 1 GB heap and a local client. Keep timing comparisons within each experiment.
+- [Separate behavior checks](https://github.com/Munsik/engineering-notes/tree/4f11b92971f5efc06161c3ea157957d6e0c50e61/labs/data/storage-footprint/confirm146) on December 27, 2026 covered self-managed 9.5.5 and 9.6.0 twice each on Basic and Trial. Each run used a fresh single node with one CPU, 3 GiB of memory and a 1 GiB JVM heap. The December 14 examples from Hosted 9.6.0 were repeated only on self-managed 9.6.0 Trial.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -72,16 +72,16 @@ Each setting shrinks a different structure.
 | Name | Setting | Applied values |
 | --- | --- | --- |
 | `std` | `index.mode: standard` | codec `default`, source STORED, no sorting |
-| `std-bc` | + `index.codec: best_compression` | codec `best_compression` |
-| `std-syn` | + `index.mapping.source.mode: synthetic` | codec `default`, source synthetic |
+| `std-bc` | `std` + `index.codec: best_compression` | codec `best_compression` |
+| `std-syn` | `std` + `index.mapping.source.mode: synthetic` | codec `default`, source synthetic |
 | `logsdb` | `index.mode: logsdb` | codec `best_compression`, source SYNTHETIC, sort `host.name` asc, `@timestamp` desc |
 | `columnar` | `index.mode: logsdb_columnar` | codec `best_compression`, source SYNTHETIC, sort `host.name` asc, `@timestamp` desc |
 
-- Procedure: index with `_bulk` in batches of 5,000, measure size after refresh and flush, then force merge with `max_num_segments=1` and measure again. The comparison uses primary `store.size` after the force merge. Each combination ran twice.
+- We sent 5,000 creates per Bulk request, refreshed and flushed, then measured the primary. After writes stopped, we [force merged](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-forcemerge) to one segment and measured again. The new runs verified the count before and after the merge and compared the final size with disk usage. Do not merge a live write index this way.
 
 ### Size
 
-For each 9.6.0 configuration, I divided primary bytes after force merge by the document count recorded before the merge. The test issued no writes during the merge. Across 20 combinations, bytes per document changed by at most 0.21% from run 1 to run 2 in either direction. The table shows run 2. Savings are `1 − bytes per document for the candidate / bytes per document for std` on the same dataset, rounded at the end.
+In the original 9.6.0 runs, we divided primary bytes after force merge by the document count recorded before the merge. The test issued no writes during the merge. Across 20 combinations, bytes per document changed by at most 0.21% from run 1 to run 2 in either direction. The table shows run 2. Savings are `1 − bytes per document for the candidate / bytes per document for std` on the same dataset, rounded at the end.
 
 | Dataset | `std` | `std-bc` | `std-syn` | `logsdb` | `columnar` |
 | --- | --- | --- | --- | --- | --- |
@@ -94,17 +94,19 @@ Rounding the columns in the [summary CSV](https://github.com/Munsik/engineering-
 
 Can you double retention within the space you use today? Assume a constant daily document count and a fixed number of bytes per document for each configuration. Divide twice the candidate’s bytes per document by your current bytes per document. To stay within the same primary storage budget, you need to save at least 50% per document.
 
-Using the unrounded figures from the second `base` run, keeping twice as much history in `logsdb` would take 70.4% of the space used by `std` or 110.5% of the space used by `std-bc`. If you already use `std-bc`, allow about 10.5% more space in this example. The experiment did not measure a longer retention period. Budget separately for replicas and temporary space during merges.
+For twice the retention in LogsDB, the original second `base` run on 9.6.0 gave 70.4% of the space used by `std` and 110.5% of the space used by `std-bc`. The [two new runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/4f11b92971f5efc06161c3ea157957d6e0c50e61/labs/data/storage-footprint/confirm146) gave **70.35% / 70.44% of the default budget** and **110.36% / 110.18% of the `best_compression` budget**. Keeping twice as many days fits only in the first case. These ratios use unrounded primary bytes. Allow separately for replicas and temporary merge space. We did not extend retention in the experiment.
 
 - **Start with the codec you use.** On `base`, switching from `std-bc` to logsdb saved 44.8% and switching to columnar saved 69.6%. The baseline in both comparisons was about 213.43 bytes per document, compared with 334.79 for `std`.
 - With 50 hosts in `base` and 50,000 possible hosts in `hicard`, logsdb saved 64.8% and 59.1%, respectively. The corresponding savings for `std-syn` were 54.2% and 53.8%. More distinct hosts could reduce the benefit of sorting, but this comparison cannot isolate that effect.
 - On `fields200`, `std-syn` saved 68.6%. Check how much space the original source takes before applying this figure to another dataset with the same field count.
 - On `longmsg`, `std-syn` saved 37.2%, compared with 41.5% for `std-bc`. The field estimates below show the cost of storing the original `message` separately on this dataset.
-- Size before and after force merge differed by less than 5%. The largest difference was logsdb on `hicard` (46.4MB to 44.3MB). At this scale, sizing from the size right after indexing would not have been far off.
+
+- Changing the data can reverse the decision. In the new 9.5.5 runs, doubling retention with LogsDB required 110.30% / 110.41% of the space used by `std-bc` on `base`. For `fields200`, with 180 extra fields, it required 95.18% / 95.15%. The second dataset fit even against a compressed baseline. Each ratio compares the same documents within a dataset.
+- In the original second run on 9.6.0, the largest pre- to post-merge change was in LogsDB on `hicard` (46.4 MB to 44.3 MB). That says little about the temporary space needed during a merge.
 
 ### Changes from 9.5.5
 
-I compared run 2 on each version. Parentheses use `std` on that version as the baseline. The final column uses `columnar` on 9.5.5. For the other four configurations, the versions differed by less than one byte per document.
+The table compares the original second runs. Parentheses use `std` on that version as the baseline. The final column uses `columnar` on 9.5.5. For the other four configurations, the versions differed by less than one byte per document.
 
 | Dataset | `columnar` 9.5.5 | `columnar` 9.6.0 | Change |
 | --- | --- | --- | --- |
@@ -115,6 +117,8 @@ I compared run 2 on each version. Parentheses use `std` on that version as the b
 
 For `columnar` on `base`, `_disk_usage` estimated 16.89 MB of doc values on 9.5.5 and 13.35 MB on 9.6.0. Estimated field totals fell from 0.86 to 0.44 MB for `user.name` and from 5.03 to 4.80 MB for `trace.id`. One MB is 1,000,000 bytes. I compared only fields retained in both top-field lists.
 
+The [new comparison](https://github.com/Munsik/engineering-notes/tree/4f11b92971f5efc06161c3ea157957d6e0c50e61/labs/data/storage-footprint/confirm146) covered 16 million successful writes. Across all 20 combinations, the largest absolute change in post-merge bytes per document between new runs was 0.272% on 9.5.5 and 0.447% on 9.6.0. Every new result was within 1% of the corresponding archived run. These figures describe this fixed input. They cannot isolate a version effect.
+
 The [9.6.0 release notes](https://www.elastic.co/docs/release-notes/elasticsearch#elasticsearch-9.6.0-features-enhancements) include "Use the columnar doc values format by default in columnar index modes" ([#161944](https://github.com/elastic/elasticsearch/pull/161944)). In 9.5.0, columnar could not yet choose between dictionary and block compression based on cardinality, so it stored keywords with block compression only ([One field, one copy](https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes)).
 
 The [9.6.0 defaults](https://github.com/elastic/elasticsearch/blob/v9.6.0/libs/columnar/src/main/java/org/elasticsearch/columnar/string/StringColumnOptions.java#L112) cap term bytes in the dictionary at 512 KiB. The [admission test](https://github.com/elastic/elasticsearch/blob/v9.6.0/libs/columnar/src/main/java/org/elasticsearch/columnar/string/DictionaryPolicy.java#L61-L87) requires at least 90% coverage by value count and limits dictionary term bytes to 20% of the column’s value bytes. The larger savings on low-cardinality fields fit this explanation. The test did not trace which encoding each field used.
@@ -123,7 +127,7 @@ The [codec selector](https://github.com/elastic/elasticsearch/blob/v9.6.0/server
 
 ### Where the space went: `_disk_usage`
 
-After force merge on `base` in run 2 of 9.6.0, I ran `POST <index>/_disk_usage?run_expensive_tasks=true`. The total is the store size. The [API estimates](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage) the breakdown by structure and field. Some metadata is excluded and stored fields share compressed blocks, so the parts may not add up to the total. All sizes are in MB. This API has been experimental since Elastic Stack 7.15. It’s resource intensive, so target a single backing index. Estimates for small indices can be inaccurate.
+After force merge on `base` in the original second run on 9.6.0, we ran `POST <index>/_disk_usage?run_expensive_tasks=true`. The total is the store size. The [API estimates](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage) the breakdown by structure and field. Some metadata is excluded and stored fields share compressed blocks, so the parts may not add up to the total. All sizes are in MB. This API has been experimental since Elastic Stack 7.15. It’s resource intensive, so target a single backing index. Estimates for small indices can be inaccurate.
 
 | Setting | Total | stored fields | inverted index | doc values | points | Largest field |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -142,29 +146,32 @@ On `longmsg`, `message._original` in `std-syn` was 24.5MB, larger than the entir
 
 ### Indexing cost
 
-On 9.6.0, Elasticsearch process CPU time per 1,000 documents on `base` was 64.3/29.3 ms for `std`, 36.9/29.0 ms for `std-bc`, 29.0/25.8 ms for `std-syn`, 53.5/26.7 ms for `logsdb`, and 45.9/27.5 ms for `columnar`. Each pair gives run 1 followed by run 2.
+In the original 9.6.0 runs, Elasticsearch process CPU time per 1,000 documents on `base` was 64.3/29.3 ms for `std`, 36.9/29.0 ms for `std-bc`, 29.0/25.8 ms for `std-syn`, 53.5/26.7 ms for `logsdb`, and 45.9/27.5 ms for `columnar`. Each pair gives run 1 followed by run 2.
 
 On `hicard`, the order reversed. CPU time for `std` and `logsdb` was 38.7/33.9 ms in run 1 and 29.3/32.0 ms in run 2. The configurations ran in a fixed order with the client on the same machine. These runs cannot isolate warm-up or load effects. CPU time alone cannot establish throughput. To estimate operating costs, measure completed writes, rejections, and latency at the same offered load.
 
+The new 9.6.0 runs compared each of four alternatives with `std` on each of four datasets. With the order reversed, 4 of 16 CPU comparisons and 4 of 16 comparisons of documents per second tied or changed direction. The elapsed time includes recording responses and refreshing the index.
+
 ### Query latency
 
-The table shows median client elapsed time in milliseconds for run 2 on 9.6.0. Each request ran three times to warm up and then 15 times for measurement, with the request cache disabled throughout. The archive retains only medians, so it cannot show the spread or tail latencies of individual requests.
+In the [new 9.6.0 comparison](https://github.com/Munsik/engineering-notes/tree/4f11b92971f5efc06161c3ea157957d6e0c50e61/labs/data/storage-footprint/confirm146), we turned off the request cache and kept the first three calls separate. The table shows median client times in milliseconds for the next 15 calls in runs 1 and 2. Times include JSON decoding. We recorded each request and the server’s `took` separately.
 
 | Request | `std` | `std-bc` | `std-syn` | `logsdb` | `columnar` |
 | --- | --- | --- | --- | --- | --- |
-| `service.name` term + count (`base`) | 1.6 | 1.6 | 2.0 | 1.8 | 1.9 |
-| `@timestamp` range + `host.name` terms aggregation (`base`) | 3.2 | 2.8 | 3.5 | 3.3 | 8.4 |
-| Same aggregation (`hicard`) | 4.0 | 3.7 | 4.0 | 5.4 | 16.6 |
-| Fetch 100 `_source` documents (`base`) | 4.6 | 15.9 | 4.8 | 9.1 | 4.6 |
+| `service.name` term + count (`base`) | 2.90 / 1.71 | 2.72 / 2.10 | 2.11 / 2.01 | 2.62 / 2.39 | 2.30 / 2.45 |
+| `@timestamp` range + `host.name` terms aggregation (`base`) | 5.26 / 3.24 | 3.66 / 3.61 | 3.48 / 3.17 | 3.60 / 3.14 | 10.63 / 8.64 |
+| Same aggregation (`hicard`) | 4.59 / 4.11 | 4.41 / 4.00 | 4.02 / 4.25 | 3.79 / 5.16 | 15.28 / 35.38 |
+| Fetch 100 `_source` documents (`base`) | 7.82 / 4.73 | 11.85 / 11.33 | 7.77 / 5.76 | 8.18 / 5.91 | 7.60 / 5.26 |
 
-- On `base`, retrieving up to 100 hits for `log.level: ERROR` took 6.7/18.7 ms for `std` and `std-bc` in run 1 and 4.6/15.9 ms in run 2. The 10% to 33% figure in the [documentation](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules) covers retrieval by ID, a different request and result size.
-- For the `hicard` aggregation on local 9.5.5, the order reversed. Medians for `std` and `logsdb` were 13.1/11.1 ms in run 1 and 5.5/10.5 ms in run 2. On [Elastic Cloud Hosted 9.5.5](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.5.5/logsdb_hicard_ech-9.5.5.json), both modes had a median server `took` of 6 ms for `range40` on 300,000 documents drawn from 50,000 possible hosts. Only the median summary survives, not the individual samples. The hosted test used only three fields and measured server time. These comparisons cannot isolate the effect of CPU count or version.
-- `columnar` has no inverted index for keywords, so term conditions and aggregations run on doc values. On 9.6.0 the term count query was about the same as `std` (1.6ms versus 1.9ms). On 9.5.5 it was more than twice as slow in run 2, but the machines differ, so I cannot say whether the version made the difference. In run 2 on 9.6.0, the `host.name` aggregation was still 2.6 times as slow on `base` and more than four times as slow on `hicard` (about 2.0 and 3.1 times in run 1). Columnar is still a preview in 9.6, and query performance may change before GA.
-- On `base`, fetch times for `std` and `std-syn` were 6.7/9.8 ms in run 1 and 4.6/4.8 ms in run 2. The small gap in run 2 alone cannot establish the cost of reconstructing the source.
+Fetching 100 documents from `base` took 6.13–53.79 / 4.29–5.80 ms with `std` and 9.14–15.57 / 9.25–36.30 ms with `std-bc` (minimum–maximum in each run). The 10–33% estimate in the [documentation](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules) concerns retrieval by ID. Here we searched for `log.level: ERROR` and retrieved up to 100 results. Use the fields and batch size your application needs.
+
+The range starting at 00:30 UTC matched 120,000 documents on `base` and `hicard` each, and none on the other two datasets. Across four queries and four alternatives on four datasets, excluding eight empty comparisons left 56 comparisons against `std`. Of those, 17 tied or changed direction between runs. Smaller files do not guarantee faster aggregations.
+
+The earlier [raw JSONL records](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint/results) retain only medians for search latency. The three-field [Elastic Cloud Hosted 9.5.5](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.5.5/logsdb_hicard_ech-9.5.5.json) summary lacks the full requests, generator, seed and individual samples. We excluded it from the local comparison. The different workloads cannot establish a CPU or version effect.
 
 ### The `_source` you get back is different
 
-I indexed the same document with four settings and read it back with a search. The original is below. `debug` is an object with `enabled: false`.
+To check what an app can read, we indexed the same document in four data streams with different settings and retrieved it by search. The mapping uses `ip` for `dns.answers`, ordinary objects for the `links` array and `enabled: false` for the `debug` object. Here is the input.
 
 ```json
 {
@@ -180,18 +187,18 @@ I indexed the same document with four settings and read it back with a search. T
 
 | Item | `std` | `std-syn` (no keep) | `logsdb` (keep `arrays`) | `logsdb_columnar` |
 | --- | --- | --- | --- | --- |
-| `dns.answers` IP array | Unchanged | `["10.0.0.1", "10.0.0.3"]`, sorted and deduplicated | Original order and duplicates kept | Original order and duplicates kept |
+| `dns.answers` IP array | Unchanged | Sorted and deduplicated to `["10.0.0.1", "10.0.0.3"]` | Original order and duplicates | Original order and duplicates under the top-level key `"dns.answers"` |
 | `links` object array | Unchanged | Split into `{"span_id": [...], "trace_id": [...]}` | Unchanged | Split into two arrays, `links.trace_id` and `links.span_id` |
-| `service.name` dotted key | Unchanged | Becomes a `service: {name}` object | Becomes a `service: {name}` object | `service.name` unchanged |
-| `host.name` | Object | Object | Object | Flat key `"host.name"` |
+| Top-level key `"service.name"` | Unchanged | `{"service":{"name":"checkout"}}` | `{"service":{"name":"checkout"}}` | Top-level key retained |
+| `host` object | Unchanged | Unchanged | Unchanged | Top-level key `"host.name"` |
 | `debug` with `enabled: false` | Present | Present | Present | Dropped |
-| Field order | Original order | Alphabetical | Alphabetical | Alphabetical |
+| Top-level key order | Input order | Alphabetical | Alphabetical | Alphabetical |
 
-9.5.5 and 9.6.0 gave the same results. Raw results are in [`results/9.6.0/fidelity.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/fidelity.json).
+We compared the [earlier search results](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/fidelity.json) with the [new responses](https://github.com/Munsik/engineering-notes/tree/4f11b92971f5efc06161c3ea157957d6e0c50e61/labs/data/storage-footprint/confirm146). Two runs per configuration on Trial yielded 16 search results across [9.5.5](https://github.com/Munsik/engineering-notes/blob/424953c457a35a9b16adcba8c38f67cff737b2d4/labs/data/storage-footprint/confirm146/checks/9.5.5-summary.json) and [9.6.0](https://github.com/Munsik/engineering-notes/blob/424953c457a35a9b16adcba8c38f67cff737b2d4/labs/data/storage-footprint/confirm146/checks/9.6.0-summary.json). Each matched the earlier result for its version and configuration, including the JSON values and top-level key order. The table shows where those results differ from the input.
 
 - With the `logsdb` default of `index.mapping.synthetic_source_keep: arrays`, this document retained the IP order, duplicates, and pairs in `links`. The dotted key `service.name` became an object. The [array setting](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#logsdb-synthetic-source) does not guarantee an exact copy of every object structure.
 - In `std-syn`, a standard index with [default synthetic source settings](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field), the IP addresses came back sorted and deduplicated. Synthetic source follows the field names in the mapping. Dynamic mapping treats dots as object boundaries by default. Within an object with `subobjects` disabled, dots remain part of the field name.
-- `logsdb_columnar` cannot restore the pairing inside object arrays and drops unmapped content. It also rejects the options that keep the original for a single field (`synthetic_source_keep`, `store: true`). Object arrays where pairing matters must be mapped as `nested` ([What columnar `_source` preserves](https://www.elastic.co/docs/reference/elasticsearch/columnar#columnar-source-fidelity)).
+- In `logsdb_columnar`, `links` split into arrays by property and `debug` disappeared. Arrays of equal length do not guarantee the original pairings. [Columnar source rules](https://www.elastic.co/docs/reference/elasticsearch/columnar#columnar-source-fidelity) reject `synthetic_source_keep` and `store: true`. If the pairs matter, test the app with one level of `nested` mapping before switching. The table does not cover `nested`.
 
 If anything reads `_source` verbatim, check these differences before switching. Typical examples are reindex jobs, scripts that read the original with dotted keys such as `params._source['a.b']`, and integrations that pass the original document to another system unchanged.
 
@@ -203,23 +210,26 @@ If you reconstruct a request path, check which duration belongs to each hop. In 
 
 ## What changes with the license and the index template
 
-During the measurements I found two behaviors that are easy to miss from the documentation alone.
+Check the effective source mode and sort order separately. Even when creation succeeds, the subscription can affect source storage and the creation path can affect sorting.
 
 <span id="without-a-license-synthetic-_source-silently-becomes-stored"></span>
 
 ### Source storage in the Basic tests
 
-These observations cover local 9.5.5 and 9.6.0 nodes with Basic active. The [lab notes](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint) report a different outcome for an index created during startup before the license took effect. Check [`GET _license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get) first. The status and warnings below come from the earlier notes. The original responses are unavailable for verification.
+First, use [`GET _license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get) to check for `active` status and the expected tier. In the [follow-up checks](https://github.com/Munsik/engineering-notes/tree/4f11b92971f5efc06161c3ea157957d6e0c50e61/labs/data/storage-footprint/confirm146), the first lookup returned 404 on all eight fresh nodes. We waited for the expected tier and status before creating standalone indices. We did not repeat the preactivation case in the [earlier lab notes](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint).
 
-| Requested setting | Actual `index.mapping.source.mode` | Warning |
+We tested each tier twice per version on 9.5.5 and 9.6.0. All 32 standalone index creation requests in this comparison returned HTTP 200 without a `Warning` header. The table shows `index.mapping.source.mode` read after creation, normalized to uppercase.
+
+| Requested setting | Basic | Trial |
 | --- | --- | --- |
-| `index.mapping.source.mode: synthetic` | STORED | None (HTTP 200) |
-| `index.mode: logsdb` | STORED | None |
-| `index.mode: logsdb_columnar` | COLUMNAR_STORED | None |
+| Default standard index | `STORED` | `STORED` |
+| Standard index with `index.mapping.source.mode: synthetic` | `STORED` | `SYNTHETIC` |
+| `index.mode: logsdb` | `STORED` | `SYNTHETIC` |
+| `index.mode: logsdb_columnar` | `COLUMNAR_STORED` | `SYNTHETIC` |
 
-In [two separate runs on 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/a2fb0439fd4ca3c4fd619920239e9d62b203016e/labs/editorial-103/basic-and-silence), the first license check returned 404 both times. Once the license showed `active` and `basic`, I created four standalone indices. Each create request returned 200 with no warnings. The default standard index, the standard index that requested synthetic source and the `logsdb` index all reported `STORED`. Only `logsdb_columnar` reported `COLUMNAR_STORED`.
+The new Basic results agreed with [two earlier 9.6.0 Basic runs](https://github.com/Munsik/engineering-notes/tree/a2fb0439fd4ca3c4fd619920239e9d62b203016e/labs/editorial-103/basic-and-silence). With all four settings, GET returned the original `route` array, `["b","a","b"]`. On Trial, only the standard index requesting synthetic source returned `["a","b"]`.
 
-GET returned the original `route` array, `["b","a","b"]`, in all four cases. With `logsdb_columnar`, `{"service":{"name":"red"}}` came back as `{"service.name":"red"}`. Matching `route` alone is insufficient. If an app reads the `service` object, hold off on switching until you confirm it can still read the same value.
+On both tiers, `logsdb_columnar` returned `{"service":{"name":"red"}}` as `{"service.name":"red"}`. Even if the order in `route` matches, hold off on switching until an app that expects a `service` object can read the same value.
 
 Without the subscription required for synthetic source, [`logsdb`](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure) stores the original JSON. In [`logsdb_columnar`](https://www.elastic.co/docs/reference/elasticsearch/columnar), the fallback is `columnar_stored`. It stores a flattened document at index time. You get the same content as you would with reconstruction at query time, so this fallback won’t restore the pairs in an array of objects. Check the [Hosted subscription matrix](https://www.elastic.co/subscriptions/cloud) separately for each mode and its synthetic source feature.
 
@@ -235,16 +245,16 @@ GET logs-*/_settings/index.mode,index.codec,index.mapping.source.mode,index.sort
 
 ### Default `host.name` sorting by template
 
-The [sort settings](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#logsdb-sort-settings) describe the defaults for logsdb. The table covers local 9.5.5 and 9.6.0 observations without explicit sort fields. The archive lacks a complete request and response history. Only the `data_stream: {}` template row matches the effective settings in the size-test records. The other three rows need verification.
+Check the [default sort settings](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#logsdb-sort-settings) on the actual write target. In the [behavior checks](https://github.com/Munsik/engineering-notes/tree/4f11b92971f5efc06161c3ea157957d6e0c50e61/labs/data/storage-footprint/confirm146), we read settings and mappings immediately after creation, with no explicit sort. Each path below gave the same result in all eight checks, two runs per tier on Basic and Trial for each of 9.5.5 and 9.6.0.
 
 | How it was created | Resulting `index.sort.field` |
 | --- | --- |
-| `index.mode: logsdb` in a create index request, `host.name` mapped as keyword | `["@timestamp"]` |
-| `index.mode: logsdb` in an index template without `data_stream` | `["@timestamp"]`, and the `host.name` field is not injected |
-| `index.mode: logsdb` in an index template with `data_stream: {}` | `["host.name", "@timestamp"]` |
-| A data stream named `logs-*-*` (default settings in this test) | `["host.name", "@timestamp"]` |
+| Standalone create request with `index.mode: logsdb` and `host.name` mapped as `keyword` | `["@timestamp"]` |
+| Template with `index.mode: logsdb` and no `data_stream` | `["@timestamp"]`, no `host.name` mapping |
+| Template with `index.mode: logsdb` and `data_stream: {}` | `["host.name", "@timestamp"]` |
+| New `logs-footprint-default` data stream matching the built-in `logs` template | `["host.name", "@timestamp"]` |
 
-The source shows the same condition. Sorting and field injection are based on the index mode read from the template (`LogsdbIndexModeSettingsProvider.java`), and the function that reads the index mode from a template returns nothing unless it is a data stream template (`retrieveIndexModeFromTemplate` in `ProjectMetadata.java`).
+All four paths sorted `@timestamp` in descending order. Both data streams already mapped `host.name` as `keyword` and sorted it in ascending order before the first write. The standalone index in the first row had the same field type but no host sort. In 9.5.5, `retrieveIndexModeFromTemplate` in `ProjectMetadata.java` reads the mode from a data stream template. `LogsdbIndexModeSettingsProvider.java` uses it to determine default sorting and field injection.
 
 A comparison using two ordinary indices may omit the sort applied to a data stream. The five storage configurations all used data streams created from data stream templates.
 
@@ -254,7 +264,7 @@ A comparison using two ordinary indices may omit the sort applied to a data stre
 
 [The defaults for `logs-*-*` streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream#logsdb-availability) depend on your deployment. Starting in Elastic Stack 9.0, new streams matching this pattern default to `logsdb`. If you upgraded from 8.x and had no matching streams at the time, new matching streams get `logsdb` automatically. If you already had matching streams, check the effective template and the settings of the new backing index.
 
-In Elasticsearch, Observability and Security Serverless projects, `logsdb` is generally available and applies automatically to both new and existing matching streams. [`columnar` and `logsdb_columnar` on Serverless](https://www.elastic.co/docs/release-notes/cloud-serverless) are in technical preview. Vector Database projects support none of these three modes. The license checks and force merges in this article are specific to the self-managed tests. Here’s how to set the mode for a different naming pattern on Elastic Stack.
+In Elasticsearch, Observability and Security Serverless projects, `logsdb` is generally available and [applies automatically](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream) to both new and existing matching streams. [`columnar` and `logsdb_columnar` on Serverless](https://www.elastic.co/docs/release-notes/cloud-serverless) are in technical preview. [Vector Database projects](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules) reject all three modes. The license checks and force merges in this article are specific to the self-managed tests. Here’s how to set the mode for a different naming pattern on Elastic Stack.
 
 ```console
 PUT _index_template/app-logs
@@ -274,16 +284,22 @@ To try `logsdb_columnar`, put `"index.mode": "logsdb_columnar"` in the same plac
 
 ### Columnar defaults changed in 9.6
 
-Besides the doc values format described in [Changes from 9.5.5](#changes-from-955), columnar indices created on 9.6 differ in the following ways ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). In this article's size test, `message` is `match_only_text`. `match_only_text` never stores positions or norms, so the `text` default change below does not affect the size results.
+For new [columnar indices](https://www.elastic.co/docs/reference/elasticsearch/columnar) on 9.6, check search behavior and malformed values as well as the [doc values format](#changes-from-955). The storage comparison used `match_only_text` for `message`, which omits positions and norms. The following checks of `text` defaults used a separate fixture.
 
-The December 14, 2026 comparison on Elastic Cloud Hosted 9.6.0 used the same mapping on both indices. The fields were `message` as `text`, `tag` as `keyword` with `ignore_above: 10`, and `n` as `long` with `ignore_malformed: true`. The [Dev Tools record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/columnar-96.console) contains requests and comments describing the results. The original responses and variation across runs remain unverified.
+The December 14, 2026 [Dev Tools record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/columnar-96.console) from Elastic Cloud Hosted 9.6.0 contains requests and comments about the results. The responses below come from [run 1](https://github.com/Munsik/engineering-notes/blob/4f11b92971f5efc06161c3ea157957d6e0c50e61/labs/data/storage-footprint/confirm146/checks/9.6.0-1/complete.json) and [run 2](https://github.com/Munsik/engineering-notes/blob/4f11b92971f5efc06161c3ea157957d6e0c50e61/labs/data/storage-footprint/confirm146/checks/9.6.0-2/complete.json) with the same inputs on self-managed 9.6.0 Trial. We queried each index separately and requested ES|QL results in JSON. The original Hosted responses and variation across runs remain unknown.
 
-- The 9.6.0 Dev Tools notes list `index_options` for `message` as `docs` on the columnar index and `positions` on the standard index. The columnar index also had `norms` off. Of “disk full on node a” and “full disk on node b,” only the first reportedly matched “disk full” with both `match_phrase` and ES|QL `MATCH_PHRASE`. Two documents cannot establish the cost under production load.
-- Columnar indices created on 9.6 accept `ignore_above` but don’t enforce it. According to the notes, the standard index recorded the field in `_ignored` for a 26-character value. On the columnar index, both a `term` query and ES|QL found the value. The [documentation](https://www.elastic.co/docs/reference/elasticsearch/columnar) says indexing fails above 32,766 bytes. For a 33,000-byte `keyword` value, the notes report HTTP 400 with `"index": true` and 201 with `index` omitted. The original response for the latter case is missing, so the discrepancy remains unresolved. Don’t rely on that observation to accept oversized values.
-- Values rejected by `ignore_malformed` go to the `<field>._on_failure` column. In the lab, a non-numeric value in `n` left `n` empty on both indices. However, `n._on_failure` on the columnar index did not show up in the mapping, in `docvalue_fields` or in ES|QL (`Unknown column`). The 9.6.0 source (`OnFailureStoredValues`) says the column is read only to rebuild synthetic `_source` and is invisible to block loaders, ES|QL and aggregations. The original value (`not-a-number`) did come back in `_source`, so `_source` is where to look for rejected values. The [doc values documentation](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/doc-values) also says values redirected to `_on_failure` are visible in `_source` only.
-- Indices created before 9.6 keep the previous behavior for `ignore_above` and `ignore_malformed`.
-- On 9.6, you can search `text` and `match_only_text` fields with `index: false` ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). Reading and analyzing every value requires expensive queries. Elasticsearch rejects these searches if `search.allow_expensive_queries` is `false`. The Dev Tools notes report one hit, the first document, with a score of 1 for `match_phrase` on `raw` with `disk full`. A `term` query for `disk` matched both documents. The response filter requested only the count, so the scores are unverified.
-- 9.6 adds the `vectordb_columnar` mode as a preview. It is meant for vector and hybrid search. Unlike the other columnar modes, it indexes `dense_vector` fields and gives `text` fields `index_options: positions` and `norms: true`. Dynamic mapping turns strings into indexed `text` fields with no `.keyword` multi-field. I did not create one in the lab.
+- **Phrase search.** With `message` mapped as `text`, `index_options` and `norms` were `positions` and `true` in standard mode, and `docs` and `false` in columnar mode. A separate columnar index held document 1, “disk full on node a,” and document 2, “full disk on node b.” In both runs, `match_phrase` and ES|QL `MATCH_PHRASE` on `message` returned only document 1 for “disk full.”
+- **Unindexed text.** We also put the two sentences in `raw`, a `text` field with `index: false`. In both runs, `match_phrase` for “disk full” matched only document 1, and a `term` query for “disk” matched both. Each hit on `raw` scored 1 in the new responses. The [documentation](https://www.elastic.co/docs/reference/elasticsearch/columnar) says full-text queries on `text` and `match_only_text` with `index: false` read and analyze values, so `search.allow_expensive_queries: false` blocks them. We did not test that restriction or the cost under production load.
+- **Long keywords.** We mapped `tag` as a `keyword` with `ignore_above: 10` and sent 26 lowercase ASCII letters. In both runs, the standard index listed `tag` in `_ignored`, the `term` query had zero hits and ES|QL returned `null`. The columnar index returned one hit and the original value in ES|QL. Seeing `ignore_above` in the mapping is insufficient to conclude that long values are excluded.
+- **Malformed numbers.** With `n` mapped as `long` and `ignore_malformed: true`, sending `not-a-number` produced `null` for `n` in ES|QL in both modes. The columnar index listed `n` in `_ignored` and returned the original string in `_source`. The [internal column](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/doc-values) `n._on_failure` was absent from the mapping and `docvalue_fields`. Naming it in ES|QL returned HTTP 400 with `Unknown column` in both runs.
+
+**Check values over 32,766 bytes separately.** The two 33,000-byte requests in the Hosted notes differed in both `index` and `ignore_above`. After repeating those requests on self-managed nodes, we varied the settings independently. In each run, we omitted `index` or set it to `false` or `true`, each with `ignore_above` omitted or set to 10. For each combination, we submitted one value at each of 32,766, 32,767 and 33,000 bytes, using the ASCII character `x`.
+
+Across the 36 writes in two runs, `index: true` stored all four 32,766-byte values and rejected all eight longer values with HTTP 400 for exceeding the length limit. Omitting `index` gave an effective value of `false`. All 24 writes with `index` omitted or explicitly set to `false` returned HTTP 201. In both runs, the stored count per combination was 1 of 3 with `index: true` and 3 of 3 otherwise. Changing `ignore_above` did not affect these results.
+
+The [columnar documentation](https://www.elastic.co/docs/reference/elasticsearch/columnar) says indexing fails above 32,766 bytes. Successful writes to unindexed fields in this test do not establish search or migration compatibility for oversized values. Keep production input limits in place. Indices created before 9.6 retain their previous behavior for `ignore_above` and `ignore_malformed`.
+
+The `vectordb_columnar` mode entered technical preview in 9.6. Designed for vector and hybrid search, it indexes `dense_vector` fields and uses `index_options: positions` and `norms: true` for `text`. Dynamic mapping creates indexed `text` fields for strings without a `.keyword` multi-field. We did not test this mode.
 
 ### Existing data streams and integration data streams
 

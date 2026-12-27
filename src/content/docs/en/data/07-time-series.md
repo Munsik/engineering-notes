@@ -1,7 +1,7 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: 8cdf5a5e0d12bb098cfee86c03f010971dbf9bb6
+translatedFrom: 0e53ea6c65e9f3b99d66ce59f589389b942462eb
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
@@ -10,8 +10,9 @@ sidebar:
 After a collector recovers, it sends two disk usage readings with the same timestamp. A search returns one point. Did the collector resend a reading, or did two disks end up in one series? Before replaying the backlog, match each source record to its write response in the time series data stream (TSDS).
 
 :::note[Scope]
-- We used synthetic metrics on self-managed Elasticsearch 9.5.5 and 9.6.0. We rechecked the documentation on series identity, write windows and downsampling on December 25, 2026.
-- According to the lab notes, on a local Elasticsearch 9.5.5 node (1 vCPU, 1 GB JVM heap), we tested write windows, duplicates and past index creation on Basic. We measured storage on Basic and Trial and ran downsampling on Trial. The 9.5.5 result files have no version or node responses, and only the storage results record the license. Experiment code and results are in [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series).
+- We used synthetic metrics on self-managed Elasticsearch 9.5.5 and 9.6.0. We rechecked the documentation on series identity, write windows and downsampling on December 27, 2026.
+- According to the lab notes, on a local Elasticsearch 9.5.5 node (1 vCPU, 1 GB JVM heap), we tested write windows, duplicates and past index creation on Basic. We measured storage on Basic and Trial and ran downsampling on Trial. The original 9.5.5 result files have no version or node responses, and only the storage results record the license. Experiment code and results are in [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series).
+- We repeated the 9.5.5 tests on [four fresh single-node clusters](https://github.com/Munsik/engineering-notes/tree/445ab0604645bb71d89a52e2d7862c1077fa79e7/labs/data/time-series/confirm146), two on Basic and two on Trial. Each had one CPU and a 1 GiB heap. We saved the version, license, settings and individual write responses separately from the earlier summaries. Use disposable clusters for these tests.
 - Local 9.6.0 tests covered storage by index mode and five-minute downsampling. For duplicates, we compared [item responses and stored points](https://github.com/Munsik/engineering-notes/tree/493efcdbad77984b37b2ceab10c8e56382122731/labs/editorial-103/tsds) in two runs on Rancher Desktop, each with a fresh single-node 9.6.0 Basic cluster.
 :::
 
@@ -41,6 +42,8 @@ Elasticsearch generates each TSDS document ID from dimension values and `@timest
 | Same dimensions, same time, **different value** | 409 version conflict |
 | Same dimensions, one second later | 201 |
 | User-supplied `_id` (`my-fingerprint`) | 400. Error saying `_id` must be empty or match the one Elasticsearch generates |
+
+On both [new 9.5.5 Basic clusters](https://github.com/Munsik/engineering-notes/tree/445ab0604645bb71d89a52e2d7862c1077fa79e7/labs/data/time-series/confirm146), the same sequence returned 201, 409, 201 and 400. Only two readings were stored. The conflict left the first value, 0.5, unchanged.
 
 **Can a 409 distinguish a retry from a different measurement?** On 9.6.0 we used `host` and `device` as dimensions and `used` as the gauge. Each run sent six `create` actions for one host in a single [Bulk request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk). Times are relative to the first point of each run.
 
@@ -78,6 +81,8 @@ In the [9.5.5 test](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f
 - For future timestamps, check the collector clock. The point one hour ahead exceeded the observed end time.
 - The [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store) has been generally available since Stack 9.1. With it enabled in this test, both out-of-range items returned 201 with `failure_store: used`. Exclude them from the count of indexed points and investigate the failures. Track backpressure, security errors and version conflicts [separately](../../ingest/02-where-to-parse/#where-failed-documents-go).
 
+[Both new Basic runs](https://github.com/Munsik/engineering-notes/tree/445ab0604645bb71d89a52e2d7862c1077fa79e7/labs/data/time-series/confirm146) reproduced all eight results in the table. The initial window extended two hours back and nine minutes ahead. With the failure store enabled, two points went to the main stream and two to the failure store, even though all four items returned 201. In a separate boundary check with the failure store off, the start timestamp returned 201 and the end timestamp returned 400.
+
 ### Late data: automatic past backing index creation (9.5)
 
 [Starting with Stack 9.5](https://www.elastic.co/docs/manage-data/data-store/data-streams/set-up-tsds), you can enable past index creation to fill gaps in an existing TSDS. The setting applies to all TSDSs in the cluster and leaves existing read-only indices closed to writes. Backfills stop at the retention limit or the first lifecycle action that makes an index read-only, whichever comes first. The setting leaves the future boundary unchanged ([time ranges](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds)).
@@ -98,9 +103,11 @@ These are the results of [one 9.5.5 run](https://github.com/Munsik/engineering-n
 - With the setting enabled, the next write in the same past interval used a timestamp 1 minute later. Its 201 tells us nothing about a retry at the original timestamp.
 - The cluster setting `data_streams.past_tsdb_index_interval` controls the interval for past indices. For long backfills, check how many indices and [shards](../04-shards-and-bulk/) were created.
 
+In the [two new Basic runs](https://github.com/Munsik/engineering-notes/tree/445ab0604645bb71d89a52e2d7862c1077fa79e7/labs/data/time-series/confirm146), the five-hour-old point was rejected with the setting off. With it on, the identical request, a point one minute later and the 30-day-old point each returned 201. We counted three stored points and two additional backing indices, each covering one day. This test did not set a retention period.
+
 ## Storage size
 
-The 200 hosts reported every 10 seconds for 100 minutes, producing 120,000 documents. Each document had two dimensions, one gauge and one counter. We indexed the same inputs in three modes and measured storage after a force merge. Here MB means 1,000,000 bytes. For [Basic](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series/results/exp_d_size_basic.json) and [trial](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series/results/exp_d_size_trial.json), divide the recorded bytes by the document count before rounding.
+In the original 9.5.5 run, 200 hosts reported every 10 seconds for 100 minutes, producing 120,000 documents. Each document had two dimensions, one gauge and one counter. We indexed the same inputs in three modes and measured storage after a force merge. Here MB means 1,000,000 bytes. For [Basic](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series/results/exp_d_size_basic.json) and [trial](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/data/time-series/results/exp_d_size_trial.json), divide the recorded bytes by the document count before rounding.
 
 | Index mode | basic: size | basic: per doc | trial: size | trial: per doc |
 | --- | --- | --- | --- | --- |
@@ -110,7 +117,7 @@ The 200 hosts reported every 10 seconds for 100 minutes, producing 120,000 docum
 
 - Relative to standard under the same license, `time_series` used 58% on Basic and 28% on trial. These records show bytes used without isolating how much each feature saved. Check the actual `_source` mode using the [license comparison in 03](../03-storage-footprint/#without-a-license-synthetic-_source-silently-becomes-stored).
 
-Under Elastic Metrics, the [self-managed subscription matrix](https://www.elastic.co/subscriptions) includes the time series database and downsampling in Basic. It lists [synthetic `_source`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field) for time series indices as an Enterprise feature starting in 8.17 (footnote 15). We took one reading per mode immediately after merging. For sizing, start with the 9.6.0 results checked against file sizes below.
+Under Elastic Metrics, the [self-managed subscription matrix](https://www.elastic.co/subscriptions) includes the time series database and downsampling in Basic. It lists [synthetic `_source`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field) for time series indices as an Enterprise feature starting in 8.17 (footnote 15). The original table shows a single reading per mode immediately after merging. Before estimating capacity, compare it with the repeated measurements below and check your own field distributions.
 
 ## Downsampling
 
@@ -120,6 +127,8 @@ In the [9.5.5 Trial test](https://github.com/Munsik/engineering-notes/blob/7b2ad
 | --- | ---: | ---: |
 | Documents | 72,000 | 2,600 |
 | Primary bytes immediately after merging | 990,344 | 175,144 |
+
+Do not size a deployment from this single post-merge reading.
 
 **You can see how high CPU usage peaked in five minutes, but you lose the exact ten-second interval of the peak.** One sample for `host-0001` covered 20 documents. Its maximum `cpu.pct` was 0.997. Dividing the sum of 9.632 by the value count of 20 gives a mean of 0.4816. Across buckets, divide the combined sums by the combined value counts.
 
@@ -137,7 +146,18 @@ Can a 1-minute histogram of the summary tell you which host spiked first?
 
 ## Storage with free disk space
 
-According to the lab notes, the earlier 9.5.5 run used a 99% merge high watermark at 96% disk usage. Local 9.6.0 started about 78% free with no overrides. We loaded 200 hosts at ten-second intervals for 100 minutes twice per mode. Each value is primary store bytes divided by 120,000 after merging to one segment, flushing and observing three equal sizes.
+The original 9.5.5 notes mention 96% disk usage and a 99% merge high watermark. The original filesystem statistics and settings response are unavailable. The [four new 9.5.5 clusters](https://github.com/Munsik/engineering-notes/tree/445ab0604645bb71d89a52e2d7862c1077fa79e7/labs/data/time-series/confirm146) all reported a 95% merge high watermark. We left it unchanged.
+
+After the flush, each primary held 120,000 documents. We waited for three consecutive size readings to match the disk analysis. The table shows bytes per document in runs 1 and 2.
+
+| 9.5.5 | standard | logsdb | time_series |
+| --- | ---: | ---: | ---: |
+| Basic | 59.372 / 59.325 | 41.061 / 40.979 | 39.488 / 39.489 |
+| Trial | 59.422 / 59.964 | 25.700 / 25.749 | 16.703 / 16.703 |
+
+The index settings reported `STORED` for all three modes on Basic and for standard on Trial. They reported `SYNTHETIC` for logsdb and time_series on Trial. These results do not isolate the effect of source storage. Check the actual mode before using the numbers to size a cluster.
+
+Local 9.6.0 started about 78% free with no overrides. We loaded 200 hosts at ten-second intervals for 100 minutes twice per mode. Each value is primary store bytes divided by 120,000 after merging to one segment, flushing and observing three equal sizes.
 
 | B/doc | standard | logsdb | time_series |
 | --- | ---: | ---: | ---: |
@@ -147,6 +167,8 @@ According to the lab notes, the earlier 9.5.5 run used a 99% merge high watermar
 On Basic, TSDS exceeded standard in run two. In the Trial pilot, standard measured immediately after the merge ranged from 59.4 to 6.9. The cause remains unresolved. Treat these as historical readings. For sizing, use the file-verified measurements below and repeat with your dimension distribution.
 
 In a separate Trial test aligned to five-minute boundaries, 72,000 inputs produced 2,400 documents both times. Storage fell from 1,776,768 / 2,825,290 bytes to 158,376 each time in 0.4 / 0.2 seconds. With 200 hosts and 12 buckets per host, we expected 2,400 documents. The earlier 2,600 documents averaged 13 buckets per host. The first source timestamp was not recorded, so alignment alone cannot explain the difference conclusively.
+
+We shifted the start of the input series in [two new 9.5.5 Trial runs](https://github.com/Munsik/engineering-notes/tree/445ab0604645bb71d89a52e2d7862c1077fa79e7/labs/data/time-series/confirm146). Starting on a five-minute boundary gave 12 buckets per host, or 2,400 documents. Starting 100 seconds later gave 13 buckets per host, or 2,600 documents. Only the 100-second offset produced partial buckets, with 20 samples in the first and 10 in the last per host. Each condition accounted for 72,000 samples in each run. Compare the covered time range and sample counts before treating more summary documents as duplicates.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [storage.json](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/replay/results/storage.json) · [dataenv.json](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/replay/results/dataenv.json) · [pilot-storage.json](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/replay/results/pilot-storage.json)
 
