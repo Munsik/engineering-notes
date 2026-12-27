@@ -1,7 +1,7 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: dbd7aab424d9659699dc6a44bc123571c20347b8
+translatedFrom: 59e0f4c52f42e30b6252f89841cdefa8b506bca5
 sidebar:
   label: 03. ES|QL
   order: 3
@@ -299,7 +299,9 @@ FROM lab-logs
   BY service.name
 ```
 
-[Earlier experiment D](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_d.json) retained a sample for just one group, `auth`. On December 27 we replaced the relative time above with the fixed window from C and checked all 85 IDs. We compared `CASE` with `SUM`, per-aggregation `WHERE` and the original combination again. The totals, errors and warnings agreed for every service. They were 2, 0 and 0 for `auth`, 38, 37 and 1 for `cart`, and 45, 44 and 1 for `payment`.
+[Earlier experiment D](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_d.json) on 9.5.7 recorded the median server time (`took`) for ten calls per variant in each of two rounds. The medians were 193 / 121 ms for `CASE` with `SUM` and 111.5 / 84 ms for per-aggregation `WHERE`. Only the `auth` group was saved. Both variants counted 125,099 events, 7,589 errors and 15,078 warnings in that group. The timings alone cannot establish that all groups matched.
+
+On December 27 we replaced the relative time above with the fixed window from C and checked all 85 IDs. We compared `CASE` with `SUM`, per-aggregation `WHERE` and the original combination again. The totals, errors and warnings agreed for every service. They were 2, 0 and 0 for `auth`, 38, 37 and 1 for `cart`, and 45, 44 and 1 for `payment`.
 
 [Two single-node 9.6.0 trial runs](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation) used codes 500, 503 and 200 plus one document without a code. Without grouping, both expressions counted two codes at or above 500. Both gave zero when only 200 remained or only the document without a code remained. Filtering for 404 left no input. Then `SUM(CASE(...))` returned `null` and conditional `COUNT(*)` returned zero.
 
@@ -307,7 +309,9 @@ Show total rows and rows with a code on the alert. If a service disappears from 
 
 ### DISSECT versus GROK
 
-[Earlier experiment G](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_g.json) compared only counts of rows with a status and combined field access and parsing time. On December 27 we used four separate `payment` logs in the same window. For two messages, `DISSECT` and `GROK` both extracted the method, path, status, duration in milliseconds and user as `GET /p 200 31 uma` and `POST /cart 503 7 jin`.
+[Earlier experiment G](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_g.json) on 9.5.7 recorded eight calls per parser in each of two rounds. Median `took` was 1,764 / 1,714.5 ms for `DISSECT` and 1,891.5 / 2,141 ms for `GROK`. These times include field access. Each saved count was 12,536 rows with a non-null status. The counts cannot tell us whether the extracted values matched.
+
+On December 27 we used four separate `payment` logs in the same window. For two messages, `DISSECT` and `GROK` both extracted the method, path, status, duration in milliseconds and user as `GET /p 200 31 uma` and `POST /cart 503 7 jin`.
 
 When only the first status changed to `BAD`, `DISSECT` kept the string. Our `GROK` pattern required a numeric status, so all five fields were `null`. For the fourth message, outside both patterns, all five fields were `null` in both cases. Counts of rows with a status were three, two and three for `DISSECT`, `GROK` and `DISSECT` again. Check the formats and values you need before choosing.
 
