@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch cold and frozen tiers for long-term retention"
 description: "Choose a tier by access frequency and acceptable latency. Before using frozen storage, test uncached reads and check how far detection rules look back."
-translatedFrom: 143ec381e708e81fe0dca8c2254e879cd4d6d4a0
+translatedFrom: c01996f039aa62e98fa78968e8c41d95feabd9fc
 sidebar:
   label: 05. Old data
   order: 5
@@ -16,7 +16,7 @@ The previous comparison mixed local client round trips with ECH server times. Co
 :::note[Scope]
 - We compared tiers on Elasticsearch 9.5.5 and tested closed indices on 9.6.0. We rechecked retention on December 22, 2026, and transition requirements and subscription tiers on December 25.
 - [Searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) require Enterprise on both [self-managed clusters](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted (ECH)](https://www.elastic.co/subscriptions/cloud). Check your deployment’s subscription before moving data. These tier transitions do not apply to Serverless.
-- Measurements ran on a local single-node Elasticsearch 9.5.5 (1GB JVM heap, 1GB shared cache) with a trial license. The snapshot repository is an `fs` repository on the same disk. First-query latency on an S3 repository was measured separately on Elastic Cloud Hosted 9.5.5 (see "First query on an S3 repository" below). Experiment code and results are in [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention).
+- Measurements ran on a local single-node Elasticsearch 9.5.5 (1GB JVM heap, 1GB shared cache) with a trial license. The environment comes from the README, and the results do not include a version response. The snapshot repository is an `fs` repository on the same disk. First-query latency on an S3 repository was measured separately on Elastic Cloud Hosted 9.5.5 (see "First query on an S3 repository" below). Experiment code and results are in [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention).
 :::
 
 [Key takeaway](#key-takeaway)
@@ -121,7 +121,7 @@ Raw results are in [`results/latency.jsonl`](https://github.com/Munsik/engineeri
 
 ### First query on an S3 repository
 
-The ECH 9.5.5 run used one frozen node (4 GB RAM), two hot nodes in Seoul and the default S3 repository, `found-snapshots`. The table shows Elasticsearch `took` in milliseconds, run 1 / run 2. The partial index was remounted from the same snapshot before run 2. The records do not establish that the entire node cache was empty.
+The ECH 9.5.5 run used one frozen node (4 GB RAM), two hot nodes in Seoul and the default S3 repository, `found-snapshots`. The table shows Elasticsearch `took` in milliseconds, run 1 / run 2. According to the run code, the partial index was remounted from the same snapshot and the other two indices’ caches were cleared before run 2. No execution log was kept. The records do not establish that the entire node cache was empty.
 
 | Request | Regular first | Regular repeat | Fully mounted first | Fully mounted repeat | Partially mounted first | Partially mounted repeat |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -129,7 +129,7 @@ The ECH 9.5.5 run used one frozen node (4 GB RAM), two hot nodes in Seoul and th
 | `service.name` term count | 0 / 2 | 0.5 / 0 | 2 / 0 | 1 / 0 | 183 / 166 | 5 / 4.5 |
 | 100 ERROR documents sorted by time, fetched | 30 / 25 | 22 / 23 | 60 / 29 | 31.5 / 30 | 1,832 / 1,789 | 64.5 / 53 |
 
-Raw results are in [`results/latency_ech_s3.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl).
+A summary transcribed from the Kibana console output is in [`results/latency_ech_s3.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl). The full responses were not kept.
 
 - The first 100-document fetch on the partial mount took 1,832 / 1,789 ms on the server. The same requests took 1,886 / 1,854 ms through Kibana Console. The client path differs from the local test, so we cannot isolate the storage backend.
 - Cumulative ECH writes ended at 7 and 14, with 116,895,744 and 233,791,488 bytes written. Subtracting gives seven additional writes and 116,895,744 bytes in run 2. The record lacks a pre-run 1 counter.
@@ -207,7 +207,7 @@ POST _query
 }
 ```
 
-The full mount, `full-lab`, listed `data_cold,data_warm,data_hot`. If there were no cold nodes and Elasticsearch allocated the shard to a warm node, `_tier` would still match `data_cold`. To verify placement, check which node hosts the shard.
+The full mount, `full-lab`, listed `data_cold,data_warm,data_hot`. If there were no cold nodes and Elasticsearch allocated the shard to a warm node, `_tier` would still match `data_cold`, the first entry. We did not test this placement. To verify placement, check which node hosts the shard.
 
 [In two Elasticsearch 9.6.0 Trial runs](https://github.com/Munsik/engineering-notes/tree/bffb67a8d01fb3ef9878284f891d0e7e215d41bf/labs/editorial-103/tier-and-synonym), we indexed ledger entry `a` in a regular index. The shard stayed on the same node as we changed `_tier_preference` from `data_hot,data_cold` to `data_cold,data_hot` and back. An unfiltered search always found `a`. Filtering on `_tier` for `data_hot` returned no hits while cold came first. We did not mount a snapshot or run a detection rule in this test.
 
@@ -223,7 +223,7 @@ When a frozen node restarts or drops out, the partially mounted shards on it can
 | ES\|QL, no `filter` | `is_partial: true` |
 | ES\|QL, `filter` excluding `data_frozen` | `is_partial: false` |
 
-The last row of the [ECH record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl) omits the HTTP status and missing document count. A response can omit required shards when partial results are allowed. If an audit needs frozen data, keep it in scope. Use `allow_partial_search_results=false` for the [search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) and `allow_partial_results=false` for the [ES|QL API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query). Only the Query DSL test explicitly disallowed partial results. After recovery, rerun the same interval and compare the results with the list of required indices.
+The last row of the [ECH record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl) omits the HTTP status, the missing document count and the shard state the code queried. A response can omit required shards when partial results are allowed. If an audit needs frozen data, keep it in scope. Use `allow_partial_search_results=false` for the [search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) and `allow_partial_results=false` for the [ES|QL API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query). Only the Query DSL test explicitly disallowed partial results. After recovery, rerun the same interval and compare the results with the list of required indices.
 
 ### Detection rules
 
