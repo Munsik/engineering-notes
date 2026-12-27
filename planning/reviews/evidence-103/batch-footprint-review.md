@@ -102,3 +102,8 @@ Chrome 한영 320px·1280px에서 각각 표 11개의 마지막 열과 도식 �
 ## 2026-12-26 · 효과 주장과 출처 계보 재심
 
 - V04 data/03-storage-footprint.md · 2026-12-26 Elastic 원문 15개와 v9.6.0 소스 3개를 다시 받아(모두 200, 111회차 해시 기록이 있는 13개 동일, raw 소스 L85–86·L112·L58–60 확인) 정의·의무(logsdb 8.17 GA·9.0 새 스트림 기본, columnar 9.5·9.6 preview, 구독표 각주 15·Hosted 각주 13의 synthetic Enterprise, codec LZ4·ZSTD 병합 후 적용, _disk_usage 7.15 experimental)와 구현 동작(사전 512 KiB·0.9·0.2, 생성 버전 조건, 라이선스·템플릿 정렬 소스, 9.6.0 Trial·Basic 시험)을 효과 주장과 나눴다. 공급사 절감률 60%·65%·77%(75%)·28%는 각 출처와 비교 기준에 귀속되고, 8.17·8.15 문서에는 수치가 없으며 65%(2024-12)→8.19/9.1 블로그 약 16% 추가→77%(2026-04)가 모두 Elastic 자체 벤치마크임을 확인했다. 자체 절감률·지연·CPU는 9.6.0 2회차 합성 데이터 4종에 한정되고, trace.id 문장은 base·hicard 네 설정 17.4MB 측정 범위로 맞췄다. 2023–2026 동료 심사 연구 중 LogGrep(EuroSys'23, ES 7.8.0 기본 설정)과 μSlope(OSDI'24, ES 8.6.2)는 기본 설정 기준 비교라 분모 의존과 같은 방향이고, LogShrink(ICSE'24)·LogCloud(PVLDB'25)는 범위 밖이며, logsdb·synthetic·정렬을 독립 평가한 연구와 반대 결과는 찾지 못했다. 프리프린트는 근거로 쓰지 않았다. 문헌 탐색은 일반 웹 검색 기준이며 학술 데이터베이스를 직접 조회하지 않았다. [130회차](batch130-review.md)
+
+## 146회차 독립 반복
+
+- V05 data/03-storage-footprint.md [입력](../../../labs/data/storage-footprint/confirm146/inputs.py)과 [철회 조건](../../../labs/data/storage-footprint/confirm146/PLAN.md)을 먼저 확정했다. 시드 42로 Bulk 본문과 기대 건수, 집계 상위 값, 오류 문서의 trace.id 집합을 재생성했다. 두 버전에서 각각 20개 조합을 정순과 역순으로 한 번씩 실행했다. 5,000개씩 보낸 생성 1,600만 건의 모든 201과 실패 샤드 0, 병합 전후 문서 수와 병합 후 세그먼트 1개, 저장 바이트와 디스크 분석의 일치를 확인했다. [회차별 저장량](../../../labs/data/storage-footprint/confirm146/storage.tsv)과 [보관 기간 계산](../../../labs/data/storage-footprint/confirm146/retention.tsv)을 다시 계산했다. [실행별 차이와 철회 조건](batch146-review.md)을 함께 확인했다.
+- V11 data/03-storage-footprint.md 한영 표의 모수와 시간 범위, 버전과 구독 조건을 대조했다. 핵심 판단과 기존 독해 기록을 유지했다.

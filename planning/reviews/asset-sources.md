@@ -102,3 +102,12 @@ Git 이력에 남은 캡처 문서 세 개에서 현재 파일명 37개를 찾�
 | [search/synonyms-ui-rule-type.jpg](../../src/assets/search/synonyms-ui-rule-type.jpg) | [0ed8d31](https://github.com/Munsik/engineering-notes/blob/0ed8d314f874d05255aed37ee5125c9505de6725/src/assets/search/synonyms-ui-rule-type.jpg) | 동일 | search 05 [한](../../src/content/docs/search/05-synonyms.md) [영](../../src/content/docs/en/search/05-synonyms.md) |
 | [search/synonyms-ui-set.jpg](../../src/assets/search/synonyms-ui-set.jpg) | [0ed8d31](https://github.com/Munsik/engineering-notes/blob/0ed8d314f874d05255aed37ee5125c9505de6725/src/assets/search/synonyms-ui-set.jpg) | 동일 | search 05 [한](../../src/content/docs/search/05-synonyms.md) [영](../../src/content/docs/en/search/05-synonyms.md) |
 | [search/validate-query-synonym.jpg](../../src/assets/search/validate-query-synonym.jpg) | [0ed8d31](https://github.com/Munsik/engineering-notes/blob/0ed8d314f874d05255aed37ee5125c9505de6725/src/assets/search/validate-query-synonym.jpg) | 동일 | search 05 [한](../../src/content/docs/search/05-synonyms.md) [영](../../src/content/docs/en/search/05-synonyms.md) |
+
+## 2026년 12월 27일 사용 위치 재확인
+
+앞 표는 12월 20일의 기록이다. 103쌍을 다시 읽어 보니 현재는 33쌍에서 그림 68개를 언어별로 70번 사용한다. 한영의 파일 순서가 같고 모든 위치에 대체 텍스트가 있다. 기존 파일 70개는 모두 [저자가 게시 권한을 확인한 시점](https://github.com/Munsik/engineering-notes/tree/0c097da1835ce837bf35d067e357338d645ffa7f/src/assets)과 바이트가 같다. 최초 추가 뒤 변경된 네 파일도 확인 시점 이후에는 바뀌지 않았다.
+
+- 데이터 설계 01에서 `cat-segments-committed-searchable.jpg` 참조를 제거했다([한국어](https://github.com/Munsik/engineering-notes/commit/65d3e6ba80c3122a24d28c96c57c3ab337f7760d), [영어](https://github.com/Munsik/engineering-notes/commit/3effb3004dc0c4775c67cfceab1ff43b8c18a1a2)).
+- 데이터 설계 02에서 `index-stats-merges.jpg` 참조를 제거했다([한국어](https://github.com/Munsik/engineering-notes/commit/99b51ec8e137a666d4a7a189023df57c1d2e07fe), [영어](https://github.com/Munsik/engineering-notes/commit/b3b6183ccc341e311d0c57a04dea928aaf368f98)).
+
+두 파일과 종전 사용 이력은 보존했다. 그림이 있는 66개 페이지의 HTML과 Markdown에 그림·제품 화면·상표의 조건을 별도로 확인하라는 고지가 있다. 이번 대조로 외부 재사용 권한이 추가되지는 않는다.

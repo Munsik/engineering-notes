@@ -698,3 +698,5 @@ change/11-upgrade-95-96.md	C12	E	batch144-review.md · 기존 경로를 보존�
 data/06-mappings-and-fields.md	C13	E	batch144-review.md · 새 9.5.5 환경과 12,000개 항목 상태, 마지막 ID와 무시된 키, 매퍼별 구성 및 9.6.0 두 노드의 실측을 보관했다. 이전 집계는 분리했다.
 security/assurance/01-enforcement-proof.md	C25,C26,C29,C33,C39,C40,C41	E	batch145-review.md · 거절 뒤 저장된 주문의 후속 처리 중지와 정정, 승인 한도 재검산, 한영 설명과 표·예측·결과 링크 대조. 영문 중간 서술 오류와 한국어 제한 단답 불일치도 보존.
 security/assurance/02-log-receipts.md	C25,C26,C29,C33,C39,C40,C41	E	batch145-review.md · 접수·저장·시각과 당시 조회 기록을 분리했다. 추가 실습의 D·G·F를 도식에 대응시켰다. 한국어 제한 단답 불일치와 한영 설명형 결과를 함께 기록.
+data/03-storage-footprint.md	C13	E	batch146-review.md · 기능용 8개, 저장량용 4개 환경을 분리했다. 개별 생성 응답과 원문·정렬, 요청별 지연을 보관했고 누락된 Hosted 원본은 판정에서 제외했다.
+data/07-time-series.md	C13	E	batch146-review.md · 네 9.5.5 노드의 사양·등급·워터마크와 원본 응답을 보관했다. 과거 단일 측정과 이번 결과를 구별했다.
