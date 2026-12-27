@@ -10,7 +10,7 @@ sidebar:
   order: 1
 ---
 
-인사팀에서 부서를 옮긴 직원이 이전 팀의 로그를 계속 읽을 수 있는지 묻습니다. Kibana에서 예전 dashboard가 사라졌습니다. 같은 계정으로 index를 직접 조회하면 어떻게 될까요?
+인사팀 직원이 결제팀으로 옮긴 뒤 Kibana에서 예전 대시보드가 사라졌습니다. 이 직원이 같은 계정으로 인사팀 로그를 직접 검색하면 어떻게 될까요?
 
 :::note[기준]
 2026년 12월 28일에 공식 문서와 기존 시험 기록을 대조했습니다. 자체 구축과 Elastic Cloud Hosted(ECH)의 Stack 9.6 기준입니다. [역할 관리](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/kibana-role-management)와 [Kibana 공간](https://www.elastic.co/docs/deploy-manage/manage-spaces)은 정식 기능입니다. [자체 구축](https://www.elastic.co/subscriptions)은 Basic부터, [ECH](https://www.elastic.co/subscriptions/cloud)는 Standard부터 두 기능을 쓸 수 있습니다. 아래 SAML 연동과 문서·필드 수준 보안은 두 구독표 모두 Platinum과 Enterprise에 표시됩니다.
@@ -26,9 +26,9 @@ sidebar:
 
 ```mermaid
 flowchart TB
-  U["사용자, API key"] --> R["role"]
-  R --> C["cluster 권한<br/>monitor, manage_ilm, monitor_inference ..."]
-  R --> I["index 권한<br/>index pattern별 read, write ...<br/>+ DLS, FLS"]
+  U["사용자"] --> R["부여된 모든 역할"]
+  R --> C["클러스터 권한<br/>monitor, manage_ilm, monitor_inference ..."]
+  R --> I["인덱스 권한<br/>패턴별 읽기와 쓰기<br/>읽기 전용 계정의 DLS와 FLS"]
   R --> K["Kibana 권한<br/>space별 feature: Discover, Dashboards, Alerting ..."]
   I --> D[("데이터")]
   K --> S[("saved object<br/>dashboard, rule, data view")]
@@ -48,13 +48,13 @@ flowchart TB
 
 부서 4곳에 같은 업무 3가지가 있으면 조합마다 역할을 하나씩 만들 때 12개가 필요합니다. 업무와 데이터 범위를 독립적으로 부여할 수 있다면 업무 역할 3개와 데이터 역할 4개로 나눌 수 있습니다. 예를 들어 `job-analyst`는 필요한 공간의 Discover만, `data-payment-logs-read`는 결제 로그 읽기만 허용합니다. 같은 업무로 부서를 옮길 때는 공간의 범위도 새 부서에 맞는지 확인하세요.
 
-[기본 역할](https://www.elastic.co/docs/reference/elasticsearch/roles)인 `viewer`와 `editor`는 이름이 점으로 시작하지 않는 인덱스에 읽기 권한도 줍니다. `kibana_admin`은 모든 공간에 걸쳐 Kibana 기능을 허용합니다. 필요한 범위보다 넓다면 사용자 지정 역할로 바꾸세요.
+[기본 역할](https://www.elastic.co/docs/reference/elasticsearch/roles)인 `viewer`와 `editor`는 이름이 점으로 시작하지 않는 로컬 인덱스에 읽기 권한도 줍니다. `kibana_admin`은 모든 공간에 걸쳐 Kibana 기능을 허용합니다. 필요한 범위보다 넓다면 사용자 지정 역할로 바꾸세요.
 
 ### 통합 인증 그룹에 역할 부여하기
 
-다음은 [역할 매핑](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/mapping-users-groups-to-roles)의 예입니다. `all` 아래의 인증 영역과 그룹이 모두 일치하면 미리 만든 두 역할을 부여합니다. [역할 매핑 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-put-role-mapping)에서는 고정 목록 `roles`와 역할 이름을 계산하는 `role_templates` 중 하나만 선택합니다. 인사 이동 후에는 새로 인증한 사용자의 그룹과 실제 역할을 대조하세요.
+먼저 SAML 인증 영역에 인증 제공자의 그룹 정보가 전달되는지 확인하세요. 다음은 [역할 매핑](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/mapping-users-groups-to-roles)의 예입니다. `all` 아래의 인증 영역과 그룹이 모두 일치하면 미리 만든 두 역할을 부여합니다. [역할 매핑 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-put-role-mapping)에서는 고정 목록 `roles`와 역할 이름을 계산하는 `role_templates` 중 하나만 선택합니다. 인사 이동 후에는 새로 인증한 사용자의 그룹과 실제 역할을 대조하세요.
 
-```json
+```text
 PUT _security/role_mapping/payment-analysts
 {
   "enabled": true,
@@ -72,13 +72,13 @@ PUT _security/role_mapping/payment-analysts
 
 ## 여러 역할의 권한이 합쳐지는 방식
 
-[같은 인덱스의 읽기 권한](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)을 합칠 때 문서 수준 보안(DLS)의 조건은 OR로 연결하고, 필드 수준 보안(FLS)은 허용 필드의 합집합을 사용합니다. 역할마다 정해 둔 부서와 필드의 짝은 유지되지 않습니다. 한 역할이 허용한 필드가 다른 역할로 읽는 문서에도 보일 수 있습니다. 부서별로 가릴 필드가 다르면 인덱스를 나눌 수 있는지 검토하세요.
+[같은 인덱스의 읽기 권한](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)을 합칠 때 문서 수준 보안(DLS)의 조건은 OR로 연결하고, 필드 수준 보안(FLS)은 허용 필드의 합집합을 사용합니다. 역할마다 정해 둔 부서와 필드의 짝은 유지되지 않습니다. 한 역할이 허용한 필드가 다른 역할로 읽는 문서에도 보일 수 있습니다. DLS와 FLS는 읽기 전용 계정에 사용하세요. 부서별로 가릴 필드가 다르면 인덱스를 나눌 수 있는지, 두 인덱스를 모두 읽을 수 있는 역할이 남는지도 검토하세요.
 
 ## 권한 확인
 
 [호출자의 권한 검사](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-has-privileges)로 인덱스 읽기 권한과 지정한 공간의 기능 권한을 따로 확인하세요. 아래 예시는 결제·인사 로그와 결제 공간의 Discover 권한을 묻습니다. 여기서 `payment`는 공간 ID입니다. 표시 이름이 바뀌어도 이 값은 그대로입니다. 요청의 애플리케이션과 기능 권한 이름은 대상 배포에서 확인하세요. 어떤 문서와 필드가 보이는지는 검색 결과와 대조해야 합니다.
 
-```json
+```text
 GET _security/user/_privileges
 
 POST _security/user/_has_privileges
@@ -126,7 +126,7 @@ POST _security/user/_has_privileges
 
 **예전 대시보드가 사라져도 이전 팀의 로그를 읽을 수 있습니다. 화면만 보고 이관을 끝내지 마세요.**
 
-이동 후의 모든 역할을 적용한 시험 계정으로 두 팀에서 존재를 확인한 문서를 한 건씩 대조하세요. 새 팀의 업무에 필요한 문서와 필드는 보이고 이전 팀의 문서는 보이지 않아야 합니다. 이전 팀 문서가 보이거나 새 팀의 문서나 필드가 빠지면 이관을 보류하고 역할과 매핑을 점검하세요. 검색 결과가 불완전할 때도 확인을 마칠 때까지 기다리세요.
+티켓 실험에서는 읽기 역할 하나를 더 주자 네 건 모두에서 연락처가 보였습니다. 시험 계정에 이동 후의 모든 역할을 부여하고, 팀별로 한 건씩 준비한 검증용 문서를 대조하세요. 새 팀의 업무에 필요한 문서와 필드는 보이고 이전 팀의 문서는 보이지 않아야 합니다. 이전 팀 문서가 보이거나 새 팀의 문서나 필드가 빠지면 이관을 보류하고 역할과 매핑을 점검하세요. 검색 결과가 불완전할 때도 확인을 마칠 때까지 기다리세요.
 
 </aside>
 

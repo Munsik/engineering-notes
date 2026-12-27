@@ -10,7 +10,7 @@ sidebar:
   order: 4
 ---
 
-담당자가 팀을 옮깁니다. 오늘 그 사람의 API 키를 폐기하면 어떤 수집 작업과 예약 룰이 멈출까요? 키마다 실행 주체와 마지막 사용처를 확인하고, 대체 키로 같은 일을 수행할 수 있는지 시험해야 합니다.
+담당자가 팀을 옮깁니다. 오늘 그 사람의 API 키를 폐기하면 어떤 수집 작업과 예약 규칙이 멈출까요? 키마다 실행 주체와 마지막 사용처를 확인하고, 대체 키로 같은 일을 수행할 수 있는지 시험해야 합니다.
 
 :::note[기준]
 2026년 12월 28일에 공식 문서와 기존 시험 기록을 대조했습니다. 자체 구축 Stack 9.6과 Elastic Cloud Hosted(ECH)의 Elasticsearch API 키를 다룹니다. API 키 관리는 [자체 구축](https://www.elastic.co/subscriptions)에서 Basic부터, [ECH](https://www.elastic.co/subscriptions/cloud)에서 Standard부터 제공합니다. 두 구독표 모두 Elastic Workflows를 Enterprise 항목으로 표시합니다. [로컬 9.6.0 Trial의 모의 작업](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review)은 Elasticsearch 클라이언트로 두 번 실행했습니다. 실제 스케줄러와 Cloud 관리용 키는 시험 범위에 포함되지 않습니다.
@@ -25,10 +25,10 @@ sidebar:
 | 경로 | 기준이 되는 권한 | 교체 뒤 확인할 기록 |
 | --- | --- | --- |
 | 개인 또는 서비스용 [Elasticsearch 키](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key) | 역할을 명시하면 발급·갱신 시점의 소유자 권한과 지정한 권한의 교집합 | 실제 사용한 키 ID, 요청 결과와 작업 완료 기록 |
-| [Kibana Classic 알림 규칙](https://www.elastic.co/docs/explore-analyze/alerting/alerts/alerting-setup) | 규칙을 만들거나 수정할 때 반영한 사용자의 권한 | 변경 후 규칙의 실행 결과와 오류 |
+| [Kibana Classic 알림 규칙](https://www.elastic.co/docs/explore-analyze/alerting/alerts/alerting-setup) | 화면에서 규칙을 만들거나 수정한 시점의 사용자 권한 | 변경 후 규칙의 실행 결과와 오류 |
 | [워크플로](https://www.elastic.co/docs/explore-analyze/workflows/authorization) | 기본적으로 수동 실행은 실행자, 예약 실행은 마지막 저장자, 규칙이 시작하면 그 규칙의 마지막 저장자 | 시작 방식, 실행 계정, 예약 시각과 결과 |
 
-직접 발급한 REST 키는 [업데이트 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-update-api-key)로 메타데이터만 수정해도 소유자 권한을 다시 반영합니다. 반면 Classic 규칙은 껐다 켰을 때 연결된 키가 남아 있으면 재사용합니다. 서비스 계정을 지정하지 않은 워크플로는 다시 저장하거나 껐다 켜면 이후 실행에 쓸 키를 갱신합니다. 수동 실행에는 실행자 권한을 씁니다.
+직접 발급한 REST 키는 [업데이트 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-update-api-key)로 메타데이터만 수정해도 소유자 권한을 다시 반영합니다. 반면 Classic 규칙은 껐다 켰을 때 연결된 키가 남아 있으면 재사용합니다. 서비스 계정을 지정하지 않은 워크플로는 다시 저장하거나 껐다 켜면 이후 실행에 쓸 키를 갱신합니다. 이 경우 수동 실행에는 실행자 권한을 씁니다.
 
 Stack 9.6의 [사용자 관리 서비스 계정](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/manage-service-accounts-in-kibana)은 정식 기능입니다. Elasticsearch API로만 만든 계정은 Kibana 작업에 할당할 수 없습니다. Kibana에서 만든 계정을 워크플로의 `settings.run_as`에 지정하면 해당 계정의 권한을 사용합니다. 계정이 없거나 권한이 부족하면 실행이 실패합니다. 일반 사용자로 만든 서비스 전용 계정과 구분하세요.
 
@@ -68,9 +68,9 @@ Stack 9.6의 [사용자 관리 서비스 계정](https://www.elastic.co/docs/dep
 
 ## 키 이름과 메타데이터
 
-아래 예시는 조회 전용 배치 작업의 키 설정입니다. 대장에는 키 값 대신 ID, 담당 팀, 용도, 만료 시각과 변경 번호를 남기세요. 예전 실험 화면은 만료 상태를 보여 줍니다. 어떤 작업이 마지막으로 사용했는지는 화면만으로 알 수 없습니다.
+아래 예시는 조회 전용 배치 작업의 키 설정입니다. 대장에는 키 값 대신 ID, 담당 팀, 용도, 만료 시각과 변경 번호를 남기세요. 어떤 작업이 이 키를 마지막으로 사용했는지 확인하려면 키 ID를 실행 이력과 대조하세요.
 
-```json
+```text
 POST _security/api_key
 {
   "name": "svc-report-batch-2026q4",
@@ -105,9 +105,9 @@ POST _security/api_key
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**정기 교체라면 새 키로 수동 조회가 성공해도 이전 키를 바로 무효화하지 마세요.**
+**정기 교체 때는 모든 예약 작업이 새 키로 끝날 때까지 이전 키를 유지하세요.**
 
-각 예약 작업이 새 키로 한 주기를 마치고 기대한 결과를 냈는지 먼저 확인하세요. 그다음 이전 키를 무효화하세요. 안전한 읽기 요청에서 이전 키가 여전히 통하거나 새 키가 거절되면 인계를 보류합니다. 유출이 의심되면 예약 실행을 기다리지 말고 먼저 차단하세요.
+새 키로 수동 조회에 성공했지만 모의 작업은 여전히 이전 키를 썼고, 그 키를 무효화하자 401을 받았습니다. 각 작업의 실행 이력에서 키 ID를 확인하고 한 주기 동안 기대한 결과가 나왔는지 대조하세요. 그다음 이전 키를 무효화하세요. 안전한 읽기 요청에서 이전 키로 여전히 접근할 수 있거나 새 키가 거절되면 인계를 보류합니다. 유출이 의심되면 예약 실행을 기다리지 말고 먼저 차단하세요.
 
 </aside>
 
