@@ -1,0 +1,506 @@
+[
+ {
+  "job_id": "lab-loop-control",
+  "message": "Job created",
+  "level": "info",
+  "timestamp": 1798339469614,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Job created",
+  "level": "info",
+  "timestamp": 1798339469744,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Job created",
+  "level": "info",
+  "timestamp": 1798339469816,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Job created",
+  "level": "info",
+  "timestamp": 1798339469951,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-control",
+  "message": "Opening job on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339470148,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-control",
+  "message": "Loading model snapshot [N/A], job latest_record_timestamp [N/A]",
+  "level": "info",
+  "timestamp": 1798339470365,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Opening job on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339470838,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Loading model snapshot [N/A], job latest_record_timestamp [N/A]",
+  "level": "info",
+  "timestamp": 1798339470849,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Opening job on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339471154,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Loading model snapshot [N/A], job latest_record_timestamp [N/A]",
+  "level": "info",
+  "timestamp": 1798339471186,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Opening job on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339471393,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Loading model snapshot [N/A], job latest_record_timestamp [N/A]",
+  "level": "info",
+  "timestamp": 1798339471424,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-control",
+  "message": "Starting datafeed [datafeed-lab-loop-control]] on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339471585,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-control",
+  "message": "Datafeed started (from: 2026-12-13T01:10:00.000Z to: 2026-12-26T01:10:00.000Z) with frequency [450000ms]",
+  "level": "info",
+  "timestamp": 1798339471653,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Starting datafeed [datafeed-lab-loop-latency]] on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339471729,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Datafeed started (from: 2026-12-13T01:10:00.000Z to: 2026-12-26T01:10:00.000Z) with frequency [450000ms]",
+  "level": "info",
+  "timestamp": 1798339471822,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Starting datafeed [datafeed-lab-loop-latency-rule]] on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339471965,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Datafeed started (from: 2026-12-13T01:10:00.000Z to: 2026-12-26T01:10:00.000Z) with frequency [450000ms]",
+  "level": "info",
+  "timestamp": 1798339472121,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Starting datafeed [datafeed-lab-loop-scope-only]] on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339472173,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Datafeed started (from: 2026-12-13T01:10:00.000Z to: 2026-12-26T01:10:00.000Z) with frequency [450000ms]",
+  "level": "info",
+  "timestamp": 1798339472216,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Datafeed lookback completed",
+  "level": "info",
+  "timestamp": 1798339501859,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Datafeed stopped",
+  "level": "info",
+  "timestamp": 1798339501859,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Job is closing",
+  "level": "info",
+  "timestamp": 1798339501894,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Datafeed lookback completed",
+  "level": "info",
+  "timestamp": 1798339503611,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Datafeed stopped",
+  "level": "info",
+  "timestamp": 1798339503612,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Job is closing",
+  "level": "info",
+  "timestamp": 1798339503641,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-control",
+  "message": "Datafeed lookback completed",
+  "level": "info",
+  "timestamp": 1798339504191,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-control",
+  "message": "Datafeed stopped",
+  "level": "info",
+  "timestamp": 1798339504191,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-control",
+  "message": "Job is closing",
+  "level": "info",
+  "timestamp": 1798339504296,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Datafeed lookback completed",
+  "level": "info",
+  "timestamp": 1798339504528,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Datafeed stopped",
+  "level": "info",
+  "timestamp": 1798339504528,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Job is closing",
+  "level": "info",
+  "timestamp": 1798339504566,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-control",
+  "message": "Opening job on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339517509,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-control",
+  "message": "Loading model snapshot [1798339504] with latest_record_timestamp [2026-12-26T01:05:00.000Z], job latest_record_timestamp [2026-12-26T01:05:00.000Z]",
+  "level": "info",
+  "timestamp": 1798339517526,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Opening job on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339517887,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Loading model snapshot [1798339503] with latest_record_timestamp [2026-12-26T01:05:00.000Z], job latest_record_timestamp [2026-12-26T01:05:00.000Z]",
+  "level": "info",
+  "timestamp": 1798339517896,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Opening job on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339518249,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Loading model snapshot [1798339501] with latest_record_timestamp [2026-12-26T01:05:00.000Z], job latest_record_timestamp [2026-12-26T01:05:00.000Z]",
+  "level": "info",
+  "timestamp": 1798339518259,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Opening job on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339518595,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Loading model snapshot [1798339504] with latest_record_timestamp [2026-12-26T01:05:00.000Z], job latest_record_timestamp [2026-12-26T01:05:00.000Z]",
+  "level": "info",
+  "timestamp": 1798339518607,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Filter [lab-loop-planned-hosts] has been modified; added items: ['h07'], removed items: ['h99']",
+  "level": "info",
+  "timestamp": 1798339519263,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Job updated: [detectors]",
+  "level": "info",
+  "timestamp": 1798339519267,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Job updated: [detectors]",
+  "level": "info",
+  "timestamp": 1798339519269,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-control",
+  "message": "Starting datafeed [datafeed-lab-loop-control]] on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339524032,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-control",
+  "message": "Datafeed started (from: 2026-12-26T01:05:00.001Z to: 2026-12-27T01:10:00.000Z) with frequency [450000ms]",
+  "level": "info",
+  "timestamp": 1798339524064,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Starting datafeed [datafeed-lab-loop-latency]] on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339524101,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Datafeed started (from: 2026-12-26T01:05:00.001Z to: 2026-12-27T01:10:00.000Z) with frequency [450000ms]",
+  "level": "info",
+  "timestamp": 1798339524139,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Starting datafeed [datafeed-lab-loop-latency-rule]] on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339524166,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Datafeed started (from: 2026-12-26T01:05:00.001Z to: 2026-12-27T01:10:00.000Z) with frequency [450000ms]",
+  "level": "info",
+  "timestamp": 1798339524201,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Starting datafeed [datafeed-lab-loop-scope-only]] on node [63f8b89f2f4b]",
+  "level": "info",
+  "timestamp": 1798339524239,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Datafeed started (from: 2026-12-26T01:05:00.001Z to: 2026-12-27T01:10:00.000Z) with frequency [450000ms]",
+  "level": "info",
+  "timestamp": 1798339524280,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Datafeed stopped",
+  "level": "info",
+  "timestamp": 1798339525967,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Datafeed lookback completed",
+  "level": "info",
+  "timestamp": 1798339525967,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "message": "Job is closing",
+  "level": "info",
+  "timestamp": 1798339526031,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-control",
+  "message": "Datafeed lookback completed",
+  "level": "info",
+  "timestamp": 1798339526090,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-control",
+  "message": "Datafeed stopped",
+  "level": "info",
+  "timestamp": 1798339526092,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-control",
+  "message": "Job is closing",
+  "level": "info",
+  "timestamp": 1798339526149,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Datafeed lookback completed",
+  "level": "info",
+  "timestamp": 1798339526407,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Datafeed stopped",
+  "level": "info",
+  "timestamp": 1798339526407,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "message": "Job is closing",
+  "level": "info",
+  "timestamp": 1798339526460,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Datafeed lookback completed",
+  "level": "info",
+  "timestamp": 1798339526489,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Datafeed stopped",
+  "level": "info",
+  "timestamp": 1798339526489,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "message": "Job is closing",
+  "level": "info",
+  "timestamp": 1798339526562,
+  "node_name": "63f8b89f2f4b",
+  "job_type": "anomaly_detector"
+ }
+]

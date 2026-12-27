@@ -1,0 +1,49 @@
+{
+ "query": "FROM .ml-anomalies-*\n| WHERE job_id == \"lab-loop-latency\" AND result_type == \"record\"\n    AND record_score >= 50 AND timestamp > TO_DATETIME(\"2026-12-27T01:10:00Z\") - 24 hours\n| RENAME partition_field_value AS host.name\n| LOOKUP JOIN lab-asset-criticality ON host.name\n| STATS max_score = MAX(record_score), buckets = COUNT_DISTINCT(timestamp)\n    BY host.name, criticality, owner_team\n| SORT max_score DESC",
+ "response": {
+  "took": 27,
+  "is_partial": false,
+  "completion_time_in_millis": 1798339539517,
+  "documents_found": 4,
+  "values_loaded": 12,
+  "rows_emitted": 21,
+  "bytes_read": 0,
+  "read_nanos": 0,
+  "read_cpu_nanos": 0,
+  "cpu_nanos": 8487666,
+  "driver_nanos": 9715460,
+  "start_time_in_millis": 1798339539490,
+  "expiration_time_in_millis": 1798771539473,
+  "columns": [
+   {
+    "name": "max_score",
+    "type": "double"
+   },
+   {
+    "name": "buckets",
+    "type": "long"
+   },
+   {
+    "name": "host.name",
+    "type": "keyword"
+   },
+   {
+    "name": "criticality",
+    "type": "keyword"
+   },
+   {
+    "name": "owner_team",
+    "type": "keyword"
+   }
+  ],
+  "values": [
+   [
+    99.2702786271948,
+    4,
+    "h12",
+    "high",
+    "payments"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,1430 @@
+[
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 0.008974387,
+  "timestamp": 1798021800000,
+  "partition_field_value": "h07",
+  "typical": [
+   51.930728972748966
+  ],
+  "actual": [
+   58.13333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 0.008987859,
+  "timestamp": 1798021800000,
+  "partition_field_value": "h07",
+  "typical": [
+   51.930728972748966
+  ],
+  "actual": [
+   58.13333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 0.008987859,
+  "timestamp": 1798021800000,
+  "partition_field_value": "h07",
+  "typical": [
+   51.930728972748966
+  ],
+  "actual": [
+   58.13333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 0.008987859,
+  "timestamp": 1798021800000,
+  "partition_field_value": "h07",
+  "typical": [
+   51.930728972748966
+  ],
+  "actual": [
+   58.13333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 0.01016939,
+  "timestamp": 1798029900000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.387190011408144
+  ],
+  "actual": [
+   60.16666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 0.01016939,
+  "timestamp": 1798029900000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.387190011408144
+  ],
+  "actual": [
+   60.16666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 0.01016939,
+  "timestamp": 1798029900000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.387190011408144
+  ],
+  "actual": [
+   60.16666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 0.01016939,
+  "timestamp": 1798029900000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.387190011408144
+  ],
+  "actual": [
+   60.16666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 0.07018302,
+  "timestamp": 1798055100000,
+  "partition_field_value": "h12",
+  "typical": [
+   49.720008399612496
+  ],
+  "actual": [
+   56.0
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 0.07018302,
+  "timestamp": 1798055100000,
+  "partition_field_value": "h12",
+  "typical": [
+   49.720008399612496
+  ],
+  "actual": [
+   56.0
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 0.07018302,
+  "timestamp": 1798055100000,
+  "partition_field_value": "h12",
+  "typical": [
+   49.720008399612496
+  ],
+  "actual": [
+   56.0
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 0.07018302,
+  "timestamp": 1798055100000,
+  "partition_field_value": "h12",
+  "typical": [
+   49.720008399612496
+  ],
+  "actual": [
+   56.0
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 99.87421776512022,
+  "timestamp": 1798131600000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.09147729269377
+  ],
+  "actual": [
+   171.9
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 99.87421776512022,
+  "timestamp": 1798131600000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.09147729269377
+  ],
+  "actual": [
+   171.9
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 99.87421776512022,
+  "timestamp": 1798131600000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.09147729269377
+  ],
+  "actual": [
+   171.9
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 99.87421776512022,
+  "timestamp": 1798131600000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.09147729269377
+  ],
+  "actual": [
+   171.9
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 99.01432214551085,
+  "timestamp": 1798132500000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.54396687045662
+  ],
+  "actual": [
+   181.66666666666669
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 99.01432214551085,
+  "timestamp": 1798132500000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.54396687045662
+  ],
+  "actual": [
+   181.66666666666669
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 99.01432214551085,
+  "timestamp": 1798132500000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.54396687045662
+  ],
+  "actual": [
+   181.66666666666669
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 99.01432214551085,
+  "timestamp": 1798132500000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.54396687045662
+  ],
+  "actual": [
+   181.66666666666669
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 16.84638,
+  "timestamp": 1798133400000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.69684590248492
+  ],
+  "actual": [
+   43.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 16.84638,
+  "timestamp": 1798133400000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.69684590248492
+  ],
+  "actual": [
+   43.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 16.84638,
+  "timestamp": 1798133400000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.69684590248492
+  ],
+  "actual": [
+   43.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 16.84638,
+  "timestamp": 1798133400000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.69684590248492
+  ],
+  "actual": [
+   43.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 9.563765348454757,
+  "timestamp": 1798134300000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.85837865240367
+  ],
+  "actual": [
+   44.03333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 9.563765348454757,
+  "timestamp": 1798134300000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.85837865240367
+  ],
+  "actual": [
+   44.03333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 9.563765348454757,
+  "timestamp": 1798134300000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.85837865240367
+  ],
+  "actual": [
+   44.03333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 9.563765348454757,
+  "timestamp": 1798134300000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.85837865240367
+  ],
+  "actual": [
+   44.03333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 4.693043179060892,
+  "timestamp": 1798135200000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.993452294399454
+  ],
+  "actual": [
+   42.46666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 4.693043179060892,
+  "timestamp": 1798135200000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.993452294399454
+  ],
+  "actual": [
+   42.46666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 4.693043179060892,
+  "timestamp": 1798135200000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.993452294399454
+  ],
+  "actual": [
+   42.46666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 4.693043179060892,
+  "timestamp": 1798135200000,
+  "partition_field_value": "h07",
+  "typical": [
+   44.993452294399454
+  ],
+  "actual": [
+   42.46666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 0.8094902124542385,
+  "timestamp": 1798136100000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.10880396808628
+  ],
+  "actual": [
+   43.13333333333333
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 0.8094902124542385,
+  "timestamp": 1798136100000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.10880396808628
+  ],
+  "actual": [
+   43.13333333333333
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 0.8094902124542385,
+  "timestamp": 1798136100000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.10880396808628
+  ],
+  "actual": [
+   43.13333333333333
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 0.8094902124542385,
+  "timestamp": 1798136100000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.10880396808628
+  ],
+  "actual": [
+   43.13333333333333
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 0.16025043054878355,
+  "timestamp": 1798137000000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.18983753602983
+  ],
+  "actual": [
+   43.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 0.16025043054878355,
+  "timestamp": 1798137000000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.18983753602983
+  ],
+  "actual": [
+   43.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 0.16025043054878355,
+  "timestamp": 1798137000000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.18983753602983
+  ],
+  "actual": [
+   43.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 0.16025043054878355,
+  "timestamp": 1798137000000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.18983753602983
+  ],
+  "actual": [
+   43.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 0.02754408578123915,
+  "timestamp": 1798137900000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.19532998166965
+  ],
+  "actual": [
+   42.366666666666674
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 0.02754408578123915,
+  "timestamp": 1798137900000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.19532998166965
+  ],
+  "actual": [
+   42.366666666666674
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 0.02754408578123915,
+  "timestamp": 1798137900000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.19532998166965
+  ],
+  "actual": [
+   42.366666666666674
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 0.02754408578123915,
+  "timestamp": 1798137900000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.19532998166965
+  ],
+  "actual": [
+   42.366666666666674
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 0.01876928004076727,
+  "timestamp": 1798138800000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.15708421504794
+  ],
+  "actual": [
+   45.1
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 0.01876928004076727,
+  "timestamp": 1798138800000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.15708421504794
+  ],
+  "actual": [
+   45.1
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 0.01876928004076727,
+  "timestamp": 1798138800000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.15708421504794
+  ],
+  "actual": [
+   45.1
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 0.01876928004076727,
+  "timestamp": 1798138800000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.15708421504794
+  ],
+  "actual": [
+   45.1
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 0.003125841955434104,
+  "timestamp": 1798139700000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.043099950337215
+  ],
+  "actual": [
+   42.43333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 0.003125841955434104,
+  "timestamp": 1798139700000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.043099950337215
+  ],
+  "actual": [
+   42.43333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 0.003125841955434104,
+  "timestamp": 1798139700000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.043099950337215
+  ],
+  "actual": [
+   42.43333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 0.003125841955434104,
+  "timestamp": 1798139700000,
+  "partition_field_value": "h07",
+  "typical": [
+   45.043099950337215
+  ],
+  "actual": [
+   42.43333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 51.17121,
+  "timestamp": 1798218000000,
+  "partition_field_value": "h07",
+  "typical": [
+   46.88840176288477
+  ],
+  "actual": [
+   173.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 51.17121,
+  "timestamp": 1798218000000,
+  "partition_field_value": "h07",
+  "typical": [
+   46.88840176288477
+  ],
+  "actual": [
+   173.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 51.17121,
+  "timestamp": 1798218000000,
+  "partition_field_value": "h07",
+  "typical": [
+   46.88840176288477
+  ],
+  "actual": [
+   173.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 51.17121,
+  "timestamp": 1798218000000,
+  "partition_field_value": "h07",
+  "typical": [
+   46.88840176288477
+  ],
+  "actual": [
+   173.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 41.82664,
+  "timestamp": 1798218900000,
+  "partition_field_value": "h07",
+  "typical": [
+   48.138347258917726
+  ],
+  "actual": [
+   168.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 41.82664,
+  "timestamp": 1798218900000,
+  "partition_field_value": "h07",
+  "typical": [
+   48.138347258917726
+  ],
+  "actual": [
+   168.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 41.82664,
+  "timestamp": 1798218900000,
+  "partition_field_value": "h07",
+  "typical": [
+   48.138347258917726
+  ],
+  "actual": [
+   168.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 41.82664,
+  "timestamp": 1798218900000,
+  "partition_field_value": "h07",
+  "typical": [
+   48.138347258917726
+  ],
+  "actual": [
+   168.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 0.05650010959991941,
+  "timestamp": 1798219800000,
+  "partition_field_value": "h07",
+  "typical": [
+   48.8233943380783
+  ],
+  "actual": [
+   44.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 0.05650010959991941,
+  "timestamp": 1798219800000,
+  "partition_field_value": "h07",
+  "typical": [
+   48.8233943380783
+  ],
+  "actual": [
+   44.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 0.05650010959991941,
+  "timestamp": 1798219800000,
+  "partition_field_value": "h07",
+  "typical": [
+   48.8233943380783
+  ],
+  "actual": [
+   44.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 0.05650010959991941,
+  "timestamp": 1798219800000,
+  "partition_field_value": "h07",
+  "typical": [
+   48.8233943380783
+  ],
+  "actual": [
+   44.96666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 0.022709183939850427,
+  "timestamp": 1798220700000,
+  "partition_field_value": "h07",
+  "typical": [
+   48.90083824189752
+  ],
+  "actual": [
+   43.766666666666666
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 0.022709183939850427,
+  "timestamp": 1798220700000,
+  "partition_field_value": "h07",
+  "typical": [
+   48.90083824189752
+  ],
+  "actual": [
+   43.766666666666666
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 0.022709183939850427,
+  "timestamp": 1798220700000,
+  "partition_field_value": "h07",
+  "typical": [
+   48.90083824189752
+  ],
+  "actual": [
+   43.766666666666666
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 0.022709183939850427,
+  "timestamp": 1798220700000,
+  "partition_field_value": "h07",
+  "typical": [
+   48.90083824189752
+  ],
+  "actual": [
+   43.766666666666666
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 30.707216989256906,
+  "timestamp": 1798304400000,
+  "partition_field_value": "h07",
+  "typical": [
+   48.548271633662694
+  ],
+  "actual": [
+   180.36666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 25.995364423958428,
+  "timestamp": 1798305300000,
+  "partition_field_value": "h07",
+  "typical": [
+   49.18243322201329
+  ],
+  "actual": [
+   180.16666666666669
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 0.006442750587049844,
+  "timestamp": 1798306200000,
+  "partition_field_value": "h07",
+  "typical": [
+   49.273305620063994
+  ],
+  "actual": [
+   46.03333333333333
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 99.2702786271948,
+  "timestamp": 1798312500000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.079697576358285
+  ],
+  "actual": [
+   179.43333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 99.27032784515144,
+  "timestamp": 1798312500000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.079697576358285
+  ],
+  "actual": [
+   179.43333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 99.2702786271948,
+  "timestamp": 1798312500000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.079697576358285
+  ],
+  "actual": [
+   179.43333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 99.2702786271948,
+  "timestamp": 1798312500000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.079697576358285
+  ],
+  "actual": [
+   179.43333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 95.66079458380456,
+  "timestamp": 1798313400000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.466186468234426
+  ],
+  "actual": [
+   179.20000000000002
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 95.66079458380456,
+  "timestamp": 1798313400000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.466186468234426
+  ],
+  "actual": [
+   179.20000000000002
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 95.66079458380456,
+  "timestamp": 1798313400000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.466186468234426
+  ],
+  "actual": [
+   179.20000000000002
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 95.66079458380456,
+  "timestamp": 1798313400000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.466186468234426
+  ],
+  "actual": [
+   179.20000000000002
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 88.96532363044552,
+  "timestamp": 1798314300000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.77566278245042
+  ],
+  "actual": [
+   168.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 88.96532363044552,
+  "timestamp": 1798314300000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.77566278245042
+  ],
+  "actual": [
+   168.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 88.96532363044552,
+  "timestamp": 1798314300000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.77566278245042
+  ],
+  "actual": [
+   168.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 88.96532363044552,
+  "timestamp": 1798314300000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.77566278245042
+  ],
+  "actual": [
+   168.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 76.38922624601781,
+  "timestamp": 1798315200000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.98599693498944
+  ],
+  "actual": [
+   134.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 76.38922624601781,
+  "timestamp": 1798315200000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.98599693498944
+  ],
+  "actual": [
+   134.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 76.38922624601781,
+  "timestamp": 1798315200000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.98599693498944
+  ],
+  "actual": [
+   134.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 76.38922624601781,
+  "timestamp": 1798315200000,
+  "partition_field_value": "h12",
+  "typical": [
+   50.98599693498944
+  ],
+  "actual": [
+   134.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 29.3526746091889,
+  "timestamp": 1798316100000,
+  "partition_field_value": "h12",
+  "typical": [
+   51.077331043481244
+  ],
+  "actual": [
+   51.10000000000001
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 29.3526746091889,
+  "timestamp": 1798316100000,
+  "partition_field_value": "h12",
+  "typical": [
+   51.077331043481244
+  ],
+  "actual": [
+   51.10000000000001
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 29.3526746091889,
+  "timestamp": 1798316100000,
+  "partition_field_value": "h12",
+  "typical": [
+   51.077331043481244
+  ],
+  "actual": [
+   51.10000000000001
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 29.3526746091889,
+  "timestamp": 1798316100000,
+  "partition_field_value": "h12",
+  "typical": [
+   51.077331043481244
+  ],
+  "actual": [
+   51.10000000000001
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 17.318394459296986,
+  "timestamp": 1798317000000,
+  "partition_field_value": "h12",
+  "typical": [
+   51.240290156062834
+  ],
+  "actual": [
+   49.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 17.318394459296986,
+  "timestamp": 1798317000000,
+  "partition_field_value": "h12",
+  "typical": [
+   51.240290156062834
+  ],
+  "actual": [
+   49.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 17.318394459296986,
+  "timestamp": 1798317000000,
+  "partition_field_value": "h12",
+  "typical": [
+   51.240290156062834
+  ],
+  "actual": [
+   49.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 17.318394459296986,
+  "timestamp": 1798317000000,
+  "partition_field_value": "h12",
+  "typical": [
+   51.240290156062834
+  ],
+  "actual": [
+   49.86666666666667
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 10.631945888649929,
+  "timestamp": 1798317900000,
+  "partition_field_value": "h12",
+  "typical": [
+   51.55153383052701
+  ],
+  "actual": [
+   49.7
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 10.631945888649929,
+  "timestamp": 1798317900000,
+  "partition_field_value": "h12",
+  "typical": [
+   51.55153383052701
+  ],
+  "actual": [
+   49.7
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 10.631945888649929,
+  "timestamp": 1798317900000,
+  "partition_field_value": "h12",
+  "typical": [
+   51.55153383052701
+  ],
+  "actual": [
+   49.7
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 10.631945888649929,
+  "timestamp": 1798317900000,
+  "partition_field_value": "h12",
+  "typical": [
+   51.55153383052701
+  ],
+  "actual": [
+   49.7
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 6.185100931790423,
+  "timestamp": 1798318800000,
+  "partition_field_value": "h12",
+  "typical": [
+   52.0821008119775
+  ],
+  "actual": [
+   52.13333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 6.185100931790423,
+  "timestamp": 1798318800000,
+  "partition_field_value": "h12",
+  "typical": [
+   52.0821008119775
+  ],
+  "actual": [
+   52.13333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 6.185100931790423,
+  "timestamp": 1798318800000,
+  "partition_field_value": "h12",
+  "typical": [
+   52.0821008119775
+  ],
+  "actual": [
+   52.13333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 6.185100931790423,
+  "timestamp": 1798318800000,
+  "partition_field_value": "h12",
+  "typical": [
+   52.0821008119775
+  ],
+  "actual": [
+   52.13333333333334
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 2.8146932900992034,
+  "timestamp": 1798319700000,
+  "partition_field_value": "h12",
+  "typical": [
+   52.74565573512222
+  ],
+  "actual": [
+   55.06666666666668
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 2.8146932900992034,
+  "timestamp": 1798319700000,
+  "partition_field_value": "h12",
+  "typical": [
+   52.74565573512222
+  ],
+  "actual": [
+   55.06666666666668
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 2.8146932900992034,
+  "timestamp": 1798319700000,
+  "partition_field_value": "h12",
+  "typical": [
+   52.74565573512222
+  ],
+  "actual": [
+   55.06666666666668
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 2.8146932900992034,
+  "timestamp": 1798319700000,
+  "partition_field_value": "h12",
+  "typical": [
+   52.74565573512222
+  ],
+  "actual": [
+   55.06666666666668
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 0.5449985291453542,
+  "timestamp": 1798320600000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.32902651305993
+  ],
+  "actual": [
+   51.3
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 0.5449985291453542,
+  "timestamp": 1798320600000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.32902651305993
+  ],
+  "actual": [
+   51.3
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 0.5449985291453542,
+  "timestamp": 1798320600000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.32902651305993
+  ],
+  "actual": [
+   51.3
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 0.5449985291453542,
+  "timestamp": 1798320600000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.32902651305993
+  ],
+  "actual": [
+   51.3
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 0.11317044696395345,
+  "timestamp": 1798321500000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.732059321662206
+  ],
+  "actual": [
+   53.06666666666668
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 0.11317044696395345,
+  "timestamp": 1798321500000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.732059321662206
+  ],
+  "actual": [
+   53.06666666666668
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 0.11317044696395345,
+  "timestamp": 1798321500000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.732059321662206
+  ],
+  "actual": [
+   53.06666666666668
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 0.11317044696395345,
+  "timestamp": 1798321500000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.732059321662206
+  ],
+  "actual": [
+   53.06666666666668
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency",
+  "record_score": 0.05174450355006393,
+  "timestamp": 1798322400000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.88599460541821
+  ],
+  "actual": [
+   54.300000000000004
+  ]
+ },
+ {
+  "job_id": "lab-loop-latency-rule",
+  "record_score": 0.05174450355006393,
+  "timestamp": 1798322400000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.88599460541821
+  ],
+  "actual": [
+   54.300000000000004
+  ]
+ },
+ {
+  "job_id": "lab-loop-control",
+  "record_score": 0.05174450355006393,
+  "timestamp": 1798322400000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.88599460541821
+  ],
+  "actual": [
+   54.300000000000004
+  ]
+ },
+ {
+  "job_id": "lab-loop-scope-only",
+  "record_score": 0.05174450355006393,
+  "timestamp": 1798322400000,
+  "partition_field_value": "h12",
+  "typical": [
+   53.88599460541821
+  ],
+  "actual": [
+   54.300000000000004
+  ]
+ }
+]

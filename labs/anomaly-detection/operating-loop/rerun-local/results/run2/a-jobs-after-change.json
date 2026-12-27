@@ -1,0 +1,339 @@
+{
+ "count": 4,
+ "jobs": [
+  {
+   "job_id": "lab-loop-control",
+   "job_type": "anomaly_detector",
+   "job_version": "12.0.0",
+   "create_time": 1798339469208,
+   "model_snapshot_id": "1798339504",
+   "datafeed_config": {
+    "datafeed_id": "datafeed-lab-loop-control",
+    "job_id": "lab-loop-control",
+    "authorization": {
+     "roles": [
+      "superuser"
+     ]
+    },
+    "query_delay": "109807ms",
+    "chunking_config": {
+     "mode": "auto"
+    },
+    "indices_options": {
+     "ignore_unavailable": false,
+     "expand_wildcards": [
+      "open"
+     ],
+     "allow_no_indices": true,
+     "ignore_throttled": true
+    },
+    "query": {
+     "match_all": {}
+    },
+    "indices": [
+     "lab-loop-metrics"
+    ],
+    "scroll_size": 1000,
+    "delayed_data_check_config": {
+     "enabled": true
+    }
+   },
+   "groups": [
+    "lab-loop"
+   ],
+   "description": "PLAN.md control job (lab-loop-control)",
+   "analysis_config": {
+    "bucket_span": "15m",
+    "detectors": [
+     {
+      "detector_description": "high_mean(latency_ms) partitionfield=\"host.name\"",
+      "function": "high_mean",
+      "field_name": "latency_ms",
+      "partition_field_name": "host.name",
+      "detector_index": 0
+     }
+    ],
+    "influencers": [
+     "host.name",
+     "service.name"
+    ],
+    "model_prune_window": "30d"
+   },
+   "analysis_limits": {
+    "model_memory_limit": "64mb",
+    "categorization_examples_limit": 4
+   },
+   "data_description": {
+    "time_field": "@timestamp",
+    "time_format": "epoch_ms"
+   },
+   "model_snapshot_retention_days": 10,
+   "daily_model_snapshot_retention_after_days": 1,
+   "results_index_name": "custom-lab-loop",
+   "allow_lazy_open": false
+  },
+  {
+   "job_id": "lab-loop-latency",
+   "job_type": "anomaly_detector",
+   "job_version": "12.0.0",
+   "create_time": 1798339469695,
+   "model_snapshot_id": "1798339503",
+   "custom_settings": {
+    "owner": "ops-team",
+    "revision": 1
+   },
+   "datafeed_config": {
+    "datafeed_id": "datafeed-lab-loop-latency",
+    "job_id": "lab-loop-latency",
+    "authorization": {
+     "roles": [
+      "superuser"
+     ]
+    },
+    "query_delay": "115917ms",
+    "chunking_config": {
+     "mode": "auto"
+    },
+    "indices_options": {
+     "ignore_unavailable": false,
+     "expand_wildcards": [
+      "open"
+     ],
+     "allow_no_indices": true,
+     "ignore_throttled": true
+    },
+    "query": {
+     "match_all": {}
+    },
+    "indices": [
+     "lab-loop-metrics"
+    ],
+    "scroll_size": 1000,
+    "delayed_data_check_config": {
+     "enabled": true
+    }
+   },
+   "groups": [
+    "lab-loop"
+   ],
+   "description": "host별 평균 지연 이상 (운영 루프 실습)",
+   "analysis_config": {
+    "bucket_span": "15m",
+    "detectors": [
+     {
+      "detector_description": "host별 평균 지연 상승",
+      "function": "high_mean",
+      "field_name": "latency_ms",
+      "partition_field_name": "host.name",
+      "custom_rules": [
+       {
+        "actions": [
+         "skip_result"
+        ],
+        "scope": {
+         "host.name": {
+          "filter_id": "lab-loop-planned-hosts",
+          "filter_type": "include"
+         }
+        }
+       }
+      ],
+      "detector_index": 0
+     }
+    ],
+    "influencers": [
+     "host.name",
+     "service.name"
+    ],
+    "model_prune_window": "30d"
+   },
+   "analysis_limits": {
+    "model_memory_limit": "64mb",
+    "categorization_examples_limit": 4
+   },
+   "data_description": {
+    "time_field": "@timestamp",
+    "time_format": "epoch_ms"
+   },
+   "model_snapshot_retention_days": 10,
+   "daily_model_snapshot_retention_after_days": 1,
+   "results_index_name": "custom-lab-loop",
+   "allow_lazy_open": false
+  },
+  {
+   "job_id": "lab-loop-latency-rule",
+   "job_type": "anomaly_detector",
+   "job_version": "12.0.0",
+   "create_time": 1798339469774,
+   "model_snapshot_id": "1798339501",
+   "datafeed_config": {
+    "datafeed_id": "datafeed-lab-loop-latency-rule",
+    "job_id": "lab-loop-latency-rule",
+    "authorization": {
+     "roles": [
+      "superuser"
+     ]
+    },
+    "query_delay": "64689ms",
+    "chunking_config": {
+     "mode": "auto"
+    },
+    "indices_options": {
+     "ignore_unavailable": false,
+     "expand_wildcards": [
+      "open"
+     ],
+     "allow_no_indices": true,
+     "ignore_throttled": true
+    },
+    "query": {
+     "match_all": {}
+    },
+    "indices": [
+     "lab-loop-metrics"
+    ],
+    "scroll_size": 1000,
+    "delayed_data_check_config": {
+     "enabled": true
+    }
+   },
+   "groups": [
+    "lab-loop"
+   ],
+   "description": "host별 평균 지연 이상 (custom rule을 나중에 넣는 비교용)",
+   "analysis_config": {
+    "bucket_span": "15m",
+    "detectors": [
+     {
+      "detector_description": "high_mean(latency_ms) partitionfield=\"host.name\"",
+      "function": "high_mean",
+      "field_name": "latency_ms",
+      "partition_field_name": "host.name",
+      "custom_rules": [
+       {
+        "actions": [
+         "skip_result"
+        ],
+        "scope": {
+         "host.name": {
+          "filter_id": "lab-loop-planned-hosts",
+          "filter_type": "include"
+         }
+        },
+        "conditions": [
+         {
+          "applies_to": "actual",
+          "operator": "gt",
+          "value": 0.0
+         }
+        ]
+       }
+      ],
+      "detector_index": 0
+     }
+    ],
+    "influencers": [
+     "host.name",
+     "service.name"
+    ],
+    "model_prune_window": "30d"
+   },
+   "analysis_limits": {
+    "model_memory_limit": "64mb",
+    "categorization_examples_limit": 4
+   },
+   "data_description": {
+    "time_field": "@timestamp",
+    "time_format": "epoch_ms"
+   },
+   "model_snapshot_retention_days": 10,
+   "daily_model_snapshot_retention_after_days": 1,
+   "results_index_name": "custom-lab-loop",
+   "allow_lazy_open": false
+  },
+  {
+   "job_id": "lab-loop-scope-only",
+   "job_type": "anomaly_detector",
+   "job_version": "12.0.0",
+   "create_time": 1798339469845,
+   "model_snapshot_id": "1798339504",
+   "datafeed_config": {
+    "datafeed_id": "datafeed-lab-loop-scope-only",
+    "job_id": "lab-loop-scope-only",
+    "authorization": {
+     "roles": [
+      "superuser"
+     ]
+    },
+    "query_delay": "67470ms",
+    "chunking_config": {
+     "mode": "auto"
+    },
+    "indices_options": {
+     "ignore_unavailable": false,
+     "expand_wildcards": [
+      "open"
+     ],
+     "allow_no_indices": true,
+     "ignore_throttled": true
+    },
+    "query": {
+     "match_all": {}
+    },
+    "indices": [
+     "lab-loop-metrics"
+    ],
+    "scroll_size": 1000,
+    "delayed_data_check_config": {
+     "enabled": true
+    }
+   },
+   "groups": [
+    "lab-loop"
+   ],
+   "description": "PLAN.md control job (lab-loop-scope-only)",
+   "analysis_config": {
+    "bucket_span": "15m",
+    "detectors": [
+     {
+      "detector_description": "high_mean(latency_ms) partitionfield=\"host.name\"",
+      "function": "high_mean",
+      "field_name": "latency_ms",
+      "partition_field_name": "host.name",
+      "custom_rules": [
+       {
+        "actions": [
+         "skip_result"
+        ],
+        "scope": {
+         "host.name": {
+          "filter_id": "lab-loop-planned-hosts",
+          "filter_type": "include"
+         }
+        }
+       }
+      ],
+      "detector_index": 0
+     }
+    ],
+    "influencers": [
+     "host.name",
+     "service.name"
+    ],
+    "model_prune_window": "30d"
+   },
+   "analysis_limits": {
+    "model_memory_limit": "64mb",
+    "categorization_examples_limit": 4
+   },
+   "data_description": {
+    "time_field": "@timestamp",
+    "time_format": "epoch_ms"
+   },
+   "model_snapshot_retention_days": 10,
+   "daily_model_snapshot_retention_after_days": 1,
+   "results_index_name": "custom-lab-loop",
+   "allow_lazy_open": false
+  }
+ ]
+}
