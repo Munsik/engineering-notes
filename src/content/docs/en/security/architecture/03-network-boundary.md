@@ -1,7 +1,7 @@
 ---
 title: "What does network segmentation protect?"
 description: "Separate denied direct connections from requests handled by an approved intermediary."
-translatedFrom: 9a18aa79f8acfdc79a4c15e4dc0c3a1b2c06f2d6
+translatedFrom: a8a58fc25fa3e91e07075b83acc86faa79cfbb31
 head:
   - tag: script
     attrs:
@@ -84,13 +84,11 @@ All 12 decisions under the ordered procedure matched policy. Two responses still
 <aside id="key-takeaway" data-next="Use the report request ID to match the caller and branch to the data returned." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Test whether the same caller gets only the assigned branch’s records and a denial for the other branch.**
+**Blocking direct access to the ledger still leaves a route through the reporting service.** That service can return another branch’s records even when the employee cannot connect directly.
 
-The two reports in the exercise (B and C) share a route and service account. A blocked direct connection cannot establish which branches the caller can read.
+First compare the actual responses to two requests by the same employee. The service uses the same account for both. It should return records only for the assigned branch (B) and deny the other branch (C). Denying both requests blocks legitimate work and fails to prove that the service enforces branch restrictions.
 
-For each request ID, match the original caller, authorized branch and requested branch to the actual response. Check even a denial for records from another branch.
-
-Two denials also block legitimate work and leave branch isolation unproven. If a response or delegation record is missing, withhold judgment. Recover the evidence and repeat both tests.
+For each request ID, match the original caller, authorized branch and requested branch to the rows returned. A report from an earlier attempt can arrive after a denial. If a response or delegation record is missing, recover it and repeat both tests.
 
 </aside>
 

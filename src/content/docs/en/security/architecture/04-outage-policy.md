@@ -1,7 +1,7 @@
 ---
 title: "Should a security outage stop the business?"
 description: "Decide which reads may continue and which payments must wait during an approval outage."
-translatedFrom: 9a18aa79f8acfdc79a4c15e4dc0c3a1b2c06f2d6
+translatedFrom: a8a58fc25fa3e91e07075b83acc86faa79cfbb31
 head:
   - tag: script
     attrs:
@@ -85,13 +85,11 @@ The ordered procedure matched all 14 policy decisions. One attempt still left th
 <aside id="key-takeaway" data-next="Check the fallback scope and expiry. After recovery, verify approval and check for duplicates before releasing payments." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**During an approval outage, allow only balance checks with valid fallback evidence and hold payments.**
+**During an approval outage, the exception depends on the task. Allow only balance checks with valid fallback evidence and hold payments.**
 
-Cases B and C both have valid fallback evidence. It covers a balance check (B) but cannot authorize a payment (C). Hold even a preapproved read if the evidence has expired or its scope or validity period is unclear.
+First check which tasks the evidence covers and when it expires. Both requests have valid evidence, but the exception covers the balance check (B) and excludes the payment (C). Hold even a preapproved read if the evidence has expired or its scope or expiry is unknown.
 
-After recovery, use the original payment request ID to check the ledger before and after the outage. Never resend a completed payment. Keep the payment on hold if its status is unclear.
-
-For an unpaid request, check current approval again. Proceed only with approval. Record an explicit denial and remove that request from the pending list.
+After recovery, use the original payment request ID to reconcile the ledger before and after the outage. Never resend a completed payment. Keep the payment on hold if its status is unclear. For an unpaid request, check current approval again. Proceed only with approval. Record an explicit denial and remove that request from the pending list.
 
 </aside>
 
