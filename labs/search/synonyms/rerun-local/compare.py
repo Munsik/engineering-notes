@@ -55,7 +55,7 @@ def strip(d):
     keep = {}
     for f in sorted(x for x in os.listdir(d) if x.startswith(("exp_", "ctl_"))):
         o = json.load(open(os.path.join(d, f)))
-        for k in SKIP.get(f, ()) | {"allocation_explain"}:
+        for k in set(SKIP.get(f, ())) | {"allocation_explain"}:
             o.pop(k, None)
         keep[f] = o
     return keep

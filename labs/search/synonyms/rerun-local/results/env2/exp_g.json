@@ -1,0 +1,4 @@
+{
+  "status": 400,
+  "error": "Failed to parse mapping: analyzer [a] contains filters [s] that are not allowed to run in index time mode."
+}
