@@ -1,7 +1,7 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Decide whether to keep a nightly batch exception. Match analyst verdicts to incidents, count unresolved alerts at the deadline and test a daytime outage on the same host."
-translatedFrom: 05917bdd7f152fe6a7e879ce4c475234fc79d8a5
+translatedFrom: ea0379fae31653b273f81b0e2df6377fdd7c345e
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -20,6 +20,7 @@ The completion rate assumes at most one matching verdict per alert. I added a ch
 - Use an isolated lab. The generator deletes the existing `lab-loop-metrics` index, and cleanup can stop other jobs with the same prefix.
 - Creating anomaly detection jobs through Agent Builder is experimental in Stack 9.6. I tested it on Elastic Cloud Hosted 9.6.0 on December 14, 2026, and no test jobs remained when I checked again on December 20. I can no longer verify the original processing counts.
 - Two follow-up runs on local Elasticsearch 9.6.0 checked the true-positive share with unresolved alerts.
+- On December 27, 2026, I [reran the lab](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local) with the same generator and requests in two independent local 9.6.0 environments. The version and the time of day differ from the 9.5.5 run, so the scores differ.
 
 Anomaly detection rules require Platinum or Enterprise on [self-managed deployments](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud). Only existing customers can renew or expand a self-managed Platinum subscription. The [custom workflow](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting) in this lab requires Enterprise on both. Even if the verdict query succeeds, check permissions to run ML jobs and alerting rules separately.
 :::
@@ -105,7 +106,7 @@ The two rows in the [9.5.5 lab results](https://github.com/Munsik/engineering-no
 | h12 | 99.27 | 6 | high | 1 |
 | h27 | 94.47 | 1 | (none) | 3 |
 
-`h12` has high criticality and a peak above 90. We assigned priority 3 to `h27` because the generator applied daily variation and noise without injecting an incident. In production, leave the priority open until you verify a missing criticality with the asset inventory and owner.
+`h12` has high criticality and a peak above 90. We assigned priority 3 to `h27` because the generator applied daily variation and noise without injecting an incident. In production, leave the priority open until you verify a missing criticality with the asset inventory and owner. In both local 9.6.0 reruns, the first row was also `h12` with high criticality (peak 99.27). It had four buckets, and no other row appeared.
 
 ## Where to record verdicts
 
@@ -228,6 +229,8 @@ POST _ml/anomaly_detectors/lab-loop-latency-rule/_update
 
 Both jobs retained their earlier results. Neither had a record at 02:00 on November 30. The saved table does not show the first bucket immediately after the update or the 02:15 result that night. For another comparison on historical data, see [05, restoring and rerunning models](../05-noise-and-exceptions/#restoring-and-rerunning-models).
 
+The 9.5.5 lab had no control job without the exception. The local 9.6.0 [rerun](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local) added one and ran twice. All four jobs had the same scores on the two nights before the change. On the third night, the three jobs with the exception had no `h07` record, while the control job still recorded 02:00 and 02:15 with low scores (30.7 and 26.0). With this input, learning alone did not remove the result. Two jobs that differed only in the `actual > 0` condition, and two that differed only in when the rule was added, also matched.
+
 Neither change restricts the time of day. The first job skips results for listed hosts. The second adds only `actual > 0`. A daytime latency spike on the same host could meet both rules. The incident on `h12` tells us nothing about daytime coverage on `h07`.
 
 If approval covers only the batch window, hold both changes. A [calendar](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs) can also affect other hosts in a subscribed job. Test an incident on another host during the batch and one on the same host outside the window. Before moving the host to a separate job, check [job slots and available memory per node](../11-many-jobs/).
@@ -274,7 +277,9 @@ In the [9.5.5 lab record](https://github.com/Munsik/engineering-notes/blob/28869
 
 Did the rule miss a bucket? The saved record doesn’t map each alert score to a bucket. Check the window the rule used at execution time. Match each incident in the ledger to an alert UUID and a notification record. Use `MV_MAX(kibana.alert.anomaly_score)` to sort by the highest score.
 
-The 9.5.5 lab record shows a hot-phase rollover at 30 days or a 50 GB primary shard in `.alerts-ilm-policy`. That policy had no delete phase. Verify retention in your deployment. Do not edit a managed policy yourself ([Change management 03](../../../change/03-managed-assets/)).
+In both local 9.6.0 reruns, a rule rebuilt with the same settings opened an `h12` alert. Four buckets scored 75 or more, and the alert document held one score. In the local document, `kibana.alert.top_records` gave the bucket time for that score. The original rule body was not saved, so I rebuilt it from the summary values.
+
+The 9.5.5 lab record shows a hot-phase rollover at 30 days or a 50 GB primary shard in `.alerts-ilm-policy`. That policy had no delete phase. Verify retention in your deployment. Do not edit a managed policy yourself ([Change management 03](../../../change/03-managed-assets/)). Both local 9.6.0 reruns showed the same conditions.
 
 Check for late reviews, too. In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/editorial-103/review-denominators), three alerts shared a review deadline of 1,000 ms from the same starting point. A was marked true positive at 1,000 ms and B false positive at 1,001 ms. C had no verdict. How many reviews were complete by the deadline, including the boundary?
 
@@ -319,7 +324,7 @@ I removed the test jobs after the December 14, 2026 test on ECH 9.6.0. I kept no
 
 Completion measures the share of all alerts marked `true_positive`, `false_positive` or `planned`. Both `unknown` and missing verdicts remain unresolved. Divide true positives by completed reviews only. If no reviews are complete, the true-positive share and median time to verdict are both `null`.
 
-Two runs on 9.6.0 rebuilt the synthetic alerts and verdict lookup with the same fixed query time. Two true positives, one false positive, one `unknown` and one missing verdict yielded 3/5 complete (60%), 2/3 true positives among completed reviews (66.7%) and 2/5 unresolved (40%) both times. The completed waits of one, two and three minutes had a median of two minutes. A separate pair of unresolved alerts returned both expected nulls. The inputs contained no planned work. Synthetic timestamps cannot establish actual on-call response times.
+Two runs on one 9.6.0 node rebuilt the synthetic alerts and verdict lookup with the same fixed query time. Two true positives, one false positive, one `unknown` and one missing verdict yielded 3/5 complete (60%), 2/3 true positives among completed reviews (66.7%) and 2/5 unresolved (40%) both times. The completed waits of one, two and three minutes had a median of two minutes. A separate pair of unresolved alerts returned both expected nulls. [Two independent fresh environments](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local) (2026-12-27) gave the same results. Changing one input at a time there, removing the `unknown` verdict or adding `unknown` to the missing one left every metric unchanged. Changing one true positive to `planned` kept completion at 60% and lowered only the true-positive share to 33.3%. Adding one true-positive verdict after one minute to the all-unresolved pair made its true-positive share 100% and its median one minute. Synthetic timestamps cannot establish actual on-call response times.
 
 Incidents that generated no alert are absent from this calculation. Check the incident ledger before returning to the [key takeaway](#key-takeaway).
 
