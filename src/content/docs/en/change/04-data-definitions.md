@@ -1,7 +1,7 @@
 ---
 title: "When Elasticsearch template, mapping and pipeline changes apply"
 description: "Templates apply when an index is created. A pipeline change affects the next document that uses it. Test index creation and ingestion separately."
-translatedFrom: 50947100e2db99a05cd68f10839c58f9b2aae64f
+translatedFrom: cf15ac3803dc3841b2f73b107a253f42dc36b8ba
 sidebar:
   label: 04. Data definitions
   order: 4
@@ -49,7 +49,7 @@ All three [settings are dynamic](https://www.elastic.co/docs/reference/elasticse
 
 ### Sending the same order before and after rollover
 
-The [runner](https://github.com/Munsik/engineering-notes/blob/0629984fd48e77c9dc16a32a9ef5a4037803969a/labs/change/write-generation/run.py) used a [`set` processor](https://www.elastic.co/docs/reference/enrich-processor/set-processor) in the default pipeline for `orders-test` to give the first order, `seed`, a numeric `elapsed` of `35`. Its mapping was `long`. We then changed the template to `keyword` and set the default pipeline to emit the string `35ms`.
+The [runner](https://github.com/Munsik/engineering-notes/blob/0629984fd48e77c9dc16a32a9ef5a4037803969a/labs/change/write-generation/run.py) used a [`set` processor](https://www.elastic.co/docs/reference/enrich-processor/set-processor) in the default pipeline for `orders-test` to give the first order, `seed`, a numeric `elapsed` of `35`. Its mapping was `long`. The processor assigned a constant without parsing a duration. We then changed the template to `keyword` and set the default pipeline to emit the string `35ms`.
 
 With both changes in place, we tried to [create](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) the same synthetic order with ID `retry` once before rollover and once after it. Only the rollover separated the two sets of checks. [Run one](https://github.com/Munsik/engineering-notes/blob/0629984fd48e77c9dc16a32a9ef5a4037803969a/labs/change/write-generation/raw/run1.jsonl) and [run two](https://github.com/Munsik/engineering-notes/blob/0629984fd48e77c9dc16a32a9ef5a4037803969a/labs/change/write-generation/raw/run2.jsonl) each recorded 21 request and response pairs on a fresh node. Both gave the results below.
 
@@ -61,7 +61,7 @@ With both changes in place, we tried to [create](https://www.elastic.co/docs/api
 | Actual write | HTTP 400, rejected | HTTP 201, created |
 | Search results across the stream | 1 document, `seed` | 2 documents, `seed` and `retry` |
 
-The template preview already showed `keyword` before rollover. Yet both the ingest simulation and the write reported that `35ms` could not be parsed as a `long` in `elapsed`. The pipeline output stayed the same across rollover. In this case, check the old mapping first.
+The template preview already showed `keyword` before rollover. Yet both the ingest simulation and the write reported that `35ms` could not be parsed as a `long` in `elapsed`. The pipeline output stayed the same across rollover. In this case, start with the mapping on the index that handled the failed write.
 
 The runner required HTTP 400 for the write before rollover and a 2xx response afterward. The [offline checker](https://github.com/Munsik/engineering-notes/blob/0629984fd48e77c9dc16a32a9ef5a4037803969a/labs/change/write-generation/check.py) tests for the observed 201 and checks where each document landed. Matching the index names in each rollover response to the search hits puts `seed` in the old index and `retry` in the new one. Both runs returned the same number of hits at each stage. We saved only the hits, so we cannot check for a timeout or shard failure in these search responses. We did not measure write performance.
 
@@ -112,8 +112,10 @@ Pause the rollout if the current index rejects the new value. Save the input, tr
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If only the old generation rejects the same value, check the old mapping before rolling back the pipeline.**
+**If writes fail only on the older generation, check its mapping first.** Before rolling back the pipeline, compare the output for the same input on both sides of the rollover.
 
-Compare the transformed value with the old field type. If both generations reject the input, check its format and processor errors first. If the report needs an average, keep the duration numeric and add the unit for display. Check for missing or duplicate orders by business key. Resume the rollout only after writes succeed and the totals across both generations match the expected results.
+If only the old index rejected `35ms`, check whether a string with a unit went into a numeric field. If both generations rejected it, start with the input format and processor errors.
+
+For averages, store a number and display the unit separately. Even when writes succeed, pause the rollout until you have checked for missing and duplicate orders by business key and verified the average across both generations.
 
 </aside>

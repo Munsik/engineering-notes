@@ -1,13 +1,13 @@
 ---
 title: "Planning replicas and snapshots for Elasticsearch node failures"
 description: "Spread shard copies across failure domains and test a snapshot restore for accidental deletion. Compare order IDs and amounts with the ledger before switching over."
-translatedFrom: 50947100e2db99a05cd68f10839c58f9b2aae64f
+translatedFrom: cf15ac3803dc3841b2f73b107a253f42dc36b8ba
 sidebar:
   label: 08. Recoverability
   order: 8
 ---
 
-Someone deleted order A and the deletion reached the replica. Yesterday’s backup restores to the same number of orders as the live index. If you switch to the restored index, will today’s orders survive? [If no readable copy remains](../02-red-yellow/#when-no-copy-is-left), locate a recovery source first.
+Order A was deleted, and the deletion reached the replica. Restoring yesterday’s backup gives you the same order count as the live index. If you switch to the restored index, will today’s orders survive? [If no readable copy remains](../02-red-yellow/#when-no-copy-is-left), locate a recovery source first.
 
 :::note[Scope and prerequisites]
 We checked the documentation on December 28, 2026. This guide covers shard allocation awareness and snapshot lifecycle management (SLM) on self-managed Elasticsearch 9.x. [Hosted and ECE](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/shard-allocation-awareness) handle zone placement for you. Leave the [default Hosted policy](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore) `cloud-snapshot-policy` and its `found-snapshots` repository in place.
@@ -74,7 +74,7 @@ PUT _slm/policy/orders-daily
 GET _slm/stats
 ```
 
-This backs up just the orders index once a day. Under these [retention rules](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-slm-put-lifecycle), snapshots expire after 30 days. Keep at least five even if expired. Above 50, remove the oldest even if still within the retention period. Retention runs on a separate schedule. Synchronize node clocks and check for failures. A daily snapshot alone leaves long gaps beyond a 15-minute loss budget.
+This policy schedules a snapshot of `orders-test` every day at 01:30 UTC. Under these [retention rules](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-slm-put-lifecycle), snapshots created by this policy expire after 30 days. Keep at least five even if expired. Above 50, remove the oldest even if still within the retention period. Retention runs on a separate schedule. Synchronize node clocks and check for failures. A daily snapshot alone leaves long gaps beyond a 15-minute loss budget.
 
 ### Repositories and restore practice
 
@@ -94,7 +94,7 @@ POST _snapshot/backup-repo/SNAPSHOT_NAME/_restore?wait_for_completion=true
 GET _cluster/health/orders-test,restored-orders-test
 ```
 
-[Waiting for completion](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-restore) lets primary shard recovery attempts finish, including attempts that fail. Check `snapshot.shards.failed` in the restore response. Run a representative business query against the restored index and check `_shards.failed` and `timed_out` in the search response. The example excludes aliases and global state, so rehearse cutover separately.
+[Waiting for completion](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-restore) lets primary shard recovery attempts finish, including attempts that fail. Check that `snapshot.shards.total` matches the expected shard count and `snapshot.shards.failed` is zero in the restore response. Run a representative business query against the restored index and check `_shards.failed` and `timed_out` in the search response. The example excludes aliases and global state, so rehearse cutover separately.
 
 ### Two order lists with the same count
 
@@ -152,11 +152,11 @@ Elastic recommends keeping the concurrency defaults. Check disk and network head
 
 ### The node returns with a copy still missing
 
-Separately from the snapshot test, we reviewed the one-replica `protected` index in the [earlier 9.6.0 records](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/local-restart.json). The [script](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/restart.py) runs a master and two data nodes on the same host. It restarts one data node and lifts the allocation restriction after the node returns.
+Separately from the snapshot test, we reviewed the one-replica `protected` index in the [earlier 9.6.0 records](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/local-restart.json). The [script](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/restart.py) runs a master and two data nodes on the same host. We restarted one data node twice on the same cluster. In each run, we checked `protected` after all three nodes were back and the separate `single` index was green, before lifting the allocation restriction.
 
-In [both runs](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96), the node counts before the stop, during the outage, just after rejoining and after allocation recovered were 3 → 2 → 3 → 3. Active copies went 2 → 1 → 1 → 2 and unassigned shards went 0 → 1 → 1 → 0. Every stage had 800 documents, a difference of zero between runs.
+In [both runs](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96), the node counts before the stop, during the outage, after rejoining with allocation still restricted and after allocation recovered were 3 → 2 → 3 → 3. Active copies went 2 → 1 → 1 → 2 and unassigned shards went 0 → 1 → 1 → 0. Every stage had 800 documents, a difference of zero between runs.
 
-Immediately after the node returned, only one of two configured copies was active. The 50% figure describes the share of active copies. It says nothing about the proportion of documents lost. Before restarting the next node, check that all required copies are active and in separate failure domains. This experiment did not simulate a zone outage.
+With the node back and allocation still restricted, only one of the two configured copies of `protected` was active. The 50% figure describes the share of active copies. It says nothing about the proportion of documents lost. Before restarting the next node, check that all required copies are active and in separate failure domains. This experiment did not simulate a zone outage.
 
 ## Removing a node permanently
 
@@ -177,11 +177,13 @@ Remove master-eligible nodes one at a time and allow the voting configuration to
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**A replica that has applied a deletion cannot undo it. Restore a snapshot from before the deletion under a separate name. Compare order IDs and amounts with the ledger.**
+**A replica cannot recover an order once the deletion has reached it.** Check the deletion log and approval record first.
 
-In both runs the live index held B and C and the restored index held A and B. Switching to the restore would omit the new order C even though the counts match.
+Leave an approved deletion in place. If the reason is unclear, put recovery on hold. For an accidental deletion, restore a pre-deletion snapshot under a separate name and compare order IDs and amounts with the ledger.
 
-Check the deletion log and approval record for A. If the intent is unclear, leave the live index unchanged. If it was a mistake, recover only A. Verify its amount against the ledger and confirm that B and C are still present and unchanged. Leave A out if the deletion was approved. If the recovery point is too old, revisit backup frequency. If service resumes too late, review the recovery procedure. Before restarting the next node, verify the original allocation settings and the number and placement of active copies.
+In both runs the live index held B and C, and the restored index held A and B. Replacing the live index with the restored one would omit the new order C. Recover only the mistakenly deleted A. Verify its amount and confirm that B and C are unchanged.
+
+Review backup frequency if the recovery point is too old and the recovery procedure if service resumes too late. During a rolling restart, keep the next node online until the original allocation settings are back and all required copies are active in their intended failure domains.
 
 </aside>
 
