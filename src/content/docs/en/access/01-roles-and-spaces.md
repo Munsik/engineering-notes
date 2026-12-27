@@ -1,13 +1,13 @@
 ---
 title: "Elasticsearch roles and Kibana spaces for multi-team access"
 description: "Check access after a team transfer. Review Kibana space privileges separately from the documents and fields visible under all assigned roles."
-translatedFrom: d412d170efcfa5d4a8376b3b6568a129e11def7a
+translatedFrom: 9876ec0fd3a528fc65308fe47e37a3eccbeb6d50
 sidebar:
   label: 01. Roles and spaces
   order: 1
 ---
 
-An employee changes teams. The old dashboard disappears from Kibana. Can the employee still query the former team’s logs directly? Check how job duties and data access combine across roles.
+An employee moves from HR to the payments team. The old dashboard disappears from Kibana. Can the employee still query the former team’s logs directly? Check how job duties and data access combine across roles.
 
 :::note[Scope]
 On December 28, 2026, we checked the documentation and archived test results for self-managed Stack 9.6 and Elastic Cloud Hosted (ECH). [Role management](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/kibana-role-management) and [Kibana spaces](https://www.elastic.co/docs/deploy-manage/manage-spaces) are generally available, starting at [Basic for self-managed deployments](https://www.elastic.co/subscriptions) and [Standard for ECH](https://www.elastic.co/subscriptions/cloud). Both matrices list SAML single sign-on and document- and field-level security under Platinum and Enterprise.
@@ -23,9 +23,9 @@ For new self-managed customers, Platinum is no longer available. Existing subscr
 
 ```mermaid
 flowchart TB
-  U["User, API key"] --> R["Role"]
+  U["User"] --> R["All assigned roles"]
   R --> C["Cluster privileges<br/>monitor, manage_ilm, monitor_inference ..."]
-  R --> I["Index privileges<br/>read, write ... per index pattern<br/>+ DLS, FLS"]
+  R --> I["Index privileges<br/>Read or write by index pattern<br/>DLS and FLS for read-only access"]
   R --> K["Kibana privileges<br/>features per space: Discover, Dashboards, Alerting ..."]
   I --> D[("Data")]
   K --> S[("Saved objects<br/>dashboards, rules, data views")]
@@ -45,13 +45,13 @@ Hiding a menu in [space settings](https://www.elastic.co/docs/deploy-manage/mana
 
 Four departments with the same three jobs would need twelve roles if each combination had its own role. If the grants are independent, three job roles and four data roles suffice. For example, `job-analyst` grants Discover access in the relevant space and `data-payment-logs-read` grants read access to payment logs. Even if the job stays the same, check that the spaces still match the new assignment.
 
-The [built-in roles](https://www.elastic.co/docs/reference/elasticsearch/roles) `viewer` and `editor` also grant read access to indices whose names do not start with a dot. The `kibana_admin` role grants access to Kibana features across all spaces. Use a custom role if those grants are too broad.
+The [built-in roles](https://www.elastic.co/docs/reference/elasticsearch/roles) `viewer` and `editor` also grant read access to local indices whose names do not start with a dot. The `kibana_admin` role grants access to Kibana features across all spaces. Use a custom role if those grants are too broad.
 
 ### Map SSO groups to roles
 
-In this [role mapping](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/mapping-users-groups-to-roles) example, both the realm and group under `all` must match before the user receives the two existing roles. The [mapping API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-put-role-mapping) takes either a fixed list in `roles` or dynamically generated role names in `role_templates`. After a transfer, compare the user's groups at the next sign-in with the roles actually assigned.
+First confirm that the SAML realm receives the identity provider’s groups. In this [role mapping](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/mapping-users-groups-to-roles) example, both the realm and group under `all` must match before the user receives the two existing roles. The [mapping API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-put-role-mapping) takes either a fixed list in `roles` or dynamically generated role names in `role_templates`. After a transfer, compare the user's groups at the next sign-in with the roles actually assigned.
 
-```json
+```text
 PUT _security/role_mapping/payment-analysts
 {
   "enabled": true,
@@ -67,13 +67,13 @@ PUT _security/role_mapping/payment-analysts
 
 ## When several roles combine
 
-For [read grants on the same index](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level), document-level security (DLS) combines queries with OR. Field-level security (FLS) takes the union of allowed fields. This loses the pairing between each department and its fields. A field allowed by one role can appear on documents readable through another. Consider separate indices if departments need different field restrictions.
+For [read grants on the same index](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level), document-level security (DLS) combines queries with OR. Field-level security (FLS) takes the union of allowed fields. This loses the pairing between each department and its fields. A field allowed by one role can appear on documents readable through another. Use DLS and FLS with read-only accounts. If departments need different field restrictions, consider separate indices and check for roles that can read both.
 
 ## Checking privileges
 
 [Check the caller’s privileges](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-has-privileges) for each index and space separately. The example asks about read access to payment and HR logs and Discover access in the payment space. `payment` is the space ID. Renaming the space leaves that ID unchanged. Check the application and privilege names for your deployment. Compare the privilege check with search results to see which documents and fields are visible.
 
-```json
+```text
 GET _security/user/_privileges
 
 POST _security/user/_has_privileges
@@ -117,7 +117,7 @@ On December 19, [two local 9.6.0 runs compared two test accounts](https://github
 
 **The employee may still be able to read the former team’s logs. Don’t sign off on the transfer just because the dashboard is gone.**
 
-Use a test account with all the roles held after the transfer. Check one known document per team. The new team’s document and required fields should be visible and the former team’s document should be hidden. If you see the former team’s document or cannot see the new document or a required field, keep the transfer open and review roles and mappings. An incomplete search also leaves the decision open.
+Use a test account with all the roles held after the transfer. In the ticket study, an additional read grant exposed contact details on all four tickets. Check one known test document per team. The new team’s document and required fields should be visible and the former team’s document should be hidden. If you see the former team’s document or cannot see the new document or a required field, keep the transfer open and review roles and mappings. An incomplete search also leaves the decision open.
 
 </aside>
 

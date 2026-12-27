@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch API key expiry and rotation when owners change"
 description: "For routine API key rotation, verify actual workload completion before invalidating the old key. If exposure is suspected, contain it first and restore affected jobs."
-translatedFrom: d412d170efcfa5d4a8376b3b6568a129e11def7a
+translatedFrom: 9876ec0fd3a528fc65308fe47e37a3eccbeb6d50
 sidebar:
   label: 04. API key lifecycle
   order: 4
@@ -25,7 +25,7 @@ An owner’s name alone cannot tell you whose privileges the next run will use. 
 | [Kibana Classic Alerting rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/alerting-setup) | Privileges captured when a user creates or updates the rule in the UI | Result and errors from a subsequent execution |
 | [Workflow](https://www.elastic.co/docs/explore-analyze/workflows/authorization) | By default, the person starting a manual run, the last workflow editor for a scheduled run, or the last rule editor for a rule trigger | Trigger, execution identity, scheduled time and outcome |
 
-Even a metadata-only [update to a REST API key](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-update-api-key) refreshes the snapshot of the owner’s privileges. When you disable and re-enable a Classic rule, it reuses its associated key if one exists. A workflow without a service account refreshes its stored key when you save it again or disable and re-enable it. Manual runs use the privileges of the person who starts them.
+Even a metadata-only [update to a REST API key](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-update-api-key) refreshes the snapshot of the owner’s privileges. When you disable and re-enable a Classic rule, it reuses its associated key if one exists. A workflow without a service account refreshes its stored key when you save it again or disable and re-enable it. Without a service account, a manual run uses the privileges of the person who starts it.
 
 [User-managed service accounts](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/manage-service-accounts-in-kibana) are generally available in Stack 9.6. An account created only through the Elasticsearch API cannot be assigned to a Kibana workload. Assign an account created in Kibana through `settings.run_as` to run a workflow with that account’s privileges. If the account is missing or lacks access, the run fails. Distinguish this mechanism from a regular user dedicated to a service.
 
@@ -65,9 +65,9 @@ In each run, the last search returned the same two tickets as the manual search.
 
 ## Naming and metadata
 
-The example grants a batch job read access. Record the key ID, team, purpose, expiration time and change ticket. Keep the secret out of the inventory. The earlier screenshot illustrates expiry states. It cannot identify the last job to use a key.
+The example grants a batch job read access. Record the key ID, team, purpose, expiration time and change ticket. Keep the secret out of the inventory. Match the ID to the execution log to find the last job that used the key.
 
-```json
+```text
 POST _security/api_key
 {
   "name": "svc-report-batch-2026q4",
@@ -100,9 +100,9 @@ That day a separate comparison sampled a four-second key about every half second
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**During routine rotation, don’t invalidate the old key just because a manual search with the new key succeeded.**
+**Keep the old key during routine rotation until every scheduled job has completed with the new key.**
 
-First confirm that each scheduled job completed a full cycle with the new key and produced the expected output. Then invalidate the old key. Keep the handover open if a safe read still succeeds with the old key or fails with the new one. If you suspect exposure, contain it immediately without waiting for a scheduled run.
+A manual search succeeded with the new key, but the simulated job still used the old one and received a 401 after invalidation. Check the key ID in each job’s execution history and verify the output for a full cycle. Then invalidate the old key. Keep the handover open if a safe read still succeeds with the old key or fails with the new one. If you suspect exposure, contain it immediately without waiting for a scheduled run.
 
 </aside>
 
