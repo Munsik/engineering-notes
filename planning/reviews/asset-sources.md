@@ -131,3 +131,7 @@ Git 이력에 남은 캡처 문서 세 개에서 현재 파일명 37개를 찾�
 ## 155회차 사용 위치 변경
 
 [한국어](https://github.com/Munsik/engineering-notes/commit/52488548b0005cf327bb77672d1fe83aedd07306)와 [영어](https://github.com/Munsik/engineering-notes/commit/590bd0e2ac1a8ede691fabfd8037e211337d8caa)에서 검색 05의 동의어 규칙·세트·질의 설명 화면 세 장을 실제 저장한 설정과 응답으로 대체했다. 이상 탐지 06에서는 실험과 설정이 다른 규칙 생성 화면을 빼고 데이터 피드 중단의 두 경우를 설명했다. 원본 70개와 기존 기록은 보존한다. 103쌍 중 25쌍이 현재 52개를 언어별 54곳에서 사용한다. 기존 권리 확인 범위는 유지한다.
+
+## 156회차 사용 위치 변경
+
+[한국어](https://github.com/Munsik/engineering-notes/commit/29fadb7250f61e3d3019b93fb3c29edd956ef1cc)와 [영어](https://github.com/Munsik/engineering-notes/commit/2a4076d85e4dcee15f1f9329946f92c2bfee1893) 이상 탐지 08에서 설정과 응답을 기준으로 제품 화면 네 장을 대체했다. 작업 생성 화면은 01, 예측 화면은 04에서 여전히 인용한다. 작업 목록과 작업 설정 두 파일은 현행 원고에 남지 않았다. 70개 원본의 기존 이력을 보존한다. 103쌍 중 24쌍이 50개를 언어별 50곳에 사용한다.

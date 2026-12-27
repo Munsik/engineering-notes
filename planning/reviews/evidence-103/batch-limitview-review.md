@@ -50,3 +50,12 @@ Chrome에서 한영 320px·1280px 일반 진입, 표와 요점 링크 두 곳, �
 - V04 ml/anomaly-detection/03-memory-and-scale.md 주장을 정의·의무, 구현 동작, 문서 권고로 나눠 출처를 달았다. 메모리 증감은 API 추정값과 실험 관측값으로만 서술하고 성능·탐지 효과 주장이 없다. 효과 문장이 생기면 다시 심사한다. [109회차 검토](batch109-review.md)
 - V07 ml/anomaly-detection/03-memory-and-scale.md 입력은 합성 데이터와 저자 실험(labs, MIT)이고 이미지와 제3자 화면이 없다. [109회차 검토](batch109-review.md)
 - V09 ml/anomaly-detection/03-memory-and-scale.md 한영 추가 응답이 재생 전후 호스트 목록과 예상·처리 건수 대조, 한도를 모를 때의 보류를 답했다. 31b 진단이 한영 N이다. 320·1280px 일반 진입과 직접 진입을 확인했다. 모델 대리 독해이며 실제 독자는 미확인이다. [109회차 검토](batch109-review.md)
+
+## 156회차 보존한 응답 재검산
+
+[반례와 원자료](batch156-review.md) · [인용 대조](batch156-sources.tsv)
+
+- V05 ml/anomaly-detection/03-memory-and-scale.md 이전 ECH 16mb 비교의 사전 기대는 확인되지 않았다. 두 회차 종값과 258,048바이트 차이를 한영 판단 근거에서 모두 철회하고 과거 응답의 필드 누락만 남긴다. 11장 9.6.0 Trial [사전계획 E-S](../../../labs/anomaly-detection/many-jobs/rerun-local/PLAN.md)와 [실행기](../../../labs/anomaly-detection/many-jobs/rerun-local/split.py), [환경 1](../../../labs/anomaly-detection/many-jobs/rerun-local/results/env1/split/stats-unfiltered.json)·[환경 2](../../../labs/anomaly-detection/many-jobs/rerun-local/results/env2/split/stats-unfiltered.json)의 필터 없는 통계로 재계산했다. 각 환경에서 50개씩 순·역순 두 번, 작업당 합성 4,032건을 처리했다. 각각 닫힌 200개 모두 표시 한도 16,777,216보다 최고치와 종값이 컸고 둘은 같았다. 종료 상태 ok, 마지막 할당 실패 초과량 필드 0이었다. 같은 호스트의 최대 차이는 1% 이내라는 예상을 벗어났다. 환경 1·2 첫 회차 h46에서 (26,906,624 − 25,067,520) ÷ 25,067,520 = 7.34%였다. 최고치와 초과량의 대조는 기존 기록을 읽는 03의 사후 해석이다. 실행 중 상태, 한도 적정성, 원인, 운영 실패율은 판정하지 않는다. 전체 고유값 500→5,000→생략→500에서 26mb→167mb→400→26mb가 두 번 돌아온 [기존 사전계획 시험](../../../labs/editorial-103/collector-and-cardinality/plan.ko.md)과 [입력 전 가설 철회 후 두 건 전송 시험](../../../labs/editorial-103/limits-and-grades/followup.ko.md)을 분리했다. 대상·건수가 다르거나 실제 한도·최고치를 모르면 유지 판단을 보류한다.
+- V07 ml/anomaly-detection/03-memory-and-scale.md 기존 글에 제품 화면이 없으며 표에 쓴 값은 저장한 작업별 응답에서 추적했다. 입력은 생성기에 정의한 합성 자료다.
+- V09 ml/anomaly-detection/03-memory-and-scale.md 작업 수만으로 필요한 메모리를 결정하지 않는다. 추정 입력과 실제 작업의 처리량, 최고치와 상한을 대조한다. 이전 요점 원문을 보존했다.
+- V11 ml/anomaly-detection/03-memory-and-scale.md 두 언어의 28종 34회 인용, 원문 항목의 단위와 한도·최고치·종값의 차이, 다른 호스트에 일반화하지 않는 조건을 확인했다.

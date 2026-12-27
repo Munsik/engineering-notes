@@ -718,3 +718,5 @@ search/02-query-dsl.md	C12,C13,C26,C45	E	batch154-review.md · 기존에 기록�
 search/03-esql.md	C12,C13,C26,C45	E	batch154-review.md · 기존 네 독립 환경의 결과 집합과 범위, 경고 및 오류를 검산했다. 조건을 교체하면 같은 건수에도 오류를 놓쳤다. 한영 적용 답변을 대조했다.
 search/05-synonyms.md	C12,C13,C26,C46	E	batch155-review.md · 이전 A–H 자료에서 열기 성공과 조회 실패를 대조하고 기존 검색을 함께 확인하는 조건을 유지했다.
 ml/anomaly-detection/06-operations.md	C13,C26,C46	E	batch155-review.md · 로컬 두 환경에서 원본이 있는 실행과 결과에 한정했다. 입력 처리 미확인 시 정상 판정을 보류하는 첫 조치를 대조했다.
+ml/anomaly-detection/03-memory-and-scale.md	C12,C13,C26	E	batch156-review.md · 두 환경의 순방향·역방향 호스트 작업 통계에서 종값과 최고치, 표시 상한을 구분했다.
+ml/anomaly-detection/08-hands-on-lab.md	C13,C26,C42,C45	E	batch156-review.md · 9.6.0의 기간별 원본과 예외만 바꾼 별도 기록을 구분했다. 캘린더와 규칙을 동시에 바꾼 결과로는 단일 원인을 추론하지 않는다.
