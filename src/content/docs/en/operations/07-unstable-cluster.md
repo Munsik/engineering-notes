@@ -1,7 +1,7 @@
 ---
 title: "Investigating repeated node-left events in Elasticsearch"
 description: "Match the node-left reason on the master at the time to the same node’s rejoin and shutdown records. Check master changes and failed reads separately."
-translatedFrom: 013b51f67e0979057bc40b621b880b0ded4dc196
+translatedFrom: 5e545ed870a3a9fa12cc7553163ec553f35ec96f
 sidebar:
   label: 07. Unstable cluster
   order: 7
@@ -26,7 +26,7 @@ GET _health_report/master_is_stable
 GET _cluster/health
 ```
 
-The master may have changed since the incident. Put [election messages](https://www.elastic.co/docs/troubleshoot/elasticsearch/discovery-troubleshooting) in time order using `elected-as-master` and each node’s `master node changed` entries. In the logs of the master at that time, match the node ID in [`NodeLeftExecutor` and `NodeJoinExecutor`](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster). If the join says `joining after restart`, start with [the departing node’s shutdown records](../03-node-failure-triage/).
+The master may have changed since the incident. Put [election messages](https://www.elastic.co/docs/troubleshoot/elasticsearch/discovery-troubleshooting) in time order using `elected-as-master` and each node’s `master node changed` entries. If the master changed between departure and rejoin, use the master log for each event. Match the node ID in [`NodeLeftExecutor` and `NodeJoinExecutor`](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster). If the join says `joining after restart`, start with [the departing node’s shutdown records](../03-node-failure-triage/).
 
 ## Three reasons a node leaves
 
@@ -38,7 +38,7 @@ The master may have changed since the incident. Put [election messages](https://
 
 When [fault detection](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/cluster-fault-detection) identifies a closed connection, the master attempts removal without waiting for retries. The [defaults](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/discovery-cluster-formation-settings) for follower checks are a one-second interval, a ten-second timeout per check and three consecutive failures. These values alone cannot predict when you will observe a departure.
 
-[Cluster state publication](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/cluster-state-overview) follows a separate sequence. The master steps down if a change is not committed within `cluster.publish.timeout` (30 seconds by default). After commitment, nodes that fall behind get an additional `cluster.follower_lag.timeout` (90 seconds by default) to acknowledge application. Adding those two values does not give a general deadline for node removal.
+[Cluster state publication](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/cluster-state-overview) follows a separate sequence. The master steps down if the change fails to commit within `cluster.publish.timeout`, normally 30 seconds from the start of publication. If it commits in time, nodes that have yet to acknowledge applying it by the publication deadline get an additional `cluster.follower_lag.timeout` (90 seconds by default). Adding those two values does not give a general deadline for node removal.
 
 ## Telling network problems from node problems
 
@@ -46,9 +46,11 @@ The [departure reason](https://www.elastic.co/docs/troubleshoot/elasticsearch/tr
 
 ```mermaid
 flowchart TD
-    A["Match departure and join by node ID"] --> B{"Restart recorded?"}
+    A{"Next join found for this node ID?"}
+    A -- No --> H["Leave restart status open<br/>Check times and log coverage"]
+    A -- Yes --> B{"Restart recorded?"}
     B -- Yes --> C["Check the exit cause and restart time"]
-    B -- No or unknown --> D["Compare network and node load records"]
+    B -- No --> D["Compare network and node load records"]
     D --> E{"Does evidence line up with the departure?"}
     E -- Yes --> F["Look for repeats under the same conditions"]
     E -- No --> G["Keep the cause open and collect both logs"]
@@ -56,7 +58,7 @@ flowchart TD
 
 ### When connections are cut from outside
 
-If the node did not restart, compare transport logs at both ends with firewall idle limits and session lifetimes that might interrupt [long-lived TCP connections](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings). The [Linux retransmission guide](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/system-config-tcpretries) gives 5 as an example for `net.ipv4.tcp_retries2`. Changing it also affects other applications’ TCP connections. Lossy paths may need a higher value. Check the current setting and impact first. Shortening retries cannot fix packet loss.
+If the node did not restart, compare transport logs at both ends with firewall idle limits and session lifetimes that might interrupt [long-lived TCP connections](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings). The [Linux retransmission guide](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/system-config-tcpretries) gives 5 as an example for `net.ipv4.tcp_retries2`. Changing it also affects other applications’ TCP connections. Lossy paths may need a higher value. Record the current value, assess the impact and decide when to restore it before changing the setting. Shortening retries cannot fix packet loss.
 
 ### When a slow node gets removed
 
@@ -130,6 +132,8 @@ Each interval ran from the end of the pause or forced exit command to the health
 
 Both runs produced the expected departure and rejoin records. A pause alone caused follower checks to time out. Terminating the process produced a disconnect even though the network remained attached. We did not test loss of the elected master. Neither run recorded a `lagging` departure.
 
+Before closing the incident, [check for missing documents](../10-incident-runbook/#why-only-one-document-appeared-after-health-returned-to-green). This check compares failed search shards and missing document IDs. The earlier experiment used single-document reads.
+
 [Key takeaway](#key-takeaway)
 
 ## Decision guide
@@ -141,6 +145,6 @@ Both runs produced the expected departure and rejoin records. A pause alone caus
 
 A `disconnected` entry alone cannot establish a firewall fault. Both runs produced that entry after a forced exit. If the rejoin says `joining after restart`, check why the node exited and when it restarted.
 
-If the rejoin and shutdown records conflict or you cannot verify their timing, leave the cause open. Compare transport logs from both ends with node load over the same interval. Check actual reads to assess user impact.
+If you cannot find the join record, leave the restart question open. If the timestamps conflict or records are incomplete, leave the cause open and compare transport logs at both ends with node load. Even if health returns to `green`, wait to declare recovery until you can read the affected documents through the path that failed.
 
 </aside>

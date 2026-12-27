@@ -1,7 +1,7 @@
 ---
 title: "Recovering from Elasticsearch flood-stage write blocks"
 description: "Free space after a flood-stage block. Check the high watermark on every node hosting a shard of the index, then verify the block has cleared before testing a write."
-translatedFrom: 013b51f67e0979057bc40b621b880b0ded4dc196
+translatedFrom: 5e545ed870a3a9fa12cc7553163ec553f35ec96f
 sidebar:
   label: 04. Disk full
   order: 4
@@ -32,17 +32,22 @@ In the [block setting](https://www.elastic.co/docs/reference/elasticsearch/index
 
 With percentage watermarks, the required free space is the smaller of the calculated amount and the cap (max headroom). The [default cap](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings) applies only if the corresponding watermark is unset. Dedicated frozen nodes have a default flood-stage cap of 20GB.
 
-For example, on a regular data node with a 10TB disk, 5% is roughly 500GB. The default cap of 100GB puts the block threshold at about 99% used. Explicitly setting flood-stage to `95%` and omitting the cap requires roughly 500GB free. Check both overrides and defaults in [cluster settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings). A threshold in bytes refers to free space.
+For example, on a regular data node with a 10TB disk, 5% is roughly 500GB. The default cap of 100GB puts the block threshold at about 99% used. Explicitly setting the three watermarks to `85%`, `90%` and `95%` and omitting the caps requires roughly 500GB free. Check both overrides and defaults in [cluster settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings). Percentages refer to used space and byte values to free space. Use the same convention for low, high and flood stage.
 
 ## Clearing read-only
+
+Check the failed item for a `cluster_block_exception` that cites the flood-stage watermark. A 429 alone cannot identify a disk block. For percentage settings, usage must fall below the effective high watermark. For byte settings, free space must exceed the configured value.
 
 ```mermaid
 flowchart TD
     A["Confirm flood-stage in the error"] --> B["Locate the index shards and check free space per node"]
     B --> C["Free space and check shard movement"]
-    C --> D{"All affected nodes below<br/>the effective high watermark?"}
-    D -- Yes --> E["Check the block and try a write"]
-    D -- No --> C
+    C --> D{"Does each shard host meet<br/>the high watermark?"}
+    D -- No --> F["Check allocation limits and capacity"]
+    D -- Unknown --> G["Refresh disk statistics and settings"]
+    D -- Yes --> E{"Block cleared?"}
+    E -- No or unknown --> G
+    E -- Yes --> H["Test an approved write on the affected path"]
 ```
 
 ```console
@@ -55,7 +60,7 @@ GET water/_settings?flat_settings=true
 GET _cat/recovery?v&active_only=true
 ```
 
-Match the nodes in the [shard list](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-shards) to their [disk usage](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-allocation). Use [index sizes](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-indices) to identify candidates for removal and the [disk health report](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report) to assess the impact. If shards stay put with no [active recoveries](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-recovery), specify the index, shard number and primary flag in the [allocation explain API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain) to see what prevents a move.
+Match the nodes in the [shard list](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-shards) to their [disk usage](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-allocation). Use [index sizes](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-indices) to identify candidates for removal and the [disk health report](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report) to assess the impact. If shards stay put with no [active recoveries](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-recovery), specify the index, shard number and primary flag in the [allocation explain API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain) to see what prevents a move. Use `current_node` to identify the node holding a particular replica.
 
 | Option | What to check first |
 | --- | --- |
@@ -63,7 +68,9 @@ Match the nodes in the [shard list](https://www.elastic.co/docs/api/elasticsearc
 | [Delete indices past their retention period](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-delete) | Confirm approval and recovery requirements. Before deleting the current write index of a data stream, roll over the stream to switch writes to a new index. |
 | [Temporarily reduce replicas](https://www.elastic.co/docs/troubleshoot/elasticsearch/decrease-disk-usage-data-node) | Check whether the node holds a replica you can remove. Removing an unassigned replica frees no space. With [zero replicas](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules), losing the only copy can mean losing data. |
 
-[Temporarily raising thresholds](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) adds no disk capacity. Record the original replica counts, watermarks and caps before temporary changes and restore them after expansion. Elasticsearch releases the block automatically once usage drops below the effective high watermark on every node hosting a shard of the index. Confirm that `index.blocks.read_only_allow_delete` has cleared in the [index settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-settings) before trying an approved test write. Follow the separate procedures for [dedicated master nodes](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-master-node-out-of-disk) and [other node roles](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-other-node-out-of-disk).
+[Temporarily raising thresholds](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) adds no disk capacity. Record the original replica counts, watermarks and caps before temporary changes and restore them after expansion. Elasticsearch releases the block automatically once every node hosting a shard of the index has more free space than the effective high watermark requires. Confirm that `index.blocks.read_only_allow_delete` has cleared in the [index settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-settings) before trying an approved test write. Follow the separate procedures for [dedicated master nodes](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-master-node-out-of-disk) and [other node roles](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-other-node-out-of-disk).
+
+If rollover changed the write index, verify the new write and the old index’s block status separately. Before resuming the backlog, match bulk item errors to the document IDs already processed.
 
 ## When disk grows for no clear reason
 
@@ -136,7 +143,9 @@ The two experiments cannot establish a production retry delay. Neither measured 
 
 In both single-node runs the write immediately after file removal still returned 429. The same write returned 200 in each run after we verified that the block had cleared.
 
-Check free space and shard movement on every node hosting a shard of the index. Relocation can stall if no node in the tier can take the shard. Once all affected nodes are below the effective high watermark, verify that the block has cleared and then try an approved test write. If it fails, check the error type. If the error has changed, stop this procedure and investigate the new failure.
+Check free space and shard movement on every node hosting a shard of the index. If any node lacks the space required by the effective high watermark, find an eligible destination in the same tier or add capacity.
+
+If space is sufficient but the block remains, check the latest statistics and settings again. Once it clears, try an approved test write on the affected path. If the error changes, stop this procedure and investigate the new failure.
 
 </aside>
 
