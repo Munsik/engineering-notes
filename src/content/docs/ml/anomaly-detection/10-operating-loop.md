@@ -18,14 +18,14 @@ sidebar:
 
 :::note[기준]
 - Elasticsearch와 Kibana 9.x 기준입니다. 2026년 12월 25일 공식 문서와 API를 대조했습니다.
-- 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. 데이터 생성기와 요청은 [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop)에 있습니다. 9.5.5 결과 파일에는 요약값만 있고 응답 원문과 반복 실행 기록은 없습니다.
-- Kibana 9.5.5의 Stack Management **Alerts** 화면에는 **Technical preview** 표시가 있었습니다. [공식 문서](https://www.elastic.co/docs/explore-analyze/alerting/alerts/view-alerts)는 목록 필터에 이 표시를 붙입니다. 화면에서 본 동작은 아래에 따로 적었습니다.
-- 격리된 실습 환경을 사용하세요. 생성기는 기존 `lab-loop-metrics`를 삭제하고, 정리 요청은 접두어가 같은 다른 작업까지 중지할 수 있습니다.
-- Agent Builder의 이상 탐지 작업 생성은 Stack 9.6의 실험 기능입니다. 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 시험했고, 12월 20일 재조회 때 시험 작업은 남아 있지 않았습니다. 당시 처리 건수는 다시 확인할 수 없습니다.
-- 로컬 Elasticsearch 9.6.0의 한 노드에서 미판정 경보가 포함된 정탐 비율 계산도 두 차례 확인했습니다.
-- 2026년 12월 27일에 서로 독립인 로컬 9.6.0 환경 두 곳에서 같은 생성기와 요청으로 실습을 [다시 실행](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local)했습니다. 9.5.5와 버전이 다르고 하루 중 시각도 달라 점수는 다릅니다.
+- 주된 근거는 2026년 12월 27일 [사전 계획](https://github.com/Munsik/engineering-notes/blob/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local/PLAN.md)에 따라 새로 만든 로컬 환경 두 곳에서 한 번씩 실행한 결과입니다. 두 환경 모두 Elasticsearch와 Kibana 9.6.0, Trial을 썼습니다. [1회 기록](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local/results/run1)과 [2회 기록](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local/results/run2)에서 작업별 입력과 처리 건수, 이상 기록, 경보 문서와 판정 집계를 대조했습니다.
+- [생성기](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop)로 50대의 14일치 데이터를 5분 간격으로 만들었습니다. 두 회차 모두 seed 42와 종료 시각 2026년 12월 27일 10:10(KST)을 고정했습니다. 네 작업의 최종 입력·처리 건수는 작업별로 각각 201,600건이었습니다.
+- 격리된 실습 환경을 사용하세요. 생성기는 기존 `lab-loop-metrics`를 삭제하고, 정리 요청은 접두어가 같은 다른 작업까지 중지할 수 있습니다. 이전 실습 파일의 7번 안내를 정정합니다. Kibana 기동 시와 이후 주기적으로 ML 저장 객체를 동기화합니다. 직접 확인하려면 Machine Learning의 All 권한으로 [Console](https://www.elastic.co/docs/explore-analyze/query-filter/tools/console)에서 `GET kbn:/api/ml/saved_objects/sync?simulate=true`를 사용하세요. 기본 공간에서 [실행할 변경 목록](https://www.elastic.co/docs/api/kibana/operation/operation-mlsync)만 확인하는 요청입니다. 실제 동기화는 사라진 작업이나 모델에 연결된 저장 객체를 삭제할 수 있습니다.
+- Agent Builder의 이상 탐지 작업 생성은 Stack 9.6의 실험 기능입니다. 아래 판정 집계에서는 Agent Builder나 워크플로를 실행하지 않았습니다.
+- 이전 Elastic Cloud Hosted 9.5.5 실습은 한 번의 요약만 남았습니다. 버전과 데이터의 종료 시각이 달라 로컬 결과와 점수 차이의 원인을 분리할 수 없습니다.
+- [로컬 실험](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local)은 Bulk 요청의 원문과 항목별 응답을 보존하지 않았습니다. 경보 규칙에 외부 통지 동작도 연결하지 않았습니다.
 
-[자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud)에서 이상 탐지 기반 경보 규칙을 쓰려면 Platinum 또는 Enterprise가 필요합니다. 자체 구축 Platinum은 기존 고객의 갱신과 확장만 가능합니다. 이 실습의 [사용자 정의 워크플로](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting)는 두 배포 형태 모두 Enterprise가 필요합니다. 판정 집계에 성공해도 ML 작업과 경보 규칙을 실행할 권한은 따로 확인하세요.
+[자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud)에서 이상 탐지 기반 경보 규칙을 쓰려면 Platinum 또는 Enterprise가 필요합니다. 자체 구축 Platinum은 기존 고객의 갱신과 확장만 가능합니다. 이 실습의 [사용자 정의 워크플로](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting)는 두 배포 형태 모두 Enterprise가 필요합니다. 판정 집계에 성공해도 ML 작업과 경보 규칙을 실행할 권한은 따로 확인하세요. 두 배포 형태 모두 Kibana에서 Agent Builder의 기본 채팅을 사용하려면 Enterprise가 필요합니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -102,14 +102,13 @@ FROM .ml-anomalies-*
 | SORT max_score DESC
 ```
 
-[9.5.5 실습 결과](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json)에 저장된 두 행에 예시 등급을 붙였습니다. 한 번 실행한 요약값입니다.
+실습에서는 위 쿼리의 `NOW()`를 데이터 종료 시각으로 고정했습니다. 두 회차 모두 한 행이 나왔습니다. 예시 기준표에 따라 등급을 붙였습니다.
 
 | host.name | max_score | buckets | criticality | 등급 |
 | --- | --- | --- | --- | --- |
-| h12 | 99.27 | 6 | high | 1 |
-| h27 | 94.47 | 1 | (없음) | 3 |
+| h12 | 99.27 | 4 | high | 1 |
 
-`h12`는 중요도가 높고 최고 점수가 90을 넘습니다. `h27`은 생성기에서 일중 변동과 잡음 외에 장애를 넣지 않은 호스트라 3등급으로 분류했습니다. 운영에서 중요도가 비었다면 자산 목록과 담당자를 확인할 때까지 등급을 보류합니다. 로컬 9.6.0 반복 두 번에서도 첫 행은 중요도 high인 `h12`(최고 점수 99.27)였습니다. 다만 구간은 네 개였고 다른 행은 없었습니다.
+사전에는 `h12`의 점수가 50 이상인 구간을 5개 이상으로 예상했지만 두 회차 모두 4개였습니다. 원래 이상 기록에서도 서로 다른 시각 4개를 확인했습니다. 중요도가 높고 최고 점수가 90 이상이라 1등급입니다. [이전 Hosted 요약](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json)에는 `h27`도 있었지만 이번에는 없었습니다. 여러 작업에서 같은 시각의 이상이 확인되면 1등급으로 대응합니다. 한 작업의 점수만 있고 중요도가 비어 있다면 자산과 담당자를 확인할 때까지 등급을 보류하세요.
 
 <span id="판정을-어디에-남기나"></span>
 
@@ -120,14 +119,12 @@ Elastic 안에서 판정을 남길 수 있는 곳은 네 군데입니다.
 
 | 남기는 곳 | 장점 | 한계 |
 | --- | --- | --- |
-| alert의 workflow status와 workflow tags | Alerts 페이지에서 바로 **Acknowledge**, **Edit tags**. alert 문서의 `kibana.alert.workflow_status`, `kibana.alert.workflow_tags`에 남아 ES\|QL로 셀 수 있음 | Alerts 페이지 화면은 9.5.5에서 technical preview 표시. 9.5.5 lab에서 한 번 시험했을 때 Acknowledge는 됐지만 누가 바꿨는지는 문서에 남지 않았고, Edit tags는 "Failed to update tags for alert"로 실패함. ML 경보의 상태와 태그를 바꾸는 공개 API는 미확인 |
+| [경보 확인 상태와 태그](https://www.elastic.co/docs/explore-analyze/alerting/alerts/view-alerts) | **Acknowledge**(Stack 9.4 이상)는 조사 중임을 표시하고 **Edit tags**(Stack 9.3 이상)는 검색할 때 쓸 분류를 추가합니다. | `kibana.alert.workflow_status`의 `acknowledged`만으로는 최종 판정과 응답자를 알 수 없습니다. 확인 처리 뒤에도 통지는 계속될 수 있습니다. |
 | Case | 조사 내용, 여러 alert, 첨부를 한곳에 모음 | 판정 값을 정해진 필드로 집계하기 어려움 |
 | 판정 index | 필드를 정해 두므로 집계가 쉬움. alert와 `LOOKUP JOIN` 가능 | 쓰는 방법을 만들어야 함 |
 | annotation | Single Metric Viewer와 Anomaly Explorer 차트에 보임 | Elasticsearch, Kibana 공개 API reference에서 annotation을 만드는 API를 찾지 못함. Kibana 화면에서 만듦 |
 
-![Stack Management Alerts 페이지에서 anomaly detection alert의 행 메뉴를 연 화면. 이미 확인 처리한 alert라 Unacknowledge가 보이고, Mark as untracked, Snooze, Edit tags가 있습니다. 페이지 제목 옆에 Technical preview 표시가 있습니다.](../../../../assets/ml-ad/loop-alert-row-actions.jpg)
-
-판정 index에 판정과 응답자를, Case에 조사 과정을, annotation에 차트 메모를 남깁니다. 9.5.5 실습에서 확인 처리 상태만으로는 응답자를 알 수 없었습니다.
+판정 인덱스에는 판정과 응답자를, Case에는 조사 과정을, annotation에는 차트 메모를 남기세요. 로컬 실험은 합성 판정을 직접 저장했습니다. 화면에서 담당자를 기록하거나 태그를 편집하는 과정은 시험하지 않았습니다. 이전 Hosted 9.5.5 요약에서는 확인 처리 뒤 조사 상태가 바뀌었지만 태그 편집 요청은 HTTP 404로 실패했습니다.
 
 판정 index는 lookup 모드로 만듭니다. alert 문서와 붙여 보려면 `LOOKUP JOIN`의 오른쪽에 와야 하기 때문입니다.
 
@@ -198,12 +195,12 @@ PUT lab-ad-verdicts
 
 ### 변경 반영 시점
 
-실습에서는 50대의 5분 간격 합성 데이터를 15분 단위로 분석했습니다. 마지막 사흘간 `h07`의 지연을 매일 02:00 이상 02:30 미만(KST)에 4배로 늘렸습니다. 첫 이틀은 그대로 두고, 세 번째 배치 전에 예외를 적용했습니다. 아래 두 설정 중 어느 쪽이 낮 시간에도 결과를 숨길지 먼저 확인해 보세요.
+15분 구간별로 지연을 분석했습니다. 마지막 사흘간 `h07`의 지연을 매일 02:00 이상 02:30 미만(KST)에 4배로 늘렸습니다. 앞선 두 밤에는 예외를 적용하지 않았습니다. 아래 두 설정 중 어느 쪽에 배치 시간만 지정하는 조건이 있는지 찾아보세요.
 
-1. job 두 개를 만들었습니다. `lab-loop-latency`는 처음부터 filter list를 `scope`로 쓰는 custom rule이 있고, 목록에는 `h07`이 없습니다. `lab-loop-latency-rule`은 custom rule 없이 시작합니다.
-2. 둘째 날 배치까지 datafeed로 돌리고 job을 다시 열었습니다.
-3. job이 열린 상태에서 filter list에 `h07`을 추가하고, 두 번째 job에는 같은 filter list를 쓰는 custom rule을 `_update`로 넣었습니다.
-4. 나머지 데이터를 이어서 돌렸습니다.
+1. `lab-loop-latency`는 처음부터 필터 목록을 쓰는 규칙을 뒀습니다. 처음 목록에는 입력에 없는 `h99`만 넣었습니다. `lab-loop-latency-rule`은 규칙 없이 시작했습니다.
+2. 비교를 위해 끝까지 예외가 없는 작업과 나중에 호스트 조건만 추가할 작업도 만들었습니다. 처음 13일을 처리한 뒤 네 작업을 다시 열었습니다.
+3. 네 작업이 열린 상태에서 목록의 `h99`를 `h07`로 바꿨습니다. 둘째 작업에는 이 목록과 `actual > 0`을 함께 쓰는 규칙을 추가했습니다. 호스트만 비교할 작업에는 같은 규칙에서 값 조건을 뺐습니다.
+4. 마지막 24시간의 입력을 처리했습니다. 아래 요청은 목록 변경과 둘째 작업의 규칙 추가에 해당합니다.
 
 ```json
 POST _ml/filters/lab-loop-planned-hosts/_update
@@ -226,30 +223,28 @@ POST _ml/anomaly_detectors/lab-loop-latency-rule/_update
 }
 ```
 
-| 배치 날짜 (KST) | 변경 전후 | `h07` record score (두 job 같음) |
+| 배치 날짜와 시각(KST) | 대조 작업의 `h07` 점수 | 예외를 적용할 세 작업의 `h07` 점수 |
 | --- | --- | --- |
-| 11-28 02:00, 02:15 | 변경 전 | 100, 99 |
-| 11-29 02:00, 02:15 | 변경 전 | 71, 51 |
-| 11-30 02:00 | 변경 후 | record 없음 |
+| 12-25 02:00, 02:15 | 99.9, 99.0 | 변경 전 99.9, 99.0 |
+| 12-26 02:00, 02:15 | 51.2, 41.8 | 변경 전 51.2, 41.8 |
+| 12-27 02:00, 02:15 | 30.7, 26.0 | 변경 후 두 구간 모두 기록 없음 |
 
-![lab-loop-latency job의 Anomaly Explorer. h07 줄에는 11-28과 11-29 새벽에만 이상이 있고, filter list에 h07을 넣은 뒤인 11-30에는 없습니다. h12 줄 끝에 합성 장애 구간이 보입니다.](../../../../assets/ml-ad/loop-explorer-h07.jpg)
+두 회차에서 표의 값은 소수 첫째 자리까지 같았습니다. 변경 전 기록은 그대로 남았습니다. 변경 직후 첫 구간에 얼마나 빨리 반영됐는지는 이 비교로 알 수 없습니다. 이전 기간을 다시 시험하려면 [05의 모델 복구와 재실행](../05-noise-and-exceptions/#모델-복구와-재실행)을 참고하세요.
 
-두 작업 모두 앞선 이틀의 결과가 남았고 변경 뒤 11월 30일 02:00에는 결과가 없었습니다. 저장된 표만으로는 변경 직후 첫 bucket의 상태나 02:15 결과를 확인할 수 없습니다. 같은 과거 구간을 다시 비교하려면 [05의 모델 복구와 재실행](../05-noise-and-exceptions/#모델-복구와-재실행)을 참고하세요.
+**배치 경보까지 줄었다고 볼 수 있을까요?** [로컬 실험](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local)에서 대조 작업에는 셋째 밤에도 두 기록이 남았습니다. 예외를 적용한 세 작업에는 두 기록이 모두 없었습니다. 하지만 대조 작업의 두 점수도 아래 경보 기준 75에 못 미쳤고 대조 작업에는 경보 규칙을 연결하지 않았습니다. 이 비교로 확인한 차이는 이상 기록의 유무입니다.
 
-9.5.5 실습에는 예외를 넣지 않은 대조 작업이 없었습니다. 로컬 9.6.0 [반복](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local)에서는 대조 작업을 더해 두 번 실행했습니다. 변경 전 두 밤의 점수는 네 작업이 같았습니다. 셋째 밤 예외를 적용한 세 작업에는 `h07` 기록이 없었고, 대조 작업에는 02:00과 02:15에 낮은 점수(30.7, 26.0)로 기록이 남았습니다. 이 입력에서는 학습만으로 결과가 사라지지 않았습니다. `actual > 0` 조건만 다른 두 작업과 규칙을 넣은 시점만 다른 두 작업도 결과가 같았습니다.
-
-두 설정 모두 시간 제한이 없습니다. 첫 작업은 목록에 있는 호스트의 결과를 건너뛰고, 둘째 작업은 여기에 `actual > 0`만 더합니다. 낮에 같은 호스트의 지연이 급증해도 두 조건에 모두 걸릴 수 있습니다. 다른 호스트인 `h12`의 장애가 보였다고 해서 `h07`의 낮 장애까지 확인한 셈은 아닙니다.
+어느 설정에도 시간 제한은 없습니다. 이 입력에서는 `actual > 0`을 추가하거나 규칙을 넣은 시점을 바꿔도 표의 결과가 같았습니다. 낮에 `h07`의 지연이 급증해도 두 설정 모두 결과를 숨길 수 있습니다. 별도로 장애를 넣은 `h12`는 다른 호스트이며 장애 시각도 배치 밖입니다.
 
 배치 시간만 승인받았다면 이 설정을 그대로 적용하지 마세요. [calendar](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)도 구독한 작업의 다른 호스트에 영향을 줄 수 있습니다. 배치 중 다른 호스트와 배치 밖 같은 호스트의 장애를 각각 시험하세요. 호스트를 별도 작업으로 분리할 때는 [노드별 작업 수와 메모리 여유](../11-many-jobs/)도 확인하세요.
 
-실습의 `.ml-notifications-*`에는 다음 메시지가 남았습니다. 둘째 메시지에는 상세 조건이 없으므로 승인 기록에 변경 전후 설정도 첨부하세요.
+변경 직후의 시간 범위로 조회한 `.ml-notifications-*`에는 두 회차 모두 결과가 없었습니다. 같은 작업들의 전체 기록을 다시 조회해 아래 메시지를 확인했습니다. 둘째 메시지에는 조건이 없으므로 승인 기록에 변경 전후 설정도 첨부하세요.
 
 ```text
 Filter [lab-loop-planned-hosts] has been modified; added items: ['h07'], removed items: ['h99']
 Job updated: [detectors]
 ```
 
-첫 이틀의 02:00 점수는 100에서 71로 낮아졌습니다. 이 두 값만으로 원인을 단정하기는 어렵습니다. `skip_result`만 쓰면 모델은 계속 학습합니다. 학습에서도 제외해야 한다면 `skip_model_update`를 함께 지정합니다([05의 custom rule](../05-noise-and-exceptions/#custom-rule)).
+예외를 적용하기 전부터 02:00 점수가 99.9에서 51.2로 낮아졌습니다. 두 값만으로 원인을 가릴 수 없습니다. [규칙 동작](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job) 중 `skip_result`만 쓰면 모델은 계속 학습합니다. 학습에서도 제외하려면 `skip_model_update`를 함께 지정합니다([05의 사용자 정의 규칙](../05-noise-and-exceptions/#custom-rule)).
 
 ## 효과 측정
 
@@ -280,13 +275,13 @@ FROM .alerts-ml.anomaly-detection.alerts-default
 
 분모가 경보 수와 같은지 먼저 확인하세요. [9.6.0에서 합성 경보 3건에 판정 2건을 연결](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting)하고 판정 하나를 중복 저장했습니다. 두 번 모두 조인 결과는 3행에서 4행으로, 판정이 붙은 행은 2행에서 3행으로 늘었습니다. 실제로 판정한 경보는 여전히 2건인데 완료율은 2/3에서 3/4로 보입니다. 조인 전후 행 수를 비교하고, 판정 이력이 여러 건이면 경보 ID별로 집계 시점에 유효한 판정 하나만 남기세요.
 
-[9.5.5 실습 기록](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json)에서 `h12`의 15분 구간 여섯 개 중 다섯 개는 점수가 75 이상이었습니다. 한국 시각 09:15부터 10:15까지 99가 네 번, 81이 한 번 나왔고 10:30에는 53이었습니다. 그런데 이 호스트의 경보 문서 한 건에 담긴 점수(`kibana.alert.anomaly_score`)는 네 개였습니다. 9.5.5에서 한 번 본 값이고, 기록에는 규칙의 요약 설정(severity 75, record, 조회 범위 12시간, topNBuckets 48)만 남았습니다.
+로컬 두 회차에서 `lab-loop-latency`의 `h12` 기록 중 75 이상인 구간은 12월 27일 04:15, 04:30, 04:45, 05:00(KST)이었습니다. 기록 단위 경보 규칙은 기준 75, 조회 범위 12시간, `topNBuckets` 48로 설정하고 중간 결과를 제외했습니다. 이전 Hosted 규칙의 요청 본문은 없어 요약을 바탕으로 구성했습니다.
 
-구간 하나를 놓쳤다고 볼 수 있을까요? 기록에는 각 점수가 어느 구간에 해당하는지 남아 있지 않습니다. 규칙 실행 당시 조회 범위를 확인하고 장애 원장의 사건별로 경보 UUID와 통지 내역을 대조하세요. 이 중 가장 높은 점수로 정렬할 때는 `MV_MAX(kibana.alert.anomaly_score)`를 씁니다.
+회차마다 `h12` 경보 하나가 열렸다가 복구 상태가 됐습니다. `kibana.alert.anomaly_score`에 담긴 점수는 99.27 하나였고 `kibana.alert.top_records`의 구간 시각은 04:15였습니다. 이는 15분 구간의 시작입니다. 실제로 경보가 열린 시각은 두 회차에서 각각 11:39와 11:45(KST)였습니다. 약 1분 뒤 경보 상태는 `recovered`로 바뀌었지만 조사 상태는 두 번 모두 `open`으로 남았습니다. 과거 데이터를 재생했으므로 두 시각의 차이로 탐지 지연을 계산할 수 없습니다. [규칙이 최고 점수를 고르는 방식](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)을 확인하세요. 점수가 한 개라는 이유로 장애 세 건을 놓쳤다고 볼 수 없습니다.
 
-로컬 9.6.0 반복 두 번에서는 같은 설정으로 재구성한 규칙이 `h12` 경보를 열었습니다. 75 이상 구간은 네 개였고 경보 문서의 점수는 하나였습니다. 로컬 문서의 `kibana.alert.top_records`에는 그 점수의 구간 시각이 있었습니다. 원래 규칙 본문은 남아 있지 않아 요약 값으로 다시 만들었습니다.
+[이전 Hosted 9.5.5 요약](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json)에는 점수별 구간 시각이 없습니다. 운영에서는 규칙의 조회 범위와 실행 이력을 확인하고 장애 원장의 사건별로 경보 UUID와 통지 내역을 대조하세요. 경보 문서에 점수가 여러 개라면 `MV_MAX(kibana.alert.anomaly_score)`로 최고 점수를 구합니다.
 
-9.5.5 실습 기록의 `.alerts-ilm-policy`에는 hot 단계에서 30일 또는 기본 샤드 50GB에 도달하면 롤오버하는 조건이 있었고 삭제 단계는 없었습니다. 장기 보존 여부는 대상 환경의 정책에서 확인하고, managed policy는 직접 고치지 않습니다([변경 관리 03](../../../change/03-managed-assets/)). 로컬 9.6.0 반복 두 번에서도 같은 조건이었습니다.
+로컬 두 회차 모두 `.alerts-ilm-policy`의 hot 단계에는 30일 또는 기본 샤드 50GB에 도달하면 롤오버하는 조건이 있었고 삭제 단계는 없었습니다. 대상 환경의 보존 정책을 따로 확인하고 관리형 정책은 직접 수정하지 마세요([변경 관리 03](../../../change/03-managed-assets/)).
 
 마감 뒤에 들어온 판정도 확인하세요. [별도 합성 실험](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/editorial-103/review-denominators)에서 경보 세 건의 ID는 A, B, C입니다. 같은 기준점에서 1,000ms까지 접수한 판정만 센다면, 정확히 1,000ms에 정탐으로 판정한 A, 1,001ms에 오탐으로 판정한 B, 응답 없는 C 중 몇 건이 완료일까요?
 
@@ -296,7 +291,7 @@ FROM .alerts-ml.anomaly-detection.alerts-default
 
 ## 분기 점검
 
-분기마다 아래를 봅니다. 대부분 이미 있는 API로 조회할 수 있습니다.
+분기마다 아래 항목을 확인하세요. 대부분 기존 API로 조회할 수 있습니다.
 
 | 점검 | 보는 곳 | 재설계를 생각할 신호 |
 | --- | --- | --- |
@@ -317,13 +312,13 @@ Stack 9.6과 Serverless에서 [Agent Builder로 이상 탐지 작업을 만드�
 
 > `metrics-system.cpu-*`에서 호스트별로 CPU 사용률이 평소보다 높았던 구간을 찾고 싶습니다. 먼저 과거 데이터로 시험할 설정을 보여 주세요. 기존 index와 작업은 변경하지 말고, 실시간 전환과 시험 작업 삭제는 각각 확인을 받아 주세요.
 
-과거 구간에 이상이 잘 보이더라도 지금 데이터가 들어오지 않으면 실시간 감시를 시작할 이유가 없습니다. 저는 세 번에 나눠 판단합니다.
+과거에 이상이 잘 보였더라도 지금 데이터가 들어오지 않으면 실시간 전환을 보류하세요. 다음 세 시점에 확인할 자료가 다릅니다.
 
 1. **시험 전**에는 대상 호스트 수와 최신 이벤트 시각을 확인합니다. `system.cpu.total.norm.pct`의 15분 평균 급증을 보는 `high_mean`과 `host.name`별 분리는 설정 예입니다. 짧은 급증이 중요하면 더 짧은 버킷과 비교합니다. 제안에 메모리 추정 근거가 없으면 [작업 크기](../03-memory-and-scale/#메모리-상태-읽기)를 먼저 확인합니다.
 2. **실시간 전환 전**에는 시험 구간의 원본 건수와 [작업 통계](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-job-stats)의 입력·처리 건수를 대조합니다. 필드 누락과 순서 오류가 0이어도 수집 전에 빠진 이벤트는 알 수 없습니다. 최근 데이터가 계속 들어오는지 확인하고, 입력이 끊겼다면 전환을 보류합니다.
 3. **정리 전**에는 이번에 만든 시험 작업과 datafeed ID를 실시간 작업 ID와 대조합니다. `ml-agent-scratch`는 시험 작업을 모으는 그룹입니다. 같은 그룹의 다른 시험을 지우지 않도록 이번에 승인한 ID만 정리합니다.
 
-2026년 12월 14일 ECH 9.6.0 시험 뒤 시험 작업을 정리했습니다. datafeed와 대화의 삭제 기록은 남기지 않았습니다. 12월 20일 작업 ID 두 개를 지정한 통계 요청은 HTTP 404였고, [접두어로 다시 조회한 결과](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/anomaly-detection/operating-loop/results/agent-recheck.json)는 HTTP 200에 작업 0건이었습니다. 당시 처리 건수와 점수는 현재 통계로 재확인할 수 없습니다. 다음 시험에서는 정리 전에 대상 기간, 승인한 ID, 작업 통계와 비교할 원본 건수를 함께 저장하세요.
+2026년 12월 14일 Elastic Cloud Hosted 9.6.0 시험의 처리 건수와 점수는 확인할 수 없습니다. [12월 20일 재조회 요약](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/anomaly-detection/operating-loop/results/agent-recheck.json)에는 두 ID를 지정한 요청이 HTTP 404, 접두어 조회가 HTTP 200에 작업 0건으로 남았습니다. 이 조회만으로 datafeed와 대화의 삭제 여부를 알 수 없습니다. 정리 전에 승인한 ID, 대상 기간, 작업 통계와 원본 건수를 보존하세요.
 
 <span id="미판정이-섞이면-어떤-비율을-봐야-할까"></span>
 
@@ -331,11 +326,13 @@ Stack 9.6과 Serverless에서 [Agent Builder로 이상 탐지 작업을 만드�
 
 판정 완료율은 전체 경보 중 `true_positive`, `false_positive`, `planned`의 비율입니다. `unknown`과 판정 누락은 미완료입니다. 완료 중 정탐 비율은 완료 건수만 분모로 씁니다. 완료가 한 건도 없으면 정탐 비율과 판정 시간 중앙값은 모두 `null`입니다.
 
-9.6.0의 한 노드에서 합성 경보와 판정 목록을 두 번 새로 만들고 조회 시각을 고정했습니다. 정탐 2건, 오탐 1건, `unknown` 1건, 누락 1건에서 두 번 모두 완료율은 3/5(60%), 완료 중 정탐 비율은 2/3(66.7%), 미완료율은 2/5(40%)였습니다. 완료한 세 건의 대기 시간은 1분, 2분, 3분으로 중앙값은 2분입니다. 전부 미완료인 별도 두 건에서는 두 지표 모두 예상대로 `null`이었습니다. [서로 독립인 새 환경 두 곳](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local)(2026-12-27)에서도 결과가 같았습니다. 같은 환경에서 한 가지씩 바꿔 보니 `unknown` 판정을 지우거나 누락 건에 `unknown`을 넣어도 지표는 그대로였습니다. 정탐 하나를 `planned`로 바꾸면 완료율은 60%로 같고 완료 중 정탐 비율만 33.3%로 내려갔습니다. 전부 미완료였던 쪽에 1분 뒤 정탐 판정 하나를 더하자 정탐 비율은 100%, 중앙값은 1분이 됐습니다. 시각도 합성한 값이라 실제 당직자의 대응 속도는 알 수 없습니다.
+[독립된 로컬 두 회차](https://github.com/Munsik/engineering-notes/tree/e13efccda2b21604d5e0e6fdb1e24c6dac3f77e9/labs/anomaly-detection/operating-loop/rerun-local)에서 조회 시각을 고정하고 합성 경보 5건에 정탐 2건, 오탐 1건, `unknown` 1건, 판정 누락 1건을 넣었습니다. 두 번 모두 완료율은 3/5(60%), 완료 중 정탐 비율은 2/3(66.7%), 미완료율은 2/5(40%)였습니다. 완료까지 걸린 1분, 2분, 3분의 중앙값은 2분입니다.
+
+`unknown`을 지우거나 누락 건에 `unknown`을 넣어도 지표는 같았습니다. 정탐 하나를 `planned`로 바꾸면 완료율은 60% 그대로이고 완료 중 정탐 비율은 33.3%였습니다. 별도로 미완료 경보만 2건인 그룹에서는 정탐 비율과 중앙값이 모두 `null`이었습니다. 여기에 1분 뒤 정탐 판정을 받은 **새 경보 한 건**을 추가하자 3건 중 1건이 완료됐습니다. 완료 중 정탐 비율은 100%, 중앙값은 1분입니다. 시각도 합성한 값이라 실제 대응 속도는 알 수 없습니다.
 
 경보가 생기지 않은 장애는 이 집계에 들어오지 않습니다. 장애 원장과 대조한 뒤 [핵심 판단](#key-takeaway)으로 돌아가세요.
 
-[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [verdict1.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/verdict1.json) · [verdict2.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/verdict2.json)
+이전의 단일 노드 시험은 별도 기록입니다. [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [verdict1.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/verdict1.json) · [verdict2.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/verdict2.json)
 
 ### 마감 직전의 두 판정
 
