@@ -44,6 +44,8 @@ async function check(browser, width, lang) {
       }
       const paths = await items.evaluateAll(els => els.slice(0, 3).map(el => el.querySelector('a').pathname));
       assert.deepEqual(paths, top.slice(0, 3), lang + ' ' + width + ' ' + query);
+      const excerpts = await items.locator('.pagefind-ui__result-excerpt').allTextContents();
+      assert.doesNotMatch(excerpts.join(' '), /Kim(?:Published|첫 발행)|\d{4}-\d{2}-\d{2}(?:Updated|업데이트)/);
       assert.ok(await page.evaluate(() => {
         const dialog = document.querySelector('site-search dialog');
         return document.documentElement.scrollWidth <= innerWidth && dialog.scrollWidth <= dialog.clientWidth + 1;
