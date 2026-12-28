@@ -3,6 +3,26 @@
 새 글을 시작할 때 이 목록을 해당 컬렉션 문서의 작업 항목 옆에 두고 진행합니다.
 컬렉션 문서에는 글마다 고유한 작업만 적고, 모든 글에 공통인 작업은 여기에만 둡니다.
 
+## 글 선정 기준
+
+직접 실험한 결과와 실제 적용 전에 확인할 점을 정리합니다.
+
+1. 현장에서 어떤 문제를 만나고, 어떤 결정을 내려야 하는가?
+2. 어떤 조건에서 직접 실험했고, 무엇을 확인했는가?
+3. 독자가 자신의 환경에 적용하기 전에 무엇을 확인해야 하는가?
+
+같은 결정을 다루는 새 실험은 기존 글에 반영합니다. 새로 내려야 할 결정이 생기고 이를 뒷받침할 근거가 있을 때 별도 글로 다룹니다.
+
+### How I choose topics
+
+I share what my tests show and what to check in your own environment.
+
+1. What problem do people face in practice, and what decision do they need to make?
+2. What did I test, under what conditions, and what did I find?
+3. What should readers check before applying the results in their own environment?
+
+New experiments that inform an existing decision belong in the same article. A new decision with its own evidence warrants a separate one.
+
 ## 병합 조건
 
 변경한 글마다 한국어와 영어 원고, 실습에 적용되는 **모든 작성 지침을 충족해야 병합할 수 있습니다.** 이 목록과 함께 [출처](SOURCES.md), [한국어 문체](style-guide.md), [영어 문체](en-style-guide.md), [용어집](en-glossary.md), 해당 컬렉션의 기준을 적용합니다. 보안 글은 [보안 집필 지침](SECURITY.md)과 [보안 검증 기준](SECURITY-VALIDATION.md)도 적용합니다.
