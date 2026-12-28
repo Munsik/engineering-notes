@@ -681,6 +681,7 @@ export function catalog(locale, base) {
     const claims = (mythTopics[id] ?? []).map(([key, title]) => {
       const url = new URL(get('myths').link);
       url.searchParams.set('myth', key);
+      url.hash = 'mythCard';
       return { title: title[locale], link: url.href };
     });
     return { selected, moreLabs: matches.filter((a) => a.kind === 'experiments').length > 1, claims };

@@ -123,7 +123,7 @@ async function check(browser, lang, width) {
       await p.waitForSelector('#practice:target');
       const links = p.locator('[data-myths] a');
       assert.deepEqual(await links.evaluateAll(as => as.map(a => a.href)), keys.map(key =>
-        'https://munsik.github.io/engineering-mythbusters/myths/?lang=' + lang + '&myth=' + key));
+        'https://munsik.github.io/engineering-mythbusters/myths/?lang=' + lang + '&myth=' + key + '#mythCard'));
       // The articles quote raw output such as [object Object]. Check the rendered card.
       await fit(article.replace('/', '-'), '[data-myths]');
     }

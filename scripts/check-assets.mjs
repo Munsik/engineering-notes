@@ -39,6 +39,7 @@ for (const lang of ['ko', 'en']) {
       const key = url.searchParams.get('myth');
       assert.equal(url.origin + url.pathname, 'https://munsik.github.io/engineering-mythbusters/myths/');
       assert.equal(url.searchParams.get('lang'), lang);
+      assert.equal(url.hash, '#mythCard');
       assert(key && !claims.has(key), key);
       claims.add(key);
       assert(title && (lang === 'ko') === /[가-힣]/.test(title), key);
