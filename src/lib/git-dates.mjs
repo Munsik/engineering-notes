@@ -25,7 +25,9 @@ export function gitDates(filePath) {
   // A file first added by a merge has no ordinary A entry. Compare its parents
   // separately only in that case so existing publication dates stay unchanged.
   const created = (git(['log', ...additions]) || git(['log', '-m', ...additions])).split('\n').pop();
-  const modified = git(['log', '-1', '--format=%cI', '--', filePath]);
+  // Follow the release branch for revisions. A draft can be edited for days
+  // before its merge makes the revision visible to readers.
+  const modified = git(['log', '-1', '--first-parent', '--format=%cI', '--', filePath]);
   const dates = { published: toDate(created), modified: toDate(modified) };
   cache.set(filePath, dates);
   return dates;

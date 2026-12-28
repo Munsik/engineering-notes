@@ -175,6 +175,7 @@ export const onRequest = defineRouteMiddleware(async (context) => {
 
   // 4. 날짜
   const dates = gitDates(entry.filePath);
+  if (isArticle && dates.modified) route.lastUpdated = dates.modified;
   const published = dates.published?.toISOString();
   const modified = (dates.modified ?? route.lastUpdated)?.toISOString();
   if (isArticle) {
