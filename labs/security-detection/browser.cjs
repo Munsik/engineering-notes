@@ -115,7 +115,7 @@ async function exercise(browser, lang, width) {
   // The first screen now offers both topic hubs and the starting path.
   const entry = page.locator('.hub-intro nav a');
   assert.deepEqual(await entry.evaluateAll(items => items.map(a => a.href)),
-    [root + 'security/', root + 'elastic/', root + '#start']);
+    [root + 'security/', root + 'elastic/', root + '#' + (lang === 'ko' ? encodeURIComponent('최근-소식') : 'latest-updates'), root + '#start']);
   assert(await entry.evaluateAll(items => items.every(a =>
     a.getBoundingClientRect().top >= 55 && a.getBoundingClientRect().bottom <= innerHeight)));
   await entry.last().click();

@@ -1,6 +1,7 @@
-import { linkTakeaway } from '../security-diagrams.mjs';
+import { addLabContext, linkTakeaway } from '../security-diagrams.mjs';
 // One set of receiver-backed traces, two languages. The page never dispatches jobs.
 const root = document.querySelector('#placement-lab [data-controls]');
+addLabContext(document.getElementById('placement-lab'));
 const en = document.documentElement.lang === 'en';
 const t = (ko, us) => en ? us : ko;
 const names = {

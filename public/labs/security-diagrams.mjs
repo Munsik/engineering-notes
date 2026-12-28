@@ -47,6 +47,25 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
   document.querySelectorAll('main pre.mermaid').forEach(addTreeViewer);
 }
 
+// A shared exercise URL can land a reader several screens below the article title.
+export function addLabContext(lab) {
+  const trail = document.querySelector('.en-trail a:last-child');
+  const heading = document.querySelector('h1#_top');
+  if (!lab || !heading || lab.querySelector('.lab-context')) return;
+  const line = document.createElement('div');
+  line.className = 'lab-context not-content';
+  line.setAttribute('data-pagefind-ignore', '');
+  const title = document.createElement('span');
+  title.textContent = heading.textContent.trim();
+  const start = document.createElement('a');
+  start.href = '#_top';
+  start.textContent = t('글 처음부터 읽기', 'Read from the start');
+  line.append(title);
+  if (trail) line.append(trail.cloneNode(true));
+  line.append(start);
+  lab.prepend(line);
+}
+
 // A result links to the article's static guidance, never to a predicted answer.
 export function linkTakeaway(parent) {
   const takeaway = document.getElementById('key-takeaway');
