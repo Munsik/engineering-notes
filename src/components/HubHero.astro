@@ -14,6 +14,17 @@ const {title,hero} = Astro.locals.starlightRoute.entry.data;
     <a href={en ? '#latest-updates' : '#최근-소식'}>{en ? 'Latest' : '최근 소식'} ↓</a>
   </nav>}
 </div>
+<script>
+  // Open the existing localized search when a visitor follows a 404 search link.
+  const url = new URL(location.href);
+  if (document.querySelector('.hub-intro.home') && url.searchParams.get('search') === '1') {
+    url.searchParams.delete('search');
+    history.replaceState(history.state, '', url);
+    customElements.whenDefined('site-search').then(() => {
+      document.querySelector<HTMLButtonElement>('site-search [data-open-modal]')?.click();
+    });
+  }
+</script>
 <style>
   nav {margin-top:.25rem;font-size:.94rem;font-weight:600}
   nav a {display:inline-flex;align-items:center;min-height:44px}

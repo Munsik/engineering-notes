@@ -1,0 +1,75 @@
+---
+// GitHub Pages serves one physical 404.html at every missing path, including /en/.
+import { getCollection } from 'astro:content';
+import { siteAreas } from '../site-areas.mjs';
+import { locales, localizedId } from '../lib/i18n.mjs';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+const titles = new Map((await getCollection('docs', ({ data }) => !data.draft))
+  .map(doc => [doc.id.replace(/\/index$/, ''), doc.data.title]));
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <title>404 · 페이지를 찾을 수 없습니다 | Engineering Notes</title>
+    <script is:inline define:vars={{ base }}>
+      if (location.pathname === base + 'en' || location.pathname.startsWith(base + 'en/')) {
+        document.documentElement.lang = 'en';
+        document.title = '404 · Page not found | Engineering Notes';
+      }
+    </script>
+  </head>
+  <body data-pagefind-ignore>
+    <main>
+      <header><span>Engineering Notes</span><strong>404</strong></header>
+      <div id="routes">
+        {locales.map(locale => {
+          const en = locale === 'en';
+          const root = base + (en ? 'en/' : '');
+          const links = [...siteAreas.map(area => area.dir), 'experiments']
+            .filter(dir => titles.has(localizedId(dir, locale)));
+          return (
+            <section lang={locale} aria-labelledby={locale}>
+              <h1 id={locale}>{en ? 'Page not found' : '페이지를 찾을 수 없습니다'}</h1>
+              <p>{en ? 'Check the address or find the article by topic.' : '주소를 확인하거나 주제별로 글을 찾아보세요.'}</p>
+              <nav aria-label={en ? 'Browse in English' : '한국어로 둘러보기'}>
+                <a class="home" href={root}>{en ? 'Home' : '홈으로'}</a>
+                <a href={root + 'articles/'}>{en ? 'All articles' : '전체 글'}</a>
+                <a hidden data-search href={root + '?search=1'}>{en ? 'Search' : '검색'}</a>
+                {links.map(dir => <a href={root + dir + '/'}>{titles.get(localizedId(dir, locale))}</a>)}
+              </nav>
+            </section>
+          );
+        })}
+      </div>
+    </main>
+    <script is:inline>
+      const routes = document.getElementById('routes');
+      if (document.documentElement.lang === 'en') routes.prepend(routes.querySelector('[lang="en"]'));
+      for (const link of routes.querySelectorAll('[data-search]')) link.hidden = false;
+    </script>
+  </body>
+</html>
+
+<style>
+  :root { color-scheme: light dark; --ink: #1a2236; --muted: #4c566c; --accent: #3447cf; --rule: #d5d9e3; --bg: white; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #f1f3fa; --muted: #b9c2d7; --accent: #b0bcff; --rule: #41495c; --bg: #17191f; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+  main { max-width: 44rem; margin: 0 auto; padding: clamp(1rem, 6vw, 4rem) 1rem 2rem; }
+  header { display: flex; align-items: baseline; justify-content: space-between; font-weight: 700; font-size: 1.2rem; color: var(--accent); }
+  strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  section { border-top: 1px solid var(--rule); padding: clamp(1.3rem, 4vw, 2.3rem) 0; }
+  header { margin-bottom: 1rem; }
+  h1 { margin: 0; font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.3; letter-spacing: -.025em; }
+  p { margin: .5rem 0 1rem; color: var(--muted); word-break: keep-all; }
+  nav { display: flex; gap: .5rem; flex-wrap: wrap; }
+  a:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--rule); padding: 0 .85rem; border-radius: .6rem; text-decoration: none; color: var(--accent); font-weight: 600; }
+  a.home:not([hidden]) { background: var(--accent); color: var(--bg); border-color: transparent; }
+  a:hover { text-decoration: underline; text-underline-offset: .22em; }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>

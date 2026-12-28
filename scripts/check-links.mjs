@@ -19,7 +19,11 @@ const pages = readdirSync(dist, { recursive: true })
   });
 const ids = new Map(pages.map(({ path, html }) => [path, new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => decode(m[1])))]));
 
+const missing = readFileSync(join(dist, '404.html'), 'utf8');
 const broken = [];
+if (!/<meta[^>]+name="robots"[^>]+content="noindex/.test(missing)) broken.push('404 must be noindex');
+if (!['ko', 'en'].every(lang => missing.includes('<section lang="' + lang + '"'))) broken.push('Missing 404 translation');
+pages.push({ path: base + '404.html', html: missing });
 for (const { path, html } of pages) {
   for (const [, raw] of html.matchAll(/<a\s[^>]*href="([^"]+)"/g)) {
     const href = decode(raw);

@@ -97,6 +97,7 @@ export default defineConfig({
     // Mermaid 12의 기본 layout은 elk(약 1.5MB)입니다. 이 사이트의 flowchart는 dagre로 충분해서 dagre로 고정합니다.
     mermaid({ theme: 'default', autoTheme: true, enableLog: false, mermaidConfig: { layout: 'dagre' } }),
     starlight({
+      disable404Route: true,
       title: 'Engineering Notes',
       // 본문 이미지(Kibana 화면 캡처)를 누르면 크게 볼 수 있습니다.
       plugins: [starlightImageZoom()],
