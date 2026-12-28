@@ -9,6 +9,27 @@ const slug = {
 };
 const article = 'search/06-retrieval-layer/';
 
+async function checkCodeControls(page, lang, mobile) {
+  const en = lang === 'en';
+  const buttonName = en ? 'Copy to clipboard' : '클립보드로 복사';
+  const copyButton = page.getByRole('button', { name: buttonName, exact: true });
+  assert(await copyButton.count() > 0, page.url());
+  await page.goto(root(lang) + 'search/05-synonyms/');
+  const frame = page.locator('.expressive-code .is-terminal').filter({ has: page.locator('details.ec-section') }).first();
+  assert.equal(await frame.locator('figcaption .sr-only').textContent(), en ? 'Terminal window' : '터미널 창');
+  assert.match(await frame.locator('summary .text').first().textContent(), en ? /collapsed lines?/ : /줄 더 보기/);
+  // Capture the payload without touching the developer's system clipboard.
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async text => { window.copiedCode = text; } },
+  }));
+  const button = frame.getByRole('button', { name: buttonName, exact: true });
+  const expected = (await button.getAttribute('data-code')).replaceAll('\x7f', '\n');
+  if (mobile) await button.tap();
+  else await button.press('Enter');
+  assert.equal(await frame.locator('.copy [aria-live] .feedback').textContent(), en ? 'Copied!' : '복사 완료!');
+  assert.equal(await page.evaluate(() => window.copiedCode), expected);
+}
+
 async function check(browser, lang, width) {
   const mobile = width < 800;
   const other = lang === 'ko' ? 'en' : 'ko';
@@ -51,6 +72,9 @@ async function check(browser, lang, width) {
       await page.waitForURL(url => url.pathname === new URL(root(next) + article).pathname);
       console.log('PASS language', label, next, await landed(slug[next]));
     }
+    await checkCodeControls(page, lang, mobile);
+    await fit();
+    console.log('PASS code controls', label);
     // The revised article mentions RAG in the overview. Search for the
     // measurement heading separately so we still cross a rendered diagram.
     const overview = lang === 'ko' ? '검색-계층의-구성-요소' : 'parts-of-the-retrieval-layer';
