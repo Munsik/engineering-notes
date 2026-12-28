@@ -180,7 +180,7 @@ EIS는 Elastic이 운영하는 GPU에서 embedding, rerank, LLM을 제공합니�
 | jina-embeddings-v5-text-nano | `.jina-embeddings-v5-text-nano` | 768 | 8K token |
 | jina-embeddings-v3 | `.jina-embeddings-v3` | 1024 | 이전 세대. 2026년 11월 Jina 모델 문서의 표에는 없지만 [EIS 지원 모델 목록](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-supported-models)에는 있고, lab에도 endpoint가 있었습니다 |
 
-- ECH 9.4 이상에서 `semantic_text` 필드를 추가할 때 [기본 엔드포인트](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-setup-configuration#default-endpoints)는 **인덱스를 만든 버전**에 따라 달라집니다. 필드의 `inference_id`와 인덱스 기본값을 따로 지정하지 않은 경우, 9.4 이전에 만든 인덱스는 `.elser-2-elastic`을, 9.4 이상에서 만든 인덱스는 `.jina-embeddings-v5-text-small`을 사용합니다. 운영 환경에서는 [인덱스와 인덱스 템플릿에 `inference_id`를 명시하세요](../08-model-dependency/).
+- ECH 9.4 이상에서 `semantic_text` 필드를 추가할 때 [기본 endpoint](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-setup-configuration#default-endpoints)는 **index를 생성한 Elasticsearch 버전**에 따라 달라집니다. 필드에 `inference_id`를 지정하지 않고 index 기본값도 따로 설정하지 않으면 9.4 이전에 만든 index는 `.elser-2-elastic`을, 9.4 이상에서 만든 index는 `.jina-embeddings-v5-text-small`을 사용합니다. 운영 환경에서는 [index와 index template에 `inference_id`를 명시하세요](../08-model-dependency/).
 - EIS 지원 모델 표는 v5 text small을 GA로 분류하고 Stack 버전에 9.3을 표시합니다. 실험 환경(ECH 9.5.5)의 엔드포인트 상태는 `ga`였습니다. 도입할 때는 대상 배포에서 사용할 수 있는지 확인하세요.
 - 텍스트, 이미지, PDF를 한 vector 공간에 넣는 `jina-embeddings-v5-omni-small`, `jina-embeddings-v5-omni-nano`도 있습니다. Stack GA 9.3이고, `semantic_text`에는 9.4부터 텍스트만, 9.5부터 `semantic` 필드에 모든 형식을 넣을 수 있습니다([Jina v5 omni embedding models](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#jina-embeddings-v5-omni)). 여기서는 텍스트 문서만 다뤄 쓰지 않았습니다.
 - 차원을 줄이려면 별도 엔드포인트에서 `dimensions`를 더 작게 설정하고 같은 query의 순위 변화를 확인하세요.
