@@ -1,7 +1,7 @@
 ---
 title: "Who is accountable for a service account?"
 description: "Check whether a successor actually took over the workload and its credentials."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security/identity/01-account-cutoff
   - security/identity/02-needed-rights
+tags: [access, automation]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 Settlement ran last night. The person on call moved departments two months ago. With no incident reports, should the account be renewed?

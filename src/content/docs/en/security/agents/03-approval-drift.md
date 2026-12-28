@@ -1,7 +1,7 @@
 ---
 title: "Can you trust an agent action after human approval?"
 description: "Before sending, check the approved text, recipients, tool and expiry, then verify the sender’s current permission."
-translatedFrom: 714ab193a2ae662a615fd3b927ab2eeeb03f3395
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -21,6 +21,9 @@ sidebar:
 related:
   - security/agents/01-agent-scope
   - security/data-loss/03-changed-file
+tags: [agents, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 A reviewer approves a message for one customer. The agent switches to a bulk sender. The approval number and wording still match. Should the action go back for review?

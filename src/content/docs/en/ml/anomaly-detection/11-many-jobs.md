@@ -1,10 +1,13 @@
 ---
 title: "Capacity limits when running hundreds of Elasticsearch ML jobs"
 description: "Find out why 101 of 600 jobs waited on one ML node. After an upgrade, check job assignment and the return to real-time processing separately."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 11. Many jobs
   order: 11
+tags: [anomalies, performance]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 Some anomaly detection jobs are still waiting after a restart. Should you stagger starts or add ML nodes? Check [estimated memory per job](../03-memory-and-scale/) and how many more jobs each node can accept. Once the jobs reopen, check whether they’re processing live data. [Key takeaway](#key-takeaway)

@@ -1,10 +1,13 @@
 ---
 title: "Planning replicas and snapshots for Elasticsearch node failures"
 description: "Spread shard copies across failure domains and test a snapshot restore for accidental deletion. Compare order IDs and amounts with the ledger before switching over."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 08. Recoverability
   order: 8
+tags: [incidents, storage]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 Order A was deleted, and the deletion reached the replica. Restoring yesterday’s backup gives you the same order count as the live index. If you switch to the restored index, will today’s orders survive? [If no readable copy remains](../02-red-yellow/#when-no-copy-is-left), locate a recovery source first.

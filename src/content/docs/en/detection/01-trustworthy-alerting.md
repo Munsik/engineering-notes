@@ -1,10 +1,13 @@
 ---
 title: "Diagnosing missing Kibana alerts from data to delivery"
 description: "Check data arrival, rule execution and connector delivery separately. Monitor missing input and failed runs so silence has a clear meaning."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 01. Silence you can trust
   order: 1
+tags: [alerts, incidents, audit]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 An application emits an error, but the on-call engineer hears nothing. Can you find the event, the rule execution that should have seen it and a delivery receipt? The first gap tells you where to test next.

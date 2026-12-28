@@ -1,10 +1,13 @@
 ---
 title: "Choosing a bucket span and datafeed delay for Elasticsearch ML"
 description: "Compare anomaly duration with the number of events per bucket. Measure arrival delays before setting the datafeed query delay."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 02. Bucket span and data
   order: 2
+tags: [anomalies, modeling]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 Response times spiked for 15 minutes, but no alert fired. Some logs arrived late. Did hourly averaging hide the spike? Or were the slow requests missing when the datafeed ran? Check what the job actually read before choosing between a shorter bucket and a longer query delay.

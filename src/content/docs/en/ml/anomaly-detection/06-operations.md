@@ -1,10 +1,13 @@
 ---
 title: "Checking Elasticsearch ML jobs and datafeeds when alerts stop"
 description: "A restart can leave earlier gaps. Compare source records with finalized buckets to decide whether to replay data or check rule runs and delivery."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 06. Operations checklist
   order: 6
+tags: [anomalies, automation]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 Just before handoff, you find a 900 ms request in the order server logs. No notification arrived. The datafeed is running again after a stop. The source and the finalized bucket both show two requests for those five minutes. Was the slow request one of the two the job processed?

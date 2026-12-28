@@ -1,7 +1,7 @@
 ---
 title: "Is watching for large downloads enough?"
 description: "When small transfers recur, count distinct record IDs per recipient over the day. Repeated copies can inflate the apparent volume."
-translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security/data-loss/01-read-vs-send
   - security-detection/05-alert-exceptions
+tags: [protection, alerts]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 An auditor gets 500 records in one download. A personal folder gets four deliveries of 30. Would your priority change if they were four copies of the same 30?

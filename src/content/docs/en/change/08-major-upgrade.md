@@ -1,10 +1,13 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 08. Major upgrades
   order: 8
+tags: [changes, incidents, storage]
+measuredVersions: ["8.19.10", "9.5.5", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 You took a snapshot before the upgrade. How would you recover the next two hours of orders on the previous version? Budget time for a separate cluster and identify a source for replaying writes after the snapshot.

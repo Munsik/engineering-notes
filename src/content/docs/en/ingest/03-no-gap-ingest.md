@@ -1,10 +1,13 @@
 ---
 title: "Reducing log loss during Elastic Agent and Logstash restarts"
 description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 03. Gap-free ingest
   order: 3
+tags: [ingest, changes]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 You stop one collector and new logs arrive through another. What happened to the events queued on the stopped collector? Reconcile the handoff and check again after the original collector recovers and drains its queue.

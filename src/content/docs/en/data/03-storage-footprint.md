@@ -1,10 +1,13 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 03. Storage footprint
   order: 3
+tags: [storage, performance, modeling]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 How much disk space could LogsDB save when you double log retention? If you already use `best_compression`, that’s your baseline.

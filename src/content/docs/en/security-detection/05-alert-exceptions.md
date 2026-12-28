@@ -1,7 +1,7 @@
 ---
 title: "Does cutting false alarms make a rule better?"
 description: "Exempting an entire account can hide violations. Narrow the exception to an approved job and recipient, then recount the missed cases."
-translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security-detection/01-what-to-detect
   - security-detection/04-event-link
+tags: [alerts, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 Overnight settlement alerts are piling up. The on-call team wants to exempt the account. Should the exception also cover a file sent to an unfamiliar destination?

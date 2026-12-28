@@ -1,7 +1,7 @@
 ---
 title: "How can you demonstrate that a control worked last quarter?"
 description: "Reconcile the quarter-end screen with changes, exceptions and missing transaction records."
-translatedFrom: ddf06fe8780627ea0daecc8193f7d9a1bed947f4
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -21,6 +21,9 @@ sidebar:
 related:
   - security/assurance/01-enforcement-proof
   - security/assurance/02-log-receipts
+tags: [audit]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 At quarter end, the screen shows every approval rule enabled. A deployment failed in May and an exception was extended in June. An auditor asks whether the control worked throughout April, May and June. Which records would you provide?

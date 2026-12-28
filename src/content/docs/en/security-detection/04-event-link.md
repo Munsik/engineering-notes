@@ -1,7 +1,7 @@
 ---
 title: "When should you correlate events instead of using one alert?"
 description: "Separate a confirmed violation from a sequence that needs two records."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security-detection/01-what-to-detect
   - security-detection/02-path-length
+tags: [alerts, ingest]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 One transfer was clearly unauthorized, but there is no record of a prior permission change. Another followed a change and its approval is unclear. Which investigation depends on linking the two events?

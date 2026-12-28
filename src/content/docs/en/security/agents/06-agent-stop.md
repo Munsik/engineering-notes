@@ -1,7 +1,7 @@
 ---
 title: "Does stopping an agent stop work already in progress?"
 description: "After stopping an agent, use the run ID to check work in flight, scheduled retries and downstream outcomes."
-translatedFrom: c08b792a46983dbdfb04c2a47d0cd8343a34494b
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -21,6 +21,9 @@ sidebar:
 related:
   - security/agents/05-trace-outcomes
   - security/identity/01-account-cutoff
+tags: [agents, incidents]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 The agent run shows stopped. A scheduled send is due in ten minutes and an external system has already applied a change. Which states must the responder check before closing the incident?

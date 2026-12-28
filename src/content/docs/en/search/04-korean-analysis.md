@@ -1,10 +1,13 @@
 ---
 title: "Korean search in Elasticsearch with Nori and user dictionaries"
 description: "Use _analyze to inspect compounds and prefixes. After an index-time dictionary change, reindex existing documents to replace their stored tokens."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 04. Korean analyzer
   order: 4
+tags: [korean, search]
+measuredVersions: ["9.5.5", "9.5.7", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 You changed only how the search analyzer splits Korean queries. A search for 폰 (phone) still returns the same number of products, but a phrase search for 휴대폰케이스 (phone case) now returns nothing. Compare the words and positions Nori produces for the indexed title and the query. If you also reindex the titles, check which products each phrase returns from the new index before moving the search alias.

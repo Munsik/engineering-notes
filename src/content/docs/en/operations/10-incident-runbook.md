@@ -1,10 +1,13 @@
 ---
 title: "The first 30 minutes of an Elasticsearch incident"
 description: "Assess service impact and split recovery and evidence collection. If mitigation cannot wait, act first. Then check the same search for failed shards and reconcile IDs with the source."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 10. First 30 minutes
   order: 10
+tags: [incidents, automation]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 Search requests are backing up and someone proposes a restart. Which evidence would disappear? If the impact leaves no time to wait, assign one responder to recovery and another to capture what is still available.

@@ -1,7 +1,7 @@
 ---
 title: "Does a longer attack path mean greater risk?"
 description: "For payroll exposure, check which account read the ledger and whether its duties allowed that read before prioritizing by the number of handoffs."
-translatedFrom: 606b03521f8cf3a6d6b38e48d409b65da2e0b17c
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security-detection/01-what-to-detect
   - security/architecture/01-control-placement
+tags: [protection, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 A routine accounting report involved four handoffs between systems. A support account read payroll directly. Which alert would you take to the payroll owner first?

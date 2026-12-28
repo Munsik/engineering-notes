@@ -1,10 +1,13 @@
 ---
 title: "Deploying Kibana dashboards from Git with CI/CD"
 description: "Deploy the reviewed definition to a test space and then to production. Check data view references in each environment and compare the deployed dashboard with Git."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
+tags: [automation, changes]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 A new order is missing from the production dashboard. Should you redeploy the file or change the time filter? First compare the live definition with **the last deployed commit**. Comparing it with the newly approved file can make a pending change look like an edit in production.

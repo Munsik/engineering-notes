@@ -1,10 +1,13 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. Check the first divergence against the source's send records to tell a drop at the source from a downstream bottleneck."
-translatedFrom: c042e00de0def0acb9bd1428f5277e416cfa3617
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 06. Flow dashboard
   order: 6
+tags: [ingest, incidents]
+measuredVersions: ["9.5.3", "9.5.4", "9.5.5", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 Collector input and Elasticsearch indexing throughput have both dropped. Should you add collectors? A quieter source can make both numbers fall. First, check the sender’s log for the number of successful sends over the same interval. The first panel doesn’t show that count.

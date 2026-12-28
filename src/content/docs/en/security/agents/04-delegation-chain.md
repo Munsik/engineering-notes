@@ -1,7 +1,7 @@
 ---
 title: "How should agents pass authority to one another?"
 description: "For a contract lookup, check scope, expiry and revocation across the original, intermediate and final grants."
-translatedFrom: 0534aaa8fd2386c4d0c6a32ca92fc688b0dc0dd8
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -21,6 +21,9 @@ sidebar:
 related:
   - security/agents/01-agent-scope
   - security/agents/03-approval-drift
+tags: [agents, access]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 An employee requests a summary of one contract. The first agent hands retrieval to another agent that can read the whole department’s archive. How much may it retrieve for this assignment?

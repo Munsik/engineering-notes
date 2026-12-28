@@ -1,10 +1,13 @@
 ---
 title: "Elastic Stack change checks and rollback criteria"
 description: "A template change leaves existing mappings in place. Decide who will check the first order and error rate on the next write index, and when recovery must begin."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 02. Change procedure
   order: 2
+tags: [changes, incidents]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 You changed the index template for an order data stream. Ingestion looks fine, but the next write index is due overnight. Can you extend the change to other services now? Decide what to check during the change window and who will make the overnight decision.

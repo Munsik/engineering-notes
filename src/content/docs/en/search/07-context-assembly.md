@@ -1,10 +1,13 @@
 ---
 title: "Building RAG context with permissions and citations"
 description: "A relevant document can still leave the answer out of the prompt. Enforce user permissions and inspect the passages, sources and dates the model receives."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 07. LLM context assembly
   order: 7
+tags: [rag, search]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 “Can I apply on Monday if I have approval?” The answer gives only the Friday deadline. The log lists both section IDs, one for the deadline and one for the extension. Would retrieving more sections help?

@@ -1,6 +1,6 @@
 ---
 // 홈의 최근 소식입니다. 도구·실험·워크숍 소식은 site-assets.mjs에서 읽습니다. 왼쪽은 새 글과 업데이트 목록, 오른쪽은 월별 작성 기록, 아래는 확인한 버전 띠입니다.
-// - 데이터는 src/lib/site-activity.mjs가 만듭니다. 새 글은 git, 업데이트는 src/site-updates.mjs, 버전은 글의 기준 블록입니다.
+// - 데이터는 src/lib/site-activity.mjs가 만듭니다. 새 글은 git, 업데이트는 src/site-updates.mjs, 버전은 글의 measuredVersions에서 읽습니다.
 // - 처음 화면(새 글과 업데이트 묶음, 첫 8줄)은 빌드할 때 그려 두고, 거르기와 쪽 넘김, 월별 기록은 브라우저에서 그립니다.
 //   월별 기록의 "이번 달"은 빌드한 날이 아니라 보는 날 기준입니다.
 // - 글을 발행하거나 업데이트할 때 이 파일은 고치지 않습니다.
@@ -130,7 +130,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 	</div>
 
 	{
-		versions.length > 1 && (
+		versions.length > 0 && (
 			<div class="ra-card ra-versions">
 				<div class="ra-versions-head">
 					<div class="ra-versions-title">

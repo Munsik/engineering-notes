@@ -1,7 +1,7 @@
 ---
 title: "Does disabling an account cut off access immediately?"
 description: "Check existing sessions and queued work at the same cutoff as new sign-ins."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -21,6 +21,9 @@ sidebar:
 related:
   - security/architecture/01-control-placement
   - security-detection/01-what-to-detect
+tags: [access]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 A contract ends at 09:00. The operator shows a denied sign-in. What about a new statement request at 09:01 from a tab opened at 08:55? Or a queued job due at 09:04?

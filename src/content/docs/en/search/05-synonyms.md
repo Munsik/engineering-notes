@@ -1,10 +1,13 @@
 ---
 title: "Updating Elasticsearch synonyms at search time without reindexing"
 description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 05. Synonyms API
   order: 5
+tags: [korean, search, changes]
+measuredVersions: ["9.5.5", "9.5.7", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 A shopper should be able to find a product listed as 노트북 by typing 랩탑. Both terms mean laptop. Compare the [tokens at indexing time and today](../04-korean-analysis/). If the tokens look right, try a search-time synonym. Suppose the change breaks an existing query and you roll back. Has the rollback failed if the new query now misses the product?

@@ -1,7 +1,7 @@
 ---
 title: "Does permission to read include permission to send?"
 description: "Separate permission to view, save internally and send outside the organization."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security/architecture/01-control-placement
   - security/identity/01-account-cutoff
+tags: [protection, access]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 A reconciliation analyst can view transactions and save an internal copy. The auditor has supplied an address. Can the analyst attach the file now?

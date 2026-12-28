@@ -1,10 +1,13 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Decide whether to keep a nightly batch exception. Match analyst verdicts to incidents, count unresolved alerts at the deadline and test a daytime outage on the same host."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 10. Operating loop
   order: 10
+tags: [anomalies, alerts, incidents]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 The same host triggers a latency alert during the 2 a.m. batch every night. The on-call engineer wants to add the host to an exception list. Can you silence the batch alerts and still get paged for a daytime outage on that host? Check the host and window in the [manufacturing approval record](../09-manufacturing-aiops/) and mark gaps caused by [stalled jobs](../06-operations/).

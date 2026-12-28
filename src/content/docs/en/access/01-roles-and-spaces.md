@@ -1,10 +1,13 @@
 ---
 title: "Elasticsearch roles and Kibana spaces for multi-team access"
 description: "Check access after a team transfer. Review Kibana space privileges separately from the documents and fields visible under all assigned roles."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 01. Roles and spaces
   order: 1
+tags: [access, audit]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 An employee moves from HR to the payments team. The old dashboard disappears from Kibana. Can the employee still query the former team’s logs directly? Check how job duties and data access combine across roles.

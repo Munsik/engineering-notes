@@ -1,7 +1,7 @@
 ---
 title: "How do you know security logs are arriving?"
 description: "Equal counts can hide missing events. Reconcile individual IDs and check whether each event was searchable when the rule ran."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -21,6 +21,9 @@ sidebar:
 related:
   - security/assurance/01-enforcement-proof
   - security-detection/04-event-link
+tags: [audit, ingest]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 Two test events produced two searchable rows. Both rows have the same event ID. Did a record disappear before or after collection?

@@ -1,10 +1,13 @@
 ---
 title: "Elasticsearch bool queries and minimum_should_match defaults"
 description: "Use filter for conditions that need no score. When a bool query has must or filter, should defaults to zero required matches. Set minimum_should_match when needed."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 02. Query DSL
   order: 2
+tags: [search, performance]
+measuredVersions: ["9.5.5", "9.5.7", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 You search for ERROR or 503, add a filter for the payment service and suddenly see an INFO log with status 200. Should the view show only suspected failures, or keep all payment logs and boost likely failures? Here a log qualifies as a suspected failure if its level is ERROR or its HTTP status is 503.

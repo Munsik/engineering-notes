@@ -1,10 +1,13 @@
 ---
 title: "Rolling out policies and upgrades to large Elastic Agent fleets"
 description: "After a Fleet policy or version change, match each canary’s sent sequence numbers to the collecting agent ID before expanding the rollout."
-translatedFrom: 9979a2afbeceb51d696ac48e9ff33ab2484a6e6d
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 08. Fleet at scale
   order: 8
+tags: [ingest, changes, automation]
+measuredVersions: ["9.5.4", "9.5.5", "9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 After a container replacement, Fleet lists the same host twice. Both entries are `online`, and new log entries show up in search. Before you roll out to the next group, check which agent collected those logs after the switch.

@@ -1,10 +1,13 @@
 ---
 title: "Detecting Agent Builder failures with tool and chat spans"
 description: "Two requests with a string argument in 9.6.0 produced chat span errors and no tool spans. Check the caller’s records when a trace is missing."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 11. Agent traces and alerts
   order: 11
+tags: [agents, alerts]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-24'
 ---
 
 The agent shows `Ok`, but the answer omits the manual section you requested. No tool alert fired. Should you change the search criteria on the assumption that the search found nothing? First check whether the tool ran for that question. The same check applies when an answer changes in the [fixed evaluation set](../10-rag-evaluation/).

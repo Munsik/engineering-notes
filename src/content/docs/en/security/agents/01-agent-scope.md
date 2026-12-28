@@ -1,7 +1,7 @@
 ---
 title: "Should an AI agent be allowed to do everything its user can?"
 description: "Check a tool request against both the employee’s access and the task they delegated."
-translatedFrom: 9bcea7714e3225741ccb89ee9aa42da636291aee
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security-detection/01-what-to-detect
   - security/data-loss/01-read-vs-send
+tags: [agents, access]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 A support specialist asks an AI agent to summarize a complaint. The agent finishes the summary and asks to email a reply to the customer. Does the specialist’s permission to send mail cover this request?

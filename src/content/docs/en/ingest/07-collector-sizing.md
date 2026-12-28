@@ -1,10 +1,13 @@
 ---
 title: "Sizing CPU and memory for Elastic Agent, Logstash and Fleet Server"
 description: "Compare CPU time and application latency for the same workload. Size the Logstash queue for the bytes that accumulate during a downstream outage."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 07. Collector sizing
   order: 7
+tags: [ingest, performance]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 Mean CPU utilization rose after you switched Agent presets. Should you switch back? Meanwhile, the Logstash queue fills sooner than expected at the same event rate. Which measurements will tell you how much CPU and disk to provision?

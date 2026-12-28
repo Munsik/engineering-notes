@@ -1,10 +1,13 @@
 ---
 title: "Why Elasticsearch anomaly scores change after detection"
 description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 04. Reading the results
   order: 4
+tags: [anomalies, alerts]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 You take over the morning shift and see that an anomaly score has dropped overnight. Should you mark the alert as a false positive? First, check whether the result on screen is the one the rule evaluated.

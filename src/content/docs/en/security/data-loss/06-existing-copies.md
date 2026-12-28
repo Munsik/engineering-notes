@@ -1,7 +1,7 @@
 ---
 title: "Is revoking access enough after a file has been shared?"
 description: "Trace existing copies and onward sharing after closing a link."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security/data-loss/04-receipt-evidence
   - security/identity/01-account-cutoff
+tags: [protection, storage]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 A shared link sent to the wrong recipient has been disabled. The recipient downloaded the file yesterday and forwarded it. Can the team close recovery after a failed link test?

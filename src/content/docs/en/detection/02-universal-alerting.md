@@ -1,10 +1,13 @@
 ---
 title: "Checking notification gaps during Kibana Universal Alerting migration"
 description: "Compare when Classic and Universal Alerting rules activate. Keep Classic running until the destination records the required incident notifications."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 02. Moving to Universal Alerting
   order: 2
+tags: [alerts, automation]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 The Classic rule and the Universal Alerting rule using `keep_last` both activated alerts for `checkout` at 07:14. The first notification recorded for Universal Alerting arrived at 07:25, when the alert was already `recovering`. In this ECH test the workflow was created three minutes after the rules. The Classic rule had no actions configured, so we could compare alert timing only. Before disabling Classic, check both the new rule’s action policy and the destination’s records.

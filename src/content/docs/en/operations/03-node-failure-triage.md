@@ -1,10 +1,13 @@
 ---
 title: "Diagnosing Elasticsearch node exits and JVM or OS memory errors"
 description: "Align Elasticsearch, JVM and operating system logs with the process exit time. Check what the exit code and container state establish, then investigate HTTP 429 separately."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 03. Node failures
   order: 3
+tags: [incidents]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 The node is back, but its last log entry says nothing about a failure. A dashboard shows HTTP 429 at about the same time. Did that request bring the node down?

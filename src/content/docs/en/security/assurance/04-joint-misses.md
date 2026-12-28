@@ -1,7 +1,7 @@
 ---
 title: "Do two security systems detecting the same threat make you safer?"
 description: "Separate duplicate hits, cases added by the second detector and joint misses."
-translatedFrom: 9f3819478ff896a96dc5e33a00a1a260a7d1fda3
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -21,6 +21,9 @@ sidebar:
 related:
   - security-detection/05-alert-exceptions
   - security/assurance/03-denominator
+tags: [audit, alerts]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 In a drill, each security system flagged four incidents. Analysts propose investigating only incidents that triggered both alerts. What would they miss by ignoring alerts from just one system?

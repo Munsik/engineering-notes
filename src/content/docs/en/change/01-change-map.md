@@ -1,10 +1,13 @@
 ---
 title: "Planning Elastic Stack changes and rollback options"
 description: "Identify the authoritative copy and recovery method for each layer, from the platform to Kibana objects. Test recovery before making irreversible changes."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 01. What changes
   order: 1
+tags: [changes, audit]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 The order team switches to numeric codes. An engineer edits the index template in Git and the dashboard in production Kibana. Some panels go blank after a new index appears. Will redeploying yesterday’s commit restore both today’s index and the dashboard?

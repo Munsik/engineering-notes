@@ -1,10 +1,13 @@
 ---
 title: "Daily Elasticsearch cluster health checks and alert thresholds"
 description: "For a 429, compare the error with breaker trips and rejections on the same node. Track heap after GC, check user impact and review disk and shard capacity."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 01. Daily checks
   order: 1
+tags: [incidents, alerts]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 Suppose a search returns HTTP 429 during your morning checks. JVM heap usage is high, yet the search thread pool reports zero rejections. Are users seeing failures too? If so, start incident response immediately. Which records will help you identify the cause?

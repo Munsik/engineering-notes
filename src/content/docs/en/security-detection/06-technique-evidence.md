@@ -1,7 +1,7 @@
 ---
 title: "Do more ATT&CK mappings mean broader detection coverage?"
 description: "Report technique mappings, test runs, rule matches and confirmed alert delivery separately."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security-detection/04-event-link
   - security-detection/05-alert-exceptions
+tags: [alerts, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 Your team is preparing a detection report. One behavior has several technique labels and another has none. What evidence tells you whether an alert actually reached an analyst?

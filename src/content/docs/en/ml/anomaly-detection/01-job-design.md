@@ -1,10 +1,13 @@
 ---
 title: "Designing detectors and partitions for Elasticsearch ML jobs"
 description: "Decide which entities share a baseline and which need separate models. Changing a detector’s function or split fields, or the bucket span, later requires a new job."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 5a20801d8c51eaabc58ec4c59985e1f08477cbe5
 sidebar:
   label: 01. Job design
   order: 1
+tags: [anomalies]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-26'
 ---
 
 Suppose Minsu usually downloads 10 files at this hour and Sujin downloads 70. Today they each download 40. The total is still 80, and a ranking puts them level.

@@ -1,7 +1,7 @@
 ---
 title: "How far can you trace an AI agent’s work?"
 description: "Before retrying a refund, use its request ID to check the number of postings, the approved amount and any pending attempts."
-translatedFrom: c08b792a46983dbdfb04c2a47d0cd8343a34494b
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security/agents/04-delegation-chain
   - security/assurance/02-log-receipts
+tags: [agents, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 An agent announces a refund. There are two tool calls and no reply to the first. What evidence lets an operator say the customer was refunded exactly once?

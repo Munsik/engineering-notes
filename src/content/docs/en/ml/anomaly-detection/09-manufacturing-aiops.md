@@ -1,10 +1,13 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
+tags: [anomalies, automation]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 Operators have stopped receiving Track-out logs from line 2, which record production completions. Before requesting an equipment interface restart, the night operator checks the manufacturing execution system (MES) ledger. Did it keep recording completions on line 2 during the gap?

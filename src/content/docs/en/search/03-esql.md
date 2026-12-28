@@ -1,10 +1,13 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 03. ES|QL
   order: 3
+tags: [search]
+measuredVersions: ["9.5.5", "9.5.7", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 An ES|QL query searched for `payment` in a column combining the message and the service name. In a test, the query ran faster when we first restricted it to logs from the `payment` service. Would you deploy the change if you also need to find `payment failed` in logs from `cart`?

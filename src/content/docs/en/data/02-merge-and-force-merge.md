@@ -1,10 +1,13 @@
 ---
 title: "When to force merge an Elasticsearch index"
 description: "Check for late writes, estimate temporary space per shard and compare search latency with your target before you schedule a force merge."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 02. Merge and force merge
   order: 2
+tags: [storage, performance]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 The team wants a nightly job to merge each shard of yesterday’s log index down to one segment. New logs go to the next index after rollover, but backfills still write to yesterday’s. Should you schedule the job?

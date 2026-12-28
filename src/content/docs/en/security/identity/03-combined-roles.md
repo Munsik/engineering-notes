@@ -1,7 +1,7 @@
 ---
 title: "Can two legitimate roles create a conflict?"
 description: "Join initiation and approval rights across accounts belonging to one person."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security/identity/02-needed-rights
   - security/identity/01-account-cutoff
+tags: [access, protection]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 A buyer creates a purchase request. While the manager is away, the buyer gets a second account to approve purchases on the manager’s behalf. Each login has only one role. Does that satisfy separation of duties?

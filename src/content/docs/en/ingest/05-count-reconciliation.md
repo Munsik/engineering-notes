@@ -1,10 +1,13 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 05. Count reconciliation
   order: 5
+tags: [ingest, audit]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 The sender logged 10 events yesterday. Elasticsearch returns 10 documents. Would you sign off on 100% coverage in the daily report? Decide which records you would compare before reporting the figure.

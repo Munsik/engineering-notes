@@ -1,10 +1,13 @@
 ---
 title: "Kibana alert suppression and what happens after maintenance"
 description: "Choose between acknowledging one alert and snoozing a series. Check which services a maintenance window covers and who receives the first notification afterward."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 03. Pausing notifications
   order: 3
+tags: [alerts, changes]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 A latency alert clears during a deployment, then the same service triggers another alert. Does the earlier acknowledgment still apply? Before handing off, check whether other services continued to send notifications during maintenance.

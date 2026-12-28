@@ -1,7 +1,7 @@
 ---
 title: "Does a successful transfer prove a data leak?"
 description: "Separate sender success from receipt, access and onward sharing."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -21,6 +21,9 @@ sidebar:
 related:
   - security/data-loss/01-read-vs-send
   - security/data-loss/03-changed-file
+tags: [protection, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 A sender reports success. The recipient has no recollection of the file. Can the first incident report claim delivery, viewing or onward sharing?

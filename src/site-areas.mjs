@@ -31,9 +31,8 @@ export const siteAreas = [
       { path: 'elastic/#area-elastic', ko: '기술 지도', en: 'Series map' },
       { path: 'experiments/#hybrid-search', ko: '검색 비교 실습', en: 'Search lab' },
     ],
-    // 홈 "확인한 버전" 띠가 글의 기준 블록에서 읽는 제품 버전 모양입니다(src/lib/site-activity.mjs).
-    // Lucene 같은 다른 제품의 버전과 섞이지 않게 Elastic Stack 버전(9.x.y)만 읽습니다. 10.x가 나오면 여기를 넓힙니다.
-    version: { pattern: /(?<![\d.])9\.\d+\.\d+(?![\d])/ },
+    // 이 영역의 글만 Elastic Stack 실측 버전 필터에 포함합니다.
+    versioned: true,
     // 영역 개요의 기술 지도입니다. 데이터가 흐르는 순서대로 단계를 놓고, 단계마다 다루는 시리즈 dir를 적습니다.
     // - hint: 지도 위에 보이는 한 줄 안내(hintEn은 영어판)
     // - source: 맨 앞의 점선 상자(누를 수 없음)

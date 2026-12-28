@@ -1,10 +1,13 @@
 ---
 title: "Elasticsearch node changes and rolling restart checks"
 description: "Before removing a node, check that the remaining nodes can elect a master and take the shards. Verify cluster health between steps."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 07. Cluster configuration
   order: 7
+tags: [changes, incidents]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-21'
 ---
 
 The node with the new certificate is back and order searches work. Can you take down the next node? Check which of the available nodes have a vote and where the copies of the order shard are running.

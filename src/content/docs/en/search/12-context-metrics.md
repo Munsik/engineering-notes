@@ -1,10 +1,13 @@
 ---
 title: "Evaluating RAG retrieval and model inputs with Recall, MRR and nDCG"
 description: "The top manual may contain an access limit that the prompt omits. Score Elasticsearch rankings with six metrics and check which facts reach the model."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12
+tags: [search, rag]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-24'
 ---
 
 “I need to look up some data in the production database.” Would you judge this search by the manual’s rank or by the facts that actually reach the model?

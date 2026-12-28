@@ -1,10 +1,13 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 04. UDP syslog
   order: 4
+tags: [ingest, performance]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 A device sends logs over UDP port 514. At peak times, fewer events reach storage even though the receiver reports zero drops. Should you increase the receive buffer or first find out where events went missing?
