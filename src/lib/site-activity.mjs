@@ -93,6 +93,10 @@ export async function siteActivity(locale) {
   ].map((x) => ({ ...x, n: posts.filter((p) => p.k === x.k).length }));
 
   return {
+    areaNames: Object.fromEntries(siteAreas.flatMap(({ dir }) => {
+      const index = findIndex(dir);
+      return index && posts.some(p => p.area === dir) ? [[dir, index.data.title]] : [];
+    })),
     posts: posts.map(({ id, ...rest }) => rest),
     updates,
     versions: versions.filter((x) => x.n),

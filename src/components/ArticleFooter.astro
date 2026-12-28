@@ -5,12 +5,14 @@ import RelatedAssets from './RelatedAssets.astro';
 import Footer from '@astrojs/starlight/components/Footer.astro';
 import { getCollection } from 'astro:content';
 import { baseIdOf, localizedId, toLocale } from '../lib/i18n.mjs';
-import { findCollection } from '../site-areas.mjs';
+import AreaSections from './AreaSections.astro';
+import { findArea, findCollection } from '../site-areas.mjs';
 
 const route = Astro.locals.starlightRoute;
 const locale = toLocale(route.locale);
 const id = baseIdOf(route.id);
 const collection = findCollection(id);
+const area = findArea(id);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 async function relatedArticles() {
@@ -55,6 +57,7 @@ const label = locale === 'en' ? 'Related articles' : '함께 읽을 글';
 		</ul>
 	</nav>
 )}
+{area?.dir === id && !route.isFallback && <AreaSections area={id} />}
 <Footer />
 
 <style>

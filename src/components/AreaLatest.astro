@@ -1,5 +1,4 @@
 ---
-// One place for each subject, even if another series has eight recent posts.
 import { getCollection } from 'astro:content';
 import { siteActivity } from '../lib/site-activity.mjs';
 import { siteAreas } from '../site-areas.mjs';
@@ -9,102 +8,85 @@ const locale = toLocale(Astro.locals.starlightRoute.locale);
 const en = locale === 'en';
 const { posts, updates } = await siteActivity(locale);
 const docs = await getCollection('docs', ({ data }) => !import.meta.env.PROD || !data.draft);
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const url = (id: string) => base + '/' + localizedId(id, locale) + '/';
-const panels = siteAreas.flatMap(({ dir }) => {
-	const id = localizedId(dir, locale);
-	const area = docs.find(d => d.id === id || d.id === id + '/index');
-	const post = posts.find(p => p.area === dir);
-	if (!area || !post) return [];
-	// Keep the latest publication in each topic, but show its editorial revision when available.
-	const revision = updates.find(u => u.d > post.d && u.posts.some(p => p.h === post.h));
-	const label = revision ? t(locale, 'kindUpdate') : (en ? 'Latest' : '최신 글');
-	return [{ dir, title: area.data.title, post, label, date: revision?.d ?? post.d }];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + (en ? '/en/' : '/');
+const panels = siteAreas.flatMap(({ dir, blurb, shortcuts }) => {
+  const id = localizedId(dir, locale);
+  const area = docs.find(d => d.id === id || d.id === id + '/index');
+  if (!area) return [];
+  const articles = posts.filter(p => p.area === dir);
+  const post = articles[0];
+  const revision = post && updates.find(u => u.d > post.d && u.posts.some(p => p.h === post.h));
+  const label = revision ? t(locale, 'kindUpdate') : (en ? 'Latest' : '최신 글');
+  return [{
+    dir, title: area.data.title, description: blurb?.[locale] ?? area.data.description,
+    count: t(locale, 'articleCount', { n: articles.length }),
+    post, label, date: revision?.d ?? post?.d, shortcuts,
+  }];
 });
-const lab = url('security-detection/01-what-to-detect');
-const placement = url('security/architecture/01-control-placement');
-const hasPlacement = posts.some(p => p.h === placement);
-const hasLab = posts.some(p => p.h === lab);
 ---
-<nav class="topics not-content" aria-label={en ? 'Latest by topic' : '주제별 최신 글'}>
-	{[...panels].sort((a, b) => Number(b.dir === 'security') - Number(a.dir === 'security')).map(({ dir, title, post, label, date }) => (
-		<section data-topic={dir}>
-			<header>
-				<a href={url(dir)}>
-					<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-						{dir === 'security' ? <path d="M12 2 3.5 5.5V11c0 5 3.5 8.5 8.5 11 5-2.5 8.5-6 8.5-11V5.5L12 2Zm-4 10 2.5 2.5 5-5"/> : <path d="m12 2 10 5-10 5L2 7 12 2ZM2 12l10 5 10-5M2 17l10 5 10-5"/>}
-					</svg>
-					{title} <span aria-hidden="true">→</span>
-				</a>
-				<small>{label} · <time datetime={date}>{date.replaceAll('-', '.')}</time></small>
-			</header>
-			<a class="story" href={post.h}>{post.t}</a>
-			<footer>
-				{dir === 'security' && hasLab ? <>
-					{hasPlacement ?
-            <a href={placement + '#placement-lab'}>{en ? 'Check placement' : '통제 위치 실습'}</a> :
-            <a href={lab + '#triage-lab'}>{en ? 'Triage exercise' : '경보 분류 실습'}</a>}
-					<a href={lab + '#rule-lab'}>{en ? 'Compare rules' : '룰 비교 실습'}</a>
-				</> : <>
-          <a href={'#area-' + dir}>{en ? 'Series map' : '기술 지도'} ↓</a>
-          {dir==='elastic' && <a href={url('experiments')+'#hybrid-search'}>{en?'Search lab':'검색 결과 비교 실습'}</a>}
-        </>}
-			</footer>
-		</section>
-	))}
+<span hidden id={en ? 'technologies' : '다루는-기술'}></span>
+<nav class="topics not-content" id={en ? 'browse-by-topic' : '주제별-시리즈'} aria-label={en ? 'Topics' : '주제'}>
+  {panels.map(({ dir, title, description, count, post, label, date, shortcuts }) => (
+    <section data-topic={dir} id={'area-' + dir}>
+      <header>
+        <a href={base + dir + '/'}>{title} <span aria-hidden="true">→</span></a>
+        <span>{count}</span>
+      </header>
+      <p>{description}</p>
+      {post && <>
+        <small>{label} · <time datetime={date}>{date.replaceAll('-', '.')}</time></small>
+        <a class="story" href={post.h}>{post.t}</a>
+      </>}
+      {shortcuts && <footer>
+        {shortcuts.map(link => <a href={base + link.path}>{link[locale]}</a>)}
+      </footer>}
+    </section>
+  ))}
 </nav>
-<nav class="shortcuts not-content" aria-label={en ? 'On the home page' : '홈 바로가기'}>
-	<a href={en ? '#browse-by-topic' : '#주제별-시리즈'}>{en ? 'All series' : '시리즈 전체 보기'}</a>
-	<a href={url('about/principles')}>{en ? 'How this site works' : '이 사이트의 원칙'}</a>
-</nav>
-
+<!-- Keep links to earlier home sections useful after moving the guides. -->
+<script is:inline define:vars={{ base }}>
+  if (location.hash === '#technologies' || location.hash === '#' + encodeURIComponent('다루는-기술')) {
+    document.querySelector('.topics')?.scrollIntoView();
+  }
+  if (location.hash === '#start' || location.hash === '#case-title') {
+    location.replace(base + 'security/' + location.hash);
+  }
+</script>
 <style>
-	.topics {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1rem;
-	}
-	.topics section {
-		--ink: var(--sl-color-text-accent);
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
-		border: 1px solid var(--sl-color-gray-5);
-		border-top: 3px solid var(--ink);
-		border-radius: .75rem;
-		padding: 1rem 1.25rem .8rem;
-		background: linear-gradient(125deg, color-mix(in srgb, var(--ink) 7%, transparent), transparent 80%);
-	}
-	.topics [data-topic="security"] { --ink: #55dbbf; }
-	:global([data-theme="light"]) .topics [data-topic="security"] { --ink: #006957; }
-	header, header a, footer, .shortcuts { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
-	header { justify-content: space-between; }
-	a { text-decoration: none; color: var(--ink, var(--sl-color-text-accent)); }
-	a:hover, a:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
-	header a { font-size: 1.15rem; font-weight: 700; }
-	small { color: var(--sl-color-gray-2); font-size: .8rem; font-variant-numeric: tabular-nums; }
-	.story { margin: .65rem 0; color: var(--sl-color-white); font-size: 1.08rem; font-weight: 650; line-height: 1.48; overflow-wrap: anywhere; }
-	footer, .shortcuts { gap: .2rem 1rem; font-size: .9rem; font-weight: 600; }
-	footer { margin-top: auto; }
-	footer a, .shortcuts a { padding: .35rem 0; }
-	.shortcuts { margin-top: .7rem; }
-	.shortcuts a { color: var(--sl-color-gray-2); }
-	@media (width < 50rem) {
-		.topics a, .shortcuts a { min-height: 44px; }
-		.story { display: flex; align-items: center; }
-		footer a, .shortcuts a { display: inline-flex; align-items: center; }
-	}
-	@media (max-width: 44rem) {
-		.topics { grid-template-columns: 1fr; gap: .75rem; }
-		.topics section { padding: .7rem 1rem .5rem; }
-		.story { margin: .2rem 0; font-size: 1rem; }
-		header a { font-size: 1.05rem; }
-		header { row-gap: 0; }
-		small { font-size: .75rem; }
-		footer, .shortcuts { gap: .15rem .85rem; }
-	}
-	@media (max-width: 22rem) {
-		.topics section { padding: .4rem .7rem; }
-		header a { font-size: 1rem; gap: .3rem; }
-	}
+  .topics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    grid-auto-rows: 1fr;
+    gap: 1rem;
+  }
+  section {
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    border:1px solid var(--sl-color-gray-5);
+    border-top:3px solid var(--sl-color-text-accent);
+    background:linear-gradient(135deg, color-mix(in srgb, var(--sl-color-text-accent) 6%, transparent), transparent 85%);
+    border-radius:.75rem;
+    padding:.6rem 1.1rem .2rem;
+    line-height:1.35;
+    scroll-margin-top:6rem;
+  }
+  header,footer {display:flex;align-items:center;gap:0 1rem;flex-wrap:wrap}
+  header {justify-content:space-between}
+  a {display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--sl-color-text-accent);font-weight:600}
+  a:hover,a:focus-visible {text-decoration:underline;text-underline-offset:.2em}
+  header a {gap:.45rem;font-size:1.2rem;font-weight:700}
+  header>span,small {font-size:.82rem;color:var(--sl-color-gray-2)}
+  p {font-size:.95rem;margin:0}
+  small {margin-top:.8rem}
+  .story {font-size:1rem;color:var(--sl-color-white);padding-block:.3rem;overflow-wrap:anywhere}
+  footer {font-size:.9rem;border-top:1px solid var(--sl-color-gray-5);margin-top:auto}
+  @media(width < 42rem) {
+    .topics {margin-top:.9rem;gap:.55rem;grid-template-columns:1fr}
+    section {padding:0 .85rem}
+    header a {font-size:1.08rem}
+    p,footer {font-size:.86rem}
+    .story {font-size:.9rem}
+    small {margin-top:.45rem}
+  }
 </style>

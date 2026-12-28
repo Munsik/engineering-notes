@@ -112,16 +112,16 @@ async function exercise(browser, lang, width) {
 
   await page.goto(root);
   await page.evaluate(() => document.fonts.ready.then(() => true));
-  // The first screen now offers both topic hubs and the starting path.
-  const entry = page.locator('.hub-intro nav a');
-  assert.deepEqual(await entry.evaluateAll(items => items.map(a => a.href)),
-    [root + 'security/', root + 'elastic/', root + '#' + (lang === 'ko' ? encodeURIComponent('최근-소식') : 'latest-updates'), root + '#start']);
-  assert(await entry.evaluateAll(items => items.every(a =>
+  const entry = page.locator('.topics section header a');
+  const linksByArea = await entry.evaluateAll(items => items.map(a => a.href));
+  assert(linksByArea.includes(root + 'elastic/') && linksByArea.includes(root + 'security/'));
+  assert(await entry.evaluateAll(items => items.slice(0, 2).every(a =>
     a.getBoundingClientRect().top >= 55 && a.getBoundingClientRect().bottom <= innerHeight)));
-  await entry.last().click();
-  await page.waitForURL(root + '#start');
+  await topic.locator('header a').click();
+  await page.waitForURL(root + 'security/');
   assert.equal(await page.locator('#start li a').count(), 6);
   assert.equal(await page.locator('#start .begin').getAttribute('href'), new URL(article).pathname);
+  await page.goto(root);
   // Keep the headline and both lab links visible together when reading updates.
   await topic.evaluate(el => el.scrollIntoView({block: 'center', behavior: 'instant'}));
   const latest = topic.locator('.story');
@@ -135,13 +135,19 @@ async function exercise(browser, lang, width) {
   await mobileHome(page, root, lang, width);
   assert.ok((await latest.getAttribute('href')).startsWith(new URL(root).pathname + 'security'));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await page.locator('.topics [data-topic=elastic] header a').click();
+  await page.waitForURL(root + 'elastic/');
   assert.equal(await page.locator('#area-elastic [data-dir="security-detection"]').count(), 0);
-  assert.equal(await page.locator('#area-security [data-dir="security-detection"]').count(), 1);
+  assert.equal(await page.locator('#area-security').count(), 0);
   const stage = page.locator('#area-elastic [data-dirs~="detection"]');
   await stage.click();
-  assert.equal(await page.locator('#area-security li.is-dim').count(), 0);
+  assert.ok(await page.locator('#area-elastic li.is-dim').count() > 0);
   assert.equal(await page.locator('#area-elastic li[data-dir="detection"].is-hit').count(), 1);
   await stage.click();
+  await page.goto(root);
+  await page.locator('[data-kind=elastic]').click();
+  assert.ok(await page.locator('[data-rows] [data-topic=elastic]').count() > 0);
+  assert.equal(await page.locator('[data-rows] [data-topic=security]').count(), 0);
   await page.locator('[data-kind=security]').click();
   const securityRows = page.locator('[data-rows] [role=row]');
   assert.ok(await securityRows.count() > 0);
@@ -160,6 +166,8 @@ async function exercise(browser, lang, width) {
   assert.ok(await elastic.count() > 0, 'All topics must include Elastic articles');
   await topic.locator('header a').click();
   await page.waitForURL(root + 'security/');
+  assert.equal(await page.locator('#area-security [data-dir="security-detection"]').count(), 1);
+  assert.equal(await page.locator('#area-security li.is-dim').count(), 0);
   await page.locator('main a[href$="/security-detection/"]').first().click();
   await page.waitForURL(root + 'security-detection/');
 

@@ -9,11 +9,11 @@ const reading = new Map([
   ['rules', en ? 'Decide which activity warrants an alert' : '어떤 행위에 경보를 낼지 정하기'],
   ['slack', en ? 'Review agent permissions and missed actions' : '에이전트 실행 권한과 누락된 작업 확인하기'],
 ]);
-const { routes } = catalog(locale, import.meta.env.BASE_URL);
+const routes = catalog(locale, import.meta.env.BASE_URL).routes.filter(route => route.area === Astro.props.area);
 ---
-<details class="finder not-content">
+{routes.length > 0 && <details class="finder not-content">
   <summary>{en ? 'What are you trying to solve?' : '지금 겪는 문제로 찾기'}
-    <span>{en ? 'Search quality · Missing evidence in RAG · Alerts · AI agents' : '검색 품질 · RAG 답변 누락 · 보안 경보 · AI 에이전트 운영'}</span>
+    <span>{routes.map(route => route.title).join(' · ')}</span>
   </summary>
   <div class="paths">
     {routes.map(route => <details name="problem" data-path={route.steps[0].id}>
@@ -24,9 +24,9 @@ const { routes } = catalog(locale, import.meta.env.BASE_URL);
       </ol>
     </details>)}
   </div>
-</details>
+</details>}
 <script>
-  // Scope this to one history entry: a new visit starts with a compact homepage.
+  // Scope this to one history entry: a new visit starts with a compact overview.
   const finder = document.querySelector<HTMLDetailsElement>('details.finder');
   if (finder) {
     const paths = [...finder.querySelectorAll<HTMLDetailsElement>('details[data-path]')];

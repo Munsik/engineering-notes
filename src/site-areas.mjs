@@ -17,6 +17,7 @@
 //   영역을 draft로 둘 때는 그 영역의 컬렉션 index.md와 글도 draft로 둡니다. 그래야 RSS와 검색에도 나오지 않습니다.
 //
 // 필드
+// - blurb: 홈 타일 소개(없으면 영역 설명), shortcuts: 타일 아래 선택 링크
 // - axis: 홈 카드 위에 붙는 문제 축 이름(ROADMAP의 괄호 안 이름)
 // - topic: JSON-LD, Markdown, RSS 등에서 제품과 주제를 연결하는 컬렉션 이름입니다.
 // - en: 영어 페이지에 쓰는 axis와 topic(src/lib/i18n.mjs). 이름과 설명은 영어 index.md에서 읽습니다.
@@ -25,11 +26,16 @@
 export const siteAreas = [
   {
     dir: 'elastic',
+    blurb: { ko: '데이터 수집부터 검색과 운영까지', en: 'Data ingestion, search and operations' },
+    shortcuts: [
+      { path: 'elastic/#area-elastic', ko: '기술 지도', en: 'Series map' },
+      { path: 'experiments/#hybrid-search', ko: '검색 비교 실습', en: 'Search lab' },
+    ],
     // 홈 "확인한 버전" 띠가 글의 기준 블록에서 읽는 제품 버전 모양입니다(src/lib/site-activity.mjs).
     // Lucene 같은 다른 제품의 버전과 섞이지 않게 Elastic Stack 버전(9.x.y)만 읽습니다. 10.x가 나오면 여기를 넓힙니다.
     version: { pattern: /(?<![\d.])9\.\d+\.\d+(?![\d])/ },
-    // 홈 "주제별 시리즈"의 기술 지도입니다. 데이터가 흐르는 순서대로 단계를 놓고, 단계마다 다루는 시리즈 dir를 적습니다.
-    // - hint: 지도 위에 보이는 한 줄 안내(hintEn은 영어 홈)
+    // 영역 개요의 기술 지도입니다. 데이터가 흐르는 순서대로 단계를 놓고, 단계마다 다루는 시리즈 dir를 적습니다.
+    // - hint: 지도 위에 보이는 한 줄 안내(hintEn은 영어판)
     // - source: 맨 앞의 점선 상자(누를 수 없음)
     // - flow: 화살표로 잇는 단계. 배열 하나가 한 칸이고, 한 칸에 단계가 여럿이면 위아래로 쌓습니다.
     // - across: 지도 아래 가로로 넓게 놓는 단계(여러 단계에 걸치는 일)
@@ -82,6 +88,11 @@ export const siteAreas = [
   },
   {
     dir: 'security',
+    blurb: { ko: '보안 통제 설계와 탐지 결과 검증', en: 'Security controls and detection testing' },
+    shortcuts: [
+      { path: 'security/architecture/01-control-placement/#placement-lab', ko: '통제 위치 실습', en: 'Check placement' },
+      { path: 'security-detection/01-what-to-detect/#rule-lab', ko: '룰 비교 실습', en: 'Compare rules' },
+    ],
     collections: [
       {
         dir: 'security-detection',
