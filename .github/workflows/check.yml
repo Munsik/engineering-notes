@@ -49,9 +49,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --quiet "$BASE_SHA" HEAD -- planning/reviews/evidence-103/matrix.tsv labs/editorial-103/provenance/viewport.cjs scripts/check-hub.cjs scripts/check-reading.cjs src/scripts public/labs/security-diagrams.mjs public/labs/control-placement public/labs/security-decisions src/site-assets.mjs src/content/docs/{en/,}{experiments,tools,workshops}.mdx labs/security-detection public/labs/security-detection src/content/docs/{en/,}{index.mdx,security,security-detection} src/{components,lib,styles,site-areas.mjs,route-middleware.ts}; then
-            exit 0
-          fi
+          # Dependency, configuration and workflow changes can also affect the rendered pages.
           node labs/security-detection/test.mjs
           npm install --prefix "$RUNNER_TEMP/sd-tests" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
           mkdir -p "$RUNNER_TEMP/sd-site"
