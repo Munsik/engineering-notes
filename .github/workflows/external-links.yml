@@ -1,0 +1,36 @@
+name: Check external references
+
+on:
+  schedule:
+    - cron: '23 1 1 * *' # 매월 1일 10:23 KST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: external-references
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test scripts/check-external.test.mjs
+      - run: node scripts/check-external.mjs external-links.json
+      - if: always() && hashFiles('external-links.json') != ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: external-links
+          path: external-links.json
+          retention-days: 45
