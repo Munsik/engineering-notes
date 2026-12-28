@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 07. 실무 시나리오 12가지
   order: 7
+tags: [anomalies, alerts]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-24'
 ---
 
 호스트의 CPU I/O 대기 비율(iowait)이 평소 1%에서 16%로 올랐습니다. 원본에는 값이 있는데 이상 탐지 결과가 비었습니다. 당직자는 조사 기준 점수를 낮춰야 할까요, 아니면 Kibana가 제공하는 작업의 예외를 바꿔야 할까요?

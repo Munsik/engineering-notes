@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 02. Query DSL
   order: 2
+tags: [search, performance]
+measuredVersions: ["9.5.5", "9.5.7", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 ERROR 또는 503을 찾는 검색에 결제 서비스 필터를 추가했더니 INFO 200까지 나타났습니다. 장애 후보만 남겨야 할까요? 결제 로그를 모두 보여 주되 장애 후보에 가점을 줘야 할까요? 이 예에서는 ERROR이거나 HTTP 상태 코드가 503이면 장애 후보로 봅니다.

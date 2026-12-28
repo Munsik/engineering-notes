@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 09. Agent와 Workflow 운영
   order: 9
+tags: [agents, automation]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 09시 03분에 정상 신호가 도착했습니다. 09시 02분에 예약한 작업도 끝났을까요? 다시 실행하기 전에 예정 시각별로 실행 기록과 수신처의 결과를 맞춰 보세요. 관리자가 수동으로 시험할 때와 예약 작업이 돌 때 쓰는 권한도 다를 수 있습니다.

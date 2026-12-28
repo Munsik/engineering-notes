@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 03. 저장 용량 비교
   order: 3
+tags: [storage, performance, modeling]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 로그 보관 기간을 두 배로 늘릴 때 LogsDB로 저장 공간을 얼마나 아낄 수 있을까요? 이미 `best_compression`을 쓴다면 현재 설정을 기준으로 절감률을 다시 계산해야 합니다.

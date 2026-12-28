@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 04. 데이터 정의 변경
   order: 4
+tags: [changes, modeling]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 주문 로그의 처리 시간을 숫자 `35`에서 단위를 붙인 `35ms`로 바꾸려 합니다. [사용자 설정을 둘 위치](../03-managed-assets/)도 정했고 새 template을 미리 보니 해당 필드는 문자열을 받습니다. 지금 pipeline을 바꾸면 다음 주문은 저장될까요?

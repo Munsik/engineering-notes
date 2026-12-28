@@ -20,6 +20,9 @@ sidebar:
 related:
   - security/architecture/04-outage-policy
   - security/assurance/01-enforcement-proof
+tags: [incidents, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 어젯밤 백업이 끝났고 복원한 원장도 열립니다. 영업을 시작하면 곧바로 새 거래가 들어옵니다. 복구 담당자는 재개 승인자에게 어떤 기록을 보여 줘야 할까요?

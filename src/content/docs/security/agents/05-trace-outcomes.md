@@ -16,6 +16,9 @@ sidebar:
 related:
   - security/agents/04-delegation-chain
   - security/assurance/02-log-receipts
+tags: [agents, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 에이전트가 환불을 마쳤다고 답했습니다. 도구 호출은 두 번이고 첫 응답이 없습니다. 담당자가 고객에게 환불은 한 번만 처리됐다고 답하려면 어떤 기록이 필요할까요?

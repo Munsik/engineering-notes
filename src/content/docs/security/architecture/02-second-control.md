@@ -20,6 +20,9 @@ sidebar:
 related:
   - security/architecture/01-control-placement
   - security/architecture/04-outage-policy
+tags: [protection, audit]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 첫 번째 장비가 반출 시도 세 건을 차단했습니다. 두 번째 장비도 세 건을 막았다고 보고했습니다. 여섯 건이 막혔다고 예산 검토서에 써도 될까요?

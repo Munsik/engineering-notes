@@ -16,6 +16,9 @@ sidebar:
 related:
   - security-detection/01-what-to-detect
   - security/architecture/01-control-placement
+tags: [protection, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 회계팀의 정기 보고에서는 요청이 시스템 사이를 네 번 이동했고 지원 계정은 급여 원장을 곧바로 읽었습니다. 두 경보 중 어느 건부터 원장 담당자에게 확인하시겠습니까?

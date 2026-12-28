@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 05. Synonyms API
   order: 5
+tags: [korean, search, changes]
+measuredVersions: ["9.5.5", "9.5.7", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 ‘노트북’으로 등록한 상품을 ‘랩탑’으로도 찾게 하려 합니다. 먼저 [색인 당시와 현재의 토큰](../04-korean-analysis/)을 대조하세요. 단어가 제대로 나뉘었다면 검색 분석기에 동의어를 추가할 수 있습니다. 그런데 변경 뒤 기존 검색어로 찾던 상품이 사라져 직전 규칙으로 되돌렸습니다. 이제 새 검색어로 상품이 안 보이면 복구가 실패한 걸까요?

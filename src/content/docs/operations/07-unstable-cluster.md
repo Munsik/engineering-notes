@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 07. 불안정한 클러스터
   order: 7
+tags: [incidents]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 같은 노드가 빠졌다가 돌아왔습니다. 마스터에는 `disconnected`가 남았습니다. 방화벽부터 점검해야 할까요? [노드 이탈 진단 절차](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)에 따라 먼저 같은 노드의 다음 합류 기록을 찾으세요. 프로세스가 재시작했을 때도 연결은 끊깁니다.

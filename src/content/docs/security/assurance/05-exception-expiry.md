@@ -16,6 +16,9 @@ sidebar:
 related:
   - security/identity/05-temporary-admin
   - security/assurance/01-enforcement-proof
+tags: [audit, access]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 다음 날 원장을 대조하는 조건으로 야간 데이터 반출을 한시적으로 승인받았습니다. 예외가 만료되기까지 사흘이 남았습니다. 그런데 지난 이틀간의 대조 기록을 찾을 수 없습니다. 오늘 밤에도 예외를 적용하시겠습니까?

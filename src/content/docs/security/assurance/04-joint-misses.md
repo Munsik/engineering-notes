@@ -20,6 +20,9 @@ sidebar:
 related:
   - security-detection/05-alert-exceptions
   - security/assurance/03-denominator
+tags: [audit, alerts]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 모의훈련에서 두 보안 시스템이 각각 네 건의 사건에 경보를 냈습니다. 관제팀은 두 시스템 모두 경보를 낸 사건만 조사하자고 합니다. 한쪽에서만 경보가 온 사건을 빼면 무엇을 놓칠까요?

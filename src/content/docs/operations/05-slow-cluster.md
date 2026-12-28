@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 05. 성능 저하
   order: 5
+tags: [performance, incidents]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 dashboard가 느려졌는데 클러스터 평균 CPU는 낮고 점검할 때는 검색 대기열도 비어 있습니다. 방금 끝난 요청이 오래 기다렸는지, 특정 노드에서만 거부됐는지 어떻게 확인할까요?

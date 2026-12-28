@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 04. API key 수명 관리
   order: 4
+tags: [access, automation]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 담당자가 팀을 옮깁니다. 오늘 그 사람의 API 키를 폐기하면 어떤 수집 작업과 예약 규칙이 멈출까요? 키마다 실행 주체와 마지막 사용처를 확인하고, 대체 키로 같은 일을 수행할 수 있는지 시험해야 합니다.

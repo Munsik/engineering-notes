@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 03. managed 자산
   order: 3
+tags: [changes, automation]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 로그 수집 패키지를 업데이트했습니다. 마스킹 pipeline은 그대로 있는데 시험 로그에는 가려야 할 값이 보입니다. 같은 이름의 pipeline을 다시 만들면 될까요? 새 쓰기 index가 생길 때까지 기다려야 할까요?

@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
+tags: [automation, changes]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 운영 dashboard에서 방금 들어온 주문이 빠졌습니다. 배포한 파일을 다시 올릴까요, 조회 시간을 바꿔 볼까요? 먼저 운영에 남은 정의를 **직전에 배포한 커밋**과 비교하세요. 이번에 승인한 파일부터 대조하면 아직 배포하지 않은 수정도 운영에서 누군가 바꾼 것처럼 보입니다.

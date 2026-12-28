@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 11. Agent trace 관측과 알림
   order: 11
+tags: [agents, alerts]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-24'
 ---
 
 에이전트의 실행 상태는 `Ok`인데 요청한 매뉴얼 절이 답변에서 빠졌습니다. 도구 실패 경보도 없습니다. 검색 결과가 비었다고 보고 검색 조건을 바꿔도 될까요? 먼저 해당 질문에서 도구가 실행됐는지 확인하세요. [고정 질문 평가](../10-rag-evaluation/)에서 답변이 달라졌을 때도 같은 순서로 확인합니다.

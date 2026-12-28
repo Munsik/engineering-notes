@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 02. Merge와 force merge
   order: 2
+tags: [storage, performance]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 밤마다 전날 로그를 담은 index의 segment를 shard당 하나로 합치자는 제안이 나왔습니다. 새 로그는 rollover 이후 다음 index로 넘어갔지만, 누락된 로그는 여전히 전날 index에 씁니다. 이때 강제 병합(force merge)을 예약해도 될까요?

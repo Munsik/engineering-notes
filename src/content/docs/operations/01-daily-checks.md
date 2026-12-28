@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 01. 평소 점검
   order: 1
+tags: [incidents, alerts]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 아침 점검 중 검색이 HTTP 429로 실패했다고 가정해 보겠습니다. JVM heap 사용률은 높은데 검색 스레드 풀에서 거부한 작업은 0건입니다. 사용자 요청도 실패하고 있다면 즉시 장애 대응을 시작하세요. 원인을 좁히려면 어떤 기록을 봐야 할까요?

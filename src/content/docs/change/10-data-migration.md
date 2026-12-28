@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 10. 데이터 이관
   order: 10
+tags: [changes, storage, audit]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 이관 전후 문서 수는 같은데 일별 매출 합계가 다릅니다. 전환을 보류하고 첫 차이가 난 날짜를 찾았다면, 어떤 문서와 mapping, 시간대 설정을 비교해야 할까요?

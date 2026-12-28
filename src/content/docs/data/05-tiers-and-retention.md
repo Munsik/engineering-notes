@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 05. 오래된 데이터
   order: 5
+tags: [storage, performance]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 사람이 지난달 로그를 여는 일은 드물지만 탐지 룰은 매시간 그 구간을 읽습니다. 로그를 저렴한 계층으로 옮겨도 룰이 필요한 기록을 빠짐없이 읽고 다음 실행 전에 끝날까요?

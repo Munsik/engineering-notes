@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 01. 수집기 선택
   order: 1
+tags: [ingest]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 Elasticsearch가 한 시간 멈췄습니다. 서버 운영팀은 수집기가 끝까지 읽은 로그 파일을 지워도 되는지 묻습니다. 방화벽은 같은 시간에 UDP로 이벤트를 한 번씩만 보냈습니다. 수집기를 지금 교체한다면 각 경로에서 누가 어떤 로그를 다시 보낼 수 있을까요?

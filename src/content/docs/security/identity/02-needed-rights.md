@@ -16,6 +16,9 @@ sidebar:
 related:
   - security/identity/01-account-cutoff
   - security/agents/01-agent-scope
+tags: [access, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 분기마다 한 번 쓰는 결산 권한은 한 달 동안 사용 기록이 없습니다. 예전 부서의 자료 조회 권한은 자동 보고서 때문에 매일 쓰입니다. 어느 권한부터 회수하시겠습니까?

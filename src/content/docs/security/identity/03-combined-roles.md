@@ -16,6 +16,9 @@ sidebar:
 related:
   - security/identity/02-needed-rights
   - security/identity/01-account-cutoff
+tags: [access, protection]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 구매팀 직원이 구매 요청을 올립니다. 결재자가 휴가를 가면서 이 직원은 결재자를 대신해 승인할 수 있는 계정도 맡았습니다. 이를 대결 계정이라고 합니다. 계정 두 개에 역할을 하나씩만 부여했다면 직무 분리 검사를 통과할까요?

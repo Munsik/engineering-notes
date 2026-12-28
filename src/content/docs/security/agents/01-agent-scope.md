@@ -16,6 +16,9 @@ sidebar:
 related:
   - security-detection/01-what-to-detect
   - security/data-loss/01-read-vs-send
+tags: [agents, access]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 상담 직원이 AI 에이전트에게 민원 요약을 맡겼습니다. 요약을 마친 에이전트가 고객에게 답장까지 보내려 합니다. 직원에게 발송 권한이 있으면 이번 발송도 허용해도 될까요?

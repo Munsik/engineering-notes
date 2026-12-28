@@ -20,6 +20,9 @@ sidebar:
 related:
   - security/architecture/01-control-placement
   - security-detection/02-path-length
+tags: [audit, protection]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 감사인이 승인 한도를 넘은 주문 한 건을 골랐습니다. 관리 화면에서는 차단 규칙이 켜져 있고 정책 서버도 거절을 기록했습니다. 주문 번호가 발급됐다면 어느 기록까지 확인해야 할까요?

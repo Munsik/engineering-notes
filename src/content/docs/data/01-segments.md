@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 01. Segment 생명주기
   order: 1
+tags: [modeling, performance, storage]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 문서 한 건을 썼습니다. ID로 읽으면 나오는데 검색 결과에는 없습니다. 이번엔 검색에 나오지만 옛 문서가 차지하던 디스크 공간이 줄지 않습니다. 두 경우 모두 기다리면 될까요?

@@ -16,6 +16,9 @@ sidebar:
 related:
   - security/identity/01-account-cutoff
   - security/identity/02-needed-rights
+tags: [access, automation]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 야간 정산은 어젯밤에도 성공했습니다. 그런데 장애 연락망에 있는 담당자는 두 달 전 다른 부서로 옮겼습니다. 아무도 오류를 신고하지 않았다면 이 계정을 그대로 연장해도 될까요?

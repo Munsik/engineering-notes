@@ -16,6 +16,9 @@ sidebar:
 related:
   - security-detection/01-what-to-detect
   - security-detection/02-path-length
+tags: [alerts, ingest]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 승인받지 않은 전송 한 건은 확인됐지만 앞선 권한 변경 기록은 없습니다. 다른 전송은 승인 여부가 불분명하고 직전에 권한이 바뀌었습니다. 어느 쪽에서 두 기록을 연결해야 할까요?

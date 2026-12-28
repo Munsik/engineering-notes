@@ -20,6 +20,9 @@ sidebar:
 related:
   - security/assurance/01-enforcement-proof
   - security-detection/04-event-link
+tags: [audit, ingest]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 테스트 이벤트 두 건을 발생시켰고 저장소에서도 두 줄이 검색됩니다. 그런데 두 줄의 이벤트 번호가 같습니다. 누락이 발생한 곳은 수집기 앞일까요, 뒤일까요?

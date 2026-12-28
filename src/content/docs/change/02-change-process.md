@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 02. 변경 절차
   order: 2
+tags: [changes, incidents]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 주문 data stream의 index template을 바꿨습니다. 적재 오류는 없지만 다음 쓰기 index가 생기는 시각은 새벽입니다. 지금 다른 서비스에도 같은 변경을 적용해도 될까요? 작업 시간 안에 무엇을 확인하고, 누가 새벽에 결정을 내릴지 정해 봅니다.

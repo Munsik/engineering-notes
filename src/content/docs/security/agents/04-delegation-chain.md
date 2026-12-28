@@ -20,6 +20,9 @@ sidebar:
 related:
   - security/agents/01-agent-scope
   - security/agents/03-approval-drift
+tags: [agents, access]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 직원이 계약서 한 건의 요약을 맡겼습니다. 첫 에이전트가 문서 검색을 다른 에이전트에 넘겼습니다. 두 번째 에이전트가 부서 전체 문서를 읽을 수 있다면 이번 검색도 그 범위를 써도 될까요?

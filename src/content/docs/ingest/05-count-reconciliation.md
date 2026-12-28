@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 05. 건수 정합성
   order: 5
+tags: [ingest, audit]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 어제 보낸 로그 10건이 Elasticsearch에서도 10건으로 조회됩니다. 수집 담당자는 일일 보고서에 수집률 100%라고 써도 될까요? 송신 기록과 검색 결과에서 어떤 항목을 맞춰 볼지 먼저 정해 보세요.

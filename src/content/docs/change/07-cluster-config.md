@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 07. 클러스터 구성 변경
   order: 7
+tags: [changes, incidents]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-21'
 ---
 
 인증서를 교체한 노드가 목록에 돌아왔고 주문 검색도 됩니다. 다음 노드를 내려도 될까요? 지금 응답하는 노드 가운데 누가 투표에 참여하는지, 주문을 담은 shard의 복사본이 어디에 있는지부터 확인해야 합니다.

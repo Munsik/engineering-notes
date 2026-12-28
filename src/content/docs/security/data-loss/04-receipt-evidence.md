@@ -20,6 +20,9 @@ sidebar:
 related:
   - security/data-loss/01-read-vs-send
   - security/data-loss/03-changed-file
+tags: [protection, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 송신 프로그램이 성공을 기록했습니다. 수신자는 파일을 받은 기억이 없다고 합니다. 사고 보고서 첫 줄에 외부 전달, 열람, 재공유 중 어디까지 쓸 수 있을까요?

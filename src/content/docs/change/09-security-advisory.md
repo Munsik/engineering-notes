@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 09. 보안 공지 대응
   order: 9
+tags: [changes, audit]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-21'
 ---
 
 스캐너가 Elasticsearch 설치 경로에서 보안 공지에 나온 JDK를 찾았습니다. 지금 주문 검색을 처리하는 노드도 그 JDK를 쓸까요? 설치 파일만 보고 긴급 작업을 잡기 전에 실행 중인 프로세스와 공지의 조건을 맞춰 봅니다.

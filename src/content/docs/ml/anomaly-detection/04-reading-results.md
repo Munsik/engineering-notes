@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 04. 결과 읽는 법
   order: 4
+tags: [anomalies, alerts]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 야간 경보를 인계받아 보니 anomaly score가 어젯밤보다 낮아졌습니다. 오탐으로 처리해도 될까요? 당시 규칙이 평가한 결과와 지금 화면에 보이는 결과가 같은지부터 확인하세요.

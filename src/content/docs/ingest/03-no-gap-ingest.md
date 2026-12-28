@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 03. 무중단 수집
   order: 3
+tags: [ingest, changes]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 수집기 한 대를 멈추자 다른 경로로 새 로그가 들어옵니다. 멈춘 수집기의 큐에 남아 있던 로그도 모두 도착했을까요? 업그레이드 절차에는 전환 시점과 복구 후 대기열을 비운 시점의 대조가 모두 필요합니다.

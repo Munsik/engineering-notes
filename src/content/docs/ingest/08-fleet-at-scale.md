@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 08. Fleet 운영
   order: 8
+tags: [ingest, changes, automation]
+measuredVersions: ["9.5.4", "9.5.5", "9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 컨테이너를 교체한 뒤 Fleet에 같은 호스트가 두 번 보입니다. 두 항목 모두 `online`이고 새 로그도 검색됩니다. 다음 그룹을 배포하기 전에 전환 후 로그를 어느 Agent가 수집했는지 확인하세요.

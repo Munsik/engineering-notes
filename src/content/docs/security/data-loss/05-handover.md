@@ -16,6 +16,9 @@ sidebar:
 related:
   - security/data-loss/02-small-exports
   - security/data-loss/04-receipt-evidence
+tags: [protection, access]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 업무 인수인계를 앞둔 직원이 자료 300건을 전달했습니다. 다른 팀원은 같은 문서를 개인 주소로 한 건 보냈습니다. 두 사람의 퇴직 일정을 가리고 봐도 조사 순서가 같을까요?

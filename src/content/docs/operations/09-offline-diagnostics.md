@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 09. 폐쇄망 점검
   order: 9
+tags: [incidents, audit]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 장애가 난 폐쇄망에서 진단 파일을 외부로 보낼 수 없습니다. 현장에서 보관할 원본과 외부 지원팀에 전달할 수 있는 요약을 어떻게 나누면 장애 시각과 영향을 함께 설명할 수 있을까요?

@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 03. 알림을 잠시 멈출 때
   order: 3
+tags: [alerts, changes]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 배포 중 지연 경보가 닫혔다가 같은 서비스에서 다시 열렸습니다. 당직자가 앞서 누른 Acknowledge가 이번 경보에도 적용될까요? 점검이 끝나면 다른 서비스의 통지까지 정상인지 확인하고 다음 당직자에게 인계해야 합니다.

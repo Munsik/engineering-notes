@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 01. Job 설계
   order: 1
+tags: [anomalies]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 한 시간 동안 민수의 다운로드가 평소 10건에서 40건으로 늘고, 수진의 다운로드는 70건에서 40건으로 줄었다고 가정해 보세요. 두 사람의 합계는 여전히 80건입니다. 이번 시간의 건수도 둘 다 40건입니다.

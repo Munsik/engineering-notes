@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 12. 검색 지표와 context 평가
   order: 12
+tags: [search, rag]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-24'
 ---
 
 “운영 DB에서 데이터 좀 조회해야 합니다.” 이 질문에서 검색이 성공했다는 기준을 매뉴얼의 순위로 잡을까요, 모델이 받은 필수 사실로 잡을까요?
