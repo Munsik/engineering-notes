@@ -1,7 +1,7 @@
 // Indexed by the stable exercise ID, then by rule order in plan.json. Each pair is [ko, en].
 export const criteria = {
   '03': [
-    ["경유지가 세 곳 이상이면 조사합니다.", "Investigate at three or more hops."],
+    ["요청이 시스템 사이를 세 번 이상 이동하면 조사합니다.", "Investigate requests with three or more handoffs."],
     ["권한이 커지고 허용 범위도 벗어나야 합니다.", "Require both expanded access and a scope violation."],
     ["범위 밖에서 원본을 실제로 읽었는지 봅니다.", "Look for an actual read of raw data outside scope."],
   ],

@@ -1,7 +1,7 @@
 ---
 title: "When does a detection rule need a new test?"
 description: "Check how a workflow change, a missing field and stale exceptions affect the same detection."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 606b03521f8cf3a6d6b38e48d409b65da2e0b17c
 head:
   - tag: script
     attrs:
@@ -76,7 +76,7 @@ D has eight recent alerts and passes the positive test. Only the negative contro
 
 <section id="recheck-31" data-recheck="{&quot;methods&quot;:[&quot;Quiet normal event&quot;,&quot;Fields and both events&quot;],&quot;outcomes&quot;:[&quot;Pass&quot;,&quot;Retest&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Original mapping&quot;,&quot;inputs&quot;:&quot;Extraction key dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Missing destinations 0 · Alert ID V&quot;,&quot;reference&quot;:&quot;Pass&quot;,&quot;display&quot;:&quot;Extraction key dest&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Wrong mapping&quot;,&quot;inputs&quot;:&quot;Extraction key recipient&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Missing destinations 2 · Alert ID None&quot;,&quot;reference&quot;:&quot;Retest&quot;,&quot;display&quot;:&quot;Extraction key recipient&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Restored mapping&quot;,&quot;inputs&quot;:&quot;Extraction key dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Missing destinations 0 · Alert ID V&quot;,&quot;reference&quot;:&quot;Pass&quot;,&quot;display&quot;:&quot;Extraction key dest&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
-The two JSON records store the destination in dest. Neither has a field called recipient. Normal event N goes to an internal address and violation V to an external one. Change only the field that feeds the SQLite check. First check for silence on N. Then require both fields to be populated and only V to trigger an alert.
+The two JSON records store the destination in dest. Neither has a field called recipient. Normal event N goes to an internal address and violation V to an external one. Change only the field that feeds the SQLite check. First check for silence on N. The second check passes only if the destination can be read from each event and V alone triggers an alert.
 
 This separate set has 3 cases. IDs restart at A.
 
@@ -97,7 +97,7 @@ This separate set has 3 cases. IDs restart at A.
 
 </section>
 
-A returned V. Reading the absent recipient field in B produced two missing destinations and zero alerts. Restoring dest in C brought V back. N remained quiet throughout.
+A returned V. Reading the absent recipient field in B produced two missing destinations and zero alerts. Restoring dest in C brought V back. In both runs, N triggered no alerts in any of the three cases (A, B and C).
 
 This isolates one mapping change in a local SQL rule. Stale exclusions require a separate test. Before rollout, compare both event IDs and verify delivery through the real alerting path.
 
@@ -108,9 +108,9 @@ This isolates one mapping change in a local SQL rule. Stale exclusions require a
 
 **If a known violation no longer triggers an alert, investigate the monitoring gap before reporting a quiet month.**
 
-Replay a known violation alongside a legitimate transaction. The violation went undetected after the recipient field changed and triggered an alert again when the mapping was restored. The legitimate transaction stayed quiet in all three runs.
+To test a quiet rule, replay a known violation and a legitimate transaction. Check that the rule alerts only on the violation. In both runs, cases A and C read the original field and flagged the violation. Case B read a field missing from both events and missed the violation. None of the three cases raised an alert for the legitimate transaction.
 
-Compare the raw and mapped recipient values. If they match, inspect exceptions. If the workflow has ended, identify any replacement route before retiring the rule.
+Compare the raw and mapped recipient values. If the values match but the rule still misses the violation, check for exceptions. If the workflow has ended, identify any replacement route before retiring the rule.
 
 After fixing the transformation, check whether you can replay the affected interval. A successful test today leaves the earlier monitoring gap unresolved.
 
@@ -140,6 +140,6 @@ Checked December 19, 2026. CA-7 and SI-4 address monitoring. CM-3 covers configu
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CA-7, SI-4, CM-3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 
-Two fresh processes produced identical additional records. The controls replay those observations.
+We ran the additional test twice in separate processes. Each run compared three cases using the same two events. The results were identical. The controls replay those observations.
 
 [Protocol](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/README.md) · [Runner](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/replay.py) · [Inputs](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/plan.json) · [Reference](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/expected.json) · [Run 1](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/run1.json) · [Run 2](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/run2.json) · [Trial code](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/trial.py) · [Source events](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/events.jsonl)

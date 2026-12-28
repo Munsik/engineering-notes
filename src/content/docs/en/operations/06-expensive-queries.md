@@ -1,7 +1,7 @@
 ---
 title: "Finding and limiting expensive Elasticsearch queries"
 description: "Inspect long-running search tasks. Choose limits and alternatives according to the cause, such as large aggregations, deep pagination or leading wildcards."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 606b03521f8cf3a6d6b38e48d409b65da2e0b17c
 sidebar:
   label: 06. Heavy queries
   order: 6
@@ -119,8 +119,8 @@ In [both runs](https://github.com/Munsik/engineering-notes/tree/1d2b9244e6ca2223
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Check deep pagination and large aggregations separately before imposing a common limit.**
+**Identify the bottleneck in each request before blocking deep pagination and large aggregations across the board.**
 
-Match running tasks to the original requests. Change pagination and aggregation one at a time. Verify equivalent results and look for another bottleneck if latency persists.
+Match running tasks to the original requests. Change how you paginate and aggregate one at a time. Check that the results are equivalent and measure whether latency falls. If latency stays the same, look for another bottleneck.
 
 </aside>
