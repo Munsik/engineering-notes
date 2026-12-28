@@ -7,6 +7,7 @@ import starlightImageZoom from 'starlight-image-zoom';
 import { readFileSync, readdirSync } from 'node:fs';
 import { siteAreas } from './src/site-areas.mjs';
 import { siteUrl, siteVerification } from './src/site-seo.mjs';
+import { isArchive } from './src/lib/archive-pages.mjs';
 import { gitDates } from './src/lib/git-dates.mjs';
 
 // 영역과 컬렉션 index.md의 frontmatter에서 title과 draft를 읽습니다.
@@ -85,7 +86,8 @@ export default defineConfig({
     // 같은 이름의 integration이 있으면 Starlight는 자기 sitemap을 추가하지 않습니다.
     sitemap({
       // 번역이 없는 영어 주소(한국어 내용의 fallback 페이지)는 sitemap에 넣지 않습니다.
-      filter: (page) => !page.startsWith(`${siteUrl}en/`) || lastmodByUrl.has(page),
+      filter: (page) => !page.startsWith(`${siteUrl}en/`) || lastmodByUrl.has(page) ||
+        isArchive(page.slice((siteUrl + 'en/').length, -1)),
       serialize(item) {
         const lastmod = lastmodByUrl.get(item.url);
         return lastmod ? { ...item, lastmod: lastmod.toISOString() } : item;

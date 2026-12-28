@@ -6,6 +6,7 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { siteUrl, contentLicense, repositoryLicense, author } from '../src/site-seo.mjs';
 import { baseIdOf, localeOfId, localizedId } from '../src/lib/i18n.mjs';
 import { publicationDay } from '../src/lib/git-dates.mjs';
+import { archivePages, isArchive } from '../src/lib/archive-pages.mjs';
 import { siteUpdates } from '../src/site-updates.mjs';
 import { findCollection } from '../src/site-areas.mjs';
 
@@ -57,6 +58,9 @@ const pages = new Map();
 const articles = new Map();
 const directories = new Map();
 const related = new Map();
+const archiveRows = new Map();
+const articleTopics = new Map();
+const articleDates = new Map();
 const headlines = new Set();
 const takeaways = new Map();
 const articleGroups = new Map();
@@ -112,6 +116,15 @@ for (const file of readdirSync('dist', { recursive: true }).filter((f) => /(^|\/
       return new URL(href, url).href;
     });
   };
+  if (isArchive(base)) {
+    const rows = nodes.filter(el => 'data-entry' in attributes(el)).map(row => {
+      const children = [...elements(row)];
+      const link = children.find(el => el.tagName === 'a' && hasClass(el, 'headline'));
+      const dates = children.filter(el => el.tagName === 'time').map(el => attributes(el).datetime);
+      return { href: new URL(attributes(link).href, url).href, dates };
+    });
+    archiveRows.set(url, rows);
+  }
   if (!base) directories.set(locale, targets('data-article-directory'));
   const collection = findCollection(base);
   if (!collection || base === collection.dir) continue;
@@ -147,6 +160,11 @@ for (const file of readdirSync('dist', { recursive: true }).filter((f) => /(^|\/
     el.tagName === 'a' && attributes(el).href === '#key-takeaway'), file);
   // The newest editorial update on the home page also appears beside the original publication date.
   const update = siteUpdates.find((entry) => entry.docs.includes(base))?.date;
+  const first = publicationDay(new Date(article.datePublished));
+  articleDates.set(url, update && update > first ? [update, first] : [first]);
+  const topics = targets('data-article-tags');
+  assert.ok(topics.length >= 1 && topics.length <= 3 && new Set(topics).size === topics.length, file);
+  articleTopics.set(url, topics);
   const stamp = marked('data-article-update');
   if (update && update > publicationDay(new Date(article.datePublished))) {
     assert.ok(stamp, file);
@@ -208,6 +226,23 @@ for (const url of listed.keys()) {
 }
 for (const locale of new Set(articles.values())) {
   const urls = [...articles.keys()].filter((url) => articles.get(url) === locale);
+  const indexes = archivePages.map(({ id }) => absolute(localizedId(id, locale) + '/'));
+  for (const url of urls) {
+    for (const topic of articleTopics.get(url)) assert.ok(indexes.slice(1).includes(topic), url);
+  }
+  for (const index of indexes) {
+    assert.ok(read('llms.txt').includes(`](${index})`), index);
+    const rows = archiveRows.get(index);
+    assert.ok(rows, index);
+    const expected = urls.filter(url => index === indexes[0] || articleTopics.get(url).includes(index));
+    assert.deepEqual(rows.map(row => row.href).sort(), expected.sort(), index);
+    let last;
+    for (const { href, dates } of rows) {
+      assert.deepEqual(dates, articleDates.get(href), href);
+      assert.ok(!last || dates[0] <= last, index);
+      last = dates[0];
+    }
+  }
   const directory = directories.get(locale);
   assert.ok(directory, `홈 글 목록 누락: ${locale}`);
   assert.deepEqual(directory.sort(), [...urls].sort(), `홈 글 목록 오류: ${locale}`);

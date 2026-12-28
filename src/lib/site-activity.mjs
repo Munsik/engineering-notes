@@ -20,7 +20,7 @@ const cmp = (a, b) => {
   return 0;
 };
 
-export async function siteActivity(locale) {
+export async function siteActivity(locale, { includeTopics = false } = {}) {
   const docs = await getCollection('docs', ({ data }) => !(import.meta.env.PROD && data.draft));
   validateArticleMetadata(docs);
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -48,6 +48,7 @@ export async function siteActivity(locale) {
         h: `${base}/${id}/`,
         s: collection.index.data.title,
         area: collection.area,
+        ...(includeTopics ? { tags: doc.data.tags ?? [], collection: collection.dir } : {}),
         v: [...(doc.data.measuredVersions ?? [])].sort(cmp).pop() ?? '',
       };
     })

@@ -14,6 +14,7 @@
 // - 번역이 없는 영어 주소(fallback)는 검색엔진에서 빼고(noindex, canonical은 한국어 원본), 검색 색인에서도 뺍니다.
 // - 영어 sidebar에는 번역된 글만 남깁니다.
 // - hreflang은 실제로 번역이 있는 페이지끼리만 연결합니다.
+import { isArchive } from './lib/archive-pages.mjs';
 import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlight/route-data';
 import { getCollection } from 'astro:content';
 import { collectionText, findArea, findCollection, findExtra } from './site-areas.mjs';
@@ -96,7 +97,7 @@ export const onRequest = defineRouteMiddleware(async (context) => {
     route.entry = { ...entry, data: { ...entry.data, pagefind: false } };
   } else {
     // B. hreflang: 다른 언어판이 실제로 있을 때만 남깁니다.
-    const hasEnglish = translatedIds.has(localizedId(baseId, 'en'));
+    const hasEnglish = isArchive(baseId) || translatedIds.has(localizedId(baseId, 'en'));
     if (!hasEnglish) {
       route.head = head.filter((h) => !(h.tag === 'link' && h.attrs?.rel === 'alternate' && h.attrs?.hreflang));
     }
@@ -174,7 +175,7 @@ export const onRequest = defineRouteMiddleware(async (context) => {
   }
 
   // 4. 날짜
-  const dates = gitDates(entry.filePath);
+  const dates = isArchive(baseId) ? { published: undefined, modified: undefined } : gitDates(entry.filePath);
   if (isArticle && dates.modified) route.lastUpdated = dates.modified;
   const published = dates.published?.toISOString();
   const modified = (dates.modified ?? route.lastUpdated)?.toISOString();

@@ -1,5 +1,6 @@
 ---
 import { getEntry, render } from 'astro:content';
+import { isArchive } from '../lib/archive-pages.mjs';
 import DefaultTitle from '@astrojs/starlight/components/SiteTitle.astro';
 import { baseIdOf, toLocale } from '../lib/i18n.mjs';
 
@@ -17,7 +18,7 @@ if (!page) {
     ['최근-글','recent-articles'], ['다루는-기술','technologies']]) {
     aliases.set(locale === 'en' ? ko : us, locale === 'en' ? us : ko);
   }
-} else if (!route.isFallback && route.entry.filePath?.endsWith('.md')) {
+} else if (!isArchive(page) && !route.isFallback && route.entry.filePath?.endsWith('.md')) {
   const peer = await getEntry('docs', locale === 'en' ? page : 'en/' + page);
   if (peer && !peer.data.draft) {
     const local = route.headings;

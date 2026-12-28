@@ -1,5 +1,6 @@
 ---
 // 한국어 원문의 추천 순서를 두 언어가 공유합니다. 링크는 현재 언어로 발행한 글만 만듭니다.
+import { articleTags } from '../../planning/article-tags.mjs';
 import ReadingEnd from './ReadingEnd.astro';
 import RelatedAssets from './RelatedAssets.astro';
 import Footer from '@astrojs/starlight/components/Footer.astro';
@@ -43,9 +44,19 @@ async function relatedArticles() {
 	return results;
 }
 const articles = await relatedArticles();
+const tags = route.isFallback ? [] : route.entry.data.tags ?? [];
+const root = base + (locale === 'en' ? '/en/' : '/');
 const label = locale === 'en' ? 'Related articles' : '함께 읽을 글';
 ---
 {!route.isFallback && collection && collection.dir !== id && <ReadingEnd id={id} />}
+{tags.length > 0 && (
+	<nav class="article-topics" aria-label={locale === 'en' ? 'Topics' : '태그'} data-pagefind-ignore>
+		<div data-article-tags>
+			{tags.map(key => <a href={`${root}tags/${key}/`}>{articleTags[key][locale]}</a>)}
+		</div>
+		<a href={root + 'articles/'}>{locale === 'en' ? 'All articles' : '전체 글'} →</a>
+	</nav>
+)}
 {!route.isFallback && collection && <RelatedAssets id={id} />}
 {articles.length > 0 && (
 	<nav aria-label={label} data-related data-pagefind-ignore>
@@ -64,4 +75,9 @@ const label = locale === 'en' ? 'Related articles' : '함께 읽을 글';
 	nav { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--sl-color-gray-5); }
 	ul { padding-inline-start: 1.2rem; margin-block: 0.5rem 0; }
 	a { display: inline-block; padding-block: 0.3rem; overflow-wrap: anywhere; }
+	.article-topics, [data-article-tags] { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+	.article-topics { justify-content: space-between; font-size: .94rem; }
+	.article-topics a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+	.article-topics a:hover { text-decoration: underline; text-underline-offset: .2em; }
+	[data-article-tags] a { padding-inline: .8rem; border-radius: 2rem; background: var(--sl-color-accent-low); }
 </style>

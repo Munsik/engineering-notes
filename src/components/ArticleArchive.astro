@@ -1,0 +1,135 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { articleTags, tagKeys } from '../../planning/article-tags.mjs';
+import { siteActivity } from '../lib/site-activity.mjs';
+import { siteCollections } from '../site-areas.mjs';
+import { t } from '../lib/i18n.mjs';
+
+interface Props { locale: 'ko' | 'en'; tag?: string }
+const { locale, tag } = Astro.props;
+const en = locale === 'en';
+const root = import.meta.env.BASE_URL.replace(/\/$/, '') + (en ? '/en/' : '/');
+const all = en ? 'All articles' : '전체 글';
+const title = tag ? articleTags[tag][locale] : all;
+const description = tag
+  ? (en ? `Browse articles tagged “${title}” by publication or update date.` : `‘${title}’ 태그가 붙은 글을 업데이트일과 발행일 기준으로 최신순으로 모았습니다.`)
+  : (en ? 'Browse articles by area, series and topic. New and updated articles appear first.' : '영역과 시리즈, 태그로 글을 찾아보세요. 새 글과 업데이트한 글이 최신순으로 표시됩니다.');
+const { posts, updates, areaNames } = await siteActivity(locale, { includeTopics: true });
+const latest = new Map<string, string>();
+for (const { d, posts } of updates) {
+  for (const { h } of posts) if (d > (latest.get(h) ?? '')) latest.set(h, d);
+}
+// Keep the home page's publication and series order for same-day revisions.
+const entries = posts.filter(p => !tag || p.tags.includes(tag)).map(post => {
+  const revision = latest.get(post.h);
+  const date = revision && revision > post.d ? revision : post.d;
+  return { ...post, date, updated: date > post.d };
+}).sort((a, b) => b.date.localeCompare(a.date));
+const series = siteCollections.flatMap(({ dir, area }) => {
+  const first = entries.find(post => post.collection === dir);
+  return first ? [{ dir, area, name: first.s }] : [];
+});
+const areas = Object.entries(areaNames).filter(([area]) => entries.some(p => p.area === area));
+---
+<StarlightPage frontmatter={{ title, description, template: 'splash', hero: { tagline: description } }}>
+  <section class="archive not-content" data-archive data-pagefind-ignore aria-label={title}>
+    {tag && <a class="back" href={root + 'articles/'}>← {all}</a>}
+    <form hidden data-filters aria-label={en ? 'Filter articles' : '글 필터'}>
+      <label>{en ? 'Area' : '영역'}
+        <select name="area">
+          <option value="">{en ? 'All areas' : '모든 영역'}</option>
+          {areas.map(([key, name]) => <option value={key}>{name}</option>)}
+        </select>
+      </label>
+      <label>{en ? 'Series' : '시리즈'}
+        <select name="series">
+          <option value="">{en ? 'All series' : '모든 시리즈'}</option>
+          {series.map(({ dir, area, name }) => <option value={dir} data-area={area}>{name}</option>)}
+        </select>
+      </label>
+      {!tag && <label>{en ? 'Topic' : '태그'}
+        <select name="tag">
+          <option value="">{en ? 'All topics' : '모든 태그'}</option>
+          {tagKeys.map(key => <option value={key}>{articleTags[key][locale]}</option>)}
+        </select>
+      </label>}
+      <button type="reset">{en ? 'Reset' : '초기화'}</button>
+    </form>
+    <div class="summary">
+      <strong role="status" aria-atomic="true" data-count>{t(locale, 'articleCount', { n: entries.length })}</strong>
+      <span>{en ? 'Newest first' : '최신순'}</span>
+    </div>
+    <p hidden data-empty>{en ? 'No articles match. Change a filter or reset to see all results.' : '조건에 맞는 글이 없습니다. 필터를 바꾸거나 초기화해 보세요.'}</p>
+    <ol role="list">
+      {entries.map(post => (
+        <li data-entry data-area={post.area} data-series={post.collection} data-tags={post.tags.join(' ')}>
+          <div class="dates">
+            <span class:list={['badge', { updated: post.updated }]}>{t(locale, post.updated ? 'kindUpdate' : 'kindNew')}</span>
+            <time datetime={post.date}>{post.date}</time>
+            {post.updated && <small>{en ? 'Published' : '최초 발행'} <time datetime={post.d}>{post.d}</time></small>}
+          </div>
+          <div class="detail">
+            <div class="path">{areaNames[post.area]} <span aria-hidden="true">/</span> {post.s}</div>
+            <a class="headline" href={post.h}>{post.t}</a>
+            <div class="topics">
+              {post.tags.map(key => key === tag
+                ? <span aria-current="page">{articleTags[key][locale]}</span>
+                : <a href={`${root}tags/${key}/`}>{articleTags[key][locale]}</a>)}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+</StarlightPage>
+
+<script>
+  import '../scripts/article-filters';
+</script>
+
+<style>
+  .archive { margin-top: 1.15rem; color: var(--sl-color-white); }
+  .archive [hidden] { display: none; }
+  .archive a { text-decoration: none; }
+  .archive a:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  form { display: flex; gap: .8rem; flex-wrap: wrap; align-items: flex-end; padding: 1rem; border: 1px solid var(--sl-color-gray-5); border-radius: .85rem; background: var(--sl-color-gray-6); }
+  label { flex: 1 1 12rem; min-width: 0; font-weight: 600; font-size: .9rem; }
+  select, button { display: block; font: inherit; color: inherit; min-height: 44px; border-radius: .5rem; cursor: pointer; }
+  select { width: 100%; padding-inline: .6rem; margin-top: .25rem; font-weight: 400; font-size: 1rem; border: 1px solid var(--sl-color-gray-4); background: var(--sl-color-bg); }
+  button { color: var(--sl-color-text-accent); border: 0; background: transparent; padding-inline: .55rem; font-size: .94rem; font-weight: 600; }
+  button:hover { background: var(--sl-color-bg); }
+  .summary { display: flex; justify-content: space-between; align-items: baseline; margin-top: 1.25rem; padding-bottom: .65rem; border-bottom: 1px solid var(--sl-color-gray-4); }
+  .summary span, .path, small { color: var(--sl-color-gray-2); font-size: .88rem; }
+  [data-empty] { text-align: center; margin: 2rem auto; }
+  ol { list-style: none; padding: 0; margin: 0; }
+  li { display: grid; grid-template-columns: 11.75rem 1fr; gap: 1rem; padding-block: 1.1rem; border-bottom: 1px solid var(--sl-color-gray-5); }
+  .dates { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: .32rem .5rem; font-size: .94rem; font-variant-numeric: tabular-nums; }
+  .dates > time { font-weight: 600; }
+  .badge { background: var(--sl-color-accent-low); color: var(--sl-color-text-accent); border-radius: .4rem; padding: .1rem .5rem; font-size: .81rem; font-weight: 700; }
+  .updated { background: #123732; color: #86e4ca; }
+  :global([data-theme="light"]) .updated { background: #dff6ee; color: #006050; }
+  .detail { min-width: 0; overflow-wrap: anywhere; word-break: keep-all; }
+  .path span { padding-inline: .23rem; color: var(--sl-color-gray-3); }
+  .headline { display: block; padding-block: .2rem .4rem; font-size: clamp(1.05rem, 2vw, 1.22rem); font-weight: 650; line-height: 1.45; color: var(--sl-color-white); }
+  .headline:hover { color: var(--sl-color-text-accent); }
+  .topics { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .topics > * { display: inline-flex; align-items: center; font-size: .86rem; padding: .16rem .65rem; border: 1px solid var(--sl-color-gray-5); border-radius: 2rem; min-height: 32px; }
+  .topics span { background: var(--sl-color-gray-6); }
+  @media (max-width: 48rem) {
+    li { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+    form { padding: .75rem; gap: .5rem; }
+    label { flex-basis: 45%; }
+    .topics > * { min-height: 38px; }
+    .dates small { font-size: .8rem; }
+  }
+  @media (max-width: 36rem) {
+    form { display: grid; grid-template-columns: minmax(0, 1fr); }
+    label { grid-column: 1 / -1; }
+    form { position: relative; }
+    button { position: absolute; top: 0; right: .25rem; min-height: 36px; }
+    .dates small { flex-basis: 100%; }
+    .dates { gap: .1rem .45rem; }
+    .archive { margin-top: .8rem; }
+  }
+</style>
