@@ -15,7 +15,7 @@ async function check(browser, lang, width) {
   p.setDefaultTimeout(8000);
   const errors = [];
   p.on('pageerror', (error) => errors.push(error.message));
-  const fit = async (id) => {
+  const fit = async (id, content = 'main') => {
     await p.evaluate(() => document.fonts.ready);
     if (process.env.HUB_SHOTS)
       await p.screenshot({ path: process.env.HUB_SHOTS + '/' + lang + width + id + '.png' });
@@ -29,7 +29,7 @@ async function check(browser, lang, width) {
       ),
       id + ' nav',
     );
-    assert(!/undefined|\[object Object\]/.test(await p.innerText('main')), id);
+    assert(!/undefined|\[object Object\]/.test(await p.innerText(content)), id);
   };
   try {
     await p.goto(root);
@@ -124,7 +124,8 @@ async function check(browser, lang, width) {
       const links = p.locator('[data-myths] a');
       assert.deepEqual(await links.evaluateAll(as => as.map(a => a.href)), keys.map(key =>
         'https://munsik.github.io/engineering-mythbusters/myths/?lang=' + lang + '&myth=' + key));
-      await fit(article.replace('/', '-'));
+      // The articles quote raw output such as [object Object]. Check the rendered card.
+      await fit(article.replace('/', '-'), '[data-myths]');
     }
     assert.deepEqual(errors, []);
     console.log('PASS', lang, width);
