@@ -1,0 +1,9 @@
+---
+import ArticleArchive from '../../components/ArticleArchive.astro';
+import { locales, defaultLocale } from '../../lib/i18n.mjs';
+
+export function getStaticPaths() {
+  return locales.map(locale => ({ params: { lang: locale === defaultLocale ? undefined : locale }, props: { locale } }));
+}
+---
+<ArticleArchive locale={Astro.props.locale} />

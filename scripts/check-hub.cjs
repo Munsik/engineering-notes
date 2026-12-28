@@ -148,6 +148,32 @@ async function check(browser, lang, width) {
       // The articles quote raw output such as [object Object]. Check the rendered card.
       await fit(article.replace('/', '-'), '[data-myths]');
     }
+    await p.goto(root);
+    await p.click('.ra-archive');
+    await p.waitForSelector('[data-filters]:visible');
+    const entries = p.locator('[data-entry]:visible');
+    assert.equal(await entries.count(), posts.length);
+    await fit('archive');
+    const first = await entries.first().evaluate(el => ({
+      area: el.dataset.area, series: el.dataset.series, tag: el.dataset.tags.split(' ')[0],
+    }));
+    for (const [name, value] of Object.entries(first)) {
+      await p.locator(`[data-filters] [name="${name}"]`).selectOption(value);
+      assert.equal(new URL(p.url()).searchParams.get(name), value);
+    }
+    const selected = await entries.count();
+    assert.ok(selected > 0 && selected < posts.length);
+    await p.reload();
+    await p.waitForSelector('[data-filters]:visible');
+    assert.equal(await entries.count(), selected);
+    await p.click('[data-filters] [type=reset]');
+    assert.equal(await entries.count(), posts.length);
+    await entries.first().locator('.headline').click();
+    await p.locator('[data-article-tags] a').first().click();
+    await p.waitForSelector('[data-filters]:visible');
+    assert.equal(p.url(), root + 'tags/' + first.tag + '/');
+    assert.ok(await entries.count() >= 2);
+    await fit('tag');
     assert.deepEqual(errors, []);
     console.log('PASS', lang, width);
   } finally {

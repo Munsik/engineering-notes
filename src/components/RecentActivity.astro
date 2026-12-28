@@ -66,6 +66,9 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 			<option value="update">{t(locale, 'filterUpdate')}</option>
 			{Object.entries(typeLabels).map(([value,label])=><option value={value}>{label}</option>)}
 		</select>
+		<a class="ra-archive" href={base + (locale === 'en' ? '/en/articles/' : '/articles/')}>
+			{locale === 'en' ? 'All articles' : '전체 글'} ({posts.length}) →
+		</a>
 		<button type="button" class="ra-clear" data-clear hidden aria-label={t(locale, 'clearFilter')}></button>
 	</div>
 
@@ -436,6 +439,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		outline-offset: 2px;
 	}
 
+	.ra-archive { margin-inline-start: auto; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: .94rem; text-decoration: none; }
+	.ra-archive:hover { text-decoration: underline; text-underline-offset: .2em; }
 	.ra-chips {
 		display: flex;
 		flex-wrap: wrap;

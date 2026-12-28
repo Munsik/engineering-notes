@@ -1,6 +1,8 @@
 // AI agent와 LLM이 사이트를 처음 볼 때 읽는 안내 파일입니다(llmstxt.org 형식).
 // 컬렉션별로 글 목록과 한 줄 설명, Markdown 원문 주소를 보여 줍니다.
 import { markdownUrl, pageUrl, siteSections, textResponse, indexId } from '../lib/agent-markdown.mjs';
+import { archivePages } from '../lib/archive-pages.mjs';
+import { localizedId } from '../lib/i18n.mjs';
 import { author, siteUrl } from '../site-seo.mjs';
 
 export async function GET() {
@@ -20,6 +22,12 @@ export async function GET() {
       `- 사이트 전체 원문: ${new URL('llms-full.txt', siteUrl).href}`,
     ].join('\n'),
   ];
+  // These are HTML indexes. They have no Markdown or RSS article of their own.
+  for (const locale of ['ko', 'en']) {
+    const heading = locale === 'ko' ? '날짜와 주제로 글 찾기' : 'Browse by date and topic';
+    const links = archivePages.map(({ id, title }) => `- [${title[locale]}](${pageUrl(localizedId(id, locale))})`);
+    out.push(`## ${heading}\n\n${links.join('\n')}`);
+  }
   for (const section of sections) {
     const heading =
       section.kind === 'area' ? section.title : section.kind === 'collection' ? `${section.title} (${section.area})` : section.title;

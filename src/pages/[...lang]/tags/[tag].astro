@@ -1,0 +1,12 @@
+---
+import ArticleArchive from '../../../components/ArticleArchive.astro';
+import { tagKeys } from '../../../../planning/article-tags.mjs';
+import { locales, defaultLocale } from '../../../lib/i18n.mjs';
+
+export function getStaticPaths() {
+  return locales.flatMap(locale => tagKeys.map(tag => ({
+    params: { lang: locale === defaultLocale ? undefined : locale, tag }, props: { locale },
+  })));
+}
+---
+<ArticleArchive locale={Astro.props.locale} tag={Astro.params.tag} />
