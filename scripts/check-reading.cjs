@@ -51,19 +51,27 @@ async function check(browser, lang, width) {
       await page.waitForURL(url => url.pathname === new URL(root(next) + article).pathname);
       console.log('PASS language', label, next, await landed(slug[next]));
     }
-    await page.goto(prefix + 'workshops/');
-    await page.click('[data-open-modal]');
-    await page.fill('site-search input[type="text"],site-search input[type="search"]', 'RAG');
-    const result = page.locator('site-search .pagefind-ui__result-nested a[href*="06-retrieval-layer/"]');
-    await result.first().waitFor();
-    const relevant = await result.evaluateAll(links => links.map(link => decodeURIComponent(link.hash.slice(1))));
-    const selected = slug[lang];
-    assert(relevant.includes(selected), 'Missing chunking section: ' + JSON.stringify(relevant));
-    const intros = await page.locator('site-search .pagefind-ui__result-nested a[href$="#_top"]').allTextContents();
-    console.log('RAG intro labels', label, intros);
-    assert(intros.every(text => text === (lang === 'ko' ? '글 도입부' : 'Introduction')));
-    await result.nth(relevant.indexOf(selected)).click();
-    console.log('PASS search', label, selected, await landed(selected));
+    // The revised article mentions RAG in the overview. Search for the
+    // measurement heading separately so we still cross a rendered diagram.
+    const overview = lang === 'ko' ? '검색-계층의-구성-요소' : 'parts-of-the-retrieval-layer';
+    for (const [query, selected] of [
+      ['RAG', overview],
+      [lang === 'ko' ? '여섯 가지로' : 'six ways', slug[lang]],
+    ]) {
+      await page.goto(prefix + 'workshops/');
+      await page.click('[data-open-modal]');
+      await page.fill('site-search input[type="text"],site-search input[type="search"]', query);
+      const results = page.locator('site-search .pagefind-ui__result-nested a[href*="06-retrieval-layer/"]');
+      await results.first().waitFor();
+      const relevant = await results.evaluateAll(links => links.map(link => decodeURIComponent(link.hash.slice(1))));
+      assert(relevant.includes(selected), query + ' missing ' + selected + ': ' + JSON.stringify(relevant));
+      if (query === 'RAG') {
+        const intros = await page.locator('site-search .pagefind-ui__result-nested a[href$="#_top"]').allTextContents();
+        assert(intros.length && intros.every(text => text === (lang === 'ko' ? '글 도입부' : 'Introduction')));
+      }
+      await results.nth(relevant.indexOf(selected)).click();
+      console.log('PASS search', label, query, selected, await landed(selected));
+    }
 
     await page.goto(prefix);
     await page.click('.hub-intro nav a[href*="updates"], .hub-intro nav a[href="#최근-소식"]');
