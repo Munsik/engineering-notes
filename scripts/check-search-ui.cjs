@@ -29,15 +29,21 @@ async function check(browser, width, lang) {
       await page.waitForFunction(() => !document.querySelector('site-search .pagefind-ui__result'));
       await input.fill(query);
       if (total) {
-        await items.first().waitFor();
+        // Pagefind can display placeholders before the result links arrive.
+        await page.waitForFunction(({ query, count }) => {
+          const message = document.querySelector('site-search .pagefind-ui__message')?.textContent || '';
+          const cards = [...document.querySelectorAll('site-search .pagefind-ui__results > .pagefind-ui__result')];
+          return message.includes(query) && cards.length >= count &&
+            cards.slice(0, count).every(card => card.querySelector('a[href]'));
+        }, { query, count: Math.min(3, total) });
       } else {
         await page.waitForFunction(term => {
           const message = document.querySelector('site-search .pagefind-ui__message')?.textContent || '';
           return message.includes(term) && /결과가 없습니다|[Nn]o results/.test(message);
         }, query);
       }
-      const paths = await items.evaluateAll(els => els.map(el => el.querySelector('a').pathname));
-      assert.deepEqual(paths.slice(0, 3), top.slice(0, 3), lang + ' ' + width + ' ' + query);
+      const paths = await items.evaluateAll(els => els.slice(0, 3).map(el => el.querySelector('a').pathname));
+      assert.deepEqual(paths, top.slice(0, 3), lang + ' ' + width + ' ' + query);
       assert.ok(await page.evaluate(() => {
         const dialog = document.querySelector('site-search dialog');
         return document.documentElement.scrollWidth <= innerWidth && dialog.scrollWidth <= dialog.clientWidth + 1;
