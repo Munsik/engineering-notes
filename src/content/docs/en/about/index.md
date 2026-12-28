@@ -1,12 +1,14 @@
 ---
 title: About
 description: About Munsik Kim, the solutions architect who writes Engineering Notes, and about this site.
-translatedFrom: 1c3df75d202cdfa6f9bb74e829fc7959bff355e9
+translatedFrom: 173a1805ee70b5336b0f6504e2010d60a68820cc
 sidebar:
   order: 1
 ---
 
-Engineering Notes is where I write down how I make design and operating decisions for Search, Security and Observability in enterprise environments.
+I share what my tests show and what to check in your own environment.
+
+Engineering Notes covers problems I encounter when designing and running search, security and observability systems for enterprises. [How this site works](./principles/) explains how I choose topics and test what I write about.
 
 ## Author
 
@@ -33,7 +35,7 @@ Certifications: CISSP, CISA, CKA, CKAD, Elastic Certified Engineer
 
 ## About these articles
 
-Personal notes, not official documentation. Most articles are based on what I ran and measured myself, and each one states the product version and the date I checked it at the top. The views here are my own, not those of my employer.
+Look for the product version I tested at the top of the article. Check the official documentation for your version to confirm how the feature works and what it requires. The views here are my own, not those of my employer.
 
 ## Language
 

@@ -1,15 +1,22 @@
 ---
 title: How this site works
 description: Where Engineering Notes articles start, what they contain and how they are written.
-translatedFrom: 1b0f1944af45641465083de36b9373b19c68f8e8
+translatedFrom: 173a1805ee70b5336b0f6504e2010d60a68820cc
 sidebar:
   order: 2
 ---
 
-> What can we conclude from the evidence we have?
+I share what my tests show and what to check in your own environment.
 
-Official documentation explains what a product does and how to configure it.
-This site starts from a business problem and the outcome you want, then walks through the design, implementation and verification decisions it takes to put a technology into a real environment and keep it running.
+## How I choose topics
+
+Before I start a new article, I ask three questions.
+
+1. What problem do people face in practice, and what decision do they need to make?
+2. What did I test, under what conditions, and what did I find?
+3. What should readers check before applying the results in their own environment?
+
+New experiments that inform an existing decision belong in the same article. A new decision with its own evidence warrants a separate one.
 
 ## Organized by use case
 
@@ -45,7 +52,7 @@ The articles are based on my field experience and judgment. Facts taken from the
 When something was confirmed from source code or by running it, rather than from the documentation, the article says so.
 I repeat comparisons under the same conditions whenever I can run them. I include the versions, inputs, procedure and results. When hardware or access limits prevent a test, I describe the constraint and what remains unverified. I distinguish fresh measurements from recounts of earlier runs and calculations used to illustrate a concept.
 
-Every article lists the version it covers and when it was last checked at the top. Features that are not GA are labeled with their status, such as tech preview.
+I list the product version I tested at the top of the article. For features that have yet to reach general availability, I include their status, such as technical preview.
 Field experience is described only at the industry level, with nothing that could identify a specific environment.
 
 If you spot a mistake, please open a GitHub issue. Corrections are kept in the repository history.
@@ -55,8 +62,6 @@ The Korean pages are the originals. The [English translation guide](https://gith
 ## Reading the key takeaway
 
 Each technical article identifies a decision, the evidence behind it, and what to check next. In the [ingestion example](../../ingest/05-count-reconciliation/#key-takeaway), matching send and storage counts hid missing events. Consider what you would need to know if the sender’s range were unknown.
-
-New experiments that inform an existing decision belong in the same article. A new decision with its own evidence warrants a separate one.
 
 ## Attribution and reuse
 
