@@ -31,7 +31,8 @@ const id = baseIdOf(pageId);
 const area = findArea(id);
 const collection = findCollection(id);
 
-const practice = collection && catalog(locale, base).recommendations(id).selected.length > 0;
+const resources = collection && catalog(locale, base).recommendations(id);
+const practice = resources && (resources.selected.length > 0 || resources.claims.length > 0);
 const trail = [];
 if (area && id !== area.dir) {
 	trail.push({ label: indexOf(area.dir)?.data.title, href: href(area.dir) });

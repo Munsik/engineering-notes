@@ -85,6 +85,11 @@ async function check(browser, lang, width) {
       await p.click('.hub-nav a[href$="/' + kind + '/"]');
       await p.waitForURL(root + kind + '/');
       assert.equal(await p.locator('[data-asset]').count(), count);
+      if (kind === 'experiments') {
+        const board = 'https://munsik.github.io/engineering-mythbusters/myths/?lang=' + lang;
+        assert.equal(await p.getAttribute('.directory aside .secondary', 'href'), board);
+        assert.equal(await p.getAttribute('#myths .primary', 'href'), board);
+      }
       if (kind === 'games')
         assert.equal(await p.getAttribute('#oncall-disk', 'href'), 'https://munsik.github.io/oncall-3am/?case=2&lang=' + lang);
       if (kind === 'tools' || kind === 'workshops') {
@@ -106,6 +111,21 @@ async function check(browser, lang, width) {
       await p.click('.hub-nav a');
     }
     await p.waitForSelector('[data-kind="all"]');
+    for (const [article, keys] of [
+      ['search/05-synonyms', ['synonym-live', 'synonym-strict']],
+      ['ingest/02-where-to-parse', ['failure-store']],
+      ['ingest/04-syslog-udp', ['udp-buffer']],
+      ['ingest/06-flow-dashboard', ['ack-complete']],
+      ['detection/03-silencing', ['mw-scope']],
+    ]) {
+      await p.goto(root + article + '/');
+      await p.click('a.jump-practice');
+      await p.waitForSelector('#practice:target');
+      const links = p.locator('[data-myths] a');
+      assert.deepEqual(await links.evaluateAll(as => as.map(a => a.href)), keys.map(key =>
+        'https://munsik.github.io/engineering-mythbusters/myths/?lang=' + lang + '&myth=' + key));
+      await fit(article.replace('/', '-'));
+    }
     assert.deepEqual(errors, []);
     console.log('PASS', lang, width);
   } finally {

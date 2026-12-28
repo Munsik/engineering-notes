@@ -1,12 +1,12 @@
 // Validate published target IDs, bilingual labels and article associations without a network dependency.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { catalog, sections } from '../src/site-assets.mjs';
+import { catalog, sections, mythTopics } from '../src/site-assets.mjs';
 
 const base = '/engineering-notes';
 const ids = new Set();
 for (const lang of ['ko', 'en']) {
-  const { root, assets, activity, routes } = catalog(lang, base);
+  const { root, assets, activity, routes, recommendations } = catalog(lang, base);
   const keys = assets.map((a) => a.id);
   assert.equal(new Set(keys).size, keys.length);
   const pages = new Map(
@@ -29,6 +29,23 @@ for (const lang of ['ko', 'en']) {
     if (lang === 'ko') ids.add(a.id);
     else assert(ids.has(a.id));
   }
+  const claims = new Set();
+  for (const [article, entries] of Object.entries(mythTopics)) {
+    const html = readFileSync('dist' + root.slice(base.length) + article + '/index.html', 'utf8');
+    const links = recommendations(article).claims;
+    assert.equal(links.length, entries.length);
+    for (const { title, link } of links) {
+      const url = new URL(link);
+      const key = url.searchParams.get('myth');
+      assert.equal(url.origin + url.pathname, 'https://munsik.github.io/engineering-mythbusters/myths/');
+      assert.equal(url.searchParams.get('lang'), lang);
+      assert(key && !claims.has(key), key);
+      claims.add(key);
+      assert(title && (lang === 'ko') === /[가-힣]/.test(title), key);
+      assert(html.includes(link.replaceAll('&', '&amp;')) || html.includes(link), article + ' ' + key);
+    }
+  }
+  console.log(lang, claims.size, 'myth links across', Object.keys(mythTopics).length, 'articles');
   for (const path of routes) assert(path.title && path.steps.length);
   for (const item of activity) {
     assert(item.t && item.s && item.h.startsWith(root));
