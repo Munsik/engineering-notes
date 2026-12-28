@@ -1,7 +1,7 @@
 ---
 title: "What should we detect? Designing SIEM use cases"
 description: "For suspected data loss, compare approved recipients with actual deliveries. Count false alarms and missed losses in the same simulated transfers."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 606b03521f8cf3a6d6b38e48d409b65da2e0b17c
 head:
   - tag: script
     attrs:
@@ -56,12 +56,12 @@ flowchart TD
     F -->|No| G["Collect missing events and identifiers"]
     F -->|Yes| H{"Can analysts act before the harm?"}
     H -->|Yes| I["Detect the earlier action and intervene"]
-    H -->|No| J["Enforce before execution and detect bypasses"]
+    H -->|No| J["Block before transfer and detect bypasses or failed blocks"]
 ```
 
 A cloud service approved for work might also accept personal accounts. A proxy log containing only the service domain cannot distinguish the accounts. Adjusting a threshold won't fix that. Check whether endpoint data loss prevention (DLP) or cloud audit logs identify the file and the organization that owns the destination account.
 
-If an upload takes seconds, an analyst has little chance to prevent the first exposure after receiving an alert. Block personal uploads at the point of execution where possible. Use the SIEM to detect missing enforcement and successful transfers over another route after a block.
+If an upload takes seconds, an analyst has little chance to prevent the first exposure after receiving an alert. Where possible, use endpoint or cloud controls to block uploads to personal accounts before they start. Use the SIEM to look for devices outside policy coverage, transfers that succeeded despite a blocking policy, and uploads of the same file via a different route after a block.
 
 ## Consider both the asset and the access path
 

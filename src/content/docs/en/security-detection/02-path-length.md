@@ -1,7 +1,7 @@
 ---
 title: "Does a longer attack path mean greater risk?"
-description: "For payroll exposure, check which account read the ledger and whether its duties allowed that read before prioritizing by path length."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+description: "For payroll exposure, check which account read the ledger and whether its duties allowed that read before prioritizing by the number of handoffs."
+translatedFrom: 606b03521f8cf3a6d6b38e48d409b65da2e0b17c
 head:
   - tag: script
     attrs:
@@ -19,7 +19,7 @@ related:
   - security/architecture/01-control-placement
 ---
 
-A routine accounting report passed through four systems. A support account read payroll directly. Which alert would you take to the payroll owner first?
+A routine accounting report involved four handoffs between systems. A support account read payroll directly. Which alert would you take to the payroll owner first?
 
 [Try the cases](#decision-03) · [Key takeaway](#key-takeaway)
 
@@ -31,7 +31,7 @@ A routine accounting report passed through four systems. A support account read 
 
 **Is there evidence of a raw read?**
 
-Investigate confirmed reads of payroll records outside the approved scope first. Review unused grants separately. Each transfer between systems counts as one hop.
+Investigate confirmed reads of payroll records outside the approved scope first. Review unused grants separately. Count one handoff each time a request moves from one system to another.
 
 <div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
 
@@ -57,7 +57,7 @@ Investigate confirmed reads of payroll records outside the approved scope first.
 
 ## The payroll read missed by counting handoffs
 
-Of the eight paths, C and D both cross four systems and gain access. Only the payroll read differs.
+In cases C and D, the request passes between systems four times and the account gains a new privilege. Only the payroll read differs.
 
 | Rule | Decisions (8 cases) | Differs from policy |
 | --- | --- | --- |
@@ -65,9 +65,9 @@ Of the eight paths, C and D both cross four systems and gain access. Only the pa
 | Privilege gain outside scope | Investigate now 2 · Other queue 6 · Unresolved 0 | B, C, E, H |
 | Out-of-scope read | Investigate now 3 · Other queue 4 · Unresolved 1 | None |
 
-The support read (B) and the scheduled report (A) switch places. Counting handoffs puts the four-step report first. The support account used an existing right, so a search for new grants also misses it.
+The support read (B) and the scheduled report (A) switch places. Counting handoffs puts the report with four handoffs first. The support account used an existing right, so a search for new grants also misses it.
 
-The grant (C) and its use (D) have identical paths and privilege changes. The ledger read separates them. Treating missing evidence (E) as no read hides the access confirmed after recovery (H). Those two snapshots count as separate cases.
+The grant (C) and its use (D) have identical paths and privilege changes. The ledger read separates them. In E, the read log is missing, so the read remains unconfirmed. In H, restoring the read log revealed an out-of-scope read. We counted E and H separately because the available evidence differed.
 
 ## Applying the decision
 
@@ -76,11 +76,11 @@ The grant (C) and its use (D) have identical paths and privilege changes. The le
 
 **For a payroll exposure investigation, start with the support account that read the source records directly.**
 
-The four-step route was approved. The support account used existing access to read payroll data outside its remit.
+The report with four handoffs was within the approved scope. The support account used existing access to read payroll data outside its remit.
 
 Match the job ID to the ledger audit log to establish who read which fields. If the goal is to prevent the first read, review unused new grants for revocation too.
 
-Separate the number of systems traversed from the payroll fields actually read. Until you identify those fields, the extent of exposure remains unknown.
+Record the number of handoffs separately from the payroll fields actually read. Until you identify those fields, the extent of exposure remains unknown.
 
 </aside>
 
@@ -91,9 +91,9 @@ flowchart TD
   A -->|Unknown| A3["Recover the read log"]
 ```
 
-For a privacy investigation, match the support ticket to the ledger read first. Identify the fields returned and any copies, then restrict access as needed.
+For a privacy investigation, match the support account’s job ID to the ledger read log. Identify which fields the account read and where copies of the source records remain. Restrict access as needed.
 
-A team trying to prevent the first read may prioritize the unused grant (C). After revocation, verify that the same request fails. These cases cannot estimate compromise likelihood or harm.
+A team trying to prevent the first read may prioritize the unused grant (C). After revocation, repeat the same ledger read with the same account and verify that access is denied. These cases cannot estimate compromise likelihood or harm.
 
 ## Experiment and sources
 
