@@ -10,7 +10,7 @@ sidebar:
   order: 3
 tags: [alerts, changes]
 measuredVersions: ["9.6.0"]
-lastReviewed: '2026-12-27'
+lastReviewed: '2026-12-28'
 ---
 
 배포 중 지연 경보가 닫혔다가 같은 서비스에서 다시 열렸습니다. 당직자가 앞서 누른 Acknowledge가 이번 경보에도 적용될까요? 점검이 끝나면 다른 서비스의 통지까지 정상인지 확인하고 다음 당직자에게 인계해야 합니다.
@@ -19,7 +19,7 @@ lastReviewed: '2026-12-27'
 - 2026년 12월 14일 Elastic Cloud Hosted(ECH) 9.6.0에서 [02의 두 번째 실험](../02-universal-alerting/#두-번째-실험)에 쓴 규칙과 정책으로 시작했습니다. 시각은 UTC입니다. 12월 18일 로컬 실험과는 환경과 입력이 다릅니다.
 - 2026년 12월 23일 공식 문서 확인. [Kibana Universal Alerting](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)은 Stack 9.5에서 실험 단계였고 [9.6.0부터 정식 출시](https://www.elastic.co/docs/release-notes/kibana)됐습니다. 개요에는 Serverless Observability 프로젝트도 정식 지원으로 표시되지만 여기서는 Serverless에서 시험하지 않았습니다. [점검 구간 관리](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)에는 Kibana의 Maintenance Windows 권한이 필요합니다. 조회는 `Read`, 전체 관리는 `All`입니다.
 - 확인 필요. Classic 규칙에는 connector를 연결하지 않아 실제 전달 여부는 확인하지 못했습니다. 규칙을 끄는 방법은 비교에서 제외했습니다.
-- [생성 코드](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing)와 [ECH 실험 요약](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json)을 대조했습니다. ECH의 각 실험은 한 번씩만 실행했고 전체 요청과 수신 원문이 남아 있지 않습니다. 12월 26일 서로 독립인 로컬 9.6.0 환경 두 곳(새 컨테이너, 빈 데이터, trial 라이선스)에서 같은 생성기와 ECH의 조작 시각으로 실험 1~4를 한 번씩 반복했습니다. 아래에 적은 동작은 두 번 모두 ECH와 같았고 수신 시각은 ±1분, 건너뛴 건수는 1~2건 달랐습니다. 로컬에서는 경보 중지를 화면 대신 화면이 부르는 내부 API로 했습니다. 아래 수신 기록은 workflow에 도달한 내역입니다. 당직자가 실제로 읽었는지는 알 수 없습니다. [사전 계획·원 응답·비교표](https://github.com/Munsik/engineering-notes/tree/6a598610d33301cafa17af45c9c0febd6672dace/labs/detection/silencing/rerun-local)
+- [생성 코드](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing)와 [ECH 실험 요약](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json)을 대조했습니다. ECH의 각 실험은 한 번씩만 실행했고 전체 요청과 수신 원문이 남아 있지 않습니다. 12월 26일 서로 독립인 로컬 9.6.0 환경 두 곳(새 컨테이너, 빈 데이터, trial 라이선스)에서 같은 생성기와 ECH의 조작 시각으로 실험 1~4를 한 번씩 반복했습니다. ECH와 비교하면 수신 시각은 최대 1분, 억제 건수는 최대 2건 차이가 났습니다. 로컬에서는 경보 중지를 화면 대신 화면이 부르는 내부 API로 했습니다. 아래 수신 기록은 workflow에 도달한 내역입니다. 당직자가 실제로 읽었는지는 알 수 없습니다. [사전 계획·원 응답·비교표](https://github.com/Munsik/engineering-notes/tree/6a598610d33301cafa17af45c9c0febd6672dace/labs/detection/silencing/rerun-local)
 
 [자체 운영](https://www.elastic.co/subscriptions)과 [ECH](https://www.elastic.co/subscriptions/cloud)의 구독표에서 Maintenance Windows는 Platinum과 Enterprise에, Elastic Workflows는 Enterprise에 표시됩니다. 자체 운영 Platinum은 기존 고객용입니다. [정책에서 workflow를 호출](https://www.elastic.co/docs/explore-analyze/alerting/esql/notifications-actions)하려면 workflow를 포함한 구독과 역할 권한이 필요합니다. 개별 계약의 제공 범위는 확인이 필요합니다.
 :::
@@ -141,9 +141,13 @@ POST kbn:/api/maintenance_window
 
 [점검 구간 생성 API](https://www.elastic.co/docs/api/kibana/operation/operation-post-maintenance-window)의 `scope`에서 Classic은 `alerting`, Universal Alerting은 `alerting_v2`로 지정합니다. `scope`를 넣고 `alerting`을 빼면 Classic은 제외됩니다. 위 요청은 두 시스템 모두에서 `gamma`만 고르도록 각 경보의 필드에 맞춰 KQL을 지정했습니다.
 
-`gamma`는 08:41~08:44에 수신 기록이 없었고, `.alert-actions`에는 `maintenance_window:<id>` 사유로 억제된 기록이 4건 남았습니다. 점검이 끝난 08:45에는 두 정책 모두 수신 기록이 있습니다. `pst3`의 수신 시각은 08:39 다음이 08:45, 08:49, 08:53입니다. 분 단위 기록으로 내부 타이머가 언제 초기화됐는지까지 알 수는 없습니다.
+ECH에서는 08:41~08:44에 `gamma`의 수신 기록이 없었고, `.alert-actions`에는 `maintenance_window:<id>` 사유로 억제된 기록이 4건 남았습니다. 점검이 끝난 08:45에는 두 정책 모두 수신 기록이 있습니다. `pst3`의 수신 시각은 08:39 다음이 08:45, 08:49, 08:53입니다. 분 단위 기록으로 내부 타이머가 언제 초기화됐는지까지 알 수는 없습니다.
 
 같은 구간에 `beta`는 `rep1`으로 매분 받았습니다. `alpha`에는 ack가, `eps`에는 snooze가 일부 겹쳤습니다. 공식 문서의 공간 전체 설명만 보고 적용 범위를 정하기 어렵습니다. 필터에 맞는 서비스와 맞지 않는 서비스에 같은 조건을 만들고 두 수신 내역을 비교하세요.
+
+로컬에서도 두 회차 모두 점검 중에 `gamma` 통지가 4건씩 억제됐습니다. 다만 1회차에 `rep1`이 [통지를 보낸 시각](https://github.com/Munsik/engineering-notes/blob/6a598610d33301cafa17af45c9c0febd6672dace/labs/detection/silencing/rerun-local/results/run1/exp1-alert-actions.json#L2445-L2450)은 16:02:59.874였습니다. [점검](https://github.com/Munsik/engineering-notes/blob/6a598610d33301cafa17af45c9c0febd6672dace/labs/detection/silencing/rerun-local/results/run1/exp1-meta.json#L10)은 16:03:00에 시작됐고, [workflow](https://github.com/Munsik/engineering-notes/blob/6a598610d33301cafa17af45c9c0febd6672dace/labs/detection/silencing/rerun-local/results/run1/exp1-notify.json#L429-L432)는 1초 뒤인 16:03:01에 실행됐습니다.
+
+[통지를 보내는 dispatcher](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/about-action-policies)는 규칙 평가 주기와 별개로 동작합니다. 점검 중에 통지를 받았다면 `.alert-actions`의 `fire` 시각과 workflow 실행 시각을 대조해 점검 전에 보낸 통지인지 확인하세요.
 
 ## maintenance window 안에서 열리고 닫힌 alert
 
