@@ -1,0 +1,13 @@
+controlled/results/path-1-stop-256.json fbb32bb0fdc95324455a8f02a1c8e4e6821d6d6b90f6f88d67d75d7eeddb21ff
+sent, stored, unique, gaps, excess 64000 63706 63706 294 0
+controlled/results/path-2-stop-256.json 6ec57b192a4181eca23a8bddca18cbd90f7fef667ebdb74bab42d06ec16a0b87
+sent, stored, unique, gaps, excess 64000 53306 51706 12294 1600
+data/mappings-and-fields/results/exp_a_field_count.json 163b2485dfaeaa6ca930f82114b07df8da08df689b5337f2a94ffbfbef178c49
+fields, delta KiB, difference 100 117.0 17.0
+fields, delta KiB, difference 1000 1017.0 17.0
+fields, delta KiB, difference 5000 5017.0 17.0
+fields, delta KiB, difference 20000 20017.0 17.0
+fields, delta KiB, difference 50000 50017.0 17.0
+data/mappings-and-fields/results/exp_d_subobjects.json 8e6039844379db03cfdb59aff9b17ce4789b8932ccb22f25d314c96ca1544727
+default 37 37
+subobjects_false 30 30

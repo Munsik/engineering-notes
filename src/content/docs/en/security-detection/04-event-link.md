@@ -1,7 +1,7 @@
 ---
 title: "When should you correlate events instead of using one alert?"
 description: "Separate a confirmed violation from a sequence that needs two records."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 One transfer was clearly unauthorized, but there is no record of a prior permission change. Another followed a change and its approval is unclear. Which investigation depends on linking the two events?
 
-[Try the cases](#decision-08) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/plan.json)
+[Try the cases](#decision-08) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 9 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/plan.json).
 
 ## Conditions for the exercise
 
@@ -73,11 +75,13 @@ A sequence alone drops the confirmed transfer (A) and defers the violation with 
 <aside id="key-takeaway" data-next="Check the transfer for direct evidence first. To link a change, verify the job ID and event order." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Open an investigation when one record establishes a violation.**
+**Keep records separate until something beyond timing links them to the same operation.**
 
-One transfer was a confirmed violation without an earlier change record. A different transfer occurred just 2 minutes after a change, but the job IDs differed.
+A change and a transfer two minutes apart had different job IDs. Treat them separately. If the transfer record alone establishes a violation, start the investigation without waiting for the change log.
 
 Test direct evidence and correlated signals separately. For a sequence, verify the job ID and event order, then choose a time window using delays observed in that workflow.
+
+When a record arrives late, update the existing case only if the job ID and event sequence match. Counting the transfer twice inflates the workload.
 
 </aside>
 
@@ -100,6 +104,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. AU-6 and SI-4 cover audit review and monitoring. AU-8 covers timestamps. We chose a window of 0 through 10 minutes after the grant change for events from the same job.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AU-6, AU-8, SI-4](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

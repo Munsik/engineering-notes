@@ -1,0 +1,4 @@
+{"slug": "access/05-security-review.md", "lang": "ko", "hash": "317d3dba1da02e5b36e764f95adf5e66d96566fb16f5ef2539a2c9b540957643", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}
+{"slug": "access/05-security-review.md", "lang": "en", "hash": "d8d1d87aa6512a52765ab34b3550513ffe4c9ee7a7638b87ebbd4ac0ad2b52e3", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}
+{"slug": "change/05-kibana-objects.md", "lang": "ko", "hash": "064934efb3c3b2e2e4900c1217d0abdcea0750f12ed5f2eecf7030b3dd924381", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}
+{"slug": "change/05-kibana-objects.md", "lang": "en", "hash": "66270fdd7ae8929e11d0b5325101825a3c53d8dfc68c18e506dcf7d3ffa207aa", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}

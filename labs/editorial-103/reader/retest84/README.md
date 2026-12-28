@@ -1,0 +1,7 @@
+# Checking a rule decision and a missing passage
+
+These are model probes with known questions. There were no human participants. The [review](../../../../planning/reviews/evidence-103/batch84-review.md) records disagreements. A matching run is not an independent vote or a measure of writing quality.
+
+Copy retest.py into the same relative folder in separate clean worktrees at ea402a8 (original), d94fb49 (draft) and eaac428 (revision). In an empty output directory for each version run python3 -B /path/to/retest.py with the corresponding label as its argument. Use the local Ollama models matching the recorded digests. The original reader and transfer modules supply the prompts, models and options. Each of the two notes in both languages has two passes per mode. The plain mode removes the enum restriction from the short probe. The first revision pass for after, responses and explain also appears in the corresponding reader files. For older format64 diagnostics, use the source and reader files at ea402a8.
+
+Run python3 -I -B recount.py from this folder twice in separate processes. Compare stdout with recount1.txt and recount2.txt. Each calculation reads both archived trials. The inputs are synthetic. The changes are the threshold for the 12 finalized records and the scoring cutoff, simulated input limit or positions 3 and 4 for s23. We did not run a new anomaly job, ranking pipeline or answer generation test. The original order is an input to a counterfactual calculation. It cannot establish which text reached a production model.

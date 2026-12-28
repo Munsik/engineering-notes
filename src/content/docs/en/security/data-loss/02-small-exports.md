@@ -1,7 +1,7 @@
 ---
 title: "Is watching for large downloads enough?"
-description: "Compare the largest download with distinct records sent to one recipient during a day."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+description: "When small transfers recur, count distinct record IDs per recipient over the day. Repeated copies can inflate the apparent volume."
+translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 An auditor gets 500 records in one download. A personal folder gets four deliveries of 30. Would your priority change if they were four copies of the same 30?
 
-[Try the cases](#decision-11) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/plan.json)
+[Try the cases](#decision-11) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/plan.json).
 
 ## Conditions for the exercise
 
@@ -77,6 +79,8 @@ Four batches of 30 exposed 120 distinct records in one case and just 30 in anoth
 
 Deduplicate by record ID and version for each sender, recipient and day. If a single sensitive record could cause serious harm, investigate even below the volume threshold.
 
+Use distinct records to estimate exposure. Preserve the delivery count for the separate question of repeated attempts.
+
 </aside>
 
 ```mermaid
@@ -99,6 +103,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. SI-4 and AU-6.3 address monitoring and correlation across records. The one-day grouping by sender and recipient and the threshold of 100 distinct records are choices for this exercise.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · SI-4, AU-6.3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

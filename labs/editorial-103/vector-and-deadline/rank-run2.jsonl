@@ -1,0 +1,5 @@
+{"case": "normal", "rank": {"patch": 1, "network": 2, "storage": 1, "mail": 2}, "hits": ["patch", "network", "storage", "mail"], "unknown": [], "aggregate": true, "accept": true, "expected": true}
+{"case": "boundary", "rank": {"patch": 3, "network": 2, "storage": 1, "mail": 4}, "hits": ["patch", "network", "storage"], "unknown": [], "aggregate": true, "accept": true, "expected": true}
+{"case": "swapped", "rank": {"patch": 4, "network": 2, "storage": 1, "mail": 3}, "hits": ["network", "storage", "mail"], "unknown": [], "aggregate": true, "accept": false, "expected": false}
+{"case": "unknown", "rank": {"patch": null, "network": 2, "storage": 1, "mail": 3}, "hits": ["network", "storage", "mail"], "unknown": ["patch"], "aggregate": true, "accept": false, "expected": false}
+{"case": "retry", "rank": {"patch": 3, "network": 2, "storage": 1, "mail": 3}, "hits": ["patch", "network", "storage", "mail"], "unknown": [], "aggregate": true, "accept": true, "expected": true}

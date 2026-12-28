@@ -1,0 +1,1024 @@
+{
+  "input": {
+    "versions": [
+      {
+        "section": "base",
+        "rev": 2,
+        "start": 1767225600000,
+        "end": 1767312000000,
+        "priority": 4
+      },
+      {
+        "section": "exception",
+        "rev": 1,
+        "start": 1767139200000,
+        "end": 1767225600000,
+        "priority": 3
+      },
+      {
+        "section": "exception",
+        "rev": 2,
+        "start": 1767225600000,
+        "end": 1767312000000,
+        "priority": 2
+      },
+      {
+        "section": "base",
+        "rev": 1,
+        "start": 1767139200000,
+        "end": 1767225600000,
+        "priority": 1
+      }
+    ],
+    "traffic": [
+      {
+        "minute": 0,
+        "outcome": "failure"
+      },
+      {
+        "minute": 1,
+        "outcome": "failure"
+      },
+      {
+        "minute": 2,
+        "outcome": "failure"
+      },
+      {
+        "minute": 3,
+        "outcome": "failure"
+      },
+      {
+        "minute": 4,
+        "outcome": "success"
+      },
+      {
+        "minute": 4,
+        "outcome": "success"
+      },
+      {
+        "minute": 4,
+        "outcome": "success"
+      },
+      {
+        "minute": 4,
+        "outcome": "success"
+      },
+      {
+        "minute": 4,
+        "outcome": "success"
+      },
+      {
+        "minute": 4,
+        "outcome": "success"
+      },
+      {
+        "minute": 4,
+        "outcome": "success"
+      },
+      {
+        "minute": 4,
+        "outcome": "success"
+      },
+      {
+        "minute": 4,
+        "outcome": "success"
+      },
+      {
+        "minute": 5,
+        "outcome": "success"
+      },
+      {
+        "minute": 5,
+        "outcome": "success"
+      },
+      {
+        "minute": 5,
+        "outcome": "success"
+      },
+      {
+        "minute": 5,
+        "outcome": "success"
+      },
+      {
+        "minute": 5,
+        "outcome": "success"
+      },
+      {
+        "minute": 5,
+        "outcome": "success"
+      },
+      {
+        "minute": 5,
+        "outcome": "success"
+      },
+      {
+        "minute": 5,
+        "outcome": "success"
+      },
+      {
+        "minute": 5,
+        "outcome": "success"
+      },
+      {
+        "minute": 6,
+        "outcome": "success"
+      },
+      {
+        "minute": 6,
+        "outcome": "success"
+      },
+      {
+        "minute": 6,
+        "outcome": "success"
+      },
+      {
+        "minute": 6,
+        "outcome": "success"
+      },
+      {
+        "minute": 6,
+        "outcome": "success"
+      },
+      {
+        "minute": 6,
+        "outcome": "success"
+      },
+      {
+        "minute": 6,
+        "outcome": "success"
+      },
+      {
+        "minute": 6,
+        "outcome": "success"
+      },
+      {
+        "minute": 6,
+        "outcome": "success"
+      },
+      {
+        "minute": 7,
+        "outcome": "success"
+      },
+      {
+        "minute": 7,
+        "outcome": "success"
+      },
+      {
+        "minute": 7,
+        "outcome": "success"
+      },
+      {
+        "minute": 7,
+        "outcome": "success"
+      },
+      {
+        "minute": 7,
+        "outcome": "success"
+      },
+      {
+        "minute": 7,
+        "outcome": "success"
+      },
+      {
+        "minute": 7,
+        "outcome": "success"
+      },
+      {
+        "minute": 7,
+        "outcome": "success"
+      },
+      {
+        "minute": 7,
+        "outcome": "success"
+      },
+      {
+        "minute": 8,
+        "outcome": "success"
+      },
+      {
+        "minute": 8,
+        "outcome": "success"
+      },
+      {
+        "minute": 8,
+        "outcome": "success"
+      },
+      {
+        "minute": 8,
+        "outcome": "success"
+      },
+      {
+        "minute": 8,
+        "outcome": "success"
+      },
+      {
+        "minute": 8,
+        "outcome": "success"
+      },
+      {
+        "minute": 8,
+        "outcome": "success"
+      },
+      {
+        "minute": 8,
+        "outcome": "success"
+      },
+      {
+        "minute": 8,
+        "outcome": "success"
+      },
+      {
+        "minute": 9,
+        "outcome": "success"
+      },
+      {
+        "minute": 9,
+        "outcome": "success"
+      },
+      {
+        "minute": 9,
+        "outcome": "success"
+      },
+      {
+        "minute": 9,
+        "outcome": "success"
+      },
+      {
+        "minute": 9,
+        "outcome": "success"
+      },
+      {
+        "minute": 9,
+        "outcome": "success"
+      },
+      {
+        "minute": 9,
+        "outcome": "success"
+      },
+      {
+        "minute": 9,
+        "outcome": "success"
+      },
+      {
+        "minute": 9,
+        "outcome": "success"
+      },
+      {
+        "minute": 10,
+        "outcome": "success"
+      },
+      {
+        "minute": 10,
+        "outcome": "success"
+      },
+      {
+        "minute": 10,
+        "outcome": "success"
+      },
+      {
+        "minute": 10,
+        "outcome": "success"
+      },
+      {
+        "minute": 10,
+        "outcome": "success"
+      },
+      {
+        "minute": 10,
+        "outcome": "success"
+      },
+      {
+        "minute": 10,
+        "outcome": "success"
+      },
+      {
+        "minute": 10,
+        "outcome": "success"
+      },
+      {
+        "minute": 10,
+        "outcome": "success"
+      },
+      {
+        "minute": 11,
+        "outcome": "success"
+      },
+      {
+        "minute": 11,
+        "outcome": "success"
+      },
+      {
+        "minute": 11,
+        "outcome": "success"
+      },
+      {
+        "minute": 11,
+        "outcome": "success"
+      },
+      {
+        "minute": 11,
+        "outcome": "success"
+      },
+      {
+        "minute": 11,
+        "outcome": "success"
+      },
+      {
+        "minute": 11,
+        "outcome": "success"
+      },
+      {
+        "minute": 11,
+        "outcome": "success"
+      },
+      {
+        "minute": 11,
+        "outcome": "success"
+      },
+      {
+        "minute": 12,
+        "outcome": "success"
+      },
+      {
+        "minute": 12,
+        "outcome": "success"
+      },
+      {
+        "minute": 12,
+        "outcome": "success"
+      },
+      {
+        "minute": 12,
+        "outcome": "success"
+      },
+      {
+        "minute": 12,
+        "outcome": "success"
+      },
+      {
+        "minute": 12,
+        "outcome": "success"
+      },
+      {
+        "minute": 12,
+        "outcome": "success"
+      },
+      {
+        "minute": 12,
+        "outcome": "success"
+      },
+      {
+        "minute": 12,
+        "outcome": "success"
+      },
+      {
+        "minute": 13,
+        "outcome": "success"
+      },
+      {
+        "minute": 13,
+        "outcome": "success"
+      },
+      {
+        "minute": 13,
+        "outcome": "success"
+      },
+      {
+        "minute": 13,
+        "outcome": "success"
+      },
+      {
+        "minute": 13,
+        "outcome": "success"
+      },
+      {
+        "minute": 13,
+        "outcome": "success"
+      },
+      {
+        "minute": 13,
+        "outcome": "success"
+      },
+      {
+        "minute": 13,
+        "outcome": "success"
+      },
+      {
+        "minute": 13,
+        "outcome": "success"
+      },
+      {
+        "minute": 14,
+        "outcome": "success"
+      },
+      {
+        "minute": 14,
+        "outcome": "success"
+      },
+      {
+        "minute": 14,
+        "outcome": "success"
+      },
+      {
+        "minute": 14,
+        "outcome": "success"
+      },
+      {
+        "minute": 14,
+        "outcome": "success"
+      },
+      {
+        "minute": 14,
+        "outcome": "success"
+      },
+      {
+        "minute": 14,
+        "outcome": "success"
+      },
+      {
+        "minute": 14,
+        "outcome": "success"
+      },
+      {
+        "minute": 14,
+        "outcome": "success"
+      }
+    ]
+  },
+  "run": 2,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "9396849c05e1",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "_2GYUzMiR_6XwfKHURbvhQ",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "versions",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "section": {
+              "type": "keyword"
+            },
+            "rev": {
+              "type": "integer"
+            },
+            "start": {
+              "type": "date"
+            },
+            "end": {
+              "type": "date"
+            },
+            "priority": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "versions"
+      }
+    ],
+    [
+      "POST",
+      "versions/_bulk?refresh=true&filter_path=errors",
+      "{\"index\":{}}\n{\"section\": \"base\", \"rev\": 2, \"start\": 1767225600000, \"end\": 1767312000000, \"priority\": 4}\n{\"index\":{}}\n{\"section\": \"exception\", \"rev\": 1, \"start\": 1767139200000, \"end\": 1767225600000, \"priority\": 3}\n{\"index\":{}}\n{\"section\": \"exception\", \"rev\": 2, \"start\": 1767225600000, \"end\": 1767312000000, \"priority\": 2}\n{\"index\":{}}\n{\"section\": \"base\", \"rev\": 1, \"start\": 1767139200000, \"end\": 1767225600000, \"priority\": 1}\n",
+      null,
+      200,
+      {
+        "errors": false
+      }
+    ],
+    [
+      "PUT",
+      "traffic",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "minute": {
+              "type": "integer"
+            },
+            "outcome": {
+              "type": "keyword"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "traffic"
+      }
+    ],
+    [
+      "POST",
+      "traffic/_bulk?refresh=true&filter_path=errors",
+      "{\"index\":{}}\n{\"minute\": 0, \"outcome\": \"failure\"}\n{\"index\":{}}\n{\"minute\": 1, \"outcome\": \"failure\"}\n{\"index\":{}}\n{\"minute\": 2, \"outcome\": \"failure\"}\n{\"index\":{}}\n{\"minute\": 3, \"outcome\": \"failure\"}\n{\"index\":{}}\n{\"minute\": 4, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 4, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 4, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 4, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 4, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 4, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 4, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 4, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 4, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 5, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 5, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 5, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 5, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 5, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 5, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 5, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 5, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 5, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 6, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 6, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 6, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 6, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 6, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 6, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 6, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 6, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 6, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 7, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 7, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 7, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 7, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 7, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 7, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 7, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 7, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 7, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 8, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 8, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 8, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 8, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 8, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 8, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 8, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 8, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 8, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 9, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 9, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 9, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 9, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 9, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 9, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 9, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 9, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 9, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 10, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 10, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 10, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 10, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 10, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 10, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 10, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 10, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 10, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 11, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 11, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 11, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 11, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 11, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 11, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 11, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 11, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 11, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 12, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 12, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 12, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 12, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 12, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 12, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 12, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 12, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 12, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 13, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 13, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 13, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 13, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 13, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 13, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 13, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 13, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 13, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 14, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 14, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 14, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 14, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 14, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 14, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 14, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 14, \"outcome\": \"success\"}\n{\"index\":{}}\n{\"minute\": 14, \"outcome\": \"success\"}\n",
+      null,
+      200,
+      {
+        "errors": false
+      }
+    ],
+    [
+      "POST",
+      "versions/_search?filter_path=timed_out,_shards,hits.hits._source",
+      {
+        "size": 2,
+        "sort": [
+          {
+            "priority": "desc"
+          }
+        ],
+        "query": {
+          "bool": {
+            "filter": [
+              {
+                "range": {
+                  "start": {
+                    "lte": 1767225599999
+                  }
+                }
+              },
+              {
+                "range": {
+                  "end": {
+                    "gt": 1767225599999
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "before",
+      200,
+      {
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "hits": [
+            {
+              "_source": {
+                "section": "exception",
+                "rev": 1,
+                "start": 1767139200000,
+                "end": 1767225600000,
+                "priority": 3
+              }
+            },
+            {
+              "_source": {
+                "section": "base",
+                "rev": 1,
+                "start": 1767139200000,
+                "end": 1767225600000,
+                "priority": 1
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "versions/_search?filter_path=timed_out,_shards,hits.hits._source",
+      {
+        "size": 2,
+        "sort": [
+          {
+            "priority": "desc"
+          }
+        ],
+        "query": {
+          "bool": {
+            "filter": [
+              {
+                "range": {
+                  "start": {
+                    "lte": 1767225600000
+                  }
+                }
+              },
+              {
+                "range": {
+                  "end": {
+                    "gt": 1767225600000
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "boundary",
+      200,
+      {
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "hits": [
+            {
+              "_source": {
+                "section": "base",
+                "rev": 2,
+                "start": 1767225600000,
+                "end": 1767312000000,
+                "priority": 4
+              }
+            },
+            {
+              "_source": {
+                "section": "exception",
+                "rev": 2,
+                "start": 1767225600000,
+                "end": 1767312000000,
+                "priority": 2
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "versions/_search?filter_path=timed_out,_shards,hits.hits._source",
+      {
+        "size": 2,
+        "sort": [
+          {
+            "priority": "desc"
+          }
+        ],
+        "query": {
+          "bool": {
+            "filter": []
+          }
+        }
+      },
+      "missing",
+      200,
+      {
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "hits": [
+            {
+              "_source": {
+                "section": "base",
+                "rev": 2,
+                "start": 1767225600000,
+                "end": 1767312000000,
+                "priority": 4
+              }
+            },
+            {
+              "_source": {
+                "section": "exception",
+                "rev": 1,
+                "start": 1767139200000,
+                "end": 1767225600000,
+                "priority": 3
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "versions/_search?filter_path=timed_out,_shards,hits.hits._source",
+      {
+        "size": 2,
+        "sort": [
+          {
+            "priority": "desc"
+          }
+        ],
+        "query": {
+          "bool": {
+            "filter": [
+              {
+                "range": {
+                  "start": {
+                    "lte": 1767225600000
+                  }
+                }
+              },
+              {
+                "range": {
+                  "end": {
+                    "gt": 1767225600000
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "restored",
+      200,
+      {
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "hits": [
+            {
+              "_source": {
+                "section": "base",
+                "rev": 2,
+                "start": 1767225600000,
+                "end": 1767312000000,
+                "priority": 4
+              }
+            },
+            {
+              "_source": {
+                "section": "exception",
+                "rev": 2,
+                "start": 1767225600000,
+                "end": 1767312000000,
+                "priority": 2
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "traffic/_search?filter_path=timed_out,_shards,aggregations",
+      {
+        "size": 0,
+        "aggs": {
+          "rows": {
+            "terms": {
+              "field": "minute",
+              "size": 20
+            },
+            "aggs": {
+              "failed": {
+                "filter": {
+                  "term": {
+                    "outcome": "failure"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "minute",
+      200,
+      {
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "aggregations": {
+          "rows": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": 4,
+                "doc_count": 9,
+                "failed": {
+                  "doc_count": 0
+                }
+              },
+              {
+                "key": 5,
+                "doc_count": 9,
+                "failed": {
+                  "doc_count": 0
+                }
+              },
+              {
+                "key": 6,
+                "doc_count": 9,
+                "failed": {
+                  "doc_count": 0
+                }
+              },
+              {
+                "key": 7,
+                "doc_count": 9,
+                "failed": {
+                  "doc_count": 0
+                }
+              },
+              {
+                "key": 8,
+                "doc_count": 9,
+                "failed": {
+                  "doc_count": 0
+                }
+              },
+              {
+                "key": 9,
+                "doc_count": 9,
+                "failed": {
+                  "doc_count": 0
+                }
+              },
+              {
+                "key": 10,
+                "doc_count": 9,
+                "failed": {
+                  "doc_count": 0
+                }
+              },
+              {
+                "key": 11,
+                "doc_count": 9,
+                "failed": {
+                  "doc_count": 0
+                }
+              },
+              {
+                "key": 12,
+                "doc_count": 9,
+                "failed": {
+                  "doc_count": 0
+                }
+              },
+              {
+                "key": 13,
+                "doc_count": 9,
+                "failed": {
+                  "doc_count": 0
+                }
+              },
+              {
+                "key": 14,
+                "doc_count": 9,
+                "failed": {
+                  "doc_count": 0
+                }
+              },
+              {
+                "key": 0,
+                "doc_count": 1,
+                "failed": {
+                  "doc_count": 1
+                }
+              },
+              {
+                "key": 1,
+                "doc_count": 1,
+                "failed": {
+                  "doc_count": 1
+                }
+              },
+              {
+                "key": 2,
+                "doc_count": 1,
+                "failed": {
+                  "doc_count": 1
+                }
+              },
+              {
+                "key": 3,
+                "doc_count": 1,
+                "failed": {
+                  "doc_count": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      "POST",
+      "traffic/_search?filter_path=timed_out,_shards,aggregations",
+      {
+        "size": 0,
+        "aggs": {
+          "rows": {
+            "terms": {
+              "field": "outcome",
+              "size": 20
+            },
+            "aggs": {
+              "failed": {
+                "filter": {
+                  "term": {
+                    "outcome": "failure"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "outcome",
+      200,
+      {
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "aggregations": {
+          "rows": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "success",
+                "doc_count": 99,
+                "failed": {
+                  "doc_count": 0
+                }
+              },
+              {
+                "key": "failure",
+                "doc_count": 4,
+                "failed": {
+                  "doc_count": 4
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  ]
+}

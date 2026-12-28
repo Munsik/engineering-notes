@@ -3,22 +3,26 @@
 # 모든 호출은 GET(읽기 전용)이다. 결과는 OUT 디렉터리에 API 이름별 파일로 남는다.
 #
 # 사용:
-#   ES_URL=https://localhost:9200 ES_API_KEY=<base64 key> ./offline-collect.sh
-#   ES_URL=https://localhost:9200 ES_USER=elastic ./offline-collect.sh   # 비밀번호는 프롬프트로 입력
-# 인증서 검증을 끄려면 CURL_INSECURE=1
+#   ES_URL=https://localhost:9200 ./offline-collect.sh  # ES_API_KEY supplied by your secret manager
+#   ES_URL=https://localhost:9200 ES_USER=diagnostics ./offline-collect.sh   # 비밀번호는 프롬프트로 입력
+# 사설 인증 기관은 CURL_CA_BUNDLE로 지정한다. curl 7.55.0 이상과 base64를 사용한다.
 set -u
+umask 077
 
 ES_URL="${ES_URL:-https://localhost:9200}"
 OUT="${OUT:-es-collect-$(date +%Y%m%d-%H%M%S)}"
-mkdir -p "$OUT"
+mkdir -- "$OUT" || exit 1
 
-CURL=(curl -sS --max-time 120)
+CURL=(curl -q -sS --max-time 120)
 [ "${CURL_INSECURE:-0}" = "1" ] && CURL+=(-k)
+auth_header=""
 if [ -n "${ES_API_KEY:-}" ]; then
-  CURL+=(-H "Authorization: ApiKey ${ES_API_KEY}")
+  auth_header="Authorization: ApiKey ${ES_API_KEY}"
+  unset ES_API_KEY
 elif [ -n "${ES_USER:-}" ]; then
   read -r -s -p "password for ${ES_USER}: " ES_PASS; echo
-  CURL+=(-u "${ES_USER}:${ES_PASS}")
+  auth_header="Authorization: Basic $(printf '%s' "${ES_USER}:${ES_PASS}" | base64 | tr -d '\r\n')"
+  unset ES_PASS
 fi
 
 # 파일 이름|경로
@@ -66,7 +70,7 @@ APIS=(
 for entry in "${APIS[@]}"; do
   name="${entry%%|*}"
   path="${entry#*|}"
-  "${CURL[@]}" "${ES_URL}${path}" -o "${OUT}/${name}.txt" -w "${name} %{http_code}\n" \
+  printf '%s' "$auth_header" | "${CURL[@]}" -H @- "${ES_URL}${path}" -o "${OUT}/${name}.txt" -w "${name} %{http_code}\n" \
     || echo "${name} failed" >&2
 done | tee "${OUT}/_status.txt"
 

@@ -1,0 +1,4 @@
+{"slug": "detection/01-trustworthy-alerting.md", "lang": "ko", "hash": "cac8f37609d7dd5c21bba0cb446da82800dee9f9521eef21fe298786625fb0ef", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}
+{"slug": "detection/01-trustworthy-alerting.md", "lang": "en", "hash": "f4f98c0ab82573571873c8b7da57913f6127f0b875e82d3661da084f30eb7e71", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}
+{"slug": "ingest/03-no-gap-ingest.md", "lang": "ko", "hash": "a329d6633f16124ea51f018d1d30f1e139352fb98b6ded619daeba1597e50cce", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}
+{"slug": "ingest/03-no-gap-ingest.md", "lang": "en", "hash": "a93b123019cd461dd1337f821850b7ffc0b786ad7e523f5c07ab1dabc3278612", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}

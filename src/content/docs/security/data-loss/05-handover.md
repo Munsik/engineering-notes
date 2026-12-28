@@ -20,7 +20,9 @@ related:
 
 업무 인수인계를 앞둔 직원이 자료 300건을 전달했습니다. 다른 팀원은 같은 문서를 개인 주소로 한 건 보냈습니다. 두 사람의 퇴직 일정을 가리고 봐도 조사 순서가 같을까요?
 
-[사례별로 직접 판단하기](#decision-27) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/plan.json)
+[사례별로 직접 판단하기](#decision-27) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -70,11 +72,13 @@ related:
 <aside id="key-takeaway" data-next="인수 목록의 자료 번호와 수신처를 실제 전송 기록과 대조하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**개인 주소로 보낸 자료라면 퇴직 일정과 관계없이 같은 기준으로 조사하세요.**
+**퇴직 예정자만 조사하면 같은 자료를 개인 주소로 보낸 재직자를 놓칠 수 있습니다.**
 
-실습에서 퇴직 예정자만 선별하자 똑같이 개인 주소로 보낸 두 건 중 한 건이 빠졌습니다. 대량 이관 중에는 승인된 업무도 있었습니다.
+실습에서 개인 주소로 보낸 두 건 중 한 건이 조사 대상에서 빠졌습니다. 반대로 대량 이관 중에는 승인된 업무도 있었습니다.
 
 사건 담당자는 전송 기록의 자료 번호와 수신처를 인수인계 승인 목록과 대조하세요. 승인 범위 안의 인수인계라면 물량만으로 조사를 확대하지 말고, 퇴직에 따른 권한 회수는 예정대로 진행하세요.
+
+승인 목록에 없는 한 건이 섞였다면 그 자료와 목적지부터 따로 조사하세요. 나머지 인수인계 전체를 같은 위반으로 셀 근거는 없습니다.
 
 </aside>
 
@@ -95,6 +99,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. AC-21은 공유 권한을, PS-4와 IR-4는 각각 퇴직 절차와 사고 대응을 다룹니다. 이관 목록과 목적지가 모두 승인된 경우에만 정상 인계로 보는 것은 이 조직의 예시 정책입니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-21, PS-4, IR-4](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

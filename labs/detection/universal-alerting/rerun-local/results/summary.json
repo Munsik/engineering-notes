@@ -1,0 +1,1657 @@
+{
+ "run1": {
+  "environment": {
+   "elasticsearch": "9.6.0",
+   "kibana": "9.6.0",
+   "license": "trial",
+   "started": "2026-12-27T02:50:47+00:00"
+  },
+  "a": {
+   "T0": "2026-12-27T02:52:00+00:00",
+   "changes": {
+    "notes-96-ua-ignore checkout": [
+     [
+      5.05,
+      "active(high)"
+     ],
+     [
+      8.05,
+      "active(critical)"
+     ],
+     [
+      13.05,
+      "active(high)"
+     ],
+     [
+      17.05,
+      "inactive"
+     ]
+    ],
+    "notes-96-ua-ignore inventory": [
+     [
+      5.07,
+      "active(high)"
+     ],
+     [
+      14.05,
+      "inactive"
+     ]
+    ],
+    "notes-96-ua-keep checkout": [
+     [
+      5.07,
+      "pending(high)"
+     ],
+     [
+      6.05,
+      "active(high)"
+     ],
+     [
+      8.05,
+      "active(critical)"
+     ],
+     [
+      13.1,
+      "active(high)"
+     ],
+     [
+      17.1,
+      "recovering"
+     ],
+     [
+      18.1,
+      "inactive"
+     ]
+    ],
+    "notes-96-ua-keep inventory": [
+     [
+      5.07,
+      "pending(high)"
+     ],
+     [
+      6.05,
+      "active(high)"
+     ],
+     [
+      14.1,
+      "active/no_data"
+     ]
+    ],
+    "notes-96-ua-signal checkout": [
+     [
+      5.1,
+      "signal"
+     ]
+    ],
+    "notes-96-ua-signal inventory": [
+     [
+      5.1,
+      "signal"
+     ]
+    ]
+   },
+   "receipts": [
+    [
+     17.3,
+     "notes-96-ua-policy",
+     "notes-96-ua-keep",
+     "checkout",
+     "recovering"
+    ],
+    [
+     18.35,
+     "notes-96-ua-policy",
+     "notes-96-ua-keep",
+     "checkout",
+     "inactive"
+    ]
+   ],
+   "alert_actions": {
+    "fire notes-96-ua-keep notes-96-ua-policy": 6,
+    "notified notes-96-ua-keep notes-96-ua-policy": 6,
+    "suppress notes-96-ua-keep notes-96-ua-policy": 18,
+    "unmatched notes-96-ua-ignore ": 23
+   },
+   "event_log_v2": {
+    "unmatched": 13,
+    "dispatch_failed": 4,
+    "throttled": 10,
+    "dispatched": 2
+   },
+   "dispatch_failed": [
+    [
+     5.15,
+     "workflow_not_found",
+     [
+      "notes-96-ua-policy",
+      "notes-96-ua-keep"
+     ]
+    ],
+    [
+     5.15,
+     "workflow_not_found",
+     [
+      "notes-96-ua-policy",
+      "notes-96-ua-keep"
+     ]
+    ],
+    [
+     6.15,
+     "workflow_not_found",
+     [
+      "notes-96-ua-policy",
+      "notes-96-ua-keep"
+     ]
+    ],
+    [
+     6.15,
+     "workflow_not_found",
+     [
+      "notes-96-ua-policy",
+      "notes-96-ua-keep"
+     ]
+    ]
+   ],
+   "classic_alerts": [
+    [
+     "notes-96-classic-esql",
+     "checkout",
+     "recovered",
+     6.15,
+     17.2
+    ],
+    [
+     "notes-96-classic-esql",
+     "inventory",
+     "recovered",
+     6.15,
+     14.2
+    ]
+   ]
+  },
+  "b": {
+   "T0": "2026-12-27T03:24:00+00:00",
+   "changes": {
+    "notes-96-b-p1 checkout": [
+     [
+      5.15,
+      "pending(high)"
+     ],
+     [
+      6.15,
+      "active(high)"
+     ],
+     [
+      8.15,
+      "active(critical)"
+     ],
+     [
+      13.15,
+      "active(high)"
+     ],
+     [
+      17.15,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-p1 inventory": [
+     [
+      5.15,
+      "pending(high)"
+     ],
+     [
+      6.15,
+      "active(high)"
+     ],
+     [
+      14.15,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-u0 checkout": [
+     [
+      5.15,
+      "active(high)"
+     ],
+     [
+      7.2,
+      "active(critical)"
+     ],
+     [
+      13.2,
+      "active(high)"
+     ],
+     [
+      17.2,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-u0 inventory": [
+     [
+      5.15,
+      "active(high)"
+     ],
+     [
+      14.2,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-r1 checkout": [
+     [
+      5.2,
+      "active(high)"
+     ],
+     [
+      7.2,
+      "active(critical)"
+     ],
+     [
+      13.2,
+      "active(high)"
+     ],
+     [
+      17.2,
+      "recovering"
+     ],
+     [
+      18.2,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-r1 inventory": [
+     [
+      5.2,
+      "active(high)"
+     ],
+     [
+      14.2,
+      "recovering"
+     ],
+     [
+      15.2,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-kl checkout": [
+     [
+      5.25,
+      "active(high)"
+     ],
+     [
+      7.25,
+      "active(critical)"
+     ],
+     [
+      13.25,
+      "active(high)"
+     ],
+     [
+      17.25,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-kl inventory": [
+     [
+      5.25,
+      "active(high)"
+     ],
+     [
+      14.25,
+      "active/no_data"
+     ]
+    ],
+    "notes-96-b-rs checkout": [
+     [
+      5.25,
+      "active(high)"
+     ],
+     [
+      7.25,
+      "active(critical)"
+     ],
+     [
+      13.25,
+      "active(high)"
+     ],
+     [
+      17.25,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-rs inventory": [
+     [
+      5.25,
+      "active(high)"
+     ],
+     [
+      14.25,
+      "inactive/no_data"
+     ]
+    ],
+    "notes-96-b-rs-r1 checkout": [
+     [
+      5.3,
+      "active(high)"
+     ],
+     [
+      7.3,
+      "active(critical)"
+     ],
+     [
+      13.3,
+      "active(high)"
+     ],
+     [
+      17.3,
+      "recovering"
+     ],
+     [
+      18.3,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-rs-r1 inventory": [
+     [
+      5.3,
+      "active(high)"
+     ],
+     [
+      14.3,
+      "inactive/no_data"
+     ]
+    ],
+    "notes-96-b-wf checkout": [
+     [
+      5.35,
+      "active(high)"
+     ],
+     [
+      7.35,
+      "active(critical)"
+     ],
+     [
+      13.35,
+      "active(high)"
+     ],
+     [
+      17.37,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-wf inventory": [
+     [
+      5.35,
+      "active(high)"
+     ],
+     [
+      14.35,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-nt checkout": [
+     [
+      5.35,
+      "active(high)"
+     ],
+     [
+      7.35,
+      "active(critical)"
+     ],
+     [
+      13.35,
+      "active(high)"
+     ],
+     [
+      17.37,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-nt inventory": [
+     [
+      5.35,
+      "active(high)"
+     ],
+     [
+      14.35,
+      "inactive"
+     ]
+    ]
+   },
+   "receipts": [
+    [
+     5.35,
+     "notes-96-b-pb",
+     "notes-96-b-p1",
+     "checkout",
+     "pending"
+    ],
+    [
+     5.35,
+     "notes-96-b-pb",
+     "notes-96-b-p1",
+     "inventory",
+     "pending"
+    ],
+    [
+     5.35,
+     "notes-96-b-pb",
+     "notes-96-b-r1",
+     "checkout",
+     "active"
+    ],
+    [
+     5.35,
+     "notes-96-b-pb",
+     "notes-96-b-r1",
+     "inventory",
+     "active"
+    ],
+    [
+     5.35,
+     "notes-96-b-pb",
+     "notes-96-b-u0",
+     "checkout",
+     "active"
+    ],
+    [
+     5.35,
+     "notes-96-b-pb",
+     "notes-96-b-u0",
+     "inventory",
+     "active"
+    ],
+    [
+     5.4,
+     "notes-96-b-pb",
+     "notes-96-b-kl",
+     "checkout",
+     "active"
+    ],
+    [
+     5.4,
+     "notes-96-b-pb",
+     "notes-96-b-kl",
+     "inventory",
+     "active"
+    ],
+    [
+     5.4,
+     "notes-96-b-pb",
+     "notes-96-b-rs",
+     "checkout",
+     "active"
+    ],
+    [
+     5.4,
+     "notes-96-b-pb",
+     "notes-96-b-rs",
+     "inventory",
+     "active"
+    ],
+    [
+     5.5,
+     "notes-96-b-pb",
+     "notes-96-b-rs-r1",
+     "checkout",
+     "active"
+    ],
+    [
+     5.5,
+     "notes-96-b-pb",
+     "notes-96-b-rs-r1",
+     "inventory",
+     "active"
+    ],
+    [
+     5.55,
+     "notes-96-b-early",
+     "notes-96-b-wf",
+     "checkout",
+     "active"
+    ],
+    [
+     5.55,
+     "notes-96-b-early",
+     "notes-96-b-wf",
+     "inventory",
+     "active"
+    ],
+    [
+     6.35,
+     "notes-96-b-pb",
+     "notes-96-b-p1",
+     "checkout",
+     "active"
+    ],
+    [
+     6.35,
+     "notes-96-b-pb",
+     "notes-96-b-p1",
+     "inventory",
+     "active"
+    ],
+    [
+     14.35,
+     "notes-96-b-pb",
+     "notes-96-b-p1",
+     "inventory",
+     "inactive"
+    ],
+    [
+     14.35,
+     "notes-96-b-pb",
+     "notes-96-b-r1",
+     "inventory",
+     "recovering"
+    ],
+    [
+     14.35,
+     "notes-96-b-pb",
+     "notes-96-b-u0",
+     "inventory",
+     "inactive"
+    ],
+    [
+     14.4,
+     "notes-96-b-pb",
+     "notes-96-b-rs",
+     "inventory",
+     "inactive"
+    ],
+    [
+     14.5,
+     "notes-96-b-pb",
+     "notes-96-b-rs-r1",
+     "inventory",
+     "inactive"
+    ],
+    [
+     14.55,
+     "notes-96-b-late",
+     "notes-96-b-wf",
+     "inventory",
+     "inactive"
+    ],
+    [
+     14.6,
+     "notes-96-b-early",
+     "notes-96-b-wf",
+     "inventory",
+     "inactive"
+    ],
+    [
+     15.4,
+     "notes-96-b-pb",
+     "notes-96-b-r1",
+     "inventory",
+     "inactive"
+    ],
+    [
+     17.3,
+     "notes-96-b-pb",
+     "notes-96-b-p1",
+     "checkout",
+     "inactive"
+    ],
+    [
+     17.4,
+     "notes-96-b-pb",
+     "notes-96-b-kl",
+     "checkout",
+     "inactive"
+    ],
+    [
+     17.4,
+     "notes-96-b-pb",
+     "notes-96-b-r1",
+     "checkout",
+     "recovering"
+    ],
+    [
+     17.4,
+     "notes-96-b-pb",
+     "notes-96-b-rs",
+     "checkout",
+     "inactive"
+    ],
+    [
+     17.4,
+     "notes-96-b-pb",
+     "notes-96-b-u0",
+     "checkout",
+     "inactive"
+    ],
+    [
+     17.5,
+     "notes-96-b-pb",
+     "notes-96-b-rs-r1",
+     "checkout",
+     "recovering"
+    ],
+    [
+     17.55,
+     "notes-96-b-early",
+     "notes-96-b-wf",
+     "checkout",
+     "inactive"
+    ],
+    [
+     17.55,
+     "notes-96-b-late",
+     "notes-96-b-wf",
+     "checkout",
+     "inactive"
+    ],
+    [
+     18.35,
+     "notes-96-b-pb",
+     "notes-96-b-r1",
+     "checkout",
+     "inactive"
+    ],
+    [
+     18.45,
+     "notes-96-b-pb",
+     "notes-96-b-rs-r1",
+     "checkout",
+     "inactive"
+    ]
+   ],
+   "alert_actions": {
+    "fire notes-96-b-kl notes-96-b-pb": 3,
+    "fire notes-96-b-p1 notes-96-b-pb": 6,
+    "fire notes-96-b-r1 notes-96-b-pb": 6,
+    "fire notes-96-b-rs notes-96-b-pb": 4,
+    "fire notes-96-b-rs-r1 notes-96-b-pb": 5,
+    "fire notes-96-b-u0 notes-96-b-pb": 4,
+    "fire notes-96-b-wf notes-96-b-early": 4,
+    "fire notes-96-b-wf notes-96-b-late": 4,
+    "notified notes-96-b-kl notes-96-b-pb": 3,
+    "notified notes-96-b-p1 notes-96-b-pb": 6,
+    "notified notes-96-b-r1 notes-96-b-pb": 6,
+    "notified notes-96-b-rs notes-96-b-pb": 4,
+    "notified notes-96-b-rs-r1 notes-96-b-pb": 5,
+    "notified notes-96-b-u0 notes-96-b-pb": 4,
+    "notified notes-96-b-wf notes-96-b-early": 4,
+    "notified notes-96-b-wf notes-96-b-late": 4,
+    "suppress notes-96-b-kl notes-96-b-pb": 20,
+    "suppress notes-96-b-p1 notes-96-b-pb": 17,
+    "suppress notes-96-b-r1 notes-96-b-pb": 19,
+    "suppress notes-96-b-rs notes-96-b-pb": 19,
+    "suppress notes-96-b-rs-r1 notes-96-b-pb": 19,
+    "suppress notes-96-b-u0 notes-96-b-pb": 19,
+    "suppress notes-96-b-wf notes-96-b-early": 19,
+    "suppress notes-96-b-wf notes-96-b-late": 19,
+    "unmatched notes-96-b-nt ": 23
+   },
+   "event_log_v2": {
+    "dispatched": 18,
+    "unmatched": 13,
+    "dispatch_failed": 2,
+    "throttled": 55
+   },
+   "dispatch_failed": [
+    [
+     5.45,
+     "workflow_not_found",
+     [
+      "notes-96-b-late",
+      "notes-96-b-wf"
+     ]
+    ],
+    [
+     5.45,
+     "workflow_not_found",
+     [
+      "notes-96-b-late",
+      "notes-96-b-wf"
+     ]
+    ]
+   ],
+   "classic_alerts": [
+    [
+     "notes-96-b-c1",
+     "checkout",
+     "recovered",
+     5.4,
+     17.4
+    ],
+    [
+     "notes-96-b-c1",
+     "inventory",
+     "recovered",
+     5.4,
+     14.4
+    ],
+    [
+     "notes-96-b-c2",
+     "checkout",
+     "recovered",
+     6.45,
+     17.45
+    ],
+    [
+     "notes-96-b-c2",
+     "inventory",
+     "recovered",
+     6.45,
+     14.45
+    ]
+   ]
+  },
+  "b_signal_create": {
+   "status": 400,
+   "dropped": [],
+   "body": {
+    "kind": "signal",
+    "metadata": {
+     "name": "notes-96 b SIG",
+     "tags": [
+      "notes-96"
+     ],
+     "routing_tags": [
+      "notes-96-b"
+     ]
+    },
+    "time_field": "@timestamp",
+    "schedule": {
+     "every": "1m",
+     "lookback": "2m"
+    },
+    "query": {
+     "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+     "breach": {
+      "segment": "WHERE p95_latency_ms > 2000"
+     }
+    },
+    "grouping": {
+     "fields": [
+      "service.name"
+     ]
+    },
+    "state_transition": {
+     "pending": {
+      "count": 0
+     },
+     "recovering": {
+      "count": 0
+     }
+    },
+    "recovery": {
+     "strategy": "no_breach"
+    },
+    "no_data": {
+     "strategy": "ignore"
+    }
+   }
+  },
+  "c_receipts": {
+   "all label": 5,
+   "all route": 5,
+   "base route": 5,
+   "both route": 5,
+   "true route": 5
+  },
+  "c_policy_responses": {
+   "notes-96-pc-base": 201,
+   "notes-96-pc-both": 201,
+   "notes-96-pc-false": 201,
+   "notes-96-pc-true": 201,
+   "notes-96-pc-all": 201,
+   "empty_matcher": 400,
+   "interval_per_alert": 400,
+   "interval_per_field": 201
+  },
+  "c_messages": {
+   "empty_matcher": "[request body]: matcher: matcher must set at least one of `tags`, `expression`; omit `matcher` for a catch-all policy.",
+   "interval_per_alert": "[request body]: throttle.strategy: Strategy \"time_interval\" is not valid for grouping mode \"per_alert\""
+  },
+  "checks": {
+   "A1_keep": true,
+   "A1_ignore": true,
+   "A2_classic_second_run_start_first_clear_recovered": true,
+   "A3_keep_high_critical_high": true,
+   "A4_ignore_inventory_inactive": true,
+   "A4_keep_inventory_no_data_then_silent": true,
+   "A5_workflow_not_found_only_before_workflow": true,
+   "A5_receipts_only_checkout_recovering_inactive": true,
+   "A6_no_receipt_on_severity_change": true,
+   "A7_signal_only_signal_events": true,
+   "A8_unmatched_only_ignore": true,
+   "B1_p1_one_eval_later_same_close": true,
+   "B2_r1_recovering_then_inactive": true,
+   "B3_u0_inactive_kl_open_rs_no_data_inactive": true,
+   "B4_rs_r1_inactive_at_no_data": true,
+   "B5_unmatched_only_nt": true,
+   "B6_signal_rule_created": false,
+   "B7_early_active_and_inactive": true,
+   "B7_late_failed_then_only_inactive": true,
+   "B8_c1_first_c2_second": true,
+   "B9_pb_u0_one_receipt_per_change": true,
+   "C_route_base_both_true_all_not_false": true,
+   "C_label_only_all": true,
+   "C_empty_matcher_400": true,
+   "C_per_alert_interval_400_per_field_201": true
+  }
+ },
+ "run2": {
+  "environment": {
+   "elasticsearch": "9.6.0",
+   "kibana": "9.6.0",
+   "license": "trial",
+   "started": "2026-12-27T04:00:11+00:00"
+  },
+  "a": {
+   "T0": "2026-12-27T04:02:00+00:00",
+   "changes": {
+    "notes-96-ua-keep checkout": [
+     [
+      5.05,
+      "pending(high)"
+     ],
+     [
+      6.1,
+      "active(high)"
+     ],
+     [
+      8.1,
+      "active(critical)"
+     ],
+     [
+      13.1,
+      "active(high)"
+     ],
+     [
+      17.1,
+      "recovering"
+     ],
+     [
+      18.1,
+      "inactive"
+     ]
+    ],
+    "notes-96-ua-keep inventory": [
+     [
+      5.05,
+      "pending(high)"
+     ],
+     [
+      6.1,
+      "active(high)"
+     ],
+     [
+      14.1,
+      "active/no_data"
+     ]
+    ],
+    "notes-96-ua-signal checkout": [
+     [
+      5.08,
+      "signal"
+     ]
+    ],
+    "notes-96-ua-signal inventory": [
+     [
+      5.08,
+      "signal"
+     ]
+    ],
+    "notes-96-ua-ignore checkout": [
+     [
+      5.08,
+      "active(high)"
+     ],
+     [
+      8.1,
+      "active(critical)"
+     ],
+     [
+      13.1,
+      "active(high)"
+     ],
+     [
+      17.1,
+      "inactive"
+     ]
+    ],
+    "notes-96-ua-ignore inventory": [
+     [
+      5.1,
+      "active(high)"
+     ],
+     [
+      14.1,
+      "inactive"
+     ]
+    ]
+   },
+   "receipts": [
+    [
+     17.3,
+     "notes-96-ua-policy",
+     "notes-96-ua-keep",
+     "checkout",
+     "recovering"
+    ],
+    [
+     18.25,
+     "notes-96-ua-policy",
+     "notes-96-ua-keep",
+     "checkout",
+     "inactive"
+    ]
+   ],
+   "alert_actions": {
+    "fire notes-96-ua-keep notes-96-ua-policy": 4,
+    "notified notes-96-ua-keep notes-96-ua-policy": 4,
+    "suppress notes-96-ua-keep notes-96-ua-policy": 18,
+    "unmatched notes-96-ua-ignore ": 23,
+    "unmatched notes-96-ua-keep ": 2
+   },
+   "event_log_v2": {
+    "unmatched": 14,
+    "dispatch_failed": 2,
+    "throttled": 10,
+    "dispatched": 2
+   },
+   "dispatch_failed": [
+    [
+     6.18,
+     "workflow_not_found",
+     [
+      "notes-96-ua-policy",
+      "notes-96-ua-keep"
+     ]
+    ],
+    [
+     6.18,
+     "workflow_not_found",
+     [
+      "notes-96-ua-policy",
+      "notes-96-ua-keep"
+     ]
+    ]
+   ],
+   "classic_alerts": [
+    [
+     "notes-96-classic-esql",
+     "checkout",
+     "recovered",
+     6.13,
+     17.15
+    ],
+    [
+     "notes-96-classic-esql",
+     "inventory",
+     "recovered",
+     6.13,
+     14.15
+    ]
+   ]
+  },
+  "b": {
+   "T0": "2026-12-27T04:34:00+00:00",
+   "changes": {
+    "notes-96-b-u0 checkout": [
+     [
+      5.15,
+      "active(high)"
+     ],
+     [
+      8.15,
+      "active(critical)"
+     ],
+     [
+      13.15,
+      "active(high)"
+     ],
+     [
+      17.15,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-u0 inventory": [
+     [
+      5.15,
+      "active(high)"
+     ],
+     [
+      14.15,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-p1 checkout": [
+     [
+      5.15,
+      "pending(high)"
+     ],
+     [
+      6.15,
+      "active(high)"
+     ],
+     [
+      8.15,
+      "active(critical)"
+     ],
+     [
+      13.1,
+      "active(high)"
+     ],
+     [
+      17.1,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-p1 inventory": [
+     [
+      5.15,
+      "pending(high)"
+     ],
+     [
+      6.15,
+      "active(high)"
+     ],
+     [
+      14.1,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-r1 checkout": [
+     [
+      5.2,
+      "active(high)"
+     ],
+     [
+      7.2,
+      "active(critical)"
+     ],
+     [
+      13.2,
+      "active(high)"
+     ],
+     [
+      17.2,
+      "recovering"
+     ],
+     [
+      18.2,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-r1 inventory": [
+     [
+      5.2,
+      "active(high)"
+     ],
+     [
+      14.2,
+      "recovering"
+     ],
+     [
+      15.2,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-rs checkout": [
+     [
+      5.25,
+      "active(high)"
+     ],
+     [
+      7.25,
+      "active(critical)"
+     ],
+     [
+      13.25,
+      "active(high)"
+     ],
+     [
+      17.25,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-rs inventory": [
+     [
+      5.25,
+      "active(high)"
+     ],
+     [
+      14.25,
+      "inactive/no_data"
+     ]
+    ],
+    "notes-96-b-kl checkout": [
+     [
+      5.25,
+      "active(high)"
+     ],
+     [
+      7.25,
+      "active(critical)"
+     ],
+     [
+      13.25,
+      "active(high)"
+     ],
+     [
+      17.25,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-kl inventory": [
+     [
+      5.25,
+      "active(high)"
+     ],
+     [
+      14.25,
+      "active/no_data"
+     ]
+    ],
+    "notes-96-b-rs-r1 checkout": [
+     [
+      5.3,
+      "active(high)"
+     ],
+     [
+      7.3,
+      "active(critical)"
+     ],
+     [
+      13.3,
+      "active(high)"
+     ],
+     [
+      17.3,
+      "recovering"
+     ],
+     [
+      18.3,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-rs-r1 inventory": [
+     [
+      5.3,
+      "active(high)"
+     ],
+     [
+      14.3,
+      "inactive/no_data"
+     ]
+    ],
+    "notes-96-b-wf checkout": [
+     [
+      5.35,
+      "active(high)"
+     ],
+     [
+      7.35,
+      "active(critical)"
+     ],
+     [
+      13.35,
+      "active(high)"
+     ],
+     [
+      17.35,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-wf inventory": [
+     [
+      5.35,
+      "active(high)"
+     ],
+     [
+      14.35,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-nt checkout": [
+     [
+      5.35,
+      "active(high)"
+     ],
+     [
+      7.35,
+      "active(critical)"
+     ],
+     [
+      13.35,
+      "active(high)"
+     ],
+     [
+      17.35,
+      "inactive"
+     ]
+    ],
+    "notes-96-b-nt inventory": [
+     [
+      5.35,
+      "active(high)"
+     ],
+     [
+      14.35,
+      "inactive"
+     ]
+    ]
+   },
+   "receipts": [
+    [
+     5.35,
+     "notes-96-b-pb",
+     "notes-96-b-p1",
+     "checkout",
+     "pending"
+    ],
+    [
+     5.35,
+     "notes-96-b-pb",
+     "notes-96-b-p1",
+     "inventory",
+     "pending"
+    ],
+    [
+     5.35,
+     "notes-96-b-pb",
+     "notes-96-b-r1",
+     "checkout",
+     "active"
+    ],
+    [
+     5.35,
+     "notes-96-b-pb",
+     "notes-96-b-r1",
+     "inventory",
+     "active"
+    ],
+    [
+     5.35,
+     "notes-96-b-pb",
+     "notes-96-b-u0",
+     "checkout",
+     "active"
+    ],
+    [
+     5.35,
+     "notes-96-b-pb",
+     "notes-96-b-u0",
+     "inventory",
+     "active"
+    ],
+    [
+     5.45,
+     "notes-96-b-pb",
+     "notes-96-b-kl",
+     "checkout",
+     "active"
+    ],
+    [
+     5.45,
+     "notes-96-b-pb",
+     "notes-96-b-kl",
+     "inventory",
+     "active"
+    ],
+    [
+     5.45,
+     "notes-96-b-pb",
+     "notes-96-b-rs",
+     "checkout",
+     "active"
+    ],
+    [
+     5.45,
+     "notes-96-b-pb",
+     "notes-96-b-rs",
+     "inventory",
+     "active"
+    ],
+    [
+     5.45,
+     "notes-96-b-pb",
+     "notes-96-b-rs-r1",
+     "checkout",
+     "active"
+    ],
+    [
+     5.45,
+     "notes-96-b-pb",
+     "notes-96-b-rs-r1",
+     "inventory",
+     "active"
+    ],
+    [
+     5.5,
+     "notes-96-b-early",
+     "notes-96-b-wf",
+     "checkout",
+     "active"
+    ],
+    [
+     5.5,
+     "notes-96-b-early",
+     "notes-96-b-wf",
+     "inventory",
+     "active"
+    ],
+    [
+     6.35,
+     "notes-96-b-pb",
+     "notes-96-b-p1",
+     "checkout",
+     "active"
+    ],
+    [
+     6.35,
+     "notes-96-b-pb",
+     "notes-96-b-p1",
+     "inventory",
+     "active"
+    ],
+    [
+     14.25,
+     "notes-96-b-pb",
+     "notes-96-b-p1",
+     "inventory",
+     "inactive"
+    ],
+    [
+     14.35,
+     "notes-96-b-pb",
+     "notes-96-b-r1",
+     "inventory",
+     "recovering"
+    ],
+    [
+     14.35,
+     "notes-96-b-pb",
+     "notes-96-b-u0",
+     "inventory",
+     "inactive"
+    ],
+    [
+     14.45,
+     "notes-96-b-pb",
+     "notes-96-b-rs",
+     "inventory",
+     "inactive"
+    ],
+    [
+     14.45,
+     "notes-96-b-pb",
+     "notes-96-b-rs-r1",
+     "inventory",
+     "inactive"
+    ],
+    [
+     14.5,
+     "notes-96-b-late",
+     "notes-96-b-wf",
+     "inventory",
+     "inactive"
+    ],
+    [
+     14.55,
+     "notes-96-b-early",
+     "notes-96-b-wf",
+     "inventory",
+     "inactive"
+    ],
+    [
+     15.4,
+     "notes-96-b-pb",
+     "notes-96-b-r1",
+     "inventory",
+     "inactive"
+    ],
+    [
+     17.3,
+     "notes-96-b-pb",
+     "notes-96-b-p1",
+     "checkout",
+     "inactive"
+    ],
+    [
+     17.3,
+     "notes-96-b-pb",
+     "notes-96-b-u0",
+     "checkout",
+     "inactive"
+    ],
+    [
+     17.4,
+     "notes-96-b-pb",
+     "notes-96-b-kl",
+     "checkout",
+     "inactive"
+    ],
+    [
+     17.4,
+     "notes-96-b-pb",
+     "notes-96-b-r1",
+     "checkout",
+     "recovering"
+    ],
+    [
+     17.4,
+     "notes-96-b-pb",
+     "notes-96-b-rs",
+     "checkout",
+     "inactive"
+    ],
+    [
+     17.45,
+     "notes-96-b-pb",
+     "notes-96-b-rs-r1",
+     "checkout",
+     "recovering"
+    ],
+    [
+     17.55,
+     "notes-96-b-late",
+     "notes-96-b-wf",
+     "checkout",
+     "inactive"
+    ],
+    [
+     17.6,
+     "notes-96-b-early",
+     "notes-96-b-wf",
+     "checkout",
+     "inactive"
+    ],
+    [
+     18.4,
+     "notes-96-b-pb",
+     "notes-96-b-r1",
+     "checkout",
+     "inactive"
+    ],
+    [
+     18.45,
+     "notes-96-b-pb",
+     "notes-96-b-rs-r1",
+     "checkout",
+     "inactive"
+    ]
+   ],
+   "alert_actions": {
+    "fire notes-96-b-kl notes-96-b-pb": 3,
+    "fire notes-96-b-p1 notes-96-b-pb": 6,
+    "fire notes-96-b-r1 notes-96-b-pb": 6,
+    "fire notes-96-b-rs notes-96-b-pb": 4,
+    "fire notes-96-b-rs-r1 notes-96-b-pb": 5,
+    "fire notes-96-b-u0 notes-96-b-pb": 4,
+    "fire notes-96-b-wf notes-96-b-early": 4,
+    "fire notes-96-b-wf notes-96-b-late": 4,
+    "notified notes-96-b-kl notes-96-b-pb": 3,
+    "notified notes-96-b-p1 notes-96-b-pb": 6,
+    "notified notes-96-b-r1 notes-96-b-pb": 6,
+    "notified notes-96-b-rs notes-96-b-pb": 4,
+    "notified notes-96-b-rs-r1 notes-96-b-pb": 5,
+    "notified notes-96-b-u0 notes-96-b-pb": 4,
+    "notified notes-96-b-wf notes-96-b-early": 4,
+    "notified notes-96-b-wf notes-96-b-late": 4,
+    "suppress notes-96-b-kl notes-96-b-pb": 20,
+    "suppress notes-96-b-p1 notes-96-b-pb": 17,
+    "suppress notes-96-b-r1 notes-96-b-pb": 19,
+    "suppress notes-96-b-rs notes-96-b-pb": 19,
+    "suppress notes-96-b-rs-r1 notes-96-b-pb": 19,
+    "suppress notes-96-b-u0 notes-96-b-pb": 19,
+    "suppress notes-96-b-wf notes-96-b-early": 19,
+    "suppress notes-96-b-wf notes-96-b-late": 19,
+    "unmatched notes-96-b-nt ": 23
+   },
+   "event_log_v2": {
+    "dispatched": 17,
+    "unmatched": 13,
+    "dispatch_failed": 2,
+    "throttled": 50
+   },
+   "dispatch_failed": [
+    [
+     5.45,
+     "workflow_not_found",
+     [
+      "notes-96-b-late",
+      "notes-96-b-wf"
+     ]
+    ],
+    [
+     5.45,
+     "workflow_not_found",
+     [
+      "notes-96-b-late",
+      "notes-96-b-wf"
+     ]
+    ]
+   ],
+   "classic_alerts": [
+    [
+     "notes-96-b-c1",
+     "checkout",
+     "recovered",
+     5.4,
+     17.35
+    ],
+    [
+     "notes-96-b-c1",
+     "inventory",
+     "recovered",
+     5.4,
+     14.4
+    ],
+    [
+     "notes-96-b-c2",
+     "checkout",
+     "recovered",
+     6.45,
+     17.4
+    ],
+    [
+     "notes-96-b-c2",
+     "inventory",
+     "recovered",
+     6.45,
+     14.45
+    ]
+   ]
+  },
+  "b_signal_create": {
+   "status": 400,
+   "dropped": [],
+   "body": {
+    "kind": "signal",
+    "metadata": {
+     "name": "notes-96 b SIG",
+     "tags": [
+      "notes-96"
+     ],
+     "routing_tags": [
+      "notes-96-b"
+     ]
+    },
+    "time_field": "@timestamp",
+    "schedule": {
+     "every": "1m",
+     "lookback": "2m"
+    },
+    "query": {
+     "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+     "breach": {
+      "segment": "WHERE p95_latency_ms > 2000"
+     }
+    },
+    "grouping": {
+     "fields": [
+      "service.name"
+     ]
+    },
+    "state_transition": {
+     "pending": {
+      "count": 0
+     },
+     "recovering": {
+      "count": 0
+     }
+    },
+    "recovery": {
+     "strategy": "no_breach"
+    },
+    "no_data": {
+     "strategy": "ignore"
+    }
+   }
+  },
+  "c_receipts": {
+   "all label": 5,
+   "all route": 5,
+   "base route": 5,
+   "both route": 5,
+   "true route": 5
+  },
+  "c_policy_responses": {
+   "notes-96-pc-base": 201,
+   "notes-96-pc-both": 201,
+   "notes-96-pc-false": 201,
+   "notes-96-pc-true": 201,
+   "notes-96-pc-all": 201,
+   "empty_matcher": 400,
+   "interval_per_alert": 400,
+   "interval_per_field": 201
+  },
+  "c_messages": {
+   "empty_matcher": "[request body]: matcher: matcher must set at least one of `tags`, `expression`; omit `matcher` for a catch-all policy.",
+   "interval_per_alert": "[request body]: throttle.strategy: Strategy \"time_interval\" is not valid for grouping mode \"per_alert\""
+  },
+  "checks": {
+   "A1_keep": true,
+   "A1_ignore": true,
+   "A2_classic_second_run_start_first_clear_recovered": true,
+   "A3_keep_high_critical_high": true,
+   "A4_ignore_inventory_inactive": true,
+   "A4_keep_inventory_no_data_then_silent": true,
+   "A5_workflow_not_found_only_before_workflow": true,
+   "A5_receipts_only_checkout_recovering_inactive": true,
+   "A6_no_receipt_on_severity_change": true,
+   "A7_signal_only_signal_events": true,
+   "A8_unmatched_only_ignore": false,
+   "B1_p1_one_eval_later_same_close": true,
+   "B2_r1_recovering_then_inactive": true,
+   "B3_u0_inactive_kl_open_rs_no_data_inactive": true,
+   "B4_rs_r1_inactive_at_no_data": true,
+   "B5_unmatched_only_nt": true,
+   "B6_signal_rule_created": false,
+   "B7_early_active_and_inactive": true,
+   "B7_late_failed_then_only_inactive": true,
+   "B8_c1_first_c2_second": true,
+   "B9_pb_u0_one_receipt_per_change": true,
+   "C_route_base_both_true_all_not_false": true,
+   "C_label_only_all": true,
+   "C_empty_matcher_400": true,
+   "C_per_alert_interval_400_per_field_201": true
+  }
+ }
+}

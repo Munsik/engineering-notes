@@ -17,7 +17,7 @@
 import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlight/route-data';
 import { getCollection } from 'astro:content';
 import { collectionText, findArea, findCollection, findExtra } from './site-areas.mjs';
-import { author, defaultOgImage, siteUrl } from './site-seo.mjs';
+import { author, contentLicense, defaultOgImage, siteUrl } from './site-seo.mjs';
 import { gitDates } from './lib/git-dates.mjs';
 import { markdownUrl } from './lib/agent-markdown.mjs';
 import { baseIdOf, langOf, localizedId, toLocale } from './lib/i18n.mjs';
@@ -30,8 +30,8 @@ const pageUrl = (id: string) => new URL(id ? `${id}/` : '', siteUrl).href;
 const indexId = (id: string) => id.replace(/(^|\/)index$/, '');
 const ogImageUrl = new URL(defaultOgImage.path, siteUrl).href;
 const homeTitleSuffix = {
-  ko: 'Elastic Stack 운영과 보안 탐지 설계',
-  en: 'Elastic Stack operations and security detection engineering',
+  ko: '김문식의 보안 검증과 Elastic Stack',
+  en: 'Security engineering and Elastic Stack by Munsik Kim',
 };
 
 const person = {
@@ -267,6 +267,7 @@ export const onRequest = defineRouteMiddleware(async (context) => {
         '@type': ['Article', 'TechArticle'],
         '@id': `${url}#article`,
         articleSection: collectionTitle,
+        license: contentLicense,
         ...(locale === 'en' && translatedIds.has(baseId)
           ? { translationOfWork: { '@id': `${pageUrl(baseId)}#article` } }
           : {}),

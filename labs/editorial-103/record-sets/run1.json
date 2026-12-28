@@ -1,0 +1,614 @@
+{
+  "plugin_sha512": "42da7d07eff67f4e0d7c76baf5063d321a78274f6433b1dff6ce427aa666a5e8905d084aa8816e610c50a029fc5b8e44a6b68e49adfb445c0041b4f950608f76",
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "5826681a54f9",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "Tlugc6ukQmWmJZED0wCFTg",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "basic"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "receipts",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "receipts"
+      }
+    ],
+    [
+      "PUT",
+      "receipts/_doc/1?refresh=true",
+      {
+        "event": "a"
+      },
+      null,
+      201,
+      {
+        "_index": "receipts",
+        "_id": "1",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "receipts/_doc/2?refresh=true",
+      {
+        "event": "b"
+      },
+      null,
+      201,
+      {
+        "_index": "receipts",
+        "_id": "2",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "GET",
+      "receipts/_search",
+      {
+        "query": {
+          "match_all": {}
+        }
+      },
+      null,
+      200,
+      {
+        "took": 28,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "receipts",
+              "_id": "1",
+              "_score": 1.0,
+              "_source": {
+                "event": "a"
+              }
+            },
+            {
+              "_index": "receipts",
+              "_id": "2",
+              "_score": 1.0,
+              "_source": {
+                "event": "b"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "receipts/_doc/2?refresh=true",
+      {
+        "event": "a"
+      },
+      null,
+      200,
+      {
+        "_index": "receipts",
+        "_id": "2",
+        "_version": 2,
+        "result": "updated",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "GET",
+      "receipts/_search",
+      {
+        "query": {
+          "match_all": {}
+        }
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "receipts",
+              "_id": "1",
+              "_score": 1.0,
+              "_source": {
+                "event": "a"
+              }
+            },
+            {
+              "_index": "receipts",
+              "_id": "2",
+              "_score": 1.0,
+              "_source": {
+                "event": "a"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "receipts/_doc/2?refresh=true",
+      {
+        "event": "b"
+      },
+      null,
+      200,
+      {
+        "_index": "receipts",
+        "_id": "2",
+        "_version": 3,
+        "result": "updated",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "GET",
+      "receipts/_search",
+      {
+        "query": {
+          "match_all": {}
+        }
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "receipts",
+              "_id": "1",
+              "_score": 1.0,
+              "_source": {
+                "event": "a"
+              }
+            },
+            {
+              "_index": "receipts",
+              "_id": "2",
+              "_score": 1.0,
+              "_source": {
+                "event": "b"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "parts",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "parts"
+      }
+    ],
+    [
+      "PUT",
+      "parts/_doc/base",
+      {
+        "rank": 1,
+        "visible": true
+      },
+      null,
+      201,
+      {
+        "_index": "parts",
+        "_id": "base",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "parts/_doc/note",
+      {
+        "rank": 2,
+        "visible": true
+      },
+      null,
+      201,
+      {
+        "_index": "parts",
+        "_id": "note",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "parts/_doc/exception",
+      {
+        "rank": 3,
+        "visible": true
+      },
+      null,
+      201,
+      {
+        "_index": "parts",
+        "_id": "exception",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "parts/_doc/private",
+      {
+        "rank": 4,
+        "visible": false
+      },
+      null,
+      201,
+      {
+        "_index": "parts",
+        "_id": "private",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "parts/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "parts/_search",
+      {
+        "size": 2,
+        "sort": [
+          {
+            "rank": "asc"
+          }
+        ],
+        "query": {
+          "term": {
+            "visible": true
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 10,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 3,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "parts",
+              "_id": "base",
+              "_score": null,
+              "_source": {
+                "rank": 1,
+                "visible": true
+              },
+              "sort": [
+                1
+              ]
+            },
+            {
+              "_index": "parts",
+              "_id": "note",
+              "_score": null,
+              "_source": {
+                "rank": 2,
+                "visible": true
+              },
+              "sort": [
+                2
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "parts/_search",
+      {
+        "size": 3,
+        "sort": [
+          {
+            "rank": "asc"
+          }
+        ],
+        "query": {
+          "term": {
+            "visible": true
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 3,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "parts",
+              "_id": "base",
+              "_score": null,
+              "_source": {
+                "rank": 1,
+                "visible": true
+              },
+              "sort": [
+                1
+              ]
+            },
+            {
+              "_index": "parts",
+              "_id": "note",
+              "_score": null,
+              "_source": {
+                "rank": 2,
+                "visible": true
+              },
+              "sort": [
+                2
+              ]
+            },
+            {
+              "_index": "parts",
+              "_id": "exception",
+              "_score": null,
+              "_source": {
+                "rank": 3,
+                "visible": true
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "parts/_search",
+      {
+        "size": 2,
+        "sort": [
+          {
+            "rank": "asc"
+          }
+        ],
+        "query": {
+          "term": {
+            "visible": true
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 3,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "parts",
+              "_id": "base",
+              "_score": null,
+              "_source": {
+                "rank": 1,
+                "visible": true
+              },
+              "sort": [
+                1
+              ]
+            },
+            {
+              "_index": "parts",
+              "_id": "note",
+              "_score": null,
+              "_source": {
+                "rank": 2,
+                "visible": true
+              },
+              "sort": [
+                2
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

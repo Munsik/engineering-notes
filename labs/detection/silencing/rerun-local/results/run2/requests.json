@@ -1,0 +1,7917 @@
+[
+ {
+  "at": "2026-12-26T18:10:21.306+00:00",
+  "method": "GET",
+  "path": "",
+  "status": 200,
+  "body": null,
+  "response": {
+   "name": "0f17487e4993",
+   "cluster_name": "docker-cluster",
+   "cluster_uuid": "TmG4NjlfRO2lMDp21C2ZUg",
+   "version": {
+    "number": "9.6.0",
+    "build_flavor": "default",
+    "build_type": "docker",
+    "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+    "build_date": "2026-12-01T21:35:14.664057884Z",
+    "build_snapshot": false,
+    "lucene_version": "10.5.2",
+    "minimum_wire_compatibility_version": "8.19.0",
+    "minimum_index_compatibility_version": "8.0.0"
+   },
+   "tagline": "You Know, for Search"
+  }
+ },
+ {
+  "at": "2026-12-26T18:10:21.325+00:00",
+  "method": "GET",
+  "path": "kbn:/api/status",
+  "status": 200,
+  "body": null,
+  "response": {
+   "name": "add12e3fbfc1",
+   "uuid": "16394936-68a7-409f-9f1c-4da43eee6058",
+   "version": {
+    "number": "9.6.0",
+    "build_hash": "7cd2c77d4e30b20bab895da66b523614d1df4931",
+    "build_number": 115644,
+    "build_snapshot": false,
+    "build_flavor": "traditional",
+    "build_date": "2026-12-01T17:09:15.196Z"
+   },
+   "status": {
+    "overall": {
+     "level": "available",
+     "summary": "All services and plugins are available"
+    },
+    "core": {
+     "elasticsearch": {
+      "level": "available",
+      "summary": "Elasticsearch is available",
+      "meta": {
+       "warningNodes": [],
+       "incompatibleNodes": []
+      }
+     },
+     "savedObjects": {
+      "level": "available",
+      "summary": "SavedObjects service has completed migrations and is available",
+      "meta": {
+       "migratedIndices": {
+        "migrated": 0,
+        "skipped": 0,
+        "patched": 7
+       }
+      }
+     }
+    },
+    "plugins": {
+     "alerting": {
+      "level": "available",
+      "summary": "Alerting is (probably) ready",
+      "reported": true
+     },
+     "triggersActionsUi": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "transform": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "stackConnectors": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "workflowsManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "automaticImport": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "stackAlerts": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ruleRegistry": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "contextEngine": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilderSml": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilder": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "streams": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "proposals": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityShared": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "metricsDataAccess": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityAIAssistant": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dashboard": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visualizationListing": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "links": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "eventAnnotationListing": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dashboardMarkdown": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilderDashboards": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "alertingVTwo": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "elasticsearchHome": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "customContent": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "contextEngineAgentBuilder": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilderWorkflows": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilderVisualizations": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cases": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "timelines": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "sessionView": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "kubernetesSecurity": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "aiops": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "discover": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "reporting": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "canvas": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ml": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchAssistant": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityAiAssistantManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityAgentBuilder": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "logsShared": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "upgradeAssistant": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "elasticAssistant": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "discoveries": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "exploratoryView": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "discoverEnhanced": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilderPlatform": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "genAiSettings": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agenticInvestigations": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "nightshiftInvestigations": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "significantEvents": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "significantEventsApp": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "nightshift": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityAlerting": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "osquery": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "monitoring": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "logstash": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ingestHub": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observability": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "uptime": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "slo": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "synthetics": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "apm": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ux": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityOnboarding": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityAIAssistantApp": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "infra": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "indexManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchNavigation": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchSynonyms": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchQueryRules": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchHomepage": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchGettingStarted": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "rollup": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "remoteClusters": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "crossClusterReplication": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "indexLifecycleManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "contentConnectors": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "enterpriseSearch": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "datasetQuality": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "streamsApp": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataQuality": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityLogsExplorer": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloudSecurityPosture": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloudDefend": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "alertzero": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "securitySolution": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "securitySolutionEss": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "security": {
+      "level": "available",
+      "summary": "All services and plugins are available",
+      "reported": true
+     },
+     "telemetry": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "otelTelemetryCollection": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "licenseManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "watcher": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "indicesMetadata": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "feedback": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "snapshotRestore": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "savedObjectsTagging": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "globalSearchBar": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "lists": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "files": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "filesManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "fileUpload": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloudLinks": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "apmDataAccess": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "imageEmbeddable": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "taskManagerDependencies": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "actions": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "notifications": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "telemetryManagementSection": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "inference": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "workflowsExtensions": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "workflowsExecutionEngine": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "entityStore": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "connectorEventsBridge": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "llmTasks": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "elasticConsole": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchInferenceEndpoints": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "inferenceWorkflows": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "esql": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "unifiedSearch": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "navigation": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visualizations": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeXy": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeVislib": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeVega": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeTimelion": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeTagcloud": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeTable": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeMetric": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeHeatmap": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visDefaultEditor": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "inputControlVis": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionTagcloud": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionPartitionVis": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypePie": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionMetricVis": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionLegacyMetricVis": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionHeatmap": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionGauge": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeGauge": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "eventAnnotation": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionXY": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeTimeseries": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "lens": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "kibanaOverview": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "inferenceEndpoint": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "graph": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "embeddableAlertsTable": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "maintenanceWindows": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataViewManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "esqlViews": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "controls": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "maps": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataVisualizer": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ingestPipelines": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "fleet": {
+      "level": "available",
+      "summary": "Fleet is setting up",
+      "reported": true
+     },
+     "urlForwarding": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "uiActions": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "translations": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "sloShared": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "screenshotMode": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "savedObjectsFinder": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "runtimeFields": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "noDataPage": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "monitoringCollection": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "mitreAttack": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "licenseApiGuard": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "kibanaUtils": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "kibanaReact": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "isomer": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "fieldsMetadata": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "fieldFormats": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "expressions": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "esUiShared": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "encryptedSavedObjects": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "elasticAssistantSharedState": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "discoverShared": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "customIntegrations": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "clientApps": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "devTools": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "usageCollection": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "telemetryCollectionManager": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "telemetryCollectionXpack": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "kibanaUsageCollection": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "contentManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloud": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "subscriptionStatus": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "intercepts": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "productIntercept": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cps": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "apmShared": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "newsfeed": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "share": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "inspector": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "sampleDataIngest": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "productDocBase": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ftrApis": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "reindexService": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "mapsEms": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "globalSearch": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "globalSearchProviders": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "features": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "nightshiftSources": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "banners": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "customBranding": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "screenshotting": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataViews": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataViewsAsCode": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "data": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "savedObjects": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "savedObjectsTaggingOss": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "logsDataAccess": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "kql": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "esqlDataGrid": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataViewFieldEditor": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataViewEditor": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "charts": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "apmSourcesAccess": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "anonymization": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "home": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchprofiler": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "painlessLab": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "management": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "spaces": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "savedObjectsManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "embeddable": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "urlDrilldown": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "unifiedDocViewer": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "savedSearch": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "presentationUtil": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "eventLog": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ecsDataQualityDashboard": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "aiAssistantManagementSelection": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "advancedSettings": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchSessionsManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "queryActivity": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataFederation": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloudDataMigration": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloudConnect": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "aiAnonymizationSettings": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "grokdebugger": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "console": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "licensing": {
+      "level": "available",
+      "summary": "License fetched",
+      "reported": true
+     },
+     "taskManager": {
+      "level": "available",
+      "summary": "Task Manager is healthy",
+      "reported": true
+     }
+    }
+   },
+   "metrics": {
+    "last_updated": "2026-12-26T18:10:20.747Z",
+    "collection_interval_in_millis": 5000,
+    "os": {
+     "platform": "linux",
+     "platformRelease": "linux-6.6.119-0-virt",
+     "load": {
+      "1m": 1.64,
+      "5m": 0.95,
+      "15m": 0.84
+     },
+     "memory": {
+      "total_in_bytes": 6212427776,
+      "free_in_bytes": 765964288,
+      "used_in_bytes": 5446463488
+     },
+     "uptime_in_millis": 628846140,
+     "distro": "Red Hat Linux",
+     "distroRelease": "Red Hat Linux-9.9",
+     "cpu": {
+      "cfs_quota_micros": -1,
+      "cfs_period_micros": 100000,
+      "control_group": "/",
+      "stat": {
+       "number_of_elapsed_periods": 0,
+       "number_of_times_throttled": 0,
+       "time_throttled_nanos": 0
+      }
+     },
+     "cpuacct": {
+      "control_group": "/",
+      "usage_nanos": 13911490
+     },
+     "cgroup_memory": {
+      "current_in_bytes": 1741352960,
+      "swap_current_in_bytes": 0
+     }
+    },
+    "process": {
+     "memory": {
+      "heap": {
+       "total_in_bytes": 1167781888,
+       "used_in_bytes": 1064748848,
+       "size_limit": 1811939328
+      },
+      "resident_set_size_in_bytes": 1392594944,
+      "array_buffers_in_bytes": 4302540,
+      "external_in_bytes": 8762618
+     },
+     "pid": 7,
+     "event_loop_delay": 1255.145471,
+     "event_loop_delay_histogram": {
+      "min": 9.0112,
+      "max": 1255.145471,
+      "mean": 20.44809165432099,
+      "exceeds": 0,
+      "stddev": 81.1340121044572,
+      "fromTimestamp": "2026-12-26T18:10:15.774Z",
+      "lastUpdatedAt": "2026-12-26T18:10:20.745Z",
+      "percentiles": {
+       "50": 10.239999,
+       "75": 13.164543,
+       "90": 22.364159,
+       "95": 41.025535,
+       "99": 136.052735
+      }
+     },
+     "event_loop_utilization": {
+      "active": 3477.092147008072,
+      "idle": 1494.2813139999998,
+      "utilization": 0.6994228404443796
+     },
+     "uptime_in_millis": 14672.304757
+    },
+    "processes": [
+     {
+      "memory": {
+       "heap": {
+        "total_in_bytes": 1167781888,
+        "used_in_bytes": 1064748848,
+        "size_limit": 1811939328
+       },
+       "resident_set_size_in_bytes": 1392594944,
+       "array_buffers_in_bytes": 4302540,
+       "external_in_bytes": 8762618
+      },
+      "pid": 7,
+      "event_loop_delay": 1255.145471,
+      "event_loop_delay_histogram": {
+       "min": 9.0112,
+       "max": 1255.145471,
+       "mean": 20.44809165432099,
+       "exceeds": 0,
+       "stddev": 81.1340121044572,
+       "fromTimestamp": "2026-12-26T18:10:15.774Z",
+       "lastUpdatedAt": "2026-12-26T18:10:20.745Z",
+       "percentiles": {
+        "50": 10.239999,
+        "75": 13.164543,
+        "90": 22.364159,
+        "95": 41.025535,
+        "99": 136.052735
+       }
+      },
+      "event_loop_utilization": {
+       "active": 3477.092147008072,
+       "idle": 1494.2813139999998,
+       "utilization": 0.6994228404443796
+      },
+      "uptime_in_millis": 14672.304757
+     }
+    ],
+    "response_times": {
+     "avg_in_millis": 0,
+     "max_in_millis": 0
+    },
+    "concurrent_connections": 0,
+    "requests": {
+     "disconnects": 0,
+     "total": 0,
+     "statusCodes": {},
+     "status_codes": {}
+    },
+    "elasticsearch_client": {
+     "totalActiveSockets": 25,
+     "totalIdleSockets": 110,
+     "totalQueuedRequests": 0
+    }
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T18:10:21.343+00:00",
+  "method": "GET",
+  "path": "_license",
+  "status": 200,
+  "body": null,
+  "response": {
+   "license": {
+    "status": "active",
+    "uid": "b04b63d1-929a-4c43-9c28-724c8a977e56",
+    "type": "trial",
+    "issue_date": "2026-12-26T18:10:05.210Z",
+    "issue_date_in_millis": 1798308605210,
+    "expiry_date": "2027-01-25T18:10:05.210Z",
+    "expiry_date_in_millis": 1800900605210,
+    "max_nodes": 1000,
+    "max_resource_units": null,
+    "issued_to": "docker-cluster",
+    "issuer": "elasticsearch",
+    "start_date_in_millis": -1
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T18:10:21.390+00:00",
+  "method": "DELETE",
+  "path": "notes-96-ua2-lat",
+  "status": 404,
+  "body": null,
+  "response": {
+   "error": {
+    "root_cause": [
+     {
+      "type": "index_not_found_exception",
+      "reason": "no such index [notes-96-ua2-lat]",
+      "resource.type": "index_or_alias",
+      "resource.id": "notes-96-ua2-lat",
+      "index_uuid": "_na_",
+      "index": "notes-96-ua2-lat"
+     }
+    ],
+    "type": "index_not_found_exception",
+    "reason": "no such index [notes-96-ua2-lat]",
+    "resource.type": "index_or_alias",
+    "resource.id": "notes-96-ua2-lat",
+    "index_uuid": "_na_",
+    "index": "notes-96-ua2-lat"
+   },
+   "status": 404
+  }
+ },
+ {
+  "at": "2026-12-26T18:10:21.633+00:00",
+  "method": "PUT",
+  "path": "notes-96-ua2-lat",
+  "status": 200,
+  "body": {
+   "mappings": {
+    "properties": {
+     "@timestamp": {
+      "type": "date"
+     },
+     "service.name": {
+      "type": "keyword"
+     },
+     "latency_ms": {
+      "type": "float"
+     }
+    }
+   }
+  },
+  "response": {
+   "acknowledged": true,
+   "shards_acknowledged": true,
+   "index": "notes-96-ua2-lat"
+  }
+ },
+ {
+  "at": "2026-12-26T18:10:22.009+00:00",
+  "method": "POST",
+  "path": "notes-96-ua2-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 1284
+  }
+ },
+ {
+  "at": "2026-12-26T18:10:25.030+00:00",
+  "method": "POST",
+  "path": "kbn:/api/workflows/workflow",
+  "status": 200,
+  "body": {
+   "id": "workflow-notes96-ua2-notify",
+   "yaml": "name: notes-96 ua2 notify\ndescription: notes-96 lab. Records each action policy invocation.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-ua2-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        group_key: '{{ inputs.payload.groupKey }}'\n        payload_json: '{{ inputs.payload | json }}'\n"
+  },
+  "response": {
+   "id": "workflow-notes96-ua2-notify",
+   "owner_id": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0",
+   "access_control": {
+    "access_mode": "public",
+    "entries": []
+   },
+   "name": "notes-96 ua2 notify",
+   "description": "notes-96 lab. Records each action policy invocation.",
+   "enabled": true,
+   "tags": [
+    "notes-96"
+   ],
+   "managed": false,
+   "managedBy": null,
+   "definitionHash": null,
+   "originManagedWorkflowId": null,
+   "lifecycle": null,
+   "yaml": "name: notes-96 ua2 notify\ndescription: notes-96 lab. Records each action policy invocation.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-ua2-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        group_key: '{{ inputs.payload.groupKey }}'\n        payload_json: '{{ inputs.payload | json }}'\n",
+   "definition": {
+    "version": "1",
+    "name": "notes-96 ua2 notify",
+    "description": "notes-96 lab. Records each action policy invocation.",
+    "enabled": true,
+    "tags": [
+     "notes-96"
+    ],
+    "steps": [
+     {
+      "name": "record",
+      "type": "elasticsearch.index",
+      "with": {
+       "document": {
+        "executed_at": "{{ execution.startedAt }}",
+        "policy_id": "{{ inputs.payload.policyId }}",
+        "group_key": "{{ inputs.payload.groupKey }}",
+        "payload_json": "{{ inputs.payload | json }}"
+       },
+       "index": "notes-96-ua2-notify"
+      }
+     }
+    ],
+    "triggers": [
+     {
+      "type": "manual"
+     }
+    ]
+   },
+   "createdBy": "elastic",
+   "lastUpdatedBy": "elastic",
+   "valid": true,
+   "createdAt": "2026-12-26T18:10:22.969Z",
+   "lastUpdatedAt": "2026-12-26T18:10:22.969Z",
+   "version": 1
+  }
+ },
+ {
+  "at": "2026-12-26T18:10:26.372+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua2-main",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 ua2 latency",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-ua2"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   }
+  },
+  "response": {
+   "id": "notes-96-ua2-main",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 ua2 latency",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-ua2"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T18:10:25.301Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T18:10:25.301Z"
+  }
+ },
+ {
+  "at": "2026-12-26T18:10:27.373+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua2-meta-nodata",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 ua2 no_data watch",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "5m"
+   },
+   "query": {
+    "base": "FROM .rule-events | WHERE rule.id == \"notes-96-ua2-main\" AND status == \"no_data\" | STATS no_data_events = COUNT(*) BY group_hash",
+    "breach": {
+     "segment": "WHERE no_data_events > 0"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "group_hash"
+    ]
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   }
+  },
+  "response": {
+   "id": "notes-96-ua2-meta-nodata",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 ua2 no_data watch",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "5m"
+   },
+   "query": {
+    "base": "FROM .rule-events | WHERE rule.id == \"notes-96-ua2-main\" AND status == \"no_data\" | STATS no_data_events = COUNT(*) BY group_hash",
+    "breach": {
+     "segment": "WHERE no_data_events > 0"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "grouping": {
+    "fields": [
+     "group_hash"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T18:10:26.363Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T18:10:26.363Z"
+  }
+ },
+ {
+  "at": "2026-12-26T18:10:28.385+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua2-meta-long",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 ua2 long-open alert watch",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "10m"
+   },
+   "query": {
+    "base": "FROM .rule-events | WHERE rule.id == \"notes-96-ua2-main\" AND type == \"alert\" AND episode.status == \"active\" | STATS active_runs = COUNT(*), episodes = COUNT_DISTINCT(episode.id) BY group_hash",
+    "breach": {
+     "segment": "WHERE active_runs >= 8"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "group_hash"
+    ]
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   }
+  },
+  "response": {
+   "id": "notes-96-ua2-meta-long",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 ua2 long-open alert watch",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "10m"
+   },
+   "query": {
+    "base": "FROM .rule-events | WHERE rule.id == \"notes-96-ua2-main\" AND type == \"alert\" AND episode.status == \"active\" | STATS active_runs = COUNT(*), episodes = COUNT_DISTINCT(episode.id) BY group_hash",
+    "breach": {
+     "segment": "WHERE active_runs >= 8"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "grouping": {
+    "fields": [
+     "group_hash"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T18:10:27.376Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T18:10:27.376Z"
+  }
+ },
+ {
+  "at": "2026-12-26T18:10:30.895+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/notes-96-ua2-classic",
+  "status": 200,
+  "body": {
+   "name": "notes-96 ua2 classic esql latency",
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "tags": [
+    "notes-96"
+   ],
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row"
+   }
+  },
+  "response": {
+   "id": "notes-96-ua2-classic",
+   "enabled": true,
+   "name": "notes-96 ua2 classic esql latency",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row",
+    "excludeHitsFromPreviousRun": true,
+    "aggType": "count"
+   },
+   "scheduled_task_id": "notes-96-ua2-classic",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T18:10:29.303Z",
+   "updated_at": "2026-12-26T18:10:29.303Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "pending",
+    "last_execution_date": "2026-12-26T18:10:29.303Z"
+   },
+   "revision": 0,
+   "running": false
+  }
+ },
+ {
+  "at": "2026-12-26T18:10:31.897+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-ua2-rep1",
+  "status": 201,
+  "body": {
+   "name": "notes-96 ua2 every time",
+   "description": "notes-96 lab. Sends on every dispatcher cycle.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua2-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua2"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   }
+  },
+  "response": {
+   "id": "notes-96-ua2-rep1",
+   "name": "notes-96 ua2 every time",
+   "description": "notes-96 lab. Sends on every dispatcher cycle.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua2-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua2"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T18:10:30.843Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T18:10:30.843Z"
+  }
+ },
+ {
+  "at": "2026-12-26T18:10:32.915+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-ua2-pst3",
+  "status": 201,
+  "body": {
+   "name": "notes-96 ua2 per status interval 3m",
+   "description": "notes-96 lab. On status change, repeated every 3 minutes.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua2-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua2"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "per_status_interval",
+    "interval": "3m"
+   }
+  },
+  "response": {
+   "id": "notes-96-ua2-pst3",
+   "name": "notes-96 ua2 per status interval 3m",
+   "description": "notes-96 lab. On status change, repeated every 3 minutes.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua2-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua2"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "per_status_interval",
+    "interval": "3m"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T18:10:31.845Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T18:10:31.845Z"
+  }
+ },
+ {
+  "at": "2026-12-26T18:10:33.918+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-ua2-crit",
+  "status": 201,
+  "body": {
+   "name": "notes-96 ua2 critical only",
+   "description": "notes-96 lab. Critical severity only.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua2-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua2"
+    ],
+    "expression": "severity: \"critical\""
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "on_status_change"
+   }
+  },
+  "response": {
+   "id": "notes-96-ua2-crit",
+   "name": "notes-96 ua2 critical only",
+   "description": "notes-96 lab. Critical severity only.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua2-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua2"
+    ],
+    "expression": "severity: \"critical\""
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "on_status_change"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T18:10:32.881Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T18:10:32.881Z"
+  }
+ },
+ {
+  "at": "2026-12-26T18:24:20.012+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search",
+  "status": 200,
+  "body": {
+   "size": 1,
+   "sort": [
+    {
+     "@timestamp": "desc"
+    }
+   ],
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "rule.id": "notes-96-ua2-main"
+       }
+      },
+      {
+       "term": {
+        "type": "alert"
+       }
+      },
+      {
+       "term": {
+        "group_hash": "0aa92944ccf62bd3eded4e6742e4d058ace563a241664d50fd2274496413c3b6"
+       }
+      }
+     ]
+    }
+   },
+   "_source": [
+    "alert.id",
+    "episode.id",
+    "episode.status",
+    "@timestamp"
+   ]
+  },
+  "response": {
+   "took": 1,
+   "timed_out": false,
+   "_shards": {
+    "total": 1,
+    "successful": 1,
+    "skipped": 0,
+    "failed": 0
+   },
+   "hits": {
+    "total": {
+     "value": 7,
+     "relation": "eq"
+    },
+    "max_score": null,
+    "hits": [
+     {
+      "_index": ".ds-.rule-events-2026.12.26-000001",
+      "_id": "daKXs6IBF9D1rdNw8Hvz",
+      "_score": null,
+      "_source": {
+       "@timestamp": "2026-12-26T18:23:29.011575270Z",
+       "alert": {
+        "id": "9a1304c4-c7d8-5bed-8e57-5a1b6cd693d6"
+       }
+      },
+      "sort": [
+       1798309409011
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T18:24:22.070+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/v2/alerts/9a1304c4-c7d8-5bed-8e57-5a1b6cd693d6/_ack",
+  "status": 204,
+  "body": {},
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T18:24:30.021+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search",
+  "status": 200,
+  "body": {
+   "size": 1,
+   "sort": [
+    {
+     "@timestamp": "desc"
+    }
+   ],
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "rule.id": "notes-96-ua2-main"
+       }
+      },
+      {
+       "term": {
+        "type": "alert"
+       }
+      },
+      {
+       "term": {
+        "group_hash": "f1427ac42db0ac03e2ca8817c5d644fce654f74fc75878ef71eb9976d7932388"
+       }
+      }
+     ]
+    }
+   },
+   "_source": [
+    "alert.id",
+    "episode.id",
+    "episode.status",
+    "@timestamp"
+   ]
+  },
+  "response": {
+   "took": 3,
+   "timed_out": false,
+   "_shards": {
+    "total": 1,
+    "successful": 1,
+    "skipped": 0,
+    "failed": 0
+   },
+   "hits": {
+    "total": {
+     "value": 7,
+     "relation": "eq"
+    },
+    "max_score": null,
+    "hits": [
+     {
+      "_index": ".ds-.rule-events-2026.12.26-000001",
+      "_id": "dqKXs6IBF9D1rdNw8Hvz",
+      "_score": null,
+      "_source": {
+       "@timestamp": "2026-12-26T18:23:29.011686686Z",
+       "alert": {
+        "id": "1dd4f8a1-fc86-5ca9-8592-55bc88916c5e"
+       }
+      },
+      "sort": [
+       1798309409011
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T18:24:31.103+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/v2/alerts/1dd4f8a1-fc86-5ca9-8592-55bc88916c5e/_deactivate",
+  "status": 204,
+  "body": {
+   "reason": "notes-96 test: manual resolve"
+  },
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T18:24:50.189+00:00",
+  "method": "POST",
+  "path": "kbn:/api/maintenance_window",
+  "status": 200,
+  "body": {
+   "title": "notes-96 gamma maintenance",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T18:27:00.000Z",
+     "duration": "4m"
+    }
+   },
+   "scope": {
+    "alerting": {
+     "enabled": true,
+     "query": {
+      "kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: \"notes96-gamma\""
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-gamma\""
+     }
+    }
+   }
+  },
+  "response": {
+   "id": "57c5ccfe-7ef0-45f8-9362-88e64e33f5e0",
+   "title": "notes-96 gamma maintenance",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T18:27:00.000Z",
+     "duration": "4m"
+    }
+   },
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T18:24:49.955Z",
+   "updated_at": "2026-12-26T18:24:49.955Z",
+   "status": "upcoming",
+   "scope": {
+    "alerting": {
+     "enabled": true,
+     "query": {
+      "kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: \"notes96-gamma\""
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-gamma\""
+     }
+    }
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T18:25:10.279+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/notes-96-ua2-classic/snooze_schedule",
+  "status": 200,
+  "body": {
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T18:33:00.000Z",
+     "duration": "4m"
+    }
+   }
+  },
+  "response": {
+   "schedule": {
+    "id": "5304e23d-1812-4d20-8859-acc163e97be6",
+    "custom": {
+     "duration": "4m",
+     "start": "2026-12-26T18:33:00.000Z",
+     "timezone": "UTC"
+    }
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T18:28:02.026+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search",
+  "status": 200,
+  "body": {
+   "size": 1,
+   "sort": [
+    {
+     "@timestamp": "desc"
+    }
+   ],
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "rule.id": "notes-96-ua2-main"
+       }
+      },
+      {
+       "term": {
+        "type": "alert"
+       }
+      },
+      {
+       "term": {
+        "group_hash": "0aa92944ccf62bd3eded4e6742e4d058ace563a241664d50fd2274496413c3b6"
+       }
+      }
+     ]
+    }
+   },
+   "_source": [
+    "alert.id",
+    "episode.id",
+    "episode.status",
+    "@timestamp"
+   ]
+  },
+  "response": {
+   "took": 4,
+   "timed_out": false,
+   "_shards": {
+    "total": 1,
+    "successful": 1,
+    "skipped": 0,
+    "failed": 0
+   },
+   "hits": {
+    "total": {
+     "value": 11,
+     "relation": "eq"
+    },
+    "max_score": null,
+    "hits": [
+     {
+      "_index": ".ds-.rule-events-2026.12.26-000001",
+      "_id": "VKKbs6IBF9D1rdNwmn60",
+      "_score": null,
+      "_source": {
+       "@timestamp": "2026-12-26T18:27:29.076318093Z",
+       "alert": {
+        "id": "9a1304c4-c7d8-5bed-8e57-5a1b6cd693d6"
+       }
+      },
+      "sort": [
+       1798309649076
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T18:28:03.225+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/v2/alerts/9a1304c4-c7d8-5bed-8e57-5a1b6cd693d6/_unack",
+  "status": 204,
+  "body": {},
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T18:30:23.929+00:00",
+  "method": "POST",
+  "path": "kbn:/internal/alerting/v2/series/MTo6cnVsZTo6ZGVmYXVsdDo6bm90ZXMtOTYtdWEyLW1haW46OjNlOTY0YjNkYjFjOGUwNjU0Y2RlNjkyOGIzMTYwYzRkYjUxMTQwMjUyNjMxZWRlY2E2NmQ0ZTVmMDYwZWJkNjY/_snooze",
+  "status": 204,
+  "body": {
+   "snoozed_until": "2026-12-26T18:36:22.000Z"
+  },
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T18:32:52.675+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-ua2-int3",
+  "status": 201,
+  "body": {
+   "name": "notes-96 ua2 time interval 3m",
+   "description": "notes-96 lab. At most once every 3 minutes.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua2-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua2"
+    ]
+   },
+   "grouping": {
+    "mode": "per_field",
+    "fields": [
+     "data.service.name"
+    ]
+   },
+   "throttle": {
+    "strategy": "time_interval",
+    "interval": "3m"
+   }
+  },
+  "response": {
+   "id": "notes-96-ua2-int3",
+   "name": "notes-96 ua2 time interval 3m",
+   "description": "notes-96 lab. At most once every 3 minutes.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua2-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua2"
+    ]
+   },
+   "grouping": {
+    "mode": "per_field",
+    "fields": [
+     "data.service.name"
+    ]
+   },
+   "throttle": {
+    "strategy": "time_interval",
+    "interval": "3m"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T18:32:50.584Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T18:32:50.584Z"
+  }
+ },
+ {
+  "at": "2026-12-26T18:33:16.787+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-ua2-rep1/_snooze",
+  "status": 200,
+  "body": {
+   "snoozed_until": "2026-12-26T18:37:00.000Z"
+  },
+  "response": {
+   "id": "notes-96-ua2-rep1",
+   "name": "notes-96 ua2 every time",
+   "description": "notes-96 lab. Sends on every dispatcher cycle.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua2-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua2"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   },
+   "snoozed_until": "2026-12-26T18:37:00.000Z",
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T18:10:30.843Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T18:33:15.952Z"
+  }
+ },
+ {
+  "at": "2026-12-26T18:33:16.804+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-ua2-pst3/_snooze",
+  "status": 400,
+  "body": {
+   "snoozed_until": "2026-12-26T18:32:16.000Z"
+  },
+  "response": {
+   "code": "BAD_REQUEST",
+   "error": "Bad Request",
+   "message": "[request body]: snoozed_until: Must be an ISO datetime in the future.",
+   "details": {
+    "source": "body",
+    "errors": {
+     "errors": [],
+     "properties": {
+      "snoozed_until": {
+       "errors": [
+        "Must be an ISO datetime in the future."
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T18:48:00.019+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "terms": {
+        "rule.id": [
+         "notes-96-ua2-main",
+         "notes-96-ua2-meta-nodata",
+         "notes-96-ua2-meta-long"
+        ]
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-26T18:10:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 223
+  }
+ },
+ {
+  "at": "2026-12-26T18:48:00.033+00:00",
+  "method": "POST",
+  "path": ".alert-actions/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "range": {
+     "@timestamp": {
+      "gte": "2026-12-26T18:10:00.000Z"
+     }
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 515
+  }
+ },
+ {
+  "at": "2026-12-26T18:48:00.046+00:00",
+  "method": "POST",
+  "path": "notes-96-ua2-notify/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "match_all": {}
+   }
+  },
+  "response": {
+   "hits": 136
+  }
+ },
+ {
+  "at": "2026-12-26T18:48:00.058+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "event.provider": "alerting"
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-26T18:10:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 199
+  }
+ },
+ {
+  "at": "2026-12-26T18:48:00.063+00:00",
+  "method": "POST",
+  "path": ".alerts-stack.alerts-default/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "match_all": {}
+   },
+   "sort": [
+    {
+     "kibana.alert.start": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 5
+  }
+ },
+ {
+  "at": "2026-12-26T18:48:00.107+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/action_policies?per_page=50",
+  "status": 200,
+  "body": null,
+  "response": {
+   "items": [
+    {
+     "id": "notes-96-ua2-crit",
+     "name": "notes-96 ua2 critical only",
+     "description": "notes-96 lab. Critical severity only.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ],
+      "expression": "severity: \"critical\""
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "on_status_change"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:10:32.881Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:10:32.881Z"
+    },
+    {
+     "id": "notes-96-ua2-rep1",
+     "name": "notes-96 ua2 every time",
+     "description": "notes-96 lab. Sends on every dispatcher cycle.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "every_time"
+     },
+     "snoozed_until": "2026-12-26T18:37:00.000Z",
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:10:30.843Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:33:15.952Z"
+    },
+    {
+     "id": "notes-96-ua2-pst3",
+     "name": "notes-96 ua2 per status interval 3m",
+     "description": "notes-96 lab. On status change, repeated every 3 minutes.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "per_status_interval",
+      "interval": "3m"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:10:31.845Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:10:31.845Z"
+    },
+    {
+     "id": "notes-96-ua2-int3",
+     "name": "notes-96 ua2 time interval 3m",
+     "description": "notes-96 lab. At most once every 3 minutes.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ]
+     },
+     "grouping": {
+      "mode": "per_field",
+      "fields": [
+       "data.service.name"
+      ]
+     },
+     "throttle": {
+      "strategy": "time_interval",
+      "interval": "3m"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:32:50.584Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:32:50.584Z"
+    }
+   ],
+   "total": 4,
+   "page": 1,
+   "per_page": 50
+  }
+ },
+ {
+  "at": "2026-12-26T18:48:00.125+00:00",
+  "method": "GET",
+  "path": "kbn:/api/maintenance_window/_find",
+  "status": 200,
+  "body": null,
+  "response": {
+   "page": 1,
+   "per_page": 10,
+   "total": 1,
+   "maintenanceWindows": [
+    {
+     "id": "57c5ccfe-7ef0-45f8-9362-88e64e33f5e0",
+     "title": "notes-96 gamma maintenance",
+     "enabled": true,
+     "schedule": {
+      "custom": {
+       "start": "2026-12-26T18:27:00.000Z",
+       "duration": "4m"
+      }
+     },
+     "created_by": "elastic",
+     "updated_by": "elastic",
+     "created_at": "2026-12-26T18:24:49.955Z",
+     "updated_at": "2026-12-26T18:24:49.955Z",
+     "status": "archived",
+     "scope": {
+      "alerting": {
+       "enabled": true,
+       "query": {
+        "kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: \"notes96-gamma\""
+       }
+      },
+      "alerting_v2": {
+       "enabled": true,
+       "query": {
+        "kql": "data.service.name: \"notes96-gamma\""
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-26T18:48:00.146+00:00",
+  "method": "GET",
+  "path": "kbn:/internal/alerting/rule/notes-96-ua2-classic",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-ua2-classic",
+   "enabled": true,
+   "name": "notes-96 ua2 classic esql latency",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row",
+    "excludeHitsFromPreviousRun": true,
+    "aggType": "count"
+   },
+   "scheduled_task_id": "notes-96-ua2-classic",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T18:10:29.303Z",
+   "updated_at": "2026-12-26T18:25:09.971Z",
+   "created_by_profile_uid": null,
+   "updated_by_profile_uid": null,
+   "api_key_owner": "elastic",
+   "api_key_owner_profile_uid": null,
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "ok",
+    "last_execution_date": "2026-12-26T18:47:32.301Z",
+    "last_duration": 591
+   },
+   "monitoring": {
+    "run": {
+     "history": [
+      {
+       "success": true,
+       "timestamp": 1798308631188,
+       "duration": 1705
+      },
+      {
+       "success": true,
+       "timestamp": 1798308691747,
+       "duration": 50
+      },
+      {
+       "success": true,
+       "timestamp": 1798308751759,
+       "duration": 28
+      },
+      {
+       "success": true,
+       "timestamp": 1798308811779,
+       "duration": 51
+      },
+      {
+       "success": true,
+       "timestamp": 1798308871793,
+       "duration": 33
+      },
+      {
+       "success": true,
+       "timestamp": 1798308931797,
+       "duration": 32
+      },
+      {
+       "success": true,
+       "timestamp": 1798308991826,
+       "duration": 36
+      },
+      {
+       "success": true,
+       "timestamp": 1798309051832,
+       "duration": 954
+      },
+      {
+       "success": true,
+       "timestamp": 1798309111864,
+       "duration": 272
+      },
+      {
+       "success": true,
+       "timestamp": 1798309171871,
+       "duration": 581
+      },
+      {
+       "success": true,
+       "timestamp": 1798309231893,
+       "duration": 883
+      },
+      {
+       "success": true,
+       "timestamp": 1798309291897,
+       "duration": 176
+      },
+      {
+       "success": true,
+       "timestamp": 1798309351921,
+       "duration": 438
+      },
+      {
+       "success": true,
+       "timestamp": 1798309411946,
+       "duration": 759
+      },
+      {
+       "success": true,
+       "timestamp": 1798309471949,
+       "duration": 99
+      },
+      {
+       "success": true,
+       "timestamp": 1798309531960,
+       "duration": 359
+      },
+      {
+       "success": true,
+       "timestamp": 1798309591976,
+       "duration": 703
+      },
+      {
+       "success": true,
+       "timestamp": 1798309651999,
+       "duration": 1019
+      },
+      {
+       "success": true,
+       "timestamp": 1798309712004,
+       "duration": 244
+      },
+      {
+       "success": true,
+       "timestamp": 1798309772044,
+       "duration": 512
+      },
+      {
+       "success": true,
+       "timestamp": 1798309832047,
+       "duration": 850
+      },
+      {
+       "success": true,
+       "timestamp": 1798309892058,
+       "duration": 120
+      },
+      {
+       "success": true,
+       "timestamp": 1798309952085,
+       "duration": 375
+      },
+      {
+       "success": true,
+       "timestamp": 1798310012094,
+       "duration": 693
+      },
+      {
+       "success": true,
+       "timestamp": 1798310072115,
+       "duration": 1021
+      },
+      {
+       "success": true,
+       "timestamp": 1798310132125,
+       "duration": 242
+      },
+      {
+       "success": true,
+       "timestamp": 1798310192152,
+       "duration": 498
+      },
+      {
+       "success": true,
+       "timestamp": 1798310252178,
+       "duration": 767
+      },
+      {
+       "success": true,
+       "timestamp": 1798310312185,
+       "duration": 67
+      },
+      {
+       "success": true,
+       "timestamp": 1798310372197,
+       "duration": 320
+      },
+      {
+       "success": true,
+       "timestamp": 1798310432205,
+       "duration": 663
+      },
+      {
+       "success": true,
+       "timestamp": 1798310492214,
+       "duration": 941
+      },
+      {
+       "success": true,
+       "timestamp": 1798310552246,
+       "duration": 202
+      },
+      {
+       "success": true,
+       "timestamp": 1798310612252,
+       "duration": 527
+      },
+      {
+       "success": true,
+       "timestamp": 1798310672270,
+       "duration": 812
+      },
+      {
+       "success": true,
+       "timestamp": 1798310732284,
+       "duration": 1041
+      },
+      {
+       "success": true,
+       "timestamp": 1798310792297,
+       "duration": 288
+      },
+      {
+       "success": true,
+       "timestamp": 1798310852301,
+       "duration": 591
+      }
+     ],
+     "calculated_metrics": {
+      "success_ratio": 1,
+      "p99": 1705,
+      "p50": 468,
+      "p95": 1033
+     },
+     "last_run": {
+      "timestamp": "2026-12-26T18:47:32.301Z",
+      "metrics": {
+       "duration": 591,
+       "total_search_duration_ms": 5,
+       "total_indexing_duration_ms": null,
+       "total_alerts_detected": null,
+       "total_alerts_created": null,
+       "gap_duration_s": null,
+       "gap_range": null,
+       "gap_reason": null
+      }
+     }
+    }
+   },
+   "snooze_schedule": [
+    {
+     "duration": 240000,
+     "rRule": {
+      "dtstart": "2026-12-26T18:33:00.000Z",
+      "tzid": "UTC"
+     },
+     "id": "5304e23d-1812-4d20-8859-acc163e97be6"
+    }
+   ],
+   "active_snoozes": [],
+   "is_snoozed_until": null,
+   "last_run": {
+    "outcome": "succeeded",
+    "outcome_order": 0,
+    "warning": null,
+    "outcome_msg": null,
+    "alerts_count": {
+     "new": 0,
+     "ignored": 0,
+     "recovered": 0,
+     "active": 0
+    }
+   },
+   "next_run": "2026-12-26T18:48:32.295Z",
+   "revision": 0,
+   "running": false
+  }
+ },
+ {
+  "at": "2026-12-26T18:48:00.162+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/rule/notes-96-ua2-classic",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-ua2-classic",
+   "enabled": true,
+   "name": "notes-96 ua2 classic esql latency",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row",
+    "excludeHitsFromPreviousRun": true,
+    "aggType": "count"
+   },
+   "scheduled_task_id": "notes-96-ua2-classic",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T18:10:29.303Z",
+   "updated_at": "2026-12-26T18:25:09.971Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "ok",
+    "last_execution_date": "2026-12-26T18:47:32.301Z",
+    "last_duration": 591
+   },
+   "last_run": {
+    "outcome": "succeeded",
+    "outcome_order": 0,
+    "warning": null,
+    "outcome_msg": null,
+    "alerts_count": {
+     "new": 0,
+     "ignored": 0,
+     "recovered": 0,
+     "active": 0
+    }
+   },
+   "next_run": "2026-12-26T18:48:32.295Z",
+   "revision": 0,
+   "running": false
+  }
+ },
+ {
+  "at": "2026-12-26T18:48:00.238+00:00",
+  "method": "POST",
+  "path": "notes-96-ua2-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 312
+  }
+ },
+ {
+  "at": "2026-12-26T18:48:01.113+00:00",
+  "method": "POST",
+  "path": "kbn:/api/maintenance_window",
+  "status": 200,
+  "body": {
+   "title": "notes-96 zeta theta maintenance",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T18:54:00.000Z",
+     "duration": "8m"
+    }
+   },
+   "scope": {
+    "alerting": {
+     "enabled": true,
+     "query": {
+      "kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: (\"notes96-zeta\" or \"notes96-theta\")"
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: (\"notes96-zeta\" or \"notes96-theta\")"
+     }
+    }
+   }
+  },
+  "response": {
+   "id": "0a4a910e-4952-4fb5-bc10-8d29fed7052e",
+   "title": "notes-96 zeta theta maintenance",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T18:54:00.000Z",
+     "duration": "8m"
+    }
+   },
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T18:48:00.189Z",
+   "updated_at": "2026-12-26T18:48:00.189Z",
+   "status": "upcoming",
+   "scope": {
+    "alerting": {
+     "enabled": true,
+     "query": {
+      "kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: (\"notes96-zeta\" or \"notes96-theta\")"
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: (\"notes96-zeta\" or \"notes96-theta\")"
+     }
+    }
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T19:08:02.089+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "terms": {
+        "rule.id": [
+         "notes-96-ua2-main"
+        ]
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-26T18:48:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 15
+  }
+ },
+ {
+  "at": "2026-12-26T19:08:02.097+00:00",
+  "method": "POST",
+  "path": ".alert-actions/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "range": {
+     "@timestamp": {
+      "gte": "2026-12-26T18:48:00.000Z"
+     }
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 40
+  }
+ },
+ {
+  "at": "2026-12-26T19:08:02.117+00:00",
+  "method": "POST",
+  "path": "notes-96-ua2-notify/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "match_all": {}
+   }
+  },
+  "response": {
+   "hits": 147
+  }
+ },
+ {
+  "at": "2026-12-26T19:08:02.133+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "event.provider": "alerting"
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-26T18:48:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 57
+  }
+ },
+ {
+  "at": "2026-12-26T19:08:02.140+00:00",
+  "method": "POST",
+  "path": ".alerts-stack.alerts-default/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "match_all": {}
+   },
+   "sort": [
+    {
+     "kibana.alert.start": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 7
+  }
+ },
+ {
+  "at": "2026-12-26T19:08:02.207+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/action_policies?per_page=50",
+  "status": 200,
+  "body": null,
+  "response": {
+   "items": [
+    {
+     "id": "notes-96-ua2-crit",
+     "name": "notes-96 ua2 critical only",
+     "description": "notes-96 lab. Critical severity only.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ],
+      "expression": "severity: \"critical\""
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "on_status_change"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:10:32.881Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:10:32.881Z"
+    },
+    {
+     "id": "notes-96-ua2-rep1",
+     "name": "notes-96 ua2 every time",
+     "description": "notes-96 lab. Sends on every dispatcher cycle.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "every_time"
+     },
+     "snoozed_until": "2026-12-26T18:37:00.000Z",
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:10:30.843Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:33:15.952Z"
+    },
+    {
+     "id": "notes-96-ua2-pst3",
+     "name": "notes-96 ua2 per status interval 3m",
+     "description": "notes-96 lab. On status change, repeated every 3 minutes.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "per_status_interval",
+      "interval": "3m"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:10:31.845Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:10:31.845Z"
+    },
+    {
+     "id": "notes-96-ua2-int3",
+     "name": "notes-96 ua2 time interval 3m",
+     "description": "notes-96 lab. At most once every 3 minutes.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ]
+     },
+     "grouping": {
+      "mode": "per_field",
+      "fields": [
+       "data.service.name"
+      ]
+     },
+     "throttle": {
+      "strategy": "time_interval",
+      "interval": "3m"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:32:50.584Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:32:50.584Z"
+    }
+   ],
+   "total": 4,
+   "page": 1,
+   "per_page": 50
+  }
+ },
+ {
+  "at": "2026-12-26T19:08:02.228+00:00",
+  "method": "GET",
+  "path": "kbn:/api/maintenance_window/_find",
+  "status": 200,
+  "body": null,
+  "response": {
+   "page": 1,
+   "per_page": 10,
+   "total": 2,
+   "maintenanceWindows": [
+    {
+     "id": "0a4a910e-4952-4fb5-bc10-8d29fed7052e",
+     "title": "notes-96 zeta theta maintenance",
+     "enabled": true,
+     "schedule": {
+      "custom": {
+       "start": "2026-12-26T18:54:00.000Z",
+       "duration": "8m"
+      }
+     },
+     "created_by": "elastic",
+     "updated_by": "elastic",
+     "created_at": "2026-12-26T18:48:00.189Z",
+     "updated_at": "2026-12-26T18:48:00.189Z",
+     "status": "archived",
+     "scope": {
+      "alerting": {
+       "enabled": true,
+       "query": {
+        "kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: (\"notes96-zeta\" or \"notes96-theta\")"
+       }
+      },
+      "alerting_v2": {
+       "enabled": true,
+       "query": {
+        "kql": "data.service.name: (\"notes96-zeta\" or \"notes96-theta\")"
+       }
+      }
+     }
+    },
+    {
+     "id": "57c5ccfe-7ef0-45f8-9362-88e64e33f5e0",
+     "title": "notes-96 gamma maintenance",
+     "enabled": true,
+     "schedule": {
+      "custom": {
+       "start": "2026-12-26T18:27:00.000Z",
+       "duration": "4m"
+      }
+     },
+     "created_by": "elastic",
+     "updated_by": "elastic",
+     "created_at": "2026-12-26T18:24:49.955Z",
+     "updated_at": "2026-12-26T18:24:49.955Z",
+     "status": "archived",
+     "scope": {
+      "alerting": {
+       "enabled": true,
+       "query": {
+        "kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: \"notes96-gamma\""
+       }
+      },
+      "alerting_v2": {
+       "enabled": true,
+       "query": {
+        "kql": "data.service.name: \"notes96-gamma\""
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-26T19:08:02.390+00:00",
+  "method": "PUT",
+  "path": "notes-96-ua3-lat",
+  "status": 200,
+  "body": {
+   "mappings": {
+    "properties": {
+     "@timestamp": {
+      "type": "date"
+     },
+     "service.name": {
+      "type": "keyword"
+     },
+     "latency_ms": {
+      "type": "float"
+     }
+    }
+   }
+  },
+  "response": {
+   "acknowledged": true,
+   "shards_acknowledged": true,
+   "index": "notes-96-ua3-lat"
+  }
+ },
+ {
+  "at": "2026-12-26T19:08:02.411+00:00",
+  "method": "POST",
+  "path": "notes-96-ua3-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 396
+  }
+ },
+ {
+  "at": "2026-12-26T19:08:02.806+00:00",
+  "method": "POST",
+  "path": "kbn:/api/workflows/workflow",
+  "status": 200,
+  "body": {
+   "id": "workflow-notes96-ua3-notify",
+   "yaml": "name: notes-96 ua3 notify\ndescription: notes-96 lab. Records each action policy invocation.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-ua3-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        group_key: '{{ inputs.payload.groupKey }}'\n        payload_json: '{{ inputs.payload | json }}'\n"
+  },
+  "response": {
+   "id": "workflow-notes96-ua3-notify",
+   "owner_id": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0",
+   "access_control": {
+    "access_mode": "public",
+    "entries": []
+   },
+   "name": "notes-96 ua3 notify",
+   "description": "notes-96 lab. Records each action policy invocation.",
+   "enabled": true,
+   "tags": [
+    "notes-96"
+   ],
+   "managed": false,
+   "managedBy": null,
+   "definitionHash": null,
+   "originManagedWorkflowId": null,
+   "lifecycle": null,
+   "yaml": "name: notes-96 ua3 notify\ndescription: notes-96 lab. Records each action policy invocation.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-ua3-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        group_key: '{{ inputs.payload.groupKey }}'\n        payload_json: '{{ inputs.payload | json }}'\n",
+   "definition": {
+    "version": "1",
+    "name": "notes-96 ua3 notify",
+    "description": "notes-96 lab. Records each action policy invocation.",
+    "enabled": true,
+    "tags": [
+     "notes-96"
+    ],
+    "steps": [
+     {
+      "name": "record",
+      "type": "elasticsearch.index",
+      "with": {
+       "document": {
+        "executed_at": "{{ execution.startedAt }}",
+        "policy_id": "{{ inputs.payload.policyId }}",
+        "group_key": "{{ inputs.payload.groupKey }}",
+        "payload_json": "{{ inputs.payload | json }}"
+       },
+       "index": "notes-96-ua3-notify"
+      }
+     }
+    ],
+    "triggers": [
+     {
+      "type": "manual"
+     }
+    ]
+   },
+   "createdBy": "elastic",
+   "lastUpdatedBy": "elastic",
+   "valid": true,
+   "createdAt": "2026-12-26T19:08:00.389Z",
+   "lastUpdatedAt": "2026-12-26T19:08:00.389Z",
+   "version": 1
+  }
+ },
+ {
+  "at": "2026-12-26T19:08:04.811+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua3-main",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 ua3 latency",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-ua3"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua3-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   }
+  },
+  "response": {
+   "id": "notes-96-ua3-main",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 ua3 latency",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-ua3"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua3-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T19:08:00.788Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T19:08:00.788Z"
+  }
+ },
+ {
+  "at": "2026-12-26T19:08:06.806+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-ua3-rep1",
+  "status": 201,
+  "body": {
+   "name": "notes-96 ua3 every time",
+   "description": "notes-96 lab. Sends on every dispatcher cycle.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua3-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua3"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   }
+  },
+  "response": {
+   "id": "notes-96-ua3-rep1",
+   "name": "notes-96 ua3 every time",
+   "description": "notes-96 lab. Sends on every dispatcher cycle.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua3-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua3"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T19:08:02.779Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T19:08:02.779Z"
+  }
+ },
+ {
+  "at": "2026-12-26T19:15:24.916+00:00",
+  "method": "POST",
+  "path": "kbn:/internal/alerting/v2/series/MTo6cnVsZTo6ZGVmYXVsdDo6bm90ZXMtOTYtdWEzLW1haW46OmUyOTFkYTM1ZjhmN2ZjMmNlYjkxNWI4OTYyNDIxM2Q3MmIyNDQ3ZWIzYzMzMmFlMmMwYzVlNjQ5NDNlZDYxZTY/_snooze",
+  "status": 204,
+  "body": {
+   "snoozed_until": "2026-12-26T20:15:23.000Z"
+  },
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T19:32:58.058+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "terms": {
+        "rule.id": [
+         "notes-96-ua3-main"
+        ]
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-26T19:09:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 28
+  }
+ },
+ {
+  "at": "2026-12-26T19:32:58.064+00:00",
+  "method": "POST",
+  "path": ".alert-actions/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "range": {
+     "@timestamp": {
+      "gte": "2026-12-26T19:09:00.000Z"
+     }
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 44
+  }
+ },
+ {
+  "at": "2026-12-26T19:32:58.073+00:00",
+  "method": "POST",
+  "path": "notes-96-ua3-notify/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "match_all": {}
+   }
+  },
+  "response": {
+   "hits": 15
+  }
+ },
+ {
+  "at": "2026-12-26T19:32:58.090+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "event.provider": "alerting"
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-26T19:09:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 48
+  }
+ },
+ {
+  "at": "2026-12-26T19:32:58.097+00:00",
+  "method": "POST",
+  "path": ".alerts-stack.alerts-default/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "match_all": {}
+   },
+   "sort": [
+    {
+     "kibana.alert.start": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 7
+  }
+ },
+ {
+  "at": "2026-12-26T19:32:58.115+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/action_policies?per_page=50",
+  "status": 200,
+  "body": null,
+  "response": {
+   "items": [
+    {
+     "id": "notes-96-ua2-crit",
+     "name": "notes-96 ua2 critical only",
+     "description": "notes-96 lab. Critical severity only.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ],
+      "expression": "severity: \"critical\""
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "on_status_change"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:10:32.881Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:10:32.881Z"
+    },
+    {
+     "id": "notes-96-ua2-rep1",
+     "name": "notes-96 ua2 every time",
+     "description": "notes-96 lab. Sends on every dispatcher cycle.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "every_time"
+     },
+     "snoozed_until": "2026-12-26T18:37:00.000Z",
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:10:30.843Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:33:15.952Z"
+    },
+    {
+     "id": "notes-96-ua2-pst3",
+     "name": "notes-96 ua2 per status interval 3m",
+     "description": "notes-96 lab. On status change, repeated every 3 minutes.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "per_status_interval",
+      "interval": "3m"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:10:31.845Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:10:31.845Z"
+    },
+    {
+     "id": "notes-96-ua2-int3",
+     "name": "notes-96 ua2 time interval 3m",
+     "description": "notes-96 lab. At most once every 3 minutes.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ]
+     },
+     "grouping": {
+      "mode": "per_field",
+      "fields": [
+       "data.service.name"
+      ]
+     },
+     "throttle": {
+      "strategy": "time_interval",
+      "interval": "3m"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:32:50.584Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:32:50.584Z"
+    },
+    {
+     "id": "notes-96-ua3-rep1",
+     "name": "notes-96 ua3 every time",
+     "description": "notes-96 lab. Sends on every dispatcher cycle.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua3-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua3"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "every_time"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T19:08:02.779Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T19:08:02.779Z"
+    }
+   ],
+   "total": 5,
+   "page": 1,
+   "per_page": 50
+  }
+ },
+ {
+  "at": "2026-12-26T19:32:58.131+00:00",
+  "method": "GET",
+  "path": "kbn:/api/maintenance_window/_find",
+  "status": 200,
+  "body": null,
+  "response": {
+   "page": 1,
+   "per_page": 10,
+   "total": 2,
+   "maintenanceWindows": [
+    {
+     "id": "0a4a910e-4952-4fb5-bc10-8d29fed7052e",
+     "title": "notes-96 zeta theta maintenance",
+     "enabled": true,
+     "schedule": {
+      "custom": {
+       "start": "2026-12-26T18:54:00.000Z",
+       "duration": "8m"
+      }
+     },
+     "created_by": "elastic",
+     "updated_by": "elastic",
+     "created_at": "2026-12-26T18:48:00.189Z",
+     "updated_at": "2026-12-26T18:48:00.189Z",
+     "status": "archived",
+     "scope": {
+      "alerting": {
+       "enabled": true,
+       "query": {
+        "kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: (\"notes96-zeta\" or \"notes96-theta\")"
+       }
+      },
+      "alerting_v2": {
+       "enabled": true,
+       "query": {
+        "kql": "data.service.name: (\"notes96-zeta\" or \"notes96-theta\")"
+       }
+      }
+     }
+    },
+    {
+     "id": "57c5ccfe-7ef0-45f8-9362-88e64e33f5e0",
+     "title": "notes-96 gamma maintenance",
+     "enabled": true,
+     "schedule": {
+      "custom": {
+       "start": "2026-12-26T18:27:00.000Z",
+       "duration": "4m"
+      }
+     },
+     "created_by": "elastic",
+     "updated_by": "elastic",
+     "created_at": "2026-12-26T18:24:49.955Z",
+     "updated_at": "2026-12-26T18:24:49.955Z",
+     "status": "archived",
+     "scope": {
+      "alerting": {
+       "enabled": true,
+       "query": {
+        "kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: \"notes96-gamma\""
+       }
+      },
+      "alerting_v2": {
+       "enabled": true,
+       "query": {
+        "kql": "data.service.name: \"notes96-gamma\""
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-26T19:38:16.279+00:00",
+  "method": "POST",
+  "path": "kbn:/internal/alerting/v2/series/MTo6cnVsZTo6ZGVmYXVsdDo6bm90ZXMtOTYtdWEzLW1haW46OjJiNjc1YmY0MTI0OGM1YTA3ZDA2NWRmOGQ1NzZmY2FjNzM2ZmQ0OGFkYjM3MjljNmY3MGY5OTMzZGZlMmI4MTY/_snooze",
+  "status": 204,
+  "body": {},
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T19:38:46.327+00:00",
+  "method": "POST",
+  "path": "_query",
+  "status": 200,
+  "body": {
+   "query": "FROM .alert-actions\n| WHERE action_type IN (\"ack\", \"unack\", \"snooze\", \"unsnooze\")\n| STATS last_at = MAX(@timestamp),\n        acks = COUNT(*) WHERE action_type == \"ack\",\n        unacks = COUNT(*) WHERE action_type == \"unack\",\n        snooze_until = MAX(expiry) WHERE action_type == \"snooze\"\n  BY group_hash, rule_id\n| WHERE acks > unacks OR snooze_until > NOW()\n| LIMIT 50"
+  },
+  "response": {
+   "took": 28,
+   "is_partial": false,
+   "completion_time_in_millis": 1798313926265,
+   "documents_found": 5,
+   "values_loaded": 22,
+   "rows_emitted": 28,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 1413168,
+   "driver_nanos": 1471542,
+   "start_time_in_millis": 1798313926237,
+   "expiration_time_in_millis": 1798745926249,
+   "columns": [
+    {
+     "name": "last_at",
+     "type": "date"
+    },
+    {
+     "name": "acks",
+     "type": "long"
+    },
+    {
+     "name": "unacks",
+     "type": "long"
+    },
+    {
+     "name": "snooze_until",
+     "type": "date"
+    },
+    {
+     "name": "group_hash",
+     "type": "keyword"
+    },
+    {
+     "name": "rule_id",
+     "type": "keyword"
+    }
+   ],
+   "values": [
+    [
+     "2026-12-26T19:15:21.816Z",
+     0,
+     0,
+     "2026-12-26T20:15:23.000Z",
+     "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+     "notes-96-ua3-main"
+    ]
+   ]
+  }
+ },
+ {
+  "at": "2026-12-26T19:38:46.369+00:00",
+  "method": "POST",
+  "path": "_query",
+  "status": 200,
+  "body": {
+   "query": "FROM .alert-actions\n| WHERE action_type IN (\"ack\", \"unack\", \"snooze\", \"unsnooze\")\n| EVAL indef_at = CASE(action_type == \"snooze\" AND expiry IS NULL, @timestamp, NULL)\n| STATS acks = COUNT(*) WHERE action_type == \"ack\",\n        unacks = COUNT(*) WHERE action_type == \"unack\",\n        snooze_until = MAX(expiry) WHERE action_type == \"snooze\",\n        last_snooze = MAX(@timestamp) WHERE action_type == \"snooze\",\n        last_unsnooze = MAX(@timestamp) WHERE action_type == \"unsnooze\",\n        last_indef = MAX(indef_at)\n  BY group_hash, rule_id\n| EVAL snoozed = last_snooze > COALESCE(last_unsnooze, TO_DATETIME(\"1970-01-01T00:00:00Z\"))\n    AND (last_indef == last_snooze OR snooze_until > NOW())\n| WHERE acks > unacks OR snoozed\n| LIMIT 50"
+  },
+  "response": {
+   "took": 29,
+   "is_partial": false,
+   "completion_time_in_millis": 1798313926304,
+   "documents_found": 5,
+   "values_loaded": 22,
+   "rows_emitted": 44,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 789459,
+   "driver_nanos": 774209,
+   "start_time_in_millis": 1798313926275,
+   "expiration_time_in_millis": 1798745926249,
+   "columns": [
+    {
+     "name": "acks",
+     "type": "long"
+    },
+    {
+     "name": "unacks",
+     "type": "long"
+    },
+    {
+     "name": "snooze_until",
+     "type": "date"
+    },
+    {
+     "name": "last_snooze",
+     "type": "date"
+    },
+    {
+     "name": "last_unsnooze",
+     "type": "date"
+    },
+    {
+     "name": "last_indef",
+     "type": "date"
+    },
+    {
+     "name": "group_hash",
+     "type": "keyword"
+    },
+    {
+     "name": "rule_id",
+     "type": "keyword"
+    },
+    {
+     "name": "snoozed",
+     "type": "boolean"
+    }
+   ],
+   "values": [
+    [
+     0,
+     0,
+     null,
+     "2026-12-26T19:38:15.211Z",
+     null,
+     "2026-12-26T19:38:15.211Z",
+     "2b675bf41248c5a07d065df8d576fcac736fd48adb3729c6f70f9933dfe2b816",
+     "notes-96-ua3-main",
+     true
+    ],
+    [
+     0,
+     0,
+     "2026-12-26T20:15:23.000Z",
+     "2026-12-26T19:15:21.816Z",
+     null,
+     null,
+     "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+     "notes-96-ua3-main",
+     true
+    ]
+   ]
+  }
+ },
+ {
+  "at": "2026-12-26T19:42:04.328+00:00",
+  "method": "POST",
+  "path": "kbn:/internal/alerting/v2/series/MTo6cnVsZTo6ZGVmYXVsdDo6bm90ZXMtOTYtdWEzLW1haW46OjJiNjc1YmY0MTI0OGM1YTA3ZDA2NWRmOGQ1NzZmY2FjNzM2ZmQ0OGFkYjM3MjljNmY3MGY5OTMzZGZlMmI4MTY/_unsnooze",
+  "status": 204,
+  "body": {},
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T19:42:34.350+00:00",
+  "method": "POST",
+  "path": "_query",
+  "status": 200,
+  "body": {
+   "query": "FROM .alert-actions\n| WHERE action_type IN (\"ack\", \"unack\", \"snooze\", \"unsnooze\")\n| STATS last_at = MAX(@timestamp),\n        acks = COUNT(*) WHERE action_type == \"ack\",\n        unacks = COUNT(*) WHERE action_type == \"unack\",\n        snooze_until = MAX(expiry) WHERE action_type == \"snooze\"\n  BY group_hash, rule_id\n| WHERE acks > unacks OR snooze_until > NOW()\n| LIMIT 50"
+  },
+  "response": {
+   "took": 9,
+   "is_partial": false,
+   "completion_time_in_millis": 1798314154281,
+   "documents_found": 6,
+   "values_loaded": 26,
+   "rows_emitted": 30,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 1141042,
+   "driver_nanos": 1148042,
+   "start_time_in_millis": 1798314154272,
+   "expiration_time_in_millis": 1798746154096,
+   "columns": [
+    {
+     "name": "last_at",
+     "type": "date"
+    },
+    {
+     "name": "acks",
+     "type": "long"
+    },
+    {
+     "name": "unacks",
+     "type": "long"
+    },
+    {
+     "name": "snooze_until",
+     "type": "date"
+    },
+    {
+     "name": "group_hash",
+     "type": "keyword"
+    },
+    {
+     "name": "rule_id",
+     "type": "keyword"
+    }
+   ],
+   "values": [
+    [
+     "2026-12-26T19:15:21.816Z",
+     0,
+     0,
+     "2026-12-26T20:15:23.000Z",
+     "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+     "notes-96-ua3-main"
+    ]
+   ]
+  }
+ },
+ {
+  "at": "2026-12-26T19:42:34.370+00:00",
+  "method": "POST",
+  "path": "_query",
+  "status": 200,
+  "body": {
+   "query": "FROM .alert-actions\n| WHERE action_type IN (\"ack\", \"unack\", \"snooze\", \"unsnooze\")\n| EVAL indef_at = CASE(action_type == \"snooze\" AND expiry IS NULL, @timestamp, NULL)\n| STATS acks = COUNT(*) WHERE action_type == \"ack\",\n        unacks = COUNT(*) WHERE action_type == \"unack\",\n        snooze_until = MAX(expiry) WHERE action_type == \"snooze\",\n        last_snooze = MAX(@timestamp) WHERE action_type == \"snooze\",\n        last_unsnooze = MAX(@timestamp) WHERE action_type == \"unsnooze\",\n        last_indef = MAX(indef_at)\n  BY group_hash, rule_id\n| EVAL snoozed = last_snooze > COALESCE(last_unsnooze, TO_DATETIME(\"1970-01-01T00:00:00Z\"))\n    AND (last_indef == last_snooze OR snooze_until > NOW())\n| WHERE acks > unacks OR snoozed\n| LIMIT 50"
+  },
+  "response": {
+   "took": 10,
+   "is_partial": false,
+   "completion_time_in_millis": 1798314154300,
+   "documents_found": 6,
+   "values_loaded": 26,
+   "rows_emitted": 46,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 1269250,
+   "driver_nanos": 1223748,
+   "start_time_in_millis": 1798314154290,
+   "expiration_time_in_millis": 1798746154296,
+   "columns": [
+    {
+     "name": "acks",
+     "type": "long"
+    },
+    {
+     "name": "unacks",
+     "type": "long"
+    },
+    {
+     "name": "snooze_until",
+     "type": "date"
+    },
+    {
+     "name": "last_snooze",
+     "type": "date"
+    },
+    {
+     "name": "last_unsnooze",
+     "type": "date"
+    },
+    {
+     "name": "last_indef",
+     "type": "date"
+    },
+    {
+     "name": "group_hash",
+     "type": "keyword"
+    },
+    {
+     "name": "rule_id",
+     "type": "keyword"
+    },
+    {
+     "name": "snoozed",
+     "type": "boolean"
+    }
+   ],
+   "values": [
+    [
+     0,
+     0,
+     "2026-12-26T20:15:23.000Z",
+     "2026-12-26T19:15:21.816Z",
+     null,
+     null,
+     "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+     "notes-96-ua3-main",
+     true
+    ]
+   ]
+  }
+ },
+ {
+  "at": "2026-12-26T19:44:35.043+00:00",
+  "method": "POST",
+  "path": "kbn:/internal/alerting/v2/series/MTo6cnVsZTo6ZGVmYXVsdDo6bm90ZXMtOTYtdWEzLW1haW46OmUyOTFkYTM1ZjhmN2ZjMmNlYjkxNWI4OTYyNDIxM2Q3MmIyNDQ3ZWIzYzMzMmFlMmMwYzVlNjQ5NDNlZDYxZTY/_unsnooze",
+  "status": 204,
+  "body": {},
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T19:46:00.026+00:00",
+  "method": "POST",
+  "path": "_query",
+  "status": 200,
+  "body": {
+   "query": "FROM .alert-actions\n| WHERE action_type IN (\"ack\", \"unack\", \"snooze\", \"unsnooze\")\n| STATS last_at = MAX(@timestamp),\n        acks = COUNT(*) WHERE action_type == \"ack\",\n        unacks = COUNT(*) WHERE action_type == \"unack\",\n        snooze_until = MAX(expiry) WHERE action_type == \"snooze\"\n  BY group_hash, rule_id\n| WHERE acks > unacks OR snooze_until > NOW()\n| LIMIT 50"
+  },
+  "response": {
+   "took": 9,
+   "is_partial": false,
+   "completion_time_in_millis": 1798314359934,
+   "documents_found": 7,
+   "values_loaded": 30,
+   "rows_emitted": 32,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 1229625,
+   "driver_nanos": 1268207,
+   "start_time_in_millis": 1798314359925,
+   "expiration_time_in_millis": 1798746359890,
+   "columns": [
+    {
+     "name": "last_at",
+     "type": "date"
+    },
+    {
+     "name": "acks",
+     "type": "long"
+    },
+    {
+     "name": "unacks",
+     "type": "long"
+    },
+    {
+     "name": "snooze_until",
+     "type": "date"
+    },
+    {
+     "name": "group_hash",
+     "type": "keyword"
+    },
+    {
+     "name": "rule_id",
+     "type": "keyword"
+    }
+   ],
+   "values": [
+    [
+     "2026-12-26T19:44:33.944Z",
+     0,
+     0,
+     "2026-12-26T20:15:23.000Z",
+     "e291da35f8f7fc2ceb915b89624213d72b2447eb3c332ae2c0c5e64943ed61e6",
+     "notes-96-ua3-main"
+    ]
+   ]
+  }
+ },
+ {
+  "at": "2026-12-26T19:46:00.046+00:00",
+  "method": "POST",
+  "path": "_query",
+  "status": 200,
+  "body": {
+   "query": "FROM .alert-actions\n| WHERE action_type IN (\"ack\", \"unack\", \"snooze\", \"unsnooze\")\n| EVAL indef_at = CASE(action_type == \"snooze\" AND expiry IS NULL, @timestamp, NULL)\n| STATS acks = COUNT(*) WHERE action_type == \"ack\",\n        unacks = COUNT(*) WHERE action_type == \"unack\",\n        snooze_until = MAX(expiry) WHERE action_type == \"snooze\",\n        last_snooze = MAX(@timestamp) WHERE action_type == \"snooze\",\n        last_unsnooze = MAX(@timestamp) WHERE action_type == \"unsnooze\",\n        last_indef = MAX(indef_at)\n  BY group_hash, rule_id\n| EVAL snoozed = last_snooze > COALESCE(last_unsnooze, TO_DATETIME(\"1970-01-01T00:00:00Z\"))\n    AND (last_indef == last_snooze OR snooze_until > NOW())\n| WHERE acks > unacks OR snoozed\n| LIMIT 50"
+  },
+  "response": {
+   "took": 7,
+   "is_partial": false,
+   "completion_time_in_millis": 1798314359949,
+   "documents_found": 7,
+   "values_loaded": 30,
+   "rows_emitted": 48,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 1122167,
+   "driver_nanos": 1065166,
+   "start_time_in_millis": 1798314359942,
+   "expiration_time_in_millis": 1798746359890,
+   "columns": [
+    {
+     "name": "acks",
+     "type": "long"
+    },
+    {
+     "name": "unacks",
+     "type": "long"
+    },
+    {
+     "name": "snooze_until",
+     "type": "date"
+    },
+    {
+     "name": "last_snooze",
+     "type": "date"
+    },
+    {
+     "name": "last_unsnooze",
+     "type": "date"
+    },
+    {
+     "name": "last_indef",
+     "type": "date"
+    },
+    {
+     "name": "group_hash",
+     "type": "keyword"
+    },
+    {
+     "name": "rule_id",
+     "type": "keyword"
+    },
+    {
+     "name": "snoozed",
+     "type": "boolean"
+    }
+   ],
+   "values": []
+  }
+ },
+ {
+  "at": "2026-12-26T19:46:00.052+00:00",
+  "method": "POST",
+  "path": ".alert-actions/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-26T19:09:00.000Z"
+        }
+       }
+      },
+      {
+       "terms": {
+        "action_type": [
+         "snooze",
+         "unsnooze"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 4
+  }
+ },
+ {
+  "at": "2026-12-26T19:46:00.205+00:00",
+  "method": "PUT",
+  "path": "notes-96-ua4-lat",
+  "status": 200,
+  "body": {
+   "mappings": {
+    "properties": {
+     "@timestamp": {
+      "type": "date"
+     },
+     "service.name": {
+      "type": "keyword"
+     },
+     "latency_ms": {
+      "type": "float"
+     }
+    }
+   }
+  },
+  "response": {
+   "acknowledged": true,
+   "shards_acknowledged": true,
+   "index": "notes-96-ua4-lat"
+  }
+ },
+ {
+  "at": "2026-12-26T19:46:00.221+00:00",
+  "method": "POST",
+  "path": "notes-96-ua4-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 486
+  }
+ },
+ {
+  "at": "2026-12-26T19:46:00.430+00:00",
+  "method": "POST",
+  "path": "kbn:/api/workflows/workflow",
+  "status": 200,
+  "body": {
+   "id": "workflow-notes96-ua4-notify",
+   "yaml": "name: notes-96 ua4 notify\ndescription: notes-96 lab. Records each action policy invocation.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-ua4-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        group_key: '{{ inputs.payload.groupKey }}'\n        payload_json: '{{ inputs.payload | json }}'\n"
+  },
+  "response": {
+   "id": "workflow-notes96-ua4-notify",
+   "owner_id": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0",
+   "access_control": {
+    "access_mode": "public",
+    "entries": []
+   },
+   "name": "notes-96 ua4 notify",
+   "description": "notes-96 lab. Records each action policy invocation.",
+   "enabled": true,
+   "tags": [
+    "notes-96"
+   ],
+   "managed": false,
+   "managedBy": null,
+   "definitionHash": null,
+   "originManagedWorkflowId": null,
+   "lifecycle": null,
+   "yaml": "name: notes-96 ua4 notify\ndescription: notes-96 lab. Records each action policy invocation.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-ua4-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        group_key: '{{ inputs.payload.groupKey }}'\n        payload_json: '{{ inputs.payload | json }}'\n",
+   "definition": {
+    "version": "1",
+    "name": "notes-96 ua4 notify",
+    "description": "notes-96 lab. Records each action policy invocation.",
+    "enabled": true,
+    "tags": [
+     "notes-96"
+    ],
+    "steps": [
+     {
+      "name": "record",
+      "type": "elasticsearch.index",
+      "with": {
+       "document": {
+        "executed_at": "{{ execution.startedAt }}",
+        "policy_id": "{{ inputs.payload.policyId }}",
+        "group_key": "{{ inputs.payload.groupKey }}",
+        "payload_json": "{{ inputs.payload | json }}"
+       },
+       "index": "notes-96-ua4-notify"
+      }
+     }
+    ],
+    "triggers": [
+     {
+      "type": "manual"
+     }
+    ]
+   },
+   "createdBy": "elastic",
+   "lastUpdatedBy": "elastic",
+   "valid": true,
+   "createdAt": "2026-12-26T19:46:00.148Z",
+   "lastUpdatedAt": "2026-12-26T19:46:00.148Z",
+   "version": 1
+  }
+ },
+ {
+  "at": "2026-12-26T19:46:02.439+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua4-main",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 ua4 latency",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-ua4"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua4-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   }
+  },
+  "response": {
+   "id": "notes-96-ua4-main",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 ua4 latency",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-ua4"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua4-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T19:46:00.465Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T19:46:00.465Z"
+  }
+ },
+ {
+  "at": "2026-12-26T19:46:04.441+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-ua4-rep1",
+  "status": 201,
+  "body": {
+   "name": "notes-96 ua4 every time",
+   "description": "notes-96 lab. Sends on every dispatcher cycle.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua4-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua4"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   }
+  },
+  "response": {
+   "id": "notes-96-ua4-rep1",
+   "name": "notes-96 ua4 every time",
+   "description": "notes-96 lab. Sends on every dispatcher cycle.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua4-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua4"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T19:46:02.370Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T19:46:02.370Z"
+  }
+ },
+ {
+  "at": "2026-12-26T19:46:05.456+00:00",
+  "method": "POST",
+  "path": "kbn:/api/maintenance_window",
+  "status": 200,
+  "body": {
+   "title": "notes-96 ua4 recovery scope",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T19:52:00.000Z",
+     "duration": "14m"
+    }
+   },
+   "scope": {
+    "alerting": {
+     "enabled": true,
+     "query": {
+      "kql": "kibana.alert.rule.tags: \"notes-96\" and (kibana.alert.instance.id: \"notes96-mw1\" or kibana.alert.instance.id: \"notes96-mw2\")"
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-mw1\" or data.service.name: \"notes96-mw2\" or group_hash: \"f33f15518e3c173ea6fafe17983b66f9869bcb5fac7a556971003c1aa2c5169f\""
+     }
+    }
+   }
+  },
+  "response": {
+   "id": "2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+   "title": "notes-96 ua4 recovery scope",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T19:52:00.000Z",
+     "duration": "14m"
+    }
+   },
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T19:46:04.395Z",
+   "updated_at": "2026-12-26T19:46:04.395Z",
+   "status": "upcoming",
+   "scope": {
+    "alerting": {
+     "enabled": true,
+     "query": {
+      "kql": "kibana.alert.rule.tags: \"notes-96\" and (kibana.alert.instance.id: \"notes96-mw1\" or kibana.alert.instance.id: \"notes96-mw2\")"
+     }
+    },
+    "alerting_v2": {
+     "enabled": true,
+     "query": {
+      "kql": "data.service.name: \"notes96-mw1\" or data.service.name: \"notes96-mw2\" or group_hash: \"f33f15518e3c173ea6fafe17983b66f9869bcb5fac7a556971003c1aa2c5169f\""
+     }
+    }
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:00.118+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "terms": {
+        "rule.id": [
+         "notes-96-ua4-main"
+        ]
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-26T19:47:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 15
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:00.126+00:00",
+  "method": "POST",
+  "path": ".alert-actions/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "range": {
+     "@timestamp": {
+      "gte": "2026-12-26T19:47:00.000Z"
+     }
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 21
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:00.132+00:00",
+  "method": "POST",
+  "path": "notes-96-ua4-notify/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "match_all": {}
+   }
+  },
+  "response": {
+   "hits": 6
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:00.148+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "event.provider": "alerting"
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-26T19:47:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 46
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:00.153+00:00",
+  "method": "POST",
+  "path": ".alerts-stack.alerts-default/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "match_all": {}
+   },
+   "sort": [
+    {
+     "kibana.alert.start": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 7
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:00.166+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/action_policies?per_page=50",
+  "status": 200,
+  "body": null,
+  "response": {
+   "items": [
+    {
+     "id": "notes-96-ua2-crit",
+     "name": "notes-96 ua2 critical only",
+     "description": "notes-96 lab. Critical severity only.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ],
+      "expression": "severity: \"critical\""
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "on_status_change"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:10:32.881Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:10:32.881Z"
+    },
+    {
+     "id": "notes-96-ua2-rep1",
+     "name": "notes-96 ua2 every time",
+     "description": "notes-96 lab. Sends on every dispatcher cycle.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "every_time"
+     },
+     "snoozed_until": "2026-12-26T18:37:00.000Z",
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:10:30.843Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:33:15.952Z"
+    },
+    {
+     "id": "notes-96-ua2-pst3",
+     "name": "notes-96 ua2 per status interval 3m",
+     "description": "notes-96 lab. On status change, repeated every 3 minutes.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "per_status_interval",
+      "interval": "3m"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:10:31.845Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:10:31.845Z"
+    },
+    {
+     "id": "notes-96-ua2-int3",
+     "name": "notes-96 ua2 time interval 3m",
+     "description": "notes-96 lab. At most once every 3 minutes.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua2-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua2"
+      ]
+     },
+     "grouping": {
+      "mode": "per_field",
+      "fields": [
+       "data.service.name"
+      ]
+     },
+     "throttle": {
+      "strategy": "time_interval",
+      "interval": "3m"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T18:32:50.584Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T18:32:50.584Z"
+    },
+    {
+     "id": "notes-96-ua3-rep1",
+     "name": "notes-96 ua3 every time",
+     "description": "notes-96 lab. Sends on every dispatcher cycle.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua3-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua3"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "every_time"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T19:08:02.779Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T19:08:02.779Z"
+    },
+    {
+     "id": "notes-96-ua4-rep1",
+     "name": "notes-96 ua4 every time",
+     "description": "notes-96 lab. Sends on every dispatcher cycle.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua4-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-ua4"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "every_time"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-26T19:46:02.370Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-26T19:46:02.370Z"
+    }
+   ],
+   "total": 6,
+   "page": 1,
+   "per_page": 50
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:00.177+00:00",
+  "method": "GET",
+  "path": "kbn:/api/maintenance_window/_find",
+  "status": 200,
+  "body": null,
+  "response": {
+   "page": 1,
+   "per_page": 10,
+   "total": 3,
+   "maintenanceWindows": [
+    {
+     "id": "2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+     "title": "notes-96 ua4 recovery scope",
+     "enabled": true,
+     "schedule": {
+      "custom": {
+       "start": "2026-12-26T19:52:00.000Z",
+       "duration": "14m"
+      }
+     },
+     "created_by": "elastic",
+     "updated_by": "elastic",
+     "created_at": "2026-12-26T19:46:04.395Z",
+     "updated_at": "2026-12-26T19:46:04.395Z",
+     "status": "archived",
+     "scope": {
+      "alerting": {
+       "enabled": true,
+       "query": {
+        "kql": "kibana.alert.rule.tags: \"notes-96\" and (kibana.alert.instance.id: \"notes96-mw1\" or kibana.alert.instance.id: \"notes96-mw2\")"
+       }
+      },
+      "alerting_v2": {
+       "enabled": true,
+       "query": {
+        "kql": "data.service.name: \"notes96-mw1\" or data.service.name: \"notes96-mw2\" or group_hash: \"f33f15518e3c173ea6fafe17983b66f9869bcb5fac7a556971003c1aa2c5169f\""
+       }
+      }
+     }
+    },
+    {
+     "id": "0a4a910e-4952-4fb5-bc10-8d29fed7052e",
+     "title": "notes-96 zeta theta maintenance",
+     "enabled": true,
+     "schedule": {
+      "custom": {
+       "start": "2026-12-26T18:54:00.000Z",
+       "duration": "8m"
+      }
+     },
+     "created_by": "elastic",
+     "updated_by": "elastic",
+     "created_at": "2026-12-26T18:48:00.189Z",
+     "updated_at": "2026-12-26T18:48:00.189Z",
+     "status": "archived",
+     "scope": {
+      "alerting": {
+       "enabled": true,
+       "query": {
+        "kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: (\"notes96-zeta\" or \"notes96-theta\")"
+       }
+      },
+      "alerting_v2": {
+       "enabled": true,
+       "query": {
+        "kql": "data.service.name: (\"notes96-zeta\" or \"notes96-theta\")"
+       }
+      }
+     }
+    },
+    {
+     "id": "57c5ccfe-7ef0-45f8-9362-88e64e33f5e0",
+     "title": "notes-96 gamma maintenance",
+     "enabled": true,
+     "schedule": {
+      "custom": {
+       "start": "2026-12-26T18:27:00.000Z",
+       "duration": "4m"
+      }
+     },
+     "created_by": "elastic",
+     "updated_by": "elastic",
+     "created_at": "2026-12-26T18:24:49.955Z",
+     "updated_at": "2026-12-26T18:24:49.955Z",
+     "status": "archived",
+     "scope": {
+      "alerting": {
+       "enabled": true,
+       "query": {
+        "kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: \"notes96-gamma\""
+       }
+      },
+      "alerting_v2": {
+       "enabled": true,
+       "query": {
+        "kql": "data.service.name: \"notes96-gamma\""
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:02.882+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua2-main/_disable",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-ua2-main",
+   "version": 2,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 ua2 latency",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-ua2"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": false,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T18:10:25.301Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T20:10:00.751Z"
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:04.899+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua2-meta-nodata/_disable",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-ua2-meta-nodata",
+   "version": 2,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 ua2 no_data watch",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "5m"
+   },
+   "query": {
+    "base": "FROM .rule-events | WHERE rule.id == \"notes-96-ua2-main\" AND status == \"no_data\" | STATS no_data_events = COUNT(*) BY group_hash",
+    "breach": {
+     "segment": "WHERE no_data_events > 0"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "grouping": {
+    "fields": [
+     "group_hash"
+    ]
+   },
+   "enabled": false,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T18:10:26.363Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T20:10:02.791Z"
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:06.911+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua2-meta-long/_disable",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-ua2-meta-long",
+   "version": 2,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 ua2 long-open alert watch",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "10m"
+   },
+   "query": {
+    "base": "FROM .rule-events | WHERE rule.id == \"notes-96-ua2-main\" AND type == \"alert\" AND episode.status == \"active\" | STATS active_runs = COUNT(*), episodes = COUNT_DISTINCT(episode.id) BY group_hash",
+    "breach": {
+     "segment": "WHERE active_runs >= 8"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "grouping": {
+    "fields": [
+     "group_hash"
+    ]
+   },
+   "enabled": false,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T18:10:27.376Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T20:10:04.804Z"
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:08.942+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua3-main/_disable",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-ua3-main",
+   "version": 2,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 ua3 latency",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-ua3"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua3-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": false,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T19:08:00.788Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T20:10:06.810Z"
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:10.957+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua4-main/_disable",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-ua4-main",
+   "version": 2,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 ua4 latency",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-ua4"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua4-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": false,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T19:46:00.465Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T20:10:08.845Z"
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:11.978+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/notes-96-ua2-classic/_disable",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T20:10:12.064+00:00",
+  "method": "PUT",
+  "path": "notes-96-sc-lat",
+  "status": 200,
+  "body": {
+   "mappings": {
+    "properties": {
+     "@timestamp": {
+      "type": "date"
+     },
+     "service.name": {
+      "type": "keyword"
+     },
+     "latency_ms": {
+      "type": "float"
+     }
+    }
+   }
+  },
+  "response": {
+   "acknowledged": true,
+   "shards_acknowledged": true,
+   "index": "notes-96-sc-lat"
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:12.071+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:12.202+00:00",
+  "method": "POST",
+  "path": "kbn:/api/workflows/workflow",
+  "status": 200,
+  "body": {
+   "id": "workflow-notes96-sc-notify",
+   "yaml": "name: notes-96 sc notify\ndescription: notes-96 lab.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-sc-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        payload_json: '{{ inputs.payload | json }}'\n"
+  },
+  "response": {
+   "id": "workflow-notes96-sc-notify",
+   "owner_id": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0",
+   "access_control": {
+    "access_mode": "public",
+    "entries": []
+   },
+   "name": "notes-96 sc notify",
+   "description": "notes-96 lab.",
+   "enabled": true,
+   "tags": [
+    "notes-96"
+   ],
+   "managed": false,
+   "managedBy": null,
+   "definitionHash": null,
+   "originManagedWorkflowId": null,
+   "lifecycle": null,
+   "yaml": "name: notes-96 sc notify\ndescription: notes-96 lab.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-sc-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        payload_json: '{{ inputs.payload | json }}'\n",
+   "definition": {
+    "version": "1",
+    "name": "notes-96 sc notify",
+    "description": "notes-96 lab.",
+    "enabled": true,
+    "tags": [
+     "notes-96"
+    ],
+    "steps": [
+     {
+      "name": "record",
+      "type": "elasticsearch.index",
+      "with": {
+       "document": {
+        "executed_at": "{{ execution.startedAt }}",
+        "policy_id": "{{ inputs.payload.policyId }}",
+        "payload_json": "{{ inputs.payload | json }}"
+       },
+       "index": "notes-96-sc-notify"
+      }
+     }
+    ],
+    "triggers": [
+     {
+      "type": "manual"
+     }
+    ]
+   },
+   "createdBy": "elastic",
+   "lastUpdatedBy": "elastic",
+   "valid": true,
+   "createdAt": "2026-12-26T20:10:11.976Z",
+   "lastUpdatedAt": "2026-12-26T20:10:11.976Z",
+   "version": 1
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:13.996+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-sc-main",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 sc latency",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-sc"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-sc-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   }
+  },
+  "response": {
+   "id": "notes-96-sc-main",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 sc latency",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-sc"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-sc-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T20:10:12.178Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T20:10:12.178Z"
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:15.997+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-sc-rep1",
+  "status": 201,
+  "body": {
+   "name": "notes-96 sc every time",
+   "description": "notes-96 lab.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-sc-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-sc"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   }
+  },
+  "response": {
+   "id": "notes-96-sc-rep1",
+   "name": "notes-96 sc every time",
+   "description": "notes-96 lab.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-sc-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-sc"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T20:10:13.897Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T20:10:13.897Z"
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:16.007+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:26.033+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:36.056+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:46.072+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:10:56.093+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:11:06.115+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:11:16.133+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:11:26.153+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:11:36.175+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:11:46.196+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:11:56.220+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:12:06.247+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:12:16.271+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:12:26.293+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:12:36.313+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:12:46.343+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:12:56.362+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:13:06.378+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:13:16.391+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:13:26.413+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:13:36.436+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:13:46.466+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:13:56.489+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:14:06.518+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:14:16.542+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search",
+  "status": 200,
+  "body": {
+   "size": 1,
+   "sort": [
+    {
+     "@timestamp": "desc"
+    }
+   ],
+   "query": {
+    "term": {
+     "rule.id": "notes-96-sc-main"
+    }
+   },
+   "_source": [
+    "@timestamp"
+   ]
+  },
+  "response": {
+   "took": 3,
+   "timed_out": false,
+   "_shards": {
+    "total": 1,
+    "successful": 1,
+    "skipped": 0,
+    "failed": 0
+   },
+   "hits": {
+    "total": {
+     "value": 10,
+     "relation": "eq"
+    },
+    "max_score": null,
+    "hits": [
+     {
+      "_index": ".ds-.rule-events-2026.12.26-000001",
+      "_id": "jqL9s6IBF9D1rdNwXaY8",
+      "_score": null,
+      "_source": {
+       "@timestamp": "2026-12-26T20:14:15.868767731Z"
+      },
+      "sort": [
+       1798316055868
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T20:14:17.103+00:00",
+  "method": "POST",
+  "path": "kbn:/api/maintenance_window",
+  "status": 200,
+  "body": {
+   "title": "notes-96 sc 0 omit",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T20:15:45.000Z",
+     "duration": "2m"
+    }
+   }
+  },
+  "response": {
+   "id": "fe4517ce-8ed3-425d-83ef-2706b2175584",
+   "title": "notes-96 sc 0 omit",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T20:15:45.000Z",
+     "duration": "2m"
+    }
+   },
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T20:14:16.448Z",
+   "updated_at": "2026-12-26T20:14:16.448Z",
+   "status": "upcoming"
+  }
+ },
+ {
+  "at": "2026-12-26T20:14:17.116+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:14:27.147+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:14:37.174+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:14:47.194+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:14:57.223+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:15:07.237+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:15:17.259+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:15:27.279+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:15:37.309+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:15:47.330+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:15:57.357+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:16:07.378+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:16:17.407+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:16:27.434+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:16:37.467+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:16:47.482+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:16:57.509+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:17:07.532+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:17:17.557+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:17:27.578+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:17:37.600+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:17:47.627+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:17:57.659+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:18:07.678+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:18:17.704+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:18:27.730+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:18:37.754+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:18:47.774+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:18:57.796+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:19:07.823+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:19:17.846+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:19:27.865+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:19:37.887+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:19:47.903+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search",
+  "status": 200,
+  "body": {
+   "size": 1,
+   "sort": [
+    {
+     "@timestamp": "desc"
+    }
+   ],
+   "query": {
+    "term": {
+     "rule.id": "notes-96-sc-main"
+    }
+   },
+   "_source": [
+    "@timestamp"
+   ]
+  },
+  "response": {
+   "took": 1,
+   "timed_out": false,
+   "_shards": {
+    "total": 1,
+    "successful": 1,
+    "skipped": 0,
+    "failed": 0
+   },
+   "hits": {
+    "total": {
+     "value": 20,
+     "relation": "eq"
+    },
+    "max_score": null,
+    "hits": [
+     {
+      "_index": ".ds-.rule-events-2026.12.26-000001",
+      "_id": "laIBtKIBF9D1rdNw5ain",
+      "_score": null,
+      "_source": {
+       "@timestamp": "2026-12-26T20:19:12.935095998Z"
+      },
+      "sort": [
+       1798316352935
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T20:19:48.647+00:00",
+  "method": "POST",
+  "path": "kbn:/api/maintenance_window",
+  "status": 200,
+  "body": {
+   "title": "notes-96 sc 1 v2",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T20:20:42.000Z",
+     "duration": "2m"
+    }
+   },
+   "scope": {
+    "alerting_v2": {
+     "enabled": true
+    }
+   }
+  },
+  "response": {
+   "id": "00b1b32b-7748-4ac2-ae70-f55167e2b456",
+   "title": "notes-96 sc 1 v2",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T20:20:42.000Z",
+     "duration": "2m"
+    }
+   },
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T20:19:47.803Z",
+   "updated_at": "2026-12-26T20:19:47.803Z",
+   "status": "upcoming",
+   "scope": {
+    "alerting": {
+     "enabled": false,
+     "query": {
+      "kql": ""
+     }
+    },
+    "alerting_v2": {
+     "enabled": true
+    }
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T20:19:48.661+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:19:58.688+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:20:08.725+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:20:18.748+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:20:28.769+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:20:38.787+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:20:48.818+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:20:58.840+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:21:08.868+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:21:18.888+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:21:28.914+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:21:38.935+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:21:48.956+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:21:58.985+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:22:09.017+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:22:19.045+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:22:29.070+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:22:39.086+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:22:49.117+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:22:59.148+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:23:09.166+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:23:19.192+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:23:29.224+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:23:39.249+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:23:49.267+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:23:59.287+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:24:09.301+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:24:19.318+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:24:29.342+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:24:39.365+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:24:49.384+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search",
+  "status": 200,
+  "body": {
+   "size": 1,
+   "sort": [
+    {
+     "@timestamp": "desc"
+    }
+   ],
+   "query": {
+    "term": {
+     "rule.id": "notes-96-sc-main"
+    }
+   },
+   "_source": [
+    "@timestamp"
+   ]
+  },
+  "response": {
+   "took": 2,
+   "timed_out": false,
+   "_shards": {
+    "total": 1,
+    "successful": 1,
+    "skipped": 0,
+    "failed": 0
+   },
+   "hits": {
+    "total": {
+     "value": 30,
+     "relation": "eq"
+    },
+    "max_score": null,
+    "hits": [
+     {
+      "_index": ".ds-.rule-events-2026.12.26-000001",
+      "_id": "WKIGtKIBF9D1rdNwearv",
+      "_score": null,
+      "_source": {
+       "@timestamp": "2026-12-26T20:24:13.039076099Z"
+      },
+      "sort": [
+       1798316653039
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T20:24:50.086+00:00",
+  "method": "POST",
+  "path": "kbn:/api/maintenance_window",
+  "status": 200,
+  "body": {
+   "title": "notes-96 sc 2 omit",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T20:25:43.000Z",
+     "duration": "2m"
+    }
+   }
+  },
+  "response": {
+   "id": "aeef2e67-8753-47f0-bcc0-30f2cdf6291a",
+   "title": "notes-96 sc 2 omit",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T20:25:43.000Z",
+     "duration": "2m"
+    }
+   },
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T20:24:49.278Z",
+   "updated_at": "2026-12-26T20:24:49.278Z",
+   "status": "upcoming"
+  }
+ },
+ {
+  "at": "2026-12-26T20:24:50.093+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:25:00.115+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:25:10.134+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:25:20.150+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:25:30.171+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:25:40.186+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:25:50.199+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:26:00.221+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:26:10.240+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:26:20.255+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:26:30.276+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:26:40.296+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:26:50.319+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:27:00.350+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:27:10.369+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:27:20.392+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:27:30.414+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:27:40.440+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:27:50.460+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:28:00.492+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:28:10.510+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:28:20.537+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:28:30.553+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:28:40.575+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:28:50.600+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:29:00.629+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:29:10.641+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:29:20.669+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:29:30.693+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:29:40.716+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:29:50.744+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search",
+  "status": 200,
+  "body": {
+   "size": 1,
+   "sort": [
+    {
+     "@timestamp": "desc"
+    }
+   ],
+   "query": {
+    "term": {
+     "rule.id": "notes-96-sc-main"
+    }
+   },
+   "_source": [
+    "@timestamp"
+   ]
+  },
+  "response": {
+   "took": 2,
+   "timed_out": false,
+   "_shards": {
+    "total": 1,
+    "successful": 1,
+    "skipped": 0,
+    "failed": 0
+   },
+   "hits": {
+    "total": {
+     "value": 40,
+     "relation": "eq"
+    },
+    "max_score": null,
+    "hits": [
+     {
+      "_index": ".ds-.rule-events-2026.12.26-000001",
+      "_id": "ZaILtKIBF9D1rdNwDqwn",
+      "_score": null,
+      "_source": {
+       "@timestamp": "2026-12-26T20:29:13.127732284Z"
+      },
+      "sort": [
+       1798316953127
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T20:29:51.524+00:00",
+  "method": "POST",
+  "path": "kbn:/api/maintenance_window",
+  "status": 200,
+  "body": {
+   "title": "notes-96 sc 3 v2",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T20:30:43.000Z",
+     "duration": "2m"
+    }
+   },
+   "scope": {
+    "alerting_v2": {
+     "enabled": true
+    }
+   }
+  },
+  "response": {
+   "id": "2d4b6b08-7f20-4629-bceb-0eff656d68c2",
+   "title": "notes-96 sc 3 v2",
+   "enabled": true,
+   "schedule": {
+    "custom": {
+     "start": "2026-12-26T20:30:43.000Z",
+     "duration": "2m"
+    }
+   },
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T20:29:50.636Z",
+   "updated_at": "2026-12-26T20:29:50.636Z",
+   "status": "upcoming",
+   "scope": {
+    "alerting": {
+     "enabled": false,
+     "query": {
+      "kql": ""
+     }
+    },
+    "alerting_v2": {
+     "enabled": true
+    }
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T20:29:51.535+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:30:01.635+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:30:11.666+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:30:21.681+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:30:31.698+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:30:41.725+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:30:51.748+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:31:01.768+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:31:11.797+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:31:21.823+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:31:31.842+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:31:41.866+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:31:51.895+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:32:01.919+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:32:11.948+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:32:21.972+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:32:31.995+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:32:42.016+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:32:52.037+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:33:02.052+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:33:12.075+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:33:22.102+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:33:32.126+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:33:42.152+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:33:52.173+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:34:02.184+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:34:12.199+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:34:24.199+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:34:34.221+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 2
+  }
+ },
+ {
+  "at": "2026-12-26T20:34:44.234+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "rule.id": "notes-96-sc-main"
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-26T20:10:15.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 50
+  }
+ },
+ {
+  "at": "2026-12-26T20:34:44.244+00:00",
+  "method": "POST",
+  "path": ".alert-actions/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "range": {
+     "@timestamp": {
+      "gte": "2026-12-26T20:10:15.000Z"
+     }
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 92
+  }
+ },
+ {
+  "at": "2026-12-26T20:34:44.253+00:00",
+  "method": "POST",
+  "path": "notes-96-sc-notify/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "match_all": {}
+   }
+  },
+  "response": {
+   "hits": 42
+  }
+ }
+]

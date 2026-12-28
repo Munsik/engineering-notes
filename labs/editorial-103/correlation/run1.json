@@ -1,0 +1,760 @@
+{
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "?filter_path=version.number",
+      null,
+      null,
+      200,
+      {
+        "version": {
+          "number": "9.6.0"
+        }
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_cluster/settings",
+      {
+        "persistent": {
+          "xpack.security.audit.enabled": true
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "persistent": {
+          "xpack": {
+            "security": {
+              "audit": {
+                "enabled": "true"
+              }
+            }
+          }
+        },
+        "transient": {}
+      }
+    ],
+    [
+      "PUT",
+      "notes-correlation",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "@timestamp": {
+              "type": "date"
+            },
+            "stream": {
+              "type": "keyword"
+            },
+            "call_id": {
+              "type": "keyword"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "notes-correlation"
+      }
+    ],
+    [
+      "PUT",
+      "notes-correlation/_doc/0",
+      {
+        "@timestamp": "2026-12-01T00:00:00Z",
+        "stream": "a",
+        "call_id": "x"
+      },
+      null,
+      201,
+      {
+        "_index": "notes-correlation",
+        "_id": "0",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "notes-correlation/_doc/1",
+      {
+        "@timestamp": "2026-12-01T00:01:00Z",
+        "stream": "a",
+        "call_id": "y"
+      },
+      null,
+      201,
+      {
+        "_index": "notes-correlation",
+        "_id": "1",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "notes-correlation/_doc/2",
+      {
+        "@timestamp": "2026-12-01T00:02:00Z",
+        "stream": "a",
+        "call_id": "z"
+      },
+      null,
+      201,
+      {
+        "_index": "notes-correlation",
+        "_id": "2",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "notes-correlation/_doc/3",
+      {
+        "@timestamp": "2026-12-01T00:00:00Z",
+        "stream": "b",
+        "call_id": "x"
+      },
+      null,
+      201,
+      {
+        "_index": "notes-correlation",
+        "_id": "3",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "notes-correlation/_doc/4",
+      {
+        "@timestamp": "2026-12-01T00:01:00Z",
+        "stream": "b",
+        "call_id": "x"
+      },
+      null,
+      201,
+      {
+        "_index": "notes-correlation",
+        "_id": "4",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 4,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "notes-correlation/_doc/5",
+      {
+        "@timestamp": "2026-12-01T00:02:00Z",
+        "stream": "b",
+        "call_id": "z"
+      },
+      null,
+      201,
+      {
+        "_index": "notes-correlation",
+        "_id": "5",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 5,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "notes-correlation/_doc/6",
+      {
+        "@timestamp": "2026-12-01T00:03:00Z",
+        "stream": "b",
+        "call_id": "y"
+      },
+      null,
+      201,
+      {
+        "_index": "notes-correlation",
+        "_id": "6",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 6,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "notes-correlation/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "notes-correlation/_search",
+      {
+        "_source": false,
+        "query": {
+          "ids": {
+            "values": [
+              "0"
+            ]
+          }
+        }
+      },
+      "search-0",
+      200,
+      {
+        "took": 28,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "notes-correlation",
+              "_id": "0",
+              "_score": 1.0
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "notes-correlation/_search",
+      {
+        "_source": false,
+        "query": {
+          "ids": {
+            "values": [
+              "9"
+            ]
+          }
+        }
+      },
+      "search-9",
+      200,
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 0,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": []
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_security/role/audit-case-default",
+      {
+        "cluster": [],
+        "indices": []
+      },
+      "audit-case-default",
+      200,
+      {
+        "role": {
+          "created": true
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_cluster/settings",
+      {
+        "persistent": {
+          "xpack.security.audit.logfile.events.emit_security_config_change_actor": true
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "persistent": {
+          "xpack": {
+            "security": {
+              "audit": {
+                "logfile": {
+                  "events": {
+                    "emit_security_config_change_actor": "true"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "transient": {}
+      }
+    ],
+    [
+      "PUT",
+      "_security/role/audit-case-true",
+      {
+        "cluster": [],
+        "indices": []
+      },
+      "audit-case-true",
+      200,
+      {
+        "role": {
+          "created": true
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_cluster/settings",
+      {
+        "persistent": {
+          "xpack.security.audit.logfile.events.emit_security_config_change_actor": false
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "persistent": {
+          "xpack": {
+            "security": {
+              "audit": {
+                "logfile": {
+                  "events": {
+                    "emit_security_config_change_actor": "false"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "transient": {}
+      }
+    ],
+    [
+      "PUT",
+      "_security/role/audit-case-false",
+      {
+        "cluster": [],
+        "indices": []
+      },
+      "audit-case-false",
+      200,
+      {
+        "role": {
+          "created": true
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM notes-correlation | WHERE @timestamp >= \"2026-12-01T00:00:00Z\" AND @timestamp < \"2026-12-01T00:03:00Z\" | STATS n = COUNT(*) BY stream | SORT stream"
+      },
+      null,
+      200,
+      {
+        "took": 535,
+        "is_partial": false,
+        "completion_time_in_millis": 1797720911565,
+        "documents_found": 6,
+        "values_loaded": 6,
+        "rows_emitted": 22,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 17921165,
+        "driver_nanos": 23970915,
+        "start_time_in_millis": 1797720911030,
+        "expiration_time_in_millis": 1798152911541,
+        "columns": [
+          {
+            "name": "n",
+            "type": "long"
+          },
+          {
+            "name": "stream",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            3,
+            "a"
+          ],
+          [
+            3,
+            "b"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM notes-correlation | WHERE @timestamp >= \"2026-12-01T00:00:00Z\" AND @timestamp < \"2026-12-01T00:03:00Z\" | STATS a = COUNT(*) WHERE stream == \"a\", b = COUNT(*) WHERE stream == \"b\" BY call_id | SORT call_id"
+      },
+      null,
+      200,
+      {
+        "took": 25,
+        "is_partial": false,
+        "completion_time_in_millis": 1797720911643,
+        "documents_found": 6,
+        "values_loaded": 12,
+        "rows_emitted": 27,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 4306581,
+        "driver_nanos": 7055125,
+        "start_time_in_millis": 1797720911618,
+        "expiration_time_in_millis": 1798152911541,
+        "columns": [
+          {
+            "name": "a",
+            "type": "long"
+          },
+          {
+            "name": "b",
+            "type": "long"
+          },
+          {
+            "name": "call_id",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            1,
+            2,
+            "x"
+          ],
+          [
+            1,
+            0,
+            "y"
+          ],
+          [
+            1,
+            1,
+            "z"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM notes-correlation | WHERE @timestamp >= \"2026-12-01T00:00:00Z\" AND @timestamp < \"2026-12-01T00:04:00Z\" | STATS n = COUNT(*) BY stream | SORT stream"
+      },
+      null,
+      200,
+      {
+        "took": 33,
+        "is_partial": false,
+        "completion_time_in_millis": 1797720911719,
+        "documents_found": 7,
+        "values_loaded": 7,
+        "rows_emitted": 24,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 877376,
+        "driver_nanos": 839541,
+        "start_time_in_millis": 1797720911686,
+        "expiration_time_in_millis": 1798152911541,
+        "columns": [
+          {
+            "name": "n",
+            "type": "long"
+          },
+          {
+            "name": "stream",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            3,
+            "a"
+          ],
+          [
+            4,
+            "b"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM notes-correlation | WHERE @timestamp >= \"2026-12-01T00:00:00Z\" AND @timestamp < \"2026-12-01T00:04:00Z\" | STATS a = COUNT(*) WHERE stream == \"a\", b = COUNT(*) WHERE stream == \"b\" BY call_id | SORT call_id"
+      },
+      null,
+      200,
+      {
+        "took": 9,
+        "is_partial": false,
+        "completion_time_in_millis": 1797720911786,
+        "documents_found": 7,
+        "values_loaded": 14,
+        "rows_emitted": 29,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1044043,
+        "driver_nanos": 1189583,
+        "start_time_in_millis": 1797720911777,
+        "expiration_time_in_millis": 1798152911742,
+        "columns": [
+          {
+            "name": "a",
+            "type": "long"
+          },
+          {
+            "name": "b",
+            "type": "long"
+          },
+          {
+            "name": "call_id",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            1,
+            2,
+            "x"
+          ],
+          [
+            1,
+            1,
+            "y"
+          ],
+          [
+            1,
+            1,
+            "z"
+          ]
+        ]
+      }
+    ]
+  ],
+  "events": [
+    {
+      "opaque_id": "search-0",
+      "request.id": "oejcOv3IRUS1rU51KuPi2w",
+      "action": "indices:data/read/search",
+      "event.action": "access_granted",
+      "event.type": "transport",
+      "user.name": "elastic",
+      "indices": [
+        "notes-correlation"
+      ]
+    },
+    {
+      "opaque_id": "search-0",
+      "request.id": "oejcOv3IRUS1rU51KuPi2w",
+      "action": "indices:data/read/search[phase/query]",
+      "event.action": "access_granted",
+      "event.type": "transport",
+      "user.name": "elastic",
+      "indices": [
+        "notes-correlation"
+      ]
+    },
+    {
+      "opaque_id": "search-9",
+      "request.id": "q4md_SYdR5WDLXd5ARVo2Q",
+      "action": "indices:data/read/search",
+      "event.action": "access_granted",
+      "event.type": "transport",
+      "user.name": "elastic",
+      "indices": [
+        "notes-correlation"
+      ]
+    },
+    {
+      "opaque_id": "search-9",
+      "request.id": "q4md_SYdR5WDLXd5ARVo2Q",
+      "action": "indices:data/read/search[phase/query]",
+      "event.action": "access_granted",
+      "event.type": "transport",
+      "user.name": "elastic",
+      "indices": [
+        "notes-correlation"
+      ]
+    },
+    {
+      "opaque_id": "audit-case-default",
+      "request.id": "r_GdRteMSvmUA8Ips9a9OA",
+      "action": "cluster:admin/xpack/security/role/put",
+      "event.action": "access_granted",
+      "event.type": "transport",
+      "user.name": "elastic"
+    },
+    {
+      "request.id": "r_GdRteMSvmUA8Ips9a9OA",
+      "event.action": "put_role",
+      "event.type": "security_config_change",
+      "put": {
+        "role": {
+          "name": "audit-case-default",
+          "role_descriptor": {
+            "cluster": [],
+            "indices": [],
+            "applications": [],
+            "run_as": []
+          }
+        }
+      }
+    },
+    {
+      "opaque_id": "audit-case-true",
+      "request.id": "xcQAdujUSaCEik_kHodk_A",
+      "action": "cluster:admin/xpack/security/role/put",
+      "event.action": "access_granted",
+      "event.type": "transport",
+      "user.name": "elastic"
+    },
+    {
+      "request.id": "xcQAdujUSaCEik_kHodk_A",
+      "event.action": "put_role",
+      "event.type": "security_config_change",
+      "user.name": "elastic",
+      "put": {
+        "role": {
+          "name": "audit-case-true",
+          "role_descriptor": {
+            "cluster": [],
+            "indices": [],
+            "applications": [],
+            "run_as": []
+          }
+        }
+      }
+    },
+    {
+      "opaque_id": "audit-case-false",
+      "request.id": "BN_i3DUASK68bROuHCDLKQ",
+      "action": "cluster:admin/xpack/security/role/put",
+      "event.action": "access_granted",
+      "event.type": "transport",
+      "user.name": "elastic"
+    },
+    {
+      "request.id": "BN_i3DUASK68bROuHCDLKQ",
+      "event.action": "put_role",
+      "event.type": "security_config_change",
+      "put": {
+        "role": {
+          "name": "audit-case-false",
+          "role_descriptor": {
+            "cluster": [],
+            "indices": [],
+            "applications": [],
+            "run_as": []
+          }
+        }
+      }
+    }
+  ]
+}

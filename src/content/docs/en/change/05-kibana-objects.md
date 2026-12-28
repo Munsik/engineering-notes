@@ -1,219 +1,114 @@
 ---
 title: "Moving Kibana saved objects and rules between environments"
-description: "Check version compatibility and referenced IDs before import. Run each rule with its target credentials and connector to verify delivery."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+description: "Check destination IDs and copy counts after a Kibana import. For on-call alerts, match the rule execution and action result to a test notification received at the intended destination."
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 05. Kibana objects
   order: 5
 ---
 
-Things built in the UI pile up in Kibana: dashboards, data views, rules, connectors, spaces, roles. Most were made by someone in the UI, and the only original is inside production Kibana. You export a dashboard made in development to move it to production and the import fails. The owner leaves the company and their rules stop.
-This article covers where to manage each type of Kibana object, how to move it between environments, and which settings to pin in files. CI/CD for dashboards is covered separately in [06](../06-dashboards-as-code/).
+The dashboard opens in the production space, but a test order brings no notification to the on-call engineer. The deployment log says “import successful.” Will importing the file again update the existing object? Where can you check whether the rule read the data and sent a notification?
 
 :::note[Scope]
-- Kibana 9.5.x. The official documentation and Kibana API reference were rechecked in November 2026.
-- The Dashboards API and Visualizations API are tech preview in 9.4 and GA in 9.5.
-- Commands and export scripts are in [`labs/change/kibana-objects/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/kibana-objects).
-- Creating a data view, copying between spaces, and the export and import requests were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. The shell scripts were checked by calling the same APIs from the browser. At that time only syntax was checked. The 9.6.0 replay below runs the scripts directly.
-- Follow-up on Kibana 9.6.0 (local) covered Data View export and repeated imports.
+- On December 21, 2026, we tested [saved object](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects) imports in an [isolated](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/README.md) self-managed Elasticsearch and Kibana 9.6.0 Basic environment. Spaces organize objects within one deployment. The object we moved was a single data view.
+- On December 28, 2026, we checked the documentation against the archived results. [Managing dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code) with the [dashboard API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards) is generally available from Stack 9.5. This test uses the existing data views API and saved object export and import. Elastic recommends the v2 API for [complete data view definitions as code](https://www.elastic.co/docs/api/kibana/group/endpoint-data-views). Rule execution and external delivery are pre-cutover checks outside this test.
 :::
 
-## How to manage each object type
+[Key takeaway](#key-takeaway)
 
-| Object | How to keep it as code | Moving between environments | Notes |
-| --- | --- | --- | --- |
-| Dashboards | Dashboards API JSON (GA in 9.5), Terraform (tech preview) | Dashboards API `PUT` | [06](../06-dashboards-as-code/) |
-| Library visualizations | Visualizations API JSON (GA in 9.5) | Visualizations API `PUT` | No need to manage separately if kept by value inside the dashboard |
-| Data views | Data views API, Terraform | Create with a specified `id` | A custom data view ID can also be set in the UI |
-| Discover sessions, tags, maps and so on | Saved objects export (NDJSON) | Saved objects import | Mind the version rules |
-| Alerting rules | Alerting API, Terraform | Recreate through the API | An API key is attached to the rule |
-| Connectors | Connectors API, Terraform, preconfigured connectors in `kibana.yml` | API or settings file | Secrets are encrypted with the encryption key |
-| Detection rules, exceptions | Detection engine API (`rule_id`), the detection-rules repository, Terraform | Import by `rule_id` | Prebuilt rules are in [03](../03-managed-assets/#prebuilt-detection-rules) |
-| SLOs | SLO API, Terraform | Recreate through the API | |
-| Synthetic monitors | Synthetics projects (`push`), Terraform | `push` the project to each environment | |
-| ML anomaly detection jobs | Elasticsearch ML API, job export and import in Kibana | API | Together with their datafeeds |
-| Spaces | Spaces API, Terraform | API | |
-| Kibana roles | Elasticsearch role API (including Kibana privileges), Terraform | API | |
-| Fleet agent policies, integration policies, outputs | Fleet API, Terraform, Fleet preconfiguration in `kibana.yml` | API or settings file | |
+## Why a matching name can leave a broken reference
 
-Pick only one tool per object. If Terraform and an API script both manage the same rule, they overwrite each other's changes.
+A dashboard can open even when a rule cannot read its data. A data view specifies which indices to query. For example, a data view named `Web logs` can have the ID `logs-web-prod`. If a dashboard and a rule reference saved data views, check the **referenced ID** for each in the destination. An [inline ES|QL panel](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code) that names indices directly can work without the view. The [next article](../06-dashboards-as-code/) covers deploying dashboard definitions.
 
-## Saved objects NDJSON rules
-
-Objects without a dedicated as-code API move with saved objects export and import. There are rules to follow ([Import saved objects](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-import), [Export saved objects](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export)).
-
-- Import only works into the same version, a newer minor of the same major, or the next major. You cannot import into an older Kibana. If development runs a newer version than production, objects made in development cannot go into production.
-- The official documentation says to treat export output as opaque data. Editing it by hand can cause unknown errors or data loss.
-- Do not remove `coreMigrationVersion` and `typeMigrationVersion` from the export. If you strip these fields to shrink diffs when saving to Git, import can break in the next version.
-- How many objects you can export at once is limited by `savedObjects.maxImportExportSize`.
-
-There are three import options, and some combinations cannot be used together.
-
-| Option | Behavior | When to use it |
-| --- | --- | --- |
-| `overwrite=true` | Overwrites when the same ID exists | Bringing a Discover session edited in a development space into production. The ID is the same, so production dashboards keep their references |
-| `createNewCopies=true` | Generates new IDs and resets the origin | Giving each team a shared template dashboard to adapt for itself. When you need independent copies with no link to the original. Cannot be used with `overwrite` or `compatibilityMode` |
-| `compatibilityMode=true` | Adjustments for compatibility between versions | Only when something goes wrong, for example objects do not open after importing a file exported from an earlier minor |
-| No options | Conflict error when the same ID exists | When you want to check first whether the same objects already exist in the target. Look at the conflict list and handle each object with `_resolve_import_errors` |
-
-![The saved objects Import options. To keep IDs, choose Check for existing objects with overwrite. To get new IDs, choose Create new objects with random IDs.](../../../../assets/change/saved-objects-import-options.jpg)
-
-`POST /api/spaces/_copy_saved_objects`, which copies between spaces, defaults `createNewCopies` to `true` ([Copy saved objects between spaces](https://www.elastic.co/docs/api/kibana/operation/operation-post-spaces-copy-saved-objects)). Copying with the default creates new IDs and breaks any plan to manage objects by the same ID. To keep IDs, set `createNewCopies: false` and `overwrite: true` explicitly. This only holds between different Kibana instances, though. On a November 2026 lab (Kibana 9.5.5), copying to another space in the same Kibana with these options put the object in the target space under a new ID (`destinationId`), with the original ID kept as `originId`. Import behaved the same, and sending `PUT /api/dashboards/{id}` with the same ID to another space returned 409 conflict. If you split development, staging and production into spaces of one Kibana, track objects by `originId` or use different IDs per environment. Copying again with the same options does not add another object; it overwrites the first `destinationId`.
-
-```bash
-# Export specific types per space, including related objects
-curl -s -X POST "$KIBANA_URL/s/$SPACE/api/saved_objects/_export" \
-  -H "Authorization: ApiKey $KIBANA_API_KEY" -H 'kbn-xsrf: true' -H 'Content-Type: application/json' \
-  -d '{"type": ["search", "tag", "map"], "includeReferencesDeep": true, "excludeExportDetails": true}' \
-  > export.ndjson
-
-# Import while keeping IDs
-curl -s -X POST "$KIBANA_URL/s/$SPACE/api/saved_objects/_import?overwrite=true" \
-  -H "Authorization: ApiKey $KIBANA_API_KEY" -H 'kbn-xsrf: true' \
-  -F file=@export.ndjson
-```
-
-If `success` in the import response is `false` or there are `errors`, treat the deployment as failed. If a referenced object does not exist in the target environment, you get a `missing_references` error.
-
-## ID strategy
-
-Dashboards reference data views and library visualizations by ID. Generated IDs differ per environment, so a dashboard exported from one environment cannot find its references in another and shows empty panels ([Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code#dashboards-as-code-portability)).
-
-| Approach | What it means |
+| What moves | What to prepare and verify |
 | --- | --- |
-| Remove references | ES\|QL panels name the index directly in the query, so they have no data view reference. For panels where ES\|QL does not fit, keep them by value and use ad hoc data views |
-| Create with chosen IDs | Create dashboards and visualizations with `PUT /api/dashboards/{id}` and `PUT /api/visualizations/{id}`. For data views, include `id` in the Data views API `POST`, or set a custom data view ID in the UI |
-| Leave it to Terraform | The provider tracks which ID corresponds to what in each environment |
+| Saved objects | [Export](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export) individual `objects` or select by `type`. To follow references, change `includeReferencesDeep` from its default of `false` to `true`. |
+| Custom Elastic Security detection rules | A [rule export](https://www.elastic.co/docs/api/kibana/operation/operation-exportrules) carries only the ID of a referenced data view. [Share the view](https://www.elastic.co/docs/solutions/security/detect-and-alert/manage-detection-rules) across spaces in the same deployment or provision a matching ID in a separate deployment. You can also select the destination view in the rule after import. |
 
-Use readable names for IDs. A data view ID such as `logs-web-prod` or a dashboard ID such as `web-logs-overview` is recognizable at a glance in logs and diffs. Pick the target space by adding `/s/<space_id>` to the request URL. As shown above, one Kibana does not accept the same ID again in another space, so if you split environments into spaces, put the environment name in the ID.
+Both files use newline-delimited JSON (NDJSON), one object per line. Each has its own import API. Keep the saved object file intact, including `coreMigrationVersion` and `typeMigrationVersion`. [Supported destinations for saved objects](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-import) are the same version, a newer minor within the same major, or the next major. You cannot use the file to roll back to an older version.
 
-```console
-POST kbn:/api/data_views/data_view
-{
-  "data_view": {
-    "id": "logs-web-prod",
-    "name": "Web logs",
-    "title": "logs-nginx.access-*",
-    "timeFieldName": "@timestamp"
-  }
-}
-```
+## How Kibana chooses the overwrite target
 
-![The data view creation screen with advanced settings expanded. Put the same ID in Custom data view ID in every environment.](../../../../assets/change/data-view-custom-id.jpg)
+When [checking for existing objects](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects), Kibana looks in the destination for a matching ID first, then a shared `origin`. If neither matches and another space holds the ID, Kibana assigns a fresh ID and preserves the origin. Otherwise it uses the original ID. Open any links pasted into dashboard text because an ID change can break them.
+
+- [File import](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-import) defaults both `overwrite` and `createNewCopies` to `false`. Use `overwrite=true` to update an existing destination or `createNewCopies=true` for independent copies. The latter regenerates IDs and resets the origin. It cannot be combined with `overwrite` or `compatibilityMode`.
+- [Copying between spaces](https://www.elastic.co/docs/api/kibana/operation/operation-post-spaces-copy-saved-objects) requires the `copySavedObjectsToSpaces` privilege and defaults `createNewCopies` to `true`. The [update example](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/kibana-objects/kibana-objects.console) sets it to `false` and enables `overwrite`. Check the actual destination ID before reusing a source link.
+
+Pause deployment if the [import response](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-import) shows `success: false` or errors. For `missing_references`, identify the missing objects. After a successful data view import, find its entry in `successResults`. Use its `destinationId` if present, otherwise its `id`. Confirm that ID appears among the [data views in the destination](https://www.elastic.co/docs/api/kibana/operation/operation-getalldataviewsdefault). Omitting `/s/{space_id}` queries the default space.
+
+<span id="what-survives-a-second-import"></span>
+
+## Objects retained after a second import
+
+The [Hosted 9.5.5 record](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/README.md) from November 30 preserves only a summary of a new ID on a cross-space copy. A separate 9.6.0 shell test on December 18 imported `replay-events-*` twice in each of two fresh space pairs. Each of the four checks found one matching title. The records lack destination IDs, so the title cannot establish whether the first destination ID survived.
+
+The first imports took 932.08 and 929.18 ms across the two runs (absolute difference 2.90 ms). The second imports took 923.04 and 969.59 ms (46.55 ms). These are whole-script times. They cannot establish server processing time or which import option is faster.
+
+The pilot reported zero objects exported and one imported. A single record without a final newline can give `wc -l` a count of zero. Without the original pilot file we cannot confirm the cause. The [revised script](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/change/kibana-objects) counts JSON objects.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/replay/results/objects-pilot.json)
+
+<span id="does-importing-the-same-file-twice-preserve-the-id"></span>
+
+### Destination IDs after two imports of the same file
+
+Each of the [two trials](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/run.py) on December 21 started with a fresh deployment. We created `order-view` in the source space without any indices or documents matching `orders-*`. Within each deployment we assigned one option to each of two empty destination spaces. In both trials we imported [the first trial’s export](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/sample.ndjson) twice into each space and listed every destination ID after each import.
+
+All eight imports returned `successCount=1`. This counts **successes in that request**. The table shows how many data views remained in each destination after the first and second imports.
+
+| Import option | [Trial 1](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/run1.jsonl) object count | [Trial 2](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/run2.jsonl) object count |
+| --- | --- | --- |
+| `overwrite=true` | 1 view → 1 view | 1 view → 1 view |
+| `createNewCopies=true` | 1 view → 2 views | 1 view → 2 views |
+
+For both options the first destination ID differed from `order-view`, which was already in use in the source space. The second overwrite reused the **first destination ID**. Importing a second independent copy left the first view in place and added another with a different ID. The two views had the same title. Final counts for each option matched across trials. The [ID comparison](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/check.py) found each returned destination ID in the corresponding space’s list of views.
+
+If the goal was to update one object but two views have the same title, pause deployment and check which ID the rule references. Authentication was disabled and the network isolated in this test. We did not test whether a rule could read the orders or whether the on-call engineer received a test notification.
+
+[Key takeaway](#key-takeaway)
 
 ## Rules and API keys
 
-Kibana alerting rules and detection rules use an API key when they run. The key is created with the privileges of the user who created or last edited the rule, and attached to the rule. The detection rule API documentation calls this out as a warning. When you edit a rule with an API key, that key is attached to the rule. If the key is deleted or the user is deactivated, the rule stops, and editing with a key that has different privileges can change how the rule behaves ([Patch a detection rule](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)).
+A data view can exist even when the rule lacks access to the data. Identify the rule type before you investigate a permissions change.
 
-Two things happen often in the field.
+- When you use the Stack UI to create or edit a [Kibana Classic Alerting rule](https://www.elastic.co/docs/explore-analyze/alerts-cases/alerts/alerting-setup), its API key captures your privileges at that point. Check who last saved the rule and what they could read then.
+- Editing a [Universal Alerting rule](https://www.elastic.co/docs/explore-analyze/alerting/esql/manage/authorization) leaves its key in place. Check who created the rule, last enabled it or last rotated its key. The last editor may be a different person.
 
-- Rules created with an owner's account all stop after that person leaves or their account is deactivated. The error appears only in the rule's execution status, and since no alerts arrive, people assume nothing is wrong.
-- If someone edits a rule created by automation once in the production UI, the key changes to that person's. The next deployment switches it back to the automation key, and results differ in between because of the difference in privileges.
+For [Elastic Security detection rules](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule), distinguish the stable `rule_id` you can assign at creation from the generated `id`. When an [API-key-authenticated import](https://www.elastic.co/docs/api/kibana/operation/operation-importrules) creates or updates a rule, it assigns the caller’s key. Deleting that key or deactivating the user can stop the affected rule.
 
-![A rule after its API key was invalidated. The status changes to Error, and the failure in History records an authentication error. Without a connected notification, nobody knows until they open this screen.](../../../../assets/change/rule-execution-error.jpg)
+The detection rule import response includes skipped rules in `success_count`. This field differs from `successCount` in the saved object example above. Check `created`, `updated` and `skipped` separately in `rules_summary`. When [overwriting detection rules with a matching `rule_id`](https://www.elastic.co/docs/solutions/security/detect-and-alert/manage-detection-rules), Stack 9.5.0 through 9.5.5 updated every match. Since 9.5.6, an unchanged rule, including its enabled state, counts as a successful import but keeps its key and owner. In 9.6.0, use the rule’s API key update action under an account with the intended privileges, then inspect the execution history.
 
-The fix is the same as in [designing CI/CD accounts in 01](../01-change-map/#designing-cicd-accounts). Create and edit rules only with a dedicated account. If some rules already carry a person's key, save them again with the dedicated account to replace the key. Then add a separate alert that watches for rule execution failures. No alerts may mean the rule has stopped.
+If a rule failed authentication and no action ran, compare the failure time with the history of the associated key. Authentication failure alone cannot establish that the key was retired.
 
-## Encryption key
+## Connectors and encryption keys
 
-Kibana encrypts sensitive values such as connector passwords and tokens and rule API keys with `xpack.encryptedSavedObjects.encryptionKey` before storing them. If it is not set, Kibana generates a random key at startup, and some features cannot be used until you set the key explicitly ([Security settings](https://www.elastic.co/docs/reference/kibana/configuration-reference/security-settings)).
+A connector identifies the service that receives a notification. A [detection rule export](https://www.elastic.co/docs/api/kibana/operation/operation-importrules) includes actions and connectors but omits connector credentials. Supply missing credentials at the destination. Transfer value lists used by exceptions separately.
 
-Why this key matters for change management:
-
-- If several Kibana instances use the same Elasticsearch, every instance needs the same key. Otherwise one instance cannot read values encrypted by another.
-- If the key is lost when moving Kibana to a new server or reinstalling it, there is no way to recover the connector and rule secrets encrypted with it. Every connector has to be created again.
-- To change the key, put the new key in `encryptionKey` and keep the old key in `xpack.encryptedSavedObjects.keyRotation.decryptionOnlyKeys`. Kibana does not use the old key for encryption, only for reading existing objects.
-
-Keep the key in a secrets management tool, and when `kibana.yml` is in Git, make it reference an environment variable or the keystore instead of the value. On ECH, users do not set this.
-
-## What you can pin in kibana.yml
-
-You can also pin things in a file so they cannot be changed in the UI. This suits settings that must not change in production.
-
-| Setting | What it pins |
+| Destination check | Decision |
 | --- | --- |
-| `xpack.actions.preconfigured` | Connectors. Connectors defined in the file cannot be edited or deleted in the UI |
-| `xpack.fleet.packages` | Integrations to install, and their versions |
-| `xpack.fleet.agentPolicies` | Agent policies and the integration policies in them |
-| `xpack.encryptedSavedObjects.*` | The encryption key from the previous section |
+| [Privileges](https://www.elastic.co/docs/api/kibana/operation/operation-importrules) | Importing a detection rule with actions requires at least Read for Actions and Connectors. Adding or overwriting connectors requires All. |
+| [Self-managed Basic](https://www.elastic.co/subscriptions) and [Hosted Standard](https://www.elastic.co/subscriptions/cloud) | Both include Spaces and the Server Log and Index connectors. Neither includes the [webhook](https://www.elastic.co/docs/reference/kibana/connectors-kibana/webhook-action-type) listed under Connectors (Actions). Check the destination subscription. |
+| [Test destination](https://www.elastic.co/docs/reference/kibana/connectors-kibana/index-action-type) | If the goal is an index write, check the document written by the Index connector. If the goal is to notify the on-call engineer, also verify receipt at the intended destination. |
 
-```yaml
-# kibana.yml
-xpack.actions.preconfigured:
-  ops-webhook:
-    name: "Ops webhook"
-    actionTypeId: .webhook
-    config:
-      url: "https://hooks.example.internal/elastic"
-      method: post
-    secrets:
-      user: "${OPS_WEBHOOK_USER}"
-      password: "${OPS_WEBHOOK_PASSWORD}"
-```
+For file-managed connectors on self-managed Kibana, define the connector ID and type-specific settings under [`xpack.actions.preconfigured` in `kibana.yml`](https://www.elastic.co/docs/reference/kibana/configuration-reference/alerting-settings) and keep credentials in the Kibana keystore. [Preconfigured connectors](https://www.elastic.co/docs/reference/kibana/connectors-kibana/pre-configured-connectors) are managed separately from saved objects. Kibana skips a preconfigured connector if a stored connector already has its ID. Check IDs and destinations before deployment. ECH does not allow additional preconfigured connectors.
 
-A preconfigured connector has a fixed ID, so rules can reference the same connector ID regardless of environment. With only the URL differing per environment, you can move rule definitions between environments without changing them. The setting reference is in [Alerting and action settings](https://www.elastic.co/docs/reference/kibana/configuration-reference/alerting-settings) and [Fleet settings](https://www.elastic.co/docs/reference/kibana/configuration-reference/fleet-settings).
+On self-managed deployments, distinguish the [saved object encryption key](https://www.elastic.co/docs/deploy-manage/security/secure-saved-objects) from the API key used to run a rule. Match `xpack.encryptedSavedObjects.encryptionKey` and the old key list across [Kibana instances](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-load-balance-traffic) in the same deployment. During rotation, retain the previous key in `xpack.encryptedSavedObjects.keyRotation.decryptionOnlyKeys`. Re-encrypt existing objects and check whether any still need that key before removing it. Keep key material out of Git.
 
-## Kibana upgrades and saved object migration
+## Tracing a missing on-call notification
 
-During an upgrade, Kibana converts saved objects to the new version's format. The conditions the official documentation requires ([Upgrade Kibana](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana)):
+1. Use the test order’s time and ID to find the corresponding rule execution. Check the destination space, data view and search window for that order. If [rule execution failed](https://www.elastic.co/docs/troubleshoot/kibana/alerts), start with `alerting` entries and authentication errors in the Kibana log.
+2. If an alert fired but no action ran, check for a maintenance window and review the [action conditions and frequency](https://www.elastic.co/docs/explore-analyze/alerts-cases/alerts/create-manage-rules). For a failed action, look for the connector ID and error in the `actions` log.
+3. If the action succeeded, match its connector ID and destination to the receipt for the same test notification. Without a matching receipt, keep the migration open and check the delivery path.
 
-- Always upgrade Kibana after Elasticsearch, to the same version.
-- Rolling upgrades are not supported. Stop every old-version instance, then start the new version. Upgrading while an old instance is still running can cause data loss or failures.
-- Every instance needs the same version, settings and plugins.
-- You need free disk of at least twice the size of the `.kibana` and `.kibana_task_manager` indices, enough heap, and green health.
-- To go back to the previous version after a failure, you need the `kibana` feature state from a snapshot taken before the upgrade.
+[Can view on the dashboard](https://www.elastic.co/docs/explore-analyze/dashboards/sharing) restricts editing and deletion by space users. They can still duplicate it, and the owner or a Kibana administrator can change the setting. It tells you nothing about the rule’s execution privileges.
 
-For large environments with more than 10 instances and more than 10,000 saved objects, the official documentation says you can shorten downtime by starting one instance first, letting the migration finish, and then starting the rest. Cleaning up unused saved objects before the upgrade reduces both migration time and the chance of failure.
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
 
-The rollback procedure is in [08](../08-major-upgrade/#rolling-back-kibana).
+**Keep the migration open until you can verify that the on-call engineer received the test notification.**
 
-## Production space privileges and change tracking
+A successful import cannot tell you whether the rule ran. Find the run that read the test order. Check the action result, connector ID and configured destination for that alert.
 
-- Keep the number of people with write access to dashboards, rules and data views in the production space to a minimum. Split it with feature privileges in Kibana roles.
-- Dashboards in 9.x have a setting that lets the owner block edits by other users (`write_restricted` in `access_control.access_mode`). Using it on dashboards managed by automation reduces accidental edits ([Export and share dashboards](https://www.elastic.co/docs/explore-analyze/dashboards/sharing#manage-dashboard-access)).
+An action can succeed without a confirmed receipt. Trace the delivery, correct any problem and use a fresh test order that meets the notification conditions. Match that alert to a receipt at the intended destination before signing off.
 
-![Permissions in a dashboard's Share screen. Changing the space users' permission to Can view means nobody except the owner can edit it.](../../../../assets/change/dashboard-access-mode.jpg)
-
-- The Saved Objects Management privilege lets someone manage objects from every other app as well. Give it only to administrators ([Saved objects](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects)).
-- Find changes made outside Git with the `saved_object_update` and `saved_object_delete` events in the Kibana audit log ([01](../01-change-map/#recording-who-changed-what)).
-
-## Managing Fleet as code
-
-Problems I heard again and again from organizations managing Fleet objects with Terraform:
-
-- If someone upgrades an integration in the UI first, it no longer matches the integration policy definition in code. Upgrade only by changing the version in code. The request shown on the integration policy screen in the UI (Preview API request) gives you the definition to move into code.
-- An agent policy with agents enrolled cannot be deleted. If the code replaces a policy (delete, then create), `apply` fails. Write the code to modify policies rather than replace them, and if a policy really has to change, move the agents to the new policy first.
-- If agents are left enrolled in a policy created in the UI as a trial, the same problem comes up when you later clean it up in code. Run trials in the test environment.
-
-## What survives a second import?
-
-In two fresh pairs of Kibana 9.6.0 spaces we exported a single Data View and imported the same NDJSON twice per pair. Initial imports took 932.08 / 929.18 ms. All four calls returned `successCount=1` and each destination still listed one `replay-events-*`. The count describes a request. If the destination count grows, inspect IDs and overwrite options.
-
-In the pilot, export reported zero and import reported one. A file without a trailing newline fools `wc -l`. The script now counts JSON objects. This test covers neither a dashboard dependency graph nor connector secrets.
-
-[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json)
-
-## Decision guide
-
-| Decision | Guide |
-| --- | --- |
-| Management tool | One per object. Never let two tools manage the same object |
-| Saved objects NDJSON | Treat it as opaque. Keep `coreMigrationVersion` and `typeMigrationVersion`. Import only into the same or a newer version |
-| Import options | `overwrite=true` to apply changes while keeping IDs, `createNewCopies=true` for independent copies |
-| IDs | Remove references (ES\|QL, by value) or create objects with chosen IDs. The same ID cannot be used in another space of the same Kibana |
-| Rule API keys | Create and edit rules with a dedicated account. Add an alert for rule execution failures |
-| Encryption key | The same value on every Kibana instance, kept in a secrets manager. On rotation, keep the old key in `decryptionOnlyKeys` |
-| Settings that must not change | Preconfigured connectors and Fleet preconfiguration in `kibana.yml` |
-| Kibana upgrades | After Elasticsearch, with every instance stopped. Take a snapshot with the `kibana` feature state first |
-
-## References
-
-- [Import saved objects](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-import)
-- [Export saved objects](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export)
-- [Copy saved objects between spaces](https://www.elastic.co/docs/api/kibana/operation/operation-post-spaces-copy-saved-objects)
-- [Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)
-- [Patch a detection rule](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)
-- [Kibana security settings](https://www.elastic.co/docs/reference/kibana/configuration-reference/security-settings)
-- [Alerting and action settings](https://www.elastic.co/docs/reference/kibana/configuration-reference/alerting-settings)
-- [Fleet settings](https://www.elastic.co/docs/reference/kibana/configuration-reference/fleet-settings)
-- [Upgrade Kibana](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana)
+</aside>

@@ -1,0 +1,419 @@
+{
+  "plugin_sha512": "42da7d07eff67f4e0d7c76baf5063d321a78274f6433b1dff6ce427aa666a5e8905d084aa8816e610c50a029fc5b8e44a6b68e49adfb445c0041b4f950608f76",
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "69d399dca63c",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "pmhAF9I5Ql-Wg2UQqlCg-Q",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "basic"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "lab-wf-heartbeat",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "workflow": {
+              "type": "keyword"
+            },
+            "@timestamp": {
+              "type": "date"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "lab-wf-heartbeat"
+      }
+    ],
+    [
+      "PUT",
+      "lab-wf-heartbeat/_doc/other",
+      {
+        "workflow": "other",
+        "@timestamp": "2026-01-01T00:01:00.000Z"
+      },
+      null,
+      201,
+      {
+        "_index": "lab-wf-heartbeat",
+        "_id": "other",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "lab-wf-heartbeat/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM lab-wf-heartbeat\n| WHERE workflow == \"lab-wf-heartbeat\"\n| STATS last_run = MAX(@timestamp), runs = COUNT(*)\n| WHERE runs == 0 OR last_run IS NULL OR last_run <= NOW() - 3 minutes"
+      },
+      null,
+      200,
+      {
+        "took": 435,
+        "is_partial": false,
+        "completion_time_in_millis": 1797878320948,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 6,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 7240541,
+        "driver_nanos": 7502833,
+        "start_time_in_millis": 1797878320513,
+        "expiration_time_in_millis": 1798310320780,
+        "columns": [
+          {
+            "name": "last_run",
+            "type": "date"
+          },
+          {
+            "name": "runs",
+            "type": "long"
+          }
+        ],
+        "values": [
+          [
+            null,
+            0
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM lab-wf-heartbeat\n| WHERE workflow == \"lab-wf-heartbeat\"\n| STATS last_run = MAX(@timestamp), runs = COUNT(*)\n| WHERE runs == 0 OR last_run IS NULL OR last_run <= TO_DATETIME(\"2026-01-01T00:03:00.000Z\") - 3 minutes"
+      },
+      null,
+      200,
+      {
+        "took": 24,
+        "is_partial": false,
+        "completion_time_in_millis": 1797878321044,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 6,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 521457,
+        "driver_nanos": 481000,
+        "start_time_in_millis": 1797878321020,
+        "expiration_time_in_millis": 1798310320982,
+        "columns": [
+          {
+            "name": "last_run",
+            "type": "date"
+          },
+          {
+            "name": "runs",
+            "type": "long"
+          }
+        ],
+        "values": [
+          [
+            null,
+            0
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "lab-wf-heartbeat/_doc/edge",
+      {
+        "workflow": "lab-wf-heartbeat",
+        "@timestamp": "2026-01-01T00:00:00.000Z"
+      },
+      null,
+      201,
+      {
+        "_index": "lab-wf-heartbeat",
+        "_id": "edge",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "lab-wf-heartbeat/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM lab-wf-heartbeat\n| WHERE workflow == \"lab-wf-heartbeat\"\n| STATS last_run = MAX(@timestamp), runs = COUNT(*)\n| WHERE runs == 0 OR last_run IS NULL OR last_run <= NOW() - 3 minutes"
+      },
+      null,
+      200,
+      {
+        "took": 19,
+        "is_partial": false,
+        "completion_time_in_millis": 1797878321310,
+        "documents_found": 1,
+        "values_loaded": 1,
+        "rows_emitted": 8,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 8119540,
+        "driver_nanos": 10984751,
+        "start_time_in_millis": 1797878321291,
+        "expiration_time_in_millis": 1798310321182,
+        "columns": [
+          {
+            "name": "last_run",
+            "type": "date"
+          },
+          {
+            "name": "runs",
+            "type": "long"
+          }
+        ],
+        "values": [
+          [
+            "2026-01-01T00:00:00.000Z",
+            1
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM lab-wf-heartbeat\n| WHERE workflow == \"lab-wf-heartbeat\"\n| STATS last_run = MAX(@timestamp), runs = COUNT(*)\n| WHERE runs == 0 OR last_run IS NULL OR last_run <= TO_DATETIME(\"2026-01-01T00:03:00.000Z\") - 3 minutes"
+      },
+      null,
+      200,
+      {
+        "took": 7,
+        "is_partial": false,
+        "completion_time_in_millis": 1797878321379,
+        "documents_found": 1,
+        "values_loaded": 1,
+        "rows_emitted": 8,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 585457,
+        "driver_nanos": 525418,
+        "start_time_in_millis": 1797878321372,
+        "expiration_time_in_millis": 1798310321182,
+        "columns": [
+          {
+            "name": "last_run",
+            "type": "date"
+          },
+          {
+            "name": "runs",
+            "type": "long"
+          }
+        ],
+        "values": [
+          [
+            "2026-01-01T00:00:00.000Z",
+            1
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "lab-wf-heartbeat/_doc/new",
+      {
+        "workflow": "lab-wf-heartbeat",
+        "@timestamp": "2026-01-01T00:00:00.001Z"
+      },
+      null,
+      201,
+      {
+        "_index": "lab-wf-heartbeat",
+        "_id": "new",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "lab-wf-heartbeat/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM lab-wf-heartbeat\n| WHERE workflow == \"lab-wf-heartbeat\"\n| STATS last_run = MAX(@timestamp), runs = COUNT(*)\n| WHERE runs == 0 OR last_run IS NULL OR last_run <= NOW() - 3 minutes"
+      },
+      null,
+      200,
+      {
+        "took": 10,
+        "is_partial": false,
+        "completion_time_in_millis": 1797878321581,
+        "documents_found": 2,
+        "values_loaded": 2,
+        "rows_emitted": 10,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 759667,
+        "driver_nanos": 697999,
+        "start_time_in_millis": 1797878321571,
+        "expiration_time_in_millis": 1798310321390,
+        "columns": [
+          {
+            "name": "last_run",
+            "type": "date"
+          },
+          {
+            "name": "runs",
+            "type": "long"
+          }
+        ],
+        "values": [
+          [
+            "2026-01-01T00:00:00.001Z",
+            2
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM lab-wf-heartbeat\n| WHERE workflow == \"lab-wf-heartbeat\"\n| STATS last_run = MAX(@timestamp), runs = COUNT(*)\n| WHERE runs == 0 OR last_run IS NULL OR last_run <= TO_DATETIME(\"2026-01-01T00:03:00.000Z\") - 3 minutes"
+      },
+      null,
+      200,
+      {
+        "took": 7,
+        "is_partial": false,
+        "completion_time_in_millis": 1797878321648,
+        "documents_found": 2,
+        "values_loaded": 2,
+        "rows_emitted": 8,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 781124,
+        "driver_nanos": 900291,
+        "start_time_in_millis": 1797878321641,
+        "expiration_time_in_millis": 1798310321590,
+        "columns": [
+          {
+            "name": "last_run",
+            "type": "date"
+          },
+          {
+            "name": "runs",
+            "type": "long"
+          }
+        ],
+        "values": []
+      }
+    ]
+  ]
+}

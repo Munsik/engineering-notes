@@ -1,0 +1,4 @@
+{"slug": "operations/04-disk-full.md", "lang": "ko", "hash": "3ee15de35952257384841377653a826e3592c0ed7e2a42bdcd6e1479fe70ac32", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}
+{"slug": "operations/04-disk-full.md", "lang": "en", "hash": "e35cf905db677d652e8cb3a600a236e9174c6a0fa97b352119a47e1e09fe34cf", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}
+{"slug": "operations/07-unstable-cluster.md", "lang": "ko", "hash": "cbc026c4af6a3b6af3a193addf7011ce92f705bdd6bc35f13b56cf25b9b44a19", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}
+{"slug": "operations/07-unstable-cluster.md", "lang": "en", "hash": "fd306c496cb32a0dbae04a0a5d96f7f3609bdf1e9d713dcf0d9e7755724ede5c", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "U", "stop": "stop"}

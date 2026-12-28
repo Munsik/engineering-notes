@@ -1,0 +1,29 @@
+[
+  "GET",
+  "/_nodes?filter_path=nodes.*.jvm.mem.heap_max_in_bytes,nodes.*.os.allocated_processors,nodes.*.settings.xpack",
+  200,
+  {
+    "nodes": {
+      "rH5_zF3qSESJmWouP1D-Dw": {
+        "settings": {
+          "xpack": {
+            "security": {
+              "enabled": "false"
+            },
+            "ml": {
+              "enabled": "false"
+            }
+          }
+        },
+        "os": {
+          "allocated_processors": 1
+        },
+        "jvm": {
+          "mem": {
+            "heap_max_in_bytes": 1073741824
+          }
+        }
+      }
+    }
+  }
+]

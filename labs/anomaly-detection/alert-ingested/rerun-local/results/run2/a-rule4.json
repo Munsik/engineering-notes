@@ -1,0 +1,51 @@
+{
+ "id": "notes-96-ad-rule4",
+ "enabled": true,
+ "name": "notes-96 ad ingested 4 (alert delay 2, 5m)",
+ "tags": [
+  "notes-96"
+ ],
+ "rule_type_id": "xpack.ml.anomaly_detection_alert",
+ "consumer": "alerts",
+ "schedule": {
+  "interval": "5m"
+ },
+ "actions": [],
+ "params": {
+  "jobSelection": {
+   "jobIds": [
+    "notes-96-ad-ingested"
+   ],
+   "groupIds": []
+  },
+  "severity": 25,
+  "resultType": "bucket",
+  "includeInterim": false,
+  "lookbackInterval": "6h",
+  "topNBuckets": 100,
+  "kqlQueryString": null
+ },
+ "mapped_params": {
+  "severity": ""
+ },
+ "scheduled_task_id": "notes-96-ad-rule4",
+ "created_by": "elastic",
+ "updated_by": "elastic",
+ "created_at": "2026-12-26T23:33:38.995Z",
+ "updated_at": "2026-12-26T23:33:38.995Z",
+ "api_key_owner": "elastic",
+ "api_key_created_by_user": false,
+ "throttle": null,
+ "mute_all": false,
+ "notify_when": null,
+ "muted_alert_ids": [],
+ "execution_status": {
+  "status": "pending",
+  "last_execution_date": "2026-12-26T23:33:38.995Z"
+ },
+ "revision": 0,
+ "running": false,
+ "alert_delay": {
+  "active": 2
+ }
+}

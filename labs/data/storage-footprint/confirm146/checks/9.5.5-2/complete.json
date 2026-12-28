@@ -1,0 +1,14 @@
+{
+  "end": "2026-12-27T10:03:45.571738+00:00",
+  "files": {
+    "start.json": "49c0dd6e31d07e33626b801410d28df7fac2f22dee8930da622bd707fa3d1344",
+    "trial/checks.jsonl.gz": "3e1557f84ac02a24f445ad0ae244c7d3bc3e567bbf6c06ff51578e0e093044d0",
+    "trial/node.jsonl.gz": "204187f8737a6a42f7dd93800f4fea112ccea151439a872fb46bfa153d6fc551",
+    "trial/environment.json": "31ed69b00fff2eb6ebe84e3b76af6acd4be9323f472e3677ec9e555eb078fac5",
+    "trial/removed.json": "b57d4fa429ce74a12ea9504a78706cecf2ae657f9c589266c4b26c952b9a725f",
+    "basic/checks.jsonl.gz": "5968a368e1a30d124fbeb51317916e7196c081619b279e166e665dc09deee88f",
+    "basic/node.jsonl.gz": "ae8c0d43354fb75587ae32ce326d61106adbe20f04369837aa649feb9ce619c7",
+    "basic/environment.json": "2b0150515388b0c25f061d831a3992c978adc9b45cc7cf2c7e3edabc20e1052b",
+    "basic/removed.json": "e106fbba0eddfeae50f227198b29b84037e7c57a391408e251517de9e9b93c28"
+  }
+}

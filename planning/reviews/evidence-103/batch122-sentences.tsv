@@ -1,0 +1,459 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+ml/anomaly-detection/06-operations.md	3	3	설명: 재개해도 과거 입력이 빠질 수 있다	start-datafeed API(+1ms 재개)	ok	-
+ml/anomaly-detection/06-operations.md	13	10	도입 사례(900ms, 두 건, datafeed 재실행)	가정 사례	n/a	시나리오
+ml/anomaly-detection/06-operations.md	15	12	요청 ID·응답 시간 확인 → 별도 job 재분석 또는 규칙 확인	절차 권고	n/a	-
+ml/anomaly-detection/06-operations.md	18	15	9.x 실시간 job·Kibana Classic Alerting 범위; 2026-12-25 문서·구독표 확인	커밋 2da427d 2026-12-25T08:39 KST; 구독 페이지	ok	날짜와 커밋 시각 일치
+ml/anomaly-detection/06-operations.md	18	15	이상 탐지 기반 경보 규칙 Platinum·Enterprise	subscriptions, subscriptions/cloud 각주	ok	-
+ml/anomaly-detection/06-operations.md	18	15	자체 구축 Platinum 기존 고객만 갱신·확장	subscriptions 각주 18	ok	-
+ml/anomaly-detection/06-operations.md	20	17	경보 문서가 Stack·Serverless ES/Obs/Security 대상	ml-configuring-alerts 배지	ok	-
+ml/anomaly-detection/06-operations.md	20	17	별도 단계 표시 없으면 GA	versioning-availability	ok	-
+ml/anomaly-detection/06-operations.md	20	17	Obs Complete, Security Analytics Essentials·Complete에서 ML	두 tiers 페이지	ok	-
+ml/anomaly-detection/06-operations.md	20	17	표만으로 규칙 화면·동작 확인 불가	한계 진술	n/a	-
+ml/anomaly-detection/06-operations.md	22	19	규칙 실행 사례 출처: ECH 9.6.0 실습, 로컬 9.6.0 재생	alert-ingested, labs/replay	ok	-
+ml/anomaly-detection/06-operations.md	29	26	job은 버킷 단위 분석, datafeed는 원본 조회해 전달	일반 개념(run-jobs)	ok	-
+ml/anomaly-detection/06-operations.md	29	26	마지막 두 요청: 최신 확정 버킷, 지정 구간 확정 버킷	get-buckets 파라미터(exclude_interim, desc, start, end, size)	ok	-
+ml/anomaly-detection/06-operations.md	38	35	목표: 2024-01-01 00:00~01:00 직전 5분마다 1건(UTC)	restart-and-tools plan/README	ok	-
+ml/anomaly-detection/06-operations.md	38	35	최신 12개 00:05~01:00, 범위 지정 00:00~00:55	run1/run2 재생	ok	-
+ml/anomaly-detection/06-operations.md	40-43	37-40	표 1·1·12 / 0·2·12	run1/run2 재생	ok	-
+ml/anomaly-detection/06-operations.md	45	42	자체 구축 9.6.0 Trial 2회 동일, 직접 입력, datafeed 수집 상태 미확인	run json license trial, _data 호출	ok	-
+ml/anomaly-detection/06-operations.md	47	44	합계 12건은 00:15 행 누락을 숨김	표 산술	ok	-
+ml/anomaly-detection/06-operations.md	47	44	size=12면 최대 12개	get-buckets size 정의	ok	-
+ml/anomaly-detection/06-operations.md	49	46	새 작업에서 2회 재현, size 12→8, count 12 유지, 최이른 행 00:20, 복원 시 0건	bucket-and-source responses.jsonl	ok	-
+ml/anomaly-detection/06-operations.md	49	46	직접 입력 API 지원 중단 예고	post-data Deprecated, 응답 Warning 299	ok	-
+ml/anomaly-detection/06-operations.md	51	48	job/datafeed state 확인; end 도달 시 정지 정상	job-stats, datafeed-stats, run-jobs	ok	-
+ml/anomaly-detection/06-operations.md	51	48	running_state.search_interval은 started일 때 최근 조회 범위	datafeed-stats	ok	-
+ml/anomaly-detection/06-operations.md	52	49	원본 건수와 확정 버킷 timestamp·event_count 대조	get-buckets	ok	-
+ml/anomaly-detection/06-operations.md	52	49	data_counts.latest_record_timestamp = 가장 최근 입력 시각	job-stats 필드 존재; identity-and-restart run에서 동작 확인	ok	필드 설명은 job-stats 페이지에 없음, 의미는 실습 응답과 일치
+ml/anomaly-detection/06-operations.md	52	49	summary_count_field_name이 원본 건수 필드	ml-configuring-aggregation	ok	-
+ml/anomaly-detection/06-operations.md	53	50	요청별 보관이 없으면 처리 여부 미확인	판단 기준	n/a	-
+ml/anomaly-detection/06-operations.md	54	51	query_delay·조회 주기 뒤 공백 또는 hard_limit이면 재분석 판단	put-datafeed, alerts(hard_limit: not all incoming data was processed)	ok	-
+ml/anomaly-detection/06-operations.md	55	52	규칙 결과 유형·필터·점수·임계값, 실행 성공·연속 일치, 커넥터·수신 확인	ml-configuring-alerts	ok	-
+ml/anomaly-detection/06-operations.md	57	54	A100+B900 평균 500, C 대체 100, 차 400	operations-check.py 2회	ok	산술
+ml/anomaly-detection/06-operations.md	59	56	B 첫 구간 끝 1ms 전 발생, 다음 구간 시작에 도착; 반개구간; AB/C, A/BC; Basic 9.6.0 2회; datafeed 미실행	arrival-and-delivery run1/run2	ok	-
+ml/anomaly-detection/06-operations.md	63-73	60-70	성공 기준 표(사건·알림 양·지연); 임시 결과는 사라질 수 있음	ml-configuring-alerts interim 문구	ok	-
+ml/anomaly-detection/06-operations.md	77	74	새 job datafeed start 포함·end 제외	start-datafeed	ok	-
+ml/anomaly-detection/06-operations.md	77	74	종료 시 datafeed 정지·job 닫힘	ml-ad-run-jobs	ok	-
+ml/anomaly-detection/06-operations.md	78	75	8/1~23일 직전 22일 학습	산술 8/1~8/22=22일	ok	-
+ml/anomaly-detection/06-operations.md	78	75	학습 완료 보장 없음	02장 참조	n/a	-
+ml/anomaly-detection/06-operations.md	84	81	예시 start 2026-08-01 end 2026-11-01 +09:00	예시	n/a	-
+ml/anomaly-detection/06-operations.md	87	84	과거 실행과 실시간 결과 차이: 늦은 데이터·interim	02장, alerts interim	ok	-
+ml/anomaly-detection/06-operations.md	91	88	SMV 드래그 주석, Anomaly Explorer 시간축 아래 표시	ml-getting-started	ok	-
+ml/anomaly-detection/06-operations.md	93	90	최초 점수순 확정 레코드 최대 20개	쿼리 size 20, sort initial_record_score	ok	-
+ml/anomaly-detection/06-operations.md	96	93	재정규화로 점수 변경	04장, ECH 요약 53.1→35.7	ok	-
+ml/anomaly-detection/06-operations.md	124	121	규칙 생성 화면 Test로 예상 경보 수	alerts Tip: Click Test. The preview shows how many alerts would have been triggered	ok	-
+ml/anomaly-detection/06-operations.md	125	122	최초 점수 75 이상 확정 버킷 집계; Record/Influencer면 같은 버킷 결과가 각각 집계	쿼리 구조	ok	-
+ml/anomaly-detection/06-operations.md	148	145	평가 기간 서울 8/23~11/1 직전, 첫·마지막 주 일부; 상한으로 쓰지 말 것	쿼리 range·week histogram	ok	2026-08-23은 일요일, 11-01은 일요일 — ISO 주(월요일 시작)로 첫·마지막 주 부분 포함 맞음
+ml/anomaly-detection/06-operations.md	154	151	low_count는 감소만 탐지, 급증 미표시	count functions(일반), 08 실습	ok	링크 없음(내부 참조)
+ml/anomaly-detection/06-operations.md	155-157	152-154	잡음 원인 구분 후 Severity·Alert delay 조정 등	운영 권고	n/a	-
+ml/anomaly-detection/06-operations.md	159	156	detector/bucket span 변경 시 복제 후 재분석	05장	n/a	-
+ml/anomaly-detection/06-operations.md	161	158	reset은 닫힌 job 모델 상태·결과 모두 삭제	reset-job	ok	-
+ml/anomaly-detection/06-operations.md	165	162	Stack Management → Rules에서 두 규칙	alerts	ok	-
+ml/anomaly-detection/06-operations.md	172	169	Result type Bucket/Record/Influencer	alerts	ok	-
+ml/anomaly-detection/06-operations.md	173	170	"Anomaly filter Stack 9.3+·Serverless, Record·Influencer, partition_field_value: ""404"""	alerts 배지·예시	ok	-
+ml/anomaly-detection/06-operations.md	174	171	Severity 기본 75	alerts	ok	-
+ml/anomaly-detection/06-operations.md	175	172	Check interval bucket span과 같게 시험	alerts 권장 + ECH rule4	ok	-
+ml/anomaly-detection/06-operations.md	176	173	Lookback 기본값 계산, 낮추면 누락	alerts	ok	-
+ml/anomaly-detection/06-operations.md	177	174	Number of latest buckets 의미	alerts	ok	-
+ml/anomaly-detection/06-operations.md	178	175	Alert delay 연속 N회; 한 실행 다수 버킷=1회	alerts + timing.json	ok	후단은 실습 근거
+ml/anomaly-detection/06-operations.md	179	176	Flapping Detection 반복 알림 감소	alerts	ok	-
+ml/anomaly-detection/06-operations.md	180	177	frequency<bucket span이면 interim 후 확정 대체	put-datafeed frequency, alerts interim	ok	-
+ml/anomaly-detection/06-operations.md	181	178	context.topInfluencers/topRecords/anomalyExplorerUrl	alerts action variables	ok	-
+ml/anomaly-detection/06-operations.md	183	180	캡션: lab-weblogs-advanced, Record, Severity 75, Anomaly filter, interim 토글, datafeed 미시작 경고	alert-rule.jpg 직접 확인	ok	job 선택란은 화면에 없고 경고 문구의 job 이름으로 확인됨. 캡처 버전·배포는 본문 미기록(커밋 66d5ad8 메시지: Kibana 9.5.5)
+ml/anomaly-detection/06-operations.md	185	182	datafeed not started 경고는 과거 분석 종료 후 예상	run-jobs(end 도달 시 정지)	ok	-
+ml/anomaly-detection/06-operations.md	191	188	9.6.0부터 event.ingested 조회 사용	release notes 9.6.0 #279347, alerts 9.6+	ok	-
+ml/anomaly-detection/06-operations.md	191	188	timestamp=버킷 시작, event.ingested=색인 시각; 지난 실행 이후 색인 결과 평가; 없으면 lookback	alerts	ok	-
+ml/anomaly-detection/06-operations.md	193	190	2026-12-14 ECH 9.6.0, UTC, 5분 버킷, 6h lookback, interim 제외, 1분·severity 50 두 규칙	ech-9.6.0.json _env	ok	-
+ml/anomaly-detection/06-operations.md	193	190	(개정) 한 차례 실습·수기 요약, 원본 로그 미보관	ech-9.6.0.json _env.note, alert-ingested 디렉터리 목록	ok	이번 회차 추가
+ml/anomaly-detection/06-operations.md	195	192	rule2 11:24:08 new 08:00(53.1), 11:25:08 recovered; 6h 범위 내	ech 요약 rule2·summary[0]	ok	-
+ml/anomaly-detection/06-operations.md	196	193	12:00 56.2, 12:05:30 기록, rule1 12:05:43(13초 뒤), 12:06:46 recovered	ech 요약	ok	-
+ml/anomaly-detection/06-operations.md	197	194	재정규화 53.1→35.7, event.ingested 불변; 새 경보 부재로 재평가 판단 불가	ech 요약 memo	ok	-
+ml/anomaly-detection/06-operations.md	198	195	rule1 실패 후 첫 성공 11:24:44에 08:00 경보	ech 요약 ml_saved_object, rule1	ok	-
+ml/anomaly-detection/06-operations.md	200	197	recovered는 경보 상태	Kibana 개념	ok	-
+ml/anomaly-detection/06-operations.md	202	199	rule3·rule4 severity 25·delay 2; 12:20 56.2, 12:25 35.7; 기록 12:25:30·12:30:30	ech 요약	ok	-
+ml/anomaly-detection/06-operations.md	206-207	203-204	1분: 12:25:55, 12:30:56, 중간 미기록, 새 경보 없음 / 5분: 12:25:42, 12:30:44, 12:30:44 경보, 12:35:43 recovered	ech 요약	ok	-
+ml/anomaly-detection/06-operations.md	209	206	1분 규칙 12:10:55 경보	ech 요약 rule3	ok	-
+ml/anomaly-detection/06-operations.md	211	208	동기화 전 No known job with id 실패	ech 요약 ml_saved_object	ok	-
+ml/anomaly-detection/06-operations.md	217	214	Datafeed is not started: job open인데 datafeed 미시작	alerts	ok	-
+ml/anomaly-detection/06-operations.md	218	215	soft_limit 60% 초과, hard_limit 한도 초과, categorization soft_limit부터 예시 미저장	alerts	ok	-
+ml/anomaly-detection/06-operations.md	219	216	Data delay: 기간 내 누락 문서 기준; 9.6.0부터 수 또는 비율	alerts, release notes #272076	ok	-
+ml/anomaly-detection/06-operations.md	220	217	Errors in job messages: 규칙 생성 이후 에러만	alerts	ok	-
+ml/anomaly-detection/06-operations.md	222	219	그룹·*는 이후 job도 포함; 닫힌 job은 not started 미해당	alerts(opened state 조건)	ok	-
+ml/anomaly-detection/06-operations.md	226-227	223-224	overall buckets 기본 구간·top_n 평균·긴 bucket_span 최댓값	get-overall-buckets	ok	-
+ml/anomaly-detection/06-operations.md	229	226	top_n=1 최댓값, job 수와 같으면 전체 평균, 90·10 평균 50	get-overall-buckets + 산술	ok	"EN은 ""전체 평균"" 문장 대신 개별 점수 확인 권고 — 의미 충돌 없음"
+ml/anomaly-detection/06-operations.md	230	227	top_n 1·2·3 비교 절차	절차(측정값 없음)	n/a	이전 회차에서 원본 없는 3·2·1 결과를 삭제한 상태 유지
+ml/anomaly-detection/06-operations.md	237	234	groups로 calendar·health rule·overall buckets	put-job groups, alerts group, overall buckets job_id group	ok	calendar group 지원은 링크 문서 밖(calendar API) — 이전 회차 판정
+ml/anomaly-detection/06-operations.md	245	242	query_delay 60~120초 무작위	put-datafeed	ok	-
+ml/anomaly-detection/06-operations.md	246	243	frequency 기본값·aggregation 나누어떨어짐	put-datafeed	ok	-
+ml/anomaly-detection/06-operations.md	247	244	delayed_data_check_config 실시간, check_window max(2h,8×)	put-datafeed	ok	-
+ml/anomaly-detection/06-operations.md	248	245	max_empty_searches	put-datafeed	ok	-
+ml/anomaly-detection/06-operations.md	249	246	chunking_config 권장	put-datafeed	ok	-
+ml/anomaly-detection/06-operations.md	250	247	runtime_mappings datafeed 내부 계산 field	put-datafeed	ok	-
+ml/anomaly-detection/06-operations.md	251	248	권한: 미리보기 호출자, 실행 마지막 생성·수정자, 보조 인증 헤더	preview, put-datafeed	ok	-
+ml/anomaly-detection/06-operations.md	253	250	지연 데이터 검사 동작·주석·신뢰 불가 조건·doc_count	ml-delayed-data-detection	ok	-
+ml/anomaly-detection/06-operations.md	257	254	메모리 한도 변경 예, 2gb 예시	update-job	ok	-
+ml/anomaly-detection/06-operations.md	259	256	10의 변경 기록만으로 최초 적용 구간 알 수 없음	10장 참조	n/a	-
+ml/anomaly-detection/06-operations.md	262-271	259-268	stop→close→update→preview→open→start	update-job 재개 원칙	ok	-
+ml/anomaly-detection/06-operations.md	276	273	hard_limit이면 일부 입력 미처리	alerts hard_limit 설명	ok	-
+ml/anomaly-detection/06-operations.md	278	275	failed 복구 절차, 강제 종료는 버퍼·스냅샷 생략	troubleshooting, close-job	ok	문서 3단계는 Kibana Job management에서 job 재시작
+ml/anomaly-detection/06-operations.md	279	276	반복 실패 시 노드 로그에서 job ID 예외	troubleshooting	ok	-
+ml/anomaly-detection/06-operations.md	281	278	start를 앞당겨도 마지막 레코드 +1ms부터	start-datafeed	ok	-
+ml/anomaly-detection/06-operations.md	283-289	280-286	00:20:00.000 기준 경계 표	start-datafeed + operations-check.py 2회	ok	-
+ml/anomaly-detection/06-operations.md	291	288	필터·검색 가능성 조건; 표는 계산 예	한계 진술	n/a	-
+ml/anomaly-detection/06-operations.md	293	290	Trial 9.6.0 2회, T 경계, 누적 1→2, 최신 T+1ms	identity-and-restart run1/run2 check.py	ok	-
+ml/anomaly-detection/06-operations.md	295	292	revert 기본값은 재입력 불가, delete_intervening_results true로 결과 삭제·재입력	revert-model-snapshot	ok	-
+ml/anomaly-detection/06-operations.md	305	302	by/count/over 이름 split 불가	ml-limitations	ok	-
+ml/anomaly-detection/06-operations.md	306	303	배열 쉼표 문자열, aggregatable만 정렬·중복 제거, 큰 배열 query로 거르기	ml-limitations	ok	-
+ml/anomaly-detection/06-operations.md	307	304	runtime 시간 field 성능 저하	ml-limitations	ok	-
+ml/anomaly-detection/06-operations.md	308	305	forecast 동시 3개	ml-limitations	ok	-
+ml/anomaly-detection/06-operations.md	308	305	(개정 전) 이력 부족·메모리 상태 불량 시 시작 실패	문서에서 찾지 못함	revise	닫힌 job 요청 시 오류(forecast API)로 교체
+ml/anomaly-detection/06-operations.md	308	305	over_field_name 미지원, lat_long·rare·freq_rare·time_of_day·time_of_week 불가	forecast API, ml-limitations	ok	-
+ml/anomaly-detection/06-operations.md	309	306	차트 미표시 함수, lat_long 지도, info_content·varp model plot	ml-limitations 표	ok	-
+ml/anomaly-detection/06-operations.md	310	307	frozen tier wizard 불가·API, rollup Kibana 불가	ml-limitations	ok	-
+ml/anomaly-detection/06-operations.md	311	308	ml_standard·사전 영어 기준	ml-limitations, put-job	ok	-
+ml/anomaly-detection/06-operations.md	312	309	multivariate_by_fields 내부용	put-job	ok	-
+ml/anomaly-detection/06-operations.md	320	317	주기성 있으면 3주 넘는 이력부터 시험	02장 참조(링크 외)	n/a	이 글의 링크 문서에서 직접 확인하지 않음 — 02장 판정 의존
+ml/anomaly-detection/06-operations.md	330	327	로컬 9.6.0 두 job, 24h 1,440건, high_mean 5m, 15분 900ms, 1분·6h·25점, 연속 1/2회	spike.json, timing.py, 03-rules.console	ok	-
+ml/anomaly-detection/06-operations.md	332	329	12:45/50/55 기준 도달, 최고 53.99, 기록 차 4ms·69ms, 세 결과 뒤 다음 실행	timing.json 재계산	ok	-
+ml/anomaly-detection/06-operations.md	334-337	331-334	성공 3회씩, 41.23s/47.26s, 지연2 없음	timing.json 재계산	ok	-
+ml/anomaly-detection/06-operations.md	339	336	표 시간 정의, 실행 성공≠일치, 실행별 읽은 버킷 목록 없음, 통지 미설정	timing.py(actions 없음), timing.json 필드	ok	-
+ml/anomaly-detection/06-operations.md	350-354	347-351	핵심 판단	위 기록들	ok	C26 범위, 수정 안 함
+ml/anomaly-detection/06-operations.md	360-366	357-363	결정 표 요약	본문 반복	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	13	10	2라인에서 생산 완료를 알리는 Track-out 로그가 끊겼습니다. 야간 당직자는 설비 인터페이스 재시작을 요청하기 전에 제조 실행 시스템(MES) 원장부터 엽니다. 같은 시간에 2라인의 생산 실적	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	15	12	:::note[기준]	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	16	13	- 승인 절차는 Elasticsearch와 Kibana 9.5~9.6을 기준으로 설계했습니다. 9.6.0에서 시험한 범위와 [기능별 상태]를 구분하세요. Workflows가 정식 버전이어도 여기서	decisions.tsv C06(batch100, 12-25); 기능별 상태 표; wait-for-approval preview	ok	9.5~9.6 설계, 9.6.0 시험 구분
+ml/anomaly-detection/09-manufacturing-aiops.md	17	14	- 2026년 11월에 공식 문서와 API를 대조하고, 12월 25일에 APM 탐지기와 워크플로의 제공 단계 및 실행 권한을 다시 확인했습니다. Kibana 제공 job과 alert 문서 구조는 [	git log 366143b 2026-11-25 최초 작성; batch100-review 12-25 재확인 기록	ok	리드 날짜: 11월 대조·12-25 재확인 기록과 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	18	15	- 가상의 생산망을 대상으로 만든 설계 예시입니다. index와 필드 이름, 임계값은 예시이며 실제 시험한 범위는 아래에 표시했습니다.	가상 설계 명시	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	19	16	- Workflow 전체 YAML은 저장소 [`labs/anomaly-detection/manufacturing/`]에 있습니다.	tree 89735c4 = HEAD	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	20	17	- Elastic Cloud Hosted(ECH) 9.6.0에서 A2 detector 네 개를 두 job으로 시험했습니다. 두 job의 결과를 축약한 승인 workflow에 총 여섯 번 전달했습니다	labs/field-validation README·mes.json·steps.json	ok	여섯 번 전달 = runs 6
+ml/anomaly-detection/09-manufacturing-aiops.md	22	19	이상 탐지 작업은 [자체 구축]과 [Elastic Cloud Hosted] 구독표의 Platinum과 Enterprise에 표시됩니다. 승인에 쓰는 [Elastic Workflows]는 두 배포 형	subscriptions(12-25 batch100-sources), troubleshooting	ok	AD 등급 열 판독은 기존 기록 재사용
+ml/anomaly-detection/09-manufacturing-aiops.md	23	20	:::	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	25	22	[핵심 판단]	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	29	26	- Track-out 건수가 줄면 어느 기록부터 대조할까요?	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	30	27	- 로그와 트레이스를 연결할 때 `trace.id`와 `transaction.id` 중 어느 값을 쓸까요?	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	31	28	- 1라인 정비를 전체 작업에 예외로 등록해도 될까요?	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	32	29	- 승인 단계가 완료되면 재시작 요청과 생산 재개는 각각 어디서 확인할까요?	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	34	31	[08장]에서 다룬 웹 로그는 탐지 결과를 읽는 연습에 쓰입니다. 여기서는 별도의 제조 예시로 조치 여부를 결정합니다.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	38	35	CPU 사용률이 90%를 넘을 때만 당직자를 부르면 다음 상황을 놓칠 수 있습니다.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	40	37	- 에러 로그 하나 없이 설비 인터페이스가 조용히 멈추는 경우	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	41	38	- 평소 40%로 운영하던 서버가 75%까지 올라왔지만 임계값에는 닿지 않는 경우	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	42	39	- 배포 직후 처음 보는 예외가 몇 건씩 나타나기 시작하는 경우	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	43	40	- DB 지연이 생산 트랜잭션 지연으로 번져 나가는 경우	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	45	42	Anomaly Explorer에서 조사할 시간대를 고르고 Discover에서 같은 설비의 수신 로그를 찾습니다. 애플리케이션 성능 모니터링(APM) 화면에서 해당 요청이 어느 서비스까지 도달했는지	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	47	44	아래 설계에서는 Elastic Workflows가 관련 기록을 모으고 AI가 요약합니다. 현장 책임자와 자동화 범위를 먼저 정하세요. 도식의 조치 API는 재시작 요청만 받습니다.	설계 안내	n/a	자동화 범위를 현장 책임자와 정하라는 안전 지침. 자동 정지 주장 없음
+ml/anomaly-detection/09-manufacturing-aiops.md	49	46	(도식) ---	mermaid 1: 데이터→job13→rule→workflow; calendar 점수 0	ok	calendar 점선 '기본 설정에서 해당 버킷 점수 0' = ml-ad-run-jobs·calendar events 기본값. 조치 API는 waitForApproval 뒤
+ml/anomaly-detection/09-manufacturing-aiops.md	84	81	| # | 상황 | 놓치기 쉬운 점 | 확인할 job | 당직자 판단 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	86	83	| 1 | 금요일 22시, 2라인 설비 I/F의 수신 스레드가 멈춤. 프로세스, CPU, 메모리 정상, ERROR 로그 없음. 다음 날 아침에야 Track-out 9시간 0건을 발견 | 오류 건수와	시나리오 표(가상)	n/a	9시간 0건 등은 가상 상황
+ml/anomaly-detection/09-manufacturing-aiops.md	87	84	| 2 | 배포 직후 특정 Lot의 Track-in 요청 하나가 DB 락 재시도를 반복. 15분 동안 같은 WARN 수천 건, APM에 처음 보는 `LockTimeoutException` | 로그량	시나리오 표(가상)	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	88	85	| 3 | 오전 10시 DB 스토리지 응답 저하. 10분 뒤 Track-in 평균 응답이 0.3초에서 2초로, DB 서버 iowait 상승 | 알림이 화면마다 따로 울려 원인 판단이 늦습니다. |	시나리오 표(가상)	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	89	86	| 4 | AP 서버 12대 중 1대의 메모리가 매일 2%씩 상승, 2주 뒤 OOM | 고정 임계값에 닿기 전까지 신호가 없습니다. | H1, H5 | 개별 추세와 동료 편차를 확인합니다. 완만한	시나리오 표(가상); 완만한 상승 학습 가능성	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	93	90	2라인처럼 수신이 끊겨도 CPU가 정상이라면 건수 급감부터 조사합니다. 정비로 한 라인만 멈출 때는 16번의 calendar 범위를 먼저 확인하세요.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	95	92	| # | 결정할 것 | 선택지 | 이 글의 선택 | 이유 | 다시 볼 조건 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	97	94	| 1 | 무엇부터 탐지할까 | 리소스 급증 / 에러 급증 / 건수 급감 | 건수 급감(`low_count`)부터 | Track-out이 끊겨도 오류 로그가 없을 수 있습니다. | 수집이 이미 별도	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	98	95	| 2 | 사용률을 어떻게 넘길까 | 원본 비율 / runtime field로 % 정수 / ingest pipeline | runtime field로 % 정수 | 원본 index를 건드리지 않고 바	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	99	96	| 3 | job을 어떤 단위로 나눌까 | 하나로 크게 / 영역별 / 역할별 | 영역과 서버 역할별로 나누고 group으로 묶음 | job마다 bucket span, datafeed, 메모리 한도를	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	100	97	| 4 | bucket span | 5m / 15m / 1h | 15m | 탐지 지연과 noise의 균형. Elastic APM 제공 job도 15m입니다. [02장] | 라인 정지를 5분 안에 알	apm_tx_metrics.json 15m	ok	Elastic APM 제공 job 15m
+ml/anomaly-detection/09-manufacturing-aiops.md	101	98	| 5 | 로그와 트레이스를 잇는 키 | 없음 / `trace.id` / `transaction.id` | 개별 이벤트 job(L1, A3)에만 `trace.id` | 여러 서비스에 걸친 요청을 추	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	102	99	| 6 | Alert의 result type | Bucket / Record / Influencer | Bucket | anomaly detection rule은 실행 한 번에 alert를 하나만	register_anomaly_detection_alert_type.ts 단일 report	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	103	100	| 7 | Workflow에 넘길 alert 범위 | 묶어서 / alert마다 | alert마다, 상태는 new | alert별로 분석 결과와 Case, 승인 여부를 대조합니다. [실행 단위와 크기	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	104	101	| 8 | AI를 어디까지 쓸까 | 안 씀 / 분류와 요약(`ai.prompt`) / agent 조사(`ai.agent`) / 자동 조치 | `ai.prompt`로 분류와 요약까지 | workflo	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	105	102	| 9 | AI가 실패하면 | workflow 실패 / 계속 진행 | 계속 진행하고 `needs_review`로 사람에게 | AI 장애 때문에 탐지 자체가 묻히면 안 됩니다. [4단계] | 없음 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	106	103	| 10 | 누구를 언제 부를까 | 항상 / AI 분류 기준 / 안 부름 | AI 분류가 `service_degradation`, `line_stop_risk`, `needs_review`일 때만	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	107	104	| 11 | 판단을 받는 방식 | `waitForInput` / `waitForApproval` | 판단은 `waitForInput`, 영향 큰 조치만 `waitForApproval` | 선택지가	waitForInput/waitForApproval 문서	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	108	105	| 12 | 승인 링크를 밖으로 보낼까 | Slack 링크 / Kibana 안에서만 | 판단 요청 알림은 Slack, 승인 응답은 Kibana 안에서만 | 외부 응답 링크는 로그인 없이 누를 수 있	human-in-the-loop warning	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	109	106	| 13 | 응답이 없으면 | 무한 대기 / timeout 후 실패 | 판단 4h, 승인 1h, 전체 8h | 대기 중인 실행이 쌓이지 않게 합니다. 실패는 별도 workflow로 알립니다. [응답	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	110	107	| 14 | 누구 권한으로 돌까 | 규칙 저장자 / 지정한 서비스 계정 | 이 예제는 운영용 사용자로 규칙을 저장 | 서비스 계정을 지정하지 않은 경보 실행에는 규칙을 마지막으로 저장한 사용자의 권	authorization 표	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	111	108	| 15 | 동시 실행 제한 | 없음 / per job / 전체 | 걸지 않음 | 사람 응답을 기다리는 workflow에 동시 실행 제한을 걸면, 대기 중인 실행이 어떻게 계산되는지에 따라 다음 a	settings 동시 실행	ok	대기 실행 계산 문구는 1293행 정정과 양립
+ml/anomaly-detection/09-manufacturing-aiops.md	112	109	| 16 | 계획 정지 등록 | 공통 calendar / 전용 calendar | 모든 대상이 멈출 때만 공통 등록 | 이벤트 설명에 라인 이름을 적어도 적용 범위는 좁아지지 않습니다. | 일부 라	ml-ad-run-jobs·calendar job API: calendar는 job/group 단위	ok	설명 텍스트는 범위를 바꾸지 않음(문서상 범위 필드 없음)
+ml/anomaly-detection/09-manufacturing-aiops.md	116	113	| 영역 | Job ID | 탐지 대상 | 시나리오 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	118	115	| Host | `mes-host-memory-pct` | 호스트별 메모리 지속 상승, 순간 피크 | 4 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	119	116	| Host | `mes-host-cpu-pct` | 호스트별 CPU 지속 상승, 순간 피크 | |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	120	117	| Host | `mes-host-iowait-pct` | 디스크 I/O 병목 | 3 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	121	118	| Host | `mes-host-disk-used-pct` | 마운트 포인트별 디스크 사용률 급증 | |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	122	119	| Host | `mes-host-peer-outlier` | 같은 역할 서버 중 혼자 다른 장비 | 4 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	123	120	| Host | `mes-host-telemetry-gap` | 수집 단절(Agent, 호스트, 네트워크) | 1 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	124	121	| Log | `mes-log-we-patterns` | W/E 로그 패턴 급증, 처음 보는 패턴 | 2 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	125	122	| Log | `mes-log-rate-by-level` | 서비스별, 레벨별 로그량 급증과 급감 | |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	126	123	| Log | `mes-log-heartbeat-drop` | 핵심 INFO 메시지 끊김 | 1 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	127	124	| APM | APM 기본 job(UI에서 생성) | 서비스 전체 Latency, Throughput, 실패율 | |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	128	125	| APM | `mes-apm-key-tx` | 핵심 트랜잭션 Latency, 실패율, 건수 급감 | 1, 3 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	129	126	| APM | `mes-apm-error-groups` | 에러 그룹 급증, 처음 보는 에러 | 2 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	130	127	| APM | `mes-apm-dependency-latency` | DB, 외부 I/F 호출 지연 | 3 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	132	129	모든 job은 영역별 group(`mes-host-metrics`, `mes-logs`, `mes-apm`)과 공통 group `mes-all`에 속합니다. calendar 연결, overall b	put-calendar-job group, overall buckets job_id group	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	134	131	어떤 신호에 어떤 function을 쓸지는 아래 기준으로 골랐습니다. function별 동작은 [07장]에 있습니다.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	136	133	(도식) flowchart TD	mermaid 2: function 선택	ok	low_count/high_count/rare/population 대응이 함수 문서와 일치. 'H1~H4 high_mean+max'는 H3가 high_mean만이라 단순화
+ml/anomaly-detection/09-manufacturing-aiops.md	149	146	JSON 본문에는 주석이 없어서 Kibana Dev Tools에 그대로 붙여 넣을 수 있습니다. 아래 값만 각자 환경에 맞게 바꾸세요.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	151	148	| 항목 | 이 글의 예시 값 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	153	150	| 호스트 metrics index | `metrics-system.memory-*`, `metrics-system.cpu-*`, `metrics-system.filesystem-*`(Elastic	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	154	151	| MES 로그 index | `logs-mes-*` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	155	152	| 로그 레벨 field / 값 | `log.level` / `W`, `E`, `I` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	156	153	| MES 모듈 구분 field | `event.dataset` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	157	154	| 서버 역할 구분 | `host.name` 접두어 `mesap` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	158	155	| 설비 ID field | `labels.eqp_id` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	159	156	| APM 환경 | `service.environment: production` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	160	157	| 핵심 트랜잭션 | `TrackIn`, `TrackOut`, `LotStart` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	161	158	| 핵심 INFO 메시지 | `TRACK_OUT COMPLETED`, `HEARTBEAT RECEIVED` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	167	164	CPU, 메모리, 디스크 사용률은 원본에 `0.8123`처럼 0에서 1 사이 비율로 저장됩니다. 이 예시에서는 결과와 알림을 정수 백분율로 표시하기 위해 datafeed의 runtime field로	ml-configuring-transform, rounding run	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	175	172	- 메모리는 page cache를 뺀 `system.memory.actual.used.pct`를 씁니다. Kibana Infrastructure UI의 Memory Usage(%)와 같은 기준입니다	host-metrics Memory Usage(%) excluding page cache	ok	field명 매핑은 문서 표에 명시 안 됨(의미 일치)
+ml/anomaly-detection/09-manufacturing-aiops.md	176	173	- System integration의 사용률 field는 `scaled_float`이고([field 정의]), Fleet의 기본 `scaling_factor`는 1000입니다([mappings.t	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	182	179	- **표시가 81에서 82로 바뀌어도 실제 사용률이 1%p 오른 것은 아닙니다.** [Elasticsearch 9.6.0에서 두 번 확인했습니다]. 같은 입력 `0.8144`와 `0.8145`를	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	183	180	- 0.8123과 0.8132는 차이가 0.09%p로 더 크지만 둘 다 81로 보였습니다. 작은 변화가 중요한 설비라면 원래 정밀도를 유지해 분석하고 화면에서만 반올림하세요. 이 시험으로 [결과 필	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	184	181	- metric function은 double로 바꿀 수 없는 값만 무시하므로, `long` runtime field도 그대로 분석됩니다([metric functions]).	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	188	185	influencer는 이상에 기여한 대상을 좁혀 보는 필드입니다([01장]). 이상에 기여한 influencer 값은 record 결과의 `influencers` 배열에 함께 저장됩니다([get r	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	190	187	APM agent에서 log correlation을 켠 뒤 로그에 `trace.id`와 `transaction.id`가 남는지 확인하세요.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	192	189	| 구분 | `trace.id` | `transaction.id` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	194	191	| 범위 | 요청 하나가 여러 서비스를 거치는 전체 흐름([Traces]) | 한 서비스 안의 최상위 작업 단위. 요청 처리, 배치, 백그라운드 작업([Transactions]) |	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	195	192	| 서비스 간 연결 | MES AP, DB 연동 서비스, 설비 I/F 서비스로 이어지는 로그와 에러를 값 하나로 묶습니다. | 서비스마다 값이 달라서 같은 요청이라도 서비스별로 나뉩니다. |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	196	193	| 한 서비스 안에서 | 요청 하나를 트랜잭션 하나로 처리하면 transaction.id와 1:1입니다. | 요청 하나를 트랜잭션 하나로 처리하면 trace.id와 1:1입니다. |	traces/transactions 정의	revise	'대부분 1:1' 일반화 → 조건부(요청 하나=트랜잭션 하나)로 축소
+ml/anomaly-detection/09-manufacturing-aiops.md	197	194	| 조사 화면 | APM에서 전체 호출 흐름(waterfall)을 바로 봅니다. | 해당 서비스의 트랜잭션 하나를 봅니다. |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	199	196	시나리오 2에서 재시도가 같은 trace에 속하면 L1 로그와 A3 에러를 `trace.id`로 연결합니다. 한 trace에 여러 트랜잭션이 있을 수 있으므로 어느 시도가 실패했는지는 `transa	transactions: trace 안 여러 트랜잭션 가능	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	201	198	몇 시간씩 이어지는 배치라면 트랜잭션 하나로 범위를 좁히세요. 미들웨어가 trace context를 전달하지 않으면 다음 서비스가 새 trace를 시작할 수 있습니다([Traces]). 아래 que	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	210	207	(도식) flowchart TD	mermaid 3: influencer 판단	n/a	설계 흐름. '수백 이상' 기준은 이 글의 예시값
+ml/anomaly-detection/09-manufacturing-aiops.md	221	218	| 구분 | 대상 job | 처리 | 이유 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	223	220	| influencer로 포함 | L1 W/E 로그 패턴, A3 APM 에러 그룹 | `trace.id` 지정 | 로그 한 줄, 에러 한 건 단위로 분석합니다. 15분마다 서로 다른 ID가 몇 개인	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	224	221	| 조회로 연결 | Host 전체, L2, L3, A2, A4 | 이상 구간에서 trace.id를 따로 조회([ES\|QL]) | A2, A4는 1분 단위로 미리 집계된 APM metrics를 쓰는	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	226	223	결과에서 `trace.id`를 찾을 때는 다음 제약을 고려하세요.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	228	225	- influencer score는 특정 값을 가진 데이터를 빼고도 bucket이 여전히 이상한지를 따져서 정해지고, 통계적으로 의미 있는 값만 결과에 남습니다([View the results],	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	229	226	- bucket 안의 influencer 값 종류가 많을수록 메모리가 늘어납니다([anomaly detection at scale]). 만들기 전에 [메모리를 추정]하세요.	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	230	227	- influencer는 보통 3개면 충분하다고 안내되어 있는데([Run a job]), L1과 A3는 4개가 됩니다. 이 두 job에만 예외로 둡니다.	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	232	229	| Job | influencers |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	234	231	| H1~H6 Host | `host.name` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	235	232	| L1 W/E 로그 패턴 | `mlcategory`, `service.name`, `host.name`, `trace.id` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	236	233	| L2 로그량 | `service.name`, `log.level` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	237	234	| L3 Heartbeat | `labels.eqp_id`, `host.name`, `service.name` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	238	235	| A2 핵심 트랜잭션 | `service.name`, `transaction.name` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	239	236	| A3 APM 에러 | `service.name`, `error.grouping_key`, `host.name`, `trace.id` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	240	237	| A4 의존성 지연 | `service.name`, `span.destination.service.resource` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	242	239	`host.name`과 `service.name`은 모든 job에서 같은 field 이름을 씁니다. 여러 job을 함께 볼 때 같은 서버, 같은 서비스의 이상이 한 줄로 모이게 하기 위해서입니다.	apm/metrics: host.name이 transaction metrics 집계 키	ok	composite source 설명 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	246	243	| 원칙 | 내용 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	248	245	| 대상별 독립 baseline | `partition_field_name` 값마다 완전히 따로 baseline을 만듭니다([create job API]). |	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	249	246	| 집단 비교 | `over_field_name`(population)은 집단의 전형적인 모습과 다른 개체를 찾고, 개체별 분석보다 메모리 효율이 좋습니다. 개체가 10개 미만이면 맞지 않습니다([	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	250	247	| bucket span | 대부분 15분입니다. 고르는 기준은 [02장]을 보세요. |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	251	248	| 역할별 분리 | 서버 역할이나 데이터 성격이 다르면 datafeed query로 job을 나눕니다([at scale]). |	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	255	252	CPU 사용률이 5%에서 15%로 바뀌었다는 사실만으로 작업을 중단할 이유는 없습니다. 같은 시간의 처리 지연과 대기열을 확인하세요. Kibana 9.6.0의 [CPU 대기 비율 작업]은 `high	Kibana v9.6.0 제공 job JSON	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	259	256	- APM 기본 job도 최근 4주 데이터로 학습을 시작합니다([APM과 ML]). 이 글도 4~8주 전부터 학습을 시작하고, alert 임계 score는 학습 결과를 본 뒤 정합니다. 학습 기간	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	260	257	"- 정기 PM, 휴무, 셧다운처럼 미리 아는 정지는 calendar에 등록합니다([05장]). 뒤의 workflow는 담당자가 ""계획 정지""라고 답하면 이 calendar에 이벤트를 자동으로 넣습니"	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	266	263	시나리오 4의 서버가 메모리 부족으로 멈추기 전에 다른 서버보다 먼저 사용률이 올랐는지 확인합니다.	시나리오 설명	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	268	265	`high_mean`으로 15분 평균이 평소보다 높게 유지되는 경우를, `max`로 15분 안의 순간 피크를 봅니다. 두 function을 한 job에 두는 예는 공식 문서에도 있습니다([metri	metric functions 예시	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	322	319	- API로 만들면 model plot은 기본으로 꺼져 있습니다([create job API]). 이 job은 켜 두었지만, 호스트가 많다면 끄세요. model plot은 대상마다 결과 문서를 추가	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	323	320	- `query_delay` 기본값은 60~120초입니다. 늦게 들어오는 데이터는 [02장]을 보세요.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	327	324	Lot 처리와 보고서 배치가 겹칠 때는 같은 요일과 시간대에 CPU 사용률이 얼마나 올랐는지 비교하세요.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	329	326	`system.cpu.total.norm.pct`는 Idle과 IOWait를 뺀 CPU 사용 비율을 코어 수로 정규화한 값입니다([Host metrics]).	host metrics CPU Usage 정의	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	385	382	시나리오 3에서는 DB 서버의 I/O 대기 비율(iowait)이 오른 시각을 Track-in 지연이 시작된 시각과 비교합니다.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	387	384	Elastic 제공 job `high_mean_cpu_iowait_ecs`와 같은 구조입니다([Metricbeat 제공 job]). % 표시를 위해 코어 수로 정규화된 `system.cpu.iowa	metricbeat 제공 job, iowait 10m	ok	제공 job은 system.cpu.iowait.pct(정규화 전), 본문은 norm.pct 사용 명시
+ml/anomaly-detection/09-manufacturing-aiops.md	430	427	`system.cpu.iowait.norm.pct`가 수집되지 않는다면 아래 script로 바꾸고, query의 `exists` 대상을 `system.cpu.iowait.pct`로 바꿉니다. Kib	host metrics iowait 계산식	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	440	437	로그나 덤프 파일이 갑자기 늘면 어느 마운트 포인트가 먼저 차는지 확인합니다.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	442	439	Elastic 제공 job `max_disk_utilization_ecs`와 같은 구조에 마운트 포인트 분할을 더했습니다. 서서히 차오르는 추세는 모델이 새로운 정상으로 학습할 수 있으므로, 용량	07장 내부 링크	n/a	forecast 권고
+ml/anomaly-detection/09-manufacturing-aiops.md	493	490	시나리오 4처럼 한 서버만 평소에도 사용률이 높다면 그 서버의 이력만으로는 차이가 드러나지 않습니다. 같은 역할의 서버와 비교한 뒤 설정과 세션 분포를 확인하세요.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	495	492	이 예시에서는 같은 역할의 장비가 10대 이상이면 population 분석을 적용합니다([01장]).	01장 내부 링크; 10대 기준은 ml-ad-run-jobs 10 미만 경고와 일치	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	555	552	시나리오 1에서 CPU 사용률이 평소와 같아도 마지막 측정 시각이 Track-out 중단 전이라면 지금 상태를 알 수 없습니다.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	557	554	호스트별 metrics 문서 수의 급감을 `low_count`로 봅니다([count functions]). 폐기한 호스트는 model prune window(기본 30일) 동안 계속 이상으로 나올	count functions, put-job prune window	ok	기본값은 max(30d, 20×bucket_span)
+ml/anomaly-detection/09-manufacturing-aiops.md	599	596	호스트를 폐기하면 filter에 추가합니다.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	610	607	시나리오 2에서 같은 경고가 수천 번 반복되면 새로 나타난 에러가 묻히기 쉽습니다. 반복 횟수와 드문 패턴을 따로 봅니다.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	613	610	- 비슷한 메시지를 묶은 category(`mlcategory`)별로 `high_count`(급증)와 `rare`(처음 보거나 드문 패턴)를 봅니다([categorization]).	categorization	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	614	611	- Kibana Logs 제공 job처럼 모듈(`event.dataset`)별로 category를 따로 만들고, 분류가 잘 안 되는 모듈은 `stop_on_warn`으로 뺍니다([logs_ui_ca	logs_ui_categories raw	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	615	612	- Lot ID처럼 매번 바뀌는 값은 `categorization_filters`로 지워야 category가 쓸데없이 늘지 않습니다. 정규식은 예시입니다.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	616	613	- 기본 tokenizer는 영어 로그 기준입니다. 한국어가 섞인 로그라면 `categorization_analyzer`를 따로 정의하고 결과를 확인하세요([06장 제약사항]).	06장 내부 링크	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	617	614	- `rare`는 최소 20 bucket의 학습 기간이 필요합니다([rare functions]).	rare functions	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	670	667	INFO 로그가 끊기면 같은 서비스의 다른 레벨과 H6 수집 기록을 대조하세요. 모든 레벨의 로그가 끊겨도 수집 지연과 프로세스 종료를 구분해야 합니다.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	672	669	건수만 필요하므로 composite aggregation으로 미리 집계해 읽습니다([aggregations], [02장]). 이 설정에서는 W/E 급감을 탐지 대상에서 뺍니다. 오류가 줄었는지는 처	aggregation, put-job frequency	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	741	738	정상 가동 중에도 수집이 늦으면 Track-out 기록이 끊겨 보입니다. 같은 15분의 MES 원장과 설비별 수신 기록, 호스트 수집 상태(H6)를 대조하세요. 원장에 생산 실적이 계속 쌓이면 재시	운영 안내	n/a	원장 대조 후 재시작 보류: 안전 측 지침
+ml/anomaly-detection/09-manufacturing-aiops.md	743	740	이 설정은 설비별로 두 메시지를 합쳐 `low_count`를 계산합니다. Heartbeat가 계속 오면 Track-out만 끊긴 사실을 놓칠 수 있습니다. 두 신호를 따로 확인하려면 메시지별로 작업	L3 설정 설명(본문 JSON)	ok	job 정의와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	783	780	- Kibana **Applications**에서 **Anomaly detection** → **Create Job** → 환경 선택 순서로 만듭니다. job은 환경 단위로 생기고 최근 4주 데이터	apm/machine-learning	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	784	781	- 서비스 상태 표시는 트랜잭션 유형이 `request`나 `page-load`일 때만 나옵니다.	apm/machine-learning: request·page-load만 이상 탐지	ok	연결 링크 없음(783 링크와 같은 페이지)
+ml/anomaly-detection/09-manufacturing-aiops.md	785	782	- Elastic Stack 9.6부터 새 APM 트랜잭션 작업에는 건수 급감을 찾는 `low_count`가 포함됩니다(GA). 기존 작업은 업그레이드해도 바뀌지 않습니다. 먼저 `analysis_	apm/machine-learning low_count 절	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	789	786	시나리오 1과 3에서 A2는 서비스별로 Track-in, Track-out, Lot Start를 따로 봅니다. 아래 [`composite` 집계]는 1분 단위로 `service.name`과 `tra	composite, lines-and-handlers	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	791	788	**A2에서 건수 급감 경보가 없어도 2라인을 확인하세요.** 같은 15분 동안 MES 원장에 남은 2라인의 완료 실적과 해당 설비의 `labels.eqp_id`로 찾은 `TRACK_OUT COMP	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	793	790	[집계 키를 확인한 합성 실험]에서는 완료 한 건을 문서 하나로 두고 15분 동안 매분 두 라인에 한 건씩 배정했습니다. 2라인의 표지만 모두 1라인으로 바꾸면 2라인의 기록은 15건에서 0건으로	lines-and-handlers run1/2	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	795	792	Elastic APM 제공 job의 detector 4종(Latency, Throughput, 실패율, 건수 급감)을 트랜잭션 이름 단위로 적용했습니다([apm_transaction], [07장])	apm_transaction, apm/metrics	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	797	794	아래 `bucket_script`는 서비스와 트랜잭션 이름별로 매분 실패 건수를 성공과 실패 건수의 합으로 나눠 백분율로 표시합니다. `unknown`과 결과 필드가 없는 문서는 분모에서 빠집니다.	pipeline-and-outcomes run1/2(분모 0 → 0)	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	799	796	분모를 확인할 때는 아래 `bucket_script`의 [`_count` 경로]를 따라가세요. `error_count>_count`는 실패 조건에 일치하는 버킷의 `doc_count`입니다. 이름이	pipeline, value_count	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	801	798	집계 문서에 [`_doc_count`]가 있으면 버킷에는 그 값만큼 더해지고, 없으면 문서당 1이 더해집니다. 실패율을 요청 기준으로 읽으려면 각 문서가 한 가지 결과만 담고 그 건수가 실제 요청	_doc_count field	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	803	800	[Elasticsearch 9.6.0 체험판에서 실패율 계산만 따로 시험했습니다]. 실패 문서와 성공 문서를 한 건씩 두고 각 문서가 나타내는 요청 수를 1건과 9건에서 9건과 1건으로 바꾼 뒤 복	weights-and-windows es1/es2	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	805	802	[계산식만 따로 시험한 두 회차]에는 2라인의 합성 문서 두 건을 썼습니다. 두 건 모두 성공하면 0/2로 0%입니다. 같은 ID 두 건을 모두 `unknown`으로 바꾸면 분모가 0인데도 스크립트	pipeline-and-outcomes run1/2	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	807	804	1분마다 계산한 실패율을 단순 평균하면 요청이 적은 분도 같은 비중을 갖습니다. [별도 합성 실험]에서 한 거래 유형의 요청 103건을 Elasticsearch 9.6.0으로 두 번 집계했습니다.	versions-and-rates run1/2	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	903	900	시나리오 2에서는 배포 전에도 같은 에러 그룹이 있었는지 확인합니다.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	905	902	APM 에러 문서에는 `error.grouping_key`와 `error.grouping_name`이 들어 있습니다([APM errors]). 이 키별로 `high_count`로 급증을, `rare	apm/errors 예시 문서	revise	'APM은 grouping_key로 묶는다' 설명 문장 없음 → 필드 존재로 축소
+ml/anomaly-detection/09-manufacturing-aiops.md	956	953	시나리오 3처럼 MES 응답이 늦어지면 DB와 설비 인터페이스 중 어디에서 호출 시간이 늘었는지 비교하세요.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	958	955	APM은 서비스가 호출하는 대상별 호출 수와 총 응답 시간을 1분 단위로 집계합니다([APM metrics]). 이걸로 평균 호출 지연(ms)을 계산해 분석합니다.	apm/metrics service-destination	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1029	1026	overall buckets API는 job마다 가장 높은 bucket score를 골라 상위 `top_n`개의 평균을 구합니다([overall buckets API], [06장]). `top_n:	overall buckets API	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1044	1041	이상 목록 항목마다 custom URL을 붙일 수 있습니다. URL에는 이상 시간대(`$earliest$`, `$latest$`), 분석 대상 값, influencer 값, 로그 category(`	custom URLs	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1088	1085	trace.id를 influencer로 쓰지 않는 job도 이상 시간대가 정해지면 원본에서 trace.id를 바로 찾을 수 있습니다. Discover의 ES|QL 모드에서 실행합니다. A2에서 La	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1099	1096	L2에서 로그량이 급증하면 상위 trace의 재시도 기록을 찾습니다. 한두 trace에 로그가 몰려도 다른 요청의 실패율과 지연을 확인한 뒤에 영향 범위를 정하세요.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1112	1109	influencer 결과는 결과 index에 field 이름과 값으로 저장됩니다. 여러 job에서 같은 시각에 나타난 `trace.id`를 찾아 관련 요청부터 확인하세요. 어느 서비스에서 지연이 시	결과 index 구조	ok	시스템 index 권한 안내
+ml/anomaly-detection/09-manufacturing-aiops.md	1135	1132	새벽 3시에 당직자를 부를 때는 영향을 받은 라인과 의심되는 요청, 아직 확인하지 못한 사실을 함께 전달하세요. Kibana에서 YAML로 작성한 workflow를 alert rule의 action	Workflows overview	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1139	1136	(도식) sequenceDiagram	mermaid 4: sequence	ok	waitForInput 4h·waitForApproval 1h는 YAML 값. 'Kibana 안에서만' = channels 미지정
+ml/anomaly-detection/09-manufacturing-aiops.md	1174	1171	| 단계 | 하는 일 | 사용하는 것 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1176	1173	| 1. 감지 | anomaly detection rule이 `mes-all` group의 이상을 평가하고 alert를 만듭니다. | Anomaly detection rule |	단계 표	ok	YAML 단계 이름과 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1177	1174	| 2. 호출 | rule action으로 workflow를 실행합니다. alert 문서가 `event.alerts`로 넘어갑니다. | Run Workflow action, `type: alert`	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1178	1175	| 3. 근거 수집 | 필요한 field만 고르고, 같은 시간대의 상위 record, overall score, trace.id 후보, 서비스별 W/E 로그 건수를 모읍니다. | `data.set`	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1179	1176	| 4. AI 1차 분석 | 근거만으로 영향 범위를 분류하고, 요약, 근거, 권장 조치를 JSON으로 만듭니다. 실패하면 `needs_review`로 내립니다. | `ai.prompt`, `data	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1180	1177	| 5. 기록 | Case를 열고 alert와 AI 분석을 붙입니다. | `cases.createCase`, `cases.addAlerts`, `cases.addComment` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1181	1178	| 6. 분기 | AI 분류에 따라 사람을 부를지 정합니다. | `switch`, `slack` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1182	1179	| 7. 사람의 판단 | 당직자가 넷 중 하나를 고르고 메모를 남길 때까지 기다립니다. | `waitForInput` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1183	1180	| 8. 후속 조치 | 에스컬레이션, ML calendar 등록, 승인 후 조치를 실행합니다. | `if`, `elasticsearch.request`, `waitForApproval`, `http	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1184	1181	| 9. 감사 기록 | 누가 무엇을 결정했는지, AI 분류와 같았는지 Case에 남깁니다. | `cases.addComment` |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1186	1183	- AI는 판단을 돕고, 결정은 사람이 합니다. HITL(human-in-the-loop)을 쓸 상황으로 공식 문서가 꼽는 것도 영향이 있는 조치, AI 분류가 애매한 경우, 에스컬레이션 지점입니다	HITL When to reach for HITL	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1187	1184	"- AI에는 workflow가 모은 근거만 넘깁니다. 근거가 없으면 ""근거 없음""이라고 쓰게 합니다."	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1188	1185	- 담당자가 계획 정지로 판단하면 [이벤트를 등록합니다]. 예시의 기본 설정에서는 해당 구간의 모델 업데이트를 건너뛰고 [버킷 결과에 이상 점수 0을 남깁니다]. 이미 분석한 구간은 바뀌지 않습니다	calendar events, ml-ad-run-jobs	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1192	1189	2026년 12월 25일에 대조한 공식 문서의 제공 단계입니다. 표의 GA는 정식 제공을, preview는 미리보기를 뜻합니다. Serverless에서 이 설계를 실행하지는 않았습니다.	기능별 상태(12-25 대조); 이번 GET 12-26 재확인	ok	날짜는 batch100 기록
+ml/anomaly-detection/09-manufacturing-aiops.md	1194	1191	| 기능 | Elastic Stack | Elastic Cloud Serverless | 출처 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1196	1193	| Workflows, alert trigger, workflow settings | 9.4부터 GA | GA | [Workflows], [Alert triggers] |	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	1197	1194	| `ai.prompt`, `ai.agent` | 9.4부터 GA | GA | [AI steps] |	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	1198	1195	| `ai.classify`, `ai.summarize` | 9.4부터 GA | GA | [AI steps] |	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	1199	1196	| `waitForInput` | 9.4부터 GA. step의 `timeout`, `channels`는 9.5부터 preview | GA(`timeout`, `channels`는 preview) |	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	1200	1197	| `waitForApproval` | 9.5부터 preview | preview | [waitForApproval] |	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	1201	1198	| HITL 외부 채널(Slack 응답 링크) | 9.5부터 preview | preview | [Human-in-the-loop] |	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	1202	1199	| 동시 실행 `queue` 전략 | 9.5부터 GA | GA | [Workflow settings] |	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	1203	1200	| `workflows.failed` trigger | 9.5부터 GA | GA | [Event-driven triggers] |	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	1205	1202	| 항목 | 9.4 | 9.5 이상 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1207	1204	| wait step 기본 timeout | `waitForInput`은 기본 timeout이 없고 `settings.timeout`으로 제한합니다. | `waitForInput` 72시간, `wa	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1208	1205	| `waitForInput` 응답 경로 | `steps.review.output.decision` | `steps.review.output.response.decision`, 응답자는 `outpu	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1209	1206	| AI step의 top-level field(`connector-id` 등)에 Liquid | 평가되지 않으므로 값을 직접 씁니다. | 평가됩니다. |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1210	1207	| `connector-id`를 생략했을 때 모델 | 기본 AI connector | Feature Settings에서 해당 단계에 지정한 모델 중 처음으로 사용 가능한 모델, 없으면 기본 AI c	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1212	1209	9.4에서는 `waitForInput`의 응답 경로와 대기 시간 설정이 다릅니다. 승인 여부를 불리언으로 받아도 예제의 응답자 필드가 생기지 않습니다. 승인자의 신원과 대상 설비를 별도로 확인할 수	HITL output shape 9.4	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1213	1210	9.5부터 Generative AI connector는 deprecated로 표시돼 있습니다. 다만 `ai.prompt`, `ai.classify`, `ai.summarize`는 여전히 `conne	ai-steps note	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1217	1214	rule 설정 항목 자체는 [06장 Alert 설계]에 정리했습니다. 이 흐름에서 정할 값만 적습니다.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1219	1216	| 항목 | 값 | 이유 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1221	1218	| 대상 job | group `mes-all` | 영역에 상관없이 workflow 하나로 받아 분류합니다. 영역마다 다르게 처리하려면 group별로 rule을 나눕니다. |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1222	1219	"| Result type | Bucket | ""이 시간대가 이상한가""를 요약한 값이라 alert 기준으로 맞습니다. |"	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1223	1220	| Severity | 75로 시작 | 4주 이상 학습한 뒤 실제로 의미 있었던 이상의 score를 보고 조정합니다. |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1224	1221	| Check interval | bucket span(15m)과 비슷하게 | [06장] 권장과 같습니다. |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1225	1222	| Action | Workflows → `mfg-anomaly-triage` | `type: alert` trigger만 선언해서는 실행되지 않습니다. rule의 Actions에서 Workflow	alert-triggers	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1226	1223	| Action frequency, 상태 | alert마다 실행, new만 | 같은 이상이 계속되는 동안 workflow가 반복 실행되지 않게 합니다. recovered 상태에 별도 workflow	설계 선택	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1228	1225	anomaly detection rule이 만드는 alert 문서에는 다음 field가 들어갑니다([register_anomaly_detection_alert_type.ts], [alerts.ts]	register_…ts, alerts.ts(main)	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1230	1227	| field | 내용 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1232	1229	| `kibana.alert.job_id` | 이상이 난 job |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1233	1230	| `kibana.alert.anomaly_score` | score 이력(배열) |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1234	1231	| `kibana.alert.anomaly_timestamp` | 이상 bucket 시각 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1235	1232	| `kibana.alert.is_interim` | interim 결과 여부 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1236	1233	| `kibana.alert.top_records` | 상위 record. `partition_field_value`, `by_field_value`, `function`, `actual`, `ty	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1237	1234	| `kibana.alert.top_influencers` | 상위 influencer. `influencer_field_name`, `influencer_field_value`, `influenc	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1238	1235	| `kibana.alert.reason`, `kibana.alert.url` | 사람이 읽는 설명, Anomaly Explorer 링크 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1240	1237	workflow에서는 이 값을 `event.alerts[0].kibana.alert.job_id`처럼 점으로 이어 읽습니다. Elastic의 observability 예제도 같은 방식입니다([RCA	RCA 예제, alert-triggers payload 절	revise	'편집기에서 payload 복사' 문장은 연결 문서에 없음 → rule 유형별 구조 차이와 테스트 alert 확인으로 축소
+ml/anomaly-detection/09-manufacturing-aiops.md	1242	1239	"소스 코드를 보면 이 rule은 실행 한 번에 alert를 하나만 보고하고, 그 안에 상위 record와 influencer 목록을 담습니다. 그래서 ""호스트마다 alert 하나""처럼 entity"	register_…ts 단일 report	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1246	1243	전체 YAML은 [`labs/anomaly-detection/manufacturing/mfg-anomaly-triage.yaml`]에 있습니다.	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	1272	1270	- `settings.timeout`은 workflow 전체의 상한이고, `waitForInput` 대기 시간도 포함합니다([Workflow settings]). 판단 4h와 승인 1h를 더한 값보	settings timeout	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1273	1271	- AI step의 `connector-id`에는 9.4까지 Liquid가 평가되지 않습니다([AI steps]). 그래서 connector ID는 `consts`가 아니라 각 step에 직접 씁니	ai-steps Liquid 9.3-9.4	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1277	1275	| 확인할 것 | 내용 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1279	1277	| 누구 권한으로 도는가 | 이 예제는 서비스 계정을 지정하지 않았습니다. 경보가 워크플로를 시작하면 **규칙을 마지막으로 저장한 사용자**의 권한을 씁니다([Workflow authorizatio	authorization	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1280	1278	| 필요한 권한 | `.ml-anomalies-*`, `logs-mes-*` 읽기, ML calendar 수정(`manage_ml`), Cases(Observability), Workflows, 사	필요 권한(설계)	n/a	RCA 예제 권한·calendar manage_ml 일부 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1281	1279	| 단계별 자격 증명 | `elasticsearch.*`와 `kibana.*`는 같은 계정으로 실행합니다. 커넥터는 외부 서비스에 접속할 때 자체 저장 자격 증명을 씁니다. |	run-workflow-as-service-account: steps·connector 자격 증명	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1282	1280	| 권한이 바뀌었을 때 | 사용자를 비활성화하거나 역할을 바꿔도 저장된 API 키는 자동 갱신되지 않습니다. 이 예제에서는 인수할 운영용 사용자로 규칙을 다시 저장한 뒤 시험하세요. |	authorization API key	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1284	1282	Stack 9.6 이상에서 [서비스 계정]을 `settings.run_as`로 지정하면 경보로 시작해도 그 계정의 권한을 씁니다. 실행 상세의 **Triggered by**와 **Run as**를	service account 페이지·authorization	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1288	1286	- 새 alert마다 workflow를 한 번 호출합니다. 한 alert에 여러 이상 레코드가 담길 수 있으므로 Case에 어떤 설비와 요청을 조사했는지 적으세요.	설계	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1289	1287	- alert 문서에는 rule 파라미터 같은 `kibana.*` 메타데이터가 많이 들어 있어서 생각보다 큽니다. workflow는 step 출력마다 크기 한도(`max-step-size`)를 두고	settings max-step-size	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1293	1291	`settings.concurrency`로 같은 key의 동시 실행 수를 제한하고, 넘치면 `queue`(9.5부터), `drop`, `cancel-in-progress` 중 하나로 처리할 수 있습	settings concurrency(queued 승격은 종료 상태 뒤)	revise	'문서에 명시 없음' → 문서 설명 인용으로 정정
+ml/anomaly-detection/09-manufacturing-aiops.md	1297	1295	Alert rule은 Kibana Task Manager에서 실행됩니다. 직접 구축한 환경에서 alert rule과 다른 task가 많아 Task Manager가 바쁘면, rule의 action으로	task manager 문서(health, task management: Alerting/Actions)	revise	'Workflow는 Task Manager에서 돈다' 근거 없음 → rule 실행으로 축소, 미확인 명시
+ml/anomaly-detection/09-manufacturing-aiops.md	1399	1397	- `top_records`, `top_influencers`는 `${{ }}`로 읽어서 배열 그대로 넘깁니다. `{{ }}`는 항상 문자열을 만들고, `${{ }}`는 배열, 객체, 숫자를 그대로	templating	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1400	1398	- 결과 index 검색의 시간 범위는 Elasticsearch date math(`now-2h`)로 줍니다. overall buckets API의 `start`에는 ISO 8601 문자열을 Liq	run-rules-on-demand	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1401	1399	- `execution_url`은 지금 실행 중인 workflow의 실행 화면 링크입니다. `waitForInput`은 그 자체로 알림을 보내지 않으므로, Slack 메시지에 이 링크를 넣어 응답할	ai-driven-alert-triage, workflow.spaceId(event-driven-triggers 문서에 존재)	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1402	1400	- 로그 근거 step에는 `on-failure: continue`를 둡니다. 로그 index가 없거나 field가 매핑되지 않았다고 분석 전체가 멈추면 안 되기 때문입니다([cheat sheet]	cheat sheet	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1496	1494	- `ai.prompt`에 JSON Schema를 주면 결과가 `steps.triage.output.content.<field>`로 나옵니다([AI steps]). 뒤의 `switch`가 `cate	ai-steps output.content	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1497	1495	- `category`를 enum으로 묶고 `needs_review`를 두는 건, 모델이 애매할 때 갈 곳을 만들어 두기 위해서입니다. 분류만 필요하다면 `ai.classify`에 `fallback	ai-steps fallbackCategory	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1498	1496	- AI step에는 `timeout`과 재시도를 두고, 그래도 실패하면 `continue: true`로 넘깁니다. 바로 다음 `decide` step이 `steps.triage.error`를 보고	cheat sheet on-failure continue, steps.<name>.error	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1499	1497	- 프롬프트에 들어가는 데이터는 연결한 LLM으로 전송됩니다. 조직에서 승인한 모델과 connector를 쓰고, 로그에 개인정보나 영업 정보가 있다면 workflow에서 넘기는 field를 더 줄이	보안 안내	n/a	데이터 최소화
+ml/anomaly-detection/09-manufacturing-aiops.md	1501	1499	| AI 사용 방식 | 장점 | 단점 | 이 글에서 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1503	1501	| `ai.classify` | 분류만 빠르고 단순하게. `fallbackCategory`로 항상 쓸 수 있는 결과 | 요약과 근거 정리는 따로 필요 | 분류만 필요하면 대안 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1504	1502	| `ai.prompt` + schema | 분류, 요약, 근거, 권장 조치를 한 번에 정해진 형식으로 | 근거 수집은 workflow가 직접 해야 함 | 선택 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1505	1503	| `ai.agent` | agent가 도구로 데이터를 더 조회하며 깊게 조사 | 실행마다 경로가 달라 시간과 비용이 덜 예측됨 | 분류가 안정된 뒤 확장([RCA 예제]) |	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	1571	1569	- `cases.*` step의 파라미터는 `case_id`처럼 snake_case입니다([cheat sheet]). observability Case는 `owner: observability`로	cheat sheet snake_case, RCA owner	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1572	1570	- Case 태그에 AI 분류를 남기고 담당자의 판단과 비교하세요. 사람이 검토하지 않은 Case도 별도로 세세요.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1750	1748	- `planned_or_benign`이면 Case에 메모를 남깁니다. `single_request`이면 Slack에 정보 알림을 보내고, 두 경우 모두 당직자의 응답을 기다리지 않습니다. 나머지	cheat sheet switch.cases	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1751	1749	- 판단은 `waitForInput`으로 받습니다. 선택지가 넷이고 메모와 종료 시각까지 받아야 해서 JSON Schema 폼이 적합합니다([waitForInput]). 메시지 첫 줄에 결정할 내용	waitForInput, HITL 설계 가이드	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1752	1750	- 이 예제에서 Slack은 알림만 보내고 담당자는 Kibana 실행 화면에서 응답합니다. [실행 재개 API]를 호출하려면 `workflowsManagement:execute`가 필요합니다. 9.	resume API, HITL 외부 링크	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1753	1751	- `line_stop_risk`에서 당직자가 에스컬레이션을 선택하면 [waitForApproval]이 재시작 승인을 요청합니다. 거절해도 단계는 완료됩니다. `restart_adapter`와 `r	waitForApproval, steps.json 거절도 completed	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1754	1752	- HTTP 본문의 `requested_by`에는 승인 단계의 응답자(`respondedBy`)가 들어갑니다. 본문에 있는 다른 값은 Case ID뿐입니다. 현장 책임자가 2라인 설비를 승인했는데	mfg-anomaly-triage.yaml 397행	ok	예시 코드에 대상 대조 없음: 안전 측 경고
+ml/anomaly-detection/09-manufacturing-aiops.md	1755	1753	- 승인 뒤 HTTP 응답을 받지 못했다면 요청은 이미 처리됐을 수 있습니다. 같은 조치를 다시 보내기 전에 API 접수 기록과 설비 로그를 확인하세요. 한 Case에 여러 조치가 있을 수 있으므로	멱등성 설계 안내	n/a	자동 재시도 보류 권고
+ml/anomaly-detection/09-manufacturing-aiops.md	1756	1754	- 승인 링크는 밖으로 보내지 않습니다. 외부 채널은 로그인 없이 누를 수 있는 짧은 수명의 링크를 보내는데, 공식 문서는 영향이 크거나 되돌리기 어려운 조치에는 쓰지 말라고 안내합니다. 그래서 재	HITL warning, kibana.yml	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1757	1755	- calendar 이벤트는 앞으로 올 bucket에만 적용됩니다. 이미 분석된 결과는 소급해서 바뀌지 않으므로([05장]), 시작 시각은 지금(`{{ now | date_to_xmlschema }	05장, calendar events API	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1761	1759	wait step이 응답 없이 실행 중인 상태는 아래처럼 바뀝니다. 9.5부터는 step별 기본 timeout이 있고, 지나면 step이 실패합니다([Human-in-the-loop], [Workf	HITL, settings	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1763	1761	(도식) stateDiagram-v2	mermaid 5: 상태도	ok	waiting_for_input/failed/timed_out은 anatomy 상태와 일치. 다이어그램 'WAITING_FOR_INPUT' 대문자 표기는 문서의 waiting_for_input
+ml/anomaly-detection/09-manufacturing-aiops.md	1777	1775	당직 채널로 실패를 알리려면 [이벤트 기반 트리거] 중 `workflows.failed`를 사용하세요. 실행이 `failed`로 끝나야 알림용 워크플로가 시작됩니다. 전체 제한 8시간에는 두 대기	event-driven-triggers, anatomy, settings	ok	settings.timeout 초과 시 문서는 'cancelled' 표현도 사용(settings)·anatomy는 timed_out
+ml/anomaly-detection/09-manufacturing-aiops.md	1779	1777	아래 알림용 워크플로는 서비스 계정을 지정하지 않아 실패한 워크플로의 권한을 이어받습니다. 서비스 계정을 지원하는 환경에서 알림용 워크플로에 계정을 지정했다면 그 계정의 [실행 권한]을 확인하세요.	authorization workflows.failed	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1808	1806	| 확장 | 방법 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1810	1808	| 더 깊은 원인 분석 | `ai.prompt` 대신 `ai.agent`로 Elastic Agent Builder agent를 부릅니다. `create-conversation: true`로 대화를	RCA create-conversation, ai-steps ai.agent connector-id deprecated	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1811	1809	| 담당 분리 | job이나 influencer 값으로 `switch`를 걸어 DB, 설비 I/F, AP 담당 채널을 나눕니다. |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1812	1810	| 오탐 학습 | 오탐으로 답한 건을 별도 index에 쌓고, 주간 리뷰에서 custom rule이나 filter list로 반영합니다. |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1813	1811	| 복구 알림 | rule action을 recovered 상태로 하나 더 두고, Case에 복구 시각을 남기는 짧은 workflow를 붙입니다. |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1819	1817	job을 모두 만들면 Anomaly Detection Jobs 화면에서 group 배지로 영역별 구성을 한눈에 확인할 수 있습니다. 아직 open하지 않았으므로 상태는 closed, datafeed	mfg-jobs-list.jpg	ok	화면: closed/stopped. 배포·버전 미기록
+ml/anomaly-detection/09-manufacturing-aiops.md	1821	1819	![Anomaly Detection Jobs 목록에서 mes-로 검색한 화면. 각 job에 mes-all과 mes-apm, mes-host-metrics 같은 group 배지가 붙어 있습니다.]	이미지 캡션 vs 화면	ok	mes- 검색, mes-all·mes-apm·mes-host-metrics 배지 보임
+ml/anomaly-detection/09-manufacturing-aiops.md	1827	1825	datafeed가 job에 넘기는 데이터를 미리 봅니다([runtime fields in datafeeds]). 사용률이 정수로 나오는지, aggregation 입력 job의 결과에 분할 field	transform 문서(preview)	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1831	1829	분할 field의 전체 종류 수(`overall_cardinality`)와 influencer의 bucket당 최대 종류 수(`max_bucket_cardinality`)를 넣어야 정확한 값이 나옵	estimate model memory API	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1849	1847	trace.id를 influencer로 쓰는 L1, A3는 bucket(15분)당 trace.id 종류 수를 먼저 봅니다.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1866	1864	위 결과의 `max_trace_ids`를 넣어 추정합니다. 추정값이 `model_memory_limit`보다 크면 한도를 올리고, ML node 여유가 부족하면 trace.id influencer를	설계 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1886	1884	이 글에는 위 두 요청의 응답 기록이 남아 있지 않아 추정값을 제시하지 않습니다. 각 환경에서 H1의 추정값이 설정값 128mb 안에 드는지, L1의 추정값이 설정값 256mb 안에 드는지 확인하세	기록 없음	revise	29mb/491mb 미기록 관측 → 삭제·조건 안내
+ml/anomaly-detection/09-manufacturing-aiops.md	1890	1888	Open API는 job을 하나씩 받습니다([open job API]). `start`는 시간대를 포함한 ISO 8601이나 epoch ms로 주고, `end`를 생략하면 과거 데이터를 학습한 뒤	open job, start datafeed	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1903	1901	calendar에는 group 이름으로 여러 job을 한 번에 연결할 수 있습니다([calendar job API]). workflow가 이벤트를 넣는 대상도 이 calendar입니다.	put-calendar-job	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1924	1922	![Kibana의 calendar 편집 화면. Groups에 mes-all이 연결되어 있고, 정기 PM과 연말 셧다운 이벤트 두 건이 보입니다.]	mfg-calendar.jpg 캡션	ok	Groups mes-all, 이벤트 2건 보임
+ml/anomaly-detection/09-manufacturing-aiops.md	1926	1924	화면의 시각은 브라우저 시간대(KST)입니다. **위 요청의 함정은 설명에 1라인이라고 적어도 `mes-all`의 13개 작업에 모두 적용된다는 점입니다.** 2라인이 가동 중이면 첫 이벤트를 빼세	calendar 화면, calendar job API	ok	KST 표기는 화면 시각=+09:00 입력과 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1944	1942	custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중에 바꿀 수 있습니다. detector, 분할 field, bucket span은 바꿀 수 없	01장 내부(update job API 범위)	ok	이번 회차 update job API 미대조(내부 장 근거)
+ml/anomaly-detection/09-manufacturing-aiops.md	1950	1946	| 증상 | 원인 | 확인과 대응 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1952	1948	| alert는 생기는데 workflow가 안 돈다 | rule의 Actions에 workflow가 붙어 있지 않거나, workflow가 disabled | rule 편집 화면의 Actions에서	alert-triggers	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1953	1949	| 단계에서 권한 오류가 발생한다 | 실행 계정의 권한 부족 | 규칙 저장자와 지정한 서비스 계정을 구분해 실패한 단계에 필요한 권한을 확인합니다. 외부 접속 오류는 커넥터 자격 증명도 봅니다. |	authorization	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1954	1950	| `elasticsearch` step이 API key 오류로 실패한다 | 저장된 API key가 무효(의존하던 role 삭제 등). 목록 화면에는 따로 표시되지 않음 | workflow를 다시	authorization 표	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1955	1951	| 실행 시작이 몇 분씩 늦다 | Kibana Task Manager 포화(직접 구축 환경에서 rule과 task가 많을 때) | Task Manager health API, [Task Manage	task manager	ok	원인 후보로서 rule 지연과 양립
+ml/anomaly-detection/09-manufacturing-aiops.md	1956	1952	| 첫 step이 출력 크기 한도로 실패한다 | 많은 alert를 한 번에 받았거나 alert 문서를 통째로 복사 | action을 alert마다 실행으로, 첫 step에서 필요한 field만 추출	settings max-step-size	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1957	1953	| AI 분류가 항상 `needs_review` | AI connector 오류나 timeout, 모델 미지정 | 실행 화면에서 `triage` step의 오류 확인. connector ID와 Fe	ai-steps 기본 모델	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1958	1954	| 당직자가 판단 요청을 못 봤다 | 이 예시는 `waitForInput`에 외부 알림 채널을 지정하지 않음 | 별도 Slack 단계의 전송 결과와 실행 화면 링크를 확인 |	YAML: waitForInput channels 없음	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1959	1955	| 대기 중 응답을 받지 못했다 | 단계 또는 전체 실행 기한이 지남 | 실행이 끝났다면 `failed`와 `timed_out`을 구분하고 어느 기한이 먼저 지났는지 확인 |	anatomy	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1960	1956	| calendar 등록이 실패한다 | `manage_ml` 권한 없음, 종료 시각 형식 오류 | 실행 화면에서 응답 값 확인. 종료 시각은 `2026-12-06T20:00:00+09:00`처럼 시	calendar events	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1961	1957	| 같은 이상으로 workflow가 여러 번 돈다 | action 상태에 ongoing이 켜져 있음 | Action frequency의 상태를 new만 남김 |	설계	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1962	1958	"| 승인 없이 조치가 실행됐다 | 조치 step에 `if` 조건 누락. 거절도 step 성공으로 끝남 | 조치 step마다 `if: ""steps.<승인 step>.output.response.app"	cheat sheet·waitForApproval	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1966	1962	2026년 12월 18일 ECH 9.6.0(데이터 노드 4대)에서 새 job 두 개에 같은 합성 입력을 넣었습니다. 각 job은 `mes / TrackIn`의 15분 집계 1,352개를 처리하고 종	mes.json, mes.mjs, README	revise	README-only 버전·노드 수 → 기록 출처 문장 추가
+ml/anomaly-detection/09-manufacturing-aiops.md	1968	1964	| A2 detector | 장애 구간의 모델 예상값 → 관측값 | 조회 시점 record score 1회 / 2회 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1970	1966	| 응답 시간 | 50.54 → 600 ms | 94.89 / 94.89 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1971	1967	| 분당 처리량 | 100.06 → 10건 | 94.89 / 94.89 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1972	1968	| 실패율 | 1.19 → 35% | 94.89 / 94.89 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1973	1969	| 15분 건수 | 1,497.98 → 150건 | 94.89 / 94.89 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1975	1971	2026년 11월 14일 00:00 UTC부터 15분간 합성 입력에는 `TrackIn` 1,530건이 있었고 두 job 모두 확정 이상 레코드를 한 건도 반환하지 않았습니다. 11월 15일 같은 시	mes.json, mes.mjs	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1977	1973	`typical`은 모델 예상값입니다. [record score]는 모델이 계산한 확률을 0~100으로 정규화한 값이며 높을수록 이례적입니다. 이 입력에서 분당 처리량은 15분 건수를 15로 나눈	get records record_score	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1979	1975	Workflow에는 각 작업의 장애 구간 응답을 두 번씩, 전날 응답을 한 번씩 수동으로 전달했습니다. 실제 사용한 커넥터는 `.anthropic-claude-4.8-opus-chat_complet	mes.mjs, steps.json, mes.yaml	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1981	1977	| 입력과 응답 | AI 단계 소요 시간(ms) 1회 / 2회 | 승인 대기 진입 | 모의 조치 표시 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1983	1979	| 장애, 승인 | 1,817 / 1,619 | 2/2 | 2/2 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1984	1980	| 장애, 거절 | 1,615 / 1,549 | 2/2 | 0/2 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1985	1981	| 전날, 이상 레코드 없음 | 1,551 / 1,615 | 0/2 | 0/2 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	1987	1983	거절 두 건 모두 `gate` 단계는 `completed`였지만 `response.approved`는 `false`였고 `marker`가 없었습니다. 승인 두 건에는 `marker.output.si	steps.json, mes.mjs 투영	revise	응답자 부재 사유가 투영(response.approved만)임을 정정
+ml/anomaly-detection/09-manufacturing-aiops.md	1989	1985	거절 뒤 모의 조치 표시가 남은 실행은 거절 두 건 중 0건입니다. 승인 두 건과 승인 대기 단계에 들어가지 않은 전날 두 건은 분모에서 제외했습니다. 거절이 없으면 이 비율을 계산할 수 없습니다.	steps.json	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1991	1987	미리 집계한 입력과 짧은 분류 지시를 썼습니다. 장애 한 종류를 반복한 결과로 분류 정확도를 추정할 수 없습니다. 실제 공장의 APM 원본, 당직자, 설비 API가 없어 1분 집계 변환, alert	범위 한정	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1993	1989	[입력 생성과 실행 절차] · [ML 응답] · [실행한 YAML] · [단계별 응답]	링크 4개 HEAD 동일	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1995	1991	[핵심 판단]	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1997	1993	[승인 기록을 조회한 별도 시험]에서는 합성 문서 다섯 건 중 조치 표시가 있는 세 건을 확인했습니다. A는 승인, C는 거절, D는 응답 누락이었습니다. ES|QL에서 표시가 있는 문서에 `app	approval-and-grades	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1999	1995	승인이 두 건이고 요청도 두 건이면 충분할까요? [실행별로 승인 대상과 요청 대상을 대조했습니다]. L1과 L2의 승인은 그대로 두고 요청 대상만 맞바꾸자 일치한 기록이 2건에서 0건으로 줄었습니다	targets-and-routing	ok	-
+ml/anomaly-detection/09-manufacturing-aiops.md	2005	2001	1. **job**: `_preview`로 datafeed 출력을 보고, 4주 학습 뒤 상위 이상을 실제 장애 이력과 대조합니다([06장]).	06장	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	2006	2002	2. **workflow 단독**: workflow 편집기의 Test 실행이나 Test workflow API로 각 step의 입력과 출력을 확인합니다. Slack connector는 테스트 채널을	Test workflow(문서 사용법)	ok	service account 문서 'Test the complete workflow'
+ml/anomaly-detection/09-manufacturing-aiops.md	2007	2003	3. **rule과 연결**: 테스트 space에서 같은 job group을 대상으로 severity를 낮춘 rule을 만들어 실제 alert로 workflow를 돌려 봅니다. 실행 화면에서 `re	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	2008	2004	4. **사람의 판단**: 당직자가 실제로 링크를 받아 응답하는 데 걸리는 시간을 측정하고, timeout을 정합니다.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	2009	2005	5. 몇 주간 AI 분류별로 당직자가 독립적으로 검토한 Case 중 같은 분류를 선택한 건수와 비율을 기록합니다. 검토가 없으면 비율을 계산하지 않습니다. 알림을 생략한 Case도 표본으로 검토하고	운영 절차	n/a	비율 산출 조건 명시
+ml/anomaly-detection/09-manufacturing-aiops.md	2013	2009	| 단계 | 적용 | 이유 |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	2015	2011	| 1 | H6, A1, H1, H2, A3 | 수집 공백과 서비스·호스트 상태부터 확인합니다. |	적용 순서(설계)	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	2016	2012	| 2 | L2, L1, A4 | 로그 field 정합성을 확인한 뒤 적용합니다. |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	2017	2013	| 3 | L3, A2, H3, H4, H5, custom URL | 핵심 메시지, 트랜잭션, 서버 역할 같은 업무 정보가 필요합니다. |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	2018	2014	| 4 | rule과 workflow(기록과 분류까지) | Slack 알림 없이 AI 분류를 Case에만 쌓으며 사람의 판단과 비교합니다. |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	2019	2015	| 5 | Slack 알림, `waitForInput`, calendar 연동, `workflows.failed` 알림 | 당직자 응답과 실패 알림을 확인합니다. 일부 라인만 정비할 때는 공통 ca	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	2020	2016	| 6 | `waitForApproval`을 건 조치 | 마지막에 켭니다. 조치 대상 API의 멱등성과 롤백 방법을 먼저 정합니다. |	표 셀(설계 예시·결정)	n/a	공식 사실 주장 없음 또는 같은 절 출처와 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	2027	2023	**현장 책임자가 자동화할 조치와 대상 설비를 먼저 정합니다.** 이 설계에서는 경보를 받으면 조사 자료를 자동으로 모읍니다. Track-out 로그가 끊겨도 라인을 자동으로 멈추지 마세요. 인터페	key-takeaway	n/a	수정 안 함(C26 조정자). 사실 오류 없음
+ml/anomaly-detection/09-manufacturing-aiops.md	2029	2025	당직자는 먼저 제조 실행 시스템(MES) 원장에서 같은 15분 동안 새 생산 실적이 들어왔는지 확인하세요. 실적이 이어졌다면 설비별 수신 로그와 APM, 호스트 수집 기록에서 누락 지점을 찾습니다.	key-takeaway	n/a	수정 안 함
+ml/anomaly-detection/09-manufacturing-aiops.md	2031	2027	실습에서 완료된 승인 단계 네 건 중 두 건은 거절이었습니다. 실행별로 응답자와 `response.approved`, 승인 대상을 조치 API의 요청 기록과 대조하세요. 승인이 없으면 요청을 보내지	key-takeaway: 승인 단계 네 건 중 두 건 거절	ok	steps.json 일치
+ml/anomaly-detection/09-manufacturing-aiops.md	2033	2029	실습에서는 승인 뒤 모의 표시만 남겼습니다. 현장에서는 설비 로그에서 재시작 결과를, MES 원장에서 새 생산 실적이 다시 들어온 시각을 각각 확인하세요.	key-takeaway: 모의 표시만	ok	mes.yaml data.set
+ml/anomaly-detection/09-manufacturing-aiops.md	2037	2033	[10장]에서는 이 기록으로 당직자가 언제 개입해야 하는지 검토합니다.	설계·운영 안내	n/a	-
+ml/anomaly-detection/09-manufacturing-aiops.md	2041	2037	- [Workflows]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2042	2038	- [Alert triggers]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2043	2039	- [Workflow settings]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2044	2040	- [Workflow authorization]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2045	2041	- [AI steps]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2046	2042	- [Human-in-the-loop workflows]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2047	2043	- [waitForInput] / [waitForApproval]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2048	2044	- [Elasticsearch action steps]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2049	2045	- [Templating]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2050	2046	- [Workflows cheat sheet]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2051	2047	- [Automate root cause analysis for an observability alert]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2052	2048	- [Kibana Task Manager health monitoring]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2053	2049	- [Adding custom URLs to machine learning results]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2054	2050	- [Detecting anomalous categories of data]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2055	2051	- [Aggregating data for faster performance]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2056	2052	- [Integrate Elastic APM with machine learning]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2057	2053	- [Metrics in Elastic APM]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2058	2054	- [Traces] / [Transactions] / [Errors]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2059	2055	- [Get overall bucket results (API)]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2060	2056	- [Add scheduled events to calendar (API)]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조
+ml/anomaly-detection/09-manufacturing-aiops.md	2061	2057	- [elastic/workflows 예제 라이브러리]	claims.tsv 같은 행	ok	링크 문장: claims.tsv 대조

@@ -1,0 +1,34 @@
+# 2026-12-27T05:54:21Z env
+### GET /
+{
+  "name" : "dd8ea82ffd32",
+  "cluster_name" : "docker-cluster",
+  "cluster_uuid" : "HGqgy6dHTp2TaXDAWJyFVQ",
+  "version" : {
+    "number" : "9.6.0",
+    "build_flavor" : "default",
+    "build_type" : "docker",
+    "build_hash" : "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+    "build_date" : "2026-12-01T21:35:14.664057884Z",
+    "build_snapshot" : false,
+    "lucene_version" : "10.5.2",
+    "minimum_wire_compatibility_version" : "8.19.0",
+    "minimum_index_compatibility_version" : "8.0.0"
+  },
+  "tagline" : "You Know, for Search"
+}
+
+### GET /_license?filter_path=license.type,license.status
+{
+  "license" : {
+    "status" : "active",
+    "type" : "basic"
+  }
+}
+
+### GET /_nodes/_local/settings?filter_path=nodes.*.settings.xpack
+{"nodes":{"2k3wJbapSyCjbFSdG2kADA":{"settings":{"xpack":{"security":{"enabled":"false"},"ml":{"enabled":"false"}}}}}}
+### GET /_cluster/settings?include_defaults=true&flat_settings=true&filter_path=*.data_streams.lifecycle*,*.ingest.pipeline*,*.indices.lifecycle.poll_interval
+{}
+### GET /_migration/deprecations
+{"cluster_settings":[],"node_settings":[],"ilm_policies":{},"index_settings":{},"repositories":{},"data_streams":{},"templates":{}}

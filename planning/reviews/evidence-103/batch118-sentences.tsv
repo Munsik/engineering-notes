@@ -1,0 +1,235 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+ml/anomaly-detection/11-many-jobs.md	2	2	제목: 수백 개 작업 운영 용량 한계	본문 전체	ok	-
+ml/anomaly-detection/11-many-jobs.md	3	3	ML 노드 한 대에서 600개 중 101개 대기	ech-9.5.5.json steps[3]	ok	-
+ml/anomaly-detection/11-many-jobs.md	13	10	재시작 뒤 작업이 열리지 않으면 작업별 메모리·노드별 여유 확인	ML 설정 max_open_jobs·max_machine_memory_percent	ok	질문형 도입
+ml/anomaly-detection/11-many-jobs.md	16	13	9.x 정식 AD 기준, 12월 25일 확인	f9b4535 커밋 2026-12-25T02:41+09:00, batch91-review	ok	EN 동일
+ml/anomaly-detection/11-many-jobs.md	16	13	노드별 한도·운영 권한은 자체 관리형·ECH	ML 설정 applies-to(ECH, Self-managed)	ok	-
+ml/anomaly-detection/11-many-jobs.md	17	14	ECH 9.5.5, ML 전용 32 GB 1대	ech-9.5.5.json _env, 이미지 32GB	ok	-
+ml/anomaly-detection/11-many-jobs.md	17	14	ML autoscaling 켜짐	원본 없음(autoscaling_capacity 응답만)	ok	조정자: ech-9.5.5.json의 autoscaling_capacity 응답으로 확인
+ml/anomaly-detection/11-many-jobs.md	17	14	기존 작업 13개 열림	_env preexisting_open_jobs 13	ok	-
+ml/anomaly-detection/11-many-jobs.md	18	15	스크립트·생성기 위치	main:labs/… tree	ok	-
+ml/anomaly-detection/11-many-jobs.md	19	19	600개까지, 요청별 응답 없음, 9.6.0은 종료 시점 통계	README many-jobs, repeat-96	ok	-
+ml/anomaly-detection/11-many-jobs.md	21	18	12월 18일 추가 실측	repeat-96 README 제목	ok	-
+ml/anomaly-detection/11-many-jobs.md	23	20	구독표 AD Platinum·Enterprise, 각주 18·5·4	subscriptions 두 페이지	ok	-
+ml/anomaly-detection/11-many-jobs.md	28	25	max_open_jobs 동적·클러스터 전체·최저값, 노드별 계수	ML 설정	ok	-
+ml/anomaly-detection/11-many-jobs.md	32-35	29-32	설정 표 기본값·범위·뜻	ML 설정	ok	defaults.tsv
+ml/anomaly-detection/11-many-jobs.md	37	34	작업 수 미달이어도 메모리 초과면 미배정	"ML 설정 max_open_jobs ""also constrained by memory usage""; max_machine_memory_percent ""Jobs are not allocated…"""	ok	-
+ml/anomaly-detection/11-many-jobs.md	37	34	동시 시작 한도 변경 효과 확인 필요	ECH 변경 거부 기록	ok	미확인 명시
+ml/anomaly-detection/11-many-jobs.md	39	36	16mb 요청에 최소 26mb 메시지, 10 MiB 고정비 근거 없음	ech-9.5.5.json	ok	-
+ml/anomaly-detection/11-many-jobs.md	41	38	운영자 권한 시 운영자만 node_concurrent 변경	ML 설정	ok	-
+ml/anomaly-detection/11-many-jobs.md	41	38	ECH 9.5.5에서 권한 없어 거부	settings_on_ech	ok	-
+ml/anomaly-detection/11-many-jobs.md	41	38	max_open_jobs 600 최대 512 초과 거부	settings_on_ech, ML 설정 max 512	ok	-
+ml/anomaly-detection/11-many-jobs.md	43	40	당시 설정 세 값	settings_on_ech.persistent	ok	-
+ml/anomaly-detection/11-many-jobs.md	43	40	(수정) 세 설정도 운영자 권한 시 운영자 전용, Elastic Cloud에서 활성·관리자 접근 불가, 설정자 확인 필요	ML 설정 각 항목, operator-privileges 문서	revise	이번 수정
+ml/anomaly-detection/11-many-jobs.md	43	40	max_lazy_ml_nodes 기본 0, 1대로 충족, 이 설정만으로 두 번째 노드 요청 안 함	ML 설정	ok	-
+ml/anomaly-detection/11-many-jobs.md	47	44	datafeed 없는 count 작업 600개, 네 차례	ech-9.5.5.json alloc_first_open	ok	-
+ml/anomaly-detection/11-many-jobs.md	47	44	한도 23.8 GB, 기존 13개 9.6 GB	_env	ok	-
+ml/anomaly-detection/11-many-jobs.md	51-54	48-51	단계 표	steps	ok	records.tsv
+ml/anomaly-detection/11-many-jobs.md	56	53	캡션: ML Overview, 1대 32GB 막대, 562·493	이미지 판독	ok	Stack Management 위치는 이미지에 경로 표시 없음 → 확인 필요(문서에서 미확인)
+ml/anomaly-detection/11-many-jobs.md	58	55	Overview에서 노드별 메모리·열린 작업 수 표시	이미지	ok	-
+ml/anomaly-detection/11-many-jobs.md	58	55	화면은 시험 작업 480개 열린 상태(13 포함 493)	d9e3af58 저자 서술, 산술 일치	revise	조정자: 화면 위치와 480개 구성을 기록 범위로 좁힘
+ml/anomaly-detection/11-many-jobs.md	60	57	3단계 13+499=512, 101 대기 설명, 대기 ID 순서 모름	steps, README	ok	-
+ml/anomaly-detection/11-many-jobs.md	64-68	61-66	대기 메시지	waiting_message	ok	-
+ml/anomaly-detection/11-many-jobs.md	71	68	23.8-22.35≈1.45 GB, 할당 가능량과 다름	계산	ok	-
+ml/anomaly-detection/11-many-jobs.md	71	68	[0b]만 보고 메모리 소진 판단하면 작업 수 한도 놓침	512 도달 기록	ok	판단 권고
+ml/anomaly-detection/11-many-jobs.md	73	70	monitor_ml로 통계, assignment_explanation	job stats API	ok	-
+ml/anomaly-detection/11-many-jobs.md	73	70	9.2.8·9.3.0 #139668 opened 재시도 수정	release notes	ok	-
+ml/anomaly-detection/11-many-jobs.md	76-78	73-75	요청 예시 필드·매개변수 존재	job stats, DFA stats API	ok	-
+ml/anomaly-detection/11-many-jobs.md	81	78	100개씩, count>100이면 from 증가, 모든 페이지·노드별 계수	DFA stats from/size/count	ok	-
+ml/anomaly-detection/11-many-jobs.md	83	80	9.6.0 Trial DFA a·b, from=0 두 번 a, from=1 b, count 2, stopped, 0 배정, 새 노드 반복 동일	page-and-position run1/run2	ok	-
+ml/anomaly-detection/11-many-jobs.md	89-94	86-91	autoscaling_capacity 기록	ech-9.5.5.json	ok	-
+ml/anomaly-detection/11-many-jobs.md	96	93	대기열 때문에 증설 요청, 10분 내 노드 추가 없음, 상한 도달 미확인	ech-9.5.5.json	ok	-
+ml/anomaly-detection/11-many-jobs.md	96	93	노드 메모리만 늘면 작업 수 상한 불변	max_open_jobs 노드별	ok	-
+ml/anomaly-detection/11-many-jobs.md	98	95	512개·1,000개 최소 2대, 장애 고려 3대	산술	ok	-
+ml/anomaly-detection/11-many-jobs.md	98	95	자체 관리형 ML 전용 노드에서도 장애 이동분 포함 메모리 계산	scale 문서(전용 노드·전체 메모리) + 권고	ok	권고
+ml/anomaly-detection/11-many-jobs.md	98	95	노드 직접 추가와 비교 안 함	기록 없음	ok	-
+ml/anomaly-detection/11-many-jobs.md	104	101	49.7초 요청 종료, 113초 384, 132초 480, 마지막 정확한 시각 모름, 배수 계산 불가	alloc_reopen	ok	-
+ml/anomaly-detection/11-many-jobs.md	110	105	50대 평균 지연, 별도 50개 vs 통합 1개, 201,600건 14일 5분	split_vs_partition, many_jobs.py	ok	-
+ml/anomaly-detection/11-many-jobs.md	114-115	109-110	표: term query, 1,280.8 MB, 25.6 MiB, 28.0 MiB	split_vs_partition, many_jobs.py:96	ok	-
+ml/anomaly-detection/11-many-jobs.md	117	112	_mb 필드, 개별 50개 바이트·환산식 없음	ech-9.5.5.json	ok	-
+ml/anomaly-detection/11-many-jobs.md	119	114	9.5.5 1회, 9.6.0 ECH·로컬 2회씩, 4,032건×50, 새 작업, 15분 high_mean, 2회차 역순	repeat-96 README, console.py	ok	-
+ml/anomaly-detection/11-many-jobs.md	121	116	16mb·service.name, 256mb·host.name 추가, ECH 겹침·로컬 순차	console.py, ml.py, README	ok	-
+ml/anomaly-detection/11-many-jobs.md	123-127	118-122	배율 표	ech-split.json, local-ml.json	ok	-
+ml/anomaly-detection/11-many-jobs.md	129	124	정의·회차 차이·예상 건수·ok	재계산	ok	-
+ml/anomaly-detection/11-many-jobs.md	131	126	ECH 100개 >16MiB, 로컬 0, 필드 없음·filter_path 미포함	재계산, console.py:184, ml.py:74	ok	-
+ml/anomaly-detection/11-many-jobs.md	133	128	배율로 노드 증감 판단 금지 사유	기록 범위	ok	권고
+ml/anomaly-detection/11-many-jobs.md	139-142	134-137	통합 영향 표	custom rules, put-job scope, calendar API	ok	-
+ml/anomaly-detection/11-many-jobs.md	144	139	partition/분리/집단 분석 권고	populations 문서	ok	-
+ml/anomaly-detection/11-many-jobs.md	146	141	16·32 MiB 표시, 24,510,464·24,641,536, exceeded 0, ok	forecast-and-limits 재검증	ok	-
+ml/anomaly-detection/11-many-jobs.md	146	141	한도만 바꾼	trial.py single(16)·double(32) 비교	ok	README 동일 입력 336건
+ml/anomaly-detection/11-many-jobs.md	148-151	143-146	필드 함께 기록 권고, 필드 존재	job stats 스키마	ok	-
+ml/anomaly-detection/11-many-jobs.md	156	151	API 배포 시 Kibana 사용 확인 권고	-	n/a	-
+ml/anomaly-detection/11-many-jobs.md	162-166	157-161	ECH 9.5.5 규칙 오류 문자열	saved_objects.rule_error_before_sync	ok	-
+ml/anomaly-detection/11-many-jobs.md	168	163	602개, 실패 규칙 수 아님	sync_created_anomaly_detector_objects	ok	-
+ml/anomaly-detection/11-many-jobs.md	168	163	동기화 API 시작 시·주기 실행, ML All 권한, 기본 Space	"mlsync 문서(""in the default space"")"	ok	-
+ml/anomaly-detection/11-many-jobs.md	175	170	simulate=true 미적용	mlsync 문서	ok	-
+ml/anomaly-detection/11-many-jobs.md	179	174	그룹은 나중에 수정 가능	update job API groups	ok	-
+ml/anomaly-detection/11-many-jobs.md	183-188	178-183	이름·그룹 규칙 표, 여러 그룹 소속	"update job ""A job can belong to no groups or many."""	ok	예시 규칙
+ml/anomaly-detection/11-many-jobs.md	192	187	Classic Alerting 작업 상태 규칙 대상·제외·다음 점검	ml-configuring-alerts	ok	-
+ml/anomaly-detection/11-many-jobs.md	194-197	189-192	규칙 표 점검 항목	ml-configuring-alerts 네 점검	ok	-
+ml/anomaly-detection/11-many-jobs.md	199	194	soft/hard 모두, 오류는 규칙 생성 이후만	ml-configuring-alerts	ok	-
+ml/anomaly-detection/11-many-jobs.md	203	198	업그레이드 전 닫기 권장, rolling 중 실행 가능, 업그레이드 모드 시험	prepare-to-upgrade, 기록	ok	-
+ml/anomaly-detection/11-many-jobs.md	205	200	manage_ml, 전체 일시 중단·신규 시작 불가, ml info upgrade_mode	set-upgrade-mode, ml-info	ok	-
+ml/anomaly-detection/11-many-jobs.md	215-221	210-216	업그레이드 표	upgrade_mode 기록	ok	-
+ml/anomaly-detection/11-many-jobs.md	223	218	494개 처리 재개 미확인, 124초는 480개 재할당, 14개 실패 근거 없음, 600개 시험은 datafeed 없음	기록	ok	-
+ml/anomaly-detection/11-many-jobs.md	225	220	기본 30초, 45초는 도구 제한, 28초 늦음, 탐지 중단 길이 모름	API 문서, 기록	ok	-
+ml/anomaly-detection/11-many-jobs.md	229	224	datafeed 설정·통계, monitor_ml	datafeeds, datafeed stats API	ok	-
+ml/anomaly-detection/11-many-jobs.md	241-245	236-240	판단 표: opened/real_time 플래그 해석	datafeed stats 필드	ok	"datafeed stats: real_time_running ""Indicates whether the datafeed has finished running on the available past data."" real_time_configured ""no configured end time"""
+ml/anomaly-detection/11-many-jobs.md	247	242	마감·하나의 작업 여러 호스트 한계	-	n/a	운영 권고
+ml/anomaly-detection/11-many-jobs.md	249-251	244-246	9.6.0 Trial 버킷 시험	receipts-and-buckets 재검증	ok	-
+ml/anomaly-detection/11-many-jobs.md	257	252	a·b·c·c 예시	산술	ok	-
+ml/anomaly-detection/11-many-jobs.md	259	254	배치 작업 제외 등 집계 규칙	-	n/a	권고
+ml/anomaly-detection/11-many-jobs.md	266-270	261-265	핵심 판단	기록·ML 설정	ok	C26 범위(수정 안 함)
+ml/anomaly-detection/11-many-jobs.md	276-282	271-277	참고 문서	GET 200	ok	setting-up-machine-learning은 목록에만 링크
+search/02-query-dsl.md	2	2	제목: bool의 must·filter·should와 검색 비용	본문 범위	n/a	제목
+search/02-query-dsl.md	3	3	점수 불필요 조건은 filter, must/filter 있으면 should 기본 0	bool-query: Otherwise, the default value is 0.	ok	-
+search/02-query-dsl.md	13	10	ERROR/503 검색에 결제 필터 추가 시 INFO 200까지 나타남	exp_d: should_only 69,434 → filter+should 125,063(결제 전체). loggen LEVELS INFO 80%, STATUS 200 85%	ok	개별 INFO 200 문서 ID는 기록 없음(시나리오 서술)
+search/02-query-dsl.md	16	13	정정 2026-12-19: cache_size vs cache_count, 300건·101건 구분	커밋 7dc514f 2026-12-19T23:10+09:00; QueryCacheStats; run.py exp_e	ok	날짜=커밋 시각 일치
+search/02-query-dsl.md	20	17	2026-12-25 확인 구독표: 자체 관리형 Basic, ECH Standard	subscriptions·subscriptions/cloud Query DSL 행; 문장 도입 커밋 6fe878e 2026-12-25T03:44+09:00	ok	2026-12-26 재조회 동일
+search/02-query-dsl.md	20	17	A~G 로컬 9.5.7 Basic, I·J ECH 9.5.5	README(로컬 9.5.7 basic), exp_i/j env	ok	9.5.7·Basic은 README 전용 값(응답 원본 없음)
+search/02-query-dsl.md	20	17	9.6.0 ID 비교는 실험별 Basic/Trial 구분	scope/series/rollout=basic, pairs/conflicts/13c6300=trial	revise	455행 링크에 라이선스 없음 → 추가(수정)
+search/02-query-dsl.md	20	17	Serverless 미시험	기록 전체에 Serverless 없음	ok	-
+search/02-query-dsl.md	21	18	단일 노드 vCPU1·heap1GB·보안 끔	labs/search/README.md 초기 환경, run.py 전제	ok	README 전용
+search/02-query-dsl.md	21	18	A~D·G 100만 건, primary 1, force merge 후 segment 1	run.py load(), load.json docs 1000000	ok	segment 수 응답 원본 없음(코드상 max_num_segments=1)
+search/02-query-dsl.md	21	18	E 숫자 ID 100만, F 30만	run.py exp_e N, exp_f n=300000	ok	-
+search/02-query-dsl.md	21	18	실험 코드와 결과는 labs/search/query-dsl	tree 존재	ok	I·J 코드는 없음(C13)
+search/02-query-dsl.md	22	19	비용 큰 query 유형과 보호 설정은 운영 06	operations/06 31~34·48~49행	ok	-
+search/02-query-dsl.md	23	20	첫 검색에 시간 조건이 있어 건수가 다를 수 있음	console 파일	ok	-
+search/02-query-dsl.md	30	27	위치에 따라 두 가지로 실행	query-filter-context	ok	-
+search/02-query-dsl.md	34	31	query context는 _score, filter는 예/아니오	query-filter-context	ok	-
+search/02-query-dsl.md	35	32	위치 목록	query-filter-context; bool-query	ok	-
+search/02-query-dsl.md	36	33	점수 계산 결과 비저장/조건에 따라 저장	node-query-cache: outside of a filter context are not eligible; bool: these results are not cached	ok	A·I에서 must의 terms가 캐시에 추가됨(상수 점수 재작성 추정, 확인 필요) – 기존 C08 미결
+search/02-query-dsl.md	37	34	쓰임	판단	n/a	-
+search/02-query-dsl.md	39	36	두 화면 모두 결제 필수, 첫 화면 장애만, 둘째 가점	사례 정의	n/a	-
+search/02-query-dsl.md	43	40	filter context라도 모두 cache되지 않음	node-query-cache	ok	-
+search/02-query-dsl.md	45	42	term 비대상	node-query-cache	ok	-
+search/02-query-dsl.md	46	43	사용 이력으로 대상 선택	node-query-cache: query history	ok	-
+search/02-query-dsl.md	47	44	segment 단위, 1만·3%, merge 무효	node-query-cache	ok	-
+search/02-query-dsl.md	48	45	기본 10%·10,000	node-query-cache(Self-managed applies-to)	revise	자체 관리형 문서 기준으로 축소(수정)
+search/02-query-dsl.md	50	47	A: term·terms·range 함께 이동, 두 회차 677건, term만 10000/gte	exp_a.json, run.py	ok	-
+search/02-query-dsl.md	52	49	max_score 정의, filter만이면 0점, 증가분 정의	bool-query(filter scores 0), run.py delta	ok	-
+search/02-query-dsl.md	54	51	A 표	exp_a.json	ok	두 회차 동일
+search/02-query-dsl.md	60	57	준비 3+측정 40 포함, 84/48, 63.6%	common.py warmup=3, exp_a	ok	-
+search/02-query-dsl.md	62	59	적중률 해석, 조회 0이면 계산 불가	산술	ok	-
+search/02-query-dsl.md	64	61	took 정의, 중앙값이 긴 지연 숨김	operation-search took	ok	-
+search/02-query-dsl.md	66	63	A took 중앙값 7/1, 1/1, 동시성 미측정	exp_a	ok	-
+search/02-query-dsl.md	68	65	ECH 9.5.5, 200,001건 1 segment, 조합마다 40회	exp_i env	revise	단일 회차 명시(수정)
+search/02-query-dsl.md	72	69	term·range·term+range 0	exp_i	ok	단일 회차
+search/02-query-dsl.md	73	70	terms 포함 조합 1	exp_i	ok	단일 회차
+search/02-query-dsl.md	75	72	terms 있을 때만 증가, 통계에 이름 없음	exp_i; QueryCacheStats 필드	ok	-
+search/02-query-dsl.md	77	74	캡처: must +, filter #, #은 비점수	search-profiler-must-filter.jpg(+service.name:payment #log.level #IndexOrDocValuesQuery)	ok	캡처 환경 ECH 9.5.5(0ed8d314 기록)
+search/02-query-dsl.md	83	80	must AND 점수 더함	bool-query	ok	-
+search/02-query-dsl.md	84	81	filter AND 0	bool-query	ok	-
+search/02-query-dsl.md	85	82	should 최소 일치 수, 점수 계산 시 더함	bool-query	ok	-
+search/02-query-dsl.md	86	83	must_not NOT 0	bool-query	ok	-
+search/02-query-dsl.md	94	91	should만이면 기본 1, must_not 추가해도 그대로	bool-query	ok	must_not 부분은 문서 조건식 귀결
+search/02-query-dsl.md	95	92	must/filter 있으면 0	bool-query	ok	-
+search/02-query-dsl.md	97	94	D: 전체 기간 _count, 서비스 제한 없이 69,434	exp_d.json, run.py exp_d	revise	단일 실행 명시(수정)
+search/02-query-dsl.md	101	98	D 표 4행	exp_d.json	ok	단일 실행
+search/02-query-dsl.md	106	103	두 번째 행은 결제 전체, msm 1, 별도 bool, 바깥 필터는 안쪽 기본값 불변	exp_d; bool-query; series-and-filters 4번째 요청 a	ok	-
+search/02-query-dsl.md	108	105	마지막 두 행은 건수만 같음, ID 없음	exp_d	ok	-
+search/02-query-dsl.md	129	126	passed 배열, a~d 정의, 환경 필터, msm 2	scope-and-clauses compare.py	ok	-
+search/02-query-dsl.md	131	128	9.6.0 Basic 두 번, b·c → c → b·c	scope-and-clauses run1/2	ok	-
+search/02-query-dsl.md	137	134	점수 반영 must, 일치만 filter	bool-query	ok	-
+search/02-query-dsl.md	138	135	must_not만이면 점수 0	bool-query: a score of 0 for all documents	ok	-
+search/02-query-dsl.md	139	136	공식 문서도 깊은 중첩 느림	bool-query: complex and slow queries	ok	-
+search/02-query-dsl.md	140	137	_name → matched_queries	bool-query Named queries	ok	-
+search/02-query-dsl.md	142	139	예시 설명	코드	ok	-
+search/02-query-dsl.md	168	165	boost_error 없으면 가점 없음, 최종 순위는 다른 절까지 비교	bool-query named queries	ok	-
+search/02-query-dsl.md	174	171	term/terms: text에서 분석 안 함	term-query: Avoid using the term query for text fields	ok	링크 없는 셀
+search/02-query-dsl.md	175	172	range now면 cache 어려움	shard-request-cache: Most queries that use now cannot be cached; exp_b	ok	-
+search/02-query-dsl.md	176	173	exists null·빈 배열 불일치	exists-query	ok	-
+search/02-query-dsl.md	177	174	match: keyword 정확값은 term	term/keyword 문서	ok	-
+search/02-query-dsl.md	178	175	match_only_text에서 _source 읽어 느림	match-only-text	ok	-
+search/02-query-dsl.md	179	176	multi_match copy_to 비교	권고	n/a	-
+search/02-query-dsl.md	180	177	simple_query_string은 문법 오류 허용	simple-query-string: does not return errors for invalid syntax	ok	링크 없는 셀
+search/02-query-dsl.md	181	178	확장 용어 수와 비용 확인	권고	n/a	-
+search/02-query-dsl.md	182	179	kql Stack 9.1 GA, query 문자열	kql-query applies-to	ok	-
+search/02-query-dsl.md	186	183	F: 30만 건 세 방식	run.py exp_f	ok	-
+search/02-query-dsl.md	188	185	dynamic 기본	run.py exp_f(mappings 없음)	ok	-
+search/02-query-dsl.md	189	186	명시 매핑 keyword·ip·long·match_only_text	loggen.mapping()	ok	message match_only_text는 field caps상 text
+search/02-query-dsl.md	190	187	logs-lab-default 내장 logs-*-* template	run.py exp_f op=create; exp_f index_mode logsdb	ok	-
+search/02-query-dsl.md	205	202	0건, 1,499건	exp_f	ok	-
+search/02-query-dsl.md	209	206	index mode standard/standard/logsdb	exp_f	ok	-
+search/02-query-dsl.md	210	207	host.name text+.keyword/keyword/keyword	exp_f field caps + .keyword 1,499; 캡처	ok	-
+search/02-query-dsl.md	211	208	host.ip text+.keyword/ip/ip	exp_f field caps text/ip/ip; dynamic-field-mapping	ok	.keyword 하위 필드는 직접 기록 없음, 문서·캡처(ECH 5천 건)로 뒷받침
+search/02-query-dsl.md	212	209	message field caps text×3	exp_f	ok	-
+search/02-query-dsl.md	213	210	필드 수 55/38/45	exp_f	ok	-
+search/02-query-dsl.md	214	211	128/103/60MB	exp_f store_bytes	ok	-
+search/02-query-dsl.md	215	212	term host.name 0/1,499/1,499	exp_f	ok	-
+search/02-query-dsl.md	216	213	CIDR 0/300,000/300,000	exp_f	ok	-
+search/02-query-dsl.md	217	214	match_phrase size10 6/357.5/322.5ms	exp_f	ok	한 묶음
+search/02-query-dsl.md	219	216	캡처: host.name Text+keyword multi-field, host.ip Text	index-mapping-dynamic-host.jpg	ok	캡처는 ECH 9.5.5 5천 건 lab-map-dynamic
+search/02-query-dsl.md	221	218	store_bytes/1e6 반올림, 밑줄 제외 필드 수, message text	run.py exp_f	ok	-
+search/02-query-dsl.md	223	220	동적 문자열 → text+.keyword(256), 24.4%, 25,171,202/103,213,820, 다중 필드 하나로 설명 불가	dynamic-field-mapping; keyword; exp_f	ok	-
+search/02-query-dsl.md	224	221	host.name term 0건, standard analyzer host/00007	exp_f 0건; standard analyzer 토큰화	ok	토큰 분해 응답 원본 없음(standard tokenizer의 하이픈 분리 동작)
+search/02-query-dsl.md	225	222	IP 미매핑 → CIDR 불가	exp_f CIDR 0	ok	-
+search/02-query-dsl.md	226	223	256자 초과 .keyword 제외	keyword 페이지	ok	-
+search/02-query-dsl.md	227	224	실험 logs DS logsdb, host.ip ip	exp_f	ok	-
+search/02-query-dsl.md	228	225	match_only_text 원문 확인, count 0.5/1/1.5ms, 20·10회, 한 묶음	match-only-text; exp_f; run.py	ok	-
+search/02-query-dsl.md	230	227	반환 건수·track_total_hits 다름, 요청 캐시 미해제	run.py exp_f	ok	-
+search/02-query-dsl.md	236	233	keyword: term·집계·정렬	keyword 문서	ok	-
+search/02-query-dsl.md	237	234	숫자 ID는 keyword, 공식 문서 term이 대개 더 빠름	search-speed: often faster; number: keyword fields are better for term	ok	-
+search/02-query-dsl.md	238	235	text+언어 analyzer	권고	n/a	-
+search/02-query-dsl.md	239	236	로그 메시지 match_only_text, 저장 공간	match-only-text: space efficiency	ok	-
+search/02-query-dsl.md	240	237	wildcard 타입 검토	keyword 페이지: optimized for fields with large values or high cardinality	ok	-
+search/02-query-dsl.md	241	238	constant_keyword 필터 단순화	search-speed: Use constant_keyword to speed up filtering	ok	-
+search/02-query-dsl.md	242	239	index:false + doc values	keyword: fields that only have doc_values enabled can still be queried, albeit slower	ok	-
+search/02-query-dsl.md	244	241	logs DS 기본 매핑과 같은 방향	exp_f(host.name keyword in logs DS)	ok	저자 템플릿(의견)
+search/02-query-dsl.md	274	271	템플릿 예제: CIDR·범위·user term 모두 일치	실행 기록 없음	revise	'기대' 표기로 축소(수정). 확인 필요
+search/02-query-dsl.md	289	286	E 전체	exp_e, run.py	ok	-
+search/02-query-dsl.md	291	288	J 조건, 1,000개만 두 회차	exp_j	ok	-
+search/02-query-dsl.md	293	290	J 표	exp_j	ok	-
+search/02-query-dsl.md	300	297	J 계정 100개 99,457건, 10.9/12.0ms, 고유 100개 2회차만 100건, 원인 단정 불가	exp_j	ok	-
+search/02-query-dsl.md	304	301	공식 튜닝 가이드 항목	search-speed	ok	-
+search/02-query-dsl.md	306	303	copy_to	search-speed copy_to	ok	-
+search/02-query-dsl.md	325	322	all_text는 _source에 없음, ^ 사용	copy-to: The original _source field will not be modified	ok	링크 없음
+search/02-query-dsl.md	326	323	price_range keyword + terms 집계	search-speed	ok	-
+search/02-query-dsl.md	327	324	nested 제거 전 확인	search-speed: nested can make queries several times slower; nested-query	ok	-
+search/02-query-dsl.md	328	325	index_phrases·index_prefixes	search-speed	ok	-
+search/02-query-dsl.md	329	326	인덱스 정렬 전후 측정	search-speed: slightly slower indexing	ok	-
+search/02-query-dsl.md	330	327	eager_global_ordinals, refresh·힙	search-speed: increases heap usage and can make refreshes take longer	ok	-
+search/02-query-dsl.md	331	328	쓰기 끝난 index만 force merge	search-speed: Force-merge read-only indices	ok	-
+search/02-query-dsl.md	337	334	검색 cache 두 가지	shard-request-cache; node-query-cache	ok	-
+search/02-query-dsl.md	341	338	담는 것	node-query-cache; shard-request-cache(hits.total, aggregations)	ok	-
+search/02-query-dsl.md	342	339	대상	동일	ok	-
+search/02-query-dsl.md	343	340	키 query / JSON hash	LRUQueryCache Map<Query,Query>; shard-request-cache	ok	-
+search/02-query-dsl.md	344	341	무효화	node-query-cache merge; shard-request-cache refresh·mapping	ok	-
+search/02-query-dsl.md	348	345	B 20회, 1·2회차 증가분, 집계 포함, 10건/집계만	run.py exp_b, exp_b	ok	-
+search/02-query-dsl.md	352	349	B now 행	exp_b	ok	-
+search/02-query-dsl.md	353	350	B now/m 행	exp_b	ok	-
+search/02-query-dsl.md	356	353	10:15:30 → 9:15:00 ~ 10:15 마지막 ms	range-query rounding	ok	-
+search/02-query-dsl.md	358	355	G: size 0, now-4h/m~now/m vs 최초·최종 시각, 두 회차 20회 중 19회, 문서 동일성 미확인	exp_g, run.py	ok	-
+search/02-query-dsl.md	360	357	권한 manage·monitor, primaries 복제본 제외	clear-cache, indices-stats	ok	-
+search/02-query-dsl.md	385	382	cache_count 누적·cache_size 현재, 3과 2	QueryCacheStats v9.6.0	ok	-
+search/02-query-dsl.md	389	386	track_total_hits 10,000, gte	the-search-api	ok	-
+search/02-query-dsl.md	391	388	C 900,108, 30회, 중앙값, labels.env=prod	exp_c, run.py	ok	-
+search/02-query-dsl.md	405	402	false면 hits.total 없음	operation-search; exp_c false total null	ok	-
+search/02-query-dsl.md	409	406	필요한 필드만	권고	n/a	-
+search/02-query-dsl.md	410	407	깊은 페이지 PIT·search_after	operations/06	ok	-
+search/02-query-dsl.md	411	408	같은 preference면 같은 샤드 복사본	search-shard-routing: If the cluster state and selected shards do not change ... same shards in the same order	ok	링크 없음. EN 'session' 표현은 search-speed preference 절과 일치
+search/02-query-dsl.md	412	409	timed_out·_shards.failed 확인	operation-search 응답 필드	ok	-
+search/02-query-dsl.md	416	413	Profile API 제외 항목, 오버헤드	search-profile	ok	-
+search/02-query-dsl.md	417	414	Search Profiler가 그림으로	캡처	ok	-
+search/02-query-dsl.md	418	415	hit/miss 증가분, cache_count·cache_size	indices-stats; QueryCacheStats	ok	-
+search/02-query-dsl.md	419	416	validate: 실행 안 함, 임의 샤드, all_shards, valid true여도 검색 필요	validate-query	ok	-
+search/02-query-dsl.md	433	430	+ 필수, # 비점수, profile.shards[].searches[].query	캡처; search-profile	ok	-
+search/02-query-dsl.md	437	434	a(A,prod), b(A,dev), c(B,prod)	series-and-filters run1 PUT	ok	-
+search/02-query-dsl.md	439	436	a,b → a,c → a → a → a,c	series-and-filters run1/2	ok	-
+search/02-query-dsl.md	441	438	9.6.0 Basic 두 환경 ID 일치, 순위·시간 미비교	series-and-filters license basic	ok	-
+search/02-query-dsl.md	443	440	75%→3, -25%→1 허용, 9.6.0 Basic 두 회차 three·four / four	minimum-should-match; query-and-rollout	ok	-
+search/02-query-dsl.md	449	446	nested 사례 a~c 정의	pairs-and-values compare.py 입력	ok	-
+search/02-query-dsl.md	451	448	9.6.0 Trial 두 번 a,b → a → a,b	pairs-and-values run1/2	ok	-
+search/02-query-dsl.md	453	450	d 빈 배열, e 상태 없음	conflicts-and-exclusions input	ok	-
+search/02-query-dsl.md	455	452	안쪽 제외 a,b,c,e / 바깥 c,d,e / c	conflicts-and-exclusions run1/2	revise	버전·라이선스 추가(수정)
+search/02-query-dsl.md	461	458	두 문서 a → a,b → a, 로컬 9.6.0 Trial 두 번	13c6300 run1/2.ndjson 17–19행	ok	-
+search/02-query-dsl.md	466	463	[핵심 판단] 결제 필터와 같은 bool, msm 1	bool-query; exp_d	ok	C26은 조정자 담당, 미수정
+search/02-query-dsl.md	468	465	[핵심 판단] 기본 1 조건, 결제 필터로 0, INFO 200 통과	bool-query; exp_d	ok	-
+search/02-query-dsl.md	470	467	[핵심 판단] 세 문서 b 대신 c	series-and-filters	ok	-
+search/02-query-dsl.md	476	473	상황표	bool-query 등	ok	-
+search/02-query-dsl.md	480	477	logs-*-* template 활용	logs-data-stream	ok	-
+search/02-query-dsl.md	482	479	상대 시간 반올림, 절대 시각	range-query; exp_g	ok	-
+search/02-query-dsl.md	483	480	track_total_hits 기본/false	the-search-api	ok	-
+ml/anomaly-detection/11-many-jobs.md	268	263	요점의 세 번째 점검	본문 37행과 영어 concurrent opening limit	revise	"조정자: ""동시에 열 수 있는 작업 수""를 ""노드의 동시 시작 한도""로 맞춤(빈자리 점검과 구분)"
+search/02-query-dsl.md	107	104	D의 두 8,652건	실험 D 결과: 건수만, ID 없음	ok	"조정자: 본문이 ""건수만 같습니다""로 이미 한정"
+search/02-query-dsl.md	211	208	dynamic 기본 host.ip text+.keyword	dynamic mapping 문서와 CIDR term 0건 결과	ok	조정자 확인

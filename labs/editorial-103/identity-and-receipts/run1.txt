@@ -1,0 +1,19 @@
+sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17
+events0 42 2
+events0 42 2
+{'a': 1, 'b': 1} missing [] extra {}
+events1 42 2
+events1 42 2
+{'a': 2} missing ['b'] extra {'a': 1}
+events2 42 2
+events2 42 2
+{'a': 1, 'b': 1} missing [] extra {}
+receipts0 X 2
+receipts0 X 2
+{'mail': 1, 'webhook': 1} missing [] extra {}
+receipts1 X 2
+receipts1 X 2
+{'mail': 2} missing ['webhook'] extra {'mail': 1}
+receipts2 X 3
+receipts2 X 3
+{'mail': 2, 'webhook': 1} missing [] extra {'mail': 1}

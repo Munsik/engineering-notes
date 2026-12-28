@@ -1,0 +1,43 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Engineering Notes · First read</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f4;color:#19393e;font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:710px;margin:auto;padding:clamp(16px,5vw,35px)}header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;letter-spacing:.04em}h1{font-size:clamp(23px,4.7vw,32px);line-height:1.38;margin:12px 0 19px}article{background:white;border:1px solid #d7e2de;border-radius:20px;padding:clamp(17px,5vw,38px);margin:20px 0}p{white-space:pre-line}small{color:#4d6266;display:block}button,select,textarea{font:inherit;border-radius:8px;border:1px solid #8fa9aa;padding:10px;background:white;color:inherit;max-width:100%}label{display:block;font-size:15px;font-weight:600;margin-top:16px}textarea{display:block;width:100%;min-height:92px;resize:vertical}button{background:#03695c;color:white;font-weight:600;padding:10px 20px;border:0;cursor:pointer;margin:22px 0 0}button:disabled{opacity:.5}select{padding:5px 10px}progress{width:100%;accent-color:#027865}strong{color:#046255}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #cb8b16}footer{font-size:13px;color:#536467}
+</style><main><header><b>ENGINEERING NOTES</b><select id="lang" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option></select></header><article id="card"></article><footer id="foot"></footer></main>
+<script>
+const bank=/*DATA*/null;
+const el=id=>document.getElementById(id),lang=el('lang'),card=el('card');
+let data=[],answers=[],set,index,started,reading;
+const t=(ko,en)=>lang.value==='ko'?ko:en;
+function add(tag,txt,parent=card){const n=document.createElement(tag);n.textContent=txt;parent.append(n);return n}
+function title(text){card.replaceChildren();const h=add('h1',text);h.tabIndex=-1;h.focus();window.scrollTo(0,0)}
+function button(text,fn){const b=add('button',text);b.onclick=fn;return b}
+function home(){
+ document.documentElement.lang=lang.value;
+ title(t('한 번 읽고 판단해 보세요','Read once and make a decision'));
+ add('p',t('짧은 글을 읽은 뒤 화면을 넘기면 질문이 나옵니다. 글은 다시 보이지 않습니다. 기억한 내용만으로 결정과 근거를 적어 주세요. 판단하기 어렵다면 무엇이 빠졌는지 적어도 좋습니다.','Read each short passage once. It will disappear before you see the question. Explain your decision from memory. If you cannot decide, say what information you need.'));
+ add('small',t('번호를 받았다면 해당 묶음을 고르세요. 1~34번은 세 문항, 35번은 한 문항입니다.','Select your assigned set if you have one. Sets 1–34 contain three questions each. Set 35 has one.'));
+ const lbl=add('label',t('문항 묶음','Question set')),s=add('select','');lbl.htmlFor=s.id='batch';
+ for(let n=1;n<=35;n++)s.add(new Option(String(n).padStart(2,'0'),n));
+ s.value=1+Math.floor(Math.random()*35);
+ const consent=add('label','');const c=add('input','',consent);c.type='checkbox';consent.append(' '+t('이 글들을 처음 읽으며, 응답과 소요 시간 기록에 동의합니다.','I am a first-time reader and agree to record my responses and elapsed time.'));
+ const b=button(t('읽기 시작','Start'),()=>{set=Number(s.value);index=0;lang.disabled=true;data=bank[lang.value].slice((set-1)*3,set*3);read()});b.disabled=true;c.onchange=()=>b.disabled=!c.checked;
+ el('foot').textContent=t('이름, 회사명, 실제 업무 정보는 적지 마세요. 입력한 내용은 이 브라우저 안에만 머뭅니다. 새로 고침하면 사라지며 응답 파일을 직접 공유해야 전달됩니다.','Leave out names, employers and real incidents. Responses stay in this browser until you refresh. Only share your saved file if you wish to submit it.');
+}
+function statusLine(){const p=add('progress','');p.max=data.length;p.value=index+1;p.setAttribute('aria-label',t('진행','Progress'))}
+function read(){title(t('읽기','Read')+'  '+(index+1)+' / '+data.length);statusLine();add('p',data[index].text);add('small',t('다음 화면에서는 이 글을 볼 수 없습니다.','You will not see the passage on the next screen.'));button(t('질문 보기','Show question'),ask);started=performance.now()}
+function ask(){
+ reading=Math.round(performance.now()-started);started=performance.now();title(data[index].q);
+ const fields=[[t('어떻게 하시겠어요?','What would you do?'),'decision'],[t('무슨 기록이나 조건을 먼저 확인하시겠어요?','Which record or condition would you check first?'),'evidence'],[t('어떤 경우에 판단을 바꾸시겠어요?','What would change your decision?'),'change']];
+ for(const [label,key] of fields){const l=add('label',label);const a=add('textarea','');l.htmlFor=a.id=key;a.maxLength=800}
+ const b=button(index+1===data.length?t('응답 마치기','Finish'):t('다음 글 읽기','Next passage'),()=>{
+ const item=data[index];answers.push({id:item.id,ref:item.ref,read_ms:reading,answer_ms:Math.round(performance.now()-started),...Object.fromEntries(fields.map(([,k])=>[k,el(k).value.trim()]))});
+ index++;if(index<data.length)read();else finish()});
+ b.disabled=true;for(const [,k] of fields)el(k).oninput=()=>b.disabled=fields.some(([,key])=>!el(key).value.trim());
+}
+function finish(){
+ title(t('응답을 모두 기록했습니다','Your responses are ready'));add('p',t('응답 파일을 저장하면 내용을 확인할 수 있습니다. 공유하기 전에 식별 정보가 없는지 확인해 주세요.','Save the file to review your responses. Remove identifying details before sharing.'));
+ button(t('응답 파일 저장','Save responses'),()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({language:lang.value,set,answers},null,2)],{type:'application/json'}));const a=add('a','');a.href=url;a.download='first-read-'+lang.value+'-'+set+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)});
+}
+lang.onchange=home;home();
+</script></html>

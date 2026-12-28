@@ -1,0 +1,1034 @@
+{
+ "V0": {
+  "input": [
+   [
+    {
+     "kibana.alert.uuid": "mix0",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix0",
+     "verdict": "true_positive",
+     "decided_at": "2026-12-18T00:01:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix1",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix1",
+     "verdict": "false_positive",
+     "decided_at": "2026-12-18T00:02:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix2",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix2",
+     "verdict": "true_positive",
+     "decided_at": "2026-12-18T00:03:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix3",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix3",
+     "verdict": "unknown",
+     "decided_at": "2026-12-18T00:04:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix4",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    null
+   ],
+   [
+    {
+     "kibana.alert.uuid": "pending0",
+     "kibana.alert.job_id": "pending",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "pending0",
+     "verdict": "unknown",
+     "decided_at": "2026-12-18T00:01:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "pending1",
+     "kibana.alert.job_id": "pending",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    null
+   ]
+  ],
+  "rows_before_join": {
+   "took": 1281,
+   "is_partial": false,
+   "completion_time_in_millis": 1798339459591,
+   "documents_found": 1,
+   "values_loaded": 0,
+   "rows_emitted": 5,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 4138211,
+   "driver_nanos": 4324749,
+   "start_time_in_millis": 1798339458310,
+   "expiration_time_in_millis": 1798771459436,
+   "columns": [
+    {
+     "name": "n",
+     "type": "long"
+    }
+   ],
+   "values": [
+    [
+     7
+    ]
+   ]
+  },
+  "rows_after_join": {
+   "took": 273,
+   "is_partial": false,
+   "completion_time_in_millis": 1798339460131,
+   "documents_found": 7,
+   "values_loaded": 7,
+   "rows_emitted": 26,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 15693172,
+   "driver_nanos": 75505542,
+   "start_time_in_millis": 1798339459858,
+   "expiration_time_in_millis": 1798771460037,
+   "columns": [
+    {
+     "name": "n",
+     "type": "long"
+    }
+   ],
+   "values": [
+    [
+     7
+    ]
+   ]
+  },
+  "query": "FROM replay-verdicts\n| WHERE kibana.alert.start > TO_DATETIME(\"2026-12-18T12:00:00Z\") - 90 days\n| LOOKUP JOIN lab-ad-verdicts ON kibana.alert.uuid\n| EVAL decided = CASE(verdict IN (\"true_positive\", \"false_positive\", \"planned\"), 1, 0),\n       tp = CASE(verdict == \"true_positive\", 1, 0),\n       wait_min = CASE(verdict IN (\"true_positive\", \"false_positive\", \"planned\"), DATE_DIFF(\"minute\", kibana.alert.start, decided_at), null)\n| STATS alerts = COUNT(*), decided = SUM(decided), tp = SUM(tp),\n        median_wait_min = MEDIAN(wait_min)\n    BY kibana.alert.job_id\n| EVAL decided_ratio = ROUND(decided * 100.0 / alerts, 1),\n       tp_ratio = CASE(decided > 0, ROUND(tp * 100.0 / decided, 1), null),\n       undecided_ratio = ROUND((alerts - decided) * 100.0 / alerts, 1)",
+  "response": {
+   "took": 531,
+   "is_partial": false,
+   "completion_time_in_millis": 1798339460669,
+   "documents_found": 7,
+   "values_loaded": 21,
+   "rows_emitted": 72,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 13421082,
+   "driver_nanos": 61132083,
+   "start_time_in_millis": 1798339460138,
+   "expiration_time_in_millis": 1798771460639,
+   "columns": [
+    {
+     "name": "alerts",
+     "type": "long"
+    },
+    {
+     "name": "decided",
+     "type": "long"
+    },
+    {
+     "name": "tp",
+     "type": "long"
+    },
+    {
+     "name": "median_wait_min",
+     "type": "double"
+    },
+    {
+     "name": "kibana.alert.job_id",
+     "type": "keyword"
+    },
+    {
+     "name": "decided_ratio",
+     "type": "double"
+    },
+    {
+     "name": "tp_ratio",
+     "type": "double"
+    },
+    {
+     "name": "undecided_ratio",
+     "type": "double"
+    }
+   ],
+   "values": [
+    [
+     5,
+     3,
+     2,
+     2.0,
+     "mix",
+     60.0,
+     66.7,
+     40.0
+    ],
+    [
+     2,
+     0,
+     0,
+     null,
+     "pending",
+     0.0,
+     null,
+     100.0
+    ]
+   ]
+  }
+ },
+ "V1": {
+  "input": [
+   [
+    {
+     "kibana.alert.uuid": "mix0",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix0",
+     "verdict": "true_positive",
+     "decided_at": "2026-12-18T00:01:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix1",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix1",
+     "verdict": "false_positive",
+     "decided_at": "2026-12-18T00:02:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix2",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix2",
+     "verdict": "true_positive",
+     "decided_at": "2026-12-18T00:03:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix3",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    null
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix4",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    null
+   ],
+   [
+    {
+     "kibana.alert.uuid": "pending0",
+     "kibana.alert.job_id": "pending",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "pending0",
+     "verdict": "unknown",
+     "decided_at": "2026-12-18T00:01:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "pending1",
+     "kibana.alert.job_id": "pending",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    null
+   ]
+  ],
+  "rows_before_join": {
+   "took": 15,
+   "is_partial": false,
+   "completion_time_in_millis": 1798339462941,
+   "documents_found": 1,
+   "values_loaded": 0,
+   "rows_emitted": 5,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 668710,
+   "driver_nanos": 689000,
+   "start_time_in_millis": 1798339462926,
+   "expiration_time_in_millis": 1798771462859,
+   "columns": [
+    {
+     "name": "n",
+     "type": "long"
+    }
+   ],
+   "values": [
+    [
+     7
+    ]
+   ]
+  },
+  "rows_after_join": {
+   "took": 27,
+   "is_partial": false,
+   "completion_time_in_millis": 1798339462979,
+   "documents_found": 7,
+   "values_loaded": 7,
+   "rows_emitted": 26,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 909541,
+   "driver_nanos": 8453666,
+   "start_time_in_millis": 1798339462952,
+   "expiration_time_in_millis": 1798771462859,
+   "columns": [
+    {
+     "name": "n",
+     "type": "long"
+    }
+   ],
+   "values": [
+    [
+     7
+    ]
+   ]
+  },
+  "query": "FROM replay-verdicts\n| WHERE kibana.alert.start > TO_DATETIME(\"2026-12-18T12:00:00Z\") - 90 days\n| LOOKUP JOIN lab-ad-verdicts ON kibana.alert.uuid\n| EVAL decided = CASE(verdict IN (\"true_positive\", \"false_positive\", \"planned\"), 1, 0),\n       tp = CASE(verdict == \"true_positive\", 1, 0),\n       wait_min = CASE(verdict IN (\"true_positive\", \"false_positive\", \"planned\"), DATE_DIFF(\"minute\", kibana.alert.start, decided_at), null)\n| STATS alerts = COUNT(*), decided = SUM(decided), tp = SUM(tp),\n        median_wait_min = MEDIAN(wait_min)\n    BY kibana.alert.job_id\n| EVAL decided_ratio = ROUND(decided * 100.0 / alerts, 1),\n       tp_ratio = CASE(decided > 0, ROUND(tp * 100.0 / decided, 1), null),\n       undecided_ratio = ROUND((alerts - decided) * 100.0 / alerts, 1)",
+  "response": {
+   "took": 124,
+   "is_partial": false,
+   "completion_time_in_millis": 1798339463186,
+   "documents_found": 7,
+   "values_loaded": 21,
+   "rows_emitted": 72,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 2576334,
+   "driver_nanos": 2347250,
+   "start_time_in_millis": 1798339463062,
+   "expiration_time_in_millis": 1798771463059,
+   "columns": [
+    {
+     "name": "alerts",
+     "type": "long"
+    },
+    {
+     "name": "decided",
+     "type": "long"
+    },
+    {
+     "name": "tp",
+     "type": "long"
+    },
+    {
+     "name": "median_wait_min",
+     "type": "double"
+    },
+    {
+     "name": "kibana.alert.job_id",
+     "type": "keyword"
+    },
+    {
+     "name": "decided_ratio",
+     "type": "double"
+    },
+    {
+     "name": "tp_ratio",
+     "type": "double"
+    },
+    {
+     "name": "undecided_ratio",
+     "type": "double"
+    }
+   ],
+   "values": [
+    [
+     5,
+     3,
+     2,
+     2.0,
+     "mix",
+     60.0,
+     66.7,
+     40.0
+    ],
+    [
+     2,
+     0,
+     0,
+     null,
+     "pending",
+     0.0,
+     null,
+     100.0
+    ]
+   ]
+  }
+ },
+ "V2": {
+  "input": [
+   [
+    {
+     "kibana.alert.uuid": "mix0",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix0",
+     "verdict": "true_positive",
+     "decided_at": "2026-12-18T00:01:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix1",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix1",
+     "verdict": "false_positive",
+     "decided_at": "2026-12-18T00:02:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix2",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix2",
+     "verdict": "true_positive",
+     "decided_at": "2026-12-18T00:03:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix3",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix3",
+     "verdict": "unknown",
+     "decided_at": "2026-12-18T00:04:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix4",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix4",
+     "verdict": "unknown",
+     "decided_at": "2026-12-18T00:05:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "pending0",
+     "kibana.alert.job_id": "pending",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "pending0",
+     "verdict": "unknown",
+     "decided_at": "2026-12-18T00:01:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "pending1",
+     "kibana.alert.job_id": "pending",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    null
+   ]
+  ],
+  "rows_before_join": {
+   "took": 6,
+   "is_partial": false,
+   "completion_time_in_millis": 1798339464341,
+   "documents_found": 1,
+   "values_loaded": 0,
+   "rows_emitted": 5,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 334250,
+   "driver_nanos": 280541,
+   "start_time_in_millis": 1798339464335,
+   "expiration_time_in_millis": 1798771464278,
+   "columns": [
+    {
+     "name": "n",
+     "type": "long"
+    }
+   ],
+   "values": [
+    [
+     7
+    ]
+   ]
+  },
+  "rows_after_join": {
+   "took": 8,
+   "is_partial": false,
+   "completion_time_in_millis": 1798339464354,
+   "documents_found": 7,
+   "values_loaded": 7,
+   "rows_emitted": 26,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 1020793,
+   "driver_nanos": 908125,
+   "start_time_in_millis": 1798339464346,
+   "expiration_time_in_millis": 1798771464278,
+   "columns": [
+    {
+     "name": "n",
+     "type": "long"
+    }
+   ],
+   "values": [
+    [
+     7
+    ]
+   ]
+  },
+  "query": "FROM replay-verdicts\n| WHERE kibana.alert.start > TO_DATETIME(\"2026-12-18T12:00:00Z\") - 90 days\n| LOOKUP JOIN lab-ad-verdicts ON kibana.alert.uuid\n| EVAL decided = CASE(verdict IN (\"true_positive\", \"false_positive\", \"planned\"), 1, 0),\n       tp = CASE(verdict == \"true_positive\", 1, 0),\n       wait_min = CASE(verdict IN (\"true_positive\", \"false_positive\", \"planned\"), DATE_DIFF(\"minute\", kibana.alert.start, decided_at), null)\n| STATS alerts = COUNT(*), decided = SUM(decided), tp = SUM(tp),\n        median_wait_min = MEDIAN(wait_min)\n    BY kibana.alert.job_id\n| EVAL decided_ratio = ROUND(decided * 100.0 / alerts, 1),\n       tp_ratio = CASE(decided > 0, ROUND(tp * 100.0 / decided, 1), null),\n       undecided_ratio = ROUND((alerts - decided) * 100.0 / alerts, 1)",
+  "response": {
+   "took": 31,
+   "is_partial": false,
+   "completion_time_in_millis": 1798339464390,
+   "documents_found": 7,
+   "values_loaded": 21,
+   "rows_emitted": 72,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 1762292,
+   "driver_nanos": 1910624,
+   "start_time_in_millis": 1798339464359,
+   "expiration_time_in_millis": 1798771464278,
+   "columns": [
+    {
+     "name": "alerts",
+     "type": "long"
+    },
+    {
+     "name": "decided",
+     "type": "long"
+    },
+    {
+     "name": "tp",
+     "type": "long"
+    },
+    {
+     "name": "median_wait_min",
+     "type": "double"
+    },
+    {
+     "name": "kibana.alert.job_id",
+     "type": "keyword"
+    },
+    {
+     "name": "decided_ratio",
+     "type": "double"
+    },
+    {
+     "name": "tp_ratio",
+     "type": "double"
+    },
+    {
+     "name": "undecided_ratio",
+     "type": "double"
+    }
+   ],
+   "values": [
+    [
+     5,
+     3,
+     2,
+     2.0,
+     "mix",
+     60.0,
+     66.7,
+     40.0
+    ],
+    [
+     2,
+     0,
+     0,
+     null,
+     "pending",
+     0.0,
+     null,
+     100.0
+    ]
+   ]
+  }
+ },
+ "V3": {
+  "input": [
+   [
+    {
+     "kibana.alert.uuid": "mix0",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix0",
+     "verdict": "planned",
+     "decided_at": "2026-12-18T00:01:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix1",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix1",
+     "verdict": "false_positive",
+     "decided_at": "2026-12-18T00:02:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix2",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix2",
+     "verdict": "true_positive",
+     "decided_at": "2026-12-18T00:03:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix3",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix3",
+     "verdict": "unknown",
+     "decided_at": "2026-12-18T00:04:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix4",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    null
+   ],
+   [
+    {
+     "kibana.alert.uuid": "pending0",
+     "kibana.alert.job_id": "pending",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "pending0",
+     "verdict": "unknown",
+     "decided_at": "2026-12-18T00:01:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "pending1",
+     "kibana.alert.job_id": "pending",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    null
+   ]
+  ],
+  "rows_before_join": {
+   "took": 31,
+   "is_partial": false,
+   "completion_time_in_millis": 1798339464868,
+   "documents_found": 1,
+   "values_loaded": 0,
+   "rows_emitted": 5,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 423375,
+   "driver_nanos": 339042,
+   "start_time_in_millis": 1798339464837,
+   "expiration_time_in_millis": 1798771464679,
+   "columns": [
+    {
+     "name": "n",
+     "type": "long"
+    }
+   ],
+   "values": [
+    [
+     7
+    ]
+   ]
+  },
+  "rows_after_join": {
+   "took": 23,
+   "is_partial": false,
+   "completion_time_in_millis": 1798339464898,
+   "documents_found": 7,
+   "values_loaded": 7,
+   "rows_emitted": 26,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 795793,
+   "driver_nanos": 716083,
+   "start_time_in_millis": 1798339464875,
+   "expiration_time_in_millis": 1798771464880,
+   "columns": [
+    {
+     "name": "n",
+     "type": "long"
+    }
+   ],
+   "values": [
+    [
+     7
+    ]
+   ]
+  },
+  "query": "FROM replay-verdicts\n| WHERE kibana.alert.start > TO_DATETIME(\"2026-12-18T12:00:00Z\") - 90 days\n| LOOKUP JOIN lab-ad-verdicts ON kibana.alert.uuid\n| EVAL decided = CASE(verdict IN (\"true_positive\", \"false_positive\", \"planned\"), 1, 0),\n       tp = CASE(verdict == \"true_positive\", 1, 0),\n       wait_min = CASE(verdict IN (\"true_positive\", \"false_positive\", \"planned\"), DATE_DIFF(\"minute\", kibana.alert.start, decided_at), null)\n| STATS alerts = COUNT(*), decided = SUM(decided), tp = SUM(tp),\n        median_wait_min = MEDIAN(wait_min)\n    BY kibana.alert.job_id\n| EVAL decided_ratio = ROUND(decided * 100.0 / alerts, 1),\n       tp_ratio = CASE(decided > 0, ROUND(tp * 100.0 / decided, 1), null),\n       undecided_ratio = ROUND((alerts - decided) * 100.0 / alerts, 1)",
+  "response": {
+   "took": 18,
+   "is_partial": false,
+   "completion_time_in_millis": 1798339464924,
+   "documents_found": 7,
+   "values_loaded": 21,
+   "rows_emitted": 72,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 2088084,
+   "driver_nanos": 2263458,
+   "start_time_in_millis": 1798339464906,
+   "expiration_time_in_millis": 1798771464880,
+   "columns": [
+    {
+     "name": "alerts",
+     "type": "long"
+    },
+    {
+     "name": "decided",
+     "type": "long"
+    },
+    {
+     "name": "tp",
+     "type": "long"
+    },
+    {
+     "name": "median_wait_min",
+     "type": "double"
+    },
+    {
+     "name": "kibana.alert.job_id",
+     "type": "keyword"
+    },
+    {
+     "name": "decided_ratio",
+     "type": "double"
+    },
+    {
+     "name": "tp_ratio",
+     "type": "double"
+    },
+    {
+     "name": "undecided_ratio",
+     "type": "double"
+    }
+   ],
+   "values": [
+    [
+     5,
+     3,
+     1,
+     2.0,
+     "mix",
+     60.0,
+     33.3,
+     40.0
+    ],
+    [
+     2,
+     0,
+     0,
+     null,
+     "pending",
+     0.0,
+     null,
+     100.0
+    ]
+   ]
+  }
+ },
+ "V4": {
+  "input": [
+   [
+    {
+     "kibana.alert.uuid": "mix0",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix0",
+     "verdict": "true_positive",
+     "decided_at": "2026-12-18T00:01:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix1",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix1",
+     "verdict": "false_positive",
+     "decided_at": "2026-12-18T00:02:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix2",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix2",
+     "verdict": "true_positive",
+     "decided_at": "2026-12-18T00:03:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix3",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "mix3",
+     "verdict": "unknown",
+     "decided_at": "2026-12-18T00:04:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "mix4",
+     "kibana.alert.job_id": "mix",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    null
+   ],
+   [
+    {
+     "kibana.alert.uuid": "pending0",
+     "kibana.alert.job_id": "pending",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "pending0",
+     "verdict": "unknown",
+     "decided_at": "2026-12-18T00:01:00Z"
+    }
+   ],
+   [
+    {
+     "kibana.alert.uuid": "pending1",
+     "kibana.alert.job_id": "pending",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    null
+   ],
+   [
+    {
+     "kibana.alert.uuid": "pending2",
+     "kibana.alert.job_id": "pending",
+     "kibana.alert.start": "2026-12-18T00:00:00Z"
+    },
+    {
+     "kibana.alert.uuid": "pending2",
+     "verdict": "true_positive",
+     "decided_at": "2026-12-18T00:01:00Z"
+    }
+   ]
+  ],
+  "rows_before_join": {
+   "took": 9,
+   "is_partial": false,
+   "completion_time_in_millis": 1798339465257,
+   "documents_found": 1,
+   "values_loaded": 0,
+   "rows_emitted": 5,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 367875,
+   "driver_nanos": 300833,
+   "start_time_in_millis": 1798339465248,
+   "expiration_time_in_millis": 1798771465080,
+   "columns": [
+    {
+     "name": "n",
+     "type": "long"
+    }
+   ],
+   "values": [
+    [
+     8
+    ]
+   ]
+  },
+  "rows_after_join": {
+   "took": 7,
+   "is_partial": false,
+   "completion_time_in_millis": 1798339465270,
+   "documents_found": 8,
+   "values_loaded": 8,
+   "rows_emitted": 29,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 761334,
+   "driver_nanos": 696918,
+   "start_time_in_millis": 1798339465263,
+   "expiration_time_in_millis": 1798771465080,
+   "columns": [
+    {
+     "name": "n",
+     "type": "long"
+    }
+   ],
+   "values": [
+    [
+     8
+    ]
+   ]
+  },
+  "query": "FROM replay-verdicts\n| WHERE kibana.alert.start > TO_DATETIME(\"2026-12-18T12:00:00Z\") - 90 days\n| LOOKUP JOIN lab-ad-verdicts ON kibana.alert.uuid\n| EVAL decided = CASE(verdict IN (\"true_positive\", \"false_positive\", \"planned\"), 1, 0),\n       tp = CASE(verdict == \"true_positive\", 1, 0),\n       wait_min = CASE(verdict IN (\"true_positive\", \"false_positive\", \"planned\"), DATE_DIFF(\"minute\", kibana.alert.start, decided_at), null)\n| STATS alerts = COUNT(*), decided = SUM(decided), tp = SUM(tp),\n        median_wait_min = MEDIAN(wait_min)\n    BY kibana.alert.job_id\n| EVAL decided_ratio = ROUND(decided * 100.0 / alerts, 1),\n       tp_ratio = CASE(decided > 0, ROUND(tp * 100.0 / decided, 1), null),\n       undecided_ratio = ROUND((alerts - decided) * 100.0 / alerts, 1)",
+  "response": {
+   "took": 27,
+   "is_partial": false,
+   "completion_time_in_millis": 1798339465301,
+   "documents_found": 8,
+   "values_loaded": 24,
+   "rows_emitted": 80,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 1690248,
+   "driver_nanos": 2473752,
+   "start_time_in_millis": 1798339465274,
+   "expiration_time_in_millis": 1798771465285,
+   "columns": [
+    {
+     "name": "alerts",
+     "type": "long"
+    },
+    {
+     "name": "decided",
+     "type": "long"
+    },
+    {
+     "name": "tp",
+     "type": "long"
+    },
+    {
+     "name": "median_wait_min",
+     "type": "double"
+    },
+    {
+     "name": "kibana.alert.job_id",
+     "type": "keyword"
+    },
+    {
+     "name": "decided_ratio",
+     "type": "double"
+    },
+    {
+     "name": "tp_ratio",
+     "type": "double"
+    },
+    {
+     "name": "undecided_ratio",
+     "type": "double"
+    }
+   ],
+   "values": [
+    [
+     5,
+     3,
+     2,
+     2.0,
+     "mix",
+     60.0,
+     66.7,
+     40.0
+    ],
+    [
+     3,
+     1,
+     1,
+     1.0,
+     "pending",
+     33.3,
+     100.0,
+     66.7
+    ]
+   ]
+  }
+ }
+}

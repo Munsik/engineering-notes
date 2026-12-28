@@ -1,0 +1,66 @@
+{
+  "code_sha256": {
+    "common.py": "a5609649400bc83a04dfa5a6825e26d150616b5913f6cdec38a792ab15d55f9a",
+    "catalog.py": "197e571bc45c3036cdb86f5f8d6fe965724f864ddd8022579f604cc5e2ef810a",
+    "synonyms/run.py": "332c6735061fd6428434c9a600a6b4ed3f9a83d6077e89e837f995a903a4d283"
+  },
+  "python": "3.14.2",
+  "requests": "2.32.3",
+  "start_utc": "2026-12-27T07:56:27Z",
+  "root": {
+    "name": "5cf52b1dcf43",
+    "cluster_name": "docker-cluster",
+    "cluster_uuid": "tmiNlStaRpupf7qI23Q8rg",
+    "version": {
+      "number": "9.6.0",
+      "build_flavor": "default",
+      "build_type": "docker",
+      "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+      "build_date": "2026-12-01T21:35:14.664057884Z",
+      "build_snapshot": false,
+      "lucene_version": "10.5.2",
+      "minimum_wire_compatibility_version": "8.19.0",
+      "minimum_index_compatibility_version": "8.0.0"
+    },
+    "tagline": "You Know, for Search"
+  },
+  "plugins": {
+    "nodes": {
+      "uK6xT49CR3a83FKZdGjXpA": {
+        "version": "9.6.0",
+        "plugins": [
+          {
+            "name": "analysis-nori"
+          }
+        ]
+      }
+    }
+  },
+  "license": {
+    "license": {
+      "status": "active",
+      "uid": "bae3616d-94a2-495d-bf13-35efd559c9fd",
+      "type": "basic",
+      "issue_date": "2026-12-27T07:56:24.287Z",
+      "issue_date_in_millis": 1798358184287,
+      "max_nodes": 1000,
+      "max_resource_units": null,
+      "issued_to": "docker-cluster",
+      "issuer": "elasticsearch",
+      "start_date_in_millis": -1
+    }
+  },
+  "jvm": {
+    "nodes": {
+      "uK6xT49CR3a83FKZdGjXpA": {
+        "jvm": {
+          "mem": {
+            "heap_max_in_bytes": 1073741824
+          }
+        }
+      }
+    }
+  },
+  "breaker_defaults": {},
+  "end_utc": "2026-12-27T07:57:09Z"
+}

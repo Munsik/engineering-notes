@@ -1,0 +1,25 @@
+source_id	method	digest	detail	url
+246	sha256	ec56ef91c163c97b4699e9f3b61d52a2ddf6fd76c06aba8b5c6a73913c015199	5379 characters	https://www.elastic.co/docs/explore-analyze/ai-features/elastic-agent-builder
+307	sha256	ec40e85a3bca28366af7ae94486bf324870a448b085db2e002eefbf7ee5576f6	4967 characters	https://www.elastic.co/docs/explore-analyze/workflows
+1501	github-tree	00407d5697d76a638bb6fe7178ebd5d66dbbf242	cf2ffcc63b89d813a6712932a6f779096b3069e9	https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/search/agents-in-production
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	deb498b49fb9bf1b366c1707c42e25cdd81e98f23524a352b790dd50639406e8	34237 characters	https://www.elastic.co/subscriptions/cloud
+241	sha256	c60acbab254736fe9c16c6adc2f7d6c4a40d0b7188bffac359999ca650b87e71	13454 characters	https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/permissions
+312	sha256	7f91623e90d0ef34e94072654dc15ed93e5aa7e1ae95281225e94182ea33b0c3	5673 characters	https://www.elastic.co/docs/explore-analyze/workflows/authorization
+310	sha256	65ed8371f6b66a85105df18f9bbb4e92aeaa9d94447e32f2f63506a79a6a5c9c	5294 characters	https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account
+1604	github-tree	197e5792e9a20c455705d3b98f985e78b03c850b	9faa1b9253be9eaff6c6753a564e6001c6c63fe6	https://github.com/Munsik/engineering-notes/tree/9faa1b9253be9eaff6c6753a564e6001c6c63fe6/labs/editorial-103/restart-and-tools
+1502	sha256	dcf9a4a52f4362c4cdd6c38a57a7fa2dc86f13c2add4d40d0d73808661667f24	2309 characters	https://www.elastic.co/docs/api/kibana/operation/operation-get-workflows-workflow-workflowid-executions
+449	sha256	31e68f7ecad1627b7ee61441f10a8b18710bcdc2827b3de533defb192b3b227e	2062 characters	https://www.elastic.co/docs/reference/integrations/elastic_workflows
+1498	github-tree	0465d2b541aa00eed466d208169489bef8816e02	cf2ffcc63b89d813a6712932a6f779096b3069e9	https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/editorial-103/arrival-and-delivery
+311	sha256	d19e19f7255865f0e74e8429415cb5255fdbf7ed7329b33fb72bd194ea60fc3e	7493 characters	https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings
+1503	github-blob	06e8d69997311b755204bc444025215d11f9369f	cf2ffcc63b89d813a6712932a6f779096b3069e9	https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/search/context-assembly/results/ech-9.5.5.json
+275	sha256	743f9e904aeaa20e5b3f967a4400f9bfb65c105a3643f2310ee078c284cca2a8	1562 characters	https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits
+377	sha256	401e00a3c3623e8c307cca6b69ed4a3322d0d26c2cf460576705c1d99035a111	148989 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/security-settings
+1504	github-tree	d9ef08f2bb4ba114c609f997a0ab9a11705a3ae0	cf2ffcc63b89d813a6712932a6f779096b3069e9	https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks
+1505	github-blob	6b008b9ea575742eacd3eec6873cab47ce6121d0	cf2ffcc63b89d813a6712932a6f779096b3069e9	https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks/identity.py
+1506	github-blob	d118d5a830f7af9ba38984ef6e980ed4be59a467	cf2ffcc63b89d813a6712932a6f779096b3069e9	https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks/managed.py
+1507	github-blob	601b624d81292c73a201cde59af957f877e92439	cf2ffcc63b89d813a6712932a6f779096b3069e9	https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks/retry_identity.py
+1508	github-blob	5dc5a8789c13a97d52035f289df09d19ac06756a	cf2ffcc63b89d813a6712932a6f779096b3069e9	https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks/results/es-only.json
+1509	github-blob	400b9bb49c514700418db9dd6eaee48832c5f5ef	cf2ffcc63b89d813a6712932a6f779096b3069e9	https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks/results/roles.json
+1510	github-blob	c07f6d971a471830a8f9348c006b916a620479cb	cf2ffcc63b89d813a6712932a6f779096b3069e9	https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks/results/token-off.json
+1511	github-blob	4678cfa325fc4c41d89e8245581e659b7da9dbba	cf2ffcc63b89d813a6712932a6f779096b3069e9	https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks/results/token-on.json

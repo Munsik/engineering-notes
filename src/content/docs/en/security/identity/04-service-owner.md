@@ -1,7 +1,7 @@
 ---
 title: "Who is accountable for a service account?"
 description: "Check whether a successor actually took over the workload and its credentials."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 Settlement ran last night. The person on call moved departments two months ago. With no incident reports, should the account be renewed?
 
-[Try the cases](#decision-24) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/24-service-owner/plan.json)
+[Try the cases](#decision-24) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/24-service-owner/plan.json).
 
 ## Conditions for the exercise
 
@@ -77,6 +79,8 @@ A regularly used account lacked a handover record. A quarterly job had a rotatio
 
 Record when the job succeeded with the new credential and when the old one was rejected. If both are valid during a transition, repeat the test at the cutoff before closing the change.
 
+Identify which credential completed settlement after the handover. A successful retry with the old credential leaves the new owner’s readiness untested.
+
 </aside>
 
 ```mermaid
@@ -99,6 +103,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/24-service-owner/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/24-service-owner/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. AC-2 and IA-5 cover accounts and authenticators. PS-5 addresses personnel transfers. We test the handover by trying both the replacement credential and the retired one.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-2, IA-5, PS-5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

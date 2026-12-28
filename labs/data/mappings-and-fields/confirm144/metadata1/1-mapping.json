@@ -1,0 +1,19 @@
+[
+  "GET",
+  "/lab-fields-tiny/_mapping",
+  200,
+  {
+    "lab-fields-tiny": {
+      "mappings": {
+        "properties": {
+          "@timestamp": {
+            "type": "date"
+          },
+          "f1": {
+            "type": "long"
+          }
+        }
+      }
+    }
+  }
+]

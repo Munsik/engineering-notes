@@ -1,0 +1,23 @@
+source_id	method	digest	detail	url
+1021	github-tree	6ed59b38deb3217f90bd1f1fb8c7658e19f81cd4	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-assembly
+938	github-blob	06e8d69997311b755204bc444025215d11f9369f	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json
+1484	sha256	2b66b68e8566736d50135eb59f6a6c3062061b340d94e7149385229b3d051fad	4180 characters	https://arxiv.org/abs/2505.15561
+401	sha256	e6c387df3eb907f076dc9e42e6c8cc8ba22104d76becdae6e5b7b95d1e00e813	10897 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-search-retrieval
+413	sha256	a60e28ddfeea41b8ebeb445260ae3a5484bfe6fa701bba822087b9e666450cef	3503 characters	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/diversify-retriever
+234	sha256	d669f1145fae01a96aff06e4a9c71f637d2bba66752c66835538b19fce26b3bc	21936 characters	https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level
+1367	sha256	ba5af374c7dff1c754284e3058999d4a89a707c094efc54d70c6928b74b51518	10584 characters	https://www.elastic.co/pricing/self-managed
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
+420	sha256	874cadee2d6df396fd4e7af997671e878ce0f4ed71849c66831bad383d69db23	20987 characters	https://www.elastic.co/docs/reference/elasticsearch/security-privileges
+241	sha256	c60acbab254736fe9c16c6adc2f7d6c4a40d0b7188bffac359999ca650b87e71	13454 characters	https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/permissions
+238	sha256	14be44e9665e4fe2d1ce1b65bf37bff2b4e5751b718c63a02da7fcf3f93f14f8	12722 characters	https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/collect-traces
+1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
+893	github-blob	c31e0d2a292f457ed7b901d235bb3345a704b213	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/answer1.json
+894	github-blob	6e1112922c39a6ebc8713b9a5cd121e7c00c71a1	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/answer2.json
+920	github-blob	2f7b3ab5b1f1c84693395771b8c91b1e1b60ab5c	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json
+921	github-blob	7cb55dcf28a2efc8c0b456fdaf35eac788a3f064	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json
+910	github-blob	7b579fa69a7755757c653cfe1cd5e1585363e2bd	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json
+993	github-tree	29bd05915ab53f31e29dd9529b5ead217b4a8a2e	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/controlled
+786	github-blob	a40e75852f5d5cfba59e16ef26a7d524d51720fb	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/context1.json
+787	github-blob	71c91ce50b381e86b3d8798a70d32a299edee34f	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/context2.json
+1483	github-tree	03145ee01b88d79c9b76fefb85d000caae729e21	08533d5c0f0d2a8265ca08b7af59df57b747bae3	https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets
+154	sha256	17d92f7fac9fd4ab17c443b8170ede4ed70019730bc0254e019c887503c973f6	67092 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-search

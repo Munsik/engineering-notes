@@ -1,0 +1,30 @@
+{
+  "cluster": "confirm152-960-1-e0045b7c61",
+  "version": "9.6.0",
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "opts": [
+    "--pull=never",
+    "--cpus=1",
+    "--memory=2600m",
+    "-p",
+    "127.0.0.1::9200",
+    "-e",
+    "cluster.name=confirm152-960-1-e0045b7c61",
+    "-e",
+    "node.name=local152",
+    "-e",
+    "discovery.type=single-node",
+    "-e",
+    "xpack.security.enabled=false",
+    "-e",
+    "xpack.ml.enabled=false",
+    "-e",
+    "ingest.geoip.downloader.enabled=false",
+    "-e",
+    "xpack.license.self_generated.type=trial",
+    "-e",
+    "ES_JAVA_OPTS=-Xms1g -Xmx1g"
+  ],
+  "utc": "2026-12-27T11:36:01.296260+00:00"
+}

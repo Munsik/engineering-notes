@@ -1,0 +1,18 @@
+[
+  "GET",
+  "/_stats?expand_wildcards=all&filter_path=indices.*.total.mappings,indices.*.primaries.mappings,indices.*.uuid",
+  200,
+  {
+    "indices": {
+      "lab-fields-50000": {
+        "uuid": "km2nqo1RQL6BoxS7twGKcg"
+      },
+      ".ds-.logs-elasticsearch.deprecation-default-2026.12.27-000001": {
+        "uuid": "hUvGfI2eSweBpKr-3OBx0A"
+      },
+      ".ds-ilm-history-7-2026.12.27-000001": {
+        "uuid": "cjLsPTo2RV6WsCDy48h44w"
+      }
+    }
+  }
+]

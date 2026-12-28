@@ -1,0 +1,292 @@
+{
+ "id": "notes-96-ua2-classic",
+ "enabled": true,
+ "name": "notes-96 ua2 classic esql latency",
+ "tags": [
+  "notes-96"
+ ],
+ "rule_type_id": ".es-query",
+ "consumer": "stackAlerts",
+ "schedule": {
+  "interval": "1m"
+ },
+ "actions": [],
+ "params": {
+  "searchType": "esqlQuery",
+  "esqlQuery": {
+   "esql": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+  },
+  "timeField": "@timestamp",
+  "timeWindowSize": 2,
+  "timeWindowUnit": "m",
+  "threshold": [
+   0
+  ],
+  "thresholdComparator": ">",
+  "size": 100,
+  "groupBy": "row",
+  "excludeHitsFromPreviousRun": true,
+  "aggType": "count"
+ },
+ "scheduled_task_id": "notes-96-ua2-classic",
+ "created_by": "elastic",
+ "updated_by": "elastic",
+ "created_at": "2026-12-26T18:10:29.303Z",
+ "updated_at": "2026-12-26T18:25:09.971Z",
+ "created_by_profile_uid": null,
+ "updated_by_profile_uid": null,
+ "api_key_owner": "elastic",
+ "api_key_owner_profile_uid": null,
+ "api_key_created_by_user": false,
+ "throttle": null,
+ "mute_all": false,
+ "notify_when": null,
+ "muted_alert_ids": [],
+ "execution_status": {
+  "status": "ok",
+  "last_execution_date": "2026-12-26T18:47:32.301Z",
+  "last_duration": 591
+ },
+ "monitoring": {
+  "run": {
+   "history": [
+    {
+     "success": true,
+     "timestamp": 1798308631188,
+     "duration": 1705
+    },
+    {
+     "success": true,
+     "timestamp": 1798308691747,
+     "duration": 50
+    },
+    {
+     "success": true,
+     "timestamp": 1798308751759,
+     "duration": 28
+    },
+    {
+     "success": true,
+     "timestamp": 1798308811779,
+     "duration": 51
+    },
+    {
+     "success": true,
+     "timestamp": 1798308871793,
+     "duration": 33
+    },
+    {
+     "success": true,
+     "timestamp": 1798308931797,
+     "duration": 32
+    },
+    {
+     "success": true,
+     "timestamp": 1798308991826,
+     "duration": 36
+    },
+    {
+     "success": true,
+     "timestamp": 1798309051832,
+     "duration": 954
+    },
+    {
+     "success": true,
+     "timestamp": 1798309111864,
+     "duration": 272
+    },
+    {
+     "success": true,
+     "timestamp": 1798309171871,
+     "duration": 581
+    },
+    {
+     "success": true,
+     "timestamp": 1798309231893,
+     "duration": 883
+    },
+    {
+     "success": true,
+     "timestamp": 1798309291897,
+     "duration": 176
+    },
+    {
+     "success": true,
+     "timestamp": 1798309351921,
+     "duration": 438
+    },
+    {
+     "success": true,
+     "timestamp": 1798309411946,
+     "duration": 759
+    },
+    {
+     "success": true,
+     "timestamp": 1798309471949,
+     "duration": 99
+    },
+    {
+     "success": true,
+     "timestamp": 1798309531960,
+     "duration": 359
+    },
+    {
+     "success": true,
+     "timestamp": 1798309591976,
+     "duration": 703
+    },
+    {
+     "success": true,
+     "timestamp": 1798309651999,
+     "duration": 1019
+    },
+    {
+     "success": true,
+     "timestamp": 1798309712004,
+     "duration": 244
+    },
+    {
+     "success": true,
+     "timestamp": 1798309772044,
+     "duration": 512
+    },
+    {
+     "success": true,
+     "timestamp": 1798309832047,
+     "duration": 850
+    },
+    {
+     "success": true,
+     "timestamp": 1798309892058,
+     "duration": 120
+    },
+    {
+     "success": true,
+     "timestamp": 1798309952085,
+     "duration": 375
+    },
+    {
+     "success": true,
+     "timestamp": 1798310012094,
+     "duration": 693
+    },
+    {
+     "success": true,
+     "timestamp": 1798310072115,
+     "duration": 1021
+    },
+    {
+     "success": true,
+     "timestamp": 1798310132125,
+     "duration": 242
+    },
+    {
+     "success": true,
+     "timestamp": 1798310192152,
+     "duration": 498
+    },
+    {
+     "success": true,
+     "timestamp": 1798310252178,
+     "duration": 767
+    },
+    {
+     "success": true,
+     "timestamp": 1798310312185,
+     "duration": 67
+    },
+    {
+     "success": true,
+     "timestamp": 1798310372197,
+     "duration": 320
+    },
+    {
+     "success": true,
+     "timestamp": 1798310432205,
+     "duration": 663
+    },
+    {
+     "success": true,
+     "timestamp": 1798310492214,
+     "duration": 941
+    },
+    {
+     "success": true,
+     "timestamp": 1798310552246,
+     "duration": 202
+    },
+    {
+     "success": true,
+     "timestamp": 1798310612252,
+     "duration": 527
+    },
+    {
+     "success": true,
+     "timestamp": 1798310672270,
+     "duration": 812
+    },
+    {
+     "success": true,
+     "timestamp": 1798310732284,
+     "duration": 1041
+    },
+    {
+     "success": true,
+     "timestamp": 1798310792297,
+     "duration": 288
+    },
+    {
+     "success": true,
+     "timestamp": 1798310852301,
+     "duration": 591
+    }
+   ],
+   "calculated_metrics": {
+    "success_ratio": 1,
+    "p99": 1705,
+    "p50": 468,
+    "p95": 1033
+   },
+   "last_run": {
+    "timestamp": "2026-12-26T18:47:32.301Z",
+    "metrics": {
+     "duration": 591,
+     "total_search_duration_ms": 5,
+     "total_indexing_duration_ms": null,
+     "total_alerts_detected": null,
+     "total_alerts_created": null,
+     "gap_duration_s": null,
+     "gap_range": null,
+     "gap_reason": null
+    }
+   }
+  }
+ },
+ "snooze_schedule": [
+  {
+   "duration": 240000,
+   "rRule": {
+    "dtstart": "2026-12-26T18:33:00.000Z",
+    "tzid": "UTC"
+   },
+   "id": "5304e23d-1812-4d20-8859-acc163e97be6"
+  }
+ ],
+ "active_snoozes": [],
+ "is_snoozed_until": null,
+ "last_run": {
+  "outcome": "succeeded",
+  "outcome_order": 0,
+  "warning": null,
+  "outcome_msg": null,
+  "alerts_count": {
+   "new": 0,
+   "ignored": 0,
+   "recovered": 0,
+   "active": 0
+  }
+ },
+ "next_run": "2026-12-26T18:48:32.295Z",
+ "revision": 0,
+ "running": false
+}

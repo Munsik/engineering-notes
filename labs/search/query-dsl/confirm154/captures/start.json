@@ -1,0 +1,39 @@
+{
+  "utc": "2026-12-27T12:14:25.718800+00:00",
+  "images": {
+    "9.5.7": {
+      "tag": "docker.elastic.co/elasticsearch/elasticsearch:9.5.7",
+      "id": "sha256:8aa3b18f6a26880f4c2fa1ffb37a48213e201b0b6a1a47412c66b1f5d533de91"
+    },
+    "9.6.0": {
+      "tag": "docker.elastic.co/elasticsearch/elasticsearch:9.6.0",
+      "id": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17"
+    }
+  },
+  "pins": {
+    "history": {
+      "run.py": "8424446944d5b40984e8a25a667ff20a6cb033cd1ab081b828ec5c4e411bc629",
+      "../common.py": "a5609649400bc83a04dfa5a6825e26d150616b5913f6cdec38a792ab15d55f9a",
+      "results/exp_a.json": "6076c1357083814a92ec498ca3039e50eaaf086068af4d8b53ca2e435ba8ad3d",
+      "results/exp_b.json": "9be301bbac2f7495a39ffdaa5fa2962117fb6d1335bcc43d102f5d2f7f7391fa",
+      "results/exp_c.json": "1201a30dc542d649590faf65ebc810f13713f10241e1dccf93f8af2c0075c32d",
+      "results/exp_d.json": "5444f91b061efbac8dbba48fab5ad1ecf439b7469328226cd0483982f22e2072",
+      "results/exp_e.json": "0d861d076d293a86b574a66fda319b2153e45e287379049d9d9fc1d28d5fd3ab",
+      "results/exp_f.json": "cc61bd57db96124534aa580ccb52828b788e50d326e5874d08bc770eb463e48d",
+      "results/exp_g.json": "8774bd03e3eef31cb28a6a9e13a2f15911c52cd7a7d2e5dee7e4cadc81d1850e",
+      "results/exp_i_ech-9.5.5.json": "e6077095aadb255a5dad07e505eea285dd0cf4543824ef5b6f6888d169b9653b",
+      "results/exp_j_numeric_id_ech-9.5.5.json": "f500f33c835ee9809e5c24c1e4295ed49eb5cb8ae7558b9aac3fb924376f6c7f"
+    },
+    "protocol": {
+      "PLAN.md": "d2c20bfc297e062fd06d04d63aafe5a4b917216d801e82cbcd6a7588070bc3cf",
+      "PLAN.ko.md": "e9670b85c8e492a961478526e16281724281d3031ff5b18808107eddcb492e33",
+      "protocol.py": "f26e9b5ee499fe4eb4abcdb0b86a471be50c146952bea35ca0a839e82c0e457d",
+      "record.py": "0b454230ca1c9fb3d8be0fd1da17ca5bdc743f89ae75643c72d768f9f7e0c219",
+      "verify.py": "bb053cb52e7d9000cdd1f425c815dde5c03d743819900c1e515564c3c18f4017"
+    }
+  },
+  "requests": "2.32.3",
+  "python": "3.14.2",
+  "arch": "arm64",
+  "docker": "29.1.3"
+}

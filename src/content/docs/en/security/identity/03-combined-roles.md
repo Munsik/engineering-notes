@@ -1,7 +1,7 @@
 ---
 title: "Can two legitimate roles create a conflict?"
 description: "Join initiation and approval rights across accounts belonging to one person."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 A buyer creates a purchase request. While the manager is away, the buyer gets a second account to approve purchases on the manager’s behalf. Each login has only one role. Does that satisfy separation of duties?
 
-[Try the cases](#decision-23) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/plan.json)
+[Try the cases](#decision-23) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/plan.json).
 
 ## Conditions for the exercise
 
@@ -71,11 +73,13 @@ Joining by person also flags different sites (D) and grants with disjoint dates 
 <aside id="key-takeaway" data-next="Compare employee IDs for the requester and delegate. Check for overlapping dates and business units." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Check whether a requester could approve their own purchase as a delegate.**
+**Two account IDs do not prove two people approved a request. Check who used each account.**
 
 In the exercise one employee held two accounts, so a check by account alone missed the conflict.
 
 Assign a different approver when the delegation overlaps in time and scope. Check the approval history for that purchase before concluding that anyone actually approved their own request.
+
+For a request filed before delegation ended, check the actual approval time. Today’s role list may not identify who used each account at the time.
 
 </aside>
 
@@ -99,6 +103,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. AC-5 calls for identifying duties to separate and AC-6 limits privileges. We look for periods when the same person can initiate and approve a purchase in the same scope.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-5, AC-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

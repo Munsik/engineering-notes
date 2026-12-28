@@ -1,0 +1,430 @@
+{
+  "input": [
+    {
+      "name": "east",
+      "amount": 10
+    },
+    {
+      "name": "west",
+      "amount": 20
+    }
+  ],
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "?filter_path=version.number",
+      null,
+      null,
+      200,
+      {
+        "version": {
+          "number": "9.6.0"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "log-000001",
+      {
+        "settings": {
+          "number_of_shards": 2,
+          "number_of_replicas": 0
+        },
+        "aliases": {
+          "logs-write": {
+            "is_write_index": true
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "log-000001"
+      }
+    ],
+    [
+      "PUT",
+      "log-000001/_doc/A?refresh=true",
+      {
+        "value": 1
+      },
+      null,
+      201,
+      {
+        "_index": "log-000001",
+        "_id": "A",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "log-000001/_flush",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 2,
+          "successful": 2,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "log-000001/_stats/store?level=shards&filter_path=indices.*.shards.*.store.size_in_bytes",
+      null,
+      null,
+      200,
+      {
+        "indices": {
+          "log-000001": {
+            "shards": {
+              "0": [
+                {
+                  "store": {
+                    "size_in_bytes": 4437
+                  }
+                }
+              ],
+              "1": [
+                {
+                  "store": {
+                    "size_in_bytes": 227
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      "POST",
+      "logs-write/_rollover?dry_run=true",
+      {
+        "conditions": {
+          "max_docs": 1
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": false,
+        "shards_acknowledged": false,
+        "old_index": "log-000001",
+        "new_index": "log-000002",
+        "rolled_over": false,
+        "dry_run": true,
+        "lazy": false,
+        "conditions": {
+          "[max_docs: 1]": true
+        }
+      }
+    ],
+    [
+      "POST",
+      "logs-write/_rollover?dry_run=true",
+      {
+        "conditions": {
+          "max_docs": 1,
+          "min_primary_shard_size": "1kb"
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": false,
+        "shards_acknowledged": false,
+        "old_index": "log-000001",
+        "new_index": "log-000002",
+        "rolled_over": false,
+        "dry_run": true,
+        "lazy": false,
+        "conditions": {
+          "[max_docs: 1]": true,
+          "[min_primary_shard_size: 1kb]": true
+        }
+      }
+    ],
+    [
+      "POST",
+      "logs-write/_rollover?dry_run=true",
+      {
+        "conditions": {
+          "max_docs": 1,
+          "min_primary_shard_size": "1gb"
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": false,
+        "shards_acknowledged": false,
+        "old_index": "log-000001",
+        "new_index": "log-000002",
+        "rolled_over": false,
+        "dry_run": true,
+        "lazy": false,
+        "conditions": {
+          "[min_primary_shard_size: 1gb]": false,
+          "[max_docs: 1]": true
+        }
+      }
+    ],
+    [
+      "PUT",
+      "east/_doc/A?refresh=true",
+      {
+        "name": "east",
+        "amount": 10
+      },
+      null,
+      201,
+      {
+        "_index": "east",
+        "_id": "A",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 2,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "west/_doc/A?refresh=true",
+      {
+        "name": "west",
+        "amount": 20
+      },
+      null,
+      201,
+      {
+        "_index": "west",
+        "_id": "A",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 2,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_reindex?refresh=true",
+      {
+        "source": {
+          "index": "east"
+        },
+        "dest": {
+          "index": "plain"
+        }
+      },
+      null,
+      200,
+      {
+        "took": 137,
+        "timed_out": false,
+        "total": 1,
+        "updated": 0,
+        "created": 1,
+        "deleted": 0,
+        "batches": 1,
+        "version_conflicts": 0,
+        "noops": 0,
+        "retries": {
+          "bulk": 0,
+          "search": 0
+        },
+        "throttled_millis": 0,
+        "requests_per_second": -1.0,
+        "throttled_until_millis": 0,
+        "failures": []
+      }
+    ],
+    [
+      "POST",
+      "_reindex?refresh=true",
+      {
+        "source": {
+          "index": "west"
+        },
+        "dest": {
+          "index": "plain"
+        }
+      },
+      null,
+      200,
+      {
+        "took": 22,
+        "timed_out": false,
+        "total": 1,
+        "updated": 1,
+        "created": 0,
+        "deleted": 0,
+        "batches": 1,
+        "version_conflicts": 0,
+        "noops": 0,
+        "retries": {
+          "bulk": 0,
+          "search": 0
+        },
+        "throttled_millis": 0,
+        "requests_per_second": -1.0,
+        "throttled_until_millis": 0,
+        "failures": []
+      }
+    ],
+    [
+      "GET",
+      "plain/_search?filter_path=hits.hits._id,hits.hits._source",
+      null,
+      null,
+      200,
+      {
+        "hits": {
+          "hits": [
+            {
+              "_id": "A",
+              "_source": {
+                "name": "west",
+                "amount": 20
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "_reindex?refresh=true",
+      {
+        "source": {
+          "index": "east"
+        },
+        "dest": {
+          "index": "qualified"
+        },
+        "script": {
+          "source": "ctx._id = params.prefix + ctx._id",
+          "params": {
+            "prefix": "east-"
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 146,
+        "timed_out": false,
+        "total": 1,
+        "updated": 0,
+        "created": 1,
+        "deleted": 0,
+        "batches": 1,
+        "version_conflicts": 0,
+        "noops": 0,
+        "retries": {
+          "bulk": 0,
+          "search": 0
+        },
+        "throttled_millis": 0,
+        "requests_per_second": -1.0,
+        "throttled_until_millis": 0,
+        "failures": []
+      }
+    ],
+    [
+      "POST",
+      "_reindex?refresh=true",
+      {
+        "source": {
+          "index": "west"
+        },
+        "dest": {
+          "index": "qualified"
+        },
+        "script": {
+          "source": "ctx._id = params.prefix + ctx._id",
+          "params": {
+            "prefix": "west-"
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 13,
+        "timed_out": false,
+        "total": 1,
+        "updated": 0,
+        "created": 1,
+        "deleted": 0,
+        "batches": 1,
+        "version_conflicts": 0,
+        "noops": 0,
+        "retries": {
+          "bulk": 0,
+          "search": 0
+        },
+        "throttled_millis": 0,
+        "requests_per_second": -1.0,
+        "throttled_until_millis": 0,
+        "failures": []
+      }
+    ],
+    [
+      "GET",
+      "qualified/_search?filter_path=hits.hits._id,hits.hits._source",
+      null,
+      null,
+      200,
+      {
+        "hits": {
+          "hits": [
+            {
+              "_id": "east-A",
+              "_source": {
+                "amount": 10,
+                "name": "east"
+              }
+            },
+            {
+              "_id": "west-A",
+              "_source": {
+                "amount": 20,
+                "name": "west"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

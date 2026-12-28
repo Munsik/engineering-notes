@@ -1,0 +1,9 @@
+## 872c6d0 당시 검토
+
+2026년 12월 21일 · [검토표](https://github.com/Munsik/engineering-notes/blob/872c6d014c6a0d01fc6d95920f3ee5216548f26a/planning/reviews/evidence-103/matrix.tsv) · [결정 사유](https://github.com/Munsik/engineering-notes/blob/872c6d014c6a0d01fc6d95920f3ee5216548f26a/planning/reviews/evidence-103/decisions.tsv) · [공통 지침](https://github.com/Munsik/engineering-notes/blob/872c6d014c6a0d01fc6d95920f3ee5216548f26a/planning/reviews/evidence-103/project-v1.tsv) · [14편 인계](https://github.com/Munsik/engineering-notes/blob/872c6d014c6a0d01fc6d95920f3ee5216548f26a/planning/reviews/evidence-103/handoff-7f1a678.md) · [이전 본문 기록](https://github.com/Munsik/engineering-notes/blob/872c6d014c6a0d01fc6d95920f3ee5216548f26a/planning/reviews/evidence-103/pr100-history-cfb9d62.md)
+
+- [수집 04](https://github.com/Munsik/engineering-notes/blob/872c6d014c6a0d01fc6d95920f3ee5216548f26a/planning/reviews/evidence-103/batch-packet-review.md)는 목표 8,000 EPS 중지 두 회차의 누락 25,480개와 13,937개를 송신 64,000개 기준으로 다시 계산해 차이를 18.04%p로 정정했다. 이 기록만으로 유실 지점을 확정하지 않는다.
+- [변경 관리 10](https://github.com/Munsik/engineering-notes/blob/872c6d014c6a0d01fc6d95920f3ee5216548f26a/planning/reviews/evidence-103/batch-move-review.md)은 재시도 충돌 4,500건과 기본 중단을 구분했다. [두 차례 격리 시험](https://github.com/Munsik/engineering-notes/tree/872c6d014c6a0d01fc6d95920f3ee5216548f26a/labs/editorial-103/udp-and-cutover)에서 서울과 UTC의 10월 조회는 모두 두 건이었으나 각각 합계 6과 12였다. 기존 Hosted 실험과 따로 기록했다.
+- 인계는 반영 6편, 부분 반영 0편, 보류 0편, 대기 8편이다. 이번 두 편의 기획 출처·구독·문체를 확인했다. 모델 발췌 문항 12건 중 11건이 기대와 일치했다. 수집 04의 단답과 설명이 어긋나 C26을 다시 열었다. 실제 초독자 검증은 미확인이다.
+- 103편 × 54개에서 근거 확인 3,964건, 비해당 1,153건, 미결 445건이다. 41편에 미결이 남았다. 공통 지침은 13편 부분 확인, 90편 미기록이다. 최종 승인 0편이며 `--require-complete`는 미결로 종료 코드 1을 반환했다.
+- [GitHub 검사](https://github.com/Munsik/engineering-notes/actions/runs/50730490985) 통과. 생성부터 완료까지 276초. 빌드, 링크, SEO, 한영 번역과 320px·1,280px 한영 103편의 경로 및 화면을 확인했다. Draft를 유지하고 병합·배포하지 않았다.

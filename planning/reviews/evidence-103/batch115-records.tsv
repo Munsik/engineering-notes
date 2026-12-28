@@ -1,0 +1,47 @@
+slug	ko_line	en_line	figure	raw_file	code	recomputed_value	match	note
+change/08-major-upgrade.md	18	15	로컬 8.19.10 복원 후 9.6.0 두 차례	HEAD:labs/replay/results/major1.json, major2.json (main bc6c19e 동일 blob c835c03/5770a07)	1bcd54f:labs/replay/major.py (HEAD와 동일)	run 1·2 모두 same_uuid True, seq 0~11	ok	보안 꺼진 단일 노드
+change/08-major-upgrade.md	227	224	include_global_state: false (생성·복원)	major.py	major.py L160-180	코드에서 두 요청 모두 False	ok	코드 근거, 응답 필드 아님
+change/08-major-upgrade.md	229	226	문서 12건, Kibana feature state	major1/2.json snapshot.features=[kibana], restore.count=12	major.py	12 / 12, features [kibana]	ok	-
+change/08-major-upgrade.md	229	226	복원 요청 0.50 / 0.61초	major1/2.json restore.seconds	major.py clock() 차	0.50 / 0.61 (차 0.11)	ok	복원 요청만, 컨테이너·클러스터 준비 제외
+change/08-major-upgrade.md	229	226	성공 shard 11/11 두 번	major1/2.json restore.shards	major.py	11/11 / 11/11	ok	fixture 1개 + Kibana 시스템 인덱스
+change/08-major-upgrade.md	229	226	UUID, 순번 0~11, fixture* Data View 일치	major1/2.json same_uuid, after	major.py assert	True/True, seq ok, fixture*	ok	-
+change/08-major-upgrade.md	231	228	ES 상태 확인 12.22 / 10.83초	major1/2.json 9.6.0.es_s	major.py start(): docker run~health yellow	12.22 / 10.83 (차 1.39)	ok	ES 컨테이너 시작부터 측정. EN 표현 수정
+change/08-major-upgrade.md	231	228	Kibana 사용 가능 16.16 / 12.96초	major1/2.json 9.6.0.kb_s	major.py launch(): Kibana docker run~available	16.16 / 12.96 (차 3.20)	ok	Kibana 컨테이너 시작부터
+change/08-major-upgrade.md	231	228	예비 실행 45초 시간 초과	"major-timeout.json(8.19.10 키만), labs/replay/README.md ""PUT fixture timed out after 45 s"""	현행 major.py timeout=120	JSON에 8.19.10만	ok(README 근거)	45초 값 자체는 원본 JSON에 없음. 예비 실행 코드 원본 없음(단일 회차)
+change/08-major-upgrade.md	231	228	요청 제한 120초 재실행	"README ""Both full runs used a 120 s request timeout"""	major.py timeout=120	120	ok	-
+change/08-major-upgrade.md	17	14	Hosted 9.5.5 snapshot 범위 축소, Kibana 복원 미실행	labs/change/README.md(HEAD c8a4a08, main 43fd038; 해당 행 동일)	upgrade-precheck.console	요약 표 1행, 15건 200	ok(요약만)	개별 응답 원본 없음, 단일 회차. 본문이 이미 한정
+change/08-major-upgrade.md	142	139	Hosted 9.6.0 두 식 _analyze 성공, 인덱스는 ab|ac만	labs/change/simple-pattern-96.console 주석	동일 파일	주석 3건	ok(주석만)	응답 원본 없음, 단일 회차, 빌드 미기록
+change/08-major-upgrade.md	144	141	로컬 9.6.0 두 차례, 두 식 단독·새 인덱스 같은 토큰, green	a0e8a8e:labs/editorial-103/receipt-and-analysis/run1.json, run2.json	trial.py (오프라인 검산)	run1·2: ab,ac,ab / 12/14/2026,2026-12-14, letters·dates green	ok	기존 인덱스 재개방 미시험
+change/08-major-upgrade.md	237	234	백업 A·B, 삭제 A·추가 C, 복원 직후 두 건, 원장 B·C/복원 A·B	368e4b1:labs/editorial-103/routing-and-restore/run1.json, run2.json	check.py	before A,B; orders B,C; full-restored A,B	ok	Trial은 공통 실행기 설정(응답에 라이선스 조회 없음)
+change/08-major-upgrade.md	239	236	C만 추가 A·B·C, 삭제 보완 B·C	routing-and-restore run1/2	check.py	incomplete A,B,C; repaired B,C; full B,C	ok	-
+change/08-major-upgrade.md	241	238	순번 1 두 사본, 2→3 취소, 3→2 결제, 재적용 3 취소	bae74f4:labs/editorial-103/recovery-and-arrays/run1.json, run2.json	check.py	ordered 3 canceled, late 2 paid, repair 3 canceled (두 회차 동일)	ok	라이선스 응답 trial/active 검증
+change/08-major-upgrade.md	243	240	취소3·결제2·취소3·결제3, 일반 PUT 결제, 외부 버전 409×3	1b86ece:labs/editorial-103/replay-and-precision/run1, run2/responses.jsonl	compare.py(도커, 미실행), recount.py	ordinary 마지막 seq3 paid; external 201 후 409×3, cancelled 유지	ok	Basic 활성 응답 확인
+change/08-major-upgrade.md	245	242	wrong: 결제3 후 취소3 409, GET 결제, 4로 취소	replay-and-precision run1/2	compare.py	409, paid, 4 cancelled (두 회차 동일)	ok	4는 원장 정정 가정(README)
+change/08-major-upgrade.md	256	253	두 번 모두 12건 복원 후 9.6.0	major1/2.json	major.py	12/12	ok	핵심 판단 블록 수정 없음
+data/05-tiers-and-retention.md	22	19	로컬 9.5.5 단일 노드, heap 1GB, shared cache 1GB, trial, fs 같은 디스크	labs/data/tiers-and-retention/README.md	run.py	README 실행 환경 표 값	Y	환경은 README 기록. 런타임 버전 응답 원본은 결과 파일에 없음(setup.jsonl에 버전 필드 없음)
+data/05-tiers-and-retention.md	40	37	공유 캐시 4,000GB→3,900GB, 400GB→360GB	문서 예시(Searchable snapshots)	recompute.py	3900 / 360	Y	max(0.9×disk, disk−100GB) 재계산, 문서 예시와 동일
+data/05-tiers-and-retention.md	99-103	96-100	store.size 110/110/0MB, _tier_preference 3종, 마운트 0.5/0.3초	labs/data/tiers-and-retention/results/setup.jsonl	run.py setup	110/110/0, data_hot / data_cold,data_warm,data_hot / data_frozen, 0.5/0.3	Y	1회 실행. 마운트 시간 단일 회차 → 본문에 1회 명시하도록 수정
+data/05-tiers-and-retention.md	105	102	스냅샷 생성 3.2초	labs/data/tiers-and-retention/results/setup.jsonl	run.py setup	3.2	Y	1회(본문 명시)
+data/05-tiers-and-retention.md	114-116	111-113	로컬 지연 표 18칸×2회(36값)	labs/data/tiers-and-retention/results/latency.jsonl	run.py latency; timings.py	36값 ROUND_HALF_UP 일치	Y	timings.py 두 번 실행 출력 동일. 반복 10회 개별값 없음 → 중앙값 자체는 재계산 불가
+data/05-tiers-and-retention.md	120	117	regular 첫 범위 집계 157→408ms	labs/data/tiers-and-retention/results/latency.jsonl	recompute.py	157->408	Y	-
+data/05-tiers-and-retention.md	121	118	부분 마운트 첫 100건 1,885/1,869, 반복 104/100	labs/data/tiers-and-retention/results/latency.jsonl	recompute.py	1885/1869, 104/100	Y	-
+data/05-tiers-and-retention.md	122	119	회차별 쓰기 7회, 115,769,344바이트, 영역 16 MiB	labs/data/tiers-and-retention/results/cache_stats.jsonl	recompute.py; timings.py	+7, +115769344, 16777216(16 MiB); 바이트/영역=6.900	Y	바이트를 영역 수로 환산하지 않는다는 본문 서술과 일치
+data/05-tiers-and-retention.md	127	124	서울 ECH 9.5.5, frozen 1대 4GB, hot 2대, found-snapshots	labs/data/tiers-and-retention/results/latency_ech_s3.jsonl 1행	ech_s3.js	ap-northeast-2, hot x2 (8GB), frozen x1 (4GB), found-snapshots (s3)	Y	-
+data/05-tiers-and-retention.md	131-133	128-130	ECH took 표 36값	labs/data/tiers-and-retention/results/latency_ech_s3.jsonl	ech_s3.js latency; timings.py	36값 일치	Y	2회. 2회차 전 remount(ech_s3.js remount, regular·full은 _cache/clear)는 코드로만 확인, 실행 로그 없음
+data/05-tiers-and-retention.md	137	134	서버 1,832/1,789ms, 콘솔 1,886/1,854ms	labs/data/tiers-and-retention/results/latency_ech_s3.jsonl	recompute.py	took 1832/1789, wall 1886/1854	Y	회차 차이 43ms(재계산)
+data/05-tiers-and-retention.md	138	135	누적 쓰기 7·14회, 116,895,744·233,791,488바이트, 차이 7회·116,895,744	labs/data/tiers-and-retention/results/latency_ech_s3.jsonl	recompute.py	동일	Y	1회차 시작 카운터 없음(본문 명시)
+data/05-tiers-and-retention.md	139	136	스냅샷 3.5초, 전체 마운트 1.3초, 부분 마운트 1.2초	labs/data/tiers-and-retention/results/latency_ech_s3.jsonl 1행	ech_s3.js snapAndMount	3.5/1.3/1.2	Y	1회
+data/05-tiers-and-retention.md	140	137	요청 캐시 끔, 첫 실행+10회 중앙값	run.py, ech_s3.js	코드 대조	request_cache=false, 10회 median	Y	개별 반복 원본 없음(본문 명시)
+data/05-tiers-and-retention.md	144-155	141-152	ILM poll 5s, 10만 건 rollover, 20s frozen, 12만 건, 2초 조회, 단계 시각 21/25/51/55/61/66/72/74	labs/data/tiers-and-retention/results/ilm.jsonl	run.py ilm	21.1→21 … 65.5→66, 71.5→72, 73.5→74	Y	1회 실행 → 본문에 단일 회차 명시하도록 수정
+data/05-tiers-and-retention.md	157	154	복제 단계 없음	labs/data/tiers-and-retention/results/ilm.jsonl	recompute.py	clone 단계 없음(False)	Y	-
+data/05-tiers-and-retention.md	158	155	snapshot 이름 형식	labs/data/tiers-and-retention/results/ilm.jsonl	recompute.py	2026.11.26-.ds-ilm-lab-2026.11.26-000001-lab-frozen-rs66fg-…	Y	-
+data/05-tiers-and-retention.md	182	179	복원 100만 건, 110MB, 3.2초	labs/data/tiers-and-retention/results/restore.jsonl	run.py restore	1000000, 110, 3.2	Y	1회(본문 명시)
+data/05-tiers-and-retention.md	201	198	필터 후 total 3, skipped 1, partial-lab 제외, 두 인덱스 각 100만	labs/data/tiers-and-retention/results/tier.jsonl	run.py tier	total 3 skipped 1; .ds=1000000, full-lab=1000000	Y	1회 → 본문에 1회 명시하도록 수정
+data/05-tiers-and-retention.md	203	200	ES|QL filter is_partial false, partial-lab 없음	labs/data/tiers-and-retention/results/tier.jsonl	run.py tier	is_partial=False, values full-lab·.ds만	Y	같은 1회 실행
+data/05-tiers-and-retention.md	213	210	full-lab data_cold,data_warm,data_hot	labs/data/tiers-and-retention/results/setup.jsonl	recompute.py	일치	Y	-
+data/05-tiers-and-retention.md	215	212	9.6.0 Trial 두 회차, 같은 노드, data_cold 우선 시 hot 필터 결과 없음	labs/editorial-103/tier-and-synonym/run1.json, run2.json	check.py	all a / hot a / all a / [] / all a / a (두 회차 동일)	Y	고정 커밋 bffb67a 트리=HEAD 트리. 두 클러스터 UUID 상이
+data/05-tiers-and-retention.md	221-227	218-224	unavailable 비교 5행	labs/data/tiers-and-retention/results/latency_ech_s3.jsonl 마지막 행	ech_s3.js unavailable	dsl 3중 1실패 no_shard_available_action_exception; no_partial search_phase_execution_exception; tier 제외 total3 skipped1 failed0; esql partial true/false	Y	1회 → 본문에 1회 명시하도록 수정. HTTP 상태·shard 상태·누락 건수 없음
+data/05-tiers-and-retention.md	283-285	280-282	닫힌 장부: a,b → b(실패 0) → a,b; resolve all에서 닫힌 장부	labs/editorial-103/search-scope/run1.json, run2.json	check.py	closed [F,T,F]; ab,b,ab,… 두 회차 동일	Y	9.6.0 Basic, 고정 fb3b799 트리=HEAD
+data/05-tiers-and-retention.md	287	284	숨김: open→b, open,hidden→a,b, 해제→a,b	labs/editorial-103/scope-recheck/run1.json, run2.json	compare.py	ab,b,ab,ab 두 회차 동일	Y	고정 a495ad4 트리=HEAD
+data/05-tiers-and-retention.md	289	286	old,new / spare,new / old,new 모두 a,b, 중간만 spare/a	labs/editorial-103/scope-and-clauses/run1.txt, run2.txt	compare.py(Docker, 미실행); 원본 텍스트 대조	old,new 2 / spare,new 2 / old,new 2, run1=run2	Y	Docker 필요 스크립트는 실행하지 않고 저장 원본만 대조. 9.6.0, basic 라이선스 응답 확인
+data/05-tiers-and-retention.md	300	297	요점 1,832/1,789ms, 64.5/53ms	labs/data/tiers-and-retention/results/latency_ech_s3.jsonl	recompute.py	일치	Y	핵심 판단 블록은 수정하지 않음

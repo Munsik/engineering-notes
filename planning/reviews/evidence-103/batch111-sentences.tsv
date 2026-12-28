@@ -1,0 +1,399 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+data/03-storage-footprint.md	3	0	description: 9.6.0에서 다섯 설정으로 저장 크기·원문 복원 비교	records.tsv 91-94·186	ok	-
+data/03-storage-footprint.md	13	10	best_compression이면 현재 설정 기준으로 다시 계산	index-modules 28%; raw base std-bc 분모	ok	-
+data/03-storage-footprint.md	15	12	_source 배열 순서 변경 시 앱 오동작 가능(첫 값으로 경로)	first-value-and-counts run1·2	ok	-
+data/03-storage-footprint.md	17	14	같은 로그를 다섯 설정으로 크기·적재·지연·_source 비교	run.py, fidelity.py	ok	fidelity는 4설정
+data/03-storage-footprint.md	18	15	01·02 글 내부 링크	내부 앵커	n/a	앵커 존재는 coordinator 빌드 검사
+data/03-storage-footprint.md	21	18	9.6.0(Lucene 10.5.2), 9.5.5(Lucene 10.5.1), 공식 문서 2026-12 재확인	README	ok	Lucene 버전 원응답 미보존
+data/03-storage-footprint.md	22	19	logsdb 8.17 GA, 자동 적용은 배포·업그레이드 이력, columnar 9.5·9.6 preview	logsdb 블로그; logs-data-stream; columnar 배지	ok	-
+data/03-storage-footprint.md	23	20	각주 15 Enterprise 8.17; 크기는 trial; Basic은 별도 기록	subscriptions PDF p39; README	ok	-
+data/03-storage-footprint.md	24	21	환경·날짜·클라이언트 동일 머신·버전 간 지연 비교 안 함	README	ok	-
+data/03-storage-footprint.md	25	22	Hosted 9.6.0 시험 노트, 원본 응답 없음	columnar-96.console	ok	-
+data/03-storage-footprint.md	36	33	Logs data streams 최대 60%, 10~20%, 기준 미기재	logs-data-stream	ok	-
+data/03-storage-footprint.md	37	34	GA 블로그 최대 65%, logsdb 없는 최근 버전	logsdb 블로그	ok	-
+data/03-storage-footprint.md	38	35	Obs Labs 77%(161.9→37.5), 제목 75%, nightly, Enterprise	storage-evolution 블로그	ok	-
+data/03-storage-footprint.md	39	36	index.codec 최대 약 28%	index-modules	ok	-
+data/03-storage-footprint.md	41	38	기준이 default면 크고 best_compression이면 작다	raw base 64.8 vs 44.8	ok	-
+data/03-storage-footprint.md	42	39	include_defaults=true로 실제 설정 조회	get-settings API	ok	-
+data/03-storage-footprint.md	50	47	stored fields(_source)=원본 JSON, GET·reindex·update	mapping-source-field	ok	일반 지식 수준
+data/03-storage-footprint.md	51	48	inverted index: term·match	일반	ok	-
+data/03-storage-footprint.md	52	49	doc values: 정렬·집계·ES|QL·synthetic 재구성	mapping-source-field; doc-values	ok	-
+data/03-storage-footprint.md	53	50	points(BKD): 숫자·날짜·IP range	일반	ok	-
+data/03-storage-footprint.md	57	54	LZ4/ZSTD, 병합 후 적용	index-modules	ok	-
+data/03-storage-footprint.md	58	55	synthetic: doc values와 stored field에서 재구성	mapping-source-field	ok	-
+data/03-storage-footprint.md	59	56	trial logsdb 적용값; 구독 조건; host.name 불가 시 @timestamp	raw effective; logs-data-stream-configure	ok	-
+data/03-storage-footprint.md	60	57	logsdb_columnar keyword 비색인·doc values, 객체 평탄화	columnar; raw points 0	ok	-
+data/03-storage-footprint.md	66	63	loggen, 필드 20개 안팎, 67B, 760B	datastats 22/66.84/759.96	ok	-
+data/03-storage-footprint.md	68	65	base host 50, 30만	loggen; raw docs	ok	-
+data/03-storage-footprint.md	69	66	hicard host 5만 → 후보 5만(실제 49,884)	datastats	revise	수정 완료(양 언어)
+data/03-storage-footprint.md	70	67	fields200 attr 180개, 10만	loggen; 리프 202	ok	-
+data/03-storage-footprint.md	71	68	longmsg 1.5~2.5KB → 약	datastats 1,516~2,565B	revise	수정 완료(양 언어)
+data/03-storage-footprint.md	72	69	같은 명시 mapping, keyword·match_only_text, ECS template과 맞춤	loggen.mapping; ES v9.6.0 ecs@mappings.json L15-20 ecs_message_match_only_text (path_match message → match_only_text)	ok	본문 미링크(소스 확인만)
+data/03-storage-footprint.md	73	70	data stream, primary 1, replica 0	run.py put_template	ok	-
+data/03-storage-footprint.md	77	74	설정 표 5행	raw effective	ok	-
+data/03-storage-footprint.md	83	80	절차	run.py	ok	-
+data/03-storage-footprint.md	87	84	병합 직전 문서 수, 병합 중 추가 쓰기 없음, 최대 0.21%, 2회차 표, 마지막 반올림	records.tsv	ok	-
+data/03-storage-footprint.md	91	88	크기 표	records.tsv	ok	-
+data/03-storage-footprint.md	96	93	CSV 재반올림 차이, store_after_fm·docs 사용	summary.csv; raw	ok	-
+data/03-storage-footprint.md	98	95	2×후보/현재 공식, 50% 이상	산술	ok	-
+data/03-storage-footprint.md	100	97	70.4%, 110.5%, 10.5%, 보관 기간 실측 아님, 복제본·병합 임시 공간 별도	records.tsv; forcemerge API(최대 3배 임시 공간)	ok	-
+data/03-storage-footprint.md	102	99	44.8%, 69.6%, 분모 213.43	records.tsv	ok	-
+data/03-storage-footprint.md	103	100	64.8/59.1, 54.2/53.8, 정렬 기여 분리 불가	records.tsv	revise	'5만 개'→'후보가 5만 개'(양 언어)
+data/03-storage-footprint.md	104	101	fields200 std-syn 68.6%	records.tsv	ok	-
+data/03-storage-footprint.md	105	102	longmsg 37.2·41.5, message 원문 비용 큼	records.tsv; disk_usage longmsg	ok	-
+data/03-storage-footprint.md	106	103	force merge 전후 5% 안쪽, hicard logsdb 46.4→44.3	records.tsv	ok	-
+data/03-storage-footprint.md	110	107	2회차 비교, 나머지 설정 1바이트 미만	records.tsv	ok	-
+data/03-storage-footprint.md	114	111	9.5.5 vs 9.6.0 columnar 표	records.tsv	ok	-
+data/03-storage-footprint.md	119	116	doc values·필드 감소, 1MB=10^6	records.tsv	ok	-
+data/03-storage-footprint.md	121	118	release notes 문구 #161944; 9.5.0 keyword 블록 압축만	release-notes/elasticsearch 9.6.0; columnar 블로그	ok	링크된 PR 제목은 'Remove the columnar_codec feature flag'
+data/03-storage-footprint.md	123	120	512 KiB, 90%, 20%, 필드별 인코딩 미추적	StringColumnOptions L112; DictionaryPolicy L85-86	ok	-
+data/03-storage-footprint.md	125	122	columnar 모드+생성 버전 확인; 9.5 index force merge로 불충족; rollover 뒤 측정; 업그레이드 실측 없음; 9.6 preview	ColumnarDocValuesFormatSelector L58-60	ok	force merge 결론은 코드 기반 추론
+data/03-storage-footprint.md	129	126	_disk_usage 절차·추정치·7.15 experimental·자원 소모·작은 인덱스 오차	disk-usage API; run.py	ok	-
+data/03-storage-footprint.md	131	128	_disk_usage 표	records.tsv	ok	-
+data/03-storage-footprint.md	139	136	best_compression은 stored fields만 줄임	std vs std-bc 구조별: inverted 16.60→16.63, doc values 동일, points 동일	ok	-
+data/03-storage-footprint.md	140	137	message._original 6.4MB, match_only_text 원문 보관 필드	raw; match_only_text 문서(미링크)	ok	-
+data/03-storage-footprint.md	141	138	trace.id 17.4MB(inverted+doc values), ID 필드는 줄일 것이 적음, 점검 권고	raw 필드 합계; 구조 분해 없음	ok	구조 분해는 매핑 기반 해석, records.tsv 141 참고
+data/03-storage-footprint.md	142	139	inverted index가 message의 5.8MB만 → 5.8MB로	raw 구조 합계만	revise	수정 완료(양 언어)
+data/03-storage-footprint.md	144	141	longmsg 24.5>22.0, logsdb 11.1	records.tsv	ok	-
+data/03-storage-footprint.md	148	145	base CPU	records.tsv	ok	-
+data/03-storage-footprint.md	150	147	hicard 순서 바뀜; 고정 순서·같은 머신; 예열 분리 불가; 처리량 판단 불가	records.tsv; run.py 고정 순서	ok	-
+data/03-storage-footprint.md	154	151	중앙값, 예열 3·15회, cache off, 분산 불명	run.py	ok	-
+data/03-storage-footprint.md	158	155	지연 표	records.tsv	ok	-
+data/03-storage-footprint.md	163	160	6.7/18.7, 4.6/15.9; 10~33%는 ID 조회	records.tsv; index-modules	ok	-
+data/03-storage-footprint.md	164	161	9.5.5 hicard 순서 뒤집힘; ECH 6/6; 세 필드·측정 구간 다름	records.tsv; ECH json	ok	-
+data/03-storage-footprint.md	165	162	columnar doc values 처리; 1.6 vs 1.9; 9.5.5 두 배; 2.6·4배; preview	records.tsv; columnar	revise	회차 한정 추가(양 언어)
+data/03-storage-footprint.md	166	163	std/std-syn 6.7/9.8, 4.6/4.8; 재구성 비용 추정 어려움	records.tsv	ok	-
+data/03-storage-footprint.md	170	167	같은 문서를 네 설정에 넣고 검색 조회, debug enabled:false	fidelity.py	ok	-
+data/03-storage-footprint.md	184	181	fidelity 표	fidelity.json	ok	-
+data/03-storage-footprint.md	193	190	9.5.5와 9.6.0 동일	두 fidelity.json 바이트 동일	ok	-
+data/03-storage-footprint.md	195	192	keep arrays에서 IP·links 유지, service.name 객체화, 구조 보존 비보장	fidelity.json; configure	ok	-
+data/03-storage-footprint.md	196	193	std-syn IP 정렬·중복 제거; 매핑 이름; 점·subobjects	fidelity.json; mapping-source-field	ok	-
+data/03-storage-footprint.md	197	194	columnar 짝 복원 불가·매핑 안 된 내용 버림·keep/store 거부·nested	columnar#columnar-source-fidelity	ok	-
+data/03-storage-footprint.md	199	196	소비자 예시(reindex, script 점 표기, 연동)	mapping-source-field(script 영향 언급)	ok	-
+data/03-storage-footprint.md	201	198	ids-and-source 결과	run1·2; verify.py 2회	ok	-
+data/03-storage-footprint.md	205	202	hops 짝 결과	objects-and-receipts run1·2	ok	-
+data/03-storage-footprint.md	209	206	놓치기 쉬운 동작 두 가지	본문 구성	n/a	-
+data/03-storage-footprint.md	215	212	Basic 기록, 라이선스 적용 전 index 다름, 원본 응답 없음	README	ok	-
+data/03-storage-footprint.md	217	214	Basic 표	9.6.0 basic-and-silence 부분; 9.5.5 없음	ok	본문이 미보존 명시. 9.6.0 행은 아래 별도 시험이 create index 경로로 뒷받침
+data/03-storage-footprint.md	223	220	9.6.0 Basic 시험	basic-and-silence run1·2	ok	-
+data/03-storage-footprint.md	225	222	route 유지, columnar service.name 평탄화, 보류 권고	동일	ok	-
+data/03-storage-footprint.md	227	224	logsdb 원문 저장, columnar_stored, 같은 내용, Hosted 표	configure; columnar; subscriptions/cloud	ok	-
+data/03-storage-footprint.md	229	226	9.5.5 Provider가 LicenseService 판정으로 원문 저장 선택; 예외는 용도·시작일	LogsdbIndexModeSettingsProvider L187; LogsdbLicenseService L52·L100	ok	-
+data/03-storage-footprint.md	231	228	인덱스 설정 조회 권고	get-settings	ok	-
+data/03-storage-footprint.md	241	238	공식 정렬 기준; 로컬 기록; 원본 미보존 범위	configure; raw effective	revise	확인 범위를 data_stream template 행으로 좁힘(양 언어)
+data/03-storage-footprint.md	245	242	정렬 표 4행	3행만 원본	확인 필요	1·2·4행 원본 없음(본문에 재확인 필요 명시)
+data/03-storage-footprint.md	250	247	소스: template의 index mode 기준, data stream template 아니면 null	ProjectMetadata L1106-1109; Provider	ok	-
+data/03-storage-footprint.md	252	249	일반 index reindex 시 정렬 누락 가능; 다섯 설정은 data stream template	raw effective	ok	-
+data/03-storage-footprint.md	258	255	자동 적용 범위	logs-data-stream#availability	ok	-
+data/03-storage-footprint.md	260	257	Serverless logsdb GA 자동, columnar preview, Vector Database 불가, 절차는 자체 관리형 한정	logs-data-stream·columnar 배지; serverless release notes	ok	-
+data/03-storage-footprint.md	276	273	logsdb_columnar 시험 방법, preview, mode 변경 불가	columnar; IndexSettings Final	ok	-
+data/03-storage-footprint.md	280	277	9.6 columnar 변경, match_only_text는 position·norms 없음 → 크기 결과 무영향	columnar; match_only_text 문서(미링크)	ok	match_only_text는 positions·norms 없음은 공식 match_only_text 문서 내용(본문 미링크)
+data/03-storage-footprint.md	282	279	Hosted 9.6.0 비교 mapping, 기록 범위	columnar-96.console	ok	-
+data/03-storage-footprint.md	284	281	index_options docs/positions, norms off, phrase 첫 문서만	console 주석	ok	원응답 없음
+data/03-storage-footprint.md	285	282	ignore_above 미적용, 26자, 32,766B, 33,000B 400/201	console; columnar	ok	-
+data/03-storage-footprint.md	286	283	_on_failure, n 비움, 보이지 않음, OnFailureStoredValues, _source에 원래 값, 문서 설명	console; OnFailureStoredValues.java L16-21; doc-values	revise	마지막 문장 근거 문서가 columnar 페이지에 없어 doc-values 페이지 링크와 정확한 문구로 교체(양 언어)
+data/03-storage-footprint.md	287	284	9.6 이전 index는 이전 동작	columnar	ok	-
+data/03-storage-footprint.md	288	285	index:false 검색, expensive, raw match_phrase 1건 score 1, term 2건, 점수 미확인	columnar; console	ok	-
+data/03-storage-footprint.md	289	286	vectordb_columnar	columnar	ok	-
+data/03-storage-footprint.md	293	290	8.x→9.x 기존 스트림 자동 아님	logs-data-stream	ok	-
+data/03-storage-footprint.md	294	291	template 변경은 다음 rollover부터	configure; integrations	ok	-
+data/03-storage-footprint.md	295	292	integration은 @custom	integrations	ok	-
+data/03-storage-footprint.md	297	294	PUT은 덮어씀, 없을 때만, rollover 후 확인	integrations 경고	ok	-
+data/03-storage-footprint.md	314	311	host.name 타입 충돌 mapping 오류·@timestamp만 정렬·custom sort 시 @timestamp 자동 미추가·desc 지정	configure	ok	링크된 sorting 페이지가 아니라 configure 페이지 문구
+data/03-storage-footprint.md	315	312	logsdb 기본값 시험	defaults run1·2; verify.py	ok	-
+data/03-storage-footprint.md	316	313	_source 소비자 점검	권고	n/a	-
+data/03-storage-footprint.md	320	317	first value	first-value-and-counts	ok	-
+data/03-storage-footprint.md	322	319	keys-and-senders	keys-and-senders	ok	-
+data/03-storage-footprint.md	324	321	recovery-and-arrays, null_value 미지정	recovery-and-arrays run1·2; keyword	ok	-
+data/03-storage-footprint.md	329	326	key-takeaway	fidelity; raw	n/a	C26 coordinator 담당, 미수정; 수치는 records.tsv에서 일치
+data/03-storage-footprint.md	341	338	mermaid: synthetic 불가 시 logsdb 켜도 STORED	configure; basic-and-silence	ok	-
+data/03-storage-footprint.md	354	351	sizing 권고	권고	n/a	-
+data/03-storage-footprint.md	355	352	44.8/39.6/34.2	records.tsv	ok	-
+data/03-storage-footprint.md	356	353	72.7/52.4	records.tsv	ok	-
+data/03-storage-footprint.md	357	354	longmsg std-bc < std-syn	records.tsv	ok	-
+data/03-storage-footprint.md	358	355	write_coordination·write rejected 비교	thread-pool-settings	ok	-
+data/03-storage-footprint.md	359	356	_disk_usage로 필드별 확인	권고	n/a	-
+data/03-storage-footprint.md	360	357	쓰기 멈춘 뒤 force merge, run.py	forcemerge API	ok	-
+search/04-korean-analysis.md	13	10	상품명은 그대로 두고 검색어를 나누는 방식만 바꿨습니다	exp_g(폰 14,304 동일, 휴대폰케이스 구문 7,131→0)	ok	-
+search/04-korean-analysis.md	13	10	‘폰’으로 찾은 상품 수는 같은데 ‘휴대폰케이스’ 구문 검색은 한 건도 나오지 않습니다	exp_g(폰 14,304 동일, 휴대폰케이스 구문 7,131→0)	ok	-
+search/04-korean-analysis.md	13	10	한국어 분석기 Nori가 상품명과 검색어를 각각 어떤 단어로 나누고 어디에 배치했는지 확인하세요	exp_g(폰 14,304 동일, 휴대폰케이스 구문 7,131→0)	ok	-
+search/04-korean-analysis.md	13	10	상품명까지 다시 색인한다면 검색 별칭을 옮기기 전에 새 index에서 구문별로 기대한 상품이 나오는지 대조하세요.	exp_g(폰 14,304 동일, 휴대폰케이스 구문 7,131→0)	ok	-
+search/04-korean-analysis.md	16	13	기본 실험은 Elasticsearch 9.5.x와 analysis-nori 기준입니다	analysis-nori 문서; 검토일 기록	ok	-
+search/04-korean-analysis.md	16	13	2026년 12월 25일에 분석기와 사전 배포 조건을 다시 확인했습니다	analysis-nori 문서; 검토일 기록	ok	-
+search/04-korean-analysis.md	16	13	자체 관리형에서는 Elasticsearch 버전에 맞는 [플러그인]을 모든 노드에 설치하고 각 노드를 재시작합니다.	analysis-nori 문서; 검토일 기록	ok	-
+search/04-korean-analysis.md	17	14	실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔, Basic)에서 했습니다	labs/search/korean-analysis/README.md; exp_h _env	ok	-
+search/04-korean-analysis.md	17	14	상품 카탈로그는 지어낸 브랜드로 만든 synthetic 데이터 10만 건입니다	labs/search/korean-analysis/README.md; exp_h _env	ok	-
+search/04-korean-analysis.md	17	14	실험 코드와 결과는 [`labs/search/korean-analysis/`]에 있습니다	labs/search/korean-analysis/README.md; exp_h _env	ok	-
+search/04-korean-analysis.md	17	14	"보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 ""ECH 9.5.5""로 표시했습니다."	labs/search/korean-analysis/README.md; exp_h _env	ok	-
+search/04-korean-analysis.md	18	15	[Dev Tools 예시]의 `04-korean-analysis.console`에는 실습용 index를 만들고 삭제하는 요청도 있습니다	04-korean-analysis.console(DELETE 포함)	ok	-
+search/04-korean-analysis.md	18	15	격리된 환경에서 이름을 확인하고 `lab-catalog-v2`를 만든 뒤 멈추세요	04-korean-analysis.console(DELETE 포함)	ok	-
+search/04-korean-analysis.md	18	15	전환 전 [적용 절차]를 따르세요.	04-korean-analysis.console(DELETE 포함)	ok	-
+search/04-korean-analysis.md	19	16	형태소 분석 결과는 Nori가 쓰는 mecab-ko-dic 사전에 따라 정해집니다	analysis-nori 문서(mecab-ko-dic)	ok	버전 변화 가능성은 일반 주의
+search/04-korean-analysis.md	19	16	아래 token은 이 버전의 결과이고, 버전이 바뀌면 일부 단어의 분석이 달라질 수 있습니다.	analysis-nori 문서(mecab-ko-dic)	ok	버전 변화 가능성은 일반 주의
+search/04-korean-analysis.md	20	17	로컬 Elasticsearch 9.6.0 환경에서 분석 토큰과 색인 크기, 검색 결과도 두 차례 확인했습니다	nori1/2.json(토큰·크기·검색); 12월 23일 재색인·별칭 확인 기록	확인 필요	9.6.0 두 차례는 nori1/2로 확인. 별칭 실측(alias-and-version)은 2026-12-24 07:34 KST(=12-23 UTC)라 날짜 기준이 불명확
+search/04-korean-analysis.md	20	17	2026년 12월 23일에는 재색인과 별칭 API를 확인했습니다.	nori1/2.json(토큰·크기·검색); 12월 23일 재색인·별칭 확인 기록	확인 필요	9.6.0 두 차례는 nori1/2로 확인. 별칭 실측(alias-and-version)은 2026-12-24 07:34 KST(=12-23 UTC)라 날짜 기준이 불명확
+search/04-korean-analysis.md	27	24	analyzer는 세 단계로 텍스트를 token으로 바꿉니다([Anatomy of an analyzer]).	anatomy-of-an-analyzer	ok	-
+search/04-korean-analysis.md	37	34	같은 analyzer가 색인할 때(문서)와 검색할 때(검색어) 모두 쓰입니다	index-search-analysis	ok	-
+search/04-korean-analysis.md	37	34	검색 쪽만 다르게 하려면 `search_analyzer`를 따로 지정합니다([Index and search analysis]).	index-search-analysis	ok	-
+search/04-korean-analysis.md	38	35	기본 [`match`]에서는 검색어에서 나온 토큰 중 하나만 일치해도 문서가 검색될 수 있습니다	match query 문서(operator 기본 or); match_phrase 위치	ok	-
+search/04-korean-analysis.md	38	35	`match_phrase`에서는 토큰의 위치도 확인하세요.	match query 문서(operator 기본 or); match_phrase 위치	ok	-
+search/04-korean-analysis.md	39	36	`keyword` 필드에는 analyzer 대신 `normalizer`(소문자 변환 등)를 씁니다.	keyword normalizer(무링크, 일반 사실)	ok	출처 링크 없음, 사실 정확
+search/04-korean-analysis.md	40	37	결과는 `_analyze` API로 확인합니다	nori_tokenizer 문서 explain/attributes	ok	-
+search/04-korean-analysis.md	40	37	"`""explain"": true`와 `""attributes"": [""posType"", ""leftPOS"", ""morphemes""]`를 주면 Nori가 붙인 품사까지 볼 수 있습니다([nori_tokenizer])."	nori_tokenizer 문서 explain/attributes	ok	-
+search/04-korean-analysis.md	42	39	[자체 관리형 9.6.0 Trial에서] 기본 Nori로 ‘도시 교통’과 ‘도시 버스 교통’을 색인했습니다	page-and-position run1/2(9.6.0 Trial); match_phrase slop 문서	ok	-
+search/04-korean-analysis.md	42	39	‘도시’는 두 문서 모두 위치 0에, ‘교통’은 각각 1과 2에 있었습니다	page-and-position run1/2(9.6.0 Trial); match_phrase slop 문서	ok	-
+search/04-korean-analysis.md	42	39	‘도시 교통’을 [구문 검색]할 때 허용할 위치 차이인 `slop`을 0에서 1로 늘리자 두 번째 문서도 나왔습니다	page-and-position run1/2(9.6.0 Trial); match_phrase slop 문서	ok	-
+search/04-korean-analysis.md	42	39	0으로 되돌리니 첫 문서만 남았습니다	page-and-position run1/2(9.6.0 Trial); match_phrase slop 문서	ok	-
+search/04-korean-analysis.md	42	39	새 노드에서도 같았습니다	page-and-position run1/2(9.6.0 Trial); match_phrase slop 문서	ok	-
+search/04-korean-analysis.md	42	39	두 단어가 붙어 있어야 하는 검색이라면 중간에 다른 단어가 낀 문서도 시험하세요.	page-and-position run1/2(9.6.0 Trial); match_phrase slop 문서	ok	-
+search/04-korean-analysis.md	54	51	![`_analyze`에 `attributes`와 `explain`을 준 결과. token마다 `leftPOS`(품사)와 `posType`이 붙어, 품사 필터에서 어떤 token이 빠질지 미리 볼 수 있습니다.]	화면 캡처 analyze-nori-explain.jpg	확인 필요	"캡처의 text는 ""로봇청소기와 공기청정기를""로 위 Console 예시 문장과 다름. 캡처 환경·버전 기록 없음. 캡션은 동일 문장이라고 주장하지 않음"
+search/04-korean-analysis.md	58	55	`nori` analyzer는 `nori_tokenizer`, 품사 필터(`nori_part_of_speech`), 한자 변환(`nori_readingform`), 소문자 변환을 묶은 analyzer입니다([nori analyzer]). 아래 표의 `nori_tokenizer` 세 열은 tokenizer만 쓴 결과라 조사와 어미가 남아 있습니다.	nori analyzer 문서; exp_a	ok	-
+search/04-korean-analysis.md	60	57	| 문장 | standard | `nori` analyzer | tokenizer `discard`(기본) | tokenizer `mixed` | tokenizer `none` |	표 머리글	n/a	-
+search/04-korean-analysis.md	62	59	| 엘라스틱서치를 도입한 은행 | 엘라스틱서치를, 도입한, 은행 | 엘라스틱, 서치, 도입, 은행 | 엘라스틱, 서치, 를, 도입, 하, ᆫ, 은행 | 엘라스틱, 서치, 를, 도입, 한, 하, ᆫ, 은행 | 엘라스틱, 서치, 를, 도입, 한, 은행 |	exp_a(9.5.7) + nori1/2 exp_a(9.6.0 x2)	ok	-
+search/04-korean-analysis.md	63	60	| 삼성전자 갤럭시 휴대폰케이스 | 삼성전자, 갤럭시, 휴대폰케이스 | 삼성, 전자, 갤럭시, 휴대, 폰, 케이스 | 삼성, 전자, 갤럭시, 휴대, 폰, 케이스 | 삼성전자, 삼성, 전자, 갤럭시, 휴대폰, 휴대, 폰, 케이스 | 삼성전자, 갤럭시, 휴대폰, 케이스 |	exp_a(9.5.7) + nori1/2 exp_a(9.6.0 x2)	ok	-
+search/04-korean-analysis.md	64	61	| 로봇청소기와 공기청정기를 같이 샀어요 | 로봇청소기와, 공기청정기를, 같이, 샀어요 | 로봇, 청소, 기, 공기, 청정기, 사 | 로봇, 청소, 기, 와, 공기, 청정기, 를, 같이, 사, 았, 어요 | 로봇, 청소기, 청소, 기, 와, 공기, 청정기, 를, 같이, 샀어요, 사, 았, 어요 | 로봇, 청소기, 와, 공기, 청정기, 를, 같이, 샀어요 |	exp_a(9.5.7) + nori1/2 exp_a(9.6.0 x2)	ok	-
+search/04-korean-analysis.md	65	62	| 가곡역 근처 맛집 | 가곡역, 근처, 맛집 | 가곡, 역, 근처, 맛, 집 | 가곡, 역, 근처, 맛, 집 | 가곡역, 가곡, 역, 근처, 맛집, 맛, 집 | 가곡역, 근처, 맛집 |	exp_a(9.5.7) + nori1/2 exp_a(9.6.0 x2)	ok	-
+search/04-korean-analysis.md	67	66	[standard]는 유니코드 단어 경계를 따릅니다	standard analyzer 문서; exp_a	ok	-
+search/04-korean-analysis.md	67	66	이 예에서 ‘엘라스틱서치를’ 전체가 한 토큰입니다	standard analyzer 문서; exp_a	ok	-
+search/04-korean-analysis.md	67	66	조사까지 붙어 있어 ‘엘라스틱서치’와 일치하지 않습니다.	standard analyzer 문서; exp_a	ok	-
+search/04-korean-analysis.md	68	67	`discard`는 사전에 복합명사로 등록된 단어(삼성전자, 휴대폰, 가곡역)를 나누고 원형을 버립니다	nori_tokenizer 문서; exp_a	ok	-
+search/04-korean-analysis.md	68	67	`none`은 나누지 않고, `mixed`는 원형과 나눈 것을 모두 냅니다.	nori_tokenizer 문서; exp_a	ok	-
+search/04-korean-analysis.md	69	68	"품사 필터 없이 tokenizer만 쓰면 ""를"", ""와"", ""았"" 같은 조사와 어미가 token으로 남습니다"	exp_a(tokenizer 단독 조사·어미 잔존)	ok	-
+search/04-korean-analysis.md	69	68	품사 필터를 적용하기 전에 접두사가 뜻을 바꾸는 예를 확인하세요.	exp_a(tokenizer 단독 조사·어미 잔존)	ok	-
+search/04-korean-analysis.md	71	70	공개 가능한 합성 문장으로 세 모드를 비교하세요	console 파일·예시 설명	n/a	-
+search/04-korean-analysis.md	71	70	아래 요청은 색인을 만들지 않고 `_analyze`로 토큰을 확인합니다.	console 파일·예시 설명	n/a	-
+search/04-korean-analysis.md	87	86	[로컬 9.6.0 Basic에서 두 번] 제목 세 개를 색인하고 `도시`로 `match` 검색을 했습니다	field-visibility run1/2(9.6.0 Basic)	ok	-
+search/04-korean-analysis.md	87	86	`standard`는 ‘도시’와 ‘도시,교통’을 찾았지만 ‘도시를’은 찾지 못했습니다	field-visibility run1/2(9.6.0 Basic)	ok	-
+search/04-korean-analysis.md	87	86	쉼표에서는 단어가 나뉘고 조사는 붙어 있었기 때문입니다	field-visibility run1/2(9.6.0 Basic)	ok	-
+search/04-korean-analysis.md	87	86	`nori`는 ‘도시를’에서도 ‘도시’를 남겨 세 건을 모두 찾았습니다	field-visibility run1/2(9.6.0 Basic)	ok	-
+search/04-korean-analysis.md	87	86	실제 서비스에서도 조사를 떼야 하는지는 찾으려는 문서 ID를 먼저 정하고 비교하세요.	field-visibility run1/2(9.6.0 Basic)	ok	-
+search/04-korean-analysis.md	89	88	새 문서만 검색된다면 [핵심 판단]에서 재색인이 필요한 조건을 확인하세요.	내부 안내	n/a	-
+search/04-korean-analysis.md	93	92	[실험 C]에서는 합성 상품 10만 건을 Nori 세 모드와 standard로 색인했습니다	exp_c; catalog.gen(seed42) 재계산 7,173	ok	-
+search/04-korean-analysis.md	93	92	표의 정답은 카테고리로 정했습니다	exp_c; catalog.gen(seed42) 재계산 7,173	ok	-
+search/04-korean-analysis.md	93	92	‘폰’을 찾는 사람에게 스마트폰 7,173건과 휴대폰케이스 7,131건을 보여 주기로 했습니다	exp_c; catalog.gen(seed42) 재계산 7,173	ok	-
+search/04-korean-analysis.md	93	92	이름에 ‘폰’이 들어간 카테고리를 전부 세면 무선이어폰 7,204건까지 들어옵니다	exp_c; catalog.gen(seed42) 재계산 7,173	ok	-
+search/04-korean-analysis.md	93	92	검색 건수가 정답 수와 같아도 같은 상품이 나왔는지는 별도로 확인해야 합니다.	exp_c; catalog.gen(seed42) 재계산 7,173	ok	-
+search/04-korean-analysis.md	95	94	‘폰’ 행은 [실험 G]에서 색인과 검색에 같은 모드를 쓴 세 조건입니다	exp_g(폰 same-mode), standard 키 없음	ok	-
+search/04-korean-analysis.md	95	94	이 검색어의 standard 결과는 기록에 없습니다.	exp_g(폰 same-mode), standard 키 없음	ok	-
+search/04-korean-analysis.md	97	96	| 검색어 | 정답 | standard | `discard` | `mixed` | `none` |	표 머리글	n/a	-
+search/04-korean-analysis.md	99	98	| 이어폰 | 7,204 | 0 | 7,204 | 7,204 | 7,204 |	exp_c match/match_phrase/truth; exp_g 폰	ok	-
+search/04-korean-analysis.md	100	99	| 무선 이어폰 | 7,204 | 0 | 7,204 | 7,204 | 7,204 |	exp_c match/match_phrase/truth; exp_g 폰	ok	-
+search/04-korean-analysis.md	101	100	| 청소기 | 7,015 | 0 | 7,015 | 7,015 | 7,015 |	exp_c match/match_phrase/truth; exp_g 폰	ok	-
+search/04-korean-analysis.md	102	101	| 휴대폰(`match`) | 7,131 | 0 | **14,304** | 7,131 | 7,131 |	exp_c match/match_phrase/truth; exp_g 폰	ok	-
+search/04-korean-analysis.md	103	102	| 휴대폰(`match_phrase`) | 7,131 | 0 | 7,131 | 7,131 | 7,131 |	exp_c match/match_phrase/truth; exp_g 폰	ok	-
+search/04-korean-analysis.md	104	103	| 폰 | 14,304 | 기록 없음 | 14,304 | 14,304 | **0** |	exp_c match/match_phrase/truth; exp_g 폰	ok	-
+search/04-korean-analysis.md	106	105	| index 크기(inverted index) | standard | `discard` | `mixed` | `none` |	표 머리글	n/a	-
+search/04-korean-analysis.md	108	107	| `title` | 0.50MB | 0.96MB | 1.08MB | 0.82MB |	exp_c size(9.5.7)	ok	-
+search/04-korean-analysis.md	109	108	| `description` | 1.64MB | 2.12MB | 2.64MB | 1.80MB |	exp_c size(9.5.7)	ok	-
+search/04-korean-analysis.md	111	110	`discard`는 ‘휴대폰’을 `휴대`와 `폰`으로 나눕니다	exp_c; exp_h(ECH 9.5.5)	ok	-
+search/04-korean-analysis.md	111	110	기본 OR 조건에서는 ‘스마트폰’도 `폰`으로 일치할 수 있습니다	exp_c; exp_h(ECH 9.5.5)	ok	-
+search/04-korean-analysis.md	111	110	10만 건 중 `match`는 14,304건, `match_phrase`는 7,131건이었습니다	exp_c; exp_h(ECH 9.5.5)	ok	-
+search/04-korean-analysis.md	111	110	[실험 H]에서는 휴대폰케이스와 스마트폰을 50건씩 넣었습니다	exp_c; exp_h(ECH 9.5.5)	ok	-
+search/04-korean-analysis.md	111	110	"ECH 9.5.5에서 기본 `match`는 100건이었고, 두 토큰을 모두 요구하는 `operator: ""and""`와 `minimum_should_match: ""100%""`, 구문 검색은 각각 50건이었습니다."	exp_c; exp_h(ECH 9.5.5)	ok	-
+search/04-korean-analysis.md	112	111	`none`에서 ‘휴대폰’은 7,131건이 나왔지만 ‘폰’으로 줄이면 0건이었습니다.	exp_c; exp_g	ok	-
+search/04-korean-analysis.md	113	112	`mixed`에서는 두 건수가 모두 예상과 같았습니다	exp_c size; 05편 링크(내부)	ok	-
+search/04-korean-analysis.md	113	112	다만 `description` 역색인은 2,635,837바이트로 `discard`의 2,118,536바이트보다 약 24% 컸습니다(1 MB = 1,000,000바이트). 검색 분석기에 `mixed`를 쓰고 `lenient: true`로 두면 복합어가 든 동의어 규칙이 빠질 수 있습니다	exp_c size; 05편 링크(내부)	ok	-
+search/04-korean-analysis.md	113	112	[05편의 실험]에서 확인할 수 있습니다.	exp_c size; 05편 링크(내부)	ok	-
+search/04-korean-analysis.md	117	116	색인은 `mixed`로, 검색은 `discard`나 `none`으로 나누는 구성도 시험했습니다.	exp_g	ok	-
+search/04-korean-analysis.md	119	118	| 검색어 | 색인 `mixed` / 검색 `discard` | 색인 `mixed` / 검색 `none` |	표 머리글	n/a	-
+search/04-korean-analysis.md	121	120	| 휴대폰(`match`) | 14,304 | 7,131 |	exp_g	ok	-
+search/04-korean-analysis.md	122	121	| 폰 | 14,304 | 14,304 |	exp_g	ok	-
+search/04-korean-analysis.md	123	122	| 휴대폰케이스(`match_phrase`) | 7,131 | **0** |	exp_g	ok	-
+search/04-korean-analysis.md	125	124	색인은 `mixed`로 두고 검색을 `discard`에서 `none`으로 바꿨습니다	exp_g; token-graphs 문서	ok	-
+search/04-korean-analysis.md	125	124	‘폰’은 여전히 14,304건인데 ‘휴대폰케이스’ 구문 검색은 7,131건에서 0건으로 줄었습니다	exp_g; token-graphs 문서	ok	-
+search/04-korean-analysis.md	125	124	토크나이저가 복합어 원형을 여러 위치에 걸친 토큰으로 내더라도 [색인할 때는 positionLength를 무시합니다]. 두 분석기에서 ‘휴대폰’과 ‘케이스’의 위치가 어떻게 다른지 확인하세요	exp_g; token-graphs 문서	ok	-
+search/04-korean-analysis.md	125	124	양쪽을 모두 `mixed`로 두면 같은 구문이 7,131건 나왔습니다	exp_g; token-graphs 문서	ok	-
+search/04-korean-analysis.md	125	124	검색 분석기를 바꾸기 전에 부분어와 구문을 함께 시험하는 이유입니다.	exp_g; token-graphs 문서	ok	-
+search/04-korean-analysis.md	127	126	[ECH 9.6.0에서 토큰을 다시 확인했습니다]. 상품군 14개와 검색어 2개를 두 번 분석했습니다	editorial-103/nori(ECH 9.6.0) responses.ndjson·ech.json	ok	-
+search/04-korean-analysis.md	127	126	분석기 순서를 뒤집어도 네 가지 토큰 배열은 같았습니다	editorial-103/nori(ECH 9.6.0) responses.ndjson·ech.json	ok	-
+search/04-korean-analysis.md	127	126	‘휴대폰케이스’를 따로 분석하자 ‘케이스’가 `mixed`에서는 위치 2, `none`에서는 위치 1에 나왔습니다	editorial-103/nori(ECH 9.6.0) responses.ndjson·ech.json	ok	-
+search/04-korean-analysis.md	127	126	standard는 ‘스마트폰’과 ‘휴대폰케이스’를 각각 한 토큰으로 남겼습니다	editorial-103/nori(ECH 9.6.0) responses.ndjson·ech.json	ok	-
+search/04-korean-analysis.md	127	126	여기서는 토큰만 확인했으므로 9.5.7에서 standard로 ‘폰’을 검색한 건수는 여전히 미확인입니다.	editorial-103/nori(ECH 9.6.0) responses.ndjson·ech.json	ok	-
+search/04-korean-analysis.md	131	130	`nori_part_of_speech`는 지정한 품사의 token을 지웁니다	nori_part_of_speech 문서 경고문	ok	-
+search/04-korean-analysis.md	131	130	"기본값에 접두사(`XPN`)가 들어 있어서 ""비급여""가 ""급여""로 분석된다고 공식 문서가 경고합니다([nori_part_of_speech])."	nori_part_of_speech 문서 경고문	ok	-
+search/04-korean-analysis.md	133	132	같은 문제가 뜻을 반대로 바꾸는 경우도 있습니다.	exp_b	ok	도입문
+search/04-korean-analysis.md	135	134	| 문장 | `nori` 기본 | 사용자 사전에 단어 추가 | stoptags에서 `XPN` 제외 |	표 머리글	n/a	-
+search/04-korean-analysis.md	137	136	| 비급여 항목 안내 | 급여, 항목, 안내 | 비급여, 항목, 안내 | 비, 급여, 항목, 안내 |	exp_b	ok	-
+search/04-korean-analysis.md	138	137	| 비정상 종료와 재시작 | 정상, 종료, 시작 | 비정상, 종료, 시작 | 비, 정상, 종료, 재, 시작 |	exp_b; exp_h(사전 비정상)	ok	사전 열의 비정상은 exp_b가 아니라 exp_h(ECH 9.5.5, 9.6.0 replay)
+search/04-korean-analysis.md	140	139	"![기본 `nori` analyzer로 ""비정상 종료와 재시작""을 분석한 결과. 접두사 ""비""와 ""재""가 빠져 `정상`, `종료`, `시작`만 남습니다.]"	화면 캡처 analyze-xpn-removed.jpg; exp_b	ok	캡처 토큰 정상·종료·시작과 기록 일치. 캡처 환경 기록 없음
+search/04-korean-analysis.md	142	141	‘정상 종료’를 찾을 때 ‘비정상 종료’까지 나오면 두 설정을 구분하세요.	안내	n/a	-
+search/04-korean-analysis.md	144	143	위 예에서 `user_dictionary_rules`에 ‘비정상’을 한 단어로 등록하자 ‘비정상’이 한 토큰으로 남았습니다.	exp_h user_dictionary_비정상	ok	-
+search/04-korean-analysis.md	145	144	`stoptags`에서 접두사를 뜻하는 품사 태그 `XPN`을 빼면 ‘비’가 남아도 그 뒤에 ‘정상’과 ‘종료’가 이어집니다	exp_b(토큰 순서)	확인 필요	"XPN 제외 시 위치값·구문 일치 자체는 기록 없음. ""일치할 수 있습니다""로 가능성 표현이라 유지"
+search/04-korean-analysis.md	145	144	접두사를 보존해도 ‘정상 종료’ 구문은 여전히 일치할 수 있습니다.	exp_b(토큰 순서)	확인 필요	"XPN 제외 시 위치값·구문 일치 자체는 기록 없음. ""일치할 수 있습니다""로 가능성 표현이라 유지"
+search/04-korean-analysis.md	147	146	상태명이 정확히 ‘정상’인 항목만 골라야 한다면 원문 전체를 비교하세요	identity-check run1/2(9.6.0 Basic)	ok	-
+search/04-korean-analysis.md	147	146	[상태명 두 개를 색인한 시험]에서 기본 Nori는 ‘정상’과 ‘비정상’을 모두 ‘정상’으로 분석했습니다	identity-check run1/2(9.6.0 Basic)	ok	-
+search/04-korean-analysis.md	147	146	‘정상’을 `match`로 찾으면 두 문서가, 같은 값으로 `keyword` 하위 필드에 `term`을 쓰면 ‘정상’ 한 건만 나왔습니다	identity-check run1/2(9.6.0 Basic)	ok	-
+search/04-korean-analysis.md	147	146	자체 구축 Elasticsearch 9.6.0 Basic에서 두 번 모두 같았습니다	identity-check run1/2(9.6.0 Basic)	ok	-
+search/04-korean-analysis.md	147	146	긴 문장에서 ‘정상’을 찾는 작업에는 전체 값 비교가 맞지 않습니다.	identity-check run1/2(9.6.0 Basic)	ok	-
+search/04-korean-analysis.md	151	150	`stoptags`를 바꾸려면 기본 목록을 복사해 일부만 빼게 됩니다	nori_part_of_speech 문서 기본 목록	ok	-
+search/04-korean-analysis.md	151	150	그런데 공식 문서에 적힌 기본 목록(`IC`, `MAG`, `MAJ`, `MM`, `SP`, `SSC`, `SSO`, `SC`, `SE`, `XPN`, `XSA`, `XSN`, `XSV`, `UNA`, `NA`, `VSV`)에는 어미(`EP`, `EF`, `EC`, `ETN`, `ETM`)와 조사(`JKS`, `JKC`, `JKG`, `JKO`, `JKB`, `JKV`, `JKQ`, `JX`, `JC`)가 빠져 있습니다.	nori_part_of_speech 문서 기본 목록	ok	-
+search/04-korean-analysis.md	152	151	실제 기본값은 Lucene의 `KoreanPartOfSpeechStopFilter.DEFAULT_STOP_TAGS`이고, 여기에는 어미와 조사가 들어 있습니다(apache/lucene main 브랜치 `lucene/analysis/nori/src/java/org/apache/lucene/analysis/ko/KoreanPartOfSpeechStopFilter.java`에서 확인).	Lucene KoreanPartOfSpeechStopFilter.java main(GET 200)	ok	-
+search/04-korean-analysis.md	154	153	"| stoptags | ""비정상 종료와 재시작"" |"	표 머리글	n/a	-
+search/04-korean-analysis.md	156	155	| 지정하지 않음(Lucene 기본) | 정상, 종료, 시작 |	exp_b	ok	-
+search/04-korean-analysis.md	157	156	| 문서 목록에서 `XPN`만 뺌 | 비, 정상, 종료, **와**, 재, 시작 |	exp_b	ok	-
+search/04-korean-analysis.md	158	157	| Lucene 목록에서 `XPN`만 뺌 | 비, 정상, 종료, 재, 시작 |	exp_b	ok	-
+search/04-korean-analysis.md	160	159	"문서 목록을 그대로 쓰면 조사 ""와""가 token으로 남았습니다"	exp_b	ok	-
+search/04-korean-analysis.md	160	159	`stoptags`를 직접 쓸 때는 Lucene 목록을 기준으로 합니다.	exp_b	ok	-
+search/04-korean-analysis.md	167	166	위 목록은 Lucene 기본값에서 `XPN`만 뺐습니다.	Lucene 소스 대조	ok	-
+search/04-korean-analysis.md	171	170	"`nori_number`는 ""삼천이백""과 ""３.２천""을 모두 `3200`으로 바꿉니다"	nori_number 문서; exp_f	ok	-
+search/04-korean-analysis.md	171	170	공식 문서대로 `discard_punctuation: false`와 함께 써야 소수점이 유지됩니다([nori_number]).	nori_number 문서; exp_f	ok	-
+search/04-korean-analysis.md	172	171	[`nori_readingform`]은 한자를 한글 독음으로 바꿉니다	nori_readingform 문서; exp_f	ok	-
+search/04-korean-analysis.md	172	171	"""鄕歌""가 `향가`가 됐습니다."	nori_readingform 문서; exp_f	ok	-
+search/04-korean-analysis.md	176	175	mecab-ko-dic에 없는 신조어, 브랜드, 제품명, 사내 용어는 사용자 사전으로 넣습니다	nori_tokenizer 문서	ok	-
+search/04-korean-analysis.md	176	175	한 줄에 명사 하나를 쓰고, 복합명사는 뒤에 나눌 형태를 적습니다([nori_tokenizer]).	nori_tokenizer 문서	ok	-
+search/04-korean-analysis.md	183	182	| 방식 | 설정 | 장점 | 주의 |	표 머리글	n/a	-
+search/04-korean-analysis.md	185	184	"| 파일 | `user_dictionary: ""userdict_ko.txt""`(config 디렉터리 기준) | 사전이 커도 index 설정이 가벼움 | 모든 노드에 같은 파일. ECH는 bundle로 올림 |"	plugins 페이지; nori_tokenizer 문서(user_dictionary config 상대 경로)	ok	-
+search/04-korean-analysis.md	186	185	"| inline | `user_dictionary_rules: [""오픈서치"", ""세종시 세종 시""]` | index template에 같이 버전 관리. 파일 배포가 없음 | index 설정과 cluster state에 들어감 |"	nori_tokenizer 문서(user_dictionary_rules)	ok	cluster state 포함은 일반 사실(무링크)
+search/04-korean-analysis.md	188	187	사전에 넣기 전에 `_analyze`에 inline 규칙과 품사 필터를 같이 주면 결과를 미리 봅니다	_analyze 동작(색인 없이 분석)	ok	-
+search/04-korean-analysis.md	188	187	기존 index와 cluster 설정은 바뀌지 않습니다.	_analyze 동작(색인 없이 분석)	ok	-
+search/04-korean-analysis.md	199	198	이 요청의 응답은 보관하지 않았습니다	(개정) exp_d·exp_h	revise	"개정 전 ""결과는 … 입니다""는 이 요청의 보관 응답 없음 → 개정"
+search/04-korean-analysis.md	199	198	"따로 기록한 결과에서는 사전에 넣은 ‘오픈서치’(아래 실험 D)와 ‘비정상’(실험 H)이 각각 한 token으로 남았고, 사전에 없는 ""재""는 기본 품사 필터가 지웠습니다"	(개정) exp_d·exp_h	revise	"개정 전 ""결과는 … 입니다""는 이 요청의 보관 응답 없음 → 개정"
+search/04-korean-analysis.md	199	198	직접 실행해 `오픈서치`, `비정상`, `종료`, `시작`이 나오는지 확인하세요.	(개정) exp_d·exp_h	revise	"개정 전 ""결과는 … 입니다""는 이 요청의 보관 응답 없음 → 개정"
+search/04-korean-analysis.md	201	200	사전에 같은 단어가 두 번 있으면 기본 설정에서는 오류가 납니다	nori_tokenizer 문서(lenient); plugins 페이지	ok	-
+search/04-korean-analysis.md	201	200	`lenient: true`는 중복을 무시합니다	nori_tokenizer 문서(lenient); plugins 페이지	ok	-
+search/04-korean-analysis.md	201	200	사전 파일이 필요한 경우 다음 [배포 형태별 제약]을 확인하세요.	nori_tokenizer 문서(lenient); plugins 페이지	ok	-
+search/04-korean-analysis.md	203	202	자체 관리형에서는 모든 노드의 config 디렉터리에 같은 파일을 둡니다	plugins 페이지(self-managed config 디렉터리)	ok	-
+search/04-korean-analysis.md	203	202	파일을 바꾸면 노드마다 맞춰야 합니다.	plugins 페이지(self-managed config 디렉터리)	ok	-
+search/04-korean-analysis.md	204	203	ECH에서는 사전 파일을 bundle extension으로 올립니다	upload-custom-plugins-bundles	ok	-
+search/04-korean-analysis.md	204	203	mapping이 참조하는 bundle을 업그레이드 때 빼면, 쓰지 않는 빈 index가 참조하고 있어도 새 노드가 cluster state를 복구하지 못한다고 공식 문서가 경고합니다([Upload custom plugins and bundles]).	upload-custom-plugins-bundles	ok	-
+search/04-korean-analysis.md	205	204	Elastic Cloud Enterprise(ECE)에서는 번들로 올리고, Elastic Cloud on Kubernetes(ECK)에서는 ConfigMap이나 Secret을 마운트합니다.	plugins 페이지 표	ok	-
+search/04-korean-analysis.md	206	205	Serverless에는 [핵심 분석 플러그인]인 Nori가 포함됩니다	plugins 페이지 admonition; analysis-plugins; serverless create index	ok	-
+search/04-korean-analysis.md	206	205	사용자 플러그인과 번들, 사전 파일은 올릴 수 없습니다	plugins 페이지 admonition; analysis-plugins; serverless create index	ok	-
+search/04-korean-analysis.md	206	205	[인덱스 생성 API]의 `nori_tokenizer`에서 `user_dictionary_rules`로 필요한 단어를 직접 지정하고, 별도 인덱스에서 토큰과 구문별 결과를 확인하세요	plugins 페이지 admonition; analysis-plugins; serverless create index	ok	-
+search/04-korean-analysis.md	206	205	이 글에서는 Serverless로 시험하지 않았습니다.	plugins 페이지 admonition; analysis-plugins; serverless create index	ok	-
+search/04-korean-analysis.md	208	207	자체 관리형 9.6.0 Basic에서는 제목 세 개를 비교할 때 Nori를 설치해 사용했습니다	field-visibility(9.6.0 Basic nori 설치); add-plugins-extensions; upload-custom-plugins-bundles	ok	-
+search/04-korean-analysis.md	208	207	Hosted에서는 해당 버전의 플러그인 목록에 Nori가 있으면 거기서 활성화하세요	field-visibility(9.6.0 Basic nori 설치); add-plugins-extensions; upload-custom-plugins-bundles	ok	-
+search/04-korean-analysis.md	208	207	[Gold·Platinum·Enterprise 조건]은 직접 플러그인을 업로드할 때 적용됩니다	field-visibility(9.6.0 Basic nori 설치); add-plugins-extensions; upload-custom-plugins-bundles	ok	-
+search/04-korean-analysis.md	208	207	사전 번들은 Standard를 포함한 모든 등급에서 올릴 수 있습니다	field-visibility(9.6.0 Basic nori 설치); add-plugins-extensions; upload-custom-plugins-bundles	ok	-
+search/04-korean-analysis.md	208	207	위 업로드 안내에 따르면 압축 파일 한도는 Platinum과 Enterprise가 8 GB, 그 외 등급은 20 MB입니다	field-visibility(9.6.0 Basic nori 설치); add-plugins-extensions; upload-custom-plugins-bundles	ok	-
+search/04-korean-analysis.md	208	207	한도 안에서도 200 MB를 넘으면 API로 올려야 합니다.	field-visibility(9.6.0 Basic nori 설치); add-plugins-extensions; upload-custom-plugins-bundles	ok	-
+search/04-korean-analysis.md	212	211	analyzer는 index를 열 때 사전을 읽고, 그 뒤에는 다시 읽지 않습니다	CJK 블로그	ok	-
+search/04-korean-analysis.md	212	211	사전을 바꾸면 이미 색인한 문서의 token은 그대로입니다([Dictionary update behavior for CJK analyzers]).	CJK 블로그	ok	-
+search/04-korean-analysis.md	214	213	[실험 D]는 ‘오픈서치에서 이관한 사례’ 한 건을 색인했습니다	exp_d; run.py exp_d	ok	-
+search/04-korean-analysis.md	214	213	토큰은 ‘오픈서치에서’로 확인하고 구문 검색은 ‘오픈서치’로 했습니다.	exp_d; run.py exp_d	ok	-
+search/04-korean-analysis.md	216	215	| 단계 | ‘오픈서치에서’ 분석 결과 | `match_phrase` 결과 |	표 머리글	n/a	-
+search/04-korean-analysis.md	218	217	| 1. 사전 없음 | 오픈, 서치, 에서 | 1건 |	exp_d	ok	-
+search/04-korean-analysis.md	219	218	| 2. 열린 index에 사전 변경 시도 | | 400 오류(열린 index에서 바꿀 수 없는 설정) |	exp_d	ok	-
+search/04-korean-analysis.md	220	219	"| 3. close, 사전에 ""오픈서치"" 추가, open | 오픈서치, 에서 | **0건** |"	exp_d	ok	-
+search/04-korean-analysis.md	221	220	| 4. `_update_by_query` 후 | 미측정 | 1건 |	exp_d	ok	-
+search/04-korean-analysis.md	223	222	index를 다시 연 뒤 분석 결과는 바뀌었지만 기존 문서는 같은 구문으로 찾을 수 없었습니다	exp_d 키 목록	ok	-
+search/04-korean-analysis.md	223	222	실험 D에 남은 기록은 분석 결과와 검색 건수입니다	exp_d 키 목록	ok	-
+search/04-korean-analysis.md	223	222	갱신 뒤의 토큰이나 검색된 문서 ID까지 기록하지는 않았습니다.	exp_d 키 목록	ok	-
+search/04-korean-analysis.md	225	224	지금 [`_analyze`]를 실행하면 현재 설정을 적용합니다	analyze/term-vector/termvectors 문서	ok	-
+search/04-korean-analysis.md	225	224	과거 색인 상태를 보려면 당시 [저장한 단어 벡터]가 있는지 먼저 확인하세요	analyze/term-vector/termvectors 문서	ok	-
+search/04-korean-analysis.md	225	224	저장하지 않았다면 [`_termvectors`]가 요청 시점에 값을 다시 계산할 수 있습니다	analyze/term-vector/termvectors 문서	ok	-
+search/04-korean-analysis.md	225	224	이때는 원문에 당시 사전과 분석 설정을 적용해 보고, 그 자료도 없다면 누락 원인 판단을 보류하세요.	analyze/term-vector/termvectors 문서	ok	-
+search/04-korean-analysis.md	227	226	[별도 실험]에서는 자체 관리형 Elasticsearch 9.6.0 Basic에 합성 제목 ‘도시교통’ 한 건을 색인했습니다	stored-terms run1/2	ok	-
+search/04-korean-analysis.md	227	226	새 index에 같은 문서를 다시 색인하니 두 회차 모두 `created`는 1, `version_conflicts`는 0이고 `failures`는 비어 있었습니다	stored-terms run1/2	ok	-
+search/04-korean-analysis.md	227	226	검색어를 어떻게 나누느냐에 따라 ID `a`를 찾은 쪽이 달랐습니다.	stored-terms run1/2	ok	-
+search/04-korean-analysis.md	229	228	| ‘도시교통’의 [`match_phrase` 분석기] | 기존 `before`에 ‘도시’, ‘교통’ 저장 | 새 `after`에 ‘도시교통’ 저장 |	표 머리글	n/a	-
+search/04-korean-analysis.md	231	230	| `splitko`로 ‘도시’, ‘교통’ 검색 | `a` | 없음 |	stored-terms run1/2	ok	-
+search/04-korean-analysis.md	232	231	| `wholeko`로 ‘도시교통’ 검색 | 없음 | `a` |	stored-terms run1/2	ok	-
+search/04-korean-analysis.md	234	233	구문별 결과도 두 회차가 같았습니다	stored-terms run1/2; term_vector 문서(yes=terms only)	ok	-
+search/04-korean-analysis.md	234	233	`term_vector: yes`로 저장한 단어에는 위치 정보가 없어 구문 검색을 따로 실행했습니다	stored-terms run1/2; term_vector 문서(yes=terms only)	ok	-
+search/04-korean-analysis.md	234	233	기존 index와 새 index의 결과에서 ID만 모으면 두 질의 모두 `a`를 찾은 것처럼 보입니다	stored-terms run1/2; term_vector 문서(yes=terms only)	ok	-
+search/04-korean-analysis.md	234	233	서비스가 `splitko`를 계속 지정한다면 새 index에서는 이 문서를 놓칩니다	stored-terms run1/2; term_vector 문서(yes=terms only)	ok	-
+search/04-korean-analysis.md	234	233	이때는 [전환을 보류하세요].	stored-terms run1/2; term_vector 문서(yes=terms only)	ok	-
+search/04-korean-analysis.md	238	237	검색을 중단할 수 없다면 기존 index와 새 index를 함께 둘 공간을 확보하세요	indices-close 문서; CJK 블로그(혼재 추론)	ok	-
+search/04-korean-analysis.md	238	237	[기존 index를 닫으면] 다시 열 때까지 검색과 색인이 중단됩니다	indices-close 문서; CJK 블로그(혼재 추론)	ok	-
+search/04-korean-analysis.md	238	237	작은 index를 직접 바꿀 때도 기존 문서를 모두 다시 쓰기 전에는 서로 다른 사전으로 분석한 문서가 섞일 수 있습니다.	indices-close 문서; CJK 블로그(혼재 추론)	ok	-
+search/04-korean-analysis.md	250	249	data stream은 [index template을 바꿔 rollover하면] 새 backing index부터 새 사전을 씁니다	specify-an-analyzer 문서	ok	-
+search/04-korean-analysis.md	250	249	이전 문서까지 바꾸려면 해당 문서도 다시 색인하세요	specify-an-analyzer 문서	ok	-
+search/04-korean-analysis.md	250	249	같은 분석기로 [동의어 규칙]을 처리한다면 규칙도 다시 확인하세요.	specify-an-analyzer 문서	ok	-
+search/04-korean-analysis.md	254	253	[Dev Tools 파일]에서 `PUT lab-catalog-v2` 요청까지만 실행하세요	console 파일; reindex 문서	ok	-
+search/04-korean-analysis.md	254	253	`v1`에 상품 네 건을 넣고 별칭 `lab-catalog`를 연결한 뒤 사전에 ‘누리폰’을 추가한 빈 `v2`를 만드는 단계입니다	console 파일; reindex 문서	ok	-
+search/04-korean-analysis.md	254	253	[재색인]에는 원본의 `_source`가 필요합니다	console 파일; reindex 문서	ok	-
+search/04-korean-analysis.md	254	253	대상의 설정과 mapping은 미리 준비하세요.	console 파일; reindex 문서	ok	-
+search/04-korean-analysis.md	256	255	이후에는 파일의 `match` 검색과 별칭 전환 요청을 건너뛰고 아래 요청을 한 단계씩 실행하세요	설계 기대값, 실행 결과 미확인 명시	n/a	-
+search/04-korean-analysis.md	256	255	이 실습에서는 ‘누리폰’ 구문으로 ID `4`인 ‘누리폰 전용 투명 케이스’만 찾고 `1`, `2`, `3`은 제외하기로 합니다	설계 기대값, 실행 결과 미확인 명시	n/a	-
+search/04-korean-analysis.md	256	255	이 조건의 실제 검색 결과는 미확인입니다.	설계 기대값, 실행 결과 미확인 명시	n/a	-
+search/04-korean-analysis.md	265	264	별칭이 `v1`만 가리키고 다른 옵션이 없는지 먼저 확인하세요	reindex 응답 필드(기대값)	n/a	"""이어야 합니다"" 기대값, 관측 아님"
+search/04-korean-analysis.md	265	264	복사 중 쓰기가 없는 이 예에서 `created`는 4, `version_conflicts`는 0, `timed_out`은 `false`, `failures`는 빈 배열이어야 합니다	reindex 응답 필드(기대값)	n/a	"""이어야 합니다"" 기대값, 관측 아님"
+search/04-korean-analysis.md	265	264	운영 중에는 복사 시작부터 전환까지 추가·수정·삭제를 잠시 멈추거나 변경 내역을 새 index에 반영하세요	reindex 응답 필드(기대값)	n/a	"""이어야 합니다"" 기대값, 관측 아님"
+search/04-korean-analysis.md	265	264	삭제한 상품이 남아 있는 등 대조가 끝나지 않았다면 기존 별칭을 유지하세요.	reindex 응답 필드(기대값)	n/a	"""이어야 합니다"" 기대값, 관측 아님"
+search/04-korean-analysis.md	275	274	상품이 네 건이고 ID도 모두 같으면 복사가 끝난 걸까요? 예를 들어 복사 중에 4번 상품의 제목에서 ‘누리폰’을 지웠다면 기존 제목을 가진 대상 문서가 구문 검색에 계속 나올 수 있습니다	사고 실험	n/a	-
+search/04-korean-analysis.md	275	274	전환 직전 기준으로 원본과 대상의 제목을 대조하고, 상품이 바뀌었다면 예상 결과도 다시 정하세요.	사고 실험	n/a	-
+search/04-korean-analysis.md	277	276	[검색 응답]마다 `timed_out`이 `false`이고 `_shards.failed`가 0인지 확인한 뒤 `_index`와 `_id`를 함께 기록하세요	search·paginate 문서	ok	-
+search/04-korean-analysis.md	277	276	`v1`의 결과는 비교용입니다	search·paginate 문서	ok	-
+search/04-korean-analysis.md	277	276	`v2`에서 `4`만 나와야 합니다	search·paginate 문서	ok	-
+search/04-korean-analysis.md	277	276	기존에 지원하던 다른 필수 구문도 각각 확인하세요	search·paginate 문서	ok	-
+search/04-korean-analysis.md	277	276	결과가 [한 페이지]를 넘으면 나머지 ID도 확인해야 합니다.	search·paginate 문서	ok	-
+search/04-korean-analysis.md	279	278	조건을 모두 충족하면 아래 요청으로 전환하세요	console 파일; aliases 문서	ok	-
+search/04-korean-analysis.md	279	278	파일의 `remove`에는 [`must_exist`]가 빠져 있습니다	console 파일; aliases 문서	ok	-
+search/04-korean-analysis.md	279	278	아래처럼 지정하면 `v1`에 별칭이 없을 때 전체 변경이 실패합니다.	console 파일; aliases 문서	ok	-
+search/04-korean-analysis.md	296	295	처음 확인한 뒤 다른 작업이 같은 별칭을 `v3`에도 붙였다고 가정해 보세요	alias-and-version run1/2(9.6.0 Trial)	revise	실측 링크와 Trial 표기 추가
+search/04-korean-analysis.md	296	295	`v1`에는 여전히 별칭이 있어 제거 조건을 충족합니다	alias-and-version run1/2(9.6.0 Trial)	revise	실측 링크와 Trial 표기 추가
+search/04-korean-analysis.md	296	295	위 요청이 성공하면 별칭은 `v2`와 `v3`를 함께 가리킵니다	alias-and-version run1/2(9.6.0 Trial)	revise	실측 링크와 Trial 표기 추가
+search/04-korean-analysis.md	296	295	[격리한 Elasticsearch 9.6.0 Trial에서] 이 순서대로 요청을 보냈더니 두 번 모두 두 대상이 남았습니다	alias-and-version run1/2(9.6.0 Trial)	revise	실측 링크와 Trial 표기 추가
+search/04-korean-analysis.md	296	295	같은 별칭을 바꾸는 작업은 한 번에 하나씩 진행하세요.	alias-and-version run1/2(9.6.0 Trial)	revise	실측 링크와 Trial 표기 추가
+search/04-korean-analysis.md	298	297	[변경 응답]이 HTTP 200이어도 `errors`가 `true`이면 `action_results`에서 실패한 작업을 확인하세요	update-aliases 문서	ok	-
+search/04-korean-analysis.md	298	297	별칭이 `v2`만 가리키고 별칭으로 실행한 구문 검색도 같은 ID를 반환하는지 확인하세요	update-aliases 문서	ok	-
+search/04-korean-analysis.md	298	297	다르면 기존 index를 보존하고 전환 뒤 바뀐 문서를 확인한 다음 복귀 여부를 결정하세요.	update-aliases 문서	ok	-
+search/04-korean-analysis.md	302	301	별칭 전환 실습과 별개로 원래의 `lab-catalog-v1`에서 시작하세요	console 파일 구조	ok	-
+search/04-korean-analysis.md	302	301	`title`과 `title.whole` 양쪽에 ‘누리폰’을 적용하려면 두 tokenizer의 사전을 모두 바꿔야 합니다.	console 파일 구조	ok	-
+search/04-korean-analysis.md	331	330	[`conflicts=proceed`]는 버전 충돌을 세고 작업을 계속합니다	update-by-query 문서; console 파일 주석; exp_d	ok	-
+search/04-korean-analysis.md	331	330	작업이 끝나도 충돌한 문서의 갱신 여부는 따로 확인해야 합니다	update-by-query 문서; console 파일 주석; exp_d	ok	-
+search/04-korean-analysis.md	331	330	응답의 `version_conflicts`와 `failures`를 확인하고 index를 새로 고친 뒤 같은 구문으로 기존 문서를 다시 찾으세요	update-by-query 문서; console 파일 주석; exp_d	ok	-
+search/04-korean-analysis.md	331	330	Dev Tools 파일의 ‘누리폰’ 0건은 주석에 적힌 예상입니다	update-by-query 문서; console 파일 주석; exp_d	ok	-
+search/04-korean-analysis.md	331	330	실험 D의 ‘오픈서치’ 결과로는 확인할 수 없습니다.	update-by-query 문서; console 파일 주석; exp_d	ok	-
+search/04-korean-analysis.md	333	332	사전에 넣을지 synonym으로 풀지는 [05]에서 나눕니다	05편 내부 링크	n/a	-
+search/04-korean-analysis.md	333	332	형태소가 잘못 잘리는 문제는 사전으로, 표기만 다른 같은 말은 synonym으로 다룹니다.	05편 내부 링크	n/a	-
+search/04-korean-analysis.md	337	336	ES|QL은 검색 함수를 쓸 때만 필드의 analyzer를 씁니다([03]). 9.5.7의 `discard` 카탈로그에서 확인했고, 9.6.0에서는 다시 실행하지 않았습니다	(개정) exp_e(9.5.7); ES|QL search-functions 문서	revise	버전·GA 상태 추가
+search/04-korean-analysis.md	337	336	[검색 함수] 문서 기준으로 `MATCH`와 `MATCH_PHRASE`는 Stack 9.1부터, Serverless에서도 GA입니다.	(개정) exp_e(9.5.7); ES|QL search-functions 문서	revise	버전·GA 상태 추가
+search/04-korean-analysis.md	339	338	| 조건 | 결과 |	표 머리글	n/a	-
+search/04-korean-analysis.md	341	340	"| `title == ""로봇청소기""` | 0건 |"	exp_e(9.5.7 단일 기록)	ok	-
+search/04-korean-analysis.md	342	341	"| `MATCH(title, ""로봇청소기"")` | 7,015건 |"	exp_e(9.5.7 단일 기록)	ok	-
+search/04-korean-analysis.md	343	342	"| `MATCH_PHRASE(title, ""로봇청소기"")` | 7,015건 |"	exp_e(9.5.7 단일 기록)	ok	-
+search/04-korean-analysis.md	344	343	"| `title : ""청소기""` | 7,015건 |"	exp_e(9.5.7 단일 기록)	ok	-
+search/04-korean-analysis.md	348	347	한국어 상품명과 문서로 시험해 볼 구성입니다	내부 안내	n/a	-
+search/04-korean-analysis.md	348	347	동의어는 [05]에서 검색 분석기에만 추가합니다.	내부 안내	n/a	-
+search/04-korean-analysis.md	382	381	`discard`를 색인과 검색 양쪽에 같게 둡니다	권장(판단)	n/a	-
+search/04-korean-analysis.md	382	381	동의어 규칙과 구문 검색을 함께 시험하세요.	권장(판단)	n/a	-
+search/04-korean-analysis.md	383	382	"`discard`가 복합명사 검색에서 넓게 찾는 문제는 검색 query에서 `operator: ""and""`나 `minimum_should_match`로 좁힙니다"	match operator/msm 문서; exp_h	ok	순위 개선은 미평가 명시
+search/04-korean-analysis.md	383	382	복합명사 원형 일치를 순위에 반영하고 싶으면 `none`으로 분석한 하위 필드를 두고 `should`로 점수를 더합니다	match operator/msm 문서; exp_h	ok	순위 개선은 미평가 명시
+search/04-korean-analysis.md	383	382	실제 순위 개선 여부는 별도로 평가하세요	match operator/msm 문서; exp_h	ok	순위 개선은 미평가 명시
+search/04-korean-analysis.md	383	382	위 `catalog-v1` 설정에 tokenizer와 analyzer를 하나씩 더하고, `title`에 하위 필드를 둡니다	match operator/msm 문서; exp_h	ok	순위 개선은 미평가 명시
+search/04-korean-analysis.md	383	382	아래는 더한 부분만 적었습니다.	match operator/msm 문서; exp_h	ok	순위 개선은 미평가 명시
+search/04-korean-analysis.md	411	410	Dev Tools 예시의 상품 네 건으로 기본 `match`와 위 질의를 비교하세요	console 파일 네 상품	ok	결과 주장 없음
+search/04-korean-analysis.md	411	410	‘투명 휴대폰케이스’와 ‘휴대폰 거치대’를 찾고 ‘5G 스마트폰 128GB’와 ‘누리폰 전용 투명 케이스’를 제외하는 것이 목표입니다	console 파일 네 상품	ok	결과 주장 없음
+search/04-korean-analysis.md	411	410	`should`만 뺀 결과와 비교하면 어떤 문서가 `must`를 통과하고 점수가 달라지는지도 확인할 수 있습니다.	console 파일 네 상품	ok	결과 주장 없음
+search/04-korean-analysis.md	412	411	`ko_index`와 `ko_search`는 지금은 같지만 처음부터 나눠 둡니다	index-search-analysis(설계 판단)	n/a	-
+search/04-korean-analysis.md	412	411	나중에 search analyzer에만 synonym을 붙일 때 mapping을 바꾸지 않아도 됩니다.	index-search-analysis(설계 판단)	n/a	-
+search/04-korean-analysis.md	413	412	index 이름에 버전을 붙이고 alias로 검색합니다(`catalog` → `catalog-v1`). 사전을 바꿀 때 새 index로 옮기기 쉽습니다.	aliases(설계 판단)	n/a	-
+search/04-korean-analysis.md	417	416	9.6.0과 analysis-nori에서 seed 42로 상품 10만 건을 두 번 새로 색인했습니다	(개정) nori1/2.json	revise	재실행 범위(A·B·C·H) 명시
+search/04-korean-analysis.md	417	416	분석 예시와 사용자 사전 규칙(‘비급여’, ‘비정상’)의 토큰, 검색 건수는 회차 간 동일했습니다	(개정) nori1/2.json	revise	재실행 범위(A·B·C·H) 명시
+search/04-korean-analysis.md	417	416	실험 D~G는 이 재실행에 포함하지 않았습니다	(개정) nori1/2.json	revise	재실행 범위(A·B·C·H) 명시
+search/04-korean-analysis.md	417	416	`이어폰` match는 Nori 세 모드 모두 7,204건, standard는 0건입니다	(개정) nori1/2.json	revise	재실행 범위(A·B·C·H) 명시
+search/04-korean-analysis.md	417	416	별도 100건에서 `휴대폰`은 OR 100건, AND 50건이었습니다.	(개정) nori1/2.json	revise	재실행 범위(A·B·C·H) 명시
+search/04-korean-analysis.md	419	418	[`_disk_usage`]에서 `title` 역색인 크기는 `discard` 961,063 / 960,742바이트, `mixed` 1,080,039 / 1,079,628바이트, `none` 816,149 / 816,648바이트였습니다	nori1/2 size; disk-usage 문서	ok	-
+search/04-korean-analysis.md	419	418	이 API는 7.15부터 실험 단계입니다	nori1/2 size; disk-usage 문서	ok	-
+search/04-korean-analysis.md	419	418	위 수치는 인덱스 전체 저장량을 나타내지 않습니다	nori1/2 size; disk-usage 문서	ok	-
+search/04-korean-analysis.md	419	418	작은 인덱스에서는 일부를 분석하지 못해 값이 부정확할 수 있습니다	nori1/2 size; disk-usage 문서	ok	-
+search/04-korean-analysis.md	419	418	공간이 빠듯하다면 복합어와 부분어가 모두 필요한 검색에서 `mixed`로 기대한 상품을 더 찾는지 ID로 비교하세요.	nori1/2 size; disk-usage 문서	ok	-
+search/04-korean-analysis.md	421	420	[환경과 재현 방법] · [nori1.json] · [nori2.json]	nori1/2 링크 행	ok	C13 링크 행
+search/04-korean-analysis.md	425	424	Nori 토크나이저만으로 ‘가곡역’을 분석하면 `none`은 ‘가곡역’, `discard`는 ‘가곡’과 ‘역’, `mixed`는 세 토큰을 모두 냈습니다	editorial-103 run1/2.ndjson L21-23	ok	-
+search/04-korean-analysis.md	425	424	품사 필터를 거친 최종 검색 결과와 구분해야 합니다	editorial-103 run1/2.ndjson L21-23	ok	-
+search/04-korean-analysis.md	425	424	[로컬 9.6.0에서 두 번 확인한 결과]	editorial-103 run1/2.ndjson L21-23	ok	-
+search/04-korean-analysis.md	430	429	**새 index만 검색해 필수 구문마다 예상한 ID가 나올 때까지 기존 별칭을 유지하세요.**	핵심 판단(C26 조정자 검토)	n/a	변경 안 함
+search/04-korean-analysis.md	432	431	‘도시교통’ 실험에서 재색인은 성공했지만 검색어를 둘로 나눈 질의는 기존 index에서만 ID `a`를 찾았습니다	stored-terms; 핵심 판단	n/a	변경 안 함
+search/04-korean-analysis.md	432	431	같은 복합명사를 색인 분석기와 실제 검색 분석기로 각각 분석해 단어와 위치를 대조하세요	stored-terms; 핵심 판단	n/a	변경 안 함
+search/04-korean-analysis.md	432	431	기존 문서에는 어떤 단어가 저장됐는지도 확인하세요	stored-terms; 핵심 판단	n/a	변경 안 함
+search/04-korean-analysis.md	432	431	당시 기록도 재현할 자료도 없으면 원인 판단을 보류하세요	stored-terms; 핵심 판단	n/a	변경 안 함
+search/04-korean-analysis.md	432	431	검색 설정만 바뀌었다면 이전 분석기로 먼저 시험합니다	stored-terms; 핵심 판단	n/a	변경 안 함
+search/04-korean-analysis.md	432	431	기존 문서에 저장된 단어까지 바꿔야 한다면 재색인하세요	stored-terms; 핵심 판단	n/a	변경 안 함
+search/04-korean-analysis.md	432	431	구문별 `_index`와 `_id`를 기록하고 복사 중 변경분까지 대조한 뒤 전환하세요	stored-terms; 핵심 판단	n/a	변경 안 함
+search/04-korean-analysis.md	432	431	전환 뒤에는 별칭으로 같은 검사를 반복하세요.	stored-terms; 핵심 판단	n/a	변경 안 함
+search/04-korean-analysis.md	436	435	| 상황 | 권장 |	표 머리글	n/a	-
+search/04-korean-analysis.md	438	437	| 한국어 `text` 필드 | Nori와 standard의 누락을 비교하고 접두사 보존 여부 점검 |	본문 각 절 요약 표	ok	본문 근거와 동일
+search/04-korean-analysis.md	439	438	| `decompound_mode` | 색인과 검색 모두 `discard`. 복합명사 정확도는 query 옵션과 하위 필드로 |	본문 각 절 요약 표	ok	본문 근거와 동일
+search/04-korean-analysis.md	440	439	| `mixed`를 쓰고 싶음 | search analyzer에 synonym이 없을 때만. index 크기 증가 확인 |	본문 각 절 요약 표	ok	본문 근거와 동일
+search/04-korean-analysis.md	441	440	| 색인과 검색의 mode가 다름 | 전환 전 두 모드로 필수 구문을 각각 시험 |	본문 각 절 요약 표	ok	본문 근거와 동일
+search/04-korean-analysis.md	442	441	| 접두사가 뜻을 바꾸는 단어 | `user_dictionary_rules`에 한 단어로 등록한 뒤 원치 않는 구문도 검색되는지 확인 |	본문 각 절 요약 표	ok	본문 근거와 동일
+search/04-korean-analysis.md	443	442	| `stoptags`를 직접 씀 | Lucene 기본 목록을 기준으로. 공식 문서 목록에는 조사, 어미가 빠져 있음 |	본문 각 절 요약 표	ok	본문 근거와 동일
+search/04-korean-analysis.md	444	443	| 사전 배포 | 설정을 함께 관리하면 inline, 파일로 두려면 배포 크기와 노드별 일치 여부 점검 |	본문 각 절 요약 표	ok	본문 근거와 동일
+search/04-korean-analysis.md	445	444	| ECH에서 사전 파일 | bundle을 업그레이드 때 빼지 않음 |	본문 각 절 요약 표	ok	본문 근거와 동일
+search/04-korean-analysis.md	446	445	| 사전 변경 | 색인한 단어를 바꿀 때 재색인. 새 index의 구문별 ID와 변경분 확인 후 별칭 전환 |	본문 각 절 요약 표	ok	본문 근거와 동일
+search/04-korean-analysis.md	447	446	| ES\|QL로 분석한 단어나 구문 검색 | `MATCH`, `MATCH_PHRASE` 사용. `==`는 전체 값 비교에 사용 |	본문 각 절 요약 표	ok	본문 근거와 동일
+data/03-storage-footprint.md	141	138	trace.id 17.4MB의 구조별 분해	크기 실험 원본은 필드 합계만 있음	revise	"조정자: ""inverted index와 doc values 합""을 필드 합계로 좁힘"
+data/03-storage-footprint.md	164	161	ECH 9.5.5 took 중앙값 6 ms	logsdb_hicard_ech-9.5.5.json 중앙값 요약	revise	조정자: 개별 표본이 없고 중앙값만 있음을 밝힘
+search/04-korean-analysis.md	20	17	12월 23일 재색인·별칭 API 확인	기록 없음. 별칭은 alias-and-version(9.6.0 Trial, 커밋 2026-12-24 07:42 KST), 재색인은 stored-terms(9.6.0 Basic)	revise	조정자: 날짜를 빼고 실험별 라이선스와 링크 위치로 좁힘

@@ -1,0 +1,390 @@
+{
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "?filter_path=version.number",
+      null,
+      null,
+      200,
+      {
+        "version": {
+          "number": "9.6.0"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "notes-rounding",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0,
+          "refresh_interval": "-1"
+        },
+        "mappings": {
+          "dynamic": "strict",
+          "properties": {
+            "position": {
+              "type": "integer"
+            },
+            "raw": {
+              "type": "double"
+            },
+            "scaled": {
+              "type": "scaled_float",
+              "scaling_factor": 1000
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "notes-rounding"
+      }
+    ],
+    [
+      "PUT",
+      "notes-rounding/_doc/0?filter_path=result",
+      {
+        "position": 0,
+        "raw": 0.8123,
+        "scaled": 0.8123
+      },
+      null,
+      201,
+      {
+        "result": "created"
+      }
+    ],
+    [
+      "PUT",
+      "notes-rounding/_doc/1?filter_path=result",
+      {
+        "position": 1,
+        "raw": 0.8132,
+        "scaled": 0.8132
+      },
+      null,
+      201,
+      {
+        "result": "created"
+      }
+    ],
+    [
+      "PUT",
+      "notes-rounding/_doc/2?filter_path=result",
+      {
+        "position": 2,
+        "raw": 0.8144,
+        "scaled": 0.8144
+      },
+      null,
+      201,
+      {
+        "result": "created"
+      }
+    ],
+    [
+      "PUT",
+      "notes-rounding/_doc/3?filter_path=result",
+      {
+        "position": 3,
+        "raw": 0.8145,
+        "scaled": 0.8145
+      },
+      null,
+      201,
+      {
+        "result": "created"
+      }
+    ],
+    [
+      "PUT",
+      "notes-rounding/_doc/4?filter_path=result",
+      {
+        "position": 4,
+        "raw": 0.8149,
+        "scaled": 0.8149
+      },
+      null,
+      201,
+      {
+        "result": "created"
+      }
+    ],
+    [
+      "PUT",
+      "notes-rounding/_doc/5?filter_path=result",
+      {
+        "position": 5,
+        "raw": 0.815,
+        "scaled": 0.815
+      },
+      null,
+      201,
+      {
+        "result": "created"
+      }
+    ],
+    [
+      "PUT",
+      "notes-rounding/_doc/6?filter_path=result",
+      {
+        "position": 6,
+        "raw": 0.819,
+        "scaled": 0.819
+      },
+      null,
+      201,
+      {
+        "result": "created"
+      }
+    ],
+    [
+      "PUT",
+      "notes-rounding/_doc/7?filter_path=result",
+      {
+        "position": 7
+      },
+      null,
+      201,
+      {
+        "result": "created"
+      }
+    ],
+    [
+      "POST",
+      "notes-rounding/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "notes-rounding/_search?allow_partial_search_results=false&filter_path=timed_out,_shards.failed,hits.total,hits.hits.fields,aggregations",
+      {
+        "runtime_mappings": {
+          "raw_pct": {
+            "type": "long",
+            "script": {
+              "source": "if (doc['raw'].size() != 0) { emit(Math.round(doc['raw'].value * 100.0)); }"
+            }
+          },
+          "scaled_pct": {
+            "type": "long",
+            "script": {
+              "source": "if (doc['scaled'].size() != 0) { emit(Math.round(doc['scaled'].value * 100.0)); }"
+            }
+          }
+        },
+        "query": {
+          "match_all": {}
+        },
+        "size": 8,
+        "_source": false,
+        "docvalue_fields": [
+          "position",
+          "raw",
+          "scaled"
+        ],
+        "fields": [
+          "raw_pct",
+          "scaled_pct"
+        ],
+        "sort": [
+          "position"
+        ],
+        "aggs": {
+          "raw_pct": {
+            "value_count": {
+              "field": "raw_pct"
+            }
+          },
+          "scaled_pct": {
+            "value_count": {
+              "field": "scaled_pct"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "timed_out": false,
+        "_shards": {
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 8,
+            "relation": "eq"
+          },
+          "hits": [
+            {
+              "fields": {
+                "scaled_pct": [
+                  81
+                ],
+                "scaled": [
+                  0.812
+                ],
+                "raw": [
+                  0.8123
+                ],
+                "position": [
+                  0
+                ],
+                "raw_pct": [
+                  81
+                ]
+              }
+            },
+            {
+              "fields": {
+                "scaled_pct": [
+                  81
+                ],
+                "scaled": [
+                  0.8130000000000001
+                ],
+                "raw": [
+                  0.8132
+                ],
+                "position": [
+                  1
+                ],
+                "raw_pct": [
+                  81
+                ]
+              }
+            },
+            {
+              "fields": {
+                "scaled_pct": [
+                  81
+                ],
+                "scaled": [
+                  0.8140000000000001
+                ],
+                "raw": [
+                  0.8144
+                ],
+                "position": [
+                  2
+                ],
+                "raw_pct": [
+                  81
+                ]
+              }
+            },
+            {
+              "fields": {
+                "scaled_pct": [
+                  82
+                ],
+                "scaled": [
+                  0.8150000000000001
+                ],
+                "raw": [
+                  0.8145
+                ],
+                "position": [
+                  3
+                ],
+                "raw_pct": [
+                  81
+                ]
+              }
+            },
+            {
+              "fields": {
+                "scaled_pct": [
+                  82
+                ],
+                "scaled": [
+                  0.8150000000000001
+                ],
+                "raw": [
+                  0.8149
+                ],
+                "position": [
+                  4
+                ],
+                "raw_pct": [
+                  81
+                ]
+              }
+            },
+            {
+              "fields": {
+                "scaled_pct": [
+                  82
+                ],
+                "scaled": [
+                  0.8150000000000001
+                ],
+                "raw": [
+                  0.815
+                ],
+                "position": [
+                  5
+                ],
+                "raw_pct": [
+                  82
+                ]
+              }
+            },
+            {
+              "fields": {
+                "scaled_pct": [
+                  82
+                ],
+                "scaled": [
+                  0.8190000000000001
+                ],
+                "raw": [
+                  0.819
+                ],
+                "position": [
+                  6
+                ],
+                "raw_pct": [
+                  82
+                ]
+              }
+            },
+            {
+              "fields": {
+                "position": [
+                  7
+                ]
+              }
+            }
+          ]
+        },
+        "aggregations": {
+          "raw_pct": {
+            "value": 7
+          },
+          "scaled_pct": {
+            "value": 7
+          }
+        }
+      }
+    ]
+  ]
+}

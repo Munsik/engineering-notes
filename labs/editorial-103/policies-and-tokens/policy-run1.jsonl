@@ -1,0 +1,6 @@
+{"case": "baseline", "rule_tags": ["notes-96"], "routing_tags": ["notes-96-route"], "policy_tags": ["notes-96-route"], "kql_matches": null, "expected": true, "in_scope": true}
+{"case": "one_shared", "rule_tags": ["notes-96"], "routing_tags": ["notes-96-route"], "policy_tags": ["notes-96-route", "ops"], "kql_matches": null, "expected": true, "in_scope": true}
+{"case": "label_only", "rule_tags": ["notes-96", "notes-96-route"], "routing_tags": [], "policy_tags": ["notes-96-route", "ops"], "kql_matches": null, "expected": false, "in_scope": false}
+{"case": "condition_false", "rule_tags": ["notes-96"], "routing_tags": ["notes-96-route"], "policy_tags": ["notes-96-route", "ops"], "kql_matches": false, "expected": false, "in_scope": false}
+{"case": "condition_true", "rule_tags": ["notes-96"], "routing_tags": ["notes-96-route"], "policy_tags": ["notes-96-route", "ops"], "kql_matches": true, "expected": true, "in_scope": true}
+{"case": "unscoped", "rule_tags": ["notes-96"], "routing_tags": ["notes-96-route"], "policy_tags": [], "kql_matches": null, "expected": true, "in_scope": true}

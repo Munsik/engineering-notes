@@ -26,6 +26,22 @@ function pluginCollapseLongBlocks() {
   };
 }
 
+// ES|QL 예제의 표시만 담당합니다. 입력과 복사되는 쿼리는 그대로 둡니다.
+const esql = {
+  name: 'esql',
+  scopeName: 'source.esql',
+  patterns: [
+    { match: '//.*$', name: 'comment.line.double-slash.esql' },
+    { match: '"(?:[^"\\\\]|\\\\.)*"', name: 'string.quoted.double.esql' },
+    { match: '`(?:[^`]|``)*`', name: 'variable.other.esql' },
+    { match: '\\b(?:FROM|WHERE|STATS|BY|SORT|LIMIT|EVAL|KEEP|AND|OR|LIKE|AS|ASC|DESC)\\b', name: 'keyword.control.esql' },
+    { match: '\\b[A-Z_]+(?=\\()', name: 'support.function.esql' },
+    { match: '\\b\\d+(?:\\.\\d+)?\\b', name: 'constant.numeric.esql' },
+    { match: '\\||==|!=|>=?|<=?', name: 'keyword.operator.esql' },
+  ],
+};
+
 export default defineEcConfig({
+  shiki: { langs: [esql] },
   plugins: [pluginCollapseLongBlocks(), pluginCollapsibleSections()],
 });

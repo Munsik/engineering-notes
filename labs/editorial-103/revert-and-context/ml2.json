@@ -1,0 +1,1258 @@
+{
+  "input": [
+    {
+      "ts": 1767225600000,
+      "value": 10
+    },
+    {
+      "ts": 1767229200000,
+      "value": 11
+    },
+    {
+      "ts": 1767232800000,
+      "value": 12
+    },
+    {
+      "ts": 1767236400000,
+      "value": 10
+    },
+    {
+      "ts": 1767240000000,
+      "value": 11
+    },
+    {
+      "ts": 1767243600000,
+      "value": 12
+    },
+    {
+      "ts": 1767247200000,
+      "value": 10
+    },
+    {
+      "ts": 1767250800000,
+      "value": 11
+    },
+    {
+      "ts": 1767254400000,
+      "value": 12
+    },
+    {
+      "ts": 1767258000000,
+      "value": 10
+    },
+    {
+      "ts": 1767261600000,
+      "value": 11
+    },
+    {
+      "ts": 1767265200000,
+      "value": 12
+    },
+    {
+      "ts": 1767268800000,
+      "value": 10
+    },
+    {
+      "ts": 1767272400000,
+      "value": 11
+    },
+    {
+      "ts": 1767276000000,
+      "value": 12
+    },
+    {
+      "ts": 1767279600000,
+      "value": 10
+    },
+    {
+      "ts": 1767283200000,
+      "value": 11
+    },
+    {
+      "ts": 1767286800000,
+      "value": 12
+    },
+    {
+      "ts": 1767290400000,
+      "value": 10
+    },
+    {
+      "ts": 1767294000000,
+      "value": 11
+    },
+    {
+      "ts": 1767297600000,
+      "value": 12
+    },
+    {
+      "ts": 1767301200000,
+      "value": 10
+    },
+    {
+      "ts": 1767304800000,
+      "value": 11
+    },
+    {
+      "ts": 1767308400000,
+      "value": 12
+    },
+    {
+      "ts": 1767312000000,
+      "value": 10
+    },
+    {
+      "ts": 1767315600000,
+      "value": 11
+    },
+    {
+      "ts": 1767319200000,
+      "value": 12
+    },
+    {
+      "ts": 1767322800000,
+      "value": 10
+    },
+    {
+      "ts": 1767326400000,
+      "value": 11
+    },
+    {
+      "ts": 1767330000000,
+      "value": 12
+    },
+    {
+      "ts": 1767333600000,
+      "value": 10
+    },
+    {
+      "ts": 1767337200000,
+      "value": 11
+    },
+    {
+      "ts": 1767340800000,
+      "value": 12
+    },
+    {
+      "ts": 1767344400000,
+      "value": 10
+    },
+    {
+      "ts": 1767348000000,
+      "value": 11
+    },
+    {
+      "ts": 1767351600000,
+      "value": 12
+    },
+    {
+      "ts": 1767355200000,
+      "value": 10
+    },
+    {
+      "ts": 1767358800000,
+      "value": 11
+    },
+    {
+      "ts": 1767362400000,
+      "value": 12
+    },
+    {
+      "ts": 1767366000000,
+      "value": 10
+    },
+    {
+      "ts": 1767369600000,
+      "value": 11
+    },
+    {
+      "ts": 1767373200000,
+      "value": 12
+    },
+    {
+      "ts": 1767376800000,
+      "value": 10
+    },
+    {
+      "ts": 1767380400000,
+      "value": 11
+    },
+    {
+      "ts": 1767384000000,
+      "value": 12
+    },
+    {
+      "ts": 1767387600000,
+      "value": 10
+    },
+    {
+      "ts": 1767391200000,
+      "value": 11
+    },
+    {
+      "ts": 1767394800000,
+      "value": 12
+    },
+    {
+      "ts": 1767398400000,
+      "value": 10
+    },
+    {
+      "ts": 1767402000000,
+      "value": 11
+    },
+    {
+      "ts": 1767405600000,
+      "value": 12
+    },
+    {
+      "ts": 1767409200000,
+      "value": 10
+    },
+    {
+      "ts": 1767412800000,
+      "value": 11
+    },
+    {
+      "ts": 1767416400000,
+      "value": 12
+    },
+    {
+      "ts": 1767420000000,
+      "value": 10
+    },
+    {
+      "ts": 1767423600000,
+      "value": 11
+    },
+    {
+      "ts": 1767427200000,
+      "value": 12
+    },
+    {
+      "ts": 1767430800000,
+      "value": 10
+    },
+    {
+      "ts": 1767434400000,
+      "value": 11
+    },
+    {
+      "ts": 1767438000000,
+      "value": 12
+    },
+    {
+      "ts": 1767441600000,
+      "value": 10
+    },
+    {
+      "ts": 1767445200000,
+      "value": 11
+    },
+    {
+      "ts": 1767448800000,
+      "value": 12
+    },
+    {
+      "ts": 1767452400000,
+      "value": 10
+    },
+    {
+      "ts": 1767456000000,
+      "value": 11
+    },
+    {
+      "ts": 1767459600000,
+      "value": 12
+    },
+    {
+      "ts": 1767463200000,
+      "value": 10
+    },
+    {
+      "ts": 1767466800000,
+      "value": 11
+    },
+    {
+      "ts": 1767470400000,
+      "value": 12
+    },
+    {
+      "ts": 1767474000000,
+      "value": 10
+    },
+    {
+      "ts": 1767477600000,
+      "value": 11
+    },
+    {
+      "ts": 1767481200000,
+      "value": 12
+    },
+    {
+      "ts": 1767484800000,
+      "value": 10
+    },
+    {
+      "ts": 1767488400000,
+      "value": 11
+    },
+    {
+      "ts": 1767492000000,
+      "value": 12
+    },
+    {
+      "ts": 1767495600000,
+      "value": 10
+    },
+    {
+      "ts": 1767499200000,
+      "value": 11
+    },
+    {
+      "ts": 1767502800000,
+      "value": 12
+    },
+    {
+      "ts": 1767506400000,
+      "value": 10
+    },
+    {
+      "ts": 1767510000000,
+      "value": 11
+    },
+    {
+      "ts": 1767513600000,
+      "value": 12
+    },
+    {
+      "ts": 1767517200000,
+      "value": 10
+    },
+    {
+      "ts": 1767520800000,
+      "value": 11
+    },
+    {
+      "ts": 1767524400000,
+      "value": 12
+    },
+    {
+      "ts": 1767528000000,
+      "value": 10
+    },
+    {
+      "ts": 1767531600000,
+      "value": 11
+    },
+    {
+      "ts": 1767535200000,
+      "value": 12
+    },
+    {
+      "ts": 1767538800000,
+      "value": 10
+    },
+    {
+      "ts": 1767542400000,
+      "value": 11
+    },
+    {
+      "ts": 1767546000000,
+      "value": 12
+    },
+    {
+      "ts": 1767549600000,
+      "value": 10
+    },
+    {
+      "ts": 1767553200000,
+      "value": 11
+    },
+    {
+      "ts": 1767556800000,
+      "value": 12
+    },
+    {
+      "ts": 1767560400000,
+      "value": 10
+    },
+    {
+      "ts": 1767564000000,
+      "value": 11
+    },
+    {
+      "ts": 1767567600000,
+      "value": 12
+    },
+    {
+      "ts": 1767571200000,
+      "value": 10
+    },
+    {
+      "ts": 1767574800000,
+      "value": 11
+    },
+    {
+      "ts": 1767578400000,
+      "value": 12
+    },
+    {
+      "ts": 1767582000000,
+      "value": 10
+    },
+    {
+      "ts": 1767585600000,
+      "value": 11
+    },
+    {
+      "ts": 1767589200000,
+      "value": 12
+    },
+    {
+      "ts": 1767592800000,
+      "value": 10
+    },
+    {
+      "ts": 1767596400000,
+      "value": 11
+    },
+    {
+      "ts": 1767600000000,
+      "value": 12
+    },
+    {
+      "ts": 1767603600000,
+      "value": 10
+    },
+    {
+      "ts": 1767607200000,
+      "value": 11
+    },
+    {
+      "ts": 1767610800000,
+      "value": 12
+    },
+    {
+      "ts": 1767614400000,
+      "value": 10
+    },
+    {
+      "ts": 1767618000000,
+      "value": 11
+    },
+    {
+      "ts": 1767621600000,
+      "value": 12
+    },
+    {
+      "ts": 1767625200000,
+      "value": 10
+    },
+    {
+      "ts": 1767628800000,
+      "value": 11
+    },
+    {
+      "ts": 1767632400000,
+      "value": 12
+    },
+    {
+      "ts": 1767636000000,
+      "value": 10
+    },
+    {
+      "ts": 1767639600000,
+      "value": 11
+    },
+    {
+      "ts": 1767643200000,
+      "value": 12
+    },
+    {
+      "ts": 1767646800000,
+      "value": 10
+    },
+    {
+      "ts": 1767650400000,
+      "value": 11
+    },
+    {
+      "ts": 1767654000000,
+      "value": 12
+    },
+    {
+      "ts": 1767657600000,
+      "value": 10
+    },
+    {
+      "ts": 1767661200000,
+      "value": 11
+    },
+    {
+      "ts": 1767664800000,
+      "value": 12
+    },
+    {
+      "ts": 1767668400000,
+      "value": 10
+    },
+    {
+      "ts": 1767672000000,
+      "value": 11
+    },
+    {
+      "ts": 1767675600000,
+      "value": 12
+    },
+    {
+      "ts": 1767679200000,
+      "value": 10
+    },
+    {
+      "ts": 1767682800000,
+      "value": 11
+    },
+    {
+      "ts": 1767686400000,
+      "value": 12
+    },
+    {
+      "ts": 1767690000000,
+      "value": 10
+    },
+    {
+      "ts": 1767693600000,
+      "value": 11
+    },
+    {
+      "ts": 1767697200000,
+      "value": 12
+    },
+    {
+      "ts": 1767700800000,
+      "value": 10
+    },
+    {
+      "ts": 1767704400000,
+      "value": 11
+    },
+    {
+      "ts": 1767708000000,
+      "value": 12
+    },
+    {
+      "ts": 1767711600000,
+      "value": 10
+    },
+    {
+      "ts": 1767715200000,
+      "value": 11
+    },
+    {
+      "ts": 1767718800000,
+      "value": 12
+    },
+    {
+      "ts": 1767722400000,
+      "value": 10
+    },
+    {
+      "ts": 1767726000000,
+      "value": 11
+    },
+    {
+      "ts": 1767729600000,
+      "value": 12
+    },
+    {
+      "ts": 1767733200000,
+      "value": 10
+    },
+    {
+      "ts": 1767736800000,
+      "value": 11
+    },
+    {
+      "ts": 1767740400000,
+      "value": 12
+    },
+    {
+      "ts": 1767744000000,
+      "value": 10
+    },
+    {
+      "ts": 1767747600000,
+      "value": 11
+    },
+    {
+      "ts": 1767751200000,
+      "value": 12
+    },
+    {
+      "ts": 1767754800000,
+      "value": 10
+    },
+    {
+      "ts": 1767758400000,
+      "value": 11
+    },
+    {
+      "ts": 1767762000000,
+      "value": 12
+    },
+    {
+      "ts": 1767765600000,
+      "value": 10
+    },
+    {
+      "ts": 1767769200000,
+      "value": 11
+    },
+    {
+      "ts": 1767772800000,
+      "value": 12
+    },
+    {
+      "ts": 1767776400000,
+      "value": 10
+    },
+    {
+      "ts": 1767780000000,
+      "value": 11
+    },
+    {
+      "ts": 1767783600000,
+      "value": 12
+    },
+    {
+      "ts": 1767787200000,
+      "value": 10
+    },
+    {
+      "ts": 1767790800000,
+      "value": 11
+    },
+    {
+      "ts": 1767794400000,
+      "value": 12
+    },
+    {
+      "ts": 1767798000000,
+      "value": 10
+    },
+    {
+      "ts": 1767801600000,
+      "value": 11
+    },
+    {
+      "ts": 1767805200000,
+      "value": 12
+    },
+    {
+      "ts": 1767808800000,
+      "value": 10
+    },
+    {
+      "ts": 1767812400000,
+      "value": 11
+    },
+    {
+      "ts": 1767816000000,
+      "value": 12
+    },
+    {
+      "ts": 1767819600000,
+      "value": 10
+    },
+    {
+      "ts": 1767823200000,
+      "value": 11
+    },
+    {
+      "ts": 1767826800000,
+      "value": 12
+    },
+    {
+      "ts": 1767830400000,
+      "value": 10
+    },
+    {
+      "ts": 1767834000000,
+      "value": 11
+    },
+    {
+      "ts": 1767837600000,
+      "value": 12
+    },
+    {
+      "ts": 1767841200000,
+      "value": 10
+    },
+    {
+      "ts": 1767844800000,
+      "value": 11
+    },
+    {
+      "ts": 1767848400000,
+      "value": 12
+    },
+    {
+      "ts": 1767852000000,
+      "value": 10
+    },
+    {
+      "ts": 1767855600000,
+      "value": 1000
+    },
+    {
+      "ts": 1767859200000,
+      "value": 12
+    },
+    {
+      "ts": 1767862800000,
+      "value": 10
+    },
+    {
+      "ts": 1767866400000,
+      "value": 11
+    },
+    {
+      "ts": 1767870000000,
+      "value": 12
+    },
+    {
+      "ts": 1767873600000,
+      "value": 10
+    },
+    {
+      "ts": 1767877200000,
+      "value": 11
+    },
+    {
+      "ts": 1767880800000,
+      "value": 12
+    },
+    {
+      "ts": 1767884400000,
+      "value": 10
+    },
+    {
+      "ts": 1767888000000,
+      "value": 11
+    },
+    {
+      "ts": 1767891600000,
+      "value": 12
+    },
+    {
+      "ts": 1767895200000,
+      "value": 10
+    },
+    {
+      "ts": 1767898800000,
+      "value": 11
+    },
+    {
+      "ts": 1767902400000,
+      "value": 12
+    },
+    {
+      "ts": 1767906000000,
+      "value": 10
+    },
+    {
+      "ts": 1767909600000,
+      "value": 11
+    },
+    {
+      "ts": 1767913200000,
+      "value": 12
+    }
+  ],
+  "run": 2,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "?filter_path=version.number",
+      null,
+      null,
+      200,
+      {
+        "version": {
+          "number": "9.6.0"
+        }
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "sample",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "ts": {
+              "type": "date"
+            },
+            "value": {
+              "type": "double"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "sample"
+      }
+    ],
+    [
+      "POST",
+      "sample/_bulk?refresh=true&filter_path=errors",
+      "{\"index\":{}}\n{\"ts\": 1767225600000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767229200000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767232800000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767236400000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767240000000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767243600000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767247200000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767250800000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767254400000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767258000000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767261600000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767265200000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767268800000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767272400000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767276000000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767279600000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767283200000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767286800000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767290400000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767294000000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767297600000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767301200000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767304800000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767308400000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767312000000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767315600000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767319200000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767322800000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767326400000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767330000000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767333600000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767337200000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767340800000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767344400000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767348000000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767351600000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767355200000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767358800000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767362400000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767366000000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767369600000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767373200000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767376800000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767380400000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767384000000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767387600000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767391200000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767394800000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767398400000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767402000000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767405600000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767409200000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767412800000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767416400000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767420000000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767423600000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767427200000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767430800000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767434400000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767438000000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767441600000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767445200000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767448800000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767452400000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767456000000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767459600000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767463200000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767466800000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767470400000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767474000000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767477600000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767481200000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767484800000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767488400000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767492000000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767495600000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767499200000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767502800000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767506400000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767510000000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767513600000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767517200000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767520800000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767524400000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767528000000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767531600000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767535200000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767538800000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767542400000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767546000000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767549600000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767553200000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767556800000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767560400000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767564000000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767567600000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767571200000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767574800000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767578400000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767582000000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767585600000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767589200000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767592800000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767596400000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767600000000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767603600000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767607200000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767610800000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767614400000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767618000000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767621600000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767625200000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767628800000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767632400000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767636000000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767639600000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767643200000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767646800000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767650400000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767654000000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767657600000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767661200000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767664800000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767668400000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767672000000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767675600000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767679200000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767682800000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767686400000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767690000000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767693600000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767697200000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767700800000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767704400000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767708000000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767711600000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767715200000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767718800000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767722400000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767726000000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767729600000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767733200000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767736800000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767740400000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767744000000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767747600000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767751200000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767754800000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767758400000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767762000000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767765600000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767769200000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767772800000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767776400000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767780000000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767783600000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767787200000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767790800000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767794400000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767798000000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767801600000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767805200000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767808800000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767812400000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767816000000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767819600000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767823200000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767826800000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767830400000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767834000000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767837600000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767841200000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767844800000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767848400000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767852000000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767855600000, \"value\": 1000}\n{\"index\":{}}\n{\"ts\": 1767859200000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767862800000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767866400000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767870000000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767873600000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767877200000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767880800000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767884400000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767888000000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767891600000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767895200000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767898800000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767902400000, \"value\": 12}\n{\"index\":{}}\n{\"ts\": 1767906000000, \"value\": 10}\n{\"index\":{}}\n{\"ts\": 1767909600000, \"value\": 11}\n{\"index\":{}}\n{\"ts\": 1767913200000, \"value\": 12}\n",
+      null,
+      200,
+      {
+        "errors": false
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/series",
+      {
+        "analysis_config": {
+          "bucket_span": "1h",
+          "detectors": [
+            {
+              "function": "mean",
+              "field_name": "value"
+            }
+          ]
+        },
+        "analysis_limits": {
+          "model_memory_limit": "16mb"
+        },
+        "data_description": {
+          "time_field": "ts"
+        }
+      },
+      null,
+      200,
+      {
+        "job_id": "series",
+        "job_type": "anomaly_detector",
+        "job_version": "12.0.0",
+        "create_time": 1798101213125,
+        "analysis_config": {
+          "bucket_span": "1h",
+          "detectors": [
+            {
+              "detector_description": "mean(value)",
+              "function": "mean",
+              "field_name": "value",
+              "detector_index": 0
+            }
+          ],
+          "influencers": [],
+          "model_prune_window": "30d"
+        },
+        "analysis_limits": {
+          "model_memory_limit": "16mb",
+          "categorization_examples_limit": 4
+        },
+        "data_description": {
+          "time_field": "ts",
+          "time_format": "epoch_ms"
+        },
+        "model_snapshot_retention_days": 10,
+        "daily_model_snapshot_retention_after_days": 1,
+        "results_index_name": "shared",
+        "allow_lazy_open": false
+      }
+    ],
+    [
+      "PUT",
+      "_ml/datafeeds/feed-series",
+      {
+        "job_id": "series",
+        "indices": [
+          "sample"
+        ]
+      },
+      null,
+      200,
+      {
+        "datafeed_id": "feed-series",
+        "job_id": "series",
+        "authorization": {
+          "roles": [
+            "superuser"
+          ]
+        },
+        "query_delay": "88494ms",
+        "chunking_config": {
+          "mode": "auto"
+        },
+        "indices_options": {
+          "ignore_unavailable": false,
+          "expand_wildcards": [
+            "open"
+          ],
+          "allow_no_indices": true,
+          "ignore_throttled": true
+        },
+        "query": {
+          "match_all": {}
+        },
+        "indices": [
+          "sample"
+        ],
+        "scroll_size": 1000,
+        "delayed_data_check_config": {
+          "enabled": true
+        }
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/series/_open",
+      null,
+      null,
+      200,
+      {
+        "opened": true,
+        "node": "0Nm_hDSWSLuS4fc7Xn1IJA"
+      }
+    ],
+    [
+      "POST",
+      "_ml/datafeeds/feed-series/_start",
+      {
+        "start": "1767225600000",
+        "end": "1767830400000"
+      },
+      null,
+      200,
+      {
+        "started": true,
+        "node": "0Nm_hDSWSLuS4fc7Xn1IJA"
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/series/_stats?filter_path=jobs.state,jobs.data_counts.processed_record_count",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "data_counts": {
+              "processed_record_count": 168
+            },
+            "state": "opened"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/series/_stats?filter_path=jobs.state,jobs.data_counts.processed_record_count",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "data_counts": {
+              "processed_record_count": 168
+            },
+            "state": "closed"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/series/model_snapshots?filter_path=model_snapshots.snapshot_id,model_snapshots.timestamp,model_snapshots.latest_record_time_stamp,model_snapshots.latest_result_time_stamp",
+      null,
+      null,
+      200,
+      {
+        "model_snapshots": [
+          {
+            "timestamp": 1798101214000,
+            "snapshot_id": "1798101214",
+            "latest_record_time_stamp": 1767826800000,
+            "latest_result_time_stamp": 1767823200000
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/series/_open",
+      null,
+      null,
+      200,
+      {
+        "opened": true,
+        "node": "0Nm_hDSWSLuS4fc7Xn1IJA"
+      }
+    ],
+    [
+      "POST",
+      "_ml/datafeeds/feed-series/_start",
+      {
+        "start": "1767830400000",
+        "end": "1767916800000"
+      },
+      null,
+      200,
+      {
+        "started": true,
+        "node": "0Nm_hDSWSLuS4fc7Xn1IJA"
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/series/_stats?filter_path=jobs.state,jobs.data_counts.processed_record_count",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "data_counts": {
+              "processed_record_count": 192
+            },
+            "state": "opened"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/series/_stats?filter_path=jobs.state,jobs.data_counts.processed_record_count",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "data_counts": {
+              "processed_record_count": 192
+            },
+            "state": "closed"
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/series/results/records?filter_path=count,records.timestamp,records.record_score",
+      {
+        "start": "1767830400000",
+        "end": "1767916800000",
+        "exclude_interim": true,
+        "page": {
+          "size": 24
+        }
+      },
+      "before",
+      200,
+      {
+        "count": 4,
+        "records": [
+          {
+            "record_score": 74.11339340684182,
+            "timestamp": 1767855600000
+          },
+          {
+            "record_score": 27.002904618453407,
+            "timestamp": 1767859200000
+          },
+          {
+            "record_score": 2.530489073491502,
+            "timestamp": 1767862800000
+          },
+          {
+            "record_score": 0.020250770439770197,
+            "timestamp": 1767866400000
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/series/model_snapshots/1798101214/_revert?filter_path=model.snapshot_id",
+      {
+        "delete_intervening_results": true
+      },
+      null,
+      200,
+      {
+        "model": {
+          "snapshot_id": "1798101214"
+        }
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/series/results/records?filter_path=count,records.timestamp,records.record_score",
+      {
+        "start": "1767830400000",
+        "end": "1767916800000",
+        "exclude_interim": true,
+        "page": {
+          "size": 24
+        }
+      },
+      "reverted",
+      200,
+      {
+        "count": 0
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/series/_open",
+      null,
+      null,
+      200,
+      {
+        "opened": true,
+        "node": "0Nm_hDSWSLuS4fc7Xn1IJA"
+      }
+    ],
+    [
+      "POST",
+      "_ml/datafeeds/feed-series/_start",
+      {
+        "start": "1767830400000",
+        "end": "1767916800000"
+      },
+      null,
+      200,
+      {
+        "started": true,
+        "node": "0Nm_hDSWSLuS4fc7Xn1IJA"
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/series/_stats?filter_path=jobs.state,jobs.data_counts.processed_record_count",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "data_counts": {
+              "processed_record_count": 216
+            },
+            "state": "opened"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/series/_stats?filter_path=jobs.state,jobs.data_counts.processed_record_count",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "data_counts": {
+              "processed_record_count": 216
+            },
+            "state": "closed"
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/series/results/records?filter_path=count,records.timestamp,records.record_score",
+      {
+        "start": "1767830400000",
+        "end": "1767916800000",
+        "exclude_interim": true,
+        "page": {
+          "size": 24
+        }
+      },
+      "replayed",
+      200,
+      {
+        "count": 4,
+        "records": [
+          {
+            "record_score": 74.11339340684182,
+            "timestamp": 1767855600000
+          },
+          {
+            "record_score": 27.002904618453407,
+            "timestamp": 1767859200000
+          },
+          {
+            "record_score": 2.530489073491502,
+            "timestamp": 1767862800000
+          },
+          {
+            "record_score": 0.020250770439770197,
+            "timestamp": 1767866400000
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/series/_reset",
+      null,
+      null,
+      200,
+      {
+        "acknowledged": true
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/series/results/records?filter_path=count,records.timestamp,records.record_score",
+      {
+        "start": "1767830400000",
+        "end": "1767916800000",
+        "exclude_interim": true,
+        "page": {
+          "size": 24
+        }
+      },
+      "reset",
+      200,
+      {
+        "count": 0
+      }
+    ]
+  ]
+}

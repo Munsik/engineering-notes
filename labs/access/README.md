@@ -1,19 +1,37 @@
-# 보안과 접근 통제 Labs
+# Access control experiments
 
-[9.6.0 후속 실험](../replay/) · API 키의 역할 조합과 space 권한, 계정 삭제 후 소유 키의 인증을 두 번씩 확인했습니다.
+[한국어](README.ko.md)
 
-[보안과 접근 통제](https://munsik.github.io/engineering-notes/access/) 컬렉션의 실험 자료입니다.
+The [access control collection](https://munsik.github.io/engineering-notes/en/access/) uses the following experiments.
 
-| 경로 | 내용 | 설명 페이지 |
+| Resource | What it checks | Notes |
 | --- | --- | --- |
-| [권한과 감사 대조](../field-validation/) | 로컬 9.6.0 trial의 DLS·FLS, 쓰기 거부, 키 무효화, 감사 이벤트 | 05 |
-| [`run_in_kibana.js`](run_in_kibana.js) | 200만 건 index(`lab-acl`) 만들기, DLS와 FLS 조합별 API key, 질의 3종 took, 가려지는 것과 새는 것, role descriptor 두 개의 합쳐짐, key 만료와 무효화와 파생 key, Discover 권한의 옛 이름과 새 이름 확인(`discoverPrivilege()`) | [01](https://munsik.github.io/engineering-notes/access/01-roles-and-spaces/), [02](https://munsik.github.io/engineering-notes/access/02-dls-fls/), [04](https://munsik.github.io/engineering-notes/access/04-api-keys/) |
-| [`03-audit-log.console`](03-audit-log.console) | audit 켜기, 시험 event 만들기, 감사 query 다섯 개(ECH `elastic-cloud-logs-*` 기준) | [03](https://munsik.github.io/engineering-notes/access/03-audit-log/) |
-| [`results/ech-9.5.5.json`](results/ech-9.5.5.json) | 위 실험의 결과와 공용 lab의 API key 통계 | |
+| [Local 9.6.0 replay](../replay/) | Role combinations, space privileges and authentication after account deletion, twice each | 01, 04 |
+| [Access and audit checks](../field-validation/) | DLS, FLS, rejected writes, key invalidation and audit events on a local 9.6.0 trial | 05 |
+| [Kibana script](run_in_kibana.js) | Build a two-million-document index, compare API keys and role combinations, measure three searches, check visible fields, key expiry, invalidation and derived keys, and compare Discover privilege names | [01](https://munsik.github.io/engineering-notes/en/access/01-roles-and-spaces/), [02](https://munsik.github.io/engineering-notes/en/access/02-dls-fls/), [04](https://munsik.github.io/engineering-notes/en/access/04-api-keys/) |
+| [Audit queries](03-audit-log.console) | Enable auditing, create events and run five queries on ECH elastic-cloud-logs-* | [03](https://munsik.github.io/engineering-notes/en/access/03-audit-log/) |
+| [ECH summary](results/ech-9.5.5.json) | Recorded results and shared lab key inventory | |
 
-## 환경과 실행
+The [expanded index counts](../editorial-103/counting/) and [missing request IDs and per-user totals](../editorial-103/grouping/) use synthetic input on local 9.6.0. The original ECH audit events are unavailable.
 
-- Elastic Cloud Hosted 9.5.5. Kibana에 로그인한 브라우저의 개발자 도구 콘솔에서 실행합니다.
-- API key의 `Authorization: ApiKey` 헤더를 붙이고 `credentials: 'omit'`으로 Kibana console proxy를 부르면, 로그인한 사용자가 아니라 그 key의 권한으로 Elasticsearch에 요청합니다. key에는 console을 쓸 수 있는 Kibana 권한(`feature_dev_tools.all`)을 함께 줍니다.
-- `buildIndex()`에는 원본 index 이름을 넘깁니다. lab에서는 syslog 데이터 200만 건을 썼습니다. `message`와 `@timestamp`만 있으면 됩니다.
-- 모든 key는 만료 1일로 만들고 `cleanup()`에서 무효화합니다.
+## Replaying the original setup
+
+Use a dedicated 9.5.5 Elastic Cloud Hosted lab with no existing lab-acl data. Run the script from the developer console of a browser signed into Kibana. The console proxy requests use the API key in the Authorization header and omit browser credentials. Each key needs Console access through `feature_dev_tools.all`.
+
+Pass the source index name to `buildIndex()`. The test used two million synthetic syslog events with `message` and `@timestamp`. Keys expire after one day by default. The short lifecycle test uses one minute and the Discover test uses one hour. Run `cleanup()` to invalidate the test keys and remove lab-acl.
+
+## Correcting the median and checking access independently
+
+December 20, 2026. In the [9.5.5 archive](results/ech-9.5.5.json), `dls_perf` labels the seventh of 12 sorted values as `median`. The [old collector](https://github.com/Munsik/engineering-notes/blob/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/labs/access/run_in_kibana.js#L55-L59) discarded the sixth value. The midpoint cannot be reconstructed. The original JSON is unchanged. The corrected collector retains the first request and all 12 subsequent values in order. It reports the mean of ranks six and seven, the seventh value and nearest-rank p90 at rank eleven separately. Elasticsearch reports `took` in milliseconds. Zero does not mean the request was free.
+
+The [new experiment](replay.py) used two fresh Elasticsearch 9.6.0 trial containers on Rancher Desktop, one at a time, each with two CPUs, a 2,050 MiB memory limit, a 768 MiB heap, no external network and no exposed ports. Each index held 20,000 synthetic documents on one primary with no replicas. For n from 0 to 19,999, the department is n modulo 20 and salary is 3,000 plus n modulo 7,000. Each search returns one hit, the exact count and the mean salary. For each of five privilege combinations, clear the query and request caches and run 13 searches with the request cache off. [Run two](results/access-9.6.0-2.json) reverses the order of [run one](results/access-9.6.0-1.json). Report the first request separately and compute the distribution on the next 12.
+
+In both runs, limiting access to department 3 and hiding salary yielded 1,000 hits and a null mean. Adding unrestricted read access on the same index produced 20,000 hits and a mean of 6,349.5. The verifier checks counts, means, a returned document and error flags for each response against the input formula. Whichever combination ran first had the slowest initial request. These runs cannot recover the 9.5.5 samples or estimate production performance.
+
+Run from the repository root. Only the final command needs a local Docker image and a new output directory.
+
+```sh
+node labs/access/check-perf.mjs
+python3 -B labs/access/replay.py
+python3 -B labs/access/replay.py new-access-run
+```

@@ -20,7 +20,9 @@ related:
 
 구매팀 직원이 구매 요청을 올립니다. 결재자가 휴가를 가면서 이 직원은 결재자를 대신해 승인할 수 있는 계정도 맡았습니다. 이를 대결 계정이라고 합니다. 계정 두 개에 역할을 하나씩만 부여했다면 직무 분리 검사를 통과할까요?
 
-[사례별로 직접 판단하기](#decision-23) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/plan.json)
+[사례별로 직접 판단하기](#decision-23) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -70,11 +72,13 @@ related:
 <aside id="key-takeaway" data-next="기안자와 대리 결재자의 직원 번호를 대조하고 권한의 적용 기간과 사업장이 겹치는지 확인하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**대리 결재를 맡기기 전에 기안자와 대리 승인자가 같은 사람인지 확인하세요.**
+**두 계정으로 결재했어도 실제 사용자가 두 명인지 별도로 확인하세요.**
 
 실습에서는 한 사람이 두 계정에 나눠 가진 권한을 계정별 검사에서 찾지 못했습니다.
 
 구매 담당자는 위임 기간과 대상 업무가 겹치면 다른 승인자에게 배정하세요. 실제로 본인이 결재했는지는 해당 요청의 결재 이력을 확인한 뒤 판단하세요.
+
+대결 기간이 끝나기 전에 접수한 건은 실제 승인 시각도 확인하세요. 현재 역할 목록만으로는 당시 두 계정을 누가 썼는지 복원하기 어렵습니다.
 
 </aside>
 
@@ -98,6 +102,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. AC-5는 분리할 직무를 정하게 하고 AC-6은 권한을 필요한 범위로 제한합니다. 이 실습에서는 같은 사람이 같은 구매 건을 발의하고 승인할 수 있는 기간을 찾습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-5, AC-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

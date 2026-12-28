@@ -1,0 +1,318 @@
+[
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/index",
+    "indices": [
+      "sample-a"
+    ],
+    "opaque_id": "review-9",
+    "user.name": "lab-forwarder",
+    "request.id": "qxVIbM70S5-v-URtSyZNKg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/bulk",
+    "opaque_id": "review-9",
+    "user.name": "lab-forwarder",
+    "request.id": "qxVIbM70S5-v-URtSyZNKg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/bulk[s]",
+    "indices": [
+      "sample-a"
+    ],
+    "opaque_id": "review-9",
+    "user.name": "lab-forwarder",
+    "request.id": "qxVIbM70S5-v-URtSyZNKg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/index:op_type/index",
+    "indices": [
+      "sample-a"
+    ],
+    "opaque_id": "review-9",
+    "user.name": "lab-forwarder",
+    "request.id": "qxVIbM70S5-v-URtSyZNKg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/bulk[s][p]",
+    "indices": [
+      "sample-a"
+    ],
+    "opaque_id": "review-9",
+    "user.name": "lab-forwarder",
+    "request.id": "qxVIbM70S5-v-URtSyZNKg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:admin/mapping/auto_put",
+    "opaque_id": "review-9",
+    "user.name": "lab-forwarder",
+    "request.id": "qxVIbM70S5-v-URtSyZNKg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/read/search",
+    "indices": [
+      "sample-a"
+    ],
+    "opaque_id": "review-10",
+    "user.name": "lab-forwarder",
+    "request.id": "ZPDR8aYjTViHhVWnPzoECw"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/read/search[phase/query]",
+    "indices": [
+      "sample-a"
+    ],
+    "opaque_id": "review-10",
+    "user.name": "lab-forwarder",
+    "request.id": "ZPDR8aYjTViHhVWnPzoECw"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/index",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-11",
+    "user.name": "lab-forwarder",
+    "request.id": "xu4LrFNRSWi0LDnYZjKoVg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/bulk",
+    "opaque_id": "review-11",
+    "user.name": "lab-forwarder",
+    "request.id": "xu4LrFNRSWi0LDnYZjKoVg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/bulk[s]",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-11",
+    "user.name": "lab-forwarder",
+    "request.id": "xu4LrFNRSWi0LDnYZjKoVg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/index:op_type/index",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-11",
+    "user.name": "lab-forwarder",
+    "request.id": "xu4LrFNRSWi0LDnYZjKoVg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/bulk[s][p]",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-11",
+    "user.name": "lab-forwarder",
+    "request.id": "xu4LrFNRSWi0LDnYZjKoVg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:admin/mapping/auto_put",
+    "opaque_id": "review-11",
+    "user.name": "lab-forwarder",
+    "request.id": "xu4LrFNRSWi0LDnYZjKoVg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/read/search",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-12",
+    "user.name": "lab-forwarder",
+    "request.id": "DEhT1UV2RQWPUxDtcV9w2g"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/read/search[phase/query]",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-12",
+    "user.name": "lab-forwarder",
+    "request.id": "DEhT1UV2RQWPUxDtcV9w2g"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/bulk",
+    "opaque_id": "review-14",
+    "user.name": "lab-forwarder",
+    "request.id": "WsGJeSQlTHaC8GwHMKkJ_Q"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/index",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-16",
+    "user.name": "lab-forwarder",
+    "request.id": "UZp1SZUgTAKaHyV9Jk7pHg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/bulk",
+    "opaque_id": "review-16",
+    "user.name": "lab-forwarder",
+    "request.id": "UZp1SZUgTAKaHyV9Jk7pHg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/bulk[s]",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-16",
+    "user.name": "lab-forwarder",
+    "request.id": "UZp1SZUgTAKaHyV9Jk7pHg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/index:op_type/index",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-16",
+    "user.name": "lab-forwarder",
+    "request.id": "UZp1SZUgTAKaHyV9Jk7pHg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/bulk[s][p]",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-16",
+    "user.name": "lab-forwarder",
+    "request.id": "UZp1SZUgTAKaHyV9Jk7pHg"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/read/search",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-17",
+    "user.name": "lab-forwarder",
+    "request.id": "JjDg-8riR9mqCZetjLv_PA"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/read/search[phase/query]",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-17",
+    "user.name": "lab-forwarder",
+    "request.id": "JjDg-8riR9mqCZetjLv_PA"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/bulk",
+    "opaque_id": "review-19",
+    "user.name": "lab-forwarder",
+    "request.id": "A4dcVFHDRTKxftbt8L3F3Q"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/read/search",
+    "indices": [
+      "sample-a"
+    ],
+    "opaque_id": "review-20",
+    "user.name": "lab-forwarder",
+    "request.id": "Qvd02_tbRw-mv3h6v_-k6A"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/read/search[phase/query]",
+    "indices": [
+      "sample-a"
+    ],
+    "opaque_id": "review-20",
+    "user.name": "lab-forwarder",
+    "request.id": "Qvd02_tbRw-mv3h6v_-k6A"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/index",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-21",
+    "user.name": "lab-forwarder",
+    "request.id": "4czvqfPeS6-FnghKGeY9ow"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/bulk",
+    "opaque_id": "review-21",
+    "user.name": "lab-forwarder",
+    "request.id": "4czvqfPeS6-FnghKGeY9ow"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/bulk[s]",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-21",
+    "user.name": "lab-forwarder",
+    "request.id": "4czvqfPeS6-FnghKGeY9ow"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/index:op_type/index",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-21",
+    "user.name": "lab-forwarder",
+    "request.id": "4czvqfPeS6-FnghKGeY9ow"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/write/bulk[s][p]",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-21",
+    "user.name": "lab-forwarder",
+    "request.id": "4czvqfPeS6-FnghKGeY9ow"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/read/search",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-22",
+    "user.name": "lab-forwarder",
+    "request.id": "rlQpMDhLTAyMxGDziE2OuQ"
+  },
+  {
+    "event.action": "access_granted",
+    "action": "indices:data/read/search[phase/query]",
+    "indices": [
+      "other-a"
+    ],
+    "opaque_id": "review-22",
+    "user.name": "lab-forwarder",
+    "request.id": "rlQpMDhLTAyMxGDziE2OuQ"
+  }
+]

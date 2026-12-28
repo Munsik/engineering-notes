@@ -1,0 +1,16 @@
+# ECH 9.6.0, original lab only. Read-only. Historical indices and privileges required.
+GET /?filter_path=version.number
+
+GET /_resolve/index/*notes-96*?expand_wildcards=all&filter_path=indices.name,data_streams.name,aliases.name
+
+POST /_query?format=txt
+{"query":"FROM .kibana-event-log-* | WHERE @timestamp >= \"2026-12-15T00:46:00Z\" AND @timestamp < \"2026-12-15T00:52:00Z\" AND rule.id IN (\"notes-96-tool-fail\",\"notes-96-conv-tokens\") AND event.provider == \"alerting\" | STATS first_seen=MIN(@timestamp), active=COUNT(*) WHERE event.action == \"active-instance\", created=COUNT(*) WHERE event.action == \"new-instance\", runs=COUNT(*) WHERE event.action == \"execute\", last_seen=MAX(@timestamp) BY rule.id | WHERE created > 0 | SORT first_seen | LIMIT 6"}
+
+POST /_query?format=txt
+{"query":"FROM .kibana-event-log-* | WHERE @timestamp >= \"2026-12-15T00:46:00Z\" AND @timestamp < \"2026-12-15T01:43:00Z\" AND rule.id IN (\"notes-96-tool-fail\",\"notes-96-conv-tokens\") AND event.provider == \"alerting\" AND event.action IN (\"active-instance\",\"recovered-instance\",\"new-instance\") | STATS first_seen=MIN(@timestamp), active=COUNT(*) WHERE event.action == \"active-instance\", created=COUNT(*) WHERE event.action == \"new-instance\", recovered=COUNT(*) WHERE event.action == \"recovered-instance\", last_seen=MAX(@timestamp) BY rule.id | SORT first_seen | LIMIT 6"}
+
+POST /_query?format=txt
+{"query":"FROM .internal.alerts-stack.alerts-default-* | WHERE kibana.alert.rule.uuid IN (\"notes-96-tool-fail\",\"notes-96-conv-tokens\") AND kibana.alert.start >= \"2026-12-15T00:46:00Z\" AND kibana.alert.start < \"2026-12-15T00:48:00Z\" | KEEP kibana.alert.rule.uuid,kibana.alert.status,kibana.alert.start,kibana.alert.end | SORT kibana.alert.start | LIMIT 5"}
+
+POST /_query?format=txt
+{"query":"FROM logs-agent_builder.otel-notes-96 | WHERE @timestamp >= \"2026-12-14T12:00:00Z\" AND @timestamp < \"2026-12-15T01:00:00Z\" | STATS n=COUNT(*), first_seen=MIN(@timestamp), last_seen=MAX(@timestamp) BY trace_id,severity_text | DROP trace_id | SORT first_seen | LIMIT 12"}

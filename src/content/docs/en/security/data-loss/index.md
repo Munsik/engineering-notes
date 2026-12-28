@@ -1,7 +1,7 @@
 ---
 title: Data loss from inside the organization
 description: Follow a record from a read through storage, transfer and handling at the destination.
-translatedFrom: 5d41c848217e79ca4620d513ea39cee42bd38620
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: Overview
   order: 0

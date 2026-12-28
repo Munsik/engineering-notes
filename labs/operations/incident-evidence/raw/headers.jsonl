@@ -1,0 +1,6 @@
+{"auth": "none", "matched": 37, "mode": "0700", "refused_existing_directory": true}
+{"auth": "key", "matched": 37, "mode": "0700", "refused_existing_directory": true}
+{"auth": "user", "matched": 37, "mode": "0700", "refused_existing_directory": true}
+{"auth": "none", "matched": 37, "mode": "0700", "refused_existing_directory": true}
+{"auth": "key", "matched": 37, "mode": "0700", "refused_existing_directory": true}
+{"auth": "user", "matched": 37, "mode": "0700", "refused_existing_directory": true}

@@ -1,0 +1,574 @@
+{
+  "plugin_sha512": "42da7d07eff67f4e0d7c76baf5063d321a78274f6433b1dff6ce427aa666a5e8905d084aa8816e610c50a029fc5b8e44a6b68e49adfb445c0041b4f950608f76",
+  "run": 2,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "?filter_path=version.number",
+      null,
+      null,
+      200,
+      {
+        "version": {
+          "number": "9.6.0"
+        }
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "GET",
+      "_nodes/plugins?filter_path=nodes.*.plugins.name,nodes.*.plugins.version",
+      null,
+      null,
+      200,
+      {
+        "nodes": {
+          "2pv1udaoRVCVZUp4LP82YA": {
+            "plugins": [
+              {
+                "name": "analysis-nori",
+                "version": "9.6.0"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      "PUT",
+      "raw-a",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "v": {
+              "type": "long"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "raw-a"
+      }
+    ],
+    [
+      "PUT",
+      "raw-a/_doc/1?refresh=true",
+      {
+        "v": 1
+      },
+      null,
+      201,
+      {
+        "_index": "raw-a",
+        "_id": "1",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "_ml/data_frame/analytics/a",
+      {
+        "source": {
+          "index": "raw-a"
+        },
+        "dest": {
+          "index": "dest-a"
+        },
+        "analysis": {
+          "outlier_detection": {}
+        }
+      },
+      null,
+      200,
+      {
+        "id": "a",
+        "create_time": 1798133968980,
+        "version": "12.0.0",
+        "authorization": {
+          "roles": [
+            "superuser"
+          ]
+        },
+        "source": {
+          "index": [
+            "raw-a"
+          ],
+          "query": {
+            "match_all": {}
+          }
+        },
+        "dest": {
+          "index": "dest-a",
+          "results_field": "ml"
+        },
+        "analysis": {
+          "outlier_detection": {
+            "compute_feature_influence": true,
+            "outlier_fraction": 0.05,
+            "standardization_enabled": true
+          }
+        },
+        "model_memory_limit": "1gb",
+        "allow_lazy_start": false,
+        "max_num_threads": 1
+      }
+    ],
+    [
+      "PUT",
+      "raw-b",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "v": {
+              "type": "long"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "raw-b"
+      }
+    ],
+    [
+      "PUT",
+      "raw-b/_doc/1?refresh=true",
+      {
+        "v": 1
+      },
+      null,
+      201,
+      {
+        "_index": "raw-b",
+        "_id": "1",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "_ml/data_frame/analytics/b",
+      {
+        "source": {
+          "index": "raw-b"
+        },
+        "dest": {
+          "index": "dest-b"
+        },
+        "analysis": {
+          "outlier_detection": {}
+        }
+      },
+      null,
+      200,
+      {
+        "id": "b",
+        "create_time": 1798133969672,
+        "version": "12.0.0",
+        "authorization": {
+          "roles": [
+            "superuser"
+          ]
+        },
+        "source": {
+          "index": [
+            "raw-b"
+          ],
+          "query": {
+            "match_all": {}
+          }
+        },
+        "dest": {
+          "index": "dest-b",
+          "results_field": "ml"
+        },
+        "analysis": {
+          "outlier_detection": {
+            "compute_feature_influence": true,
+            "outlier_fraction": 0.05,
+            "standardization_enabled": true
+          }
+        },
+        "model_memory_limit": "1gb",
+        "allow_lazy_start": false,
+        "max_num_threads": 1
+      }
+    ],
+    [
+      "GET",
+      "_ml/data_frame/analytics/_stats?from=0&size=1&filter_path=count,data_frame_analytics.id,data_frame_analytics.state,data_frame_analytics.node.id",
+      null,
+      null,
+      200,
+      {
+        "count": 2,
+        "data_frame_analytics": [
+          {
+            "id": "a",
+            "state": "stopped"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/data_frame/analytics/_stats?from=0&size=1&filter_path=count,data_frame_analytics.id,data_frame_analytics.state,data_frame_analytics.node.id",
+      null,
+      null,
+      200,
+      {
+        "count": 2,
+        "data_frame_analytics": [
+          {
+            "id": "a",
+            "state": "stopped"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/data_frame/analytics/_stats?from=1&size=1&filter_path=count,data_frame_analytics.id,data_frame_analytics.state,data_frame_analytics.node.id",
+      null,
+      null,
+      200,
+      {
+        "count": 2,
+        "data_frame_analytics": [
+          {
+            "id": "b",
+            "state": "stopped"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/data_frame/analytics/_stats?from=2&size=1&filter_path=count,data_frame_analytics.id,data_frame_analytics.state,data_frame_analytics.node.id",
+      null,
+      null,
+      200,
+      {
+        "count": 2
+      }
+    ],
+    [
+      "PUT",
+      "catalog",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "title": {
+              "type": "text",
+              "analyzer": "nori"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "catalog"
+      }
+    ],
+    [
+      "PUT",
+      "catalog/_doc/a",
+      {
+        "title": "도시 교통"
+      },
+      null,
+      201,
+      {
+        "_index": "catalog",
+        "_id": "a",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "catalog/_analyze",
+      {
+        "field": "title",
+        "text": "도시 교통"
+      },
+      null,
+      200,
+      {
+        "tokens": [
+          {
+            "token": "도시",
+            "start_offset": 0,
+            "end_offset": 2,
+            "type": "word",
+            "position": 0
+          },
+          {
+            "token": "교통",
+            "start_offset": 3,
+            "end_offset": 5,
+            "type": "word",
+            "position": 1
+          }
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "catalog/_doc/b",
+      {
+        "title": "도시 버스 교통"
+      },
+      null,
+      201,
+      {
+        "_index": "catalog",
+        "_id": "b",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "catalog/_analyze",
+      {
+        "field": "title",
+        "text": "도시 버스 교통"
+      },
+      null,
+      200,
+      {
+        "tokens": [
+          {
+            "token": "도시",
+            "start_offset": 0,
+            "end_offset": 2,
+            "type": "word",
+            "position": 0
+          },
+          {
+            "token": "버스",
+            "start_offset": 3,
+            "end_offset": 5,
+            "type": "word",
+            "position": 1
+          },
+          {
+            "token": "교통",
+            "start_offset": 6,
+            "end_offset": 8,
+            "type": "word",
+            "position": 2
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "catalog/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "catalog/_search",
+      {
+        "_source": false,
+        "query": {
+          "match_phrase": {
+            "title": {
+              "query": "도시 교통",
+              "slop": 0
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 8,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 0.39713606,
+          "hits": [
+            {
+              "_index": "catalog",
+              "_id": "a",
+              "_score": 0.39713606
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "catalog/_search",
+      {
+        "_source": false,
+        "query": {
+          "match_phrase": {
+            "title": {
+              "query": "도시 교통",
+              "slop": 1
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 0.39713606,
+          "hits": [
+            {
+              "_index": "catalog",
+              "_id": "a",
+              "_score": 0.39713606
+            },
+            {
+              "_index": "catalog",
+              "_id": "b",
+              "_score": 0.21335506
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "catalog/_search",
+      {
+        "_source": false,
+        "query": {
+          "match_phrase": {
+            "title": {
+              "query": "도시 교통",
+              "slop": 0
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 0.39713606,
+          "hits": [
+            {
+              "_index": "catalog",
+              "_id": "a",
+              "_score": 0.39713606
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

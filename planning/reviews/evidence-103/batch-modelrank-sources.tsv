@@ -1,0 +1,23 @@
+source_id	method	digest	detail	url
+1025	github-tree	67e0c2931c3af2ebf3ccafade5a090859ba9cca9	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency
+1488	github-blob	14c21e3c4731cad606e35227bbde84ff9a3ac354	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/model-dependency/results/ech-9.5.5.json
+1489	sha256	864740cd5955ed8e0170db56e364c9b2895bc67aa55661e1c81f212d5a6dc60b	2957 characters	https://www.elastic.co/docs/deploy-manage/cloud-connect
+566	sha256	14518387c4f3c187121d0e7320047625e05af79058e2878c65233fcab1c801dc	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	7e06628c1d8b5cc2b875a9c3228fbf6be734f23a13d6b783f82ce748d5ca2409	34237 characters	https://www.elastic.co/subscriptions/cloud
+400	sha256	23b45b9e022aa51bd404b0627d389b7cbbf2a005fd6546104d464ac84a35354b	9705 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-reference
+402	sha256	4ffbcf8b587e4776d9925e32c473fe3423f05ebbd01bc1be3a9fc42d0e789fa6	15108 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-setup-configuration
+1609	github-blob	7178ec509a587d041ca7d7f1148c819199f7e687	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/retrieval-layer/results/ech-9.5.5.json
+1487	github-tree	0240297c12d89b97b116b0d443a683aac3a1e7f8	f54bac790a988fcc17c0334b377f6047e3cd8370	https://github.com/Munsik/engineering-notes/tree/f54bac790a988fcc17c0334b377f6047e3cd8370/labs/editorial-103/scope-and-ranking
+1608	github-tree	61ec0c429cda3122d55218b776b67e34b196383b	2a406dcb2b5a21a7234d29dc59284c7180a54fdc	https://github.com/Munsik/engineering-notes/tree/2a406dcb2b5a21a7234d29dc59284c7180a54fdc/labs/editorial-103/verdict-and-rank
+390	sha256	c5929b924a5cfbc7bc2ad6938fcbc73c003d724f1653039bc5260d9cc7cd3ce9	33038 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector
+153	sha256	7e81b4107a423d7ca313f46be0fbea307c953fbe5b65da0311328100bf1bb227	19713 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex
+401	sha256	e1f829ebe4ed22d6370ba9078f5e96cf8450c3b8d20fc5f57c1a0255166de5c7	10897 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-search-retrieval
+1403	sha256	c39087ca40d272777bf66793b6250be493e5e736fa9302d0c7b18b8b078af783	8074 characters	https://www.elastic.co/docs/manage-data/data-store/aliases
+274	sha256	6cc0331b95243263232e277904013028c5cd9fedafe7ea3e0628fb620de2cbcd	22605 characters	https://www.elastic.co/docs/explore-analyze/elastic-inference/eis
+276	sha256	a835cbb28d37d421f6aa1f8742975c6f5ed4a01e57e25158e931ae1771fa6a41	7846 characters	https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-region-and-hosting
+275	sha256	743f9e904aeaa20e5b3f967a4400f9bfb65c105a3643f2310ee078c284cca2a8	1562 characters	https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits
+1610	github-blob	87ec5bda50403280eb966aa0aeb05167a0b6000e	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/retrieval.py
+1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
+920	github-blob	2f7b3ab5b1f1c84693395771b8c91b1e1b60ab5c	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json
+921	github-blob	7cb55dcf28a2efc8c0b456fdaf35eac788a3f064	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json
+910	github-blob	7b579fa69a7755757c653cfe1cd5e1585363e2bd	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json

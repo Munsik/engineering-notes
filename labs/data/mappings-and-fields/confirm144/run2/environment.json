@@ -1,0 +1,50 @@
+{
+  "image": "sha256:13b4a40bb095774f5fda635e45fd5677cc6a26565e42b24997b0c72b88e75984",
+  "cluster": {
+    "name": "012d4dad0d7f",
+    "cluster_name": "docker-cluster",
+    "cluster_uuid": "XHqtaTV5QWu39vA2d7QRJA",
+    "version": {
+      "number": "9.5.5",
+      "build_flavor": "default",
+      "build_type": "docker",
+      "build_hash": "48acba663b09e70b115dd879329141506c377890",
+      "build_date": "2026-09-30T22:12:03.984586187Z",
+      "build_snapshot": false,
+      "lucene_version": "10.5.1",
+      "minimum_wire_compatibility_version": "8.19.0",
+      "minimum_index_compatibility_version": "8.0.0"
+    },
+    "tagline": "You Know, for Search"
+  },
+  "license": {
+    "license": {
+      "status": "active",
+      "type": "basic"
+    }
+  },
+  "node": {
+    "nodes": {
+      "S_QGZlLHS9miO142iKbuFA": {
+        "settings": {
+          "xpack": {
+            "security": {
+              "enabled": "false"
+            },
+            "ml": {
+              "enabled": "false"
+            }
+          }
+        },
+        "os": {
+          "allocated_processors": 1
+        },
+        "jvm": {
+          "mem": {
+            "heap_max_in_bytes": 1073741824
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,115 @@
+[
+ {
+  "kibana.alert.url": "/app/ml/explorer/?_g=(ml%3A(jobIds%3A!(lab-loop-latency))%2Ctime%3A(from%3Anow-12h%2Cmode%3Arelative%2Cto%3Anow))&_a=(explorer%3A(mlExplorerFilter%3A()%2CmlExplorerSwimlane%3A()))",
+  "kibana.alert.reason": "No anomalies have been found in the consecutive bucket after the alert was triggered.",
+  "kibana.alert.job_id": "lab-loop-latency",
+  "kibana.alert.anomaly_score": [
+   99.2702786271948
+  ],
+  "kibana.alert.is_interim": false,
+  "kibana.alert.anomaly_timestamp": 1798312500000,
+  "kibana.alert.top_records": [
+   {
+    "job_id": "lab-loop-latency",
+    "record_score": 99.2702786271948,
+    "initial_record_score": 99.2702786271948,
+    "detector_index": 0,
+    "is_interim": false,
+    "timestamp": 1798312500000,
+    "partition_field_name": "host.name",
+    "partition_field_value": "h12",
+    "function": "high_mean",
+    "actual": [
+     179.43333333333334
+    ],
+    "typical": [
+     50.079697576358285
+    ]
+   }
+  ],
+  "kibana.alert.top_influencers": [
+   {
+    "job_id": "lab-loop-latency",
+    "influencer_field_name": "host.name",
+    "influencer_field_value": "h12",
+    "influencer_score": 99.26873432541963,
+    "initial_influencer_score": 99.26873432541963,
+    "is_interim": false,
+    "timestamp": 1798312500000
+   },
+   {
+    "job_id": "lab-loop-latency",
+    "influencer_field_name": "service.name",
+    "influencer_field_value": "svc-1",
+    "influencer_score": 92.85776739518914,
+    "initial_influencer_score": 92.85776739518914,
+    "is_interim": false,
+    "timestamp": 1798312500000
+   }
+  ],
+  "kibana.alert.rule.category": "Anomaly detection",
+  "kibana.alert.rule.consumer": "alerts",
+  "kibana.alert.rule.execution.uuid": "4bddf465-5c53-4901-bfce-29d7df4724a9",
+  "kibana.alert.rule.name": "notes-loop-top48",
+  "kibana.alert.rule.parameters": {
+   "jobSelection": {
+    "jobIds": [
+     "lab-loop-latency"
+    ],
+    "groupIds": []
+   },
+   "severity": 75,
+   "resultType": "record",
+   "includeInterim": false,
+   "lookbackInterval": "12h",
+   "topNBuckets": 48,
+   "kqlQueryString": null
+  },
+  "kibana.alert.rule.producer": "ml",
+  "kibana.alert.rule.revision": 0,
+  "kibana.alert.rule.rule_type_id": "xpack.ml.anomaly_detection_alert",
+  "kibana.alert.rule.tags": [
+   "notes-loop"
+  ],
+  "kibana.alert.rule.uuid": "notes-loop-top48",
+  "kibana.space_ids": [
+   "default"
+  ],
+  "@timestamp": "2026-12-27T02:43:38.381Z",
+  "event.action": "close",
+  "event.kind": "signal",
+  "kibana.alert.rule.execution.timestamp": "2026-12-27T02:43:38.381Z",
+  "kibana.alert.action_group": "recovered",
+  "kibana.alert.flapping": false,
+  "kibana.alert.flapping_history": [
+   true,
+   true,
+   false,
+   false,
+   false
+  ],
+  "kibana.alert.instance.id": "lab-loop-latency",
+  "kibana.alert.maintenance_window_ids": [],
+  "kibana.alert.maintenance_window_names": [],
+  "kibana.alert.consecutive_matches": 0,
+  "kibana.alert.pending_recovered_count": 0,
+  "kibana.alert.muted": false,
+  "kibana.alert.snoozed": false,
+  "kibana.alert.status": "recovered",
+  "kibana.alert.uuid": "928d3431-b60a-4a7f-a1c1-e637ebdb2fa7",
+  "kibana.alert.tracked": true,
+  "kibana.alert.workflow_status": "open",
+  "kibana.alert.duration.us": 60007000,
+  "kibana.alert.start": "2026-12-27T02:39:38.297Z",
+  "kibana.alert.time_range": {
+   "gte": "2026-12-27T02:39:38.297Z",
+   "lte": "2026-12-27T02:40:38.304Z"
+  },
+  "kibana.version": "9.6.0",
+  "tags": [
+   "notes-loop"
+  ],
+  "kibana.alert.previous_action_group": "recovered",
+  "kibana.alert.end": "2026-12-27T02:40:38.304Z"
+ }
+]

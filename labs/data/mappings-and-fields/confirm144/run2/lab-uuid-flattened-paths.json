@@ -1,0 +1,7 @@
+[
+  "@timestamp",
+  "message",
+  "message.keyword",
+  "monitoring",
+  "monitoring.dataset"
+]

@@ -1,0 +1,10 @@
+[
+  "PUT",
+  "/lab-fields-tiny",
+  200,
+  {
+    "acknowledged": true,
+    "shards_acknowledged": true,
+    "index": "lab-fields-tiny"
+  }
+]

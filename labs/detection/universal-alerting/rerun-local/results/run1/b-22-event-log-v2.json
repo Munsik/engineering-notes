@@ -1,0 +1,4840 @@
+[
+ {
+  "@timestamp": "2026-12-27T03:29:18.640Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-p1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-u0",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 6,
+     "alert_ids": [
+      "a8065ee5-5cb8-5d08-a07a-07aa813b361d",
+      "b1a78bbf-7666-5b23-bfb3-7d7422c63be4",
+      "bc6ed273-0b22-5b88-935f-c78e367ba90b",
+      "b9290d51-c305-5e42-a0e3-4171f3e17fcc",
+      "0187c142-8e64-596b-9375-fd000e576e09",
+      "e8bb72bc-56a3-5b3d-891e-a55a2c2cdc31"
+     ],
+     "rule_count": 3,
+     "action_group_count": 6,
+     "action_group_ids": [
+      "b2efb3834a4554e5c5452ed5a38cbc3974040da5",
+      "1359e71c866da6a6c69b49be08bb90eed1545981",
+      "0f975fcd3e808280a6fb739a25bbebdfdfe3af95",
+      "be6f051b2473095f1e7f1731394b68e6fa892961",
+      "20459c80c378997bd9f1a5df222490dd16a101c0",
+      "822767a72b600b7016bba5e84d1ced78c02c90c0"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "327e7134-4432-4ccc-affc-81720c3773ef",
+      "62413071-753f-4828-b430-b7330914c7fb",
+      "4595f7c5-9fac-48bd-86a8-3a4877f57c98",
+      "a18ef67e-9d3b-4ebb-a400-b989efc72316",
+      "a320f9ce-7790-4d18-8d94-002d7c3347cf",
+      "b7871ab8-caf6-4146-9cf7-c12020dfa5f0"
+     ],
+     "execution": {
+      "uuid": "88438530-1311-4c02-b86d-8370b5e2be52"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:29:21.683Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-kl",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 4,
+     "alert_ids": [
+      "dfd32f11-18af-5fe9-a188-9088e05f727b",
+      "d0d2f815-d8e8-5345-a2c9-c42987300739",
+      "6bdce35b-4a75-5566-a458-33589c1858da",
+      "493213c3-bbc9-56c7-a446-c49548dc4ee1"
+     ],
+     "rule_count": 2,
+     "action_group_count": 4,
+     "action_group_ids": [
+      "18f356299e02b7f726681168783c62d432674ff2",
+      "9e8e99b90409e1d3dc7ad26797a5815412972047",
+      "d0768845b8067e396fc20d06433db81249bc93f8",
+      "fcca65bdaf60e9e11e6cdc14f9ad80fc6b7357c5"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "c50b03cd-1736-46f7-9c8e-5ad86c855f6c",
+      "ffaf799f-7750-45c6-980c-ad203da84f60",
+      "719e6f5c-e847-4231-a312-c35c889d7e7f",
+      "9feebdbb-45ef-43e9-84c5-24828725d19d"
+     ],
+     "execution": {
+      "uuid": "7cc0e95e-7258-492c-86a0-5838af167415"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:29:27.637Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "b188000a-a8fc-5a05-aea4-e5adb228849a",
+      "1faabe52-e67c-5aba-8673-d5abc1f4f4e4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "dad959cd6634c44686e67d554e2163c2818d0ace",
+      "f306b11f5056cc8ba3fba66dfbc133730d96428d"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "9d15b030-7794-472b-8391-49b6d7457eb6",
+      "307ced2b-9df5-4949-ad67-18b856cdbad6"
+     ],
+     "execution": {
+      "uuid": "63d71531-450a-4bb6-94e6-7988663ce413"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:29:27.637Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-early",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4",
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "0c6ce4c9f8730603c3a5bbac1e950b5c4bd2b401",
+      "970f20d74d1ff005216b85f0f820fba0bcb436da"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "be3b7042-b064-40f6-8a30-f6cd5bdab511",
+      "aed3c321-76ef-4e75-abc4-8a0c5ca6360a"
+     ],
+     "execution": {
+      "uuid": "63d71531-450a-4bb6-94e6-7988663ce413"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:29:27.637Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "unmatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-nt",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "fdb30923-b38a-5990-805a-809306c321a2",
+      "b0d339df-6da5-5cf9-88ed-07e4b8176baf"
+     ],
+     "execution": {
+      "uuid": "63d71531-450a-4bb6-94e6-7988663ce413"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:29:27.637Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatch_failed",
+   "outcome": "failure"
+  },
+  "error": {
+   "message": "Workflow workflow-notes96-b-late not found, skipping dispatch for group 2fd7d84afae838b8bf92684f277cafb0215502c5"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-late",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "failure_reason": "workflow_not_found",
+     "action_group_count": 1,
+     "action_group_ids": [
+      "2fd7d84afae838b8bf92684f277cafb0215502c5"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-late"
+     ],
+     "alert_count": 1,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4"
+     ],
+     "rule_count": 1,
+     "execution": {
+      "uuid": "63d71531-450a-4bb6-94e6-7988663ce413"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:29:27.637Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatch_failed",
+   "outcome": "failure"
+  },
+  "error": {
+   "message": "Workflow workflow-notes96-b-late not found, skipping dispatch for group f3ff0a082cff79a4495f4d20919a78783af22daf"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-late",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "failure_reason": "workflow_not_found",
+     "action_group_count": 1,
+     "action_group_ids": [
+      "f3ff0a082cff79a4495f4d20919a78783af22daf"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-late"
+     ],
+     "alert_count": 1,
+     "alert_ids": [
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "execution": {
+      "uuid": "63d71531-450a-4bb6-94e6-7988663ce413"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:30:18.662Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-p1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "a8065ee5-5cb8-5d08-a07a-07aa813b361d",
+      "b1a78bbf-7666-5b23-bfb3-7d7422c63be4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "b2efb3834a4554e5c5452ed5a38cbc3974040da5",
+      "1359e71c866da6a6c69b49be08bb90eed1545981"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "60b80065-04d1-401a-bdae-5003a5889752",
+      "11d3ee7f-e096-4a12-b116-9b5d799e766d"
+     ],
+     "execution": {
+      "uuid": "aca0cfbc-c865-47de-b716-f17517ca23e0"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:30:18.662Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-u0",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 4,
+     "alert_ids": [
+      "e8bb72bc-56a3-5b3d-891e-a55a2c2cdc31",
+      "0187c142-8e64-596b-9375-fd000e576e09",
+      "bc6ed273-0b22-5b88-935f-c78e367ba90b",
+      "b9290d51-c305-5e42-a0e3-4171f3e17fcc"
+     ],
+     "rule_count": 2,
+     "action_group_count": 4,
+     "action_group_ids": [
+      "822767a72b600b7016bba5e84d1ced78c02c90c0",
+      "20459c80c378997bd9f1a5df222490dd16a101c0",
+      "0f975fcd3e808280a6fb739a25bbebdfdfe3af95",
+      "be6f051b2473095f1e7f1731394b68e6fa892961"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "aca0cfbc-c865-47de-b716-f17517ca23e0"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:30:21.682Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-kl",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 4,
+     "alert_ids": [
+      "6bdce35b-4a75-5566-a458-33589c1858da",
+      "493213c3-bbc9-56c7-a446-c49548dc4ee1",
+      "dfd32f11-18af-5fe9-a188-9088e05f727b",
+      "d0d2f815-d8e8-5345-a2c9-c42987300739"
+     ],
+     "rule_count": 2,
+     "action_group_count": 4,
+     "action_group_ids": [
+      "d0768845b8067e396fc20d06433db81249bc93f8",
+      "fcca65bdaf60e9e11e6cdc14f9ad80fc6b7357c5",
+      "18f356299e02b7f726681168783c62d432674ff2",
+      "9e8e99b90409e1d3dc7ad26797a5815412972047"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "e29d2201-9762-40e9-9af6-65ddbfd14cd4"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:30:27.668Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "b188000a-a8fc-5a05-aea4-e5adb228849a",
+      "1faabe52-e67c-5aba-8673-d5abc1f4f4e4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "dad959cd6634c44686e67d554e2163c2818d0ace",
+      "f306b11f5056cc8ba3fba66dfbc133730d96428d"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "ff7a4a03-bc80-4630-970b-cf3589bf3bf6"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:30:27.668Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-late",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4",
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "2fd7d84afae838b8bf92684f277cafb0215502c5",
+      "f3ff0a082cff79a4495f4d20919a78783af22daf"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-late"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "ff7a4a03-bc80-4630-970b-cf3589bf3bf6"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:30:27.668Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-early",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4",
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "0c6ce4c9f8730603c3a5bbac1e950b5c4bd2b401",
+      "970f20d74d1ff005216b85f0f820fba0bcb436da"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "ff7a4a03-bc80-4630-970b-cf3589bf3bf6"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:30:27.668Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "unmatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-nt",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "fdb30923-b38a-5990-805a-809306c321a2",
+      "b0d339df-6da5-5cf9-88ed-07e4b8176baf"
+     ],
+     "execution": {
+      "uuid": "ff7a4a03-bc80-4630-970b-cf3589bf3bf6"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:31:18.674Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-p1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-u0",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 6,
+     "alert_ids": [
+      "a8065ee5-5cb8-5d08-a07a-07aa813b361d",
+      "b1a78bbf-7666-5b23-bfb3-7d7422c63be4",
+      "e8bb72bc-56a3-5b3d-891e-a55a2c2cdc31",
+      "0187c142-8e64-596b-9375-fd000e576e09",
+      "bc6ed273-0b22-5b88-935f-c78e367ba90b",
+      "b9290d51-c305-5e42-a0e3-4171f3e17fcc"
+     ],
+     "rule_count": 3,
+     "action_group_count": 6,
+     "action_group_ids": [
+      "b2efb3834a4554e5c5452ed5a38cbc3974040da5",
+      "1359e71c866da6a6c69b49be08bb90eed1545981",
+      "822767a72b600b7016bba5e84d1ced78c02c90c0",
+      "20459c80c378997bd9f1a5df222490dd16a101c0",
+      "0f975fcd3e808280a6fb739a25bbebdfdfe3af95",
+      "be6f051b2473095f1e7f1731394b68e6fa892961"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "c195629b-6f3e-49e4-b365-938a1b8fb08b"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:31:21.699Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-kl",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 4,
+     "alert_ids": [
+      "493213c3-bbc9-56c7-a446-c49548dc4ee1",
+      "6bdce35b-4a75-5566-a458-33589c1858da",
+      "dfd32f11-18af-5fe9-a188-9088e05f727b",
+      "d0d2f815-d8e8-5345-a2c9-c42987300739"
+     ],
+     "rule_count": 2,
+     "action_group_count": 4,
+     "action_group_ids": [
+      "fcca65bdaf60e9e11e6cdc14f9ad80fc6b7357c5",
+      "d0768845b8067e396fc20d06433db81249bc93f8",
+      "18f356299e02b7f726681168783c62d432674ff2",
+      "9e8e99b90409e1d3dc7ad26797a5815412972047"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "9de42fc9-0e08-4316-8d9d-9cbc4d7bcc33"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:31:27.671Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "b188000a-a8fc-5a05-aea4-e5adb228849a",
+      "1faabe52-e67c-5aba-8673-d5abc1f4f4e4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "dad959cd6634c44686e67d554e2163c2818d0ace",
+      "f306b11f5056cc8ba3fba66dfbc133730d96428d"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "6c2ce3cd-5731-492e-a5ad-2c270556f8f1"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:31:27.671Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-late",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "01691bec-9882-590d-97ce-f9ae2b0467eb",
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "f3ff0a082cff79a4495f4d20919a78783af22daf",
+      "2fd7d84afae838b8bf92684f277cafb0215502c5"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-late"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "6c2ce3cd-5731-492e-a5ad-2c270556f8f1"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:31:27.671Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-early",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "01691bec-9882-590d-97ce-f9ae2b0467eb",
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "970f20d74d1ff005216b85f0f820fba0bcb436da",
+      "0c6ce4c9f8730603c3a5bbac1e950b5c4bd2b401"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "6c2ce3cd-5731-492e-a5ad-2c270556f8f1"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:31:27.671Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "unmatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-nt",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "b0d339df-6da5-5cf9-88ed-07e4b8176baf",
+      "fdb30923-b38a-5990-805a-809306c321a2"
+     ],
+     "execution": {
+      "uuid": "6c2ce3cd-5731-492e-a5ad-2c270556f8f1"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:32:18.703Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-p1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-u0",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 6,
+     "alert_ids": [
+      "a8065ee5-5cb8-5d08-a07a-07aa813b361d",
+      "b1a78bbf-7666-5b23-bfb3-7d7422c63be4",
+      "e8bb72bc-56a3-5b3d-891e-a55a2c2cdc31",
+      "0187c142-8e64-596b-9375-fd000e576e09",
+      "bc6ed273-0b22-5b88-935f-c78e367ba90b",
+      "b9290d51-c305-5e42-a0e3-4171f3e17fcc"
+     ],
+     "rule_count": 3,
+     "action_group_count": 6,
+     "action_group_ids": [
+      "b2efb3834a4554e5c5452ed5a38cbc3974040da5",
+      "1359e71c866da6a6c69b49be08bb90eed1545981",
+      "822767a72b600b7016bba5e84d1ced78c02c90c0",
+      "20459c80c378997bd9f1a5df222490dd16a101c0",
+      "0f975fcd3e808280a6fb739a25bbebdfdfe3af95",
+      "be6f051b2473095f1e7f1731394b68e6fa892961"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "00dc6588-6b19-47c0-85c2-c97222c9ee26"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:32:21.691Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-kl",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 4,
+     "alert_ids": [
+      "493213c3-bbc9-56c7-a446-c49548dc4ee1",
+      "6bdce35b-4a75-5566-a458-33589c1858da",
+      "dfd32f11-18af-5fe9-a188-9088e05f727b",
+      "d0d2f815-d8e8-5345-a2c9-c42987300739"
+     ],
+     "rule_count": 2,
+     "action_group_count": 4,
+     "action_group_ids": [
+      "fcca65bdaf60e9e11e6cdc14f9ad80fc6b7357c5",
+      "d0768845b8067e396fc20d06433db81249bc93f8",
+      "18f356299e02b7f726681168783c62d432674ff2",
+      "9e8e99b90409e1d3dc7ad26797a5815412972047"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "49abd0d8-be2b-42e0-b3e3-2d3217e7b8be"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:32:27.696Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "b188000a-a8fc-5a05-aea4-e5adb228849a",
+      "1faabe52-e67c-5aba-8673-d5abc1f4f4e4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "dad959cd6634c44686e67d554e2163c2818d0ace",
+      "f306b11f5056cc8ba3fba66dfbc133730d96428d"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "a244a7f2-dd10-4190-b4a9-ba942c95639d"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:32:27.696Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-late",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4",
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "2fd7d84afae838b8bf92684f277cafb0215502c5",
+      "f3ff0a082cff79a4495f4d20919a78783af22daf"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-late"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "a244a7f2-dd10-4190-b4a9-ba942c95639d"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:32:27.696Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-early",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4",
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "0c6ce4c9f8730603c3a5bbac1e950b5c4bd2b401",
+      "970f20d74d1ff005216b85f0f820fba0bcb436da"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "a244a7f2-dd10-4190-b4a9-ba942c95639d"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:32:27.696Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "unmatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-nt",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "b0d339df-6da5-5cf9-88ed-07e4b8176baf",
+      "fdb30923-b38a-5990-805a-809306c321a2"
+     ],
+     "execution": {
+      "uuid": "a244a7f2-dd10-4190-b4a9-ba942c95639d"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:33:18.718Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-p1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-u0",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 6,
+     "alert_ids": [
+      "a8065ee5-5cb8-5d08-a07a-07aa813b361d",
+      "b1a78bbf-7666-5b23-bfb3-7d7422c63be4",
+      "e8bb72bc-56a3-5b3d-891e-a55a2c2cdc31",
+      "0187c142-8e64-596b-9375-fd000e576e09",
+      "bc6ed273-0b22-5b88-935f-c78e367ba90b",
+      "b9290d51-c305-5e42-a0e3-4171f3e17fcc"
+     ],
+     "rule_count": 3,
+     "action_group_count": 6,
+     "action_group_ids": [
+      "b2efb3834a4554e5c5452ed5a38cbc3974040da5",
+      "1359e71c866da6a6c69b49be08bb90eed1545981",
+      "822767a72b600b7016bba5e84d1ced78c02c90c0",
+      "20459c80c378997bd9f1a5df222490dd16a101c0",
+      "0f975fcd3e808280a6fb739a25bbebdfdfe3af95",
+      "be6f051b2473095f1e7f1731394b68e6fa892961"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "733c1d47-82fa-470d-80e7-7eca02900179"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:33:21.724Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-kl",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 4,
+     "alert_ids": [
+      "dfd32f11-18af-5fe9-a188-9088e05f727b",
+      "d0d2f815-d8e8-5345-a2c9-c42987300739",
+      "493213c3-bbc9-56c7-a446-c49548dc4ee1",
+      "6bdce35b-4a75-5566-a458-33589c1858da"
+     ],
+     "rule_count": 2,
+     "action_group_count": 4,
+     "action_group_ids": [
+      "18f356299e02b7f726681168783c62d432674ff2",
+      "9e8e99b90409e1d3dc7ad26797a5815412972047",
+      "fcca65bdaf60e9e11e6cdc14f9ad80fc6b7357c5",
+      "d0768845b8067e396fc20d06433db81249bc93f8"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "9687fb73-bce8-4be0-b21d-0aece5cf3c21"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:33:27.702Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "b188000a-a8fc-5a05-aea4-e5adb228849a",
+      "1faabe52-e67c-5aba-8673-d5abc1f4f4e4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "dad959cd6634c44686e67d554e2163c2818d0ace",
+      "f306b11f5056cc8ba3fba66dfbc133730d96428d"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "8aaf9c9b-42c7-4831-b1d8-40c66fe5ffb1"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:33:27.702Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-late",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4",
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "2fd7d84afae838b8bf92684f277cafb0215502c5",
+      "f3ff0a082cff79a4495f4d20919a78783af22daf"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-late"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "8aaf9c9b-42c7-4831-b1d8-40c66fe5ffb1"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:33:27.702Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-early",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4",
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "0c6ce4c9f8730603c3a5bbac1e950b5c4bd2b401",
+      "970f20d74d1ff005216b85f0f820fba0bcb436da"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "8aaf9c9b-42c7-4831-b1d8-40c66fe5ffb1"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:33:27.702Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "unmatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-nt",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "fdb30923-b38a-5990-805a-809306c321a2",
+      "b0d339df-6da5-5cf9-88ed-07e4b8176baf"
+     ],
+     "execution": {
+      "uuid": "8aaf9c9b-42c7-4831-b1d8-40c66fe5ffb1"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:34:18.736Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-p1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-u0",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 6,
+     "alert_ids": [
+      "a8065ee5-5cb8-5d08-a07a-07aa813b361d",
+      "b1a78bbf-7666-5b23-bfb3-7d7422c63be4",
+      "e8bb72bc-56a3-5b3d-891e-a55a2c2cdc31",
+      "0187c142-8e64-596b-9375-fd000e576e09",
+      "b9290d51-c305-5e42-a0e3-4171f3e17fcc",
+      "bc6ed273-0b22-5b88-935f-c78e367ba90b"
+     ],
+     "rule_count": 3,
+     "action_group_count": 6,
+     "action_group_ids": [
+      "b2efb3834a4554e5c5452ed5a38cbc3974040da5",
+      "1359e71c866da6a6c69b49be08bb90eed1545981",
+      "822767a72b600b7016bba5e84d1ced78c02c90c0",
+      "20459c80c378997bd9f1a5df222490dd16a101c0",
+      "be6f051b2473095f1e7f1731394b68e6fa892961",
+      "0f975fcd3e808280a6fb739a25bbebdfdfe3af95"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "f1bf35e6-1bb7-4c2b-84f3-41358583173d"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:34:21.743Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-kl",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 4,
+     "alert_ids": [
+      "493213c3-bbc9-56c7-a446-c49548dc4ee1",
+      "6bdce35b-4a75-5566-a458-33589c1858da",
+      "dfd32f11-18af-5fe9-a188-9088e05f727b",
+      "d0d2f815-d8e8-5345-a2c9-c42987300739"
+     ],
+     "rule_count": 2,
+     "action_group_count": 4,
+     "action_group_ids": [
+      "fcca65bdaf60e9e11e6cdc14f9ad80fc6b7357c5",
+      "d0768845b8067e396fc20d06433db81249bc93f8",
+      "18f356299e02b7f726681168783c62d432674ff2",
+      "9e8e99b90409e1d3dc7ad26797a5815412972047"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "c04594b0-ce9b-4bfc-8a7a-cc859779aeb7"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:34:27.714Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "b188000a-a8fc-5a05-aea4-e5adb228849a",
+      "1faabe52-e67c-5aba-8673-d5abc1f4f4e4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "dad959cd6634c44686e67d554e2163c2818d0ace",
+      "f306b11f5056cc8ba3fba66dfbc133730d96428d"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "2bc57470-ca1c-49ea-b679-69876d313b15"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:34:27.714Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-late",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4",
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "2fd7d84afae838b8bf92684f277cafb0215502c5",
+      "f3ff0a082cff79a4495f4d20919a78783af22daf"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-late"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "2bc57470-ca1c-49ea-b679-69876d313b15"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:34:27.714Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-early",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4",
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "0c6ce4c9f8730603c3a5bbac1e950b5c4bd2b401",
+      "970f20d74d1ff005216b85f0f820fba0bcb436da"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "2bc57470-ca1c-49ea-b679-69876d313b15"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:34:27.714Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "unmatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-nt",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "fdb30923-b38a-5990-805a-809306c321a2",
+      "b0d339df-6da5-5cf9-88ed-07e4b8176baf"
+     ],
+     "execution": {
+      "uuid": "2bc57470-ca1c-49ea-b679-69876d313b15"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:35:18.749Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-p1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-u0",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 6,
+     "alert_ids": [
+      "b1a78bbf-7666-5b23-bfb3-7d7422c63be4",
+      "a8065ee5-5cb8-5d08-a07a-07aa813b361d",
+      "e8bb72bc-56a3-5b3d-891e-a55a2c2cdc31",
+      "b9290d51-c305-5e42-a0e3-4171f3e17fcc",
+      "bc6ed273-0b22-5b88-935f-c78e367ba90b",
+      "0187c142-8e64-596b-9375-fd000e576e09"
+     ],
+     "rule_count": 3,
+     "action_group_count": 6,
+     "action_group_ids": [
+      "1359e71c866da6a6c69b49be08bb90eed1545981",
+      "b2efb3834a4554e5c5452ed5a38cbc3974040da5",
+      "822767a72b600b7016bba5e84d1ced78c02c90c0",
+      "be6f051b2473095f1e7f1731394b68e6fa892961",
+      "0f975fcd3e808280a6fb739a25bbebdfdfe3af95",
+      "20459c80c378997bd9f1a5df222490dd16a101c0"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "deb4ca0e-caed-489a-a438-e171035a98ce"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:35:21.752Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-kl",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 4,
+     "alert_ids": [
+      "493213c3-bbc9-56c7-a446-c49548dc4ee1",
+      "6bdce35b-4a75-5566-a458-33589c1858da",
+      "dfd32f11-18af-5fe9-a188-9088e05f727b",
+      "d0d2f815-d8e8-5345-a2c9-c42987300739"
+     ],
+     "rule_count": 2,
+     "action_group_count": 4,
+     "action_group_ids": [
+      "fcca65bdaf60e9e11e6cdc14f9ad80fc6b7357c5",
+      "d0768845b8067e396fc20d06433db81249bc93f8",
+      "18f356299e02b7f726681168783c62d432674ff2",
+      "9e8e99b90409e1d3dc7ad26797a5815412972047"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "9c95a14b-f95b-4713-96c3-7ad6b5962bc4"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:35:27.741Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "b188000a-a8fc-5a05-aea4-e5adb228849a",
+      "1faabe52-e67c-5aba-8673-d5abc1f4f4e4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "dad959cd6634c44686e67d554e2163c2818d0ace",
+      "f306b11f5056cc8ba3fba66dfbc133730d96428d"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "4b9d734e-c797-4fee-8b65-4839333b0faf"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:35:27.741Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-late",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4",
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "2fd7d84afae838b8bf92684f277cafb0215502c5",
+      "f3ff0a082cff79a4495f4d20919a78783af22daf"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-late"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "4b9d734e-c797-4fee-8b65-4839333b0faf"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:35:27.741Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-early",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4",
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "0c6ce4c9f8730603c3a5bbac1e950b5c4bd2b401",
+      "970f20d74d1ff005216b85f0f820fba0bcb436da"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "4b9d734e-c797-4fee-8b65-4839333b0faf"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:35:27.741Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "unmatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-nt",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "fdb30923-b38a-5990-805a-809306c321a2",
+      "b0d339df-6da5-5cf9-88ed-07e4b8176baf"
+     ],
+     "execution": {
+      "uuid": "4b9d734e-c797-4fee-8b65-4839333b0faf"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:36:18.762Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-p1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-u0",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 6,
+     "alert_ids": [
+      "a8065ee5-5cb8-5d08-a07a-07aa813b361d",
+      "b1a78bbf-7666-5b23-bfb3-7d7422c63be4",
+      "b9290d51-c305-5e42-a0e3-4171f3e17fcc",
+      "bc6ed273-0b22-5b88-935f-c78e367ba90b",
+      "0187c142-8e64-596b-9375-fd000e576e09",
+      "e8bb72bc-56a3-5b3d-891e-a55a2c2cdc31"
+     ],
+     "rule_count": 3,
+     "action_group_count": 6,
+     "action_group_ids": [
+      "b2efb3834a4554e5c5452ed5a38cbc3974040da5",
+      "1359e71c866da6a6c69b49be08bb90eed1545981",
+      "be6f051b2473095f1e7f1731394b68e6fa892961",
+      "0f975fcd3e808280a6fb739a25bbebdfdfe3af95",
+      "20459c80c378997bd9f1a5df222490dd16a101c0",
+      "822767a72b600b7016bba5e84d1ced78c02c90c0"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "81f60198-8a05-4120-983a-7c7128ac9d12"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:36:21.762Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-kl",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 4,
+     "alert_ids": [
+      "dfd32f11-18af-5fe9-a188-9088e05f727b",
+      "d0d2f815-d8e8-5345-a2c9-c42987300739",
+      "493213c3-bbc9-56c7-a446-c49548dc4ee1",
+      "6bdce35b-4a75-5566-a458-33589c1858da"
+     ],
+     "rule_count": 2,
+     "action_group_count": 4,
+     "action_group_ids": [
+      "18f356299e02b7f726681168783c62d432674ff2",
+      "9e8e99b90409e1d3dc7ad26797a5815412972047",
+      "fcca65bdaf60e9e11e6cdc14f9ad80fc6b7357c5",
+      "d0768845b8067e396fc20d06433db81249bc93f8"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "599b51a8-ccb1-4e85-9e5a-1f565c3ea5e1"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:36:27.743Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "b188000a-a8fc-5a05-aea4-e5adb228849a",
+      "1faabe52-e67c-5aba-8673-d5abc1f4f4e4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "dad959cd6634c44686e67d554e2163c2818d0ace",
+      "f306b11f5056cc8ba3fba66dfbc133730d96428d"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "3aee1369-4bc6-48b2-a912-81527538af06"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:36:27.743Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-late",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "01691bec-9882-590d-97ce-f9ae2b0467eb",
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "f3ff0a082cff79a4495f4d20919a78783af22daf",
+      "2fd7d84afae838b8bf92684f277cafb0215502c5"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-late"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "3aee1369-4bc6-48b2-a912-81527538af06"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:36:27.743Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-early",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "01691bec-9882-590d-97ce-f9ae2b0467eb",
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "970f20d74d1ff005216b85f0f820fba0bcb436da",
+      "0c6ce4c9f8730603c3a5bbac1e950b5c4bd2b401"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "3aee1369-4bc6-48b2-a912-81527538af06"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:36:27.743Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "unmatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-nt",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "b0d339df-6da5-5cf9-88ed-07e4b8176baf",
+      "fdb30923-b38a-5990-805a-809306c321a2"
+     ],
+     "execution": {
+      "uuid": "3aee1369-4bc6-48b2-a912-81527538af06"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:37:18.753Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-p1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-u0",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 6,
+     "alert_ids": [
+      "a8065ee5-5cb8-5d08-a07a-07aa813b361d",
+      "b1a78bbf-7666-5b23-bfb3-7d7422c63be4",
+      "e8bb72bc-56a3-5b3d-891e-a55a2c2cdc31",
+      "0187c142-8e64-596b-9375-fd000e576e09",
+      "bc6ed273-0b22-5b88-935f-c78e367ba90b",
+      "b9290d51-c305-5e42-a0e3-4171f3e17fcc"
+     ],
+     "rule_count": 3,
+     "action_group_count": 6,
+     "action_group_ids": [
+      "b2efb3834a4554e5c5452ed5a38cbc3974040da5",
+      "1359e71c866da6a6c69b49be08bb90eed1545981",
+      "822767a72b600b7016bba5e84d1ced78c02c90c0",
+      "20459c80c378997bd9f1a5df222490dd16a101c0",
+      "0f975fcd3e808280a6fb739a25bbebdfdfe3af95",
+      "be6f051b2473095f1e7f1731394b68e6fa892961"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "b78a9b15-d99b-4128-9249-986fbfdfaaa9"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:37:21.768Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-kl",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 4,
+     "alert_ids": [
+      "6bdce35b-4a75-5566-a458-33589c1858da",
+      "493213c3-bbc9-56c7-a446-c49548dc4ee1",
+      "dfd32f11-18af-5fe9-a188-9088e05f727b",
+      "d0d2f815-d8e8-5345-a2c9-c42987300739"
+     ],
+     "rule_count": 2,
+     "action_group_count": 4,
+     "action_group_ids": [
+      "d0768845b8067e396fc20d06433db81249bc93f8",
+      "fcca65bdaf60e9e11e6cdc14f9ad80fc6b7357c5",
+      "18f356299e02b7f726681168783c62d432674ff2",
+      "9e8e99b90409e1d3dc7ad26797a5815412972047"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "458850f6-8468-420f-8d38-455b688d22af"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:37:27.766Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "b188000a-a8fc-5a05-aea4-e5adb228849a",
+      "1faabe52-e67c-5aba-8673-d5abc1f4f4e4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "dad959cd6634c44686e67d554e2163c2818d0ace",
+      "f306b11f5056cc8ba3fba66dfbc133730d96428d"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "faca289d-af95-4dbf-9bb1-422c20395a34"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:37:27.766Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-late",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4",
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "2fd7d84afae838b8bf92684f277cafb0215502c5",
+      "f3ff0a082cff79a4495f4d20919a78783af22daf"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-late"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "faca289d-af95-4dbf-9bb1-422c20395a34"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:37:27.766Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-early",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4",
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "action_group_count": 2,
+     "action_group_ids": [
+      "0c6ce4c9f8730603c3a5bbac1e950b5c4bd2b401",
+      "970f20d74d1ff005216b85f0f820fba0bcb436da"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "faca289d-af95-4dbf-9bb1-422c20395a34"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:37:27.766Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "unmatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-nt",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "fdb30923-b38a-5990-805a-809306c321a2",
+      "b0d339df-6da5-5cf9-88ed-07e4b8176baf"
+     ],
+     "execution": {
+      "uuid": "faca289d-af95-4dbf-9bb1-422c20395a34"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:38:18.787Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-p1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-u0",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 3,
+     "alert_ids": [
+      "b1a78bbf-7666-5b23-bfb3-7d7422c63be4",
+      "0187c142-8e64-596b-9375-fd000e576e09",
+      "bc6ed273-0b22-5b88-935f-c78e367ba90b"
+     ],
+     "rule_count": 3,
+     "action_group_count": 3,
+     "action_group_ids": [
+      "1359e71c866da6a6c69b49be08bb90eed1545981",
+      "20459c80c378997bd9f1a5df222490dd16a101c0",
+      "0f975fcd3e808280a6fb739a25bbebdfdfe3af95"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "8bccd03f-429d-4207-92f5-862e6dfab488",
+      "9a07c5ba-a5ac-4092-8b8e-a1db8f7aeb50",
+      "d4145210-ef29-4c33-8aff-4ed329974a1e"
+     ],
+     "execution": {
+      "uuid": "326096a2-c631-4551-a74e-81a6bb53fca7"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:38:18.787Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-p1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-u0",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 3,
+     "alert_ids": [
+      "a8065ee5-5cb8-5d08-a07a-07aa813b361d",
+      "e8bb72bc-56a3-5b3d-891e-a55a2c2cdc31",
+      "b9290d51-c305-5e42-a0e3-4171f3e17fcc"
+     ],
+     "rule_count": 3,
+     "action_group_count": 3,
+     "action_group_ids": [
+      "b2efb3834a4554e5c5452ed5a38cbc3974040da5",
+      "822767a72b600b7016bba5e84d1ced78c02c90c0",
+      "be6f051b2473095f1e7f1731394b68e6fa892961"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "326096a2-c631-4551-a74e-81a6bb53fca7"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:38:21.798Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "493213c3-bbc9-56c7-a446-c49548dc4ee1"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "fcca65bdaf60e9e11e6cdc14f9ad80fc6b7357c5"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "1f505d54-18c4-42ed-a901-121b569dca7b"
+     ],
+     "execution": {
+      "uuid": "53d7b78d-6b60-4635-b868-79f52c5bf4e7"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:38:21.798Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-kl",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 3,
+     "alert_ids": [
+      "d0d2f815-d8e8-5345-a2c9-c42987300739",
+      "6bdce35b-4a75-5566-a458-33589c1858da",
+      "dfd32f11-18af-5fe9-a188-9088e05f727b"
+     ],
+     "rule_count": 2,
+     "action_group_count": 3,
+     "action_group_ids": [
+      "9e8e99b90409e1d3dc7ad26797a5815412972047",
+      "d0768845b8067e396fc20d06433db81249bc93f8",
+      "18f356299e02b7f726681168783c62d432674ff2"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "53d7b78d-6b60-4635-b868-79f52c5bf4e7"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:38:27.784Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "1faabe52-e67c-5aba-8673-d5abc1f4f4e4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "f306b11f5056cc8ba3fba66dfbc133730d96428d"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "2f64c04c-799b-4e36-9d3b-dc28e33442d8"
+     ],
+     "execution": {
+      "uuid": "654c7907-4ce8-4cea-88c8-050ef9f63f19"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:38:27.784Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-late",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "f3ff0a082cff79a4495f4d20919a78783af22daf"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-late"
+     ],
+     "workflow_execution_ids": [
+      "c2991f6a-70ae-4473-be46-be619075a1e1"
+     ],
+     "execution": {
+      "uuid": "654c7907-4ce8-4cea-88c8-050ef9f63f19"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:38:27.784Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-early",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "01691bec-9882-590d-97ce-f9ae2b0467eb"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "970f20d74d1ff005216b85f0f820fba0bcb436da"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "baa73a69-1a2e-4999-86ac-370625d6fa9a"
+     ],
+     "execution": {
+      "uuid": "654c7907-4ce8-4cea-88c8-050ef9f63f19"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:38:27.784Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "b188000a-a8fc-5a05-aea4-e5adb228849a"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "dad959cd6634c44686e67d554e2163c2818d0ace"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "654c7907-4ce8-4cea-88c8-050ef9f63f19"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:38:27.784Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-late",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "2fd7d84afae838b8bf92684f277cafb0215502c5"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-late"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "654c7907-4ce8-4cea-88c8-050ef9f63f19"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:38:27.784Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-early",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "0c6ce4c9f8730603c3a5bbac1e950b5c4bd2b401"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "654c7907-4ce8-4cea-88c8-050ef9f63f19"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:38:27.784Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "unmatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-nt",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 2,
+     "alert_ids": [
+      "b0d339df-6da5-5cf9-88ed-07e4b8176baf",
+      "fdb30923-b38a-5990-805a-809306c321a2"
+     ],
+     "execution": {
+      "uuid": "654c7907-4ce8-4cea-88c8-050ef9f63f19"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:39:15.808Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-p1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "a8065ee5-5cb8-5d08-a07a-07aa813b361d"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "b2efb3834a4554e5c5452ed5a38cbc3974040da5"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "ca6867a1-d9b0-462b-aee2-cdab7f5abcf1"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:39:21.790Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "0187c142-8e64-596b-9375-fd000e576e09"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "20459c80c378997bd9f1a5df222490dd16a101c0"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "e52a55f4-2f9f-44d2-8f3a-33358cb5fa24"
+     ],
+     "execution": {
+      "uuid": "5d0fe086-e4f3-4464-afad-ed6320637e8e"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:39:21.790Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-u0",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-kl",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 4,
+     "alert_ids": [
+      "b9290d51-c305-5e42-a0e3-4171f3e17fcc",
+      "e8bb72bc-56a3-5b3d-891e-a55a2c2cdc31",
+      "6bdce35b-4a75-5566-a458-33589c1858da",
+      "d0d2f815-d8e8-5345-a2c9-c42987300739"
+     ],
+     "rule_count": 4,
+     "action_group_count": 4,
+     "action_group_ids": [
+      "be6f051b2473095f1e7f1731394b68e6fa892961",
+      "822767a72b600b7016bba5e84d1ced78c02c90c0",
+      "d0768845b8067e396fc20d06433db81249bc93f8",
+      "9e8e99b90409e1d3dc7ad26797a5815412972047"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "5d0fe086-e4f3-4464-afad-ed6320637e8e"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:39:27.788Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "b188000a-a8fc-5a05-aea4-e5adb228849a"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "dad959cd6634c44686e67d554e2163c2818d0ace"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "05b72b24-ccaf-485b-bbb3-9725bd427512"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:39:27.788Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-late",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "2fd7d84afae838b8bf92684f277cafb0215502c5"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-late"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "05b72b24-ccaf-485b-bbb3-9725bd427512"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:39:27.788Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-early",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "0c6ce4c9f8730603c3a5bbac1e950b5c4bd2b401"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "05b72b24-ccaf-485b-bbb3-9725bd427512"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:39:27.788Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "unmatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-nt",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "b0d339df-6da5-5cf9-88ed-07e4b8176baf"
+     ],
+     "execution": {
+      "uuid": "05b72b24-ccaf-485b-bbb3-9725bd427512"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:40:15.799Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-p1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "a8065ee5-5cb8-5d08-a07a-07aa813b361d"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "b2efb3834a4554e5c5452ed5a38cbc3974040da5"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "17e68c5f-d0e8-491c-a758-9786a58c691c"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:40:21.814Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-u0",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-kl",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 4,
+     "alert_ids": [
+      "e8bb72bc-56a3-5b3d-891e-a55a2c2cdc31",
+      "b9290d51-c305-5e42-a0e3-4171f3e17fcc",
+      "6bdce35b-4a75-5566-a458-33589c1858da",
+      "d0d2f815-d8e8-5345-a2c9-c42987300739"
+     ],
+     "rule_count": 4,
+     "action_group_count": 4,
+     "action_group_ids": [
+      "822767a72b600b7016bba5e84d1ced78c02c90c0",
+      "be6f051b2473095f1e7f1731394b68e6fa892961",
+      "d0768845b8067e396fc20d06433db81249bc93f8",
+      "9e8e99b90409e1d3dc7ad26797a5815412972047"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "de89954c-c241-4211-9a9f-058a6b17fbd7"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:40:27.792Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "b188000a-a8fc-5a05-aea4-e5adb228849a"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "dad959cd6634c44686e67d554e2163c2818d0ace"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "0fd924d7-1d18-4471-b262-45fa56dec6a3"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:40:27.792Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-late",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "2fd7d84afae838b8bf92684f277cafb0215502c5"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-late"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "0fd924d7-1d18-4471-b262-45fa56dec6a3"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:40:27.792Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "throttled",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-early",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "0c6ce4c9f8730603c3a5bbac1e950b5c4bd2b401"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [],
+     "execution": {
+      "uuid": "0fd924d7-1d18-4471-b262-45fa56dec6a3"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:40:27.792Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "unmatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-nt",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "b0d339df-6da5-5cf9-88ed-07e4b8176baf"
+     ],
+     "execution": {
+      "uuid": "0fd924d7-1d18-4471-b262-45fa56dec6a3"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:41:15.822Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-p1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "a8065ee5-5cb8-5d08-a07a-07aa813b361d"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "b2efb3834a4554e5c5452ed5a38cbc3974040da5"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "bba3cb38-94e5-4dd1-9de0-13f7e9f66194"
+     ],
+     "execution": {
+      "uuid": "fdf9aeee-2434-4894-9de0-ddb6c2c1ab32"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:41:21.821Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-u0",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-kl",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 4,
+     "alert_ids": [
+      "e8bb72bc-56a3-5b3d-891e-a55a2c2cdc31",
+      "b9290d51-c305-5e42-a0e3-4171f3e17fcc",
+      "d0d2f815-d8e8-5345-a2c9-c42987300739",
+      "6bdce35b-4a75-5566-a458-33589c1858da"
+     ],
+     "rule_count": 4,
+     "action_group_count": 4,
+     "action_group_ids": [
+      "822767a72b600b7016bba5e84d1ced78c02c90c0",
+      "be6f051b2473095f1e7f1731394b68e6fa892961",
+      "9e8e99b90409e1d3dc7ad26797a5815412972047",
+      "d0768845b8067e396fc20d06433db81249bc93f8"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "11ad09af-4857-456f-8c1e-be931705a585",
+      "9e2c5161-9b6f-490a-bc0b-2f35cb8b58ea",
+      "98e3fc2c-36fc-4625-9810-6e7e01dc8adc",
+      "97428f6a-bd85-43ed-ad7d-843bd3c17a34"
+     ],
+     "execution": {
+      "uuid": "be27b745-989c-405c-b0f5-142cb01ca21f"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:41:27.805Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "b188000a-a8fc-5a05-aea4-e5adb228849a"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "dad959cd6634c44686e67d554e2163c2818d0ace"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "1da63e13-5bf6-422a-a0bc-7be895641f8b"
+     ],
+     "execution": {
+      "uuid": "522bac9e-0103-4b54-9d24-74e12bd594c7"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:41:27.805Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-late",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "2fd7d84afae838b8bf92684f277cafb0215502c5"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-late"
+     ],
+     "workflow_execution_ids": [
+      "c2517d17-a42d-4ff1-8474-d23ddaaf8872"
+     ],
+     "execution": {
+      "uuid": "522bac9e-0103-4b54-9d24-74e12bd594c7"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:41:27.805Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-early",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-wf",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "e95d276d-6c69-5db0-ad87-a6b85c7da0b4"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "0c6ce4c9f8730603c3a5bbac1e950b5c4bd2b401"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "61154be0-a16b-4f25-9975-871fa939a050"
+     ],
+     "execution": {
+      "uuid": "522bac9e-0103-4b54-9d24-74e12bd594c7"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:41:27.805Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "unmatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-nt",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "b0d339df-6da5-5cf9-88ed-07e4b8176baf"
+     ],
+     "execution": {
+      "uuid": "522bac9e-0103-4b54-9d24-74e12bd594c7"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:42:18.813Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "e8bb72bc-56a3-5b3d-891e-a55a2c2cdc31"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "822767a72b600b7016bba5e84d1ced78c02c90c0"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "c0b500a7-1fcd-48a4-b4f2-7d16fb29e382"
+     ],
+     "execution": {
+      "uuid": "0ebe7e6d-fce5-4455-ba82-ef84b4420bde"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ },
+ {
+  "@timestamp": "2026-12-27T03:42:24.829Z",
+  "event": {
+   "provider": "alerting_v2",
+   "action": "dispatched",
+   "outcome": "success"
+  },
+  "kibana": {
+   "saved_objects": [
+    {
+     "type": "alerting_action_policy",
+     "id": "notes-96-b-pb",
+     "rel": "primary"
+    },
+    {
+     "type": "alerting_rule",
+     "type_id": "alert",
+     "id": "notes-96-b-rs-r1",
+     "rel": "primary"
+    }
+   ],
+   "space_ids": [
+    "default"
+   ],
+   "alerting_v2": {
+    "dispatcher": {
+     "alert_count": 1,
+     "alert_ids": [
+      "b188000a-a8fc-5a05-aea4-e5adb228849a"
+     ],
+     "rule_count": 1,
+     "action_group_count": 1,
+     "action_group_ids": [
+      "dad959cd6634c44686e67d554e2163c2818d0ace"
+     ],
+     "workflow_ids": [
+      "workflow-notes96-b-early"
+     ],
+     "workflow_execution_ids": [
+      "809dd344-a24b-4534-84c9-91ce3c5ebbb8"
+     ],
+     "execution": {
+      "uuid": "0f3f8296-2c2b-43e0-8015-9c1b88314849"
+     }
+    }
+   },
+   "server_uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": "9.6.0"
+  },
+  "ecs": {
+   "version": "1.8.0"
+  }
+ }
+]

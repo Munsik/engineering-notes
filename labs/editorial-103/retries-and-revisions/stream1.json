@@ -1,0 +1,326 @@
+{
+  "input": {
+    "@timestamp": "2026-10-01T00:00:00Z",
+    "order": "A"
+  },
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "579751d5a39e",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "qR6P0bZoR1q3ChQspvoAVw",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "PUT",
+      "_index_template/audit-orders",
+      {
+        "index_patterns": [
+          "audit-orders-*"
+        ],
+        "data_stream": {},
+        "template": {
+          "settings": {
+            "number_of_replicas": 0
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true
+      }
+    ],
+    [
+      "PUT",
+      "_data_stream/audit-orders-test",
+      null,
+      null,
+      200,
+      {
+        "acknowledged": true
+      }
+    ],
+    [
+      "PUT",
+      "source/_doc/A?refresh=true",
+      {
+        "@timestamp": "2026-10-01T00:00:00Z",
+        "order": "A"
+      },
+      null,
+      201,
+      {
+        "_index": "source",
+        "_id": "A",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 2,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_reindex?refresh=true",
+      {
+        "source": {
+          "index": "source"
+        },
+        "conflicts": "proceed",
+        "dest": {
+          "index": "audit-orders-test",
+          "op_type": "create"
+        }
+      },
+      "initial",
+      200,
+      {
+        "took": 80,
+        "timed_out": false,
+        "total": 1,
+        "updated": 0,
+        "created": 1,
+        "deleted": 0,
+        "batches": 1,
+        "version_conflicts": 0,
+        "noops": 0,
+        "retries": {
+          "bulk": 0,
+          "search": 0
+        },
+        "throttled_millis": 0,
+        "requests_per_second": -1.0,
+        "throttled_until_millis": 0,
+        "failures": []
+      }
+    ],
+    [
+      "GET",
+      "audit-orders-test/_search",
+      null,
+      "initial",
+      200,
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": ".ds-audit-orders-test-2026.12.22-000001",
+              "_id": "A",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-10-01T00:00:00Z",
+                "order": "A"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "_reindex?refresh=true",
+      {
+        "source": {
+          "index": "source"
+        },
+        "conflicts": "proceed",
+        "dest": {
+          "index": "audit-orders-test",
+          "op_type": "create"
+        }
+      },
+      "before",
+      200,
+      {
+        "took": 4,
+        "timed_out": false,
+        "total": 1,
+        "updated": 0,
+        "created": 0,
+        "deleted": 0,
+        "batches": 1,
+        "version_conflicts": 1,
+        "noops": 0,
+        "retries": {
+          "bulk": 0,
+          "search": 0
+        },
+        "throttled_millis": 0,
+        "requests_per_second": -1.0,
+        "throttled_until_millis": 0,
+        "failures": []
+      }
+    ],
+    [
+      "GET",
+      "audit-orders-test/_search",
+      null,
+      "before",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": ".ds-audit-orders-test-2026.12.22-000001",
+              "_id": "A",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-10-01T00:00:00Z",
+                "order": "A"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "audit-orders-test/_rollover",
+      {},
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "old_index": ".ds-audit-orders-test-2026.12.22-000001",
+        "new_index": ".ds-audit-orders-test-2026.12.22-000002",
+        "rolled_over": true,
+        "dry_run": false,
+        "lazy": false,
+        "conditions": {}
+      }
+    ],
+    [
+      "POST",
+      "_reindex?refresh=true",
+      {
+        "source": {
+          "index": "source"
+        },
+        "conflicts": "proceed",
+        "dest": {
+          "index": "audit-orders-test",
+          "op_type": "create"
+        }
+      },
+      "after",
+      200,
+      {
+        "took": 31,
+        "timed_out": false,
+        "total": 1,
+        "updated": 0,
+        "created": 1,
+        "deleted": 0,
+        "batches": 1,
+        "version_conflicts": 0,
+        "noops": 0,
+        "retries": {
+          "bulk": 0,
+          "search": 0
+        },
+        "throttled_millis": 0,
+        "requests_per_second": -1.0,
+        "throttled_until_millis": 0,
+        "failures": []
+      }
+    ],
+    [
+      "GET",
+      "audit-orders-test/_search",
+      null,
+      "after",
+      200,
+      {
+        "took": 9,
+        "timed_out": false,
+        "_shards": {
+          "total": 2,
+          "successful": 2,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": ".ds-audit-orders-test-2026.12.22-000001",
+              "_id": "A",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-10-01T00:00:00Z",
+                "order": "A"
+              }
+            },
+            {
+              "_index": ".ds-audit-orders-test-2026.12.22-000002",
+              "_id": "A",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-10-01T00:00:00Z",
+                "order": "A"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

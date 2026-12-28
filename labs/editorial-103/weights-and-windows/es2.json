@@ -1,0 +1,1027 @@
+{
+  "input": {
+    "left": [
+      "A",
+      "B",
+      "L3",
+      "L4",
+      "L5",
+      "L6",
+      "L7",
+      "L8",
+      "L9",
+      "L10",
+      "L11"
+    ],
+    "right": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "B",
+      "A"
+    ],
+    "weights": [
+      [
+        1,
+        9
+      ],
+      [
+        9,
+        1
+      ],
+      [
+        1,
+        9
+      ]
+    ]
+  },
+  "run": 2,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "?filter_path=version.number",
+      null,
+      null,
+      200,
+      {
+        "version": {
+          "number": "9.6.0"
+        }
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "outcomes",
+      {
+        "mappings": {
+          "properties": {
+            "event.outcome": {
+              "type": "keyword"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "outcomes"
+      }
+    ],
+    [
+      "POST",
+      "outcomes/_bulk?refresh=true&filter_path=errors",
+      "{\"index\": {\"_id\": \"failure\"}}\n{\"event.outcome\": \"failure\", \"_doc_count\": 1}\n{\"index\": {\"_id\": \"success\"}}\n{\"event.outcome\": \"success\", \"_doc_count\": 9}\n",
+      null,
+      200,
+      {
+        "errors": false
+      }
+    ],
+    [
+      "POST",
+      "outcomes/_search",
+      {
+        "size": 0,
+        "aggs": {
+          "all": {
+            "filters": {
+              "filters": [
+                {
+                  "match_all": {}
+                }
+              ]
+            },
+            "aggs": {
+              "error_count": {
+                "filter": {
+                  "term": {
+                    "event.outcome": "failure"
+                  }
+                },
+                "aggs": {
+                  "actual_error_count": {
+                    "value_count": {
+                      "field": "event.outcome"
+                    }
+                  }
+                }
+              },
+              "success_count": {
+                "filter": {
+                  "term": {
+                    "event.outcome": "success"
+                  }
+                }
+              },
+              "failed_transaction_rate": {
+                "bucket_script": {
+                  "buckets_path": {
+                    "failure_count": "error_count>_count",
+                    "success_count": "success_count>_count"
+                  },
+                  "script": "if ((params.failure_count + params.success_count)==0){return 0;}else{return 100 * (params.failure_count/(params.failure_count + params.success_count));}"
+                }
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 52,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": []
+        },
+        "aggregations": {
+          "all": {
+            "buckets": [
+              {
+                "doc_count": 10,
+                "success_count": {
+                  "doc_count": 9
+                },
+                "error_count": {
+                  "doc_count": 1,
+                  "actual_error_count": {
+                    "value": 1
+                  }
+                },
+                "failed_transaction_rate": {
+                  "value": 10.0
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      "POST",
+      "outcomes/_bulk?refresh=true&filter_path=errors",
+      "{\"index\": {\"_id\": \"failure\"}}\n{\"event.outcome\": \"failure\", \"_doc_count\": 9}\n{\"index\": {\"_id\": \"success\"}}\n{\"event.outcome\": \"success\", \"_doc_count\": 1}\n",
+      null,
+      200,
+      {
+        "errors": false
+      }
+    ],
+    [
+      "POST",
+      "outcomes/_search",
+      {
+        "size": 0,
+        "aggs": {
+          "all": {
+            "filters": {
+              "filters": [
+                {
+                  "match_all": {}
+                }
+              ]
+            },
+            "aggs": {
+              "error_count": {
+                "filter": {
+                  "term": {
+                    "event.outcome": "failure"
+                  }
+                },
+                "aggs": {
+                  "actual_error_count": {
+                    "value_count": {
+                      "field": "event.outcome"
+                    }
+                  }
+                }
+              },
+              "success_count": {
+                "filter": {
+                  "term": {
+                    "event.outcome": "success"
+                  }
+                }
+              },
+              "failed_transaction_rate": {
+                "bucket_script": {
+                  "buckets_path": {
+                    "failure_count": "error_count>_count",
+                    "success_count": "success_count>_count"
+                  },
+                  "script": "if ((params.failure_count + params.success_count)==0){return 0;}else{return 100 * (params.failure_count/(params.failure_count + params.success_count));}"
+                }
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": []
+        },
+        "aggregations": {
+          "all": {
+            "buckets": [
+              {
+                "doc_count": 10,
+                "success_count": {
+                  "doc_count": 1
+                },
+                "error_count": {
+                  "doc_count": 9,
+                  "actual_error_count": {
+                    "value": 1
+                  }
+                },
+                "failed_transaction_rate": {
+                  "value": 90.0
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      "POST",
+      "outcomes/_bulk?refresh=true&filter_path=errors",
+      "{\"index\": {\"_id\": \"failure\"}}\n{\"event.outcome\": \"failure\", \"_doc_count\": 1}\n{\"index\": {\"_id\": \"success\"}}\n{\"event.outcome\": \"success\", \"_doc_count\": 9}\n",
+      null,
+      200,
+      {
+        "errors": false
+      }
+    ],
+    [
+      "POST",
+      "outcomes/_search",
+      {
+        "size": 0,
+        "aggs": {
+          "all": {
+            "filters": {
+              "filters": [
+                {
+                  "match_all": {}
+                }
+              ]
+            },
+            "aggs": {
+              "error_count": {
+                "filter": {
+                  "term": {
+                    "event.outcome": "failure"
+                  }
+                },
+                "aggs": {
+                  "actual_error_count": {
+                    "value_count": {
+                      "field": "event.outcome"
+                    }
+                  }
+                }
+              },
+              "success_count": {
+                "filter": {
+                  "term": {
+                    "event.outcome": "success"
+                  }
+                }
+              },
+              "failed_transaction_rate": {
+                "bucket_script": {
+                  "buckets_path": {
+                    "failure_count": "error_count>_count",
+                    "success_count": "success_count>_count"
+                  },
+                  "script": "if ((params.failure_count + params.success_count)==0){return 0;}else{return 100 * (params.failure_count/(params.failure_count + params.success_count));}"
+                }
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": []
+        },
+        "aggregations": {
+          "all": {
+            "buckets": [
+              {
+                "doc_count": 10,
+                "success_count": {
+                  "doc_count": 9
+                },
+                "error_count": {
+                  "doc_count": 1,
+                  "actual_error_count": {
+                    "value": 1
+                  }
+                },
+                "failed_transaction_rate": {
+                  "value": 10.0
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      "PUT",
+      "ranks",
+      {
+        "settings": {
+          "number_of_shards": 1
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "ranks"
+      }
+    ],
+    [
+      "POST",
+      "ranks/_bulk?refresh=true&filter_path=errors",
+      "{\"index\": {\"_id\": \"A\"}}\n{\"left\": 11, \"right\": 1}\n{\"index\": {\"_id\": \"B\"}}\n{\"left\": 10, \"right\": 2}\n{\"index\": {\"_id\": \"L3\"}}\n{\"left\": 9}\n{\"index\": {\"_id\": \"L4\"}}\n{\"left\": 8}\n{\"index\": {\"_id\": \"L5\"}}\n{\"left\": 7}\n{\"index\": {\"_id\": \"L6\"}}\n{\"left\": 6}\n{\"index\": {\"_id\": \"L7\"}}\n{\"left\": 5}\n{\"index\": {\"_id\": \"L8\"}}\n{\"left\": 4}\n{\"index\": {\"_id\": \"L9\"}}\n{\"left\": 3}\n{\"index\": {\"_id\": \"L10\"}}\n{\"left\": 2}\n{\"index\": {\"_id\": \"L11\"}}\n{\"left\": 1}\n{\"index\": {\"_id\": \"R1\"}}\n{\"right\": 11}\n{\"index\": {\"_id\": \"R2\"}}\n{\"right\": 10}\n{\"index\": {\"_id\": \"R3\"}}\n{\"right\": 9}\n{\"index\": {\"_id\": \"R4\"}}\n{\"right\": 8}\n{\"index\": {\"_id\": \"R5\"}}\n{\"right\": 7}\n{\"index\": {\"_id\": \"R6\"}}\n{\"right\": 6}\n{\"index\": {\"_id\": \"R7\"}}\n{\"right\": 5}\n{\"index\": {\"_id\": \"R8\"}}\n{\"right\": 4}\n{\"index\": {\"_id\": \"R9\"}}\n{\"right\": 3}\n",
+      null,
+      200,
+      {
+        "errors": false
+      }
+    ],
+    [
+      "POST",
+      "ranks/_search",
+      {
+        "size": 11,
+        "query": {
+          "script_score": {
+            "query": {
+              "exists": {
+                "field": "left"
+              }
+            },
+            "script": {
+              "source": "doc['left'].value"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 19,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 11,
+            "relation": "eq"
+          },
+          "max_score": 11.0,
+          "hits": [
+            {
+              "_index": "ranks",
+              "_id": "A",
+              "_score": 11.0,
+              "_source": {
+                "left": 11,
+                "right": 1
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "B",
+              "_score": 10.0,
+              "_source": {
+                "left": 10,
+                "right": 2
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "L3",
+              "_score": 9.0,
+              "_source": {
+                "left": 9
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "L4",
+              "_score": 8.0,
+              "_source": {
+                "left": 8
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "L5",
+              "_score": 7.0,
+              "_source": {
+                "left": 7
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "L6",
+              "_score": 6.0,
+              "_source": {
+                "left": 6
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "L7",
+              "_score": 5.0,
+              "_source": {
+                "left": 5
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "L8",
+              "_score": 4.0,
+              "_source": {
+                "left": 4
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "L9",
+              "_score": 3.0,
+              "_source": {
+                "left": 3
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "L10",
+              "_score": 2.0,
+              "_source": {
+                "left": 2
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "L11",
+              "_score": 1.0,
+              "_source": {
+                "left": 1
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "ranks/_search",
+      {
+        "size": 11,
+        "query": {
+          "script_score": {
+            "query": {
+              "exists": {
+                "field": "right"
+              }
+            },
+            "script": {
+              "source": "doc['right'].value"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 6,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 11,
+            "relation": "eq"
+          },
+          "max_score": 11.0,
+          "hits": [
+            {
+              "_index": "ranks",
+              "_id": "R1",
+              "_score": 11.0,
+              "_source": {
+                "right": 11
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "R2",
+              "_score": 10.0,
+              "_source": {
+                "right": 10
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "R3",
+              "_score": 9.0,
+              "_source": {
+                "right": 9
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "R4",
+              "_score": 8.0,
+              "_source": {
+                "right": 8
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "R5",
+              "_score": 7.0,
+              "_source": {
+                "right": 7
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "R6",
+              "_score": 6.0,
+              "_source": {
+                "right": 6
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "R7",
+              "_score": 5.0,
+              "_source": {
+                "right": 5
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "R8",
+              "_score": 4.0,
+              "_source": {
+                "right": 4
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "R9",
+              "_score": 3.0,
+              "_source": {
+                "right": 3
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "B",
+              "_score": 2.0,
+              "_source": {
+                "left": 10,
+                "right": 2
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "A",
+              "_score": 1.0,
+              "_source": {
+                "left": 11,
+                "right": 1
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "ranks/_search",
+      {
+        "size": 2,
+        "retriever": {
+          "rrf": {
+            "retrievers": [
+              {
+                "standard": {
+                  "query": {
+                    "script_score": {
+                      "query": {
+                        "exists": {
+                          "field": "left"
+                        }
+                      },
+                      "script": {
+                        "source": "doc['left'].value"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "standard": {
+                  "query": {
+                    "script_score": {
+                      "query": {
+                        "exists": {
+                          "field": "right"
+                        }
+                      },
+                      "script": {
+                        "source": "doc['right'].value"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "rank_constant": 60
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 19,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20,
+            "relation": "eq"
+          },
+          "max_score": 0.030414745,
+          "hits": [
+            {
+              "_index": "ranks",
+              "_id": "B",
+              "_score": 0.030414745,
+              "_source": {
+                "left": 10,
+                "right": 2
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "A",
+              "_score": 0.016393442,
+              "_source": {
+                "left": 11,
+                "right": 1
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "ranks/_search",
+      {
+        "size": 2,
+        "retriever": {
+          "rrf": {
+            "retrievers": [
+              {
+                "standard": {
+                  "query": {
+                    "script_score": {
+                      "query": {
+                        "exists": {
+                          "field": "left"
+                        }
+                      },
+                      "script": {
+                        "source": "doc['left'].value"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "standard": {
+                  "query": {
+                    "script_score": {
+                      "query": {
+                        "exists": {
+                          "field": "right"
+                        }
+                      },
+                      "script": {
+                        "source": "doc['right'].value"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "rank_constant": 60,
+            "rank_window_size": 10
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 4,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20,
+            "relation": "eq"
+          },
+          "max_score": 0.030414745,
+          "hits": [
+            {
+              "_index": "ranks",
+              "_id": "B",
+              "_score": 0.030414745,
+              "_source": {
+                "left": 10,
+                "right": 2
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "A",
+              "_score": 0.016393442,
+              "_source": {
+                "left": 11,
+                "right": 1
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "ranks/_search",
+      {
+        "size": 2,
+        "retriever": {
+          "rrf": {
+            "retrievers": [
+              {
+                "standard": {
+                  "query": {
+                    "script_score": {
+                      "query": {
+                        "exists": {
+                          "field": "left"
+                        }
+                      },
+                      "script": {
+                        "source": "doc['left'].value"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "standard": {
+                  "query": {
+                    "script_score": {
+                      "query": {
+                        "exists": {
+                          "field": "right"
+                        }
+                      },
+                      "script": {
+                        "source": "doc['right'].value"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "rank_constant": 60,
+            "rank_window_size": 11
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 10,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20,
+            "relation": "eq"
+          },
+          "max_score": 0.030477948,
+          "hits": [
+            {
+              "_index": "ranks",
+              "_id": "A",
+              "_score": 0.030477948,
+              "_source": {
+                "left": 11,
+                "right": 1
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "B",
+              "_score": 0.030414745,
+              "_source": {
+                "left": 10,
+                "right": 2
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "ranks/_search",
+      {
+        "size": 2,
+        "retriever": {
+          "rrf": {
+            "retrievers": [
+              {
+                "standard": {
+                  "query": {
+                    "script_score": {
+                      "query": {
+                        "exists": {
+                          "field": "left"
+                        }
+                      },
+                      "script": {
+                        "source": "doc['left'].value"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "standard": {
+                  "query": {
+                    "script_score": {
+                      "query": {
+                        "exists": {
+                          "field": "right"
+                        }
+                      },
+                      "script": {
+                        "source": "doc['right'].value"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "rank_constant": 60,
+            "rank_window_size": 10
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 6,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20,
+            "relation": "eq"
+          },
+          "max_score": 0.030414745,
+          "hits": [
+            {
+              "_index": "ranks",
+              "_id": "B",
+              "_score": 0.030414745,
+              "_source": {
+                "left": 10,
+                "right": 2
+              }
+            },
+            {
+              "_index": "ranks",
+              "_id": "A",
+              "_score": 0.016393442,
+              "_source": {
+                "left": 11,
+                "right": 1
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

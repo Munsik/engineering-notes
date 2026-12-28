@@ -1,0 +1,36 @@
+synonym-cache/trial.py
+B and H reconciled separately. Both isolated runs passed 12 probes each.
+keep-matches/check.py
+1 [False, False, True, True] [['old'], ['new'], ['new', 'old'], ['old'], ['new', 'old']] ['old', '', 'old', 'old', '', 'old', 'new old', 'new', 'old', 'new old', 'new old', '', 'a', '', '', 'a', 'a', 'a', 'a', '', 'a', 'a']
+2 [False, False, True, True] [['old'], ['new'], ['new', 'old'], ['old'], ['new', 'old']] ['old', '', 'old', 'old', '', 'old', 'new old', 'new', 'old', 'new old', 'new old', '', 'a', '', '', 'a', 'a', 'a', 'a', '', 'a', 'a']
+rule-check/check.py
+1 [1, 0, 0, 0] [['cand-1', 'laptop'], ['laptop'], ['cand-2', 'laptop'], ['laptop']] [[], ['test-1'], []]
+2 [1, 0, 0, 0] [['cand-1', 'laptop'], ['laptop'], ['cand-2', 'laptop'], ['laptop']] [[], ['test-1'], []]
+restore-and-scope/compare.py
+1 missing [{'id': 'r10', 'synonyms': 'pc10, computer10'}] records [[('batch', 97.343910857944), ('orders', 97.343910857944)], [], [('orders', 97.343910857944)]]
+2 missing [{'id': 'r10', 'synonyms': 'pc10, computer10'}] records [[('batch', 97.343910857944), ('orders', 97.343910857944)], [], [('orders', 97.343910857944)]]
+tier-and-synonym/check.py
+1 all ['a']
+1 data_hot,data_cold ['a']
+1 all ['a']
+1 data_cold,data_hot []
+1 all ['a']
+1 data_hot,data_cold ['a']
+1 before ['a', 'b']
+1 before []
+1 after ['a', 'b']
+1 after ['a']
+1 removed ['a', 'b']
+1 removed []
+2 all ['a']
+2 data_hot,data_cold ['a']
+2 all ['a']
+2 data_cold,data_hot []
+2 all ['a']
+2 data_hot,data_cold ['a']
+2 before ['a', 'b']
+2 before []
+2 after ['a', 'b']
+2 after ['a']
+2 removed ['a', 'b']
+2 removed []

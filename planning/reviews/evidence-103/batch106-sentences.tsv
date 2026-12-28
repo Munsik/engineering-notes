@@ -1,0 +1,187 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+ingest/05-count-reconciliation.md	13	10	도입 질문(10건 대 10건)	-	n/a	질문·사례 설정
+ingest/05-count-reconciliation.md	16	13	정정: 과거 UDP 원본 확인 불가로 손실률·지점 추정 삭제	planning 정정 이력	ok	편집 이력 진술
+ingest/05-count-reconciliation.md	20	17	9.x 기준 2026-12-24 공식 문서 확인; 로컬·ECH 실측; 구독표 확인 권고	I36; records 20	ok	확인일은 C42 재대조일(12-25/12-26)과 다름. 수정 불필요(이전 확인일 기재)
+ingest/05-count-reconciliation.md	21	18	failure store Stack 9.1 GA; Data Set Quality Stack·Serverless beta	I25, I02	ok	-
+ingest/05-count-reconciliation.md	22	19	ES|QL 예제와 fingerprint 설정은 labs/ingest/reconciliation	labs/ingest/reconciliation/{queries.esql,fingerprint-*.{yml,conf}}	ok	파일 존재 확인
+ingest/05-count-reconciliation.md	24	21	2026-12-18 추가 실측	records 24	ok	-
+ingest/05-count-reconciliation.md	31	28	대조 구간 도식 ①~⑤	편집 모형	n/a	도식
+ingest/05-count-reconciliation.md	41	38	① 소스 카운터 예	일반 서술	n/a	-
+ingest/05-count-reconciliation.md	42	39	② Agent 입력 지표, Logstash events in / node stats API	I03, I04	ok	-
+ingest/05-count-reconciliation.md	43	40	③ Agent ack·실패·중복·버림, Logstash out·filtered·DLQ	I03, I04, I28	ok	-
+ingest/05-count-reconciliation.md	44	41	④ bulk 실패, failure store redirect	I25	ok	-
+ingest/05-count-reconciliation.md	45	42	⑤ _count, ES|QL	일반	ok	-
+ingest/05-count-reconciliation.md	47	44	ack는 다음 단계가 보냈을 수 있고 failure store로 간 문서도 성공 응답	failure-store 페이지 bulk 예(201, failure_store used); Beats dedup 페이지 ack 설명(I14)	ok	2026-12-26 재GET으로 문구 확인
+ingest/05-count-reconciliation.md	49	46	①-② 네트워크·UDP drop·수집기 정지	04·03 내부 링크	ok	내부 글 참조
+ingest/05-count-reconciliation.md	50	47	②-③ drop processor, 조건부 버림, Logstash drop, memory queue 유실	I39(drop filter); memory queue 유실은 Logstash persistent queue 문서 일반 지식	ok	memory queue 유실 문장은 일반 사실, 별도 출처 미링크(약한 근거)
+ingest/05-count-reconciliation.md	51	48	③-⑤ 파싱 오류·mapping 충돌, Logstash 400·404	02 내부 링크, I20	ok	-
+ingest/05-count-reconciliation.md	52	49	⑤>① 분할·다른 소스 제외 후 중복 ID	논리	n/a	-
+ingest/05-count-reconciliation.md	54	51	누적 카운터는 같은 프로세스 구간끼리, 재시작 구간 분리	node stats 'lifetime' 표현(I04); 일반 운영 지침	ok	재시작 초기화의 명시 문구는 문서에서 못 찾음 → 조건부 지침이므로 유지
+ingest/05-count-reconciliation.md	56	53	beat.stats.libbeat.pipeline.events.* published·filtered, output.events.* acked·failed·dropped·duplicates·failure_store; 필드 없으면 0 아님	I03, I40	ok	-
+ingest/05-count-reconciliation.md	57	54	Logstash _node/stats/pipelines의 in·filtered·out; filtered는 필터를 거친 건수	I04, 12-26 재GET: 'number of events that were input, filtered, or output'	ok	-
+ingest/05-count-reconciliation.md	63	60	@timestamp 이벤트 시각	I05	ok	-
+ingest/05-count-reconciliation.md	64	61	event.ingested 중앙 저장소 도착 시각	I05	ok	ECS 'arrived in the central data store'
+ingest/05-count-reconciliation.md	66	63	Fleet에서도 event.ingested 채움 시점 확인, pipeline 생성 요청은 정의만	I06	ok	-
+ingest/05-count-reconciliation.md	72	69	set event.ingested = {{{_ingest.timestamp}}}	I06	ok	코드
+ingest/05-count-reconciliation.md	77	74	하루 구간 고정, p99로 첫 집계, 마감 재집계	06 내부 링크, 지침	n/a	-
+ingest/05-count-reconciliation.md	81	78	송신기 run·seq, labels.run keyword·labels.seq long 추출, sent-<run>.json 필드, 오류 때도 seq 증가	records 81; labs/ingest/_sender/labsend-pipeline.console(grok NUMBER:long)	ok	labels.run의 keyword 타입은 템플릿 의존(파이프라인은 문자열만 추출)
+ingest/05-count-reconciliation.md	83	80	식의 전제 조건	논리	ok	-
+ingest/05-count-reconciliation.md	89	86	ES|QL 첫 식	records 103(같은 식 실행)	ok	코드
+ingest/05-count-reconciliation.md	93	90	null 순번 그룹·COUNT(*)로 missing=0	I07, records 93	ok	-
+ingest/05-count-reconciliation.md	95	92	WHERE IS NULL/IS NOT NULL, 9.6.0 Trial 두 번 0→1	I41, records 95	ok	-
+ingest/05-count-reconciliation.md	97	94	[1,2] 문서가 두 그룹에 들어감	I08 (STATS BY 다중값)	ok	별도 실행 기록 없음: 문서 근거(다중값 BY 그룹)로 유지
+ingest/05-count-reconciliation.md	99	96	MV_COUNT 문서별 값 수	I09	ok	-
+ingest/05-count-reconciliation.md	101	98	long 2·keyword 1, doc values에 같은 키워드 한 번	I10, records 101	ok	-
+ingest/05-count-reconciliation.md	103	100	20,000 예제 수치, duplicated 정의	records 103	ok	-
+ingest/05-count-reconciliation.md	107	104	2,3,4,4,4,…9 예시, 관측 범위식 누락 0	records 119	ok	-
+ingest/05-count-reconciliation.md	119	116	ECH 9.6.0 표	records 119	revise	버전·요청 원문 미보관을 126에 명시(C13 수정)
+ingest/05-count-reconciliation.md	126	123	두 회차 동일, received·duplicated·extra 정의, 80%, 범위 밖 제외	records 126	revise	링크 문구 '원본 결과'→'응답', 보관 범위 문장 추가
+ingest/05-count-reconciliation.md	128	125	두 경우 모두 누락 2·초과 2, 위치·네트워크 유실 모름	records 119	ok	-
+ingest/05-count-reconciliation.md	130	127	부분 반환·행 제한 시 확정 불가	I12, I13	ok	-
+ingest/05-count-reconciliation.md	134	131	UDP 시험 수치	records 134; controlled/README(Filebeat→Logstash 2대, 한 대 graceful stop)	ok	-
+ingest/05-count-reconciliation.md	147	144	분별 식 전제, pct 의미, 중복 시 음수	산술	ok	-
+ingest/05-count-reconciliation.md	159	156	FLOOR((seq-1)/1000), 5번 구간	records 159	ok	-
+ingest/05-count-reconciliation.md	161	158	7,000 시험	records 161	ok	-
+ingest/05-count-reconciliation.md	163	160	묶음 3 시험	records 163	ok	-
+ingest/05-count-reconciliation.md	165	162	COUNT_DISTINCT 근사, is_partial 제외, 반환 행 제한	I11, I12, I13	ok	-
+ingest/05-count-reconciliation.md	169	166	송신 오류 1건 질문	합성	n/a	-
+ingest/05-count-reconciliation.md	171	168	송신 성공=호출이 오류 없이 끝남	send.py 판독	ok	-
+ingest/05-count-reconciliation.md	175	172	표: 실패 2→4, 실패 4→2	records 175	ok	-
+ingest/05-count-reconciliation.md	178	175	집계 같음, 재조회 순번 다름, 5번 초과 원인 모름	records 175	ok	-
+ingest/05-count-reconciliation.md	180	177	고유 수 같아도 일치 3, 75%	records 180	ok	-
+ingest/05-count-reconciliation.md	184	181	루프백 시험	records 184	ok	-
+ingest/05-count-reconciliation.md	188	185	순번 없을 때 건수 비교, 개별 도착 미확인	논리	n/a	-
+ingest/05-count-reconciliation.md	192	189	ES|QL 시간 문자열 비교	코드	n/a	문자열→datetime 암묵 변환은 실행 기록 없음(코드 예시)
+ingest/05-count-reconciliation.md	197	194	한국 시각 하루, namespace 혼합, 여러 줄 로그와 wc -l	일반	ok	-
+ingest/05-count-reconciliation.md	198	195	허용 오차 사전 합의, 송신 0건 비율 제외, 행 없음 구분	지침	n/a	-
+ingest/05-count-reconciliation.md	199	196	시각별·호스트별로 원인 의심	경험적 지침	n/a	효과 주장 아님(의심 순서)
+ingest/05-count-reconciliation.md	203	200	at-least-once 중복, ack 없을 때 재전송, Logstash 정지 뒤 다른 노드 재전송	I14(Beats at-least-once, ack 전 연결 끊기면 중복); fleet logstash-output 'another one is selected'; records 134(정지 시 초과 1,600)	ok	'다른 노드로 다시 보낸 batch'는 문서+실측 조합
+ingest/05-count-reconciliation.md	205	202	최초 색인부터 같은 _id, 같은 write index·routing 전제, 자동 ID 문서는 막지 못함	I23, I43, I14	ok	-
+ingest/05-count-reconciliation.md	207	204	Filebeat dedup @metadata._id 예; Agent fingerprint 문서에 예 없고 기본 target fingerprint; Agent processor가 Logstash·pipeline보다 먼저	I14, I15, I16	ok	104회 수정 반영 상태
+ingest/05-count-reconciliation.md	208	205	output.events.duplicates 증가 시 대조	I03	ok	-
+ingest/05-count-reconciliation.md	209	206	Logstash output document_id 필요, 공식 예의 조건 분기, 03 Kafka 예	I17, I18	ok	-
+ingest/05-count-reconciliation.md	210	207	concatenate_sources, create 충돌 409 경고·재시도 없음, 12-25 시험	I19, I20, I43, records 210	ok	-
+ingest/05-count-reconciliation.md	213	210	YAML 주석 '문서 ID 연결은 확인 필요'	I15	ok	-
+ingest/05-count-reconciliation.md	239	236	_id 지정 시 indexing 느려짐, 자동 ID 권고	I21	ok	정성적 공급사 근거, 크기 미측정(본문 242 명시)
+ingest/05-count-reconciliation.md	240	237	같은 대상 값이면 같은 ID, create 충돌	records 210	ok	-
+ingest/05-count-reconciliation.md	241	238	TSDS 사용자 _id 불가, dimension+@timestamp 같으면 409	I22; 12-26 재GET 'custom _id values are not supported', 'rejected ... 409 Conflict'	ok	-
+ingest/05-count-reconciliation.md	242	239	일반 data stream write index, rollover 뒤 같은 _id 가능, 시험 범위	I23, records 242	ok	-
+ingest/05-count-reconciliation.md	244	241	fp 필드 후보 집계	지침·코드	n/a	-
+ingest/05-count-reconciliation.md	248	245	_ignored 문서는 저장됨, 실패·복구 기록 이중	I35; 12-26 재GET	ok	-
+ingest/05-count-reconciliation.md	252	249	failure store ::failures 집계	I26	ok	쿼리 예시는 이 글의 실행 기록 없음
+ingest/05-count-reconciliation.md	253	250	_ignored, Data Set Quality degraded, Streams Data quality	I02, I24	ok	-
+ingest/05-count-reconciliation.md	254	251	DLQ 별도 읽기 위치, 디스크는 용량 지표	I28, I30	ok	-
+ingest/05-count-reconciliation.md	255	252	pipeline.events.dropped와 drop 조건	12-26 재GET: beat.stats.libbeat.pipeline.events.dropped 별칭 대상 존재, I39	ok	-
+ingest/05-count-reconciliation.md	256	253	output.events.dropped	I03	ok	-
+ingest/05-count-reconciliation.md	258	255	9.2부터 기본 logs 템플릿 logs-*-* failure store 활성, data_stream_options, 포함·제외 오류	I25; 12-26 재GET 'logs data streams on Elastic Stack 9.1 and earlier'	ok	-
+ingest/05-count-reconciliation.md	260	257	bulk 예 201 두 건 중 두 번째만 failure_store used; failed 의미	I25; 12-26 재GET 'failure_store field ... will be failed'	ok	-
+ingest/05-count-reconciliation.md	269	266	@timestamp 실패 시각, document.index, read_failure_store, Unknown column	I26; labs/ingest/flow-dashboard/panels.esql 주석	ok	Unknown column은 랩 주석 근거
+ingest/05-count-reconciliation.md	273	270	출력 12.1.6 재시도 정책	I27	ok	-
+ingest/05-count-reconciliation.md	275	272	413 무한 재시도, dlq_custom_codes => [413]	12-26 재GET: 'retried indefinitely, including 413', 'dlq_custom_codes => [413]'	ok	-
+ingest/05-count-reconciliation.md	276	273	400·404 DLQ, 미사용 시 로그 후 폐기, 조건식 오류	I28, I20; 12-26 재GET	ok	-
+ingest/05-count-reconciliation.md	278	275	DLQ 시험의 Logstash·플러그인 버전 별도 확인	records 350	ok	KO는 'Logstash 버전과 플러그인 버전'을, EN은 '플러그인 버전'만 별도 확인하라고 읽힘. 의미 차이 경미(Logstash 9.5.5는 350에 명시). 수정 보류·보고
+ingest/05-count-reconciliation.md	284	281	dead_letter_queue.enable false	I29	ok	-
+ingest/05-count-reconciliation.md	285	282	max_bytes 1024mb	I29	ok	-
+ingest/05-count-reconciliation.md	286	283	storage_policy drop_newer / drop_older	I29, I28	ok	-
+ingest/05-count-reconciliation.md	287	284	retain.age 기본 없음, 쓰기·종료 시 확인	I28; 12-26 재GET 'verified and applied on event writes and during pipeline shutdown'	ok	-
+ingest/05-count-reconciliation.md	288	285	commit_offsets true	I30	ok	-
+ingest/05-count-reconciliation.md	289	286	clean_consumed false, commit_offsets 필요	I30	ok	-
+ingest/05-count-reconciliation.md	291	288	flush_interval 5,000ms, 세그먼트 전환 조건	I28; 12-26 재GET	ok	-
+ingest/05-count-reconciliation.md	293	290	drop은 제외하되 읽기 위치 전진	I30(commit_offsets)	ok	논리적 귀결
+ingest/05-count-reconciliation.md	331	328	sincedb_path 분리	I30	ok	-
+ingest/05-count-reconciliation.md	332	329	DLQ input 이벤트는 DLQ 재등록 안 됨	I32; 12-26 재GET 'will not be resubmitted'	ok	-
+ingest/05-count-reconciliation.md	333	330	같은 ID 409 시 원본 대조	지침	n/a	-
+ingest/05-count-reconciliation.md	334	331	rollover 뒤 409 없이 한 건 더	records 334	ok	-
+ingest/05-count-reconciliation.md	335	332	TSDS 사용자 _id 거부, 범위 밖 시각 문서 거부	time-bound-tsds 페이지(12-26 GET, sha256 15593b20…): 'By default, if no existing backing index can accept ... rejects', past index creation 옵션	revise	'기본 설정에서는' 추가(past index creation 설정 시 예외). 새 링크는 추가하지 않음
+ingest/05-count-reconciliation.md	337	334	failure store 재처리는 02	내부 링크	n/a	-
+ingest/05-count-reconciliation.md	343	340	외부 스케줄러 구성 예	제안	n/a	-
+ingest/05-count-reconciliation.md	345	342	ES query rule ES|QL, 커넥터 구독 등급 확인	I33, I36, I37, I38	ok	-
+ingest/05-count-reconciliation.md	346	343	무수신 rule은 06	내부 링크	n/a	-
+ingest/05-count-reconciliation.md	350	347	DLQ 시험 환경	records 350	ok	-
+ingest/05-count-reconciliation.md	352	349	DLQ 표	records 354–357	ok	-
+ingest/05-count-reconciliation.md	359	356	두 회차 차이 0, 75%, 이미 저장된 문서는 DLQ로 복구 불가	records 359, I35	ok	-
+ingest/05-count-reconciliation.md	361	358	strict TRACE·복구·409 미상	records 361	ok	-
+ingest/05-count-reconciliation.md	367	364	판단 기준 실험	records 367	ok	-
+ingest/05-count-reconciliation.md	369	366	first-value 시험	records 369	ok	-
+ingest/05-count-reconciliation.md	374	371	핵심 판단	records 374	ok	미수정
+ingest/05-count-reconciliation.md	384	381	권장 표	본문 근거 요약	n/a	-
+ml/anomaly-detection/01-job-design.md	3	3	detector 구성·bucket span 변경엔 새 job 필요	"put-job ""After you create a job, you cannot change the analysis configuration""; Scale ""clone or create a new job"""	ok	-
+ml/anomaly-detection/01-job-design.md	13	10	민수 10→40, 수진 70→40, 합계 80, 둘 다 40	설명용 가정(산술 10+70=40+40=80)	ok	가정 예시임을 명시
+ml/anomaly-detection/01-job-design.md	15	12	high_count + partition user.id로 개인 기준선; over로 동료 비교	count-functions; put-job partition/over 정의	ok	-
+ml/anomaly-detection/01-job-design.md	18	15	9.6.0 자체관리·ECH 기준, Serverless 제외; 지연·오류=Hosted, 다운로드·예측=로컬 Trial	repeat-96 README 23행(ECH 9.6.0); counters/forecast 기록 license trial·9.6.0	ok	rules 시험도 로컬 Trial
+ml/anomaly-detection/01-job-design.md	20	17	12월 18일 추가 실측	repeat-96 job_id enlab-1218, README	ok	-
+ml/anomaly-detection/01-job-design.md	22	19	구독표: 이상탐지·예측 Platinum/Enterprise; 확인일	subscriptions·subscriptions/cloud 2026-12-25 재확인	revise	EN 날짜 24→25 통일
+ml/anomaly-detection/01-job-design.md	29	26	적합 데이터 세 조건	Getting started Next steps	ok	-
+ml/anomaly-detection/01-job-design.md	35	32	기준 명확하면 학습 불필요·설명 쉬움	일반 설계 판단(공식 출처 없음)	ok(판단)	효과 주장 아님, 권고
+ml/anomaly-detection/01-job-design.md	36	33	이상 점수는 과거 이상에 따라 달라짐	04장 Score가 정해지는 방식: 지금까지 관측한 이상 중 두드러짐(조정자 확인)	ok	04장 앵커 검토 범위 밖
+ml/anomaly-detection/01-job-design.md	37	34	SLO는 burn rate로 판단	Create an SLO burn rate rule(Elastic Observability, GA) 문서(조정자 확인)	ok	공식 출처 링크 없음. 사실 오류는 아님
+ml/anomaly-detection/01-job-design.md	38	35	학습 기간 반복 패턴 확인	troubleshooting rules of thumb	revise	링크 교체
+ml/anomaly-detection/01-job-design.md	39	36	partition은 entity별, over는 집단 대비	put-job 정의	ok	-
+ml/anomaly-detection/01-job-design.md	40	37	rare, 메시지 분류	rare-functions; run-jobs categorization wizard	ok	-
+ml/anomaly-detection/01-job-design.md	41	38	주기 데이터 3주 초과	troubleshooting	ok	-
+ml/anomaly-detection/01-job-design.md	42	39	한 건 자체가 사건이면 조건 규칙	설계 판단	ok(판단)	-
+ml/anomaly-detection/01-job-design.md	45	42	09장: 낮은 사용률 custom rule 제외	09장 결과 필터로 낮은 구간 제외, custom rule(조정자 확인)	ok	09장 대조 범위 밖
+ml/anomaly-detection/01-job-design.md	47	44	single metric로 시작 후 확장	"Getting started ""start with single metric anomaly detection jobs for your key performance indicators"""	ok	-
+ml/anomaly-detection/01-job-design.md	51	48	bucket 단위 요약 후 확률 평가	run-jobs bucket span 정의; view-results probability	ok	-
+ml/anomaly-detection/01-job-design.md	56	53	datafeed 역할, 작업당 하나	put-datafeed	ok	-
+ml/anomaly-detection/01-job-design.md	57	54	bucket_span 5m 기본, 집계 간격 배수	put-job	ok	-
+ml/anomaly-detection/01-job-design.md	58	55	detector 함수/field_name; high_count field_name 생략	put-job field_name	ok	-
+ml/anomaly-detection/01-job-design.md	59	56	influencer만으론 사용자별 기준선 없음	put-job; counters-and-partitions shared vs separate	ok	-
+ml/anomaly-detection/01-job-design.md	63	60	bucket_span·함수·분할 필드 변경 불가, 복제/새 작업	put-job; Scale 42행	ok	-
+ml/anomaly-detection/01-job-design.md	64	61	수정 API: description·custom_rules, detector_index 0부터	update-job	ok	-
+ml/anomaly-detection/01-job-design.md	70	67	Kibana 작업 유형	job-types	ok	-
+ml/anomaly-detection/01-job-design.md	74	71	Single metric = detector 1개	"job-types ""Single metric jobs have exactly one detector"""	ok	-
+ml/anomaly-detection/01-job-design.md	75	72	Multi-metric 다지표, 분할 시 독립 기준선	job-types	ok	-
+ml/anomaly-detection/01-job-design.md	76	73	Population over_field_name	job-types / put-job	ok	-
+ml/anomaly-detection/01-job-design.md	77	74	Advanced: 전체 설정·JSON	"job-types ""switch to directly edit the JSON"""	ok	-
+ml/anomaly-detection/01-job-design.md	78	75	Categorization count/rare	job-types; run-jobs	ok	-
+ml/anomaly-detection/01-job-design.md	79	76	Rare: rare/freq_rare, Geo: lat_long	job-types	ok	-
+ml/anomaly-detection/01-job-design.md	81	78	wizard 7종 화면	이미지 실물, run-jobs/job-types 7종	revise	캡션에 Kibana 9.5.5 명시(66d5ad8 커밋 메시지 근거)
+ml/anomaly-detection/01-job-design.md	89	84	평균 지연 분모=측정 요청, 오류율 분모=전체	산술 정의	ok	-
+ml/anomaly-detection/01-job-design.md	97	92	datafeed는 job 단위	put-datafeed 작업당 하나	ok	-
+ml/anomaly-detection/01-job-design.md	98	93	bucket_span job 단위	put-job analysis_config	ok	-
+ml/anomaly-detection/01-job-design.md	99	94	summary_count_field_name 공통, metric 불가	put-job	ok	-
+ml/anomaly-detection/01-job-design.md	100	95	influencers 공유, 유의 영향만	put-job; view-results	ok	-
+ml/anomaly-detection/01-job-design.md	101	96	메모리 한도·calendar job 단위	"put-job analysis_limits; run-jobs ""Anomaly detection jobs can then subscribe to calendars"""	ok	-
+ml/anomaly-detection/01-job-design.md	102	97	over·rare·time_of_day 예측 불가	limitations	ok	-
+ml/anomaly-detection/01-job-design.md	104	99	rare 조건 제한·exclude_frequent 비권장	rare-functions + put-job	ok	-
+ml/anomaly-detection/01-job-design.md	110	105	overall buckets / bucket 점수	get-overall-buckets; view-results	ok	-
+ml/anomaly-detection/01-job-design.md	111	106	influencer job 내 집계	"job-types ""influencers that apply to all metrics in the job"""	ok	-
+ml/anomaly-detection/01-job-design.md	115	110	hard_limit 새 대상 모델링 중단	Scale	ok	-
+ml/anomaly-detection/01-job-design.md	118	113	예측 API over 미지원; 08 ECH 9.5.5 혼합 작업 예측 완료, detector별 미확인	forecast API; 08장 294~300행	ok	-
+ml/anomaly-detection/01-job-design.md	120	115	14,074건, 7일·1h, 400/168/672 두 번	web1/web2.json 재계산	ok	-
+ml/anomaly-detection/01-job-design.md	122	117	혼합 detector 0/1/2 구성; 합계만 남음; 계산 예시	web1 config(count partition response, high_distinct_count over clientip, low_count); predictions.count만 저장	ok	codes=3 → 3+1=4 시계열은 가정
+ml/anomaly-detection/01-job-design.md	124	119	336건·24h, 혼합 24건 detector 0, 집단 0건, 단독 400	forecast-and-limits run1/2 재계산	ok	-
+ml/anomaly-detection/01-job-design.md	126	121	1/7 23시~1/8 22시, 8일 23개	동일 재계산	ok	-
+ml/anomaly-detection/01-job-design.md	130	125	24h vs 25h, 25h만 8일 23시 포함	window-and-forecast run1/2 재계산	ok	-
+ml/anomaly-detection/01-job-design.md	132	127	작업 열린 상태에서 예측	"forecast API ""The job must be open"""	ok	-
+ml/anomaly-detection/01-job-design.md	134	129	각 24개, 만료 14일·30일	payload-and-expiry run1/2 재계산(14.0, 30.0일)	ok	-
+ml/anomaly-detection/01-job-design.md	139	134	4,032건, 15m, 200/207/203, 26건, 203.33, 4·5건	ech-ml.json 재계산; repeat-96 README 41행 생성식 50+(7i mod 11)+150	ok	-
+ml/anomaly-detection/01-job-design.md	141	136	두 지표 함께 급증한 사건 한 번	README 41행 i=3960~3962 단일 주입	ok	-
+ml/anomaly-detection/01-job-design.md	147	142	APM 시나리오 예	07장 APM 서비스 핵심 지표 4종: 한 job에 detector 4개(조정자 확인)	ok	범위 밖
+ml/anomaly-detection/01-job-design.md	148	143	rare는 짧은 bucket	"rare-functions ""Shorter bucket spans ... are recommended"""	ok	-
+ml/anomaly-detection/01-job-design.md	151	146	indices에 여러 인덱스	put-datafeed	ok	-
+ml/anomaly-detection/01-job-design.md	158	153	중복 detector 오류·조합	run-jobs	ok	-
+ml/anomaly-detection/01-job-design.md	159	154	detector_index 대조, 0부터	get-records; put-job	ok	-
+ml/anomaly-detection/01-job-design.md	168	163	partition 독립 기준선, 고카디널리티 메모리	put-job; Scale	ok	-
+ml/anomaly-detection/01-job-design.md	169	164	by: over 없이 high_count면 값별 과거 비교	"put-job by_field_name ""with respect to their own history"""	ok	-
+ml/anomaly-detection/01-job-design.md	170	165	over 집단 비교, 예측 미지원, 10 미만 부적합 가능	put-job; forecast; run-jobs	ok	-
+ml/anomaly-detection/01-job-design.md	174	169	over는 시간에 걸친 집단 모델과 비교	job-types	ok	-
+ml/anomaly-detection/01-job-design.md	176	171	rare/freq_rare by·over 요건	rare-functions	ok	-
+ml/anomaly-detection/01-job-design.md	178	173	rare=종류 수, freq_rare=횟수	rare-functions 16행	ok	-
+ml/anomaly-detection/01-job-design.md	180	175	최소 20 bucket, 15분×20=5시간, 집단은 더 빠를 수 있음	rare-functions; troubleshooting; 산술	ok	-
+ml/anomaly-detection/01-job-design.md	182	177	actual 조건 count만 생성, rare·freq_rare 400; time>1은 세 작업 생성	rules-and-short-files 4회차 재계산	ok	-
+ml/anomaly-detection/01-job-design.md	184	179	집단 분석은 동질 집단에 효과적, query/partition으로 분리	populations 18·23행	revise	과장 표현 축소
+ml/anomaly-detection/01-job-design.md	186	181	use_null 기본 false	put-job	ok	-
+ml/anomaly-detection/01-job-design.md	188	183	by/count/over 이름 금지; 1,000·10 경고	limitations; run-jobs	ok	-
+ml/anomaly-detection/01-job-design.md	192	187	influencer 셋 이내, 약간의 부하	Getting started; run-jobs	ok	-
+ml/anomaly-detection/01-job-design.md	194	189	influencer만으론 총 80건 분석	counters-and-partitions shared 작업	ok	-
+ml/anomaly-detection/01-job-design.md	196	191	14일, A 10·B 70, 다음 시간 40	compare.py 64-65행	ok	-
+ml/anomaly-detection/01-job-design.md	198	193	26,960 / 27,040 처리, 확정 버킷 80, 공용 0건, 분리 A 1건 actual 40 typical 10.0108649	run1/2, edge1/2 responses.jsonl 재계산	ok	-
+ml/anomaly-detection/01-job-design.md	200	195	각 두 번, 종료 시각만 바꾼 효과 미확인	compare.py --extend가 입력+종료 동시 변경	ok	-
+ml/anomaly-detection/01-job-design.md	202	197	influencer 요건	run-jobs 46~49행	ok	-
+ml/anomaly-detection/01-job-design.md	203	198	runtime_mappings	put-datafeed	ok	-
+ml/anomaly-detection/01-job-design.md	207	202	influencer는 해당 값 제거 실험	view-results 53행	ok	-
+ml/anomaly-detection/01-job-design.md	216	211	요점: A 40, typical 약 10.01	edge1/2	ok	요점 블록 미수정
+ml/anomaly-detection/01-job-design.md	224	219	분석 구간·함수·분할·influencer 변경 시 재학습	"Scale ""To change partitioning fields, influencers and/or detectors""; update-job에 influencers 없음"	ok	-
+ml/anomaly-detection/01-job-design.md	227	222	influencer 셋 이내	Getting started	ok	-

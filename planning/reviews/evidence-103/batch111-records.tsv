@@ -1,0 +1,173 @@
+slug	ko_line	en_line	figure	raw_file	code	recomputed_value	match	note
+data/03-storage-footprint.md	21	18	9.6.0(Lucene 10.5.2), 9.5.5(Lucene 10.5.1)	labs/data/storage-footprint/README.md 실행 환경 표	-	README 기재와 동일	부분	Lucene 버전은 README 기재뿐, 원응답(GET /) 미보존
+data/03-storage-footprint.md	24	21	9.6.0 vCPU 4·heap 1GB·2026-12-14 / 9.5.5 vCPU 1·heap 1GB·2026-11-26	labs/data/storage-footprint/README.md	-	README 기재와 동일	부분	환경 기술은 README 기재, 원 시스템 정보 미보존
+data/03-storage-footprint.md	66	63	필드 20개 안팎, message 평균 67바이트, JSON 문서당 약 760바이트	labs/_datagen/loggen.py(11-26 이후 무변경) base n=300000 seed 42	log/data03/scripts/datastats.py (datastats1/2.txt 동일)	리프 필드 22, message 66.84B, JSON 759.96B	일치	생성기 재생으로 재계산(ES 미사용)
+data/03-storage-footprint.md	69	66	hicard host 5만 개	loggen.py hosts=50000	log/data03/scripts/datastats.py (datastats1/2.txt 동일)	후보 50,000 중 실제 등장 49,884	수정	후보 수로 좁히고 실제 수 병기(양 언어)
+data/03-storage-footprint.md	71	68	longmsg message 1.5KB~2.5KB	loggen.py msg=long	log/data03/scripts/datastats.py (datastats1/2.txt 동일)	1,516~2,565바이트, 평균 1,861.53	수정	'약' 추가(양 언어)
+data/03-storage-footprint.md	80	77	logsdb/columnar 실제 적용값(codec, source, 정렬)	labs/data/storage-footprint/results/9.6.0/raw_run1·2.jsonl effective	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	logsdb·columnar: best_compression, SYNTHETIC, [host.name,@timestamp] asc/desc; std-syn: synthetic	일치	9.5.5 raw도 동일
+data/03-storage-footprint.md	83	80	5,000건 bulk, refresh·flush, max_num_segments=1, 조합마다 2회	labs/data/storage-footprint/run.py	run.py 정적 확인	BULK=5000, forcemerge max_num_segments=1, run 1·2 파일 각 20행	일치	-
+data/03-storage-footprint.md	87	84	회차 간 문서당 바이트 차이 최대 0.21%	labs/data/storage-footprint/results/9.6.0/raw_run1·2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	0.2061%(run1 기준)/0.2056%(run2 기준)	일치	9.5.5는 0.8597%(본문 범위 밖)
+data/03-storage-footprint.md	91	88	base 334.79/213.43(36.2)/153.43(54.2)/117.90(64.8)/64.90(80.6)	labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	334.7913/213.4332(36.2489)/153.4269(54.1724)/117.8988(64.7844)/64.8993(80.6150)	일치	-
+data/03-storage-footprint.md	92	89	hicard 361.16/244.49(32.3)/166.88(53.8)/147.74(59.1)/79.43(78.0)	labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	361.1551/244.4853(32.3046)/166.8837(53.7917)/147.7397(59.0925)/79.4331(78.0058)	일치	-
+data/03-storage-footprint.md	93	90	fields200 1,950.86/1,117.92(42.7)/612.15(68.6)/531.79(72.7)/205.69(89.5)	labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	1950.8590/1117.9234(42.6958)/612.1548(68.6213)/531.7942(72.7405)/205.6933(89.4563)	일치	-
+data/03-storage-footprint.md	94	91	longmsg 641.55/375.27(41.5)/402.84(37.2)/247.09(61.5)/190.49(70.3)	labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	641.5528/375.2743(41.5053)/402.8394(37.2087)/247.0932(61.4851)/190.4889(70.3081)	일치	-
+data/03-storage-footprint.md	100	97	2배 보관 시 std 대비 70.4%, std-bc 대비 110.5%, 약 10.5% 추가	labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl base	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	70.4312% / 110.4784%	일치	-
+data/03-storage-footprint.md	102	99	std-bc 대비 logsdb 44.8%, columnar 69.6%	labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl base	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	44.7608% / 69.5927%	일치	run1 44.7818%(기존 기록)
+data/03-storage-footprint.md	103	100	logsdb 64.8/59.1, std-syn 54.2/53.8	labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	64.7844/59.0925, 54.1724/53.7917	일치	hicard 'host 5만'을 '후보 5만'으로 수정
+data/03-storage-footprint.md	104	101	fields200 std-syn 68.6%	labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	68.6213%	일치	-
+data/03-storage-footprint.md	105	102	longmsg std-syn 37.2%, std-bc 41.5%	labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	37.2087% / 41.5053%	일치	-
+data/03-storage-footprint.md	106	103	force merge 전후 5% 안쪽, 최대 hicard logsdb 46.4→44.3MB	labs/data/storage-footprint/results/9.6.0/raw_run1·2.jsonl store_before_fm/after	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	최대 4.5485%(run1 hicard logsdb 46,426,859→44,315,118B)	일치	fields200 std는 병합 뒤 커짐(193.7→195.1MB); '차이'로 표현해 모순 없음
+data/03-storage-footprint.md	110	107	나머지 네 설정의 버전 간 차이 문서당 1바이트 미만	labs/data/storage-footprint/results/9.5.5·9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	최대 0.3563B(longmsg std)	일치	-
+data/03-storage-footprint.md	114	111	base columnar 75.67(77.4)→64.90(80.6), 14.24% 감소	labs/data/storage-footprint/results/9.5.5·9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	75.6748(77.4108)/64.8993, 14.2392%	일치	-
+data/03-storage-footprint.md	115	112	hicard 86.79(76.0)→79.43(78.0), 8.47%	labs/data/storage-footprint/results/9.5.5·9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	86.7864(75.9899)/79.4331, 8.4729%	일치	-
+data/03-storage-footprint.md	116	113	fields200 258.45(86.8)→205.69(89.5), 20.41%	labs/data/storage-footprint/results/9.5.5·9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	258.4504(86.7536)/205.6933, 20.4129%	일치	-
+data/03-storage-footprint.md	117	114	longmsg 199.17(69.0)→190.49(70.3), 4.36%	labs/data/storage-footprint/results/9.5.5·9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	199.1720(68.9719)/190.4889, 4.3596%	일치	-
+data/03-storage-footprint.md	119	116	doc values 16.89→13.35MB, user.name 0.86→0.44, trace.id 5.03→4.80	labs/data/storage-footprint/results/9.5.5·9.6.0/raw_run2.jsonl disk_usage	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	16.8949→13.3539; 0.8594→0.4392; 5.0278→4.8019	일치	상위 8개 필드만 저장
+data/03-storage-footprint.md	133	130	_disk_usage std 100.4/63.4/16.6/15.5/4.6/_source 61.3	labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl, disk_usage_run2.csv	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	100.44/63.41/16.60/15.47/4.57/61.27	일치	-
+data/03-storage-footprint.md	134	131	std-bc 64.0/27.0/16.6/15.5/4.6/_source 26.1	동일	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	64.03/27.02/16.63/15.47/4.57/26.11	일치	-
+data/03-storage-footprint.md	135	132	std-syn 46.0/8.6/16.8/15.8/4.6/trace.id 17.4	동일	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	46.03/8.57/16.82/15.77/4.57/17.41	일치	-
+data/03-storage-footprint.md	136	133	logsdb 35.4/1.0/14.9/16.7/2.7/trace.id 17.4	동일	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	35.37/0.97/14.93/16.67/2.73/17.38	일치	-
+data/03-storage-footprint.md	137	134	columnar 19.5/0.0/5.8/13.4/0.0/message 7.6	동일	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	19.47/0.00/5.76/13.35/0.00/7.64	일치	-
+data/03-storage-footprint.md	140	137	message._original 6.4MB가 stored 8.6MB의 대부분	동일	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	6.38/8.57MB	일치	-
+data/03-storage-footprint.md	141	138	trace.id 17.4MB(inverted+doc values 합)	동일	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	17.41MB(필드 합계)	부분	필드별 구조 분해는 원본에 없음. keyword mapping(index+doc_values)으로부터의 해석
+data/03-storage-footprint.md	142	139	columnar inverted index '`message`의 5.8MB'	동일	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	구조 합계 5.76MB, 필드별 분해 없음; _id 2.57MB가 inverted일 가능성	수정	'message의' 삭제, '5.8MB로 줄었고'(양 언어)
+data/03-storage-footprint.md	144	141	longmsg std-syn message._original 24.5 > std-bc _source 22.0, logsdb 11.1	labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	24.46/21.99/11.15	일치	-
+data/03-storage-footprint.md	148	145	base CPU 64.3/29.3, 36.9/29.0, 29.0/25.8, 53.5/26.7, 45.9/27.5	labs/data/storage-footprint/results/9.6.0/raw_run1·2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	동일	일치	basic-and-silence/recount.py 2회 동일 출력도 확인
+data/03-storage-footprint.md	150	147	hicard std/logsdb CPU 38.7/33.9 → 29.3/32.0	labs/data/storage-footprint/results/9.6.0/raw_run1·2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…); ids-and-source/verify.py 2회	동일	일치	-
+data/03-storage-footprint.md	154	151	예열 3회, request cache off, 15회 중앙값	run.py timed()	정적 확인	reps=15, 예열 3회, request_cache=false	일치	개별 표본 미저장(본문 명시)
+data/03-storage-footprint.md	158	155	term+count 1.6/1.6/2.0/1.8/1.9	labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl query_ms	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	동일	일치	-
+data/03-storage-footprint.md	159	156	range+terms base 3.2/2.8/3.5/3.3/8.4	동일	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	동일	일치	-
+data/03-storage-footprint.md	160	157	hicard 4.0/3.7/4.0/5.4/16.6	동일	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	동일	일치	-
+data/03-storage-footprint.md	161	158	_source 100건 4.6/15.9/4.8/9.1/4.6	동일	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	동일	일치	-
+data/03-storage-footprint.md	163	160	std/std-bc 6.7/18.7, 4.6/15.9	labs/data/storage-footprint/results/9.6.0/raw_run1·2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	동일	일치	-
+data/03-storage-footprint.md	164	161	9.5.5 hicard 집계 13.1/11.1 → 5.5/10.5; ECH range40 6/6	labs/data/storage-footprint/results/9.5.5/raw_run1·2.jsonl; labs/data/storage-footprint/results/9.5.5/logsdb_hicard_ech-9.5.5.json	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	동일; ECH {std:6, logsdb:6}	부분	ECH는 중앙값만 저장, 개별 took 표본·요청 원본 없음
+data/03-storage-footprint.md	165	162	term 1.6 vs 1.9; 9.5.5 두 배 넘게; 집계 2.6배·4배 넘게	labs/data/storage-footprint/results/9.5.5·9.6.0/raw_run1·2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	9.5.5 base term std/columnar run1 7.7/12.9(1.68배), run2 1.9/4.6(2.42배); 9.6 집계 run2 2.625·4.15배, run1 1.98·3.05배	수정	2회차에만 성립 → '2회차' 한정과 1회차 배수 병기(양 언어)
+data/03-storage-footprint.md	166	163	std/std-syn 6.7/9.8, 4.6/4.8	labs/data/storage-footprint/results/9.6.0/raw_run1·2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	동일	일치	-
+data/03-storage-footprint.md	186	183	fidelity 표 6행	labs/data/storage-footprint/results/9.6.0/fidelity.json, labs/data/storage-footprint/results/9.5.5/fidelity.json	직접 대조	표와 일치, 두 버전 파일 바이트 동일	부분	fidelity는 버전당 1회 실행(반복 없음), 라이선스는 trial로 추정(파일에 미기록)
+data/03-storage-footprint.md	201	198	stored ['b','a','b'] 두 필드, synthetic ['a','b'], route만 keep all 복원	labs/editorial-103/ids-and-source/run1·2.json	ids-and-source/verify.py 2회(출력 동일 sha 5566f3b5…)	동일	일치	-
+data/03-storage-footprint.md	205	202	z 10ms·a 90ms → name [a,z], ms [10,90]; keep all 짝 유지	labs/editorial-103/objects-and-receipts/run1·2/responses.jsonl	직접 대조(compare.py는 Docker 실행기라 미실행)	두 회차 synthetic {ms:[10,90], name:[a,z]}, kept·stored 원본	일치	trial, 9.6.0 확인
+data/03-storage-footprint.md	217	214	Basic 표: synthetic→STORED(200, 경고 없음), logsdb→STORED, logsdb_columnar→COLUMNAR_STORED	9.6.0: labs/editorial-103/basic-and-silence/run1·2/responses.jsonl(create index 경로); 9.5.5: 없음	직접 대조	9.6.0 두 회차 모두 200, warnings [], STORED·STORED·COLUMNAR_STORED	부분	9.5.5 Basic과 data stream 경로 원본은 없음(본문에 미보존 명시)
+data/03-storage-footprint.md	223	220	첫 라이선스 404, active·basic, 4개 인덱스 200·경고 없음, STORED 3·COLUMNAR_STORED 1	basic-and-silence/run1·2/responses.jsonl	직접 대조	동일	일치	-
+data/03-storage-footprint.md	225	222	route 모두 [b,a,b]; logsdb_columnar service.name 평탄화	동일	직접 대조	동일	일치	-
+data/03-storage-footprint.md	245	242	정렬 표 4행	data_stream template 행: raw_run*.jsonl effective; 나머지: 없음	직접 대조	3행만 원본; create index logsdb→[@timestamp]는 Basic 9.6.0 run(호스트 매핑 없음)에서만 부분 관측	수정	'data stream 이외' → '`data_stream: {}` template 행 외 세 행 재확인 필요'(양 언어; logs-*-* 행도 원본 없음)
+data/03-storage-footprint.md	282	279	Hosted 9.6.0 columnar 관측(index_options, norms, match_phrase, ignore_above, 33,000B 400/201, _on_failure, raw score 1)	labs/data/storage-footprint/columnar-96.console 주석	직접 대조	주석과 본문 일치	부분	원응답·회차 기록 없음(본문 명시). 단일 실행
+data/03-storage-footprint.md	315	312	logsdb 기본 ignore_malformed true, ignore_above 8191, ignore_dynamic_beyond_limit true; std 400, logsdb 201 + _ignored	labs/editorial-103/defaults/run1·2.ndjson	defaults/verify.py 2회(출력 동일)	17 requests verified ×2	일치	-
+data/03-storage-footprint.md	320	317	first value a,a / b,a / b,b	labs/editorial-103/first-value-and-counts/run1·2.json	check.py 2회(출력 동일)	plain aa, selective ba, both bb (2회)	일치	-
+data/03-storage-footprint.md	322	319	keep arrays: route [b,a,b], service.name → service 객체	labs/editorial-103/keys-and-senders/run1·2.json	check.py 2회(출력 동일)	arrays {'route':[b,a,b],'service':{'name':'shop'}} ('b', None)	일치	-
+data/03-storage-footprint.md	324	321	[null,b,c] → [b,c]; keep all → null 유지	labs/editorial-103/recovery-and-arrays/run1·2.json	check.py 2회(출력 동일)	synthetic [b,c], kept [None,b,c]	일치	-
+data/03-storage-footprint.md	335	332	key-takeaway 64.8%, 44.8%, 52.4%	labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	64.7844 / 44.7608 / 52.4302	일치	C26 블록 미수정
+data/03-storage-footprint.md	355	352	std-bc 대비 44.8/39.6/34.2	labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	44.7608/39.5711/34.1566	일치	-
+data/03-storage-footprint.md	356	353	fields200 72.7/52.4	labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl	log/data03/scripts/recompute.py (recompute1/2.txt 동일, sha256 1552d667…)	72.7405/52.4302	일치	-
+search/04-korean-analysis.md	62	59	엘라스틱서치를 도입한 은행 / standard	exp_a.json; replay nori1/2.json	exp_a['엘라스틱서치를 도입한 은행']['standard']	엘라스틱서치를, 도입한, 은행	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	62	59	엘라스틱서치를 도입한 은행 / nori(기본 analyzer)	exp_a.json; replay nori1/2.json	exp_a['엘라스틱서치를 도입한 은행']['nori(기본 analyzer)']	엘라스틱, 서치, 도입, 은행	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	62	59	엘라스틱서치를 도입한 은행 / nori_tokenizer discard	exp_a.json; replay nori1/2.json	exp_a['엘라스틱서치를 도입한 은행']['nori_tokenizer discard']	엘라스틱, 서치, 를, 도입, 하, ᆫ, 은행	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	62	59	엘라스틱서치를 도입한 은행 / nori_tokenizer mixed	exp_a.json; replay nori1/2.json	exp_a['엘라스틱서치를 도입한 은행']['nori_tokenizer mixed']	엘라스틱, 서치, 를, 도입, 한, 하, ᆫ, 은행	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	62	59	엘라스틱서치를 도입한 은행 / nori_tokenizer none	exp_a.json; replay nori1/2.json	exp_a['엘라스틱서치를 도입한 은행']['nori_tokenizer none']	엘라스틱, 서치, 를, 도입, 한, 은행	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	63	60	삼성전자 갤럭시 휴대폰케이스 / standard	exp_a.json; replay nori1/2.json	exp_a['삼성전자 갤럭시 휴대폰케이스']['standard']	삼성전자, 갤럭시, 휴대폰케이스	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	63	60	삼성전자 갤럭시 휴대폰케이스 / nori(기본 analyzer)	exp_a.json; replay nori1/2.json	exp_a['삼성전자 갤럭시 휴대폰케이스']['nori(기본 analyzer)']	삼성, 전자, 갤럭시, 휴대, 폰, 케이스	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	63	60	삼성전자 갤럭시 휴대폰케이스 / nori_tokenizer discard	exp_a.json; replay nori1/2.json	exp_a['삼성전자 갤럭시 휴대폰케이스']['nori_tokenizer discard']	삼성, 전자, 갤럭시, 휴대, 폰, 케이스	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	63	60	삼성전자 갤럭시 휴대폰케이스 / nori_tokenizer mixed	exp_a.json; replay nori1/2.json	exp_a['삼성전자 갤럭시 휴대폰케이스']['nori_tokenizer mixed']	삼성전자, 삼성, 전자, 갤럭시, 휴대폰, 휴대, 폰, 케이스	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	63	60	삼성전자 갤럭시 휴대폰케이스 / nori_tokenizer none	exp_a.json; replay nori1/2.json	exp_a['삼성전자 갤럭시 휴대폰케이스']['nori_tokenizer none']	삼성전자, 갤럭시, 휴대폰, 케이스	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	64	61	로봇청소기와 공기청정기를 같이 샀어요 / standard	exp_a.json; replay nori1/2.json	exp_a['로봇청소기와 공기청정기를 같이 샀어요']['standard']	로봇청소기와, 공기청정기를, 같이, 샀어요	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	64	61	로봇청소기와 공기청정기를 같이 샀어요 / nori(기본 analyzer)	exp_a.json; replay nori1/2.json	exp_a['로봇청소기와 공기청정기를 같이 샀어요']['nori(기본 analyzer)']	로봇, 청소, 기, 공기, 청정기, 사	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	64	61	로봇청소기와 공기청정기를 같이 샀어요 / nori_tokenizer discard	exp_a.json; replay nori1/2.json	exp_a['로봇청소기와 공기청정기를 같이 샀어요']['nori_tokenizer discard']	로봇, 청소, 기, 와, 공기, 청정기, 를, 같이, 사, 았, 어요	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	64	61	로봇청소기와 공기청정기를 같이 샀어요 / nori_tokenizer mixed	exp_a.json; replay nori1/2.json	exp_a['로봇청소기와 공기청정기를 같이 샀어요']['nori_tokenizer mixed']	로봇, 청소기, 청소, 기, 와, 공기, 청정기, 를, 같이, 샀어요, 사, 았, 어요	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	64	61	로봇청소기와 공기청정기를 같이 샀어요 / nori_tokenizer none	exp_a.json; replay nori1/2.json	exp_a['로봇청소기와 공기청정기를 같이 샀어요']['nori_tokenizer none']	로봇, 청소기, 와, 공기, 청정기, 를, 같이, 샀어요	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	65	62	가곡역 근처 맛집 / standard	exp_a.json; replay nori1/2.json	exp_a['가곡역 근처 맛집']['standard']	가곡역, 근처, 맛집	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	65	62	가곡역 근처 맛집 / nori(기본 analyzer)	exp_a.json; replay nori1/2.json	exp_a['가곡역 근처 맛집']['nori(기본 analyzer)']	가곡, 역, 근처, 맛, 집	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	65	62	가곡역 근처 맛집 / nori_tokenizer discard	exp_a.json; replay nori1/2.json	exp_a['가곡역 근처 맛집']['nori_tokenizer discard']	가곡, 역, 근처, 맛, 집	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	65	62	가곡역 근처 맛집 / nori_tokenizer mixed	exp_a.json; replay nori1/2.json	exp_a['가곡역 근처 맛집']['nori_tokenizer mixed']	가곡역, 가곡, 역, 근처, 맛집, 맛, 집	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	65	62	가곡역 근처 맛집 / nori_tokenizer none	exp_a.json; replay nori1/2.json	exp_a['가곡역 근처 맛집']['nori_tokenizer none']	가곡역, 근처, 맛집	Y	9.5.7 + 9.6.0 x2 identical
+search/04-korean-analysis.md	93	92	스마트폰 7,173	labs/search/catalog.py gen(100000, seed=42)	Counter(category)['스마트폰']	7173	Y	-
+search/04-korean-analysis.md	93	92	휴대폰케이스 7,131	catalog.py; exp_c truth_by_category	Counter(category)['휴대폰케이스']	7131	Y	-
+search/04-korean-analysis.md	93	92	무선이어폰 7,204	catalog.py; exp_c truth	Counter(category)['무선이어폰']	7204	Y	-
+search/04-korean-analysis.md	104	103	폰 정답 14,304	catalog.py	스마트폰+휴대폰케이스	14304	Y	derived; not stored in exp_g
+search/04-korean-analysis.md	99	98	이어폰 정답	exp_c.json	truth_by_category['이어폰']	7204	Y	-
+search/04-korean-analysis.md	99	98	이어폰 match standard	exp_c.json	match['이어폰']['standard']	0	Y	-
+search/04-korean-analysis.md	99	98	이어폰 match discard	exp_c.json	match['이어폰']['discard']	7204	Y	-
+search/04-korean-analysis.md	99	98	이어폰 match mixed	exp_c.json	match['이어폰']['mixed']	7204	Y	-
+search/04-korean-analysis.md	99	98	이어폰 match none	exp_c.json	match['이어폰']['none']	7204	Y	-
+search/04-korean-analysis.md	100	99	무선 이어폰 정답	exp_c.json	truth_by_category['무선 이어폰']	7204	Y	-
+search/04-korean-analysis.md	100	99	무선 이어폰 match standard	exp_c.json	match['무선 이어폰']['standard']	0	Y	-
+search/04-korean-analysis.md	100	99	무선 이어폰 match discard	exp_c.json	match['무선 이어폰']['discard']	7204	Y	-
+search/04-korean-analysis.md	100	99	무선 이어폰 match mixed	exp_c.json	match['무선 이어폰']['mixed']	7204	Y	-
+search/04-korean-analysis.md	100	99	무선 이어폰 match none	exp_c.json	match['무선 이어폰']['none']	7204	Y	-
+search/04-korean-analysis.md	101	100	청소기 정답	exp_c.json	truth_by_category['청소기']	7015	Y	-
+search/04-korean-analysis.md	101	100	청소기 match standard	exp_c.json	match['청소기']['standard']	0	Y	-
+search/04-korean-analysis.md	101	100	청소기 match discard	exp_c.json	match['청소기']['discard']	7015	Y	-
+search/04-korean-analysis.md	101	100	청소기 match mixed	exp_c.json	match['청소기']['mixed']	7015	Y	-
+search/04-korean-analysis.md	101	100	청소기 match none	exp_c.json	match['청소기']['none']	7015	Y	-
+search/04-korean-analysis.md	102	101	휴대폰 정답	exp_c.json	truth_by_category['휴대폰']	7131	Y	-
+search/04-korean-analysis.md	102	101	휴대폰 match standard	exp_c.json	match['휴대폰']['standard']	0	Y	-
+search/04-korean-analysis.md	103	102	휴대폰 match_phrase standard	exp_c.json	match_phrase['휴대폰']['standard']	0	Y	-
+search/04-korean-analysis.md	102	101	휴대폰 match discard	exp_c.json	match['휴대폰']['discard']	14304	Y	-
+search/04-korean-analysis.md	103	102	휴대폰 match_phrase discard	exp_c.json	match_phrase['휴대폰']['discard']	7131	Y	-
+search/04-korean-analysis.md	102	101	휴대폰 match mixed	exp_c.json	match['휴대폰']['mixed']	7131	Y	-
+search/04-korean-analysis.md	103	102	휴대폰 match_phrase mixed	exp_c.json	match_phrase['휴대폰']['mixed']	7131	Y	-
+search/04-korean-analysis.md	102	101	휴대폰 match none	exp_c.json	match['휴대폰']['none']	7131	Y	-
+search/04-korean-analysis.md	103	102	휴대폰 match_phrase none	exp_c.json	match_phrase['휴대폰']['none']	7131	Y	-
+search/04-korean-analysis.md	104	103	폰 match discard	exp_g.json	['폰']['same_discard']['match']	14304	Y	-
+search/04-korean-analysis.md	104	103	폰 match mixed	exp_g.json	['폰']['same_mixed']['match']	14304	Y	-
+search/04-korean-analysis.md	104	103	폰 match none	exp_g.json	['폰']['same_none']['match']	0	Y	-
+search/04-korean-analysis.md	104	103	폰 standard 기록 없음	exp_g.json	'standard' in str(G['폰'])	False	Y	-
+search/04-korean-analysis.md	108	107	title standard MB	exp_c.json	round(size['standard']['title']/1e6,2)	0.50	Y	-
+search/04-korean-analysis.md	108	107	title discard MB	exp_c.json	round(size['discard']['title']/1e6,2)	0.96	Y	-
+search/04-korean-analysis.md	108	107	title mixed MB	exp_c.json	round(size['mixed']['title']/1e6,2)	1.08	Y	-
+search/04-korean-analysis.md	108	107	title none MB	exp_c.json	round(size['none']['title']/1e6,2)	0.82	Y	-
+search/04-korean-analysis.md	109	108	description standard MB	exp_c.json	round(size['standard']['description']/1e6,2)	1.64	Y	-
+search/04-korean-analysis.md	109	108	description discard MB	exp_c.json	round(size['discard']['description']/1e6,2)	2.12	Y	-
+search/04-korean-analysis.md	109	108	description mixed MB	exp_c.json	round(size['mixed']['description']/1e6,2)	2.64	Y	-
+search/04-korean-analysis.md	109	108	description none MB	exp_c.json	round(size['none']['description']/1e6,2)	1.80	Y	-
+search/04-korean-analysis.md	111	110	match 14,304 / phrase 7,131	exp_c.json	match/match_phrase['휴대폰']['discard']	14304/7131	Y	-
+search/04-korean-analysis.md	111	110	exp H 50+50 docs	exp_h.json	docs	휴대폰케이스:50, 스마트폰:50	Y	-
+search/04-korean-analysis.md	111	110	exp H OR/AND/msm/phrase	exp_h.json	match_or,match_and,msm100,phrase	100/50/50/50	Y	ECH 9.5.5, Kibana console proxy로 exp_h와 같은 순서로 실행(2026-11-29)
+search/04-korean-analysis.md	112	111	none 휴대폰 7,131 / 폰 0	exp_c.json; exp_g.json	C match 휴대폰 none / G 폰 same_none	7131/0	Y	-
+search/04-korean-analysis.md	113	112	description bytes mixed/discard	exp_c.json	size[m]['description']	2635837/2118536	Y	-
+search/04-korean-analysis.md	113	112	약 24%	exp_c.json	mixed/discard-1	0.2442	Y	-
+search/04-korean-analysis.md	121	120	휴대폰 match idx mixed/srch discard|none	exp_g.json	G['휴대폰'][index_mixed_search_*]['match']	14304/7131	Y	-
+search/04-korean-analysis.md	122	121	폰 match idx mixed/srch discard|none	exp_g.json	G['폰'][index_mixed_search_*]['match']	14304/14304	Y	-
+search/04-korean-analysis.md	123	122	휴대폰케이스 match_phrase idx mixed/srch discard|none	exp_g.json	G['휴대폰케이스'][index_mixed_search_*]['match_phrase']	7131/0	Y	-
+search/04-korean-analysis.md	125	124	양쪽 mixed 구문 7,131	exp_g.json	G['휴대폰케이스']['same_mixed']['match_phrase']	7131	Y	-
+search/04-korean-analysis.md	127	126	ECH 9.6.0 version	editorial-103/nori/responses.ndjson L1 + ech.json	nd[0].version.number / deployment	9.6.0/Elastic Cloud Hosted	Y	-
+search/04-korean-analysis.md	127	126	상품군 14 + 검색어 2	catalog.py CATS	len(CATS),2	14+2	Y	-
+search/04-korean-analysis.md	127	126	네 배열 역순 동일	responses.ndjson L2-9	nd[1:5]==nd[5:9][::-1]	True	Y	-
+search/04-korean-analysis.md	127	126	케이스 위치 mixed 2 / none 1	responses.ndjson L10-15	position of 케이스	[2, 2]/[1, 1]	Y	-
+search/04-korean-analysis.md	127	126	standard 스마트폰·휴대폰케이스 한 토큰	responses.ndjson L2	'스마트폰' and '휴대폰케이스' in tokens	True	Y	-
+search/04-korean-analysis.md	137	136	비급여 기본	exp_b.json	['nori 기본: 비급여 항목 안내']	급여, 항목, 안내	Y	-
+search/04-korean-analysis.md	137	136	비급여 사전	exp_b.json	['user_dictionary_rules에 비급여']	비급여, 항목, 안내	Y	-
+search/04-korean-analysis.md	137	136	비급여 XPN 제외	exp_b.json	['Lucene 기본 목록에서 XPN 제외: 비급여 항목 안내']	비, 급여, 항목, 안내	Y	-
+search/04-korean-analysis.md	138	137	비정상 기본	exp_b.json	['nori 기본: 비정상 종료와 재시작']	정상, 종료, 시작	Y	-
+search/04-korean-analysis.md	138	137	비정상 사전	exp_h.json (ECH 9.5.5); nori1/2 exp_h (9.6.0)	['user_dictionary_비정상']	비정상, 종료, 시작	Y	not in exp_b; source is exp_h
+search/04-korean-analysis.md	138	137	비정상 XPN 제외(Lucene)	exp_b.json	['Lucene 기본 목록에서 XPN 제외: 비정상 종료와 재시작']	비, 정상, 종료, 재, 시작	Y	-
+search/04-korean-analysis.md	157	156	문서 목록 XPN 제외	exp_b.json	['문서 목록에서 XPN 제외: 비정상 종료와 재시작']	비, 정상, 종료, 와, 재, 시작	Y	-
+search/04-korean-analysis.md	171	170	삼천이백 → 3200	exp_f.json	['nori_number: 삼천이백원 할인'][0]	3200	Y	-
+search/04-korean-analysis.md	171	170	３.２천 → 3200	exp_f.json	['nori_number: ３.２천 개'][0]	3200	Y	-
+search/04-korean-analysis.md	172	171	鄕歌 → 향가	exp_f.json	['nori_readingform: 鄕歌 연구'][0]	향가	Y	-
+search/04-korean-analysis.md	218	217	D 1단계	exp_d.json	1_before_tokens/hits	오픈, 서치, 에서/1	Y	-
+search/04-korean-analysis.md	219	218	D 2단계 400	exp_d.json	2_update_on_open_index.status	400	Y	-
+search/04-korean-analysis.md	220	219	D 3단계	exp_d.json	3_after_tokens/hits	오픈서치, 에서/0	Y	-
+search/04-korean-analysis.md	221	220	D 4단계	exp_d.json	4_after_ubq_phrase_hits	1	Y	-
+search/04-korean-analysis.md	341	340	title == 로봇청소기	exp_e.json	['title == 로봇청소기']	0	Y	9.5.7 single record; no 9.6.0 replay
+search/04-korean-analysis.md	342	341	MATCH(title, 로봇청소기)	exp_e.json	['MATCH(title, 로봇청소기)']	7015	Y	9.5.7 single record; no 9.6.0 replay
+search/04-korean-analysis.md	343	342	MATCH_PHRASE(title, 로봇청소기)	exp_e.json	['MATCH_PHRASE(title, 로봇청소기)']	7015	Y	9.5.7 single record; no 9.6.0 replay
+search/04-korean-analysis.md	344	343	title : 청소기	exp_e.json	['title : 청소기']	7015	Y	9.5.7 single record; no 9.6.0 replay
+search/04-korean-analysis.md	417	416	run1 이어폰 nori3/standard	nori1.json	exp_c.match['이어폰']	7204,7204,7204/0	Y	-
+search/04-korean-analysis.md	417	416	run1 100건 OR/AND	nori1.json	exp_h match_or/match_and	100/50	Y	-
+search/04-korean-analysis.md	417	416	run2 이어폰 nori3/standard	nori2.json	exp_c.match['이어폰']	7204,7204,7204/0	Y	-
+search/04-korean-analysis.md	417	416	run2 100건 OR/AND	nori2.json	exp_h match_or/match_and	100/50	Y	-
+search/04-korean-analysis.md	417	416	토큰·건수 회차 동일	nori1/2.json	N1 minus size == N2 minus size	True	Y	nori1/2 hold exp_a,b,c,h only; no exp_d
+search/04-korean-analysis.md	419	418	title bytes run1/run2	nori1/2.json	exp_c.size[m]['title']	discard:961063/960742 mixed:1080039/1079628 none:816149/816648	Y	-
+search/04-korean-analysis.md	425	424	가곡역 run1	editorial-103/run1.ndjson L1,L21-23	version; tokens none/discard/mixed	9.6.0 | 가곡역 | 가곡, 역 | 가곡역, 가곡, 역	Y	-
+search/04-korean-analysis.md	425	424	가곡역 run2	editorial-103/run2.ndjson L1,L21-23	version; tokens none/discard/mixed	9.6.0 | 가곡역 | 가곡, 역 | 가곡역, 가곡, 역	Y	-
+search/04-korean-analysis.md	42	39	slop run1	page-and-position/run1.json	positions; slop→ids; license	9.6.0 trial 도시0,0 교통1,2 [(0, ['a']), (1, ['a', 'b']), (0, ['a'])]	Y	-
+search/04-korean-analysis.md	42	39	slop run2	page-and-position/run2.json	positions; slop→ids; license	9.6.0 trial 도시0,0 교통1,2 [(0, ['a']), (1, ['a', 'b']), (0, ['a'])]	Y	-
+search/04-korean-analysis.md	87	86	도시 match run1	field-visibility/run1.json	ids by analyzer; license	basic standard=ac nori=abc	Y	a=도시 b=도시를 c=도시,교통
+search/04-korean-analysis.md	87	86	도시 match run2	field-visibility/run2.json	ids by analyzer; license	basic standard=ac nori=abc	Y	a=도시 b=도시를 c=도시,교통
+search/04-korean-analysis.md	147	146	정상/비정상 run1	identity-check/run1.json	tokens; ids match,term,match; license	basic ['정상', '정상'] ['ab', 'a', 'ab']	Y	-
+search/04-korean-analysis.md	147	146	정상/비정상 run2	identity-check/run2.json	tokens; ids match,term,match; license	basic ['정상', '정상'] ['ab', 'a', 'ab']	Y	-
+search/04-korean-analysis.md	227	226	reindex run1	stored-terms/run1.json	created,version_conflicts,failures; license	basic 1,0,[]	Y	-
+search/04-korean-analysis.md	231	230	phrase ids run1	stored-terms/run1.json	before split, before whole, after split, after whole	[['a'], [], [], ['a']]	Y	-
+search/04-korean-analysis.md	227	226	reindex run2	stored-terms/run2.json	created,version_conflicts,failures; license	basic 1,0,[]	Y	-
+search/04-korean-analysis.md	231	230	phrase ids run2	stored-terms/run2.json	before split, before whole, after split, after whole	[['a'], [], [], ['a']]	Y	-
+search/04-korean-analysis.md	296	295	v2+v3 run1	alias-and-version/run1.json	GET _alias/shared after; must_exist	9.6.0 trial ['v2', 'v3'] must_exist=[True]	Y	article not linked to this lab
+search/04-korean-analysis.md	296	295	v2+v3 run2	alias-and-version/run2.json	GET _alias/shared after; must_exist	9.6.0 trial ['v2', 'v3'] must_exist=[True]	Y	article not linked to this lab

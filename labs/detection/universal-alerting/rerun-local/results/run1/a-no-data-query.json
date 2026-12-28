@@ -1,0 +1,36 @@
+{
+ "took": 6,
+ "is_partial": false,
+ "completion_time_in_millis": 1798340787829,
+ "documents_found": 1,
+ "values_loaded": 3,
+ "rows_emitted": 7,
+ "bytes_read": 0,
+ "read_nanos": 0,
+ "read_cpu_nanos": 0,
+ "cpu_nanos": 679708,
+ "driver_nanos": 632291,
+ "start_time_in_millis": 1798340787823,
+ "expiration_time_in_millis": 1798772787793,
+ "columns": [
+  {
+   "name": "last_no_data",
+   "type": "date"
+  },
+  {
+   "name": "rule.id",
+   "type": "keyword"
+  },
+  {
+   "name": "group_hash",
+   "type": "keyword"
+  }
+ ],
+ "values": [
+  [
+   "2026-12-27T03:06:06.352Z",
+   "notes-96-ua-keep",
+   "d2e30fcd8efd39bcf6a5c67d705ee595784f633db4fa4e42979c2462074bbd16"
+  ]
+ ]
+}

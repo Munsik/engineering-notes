@@ -24,7 +24,7 @@ const hasPlacement = posts.some(p => p.h === placement);
 const hasLab = posts.some(p => p.h === lab);
 ---
 <nav class="topics not-content" aria-label={en ? 'Latest by topic' : '주제별 최신 글'}>
-	{panels.map(({ dir, title, post }) => (
+	{[...panels].sort((a, b) => Number(b.dir === 'security') - Number(a.dir === 'security')).map(({ dir, title, post }) => (
 		<section data-topic={dir}>
 			<header>
 				<a href={url(dir)}>

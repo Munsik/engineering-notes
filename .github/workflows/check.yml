@@ -31,11 +31,25 @@ jobs:
           python3 verify.py
           python3 check_articles.py
           python3 ../controlled/verify.py
-      - name: Check detection exercises when their sources change
+      - name: Verify revised editorial evidence when the matrix changes
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --quiet "$BASE_SHA" HEAD -- scripts/check-hub.cjs src/site-assets.mjs src/content/docs/{en/,}{experiments,tools,workshops}.mdx labs/security-detection public/labs/security-detection src/content/docs/{en/,}{index.mdx,security,security-detection} src/{components,lib,styles,site-areas.mjs,route-middleware.ts}; then
+          if git diff --quiet "$BASE_SHA" HEAD -- planning/reviews/evidence-103/matrix.tsv labs/editorial-103/provenance labs/editorial-103/observations; then
+            exit 0
+          fi
+          python3 -B labs/editorial-103/provenance/verify.py
+          python3 -B labs/editorial-103/provenance/records.py
+          python3 -B labs/editorial-103/observations/check.py
+          python3 -B labs/editorial-103/check_matrix.py
+          python3 -B labs/editorial-103/reader/verify.py
+          python3 -B labs/editorial-103/reader/transfer/evaluate.py
+          npm run check:translations
+      - name: Check detection exercises and the revised article layouts
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --quiet "$BASE_SHA" HEAD -- planning/reviews/evidence-103/matrix.tsv labs/editorial-103/provenance/viewport.cjs scripts/check-hub.cjs src/site-assets.mjs src/content/docs/{en/,}{experiments,tools,workshops}.mdx labs/security-detection public/labs/security-detection src/content/docs/{en/,}{index.mdx,security,security-detection} src/{components,lib,styles,site-areas.mjs,route-middleware.ts}; then
             exit 0
           fi
           node labs/security-detection/test.mjs
@@ -48,3 +62,6 @@ jobs:
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4719/engineering-notes/ -o /dev/null
           NODE_PATH="$RUNNER_TEMP/sd-tests/node_modules" node labs/security-detection/browser.cjs
           NODE_PATH="$RUNNER_TEMP/sd-tests/node_modules" node scripts/check-hub.cjs
+          if ! git diff --quiet "$BASE_SHA" HEAD -- planning/reviews/evidence-103/matrix.tsv labs/editorial-103/provenance/viewport.cjs; then
+            NODE_PATH="$RUNNER_TEMP/sd-tests/node_modules" node labs/editorial-103/provenance/viewport.cjs
+          fi

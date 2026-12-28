@@ -14,7 +14,7 @@ POST _query?format=txt
 POST _query?format=txt
 {"query":"FROM traces-agent_builder.otel-notes-96 | WHERE @timestamp > NOW() - 3 days | WHERE `span.name` LIKE \"invoke_agent *\" AND attributes.elastic.inference.span.kind == \"AGENT\" | STATS executions = COUNT(*), errors = COUNT(*) WHERE status.code == \"Error\" BY attributes.gen_ai.agent.id, `span.name` | EVAL error_rate = TO_DOUBLE(errors) / executions"}
 
-# tool별 호출과 오류(공식 예제의 tool failure query)
+# tool별 호출과 오류를 임계값 적용 전에 집계합니다. 공식 예제는 오류가 5건을 넘어야 결과를 반환합니다.
 POST _query?format=txt
 {"query":"FROM traces-agent_builder.otel-notes-96 | WHERE @timestamp > NOW() - 3 days | WHERE `span.name` LIKE \"execute_tool *\" | STATS calls = COUNT(*), errors = COUNT(*) WHERE status.code == \"Error\" BY `span.name`"}
 

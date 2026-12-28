@@ -1,6 +1,6 @@
 ---
-title: "Elasticsearch node-left 반복과 master 변경 원인 찾기"
-description: "당시 선출된 master의 로그에서 node-left 사유를 확인합니다. 연결이 끊겼을 때와 노드가 cluster state 반영을 따라가지 못할 때의 점검 순서가 다릅니다."
+title: "Elasticsearch에서 node-left가 반복되거나 마스터가 바뀔 때"
+description: "이탈 당시 마스터의 node-left 사유를 같은 노드의 재합류·종료 기록과 대조합니다. 마스터가 바뀐 시각과 문서 조회 실패도 따로 확인합니다."
 related:
   - operations/03-node-failure-triage
   - data/06-mappings-and-fields
@@ -10,194 +10,146 @@ sidebar:
   order: 7
 ---
 
-노드가 빠졌다 들어오기를 반복하면 다른 문제는 풀 수 없습니다. shard가 빠질 때마다 replica를 다시 만들고, 노드가 돌아오면 또 옮기고, 그사이 검색과 적재가 실패합니다. 상태가 YELLOW와 RED를 오가니 원인을 찾으려고 보는 지표도 계속 흔들립니다.
-공식 문서도 master가 안정되고 노드 구성이 고정되기 전에는 다른 문제를 풀 수 없다고 설명합니다([Troubleshoot an unstable cluster](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)). 아래 내용도 그 순서를 따릅니다.
+같은 노드가 빠졌다가 돌아왔습니다. 마스터에는 `disconnected`가 남았습니다. 방화벽부터 점검해야 할까요? [노드 이탈 진단 절차](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)에 따라 먼저 같은 노드의 다음 합류 기록을 찾으세요. 프로세스가 재시작했을 때도 연결은 끊깁니다.
 
-:::note[기준]
-- Elasticsearch 9.x, Linux, self-managed 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- Elastic Cloud Hosted, ECE, ECK도 discovery와 master 선출 동작은 같습니다. 설정을 직접 바꾸지 못할 뿐입니다.
-- 명령 모음은 [`labs/operations/unstable-cluster.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/unstable-cluster.console)에 있습니다.
-- 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 200을 확인했습니다. OS 명령과 로그 검색은 lab에서 실행할 수 없어 확인하지 않았습니다.
+:::note[적용 범위]
+직접 운영하는 Linux 환경이 대상입니다. 2026년 12월 28일 공식 문서를 대조했습니다. 12월 20일 [두 노드 실험](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left)은 Docker의 Elasticsearch 9.6.0 Basic에서 보안을 끄고 진행했습니다. [직접 운영하는 환경의 구독표](https://www.elastic.co/subscriptions)에서 클러스터 구성과 `flattened` 필드 타입은 Basic에 포함됩니다. 관리형 서비스의 호스트 설정과 역할별 접근 권한은 시험하지 않았습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 통계보다 로그를 본다
 
-불안정한 클러스터에서는 통계 API가 거의 도움이 되지 않습니다. 한 시점의 모습만 보여 주는데, 문제는 시간에 따라 반복되는 패턴이기 때문입니다. 공식 문서는 elected master의 로그를 보라고 권합니다(같은 문서).
-
-노드가 빠지면 elected master에 이런 로그가 남습니다.
-
-```text
-[INFO ][o.e.c.c.NodeLeftExecutor] [master-1]
-    node-left: [{data-4}{...}{10.0.0.14}{10.0.0.14:9300}{hds}]
-    with reason [disconnected]
-```
-
-다시 들어오면 이렇게 남습니다.
-
-```text
-[INFO ][o.e.c.c.NodeJoinExecutor] [master-1]
-    node-join: [{data-4}{...}{10.0.0.14}{10.0.0.14:9300}{hds}]
-    with reason [joining after restart, removed [24s] ago with reason [disconnected]]
-```
-
-- `NodeLeftExecutor`와 `NodeJoinExecutor` 로그는 elected master에만 남습니다. 다른 노드의 `removed {...}` 로그에는 이유가 없습니다.
-- join 로그에 `joining after restart`가 있으면 그 노드는 재시작했습니다. 왜 내려갔는지는 그 노드의 로그와 [03](../03-node-failure-triage/)으로 봅니다.
-- 재시작하지 않고 다시 들어왔다면 빠진 이유를 따라갑니다.
+[현재 마스터](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-master)와 [노드별 역할과 가동 시간](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes)을 확인합니다. [상태 보고서](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report)에서 마스터의 안정성을 살피고 [클러스터 상태](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health)에서 shard 할당 상태를 확인하세요. [조회 예제](https://github.com/Munsik/engineering-notes/blob/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/unstable-cluster.console) 중 아래 네 요청에는 클러스터 모니터링 권한(`monitor`)이 필요합니다.
 
 ```console
-GET _cat/master?v
-GET _cat/nodes?v&h=name,node.role,master,uptime,heap.percent,cpu,load_1m&s=name
+GET _cat/master?v&h=node
+GET _cat/nodes?v&h=name,node.role,master,uptime&s=name
 GET _health_report/master_is_stable
+GET _cluster/health
 ```
 
-`master_is_stable` indicator는 최근 master가 자주 바뀌었는지, master가 없는지를 알려 줍니다. 빠진 노드에서 부르면 그 노드가 본 상황을 알려 줍니다.
+지금의 마스터와 장애 당시의 마스터가 다를 수 있습니다. [선출 기록](https://www.elastic.co/docs/troubleshoot/elasticsearch/discovery-troubleshooting)의 `elected-as-master`와 각 노드의 `master node changed`를 시각순으로 맞춥니다. 이탈과 재합류 사이에 마스터가 바뀌었다면 각 시점에 마스터였던 노드의 로그를 찾으세요. [`NodeLeftExecutor`와 `NodeJoinExecutor`](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)에서 노드 ID가 같은 이탈과 합류를 연결하세요. `joining after restart`가 있으면 [해당 노드의 종료 기록](../03-node-failure-triage/)을 먼저 확인합니다.
 
 ## 빠진 이유 세 가지
 
-| reason | 의미 | 기본 기준 |
+| 마스터의 기록 | 확인된 사실 | 다음에 볼 기록 |
 | --- | --- | --- |
-| `disconnected` | master에서 그 노드로 가는 연결이 닫힘 | 즉시 |
-| `lagging` | master가 보낸 cluster state를 정해진 시간 안에 적용하지 못함 | `cluster.publish.timeout` 30초 + `cluster.follower_lag.timeout` 90초 |
-| `followers check retry count exceeded` | master가 1초마다 보내는 health check가 연속으로 실패하거나 timeout | check 하나당 10초, 연속 3번 |
+| `disconnected` | 마스터에서 해당 노드로 연결된 통신 경로가 닫혔습니다. | 재시작 여부, 양쪽 전송 로그 |
+| `lagging` | 노드가 정해진 시간 안에 새 클러스터 상태를 적용하지 못했습니다. | 상태 변경 이력, GC와 디스크 지연 |
+| `followers check retry count exceeded` | 마스터가 보낸 상태 확인 요청이 연속으로 거절되거나 시간 안에 끝나지 않았습니다. | 실패와 시간 초과 횟수, 노드 정지와 통신 지연 |
 
-근거: [Troubleshoot an unstable cluster](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster), [Discovery and cluster formation settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/discovery-cluster-formation-settings). 이 값들은 공식 문서가 바꾸지 말라고 경고하는 설정입니다. timeout을 늘리면 노드가 덜 빠지는 것처럼 보이지만, 응답 없는 노드를 더 오래 붙잡게 됩니다.
+[장애 감지](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/cluster-fault-detection)에서 연결이 닫힌 것을 감지하면 재시도를 기다리지 않고 노드 제거를 시도합니다. [기본 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/discovery-cluster-formation-settings)에서 마스터가 다른 노드를 확인하는 간격은 1초, 요청별 제한은 10초, 연속 실패 기준은 3회입니다. 이 값만으로는 노드가 언제 빠질지 정확히 예측할 수 없습니다.
 
-`lagging`과 `followers check retry count exceeded`는 네트워크 지연 때문일 수도, 노드 과부하 때문일 수도 있습니다. reason만으로는 둘을 구분할 수 없습니다.
+[클러스터 상태 배포](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/cluster-state-overview)는 별도 절차입니다. 배포 시작부터 기본 30초(`cluster.publish.timeout`) 안에 변경을 확정하지 못하면 마스터가 물러납니다. 제때 확정했어도 배포 기한까지 적용 확인을 보내지 않은 노드에는 기본 90초(`cluster.follower_lag.timeout`)를 더 줍니다. 두 값을 모든 이탈에 공통인 대기 시간으로 더하면 안 됩니다.
 
 ## 네트워크 문제와 노드 문제 구분
 
+[이탈 사유](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)만으로 네트워크 지연과 노드 과부하를 가릴 수 없습니다. 같은 시간대의 두 기록을 비교하세요.
+
 ```mermaid
 flowchart TD
-    A["node-left 반복, 재시작은 아님"] --> B{"reason"}
-    B -- "disconnected" --> C["연결이 밖에서 끊김<br/>방화벽, NAT, 부하 분산기, 장비 장애"]
-    B -- "lagging<br/>followers check" --> D["tcp_retries2를 낮춰<br/>네트워크 문제를 빨리 드러냄"]
-    D --> E{"disconnected나<br/>Connection timed out으로 바뀌나"}
-    E -- "예" --> C
-    E -- "아니오" --> F["노드 과부하<br/>GC, VM 정지, thread 대기"]
+    A{"같은 노드 ID의 다음 합류 기록이 있나?"}
+    A -- 아니오 --> H["재시작 판단 보류<br/>시각과 로그 범위 확인"]
+    A -- 예 --> B{"재시작 표시가 있나?"}
+    B -- 예 --> C["종료 원인과 재시작 시각 확인"]
+    B -- 아니오 --> D["통신 경로와 노드 부하를 함께 확인"]
+    D --> E{"이탈 시각과 일치하는 근거가 있는가?"}
+    E -- 예 --> F["같은 조건에서 다시 발생하는지 확인"]
+    E -- 아니오 --> G["원인 판단을 보류하고 양쪽 로그 수집"]
 ```
 
-Linux의 `net.ipv4.tcp_retries2`는 기본 15인 배포판이 많습니다. 이 값이면 잃어버린 패킷을 몇 분 동안 재전송하며 기다리고, 그동안 Elasticsearch는 `lagging`이나 check 실패만 봅니다. 공식 문서는 5로 낮추라고 권합니다. 그러면 망가진 경로가 수십 초 안에 연결 timeout이나 `disconnected`로 드러납니다([Decrease the TCP retransmission timeout](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/system-config-tcpretries)).
+### 연결이 밖에서 끊길 때
 
-```bash
-sysctl -w net.ipv4.tcp_retries2=5
-# 영구 적용은 /etc/sysctl.d/ 아래 파일로. 적용 순서는 03의 OS 설정 점검 참고
-```
+재시작이 없다면 [장기 TCP 연결](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings)을 끊을 수 있는 방화벽의 유휴 제한이나 세션 수명과 양쪽 노드의 연결 기록을 비교하세요. [Linux TCP 재전송 지침](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/system-config-tcpretries)은 `net.ipv4.tcp_retries2`를 5로 낮추는 예를 듭니다. 이 값은 다른 애플리케이션의 TCP 연결에도 영향을 줍니다. 손실이 많은 경로에서는 더 큰 값이 필요할 수 있습니다. 변경 전에 현재 값과 예상 영향을 기록하고 원래 값으로 되돌릴 조건을 정하세요. 재전송을 줄여도 패킷 손실 자체가 해결되지는 않습니다.
 
-이 값을 낮춘 뒤 증상이 `disconnected`나 `Connection timed out`으로 바뀌면 네트워크를 계속 봅니다. 그대로 `lagging`이나 check 실패가 나오면 네트워크 가능성은 낮고 노드 성능을 봅니다. 공식 문서도 이 값은 고장 난 네트워크나 과부하를 고치지 않고, 문제가 드러나는 시간만 바꾼다고 설명합니다. 적용 순서는 [03의 OS 설정 점검](../03-node-failure-triage/#os-설정-점검)을 따릅니다.
+### 노드가 느려서 빠질 때
 
-## 연결이 밖에서 끊길 때
-
-Elasticsearch는 노드 사이에 여러 TCP 연결을 열고 영원히 유지한다고 가정합니다. elected master는 노드가 클러스터를 떠나지 않는 한 그 노드로 가는 연결을 스스로 닫지 않습니다. 그러니 재시작 없이 `disconnected`가 났다면 Elasticsearch 밖의 무언가가 연결을 끊었습니다([Networking settings: long-lived connections](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings#long-lived-connections)).
-
-끊긴 노드 쪽 로그에는 이런 줄이 남습니다.
-
-```text
-[WARN ][o.e.c.NodeConnectionsService] [data-1] reopened transport connection to node [{data-4}...]
-    which disconnected exceptionally [500ms] ago but did not restart, so the disconnection is unexpected
-```
-
-| 흔한 원인 | 확인 |
-| --- | --- |
-| 방화벽, NAT의 idle timeout이나 세션 수명 제한 | 노드 사이 경로의 장비 정책. 오래된 연결을 끊는 장비는 쓰면 안 된다고 공식 문서가 안내함 |
-| TCP keepalive가 장비 timeout보다 늦음 | `sysctl net.ipv4.tcp_keepalive_time`, `transport.tcp.keep_idle` |
-| zero-window 상태를 오래 두지 않는 장비 | 바쁜 노드는 TCP window를 0으로 알려 잠시 받기를 멈춤. 이 상태를 끊는 정책이 있는지 |
-| 패킷 손실, 장비 고장, 혼잡 | 양쪽 노드에서 동시에 packet capture |
-
-- `*.tcp.keep_alive`는 끄지 않습니다. transport의 `keep_idle`과 `keep_interval`은 300초를 넘을 수 없고, OS 값이 300보다 크면 자동으로 300으로 낮춥니다(같은 문서). 그래서 장비 idle timeout이 300초보다 짧은 곳에서는 `transport.tcp.keep_idle`을 그보다 짧게 직접 줍니다.
-- 로그의 `Connection timed out`은 데이터나 keepalive가 여러 번 재전송해도 응답을 받지 못했을 때 나옵니다. OS가 판단한 결과이므로 Elasticsearch가 아니라 환경 문제입니다(공식 문서).
-- 더 자세한 로그가 필요하면 `logger.org.elasticsearch.transport.TcpTransport: DEBUG`를 켭니다.
-
-## 노드가 느려서 빠질 때
-
-네트워크가 아니라면 빠진 노드가 제때 응답하지 못했습니다. 공식 문서가 드는 원인과 확인 방법입니다([Troubleshoot an unstable cluster](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)).
-
-| 원인 | 확인 |
-| --- | --- |
-| 긴 GC | GC 로그, 노드 로그의 `JvmMonitorService` 경고. [03의 heap 압박](../03-node-failure-triage/#heap-압박의-원인-좁히기) |
-| VM 정지(hypervisor, 스냅숏, live migration) | 같은 호스트의 다른 프로세스도 멈췄는지, 로그의 시계 불연속 경고 |
-| 특정 thread를 오래 기다림 | 빠지기 직전 몇 초의 `jstack`, `InboundHandler` 경고 로그 |
-| 디스크가 느림 | cluster state 적용에도 디스크 쓰기가 들어감. `iostat` |
-
-로그에 `warn threshold`가 들어간 줄이 원인을 알려 주는 경우가 많습니다. `lagging`이 반복되면 elected master에 아래 logger를 켭니다. 빠지는 순간 그 노드의 hot threads를 master 로그에 남깁니다.
-
-```yaml
-logger.org.elasticsearch.cluster.coordination.LagDetector: DEBUG
-```
-
-결과는 gzip으로 압축하고 base64로 인코딩해 여러 줄로 나눠 남기므로 `sed -e 's/.*://' | base64 --decode | gzip --decompress`로 풉니다. 빠지는 시점을 예측할 수 없으면 15초마다 `jstack`을 떠 둡니다. hot threads API는 문제를 일으키는 바로 그 thread가 필요해 함께 막힐 수 있지만, `jstack`은 JVM thread를 쓰지 않습니다(같은 문서).
+[노드 성능 진단](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)에서는 긴 가비지 컬렉션(GC), 가상 머신 정지, 스레드 대기와 이탈 시각을 대조합니다. `lagging`이 반복되면 마스터에서 `org.elasticsearch.cluster.coordination.LagDetector`를 잠시 DEBUG로 설정해 볼 수 있습니다. 문제가 생긴 노드에서 바쁜 스레드 정보를 가져오려는 시도도 실패할 수 있으므로 해당 노드의 JVM 기록을 함께 보세요.
 
 ## master가 자주 바뀔 때
 
-master가 선출되면 그 노드에 `elected-as-master`, 모든 노드에 `master node changed`가 남습니다. `elected-as-master`가 반복되면 master가 불안정합니다([Troubleshoot discovery](https://www.elastic.co/docs/troubleshoot/elasticsearch/discovery-troubleshooting)).
+[모든 노드에서 최소 5분간의 로그](https://www.elastic.co/docs/troubleshoot/elasticsearch/discovery-troubleshooting)를 모으세요. 선출 자체가 안 되면 [현재 투표 구성의 과반](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/modules-discovery-quorums)이 서로 통신할 수 있는지 확인합니다. 선출이 반복되면 당선된 노드가 언제 왜 물러났는지 확인합니다.
 
-- master가 없는 동안 요청은 503 `master_not_discovered_exception`을 받습니다. master 후보 노드는 `ClusterFormationFailureHelper` logger로 10초마다 이유를 남깁니다.
-- 공식 문서는 모든 노드에서 최소 5분 분량의 로그를 모아 보라고 권합니다.
-- 원인은 대개 위와 같습니다. 네트워크, GC, VM 정지입니다. master 후보 노드에 다른 역할이 있으면 data나 ML 작업의 부하가 그대로 master에 옮겨 옵니다.
+마스터가 없을 때 [`cluster.no_master_block`의 기본값](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/discovery-cluster-formation-settings)인 `write`는 쓰기를 막습니다. 읽기는 마지막으로 알려진 상태를 바탕으로 처리돼 오래되거나 일부만 담긴 결과가 올 수 있습니다. 조회 성공만으로 선출 완료를 판단하지 마세요.
 
-master 노드 구성의 공식 권장입니다([Node roles](https://www.elastic.co/docs/deploy-manage/distributed-architecture/clusters-nodes-shards/node-roles#dedicated-master-node), [Resilience in small clusters](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-small-clusters)).
-
-- 노드가 몇 대를 넘으면 master 후보 노드를 `master` 역할만 가진 전용 노드로 둡니다.
-- master 후보 노드는 3대로 둡니다. master는 한 대만 선출되므로 늘려도 처리량이 늘지 않고, 많으면 선출이 오래 걸립니다.
-- 전용 master 노드에는 client 요청을 보내지 않습니다.
+[소규모 클러스터](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-small-clusters)에서 마스터 후보 세 대 중 두 대의 표로 선출할 수 있는 구성과 [마스터 전용 노드](https://www.elastic.co/docs/deploy-manage/distributed-architecture/clusters-nodes-shards/node-roles)로 부하를 분리하는 결정은 구분하세요. 후보 세 대가 모두 전용 노드여야 하는 것은 아닙니다.
 
 ## cluster state가 클 때
 
-cluster state는 모든 노드가 같은 내용을 들고 있어야 하는 metadata입니다. index, shard, mapping이 많을수록 커지고, 바뀔 때마다 모든 노드에 보내 적용해야 합니다. 커질수록 `lagging`이 쉽게 납니다.
+[클러스터 상태](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/cluster-state-overview)에는 index mapping과 shard 배치 정보가 들어갑니다. 보통 바뀐 부분을 전송합니다. [대기 작업](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-pending-tasks)에 `put-mapping`이 쌓이면 [클러스터 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-stats)에서 필드 수의 추세를 보고 [필드 기능 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-field-caps)로 대상 index에 어떤 필드가 생겼는지 확인합니다. [설정 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings)에서 읽은 기본값과 실제 적용한 값도 구분하세요.
 
-| 원인 | 신호 | 조치 |
+조회 예제의 `_field_caps`에는 대상 index 권한도 필요합니다. 권한을 확인할 때는 API 문서의 `view_index_metadata`와 `read` 항목을 보세요. 설정 조회 예제의 `filter_path`는 `defaults` 일부만 남깁니다. 이 응답만으로 모든 노드에 같은 설정이 적용됐다고 판단할 수 없습니다. 운영 환경에서는 명시적으로 지정한 클러스터 설정과 노드별 설정도 대조하세요.
+
+[mapping이 급증](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion)하면 값이 달라질 때마다 새 키가 생기는지 확인하세요. [기본 한도 1,000개](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)에는 객체 mapping과 별칭도 포함됩니다. 키를 예측하기 힘들면 [`flattened`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened)로 객체를 한 필드로 mapping할 수 있습니다. 하위 값은 키워드처럼 색인하므로 숫자 범위 검색이 필요하면 별도 숫자 필드를 검토하세요.
+
+### 문서를 받았는데 필드 검색이 안 되는 경우
+
+2026년 12월 20일 [두 노드 실험](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left)에서 노드를 멈추기 전에 필드 검색을 따로 확인했습니다. 각 회차에 index 두 개를 만들고 primary shard 한 개씩을 `lead`에 배치했습니다. replica는 두지 않았습니다. `seq`를 미리 매핑하고 필드 한도를 1로 정한 뒤 `index.mapping.total_fields.ignore_dynamic_beyond_limit`만 다르게 설정했습니다. 두 index에 같은 문서 `{"seq":1,"extra":42}`를 보냈습니다.
+
+정식 두 회차에서는 `false`일 때 한도 초과로 문서가 거절되고, `true`일 때 문서는 저장돼도 새 필드는 검색되지 않을 것으로 예상했습니다. 두 회차의 결과는 같았습니다.
+
+| 확인 항목 | `false` | `true` |
 | --- | --- | --- |
-| mapping explosion | pending tasks에 `put-mapping`이 쌓임, master 로그에 `update_mapping` 반복, `Limit of total fields [1000]` 오류 | 아래 |
-| index와 shard가 너무 많음 | master heap이 높음 | master heap 1GB당 index 3,000개 미만([Size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)), [데이터 설계 04](../../data/04-shards-and-bulk/) |
-| ILM이 너무 자주 돎 | pending tasks에 `ilm-`가 계속 보임 | `indices.lifecycle.poll_interval` 기본 10분으로 되돌림 |
+| 문서 쓰기 | HTTP 400 | HTTP 201 |
+| 전체 조회 | 0건 | 1건 |
+| `extra`가 42인 문서 검색 | 0건 | 0건 |
 
-mapping explosion은 필드가 끝없이 늘어나는 상태입니다. 동적 mapping이 켜진 index에 key가 매번 달라지는 JSON(요청 parameter, 사용자 ID가 key인 객체)이 들어오면 생깁니다([Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion)).
+HTTP 400의 오류 유형은 `document_parsing_exception`이었고 원인에 필드 한도 초과가 명시됐습니다. HTTP 201을 받은 쪽은 [원문](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)에 `extra: 42`가 남았지만 [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)에 `extra`가 기록됐습니다. 필요한 필드가 있다면 쓰기 성공률과 함께 해당 값이 검색되는지 확인하세요. 이 비교로 필드 증가와 노드 이탈의 인과관계를 알 수는 없습니다.
 
-```console
-GET _cluster/stats?filter_path=indices.mappings.total_field_count,indices.mappings.total_deduplicated_field_count
-GET _cat/pending_tasks?v
-GET logs-app-*/_field_caps?fields=*&filter_path=fields.*.*.type
-```
+<span id="green인데-조회가-먼저-끊긴-33초"></span>
 
-- 기본 필드 한도는 index당 `index.mapping.total_fields.limit: 1000`입니다. 넘으면 새 필드가 들어간 문서는 400 `mapper_parsing_exception`으로 거부됩니다.
-- `index.mapping.total_fields.ignore_dynamic_beyond_limit: true`로 두면 문서는 받고 한도를 넘는 동적 필드만 무시합니다.
-- key를 예측할 수 없는 객체는 `flattened` 타입으로 받거나, 그 부분의 동적 mapping을 끕니다. 이미 만들어진 필드는 줄일 수 없으므로 새 index template에 넣고 rollover나 reindex로 옮깁니다.
-- 한도를 크게 올리는 것은 해결이 아닙니다. 소스에서 데이터 구조를 바로잡는 것이 먼저라고 공식 문서가 설명합니다.
+<span id="green일-때-조회가-끊긴-이유"></span>
 
-## green인데 조회가 먼저 끊긴 33초
+## green 확인 뒤 조회가 실패한 사례
 
-2026년 12월 18일 Rancher Desktop에 Elasticsearch 9.6.0 노드 3대를 띄웠습니다. master 후보 2대는 그대로 두고 데이터 노드 n3만 Docker 네트워크에서 분리했습니다. `single`은 n3에만, `paired`는 n1과 n3에 한 부씩 뒀습니다. n1에서 `preference=_local`로 같은 문서를 읽고 0.8초 안에 응답이 없으면 timeout으로 기록했습니다.
+2026년 12월 18일에는 [Rancher Desktop에서 Elasticsearch 9.6.0 노드 세 대](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks)로 별도 실험을 진행했습니다. 한 클러스터에서 마스터 후보 두 대는 그대로 두고 데이터 노드 `n3`의 Docker 네트워크를 두 차례 분리했다가 다시 연결했습니다. 당시 구독 유형을 확인할 라이선스 응답은 남아 있지 않습니다. `single`은 `n3`에만, `paired`는 `n1`과 `n3`에 한 부씩 있었습니다. [측정 코드](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/partition.py)는 `n1`에서 상태를 본 뒤 `preference=_local`로 `single`과 `paired`의 문서를 차례로 읽었습니다. 조회마다 클라이언트 제한 시간은 0.8초였습니다.
 
-| 회차 | 분리 후 노드 2대, red 관측 | 분리 중 single / paired | 재연결 후 3대, green 관측 |
-| --- | --- | --- | --- |
-| 1 | 32.50초 | 503 / 200 | 0.42초 |
-| 2 | 32.86초 | 503 / 200 | 0.86초 |
+| 분리·재연결 기록 | 1회 | 2회 |
+| --- | --- | --- |
+| 두 노드와 red를 처음 관측 | 32.502초 | 32.856초 |
+| `single` 조회 성공 | 0/28 | 0/28 |
+| `paired` 조회 성공 | 28/28 | 28/28 |
+| 재연결 후 세 노드와 green을 처음 관측 | 0.422초 | 0.863초 |
 
-두 번 모두 첫 health 응답은 green이었지만 바로 이어진 `single` 조회는 시간 안에 끝나지 않았습니다. 노드가 빠진 뒤에는 503이 돌아왔습니다. 반대로 `paired`는 두 회차 각 28번 모두 200이었습니다. 컨테이너는 계속 실행 중이었습니다.
+[과거 원본](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/partition.json)에서 분리 중 회차별로 각 index를 28번씩 읽었습니다. 시간 초과를 포함하고 분리 전과 재연결 뒤의 조회는 제외했습니다. `single`은 매회 시간 초과 26번, HTTP 502 한 번, 503 한 번 순이었습니다. HTTP 200 비율은 두 회차 모두 `single`이 0%, `paired`가 100%였습니다.
 
-시간은 분리·연결 명령이 끝난 뒤 목표 상태를 처음 관측할 때까지입니다. 조회 대기와 상태 확인 간격이 포함됩니다. 첫 시험에서는 문서 조회 하나가 10초를 넘겨 관측이 중단됐습니다. 그래서 본 측정에서는 timeout도 결과에 남겼습니다. 탐지가 늦으면 health와 함께 실제 읽기 성공률을 보고, 복구가 느리면 미할당 사유와 복구 중인 shard를 확인하세요. [노드 이탈 진단](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)의 모든 원인이나 master 과반 상실을 재현한 것은 아닙니다.
+처음 27번은 상태 확인에서 green을 본 뒤 `single` 조회가 실패했습니다. 조회가 실패한 순간에도 여전히 green이었는지는 알 수 없습니다. 당시 마스터의 이탈 로그나 502 응답 본문이 없어 해당 이탈 사유와 502의 원인도 확정할 수 없습니다.
 
-[환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [partition.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/partition.py) · [partition.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/partition.json)
+시간은 네트워크 명령이 끝난 뒤 해당 상태를 처음 확인할 때까지입니다. 중간 조회와 대기를 포함하며 두 회차 차이는 분리 후 0.354초, 재연결 후 0.441초였습니다. 이 한 문서의 결과를 사용자 전체에 적용하지 말고 다른 shard의 조회와 실제 사용자 요청을 확인하세요.
+
+## 프로세스가 멈춘 경우와 다시 시작한 경우
+
+2026년 12월 20일의 [두 노드 실험](https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left)에서는 네트워크를 분리하지 않았습니다. 기동 직후 라이선스 조회가 HTTP 404였던 예비 두 회차는 제외했습니다. 정식 두 회차에서는 매번 새 클러스터를 만들어 Basic 라이선스를 확인한 뒤 진행했습니다. 마스터 후보는 `lead` 하나였습니다.
+
+첫 예비 결과가 나온 뒤 정식 두 회차의 비교 기준을 정했습니다. `peer`를 일시 정지하면 확인 요청이 세 번 시간 초과되고, 재개 후 합류 기록에는 재시작 표시가 없어야 합니다. 그다음 강제 종료하면 `disconnected`가, 다시 시작하면 `joining after restart`가 있어야 합니다. 각 조치에서 한 노드로 줄었다가 두 노드와 green으로 돌아오는지도 확인했습니다.
+
+각 회차에서 같은 노드 ID로 `peer`의 이탈 두 건과 재합류 두 건을 연결했습니다. 회차가 바뀌면 노드 ID도 달라졌습니다. 두 회차 모두 조치할 때마다 노드 수가 2대에서 1대로 줄었다가 다시 2대로 돌아왔습니다. 한 대만 남았을 때도 상태는 green이었습니다. 시험 index의 primary shard는 모두 `lead`에 있었고 replica는 없었습니다.
+
+| 두 회차의 관측 | 일시 정지 후 재개 | 강제 종료 후 재시작 |
+| --- | --- | --- |
+| 이탈 사유 | `followers check retry count exceeded` · 시간 초과 3회 | `disconnected` |
+| 재합류 | 재시작 표시 없음 | `joining after restart` |
+| 한 노드로 확인하기까지 · 1회 | 32.268초 | 0.065초 |
+| 한 노드로 확인하기까지 · 2회 | 32.429초 | 0.059초 |
+
+표의 시간은 일시 정지 또는 강제 종료 명령이 끝난 뒤 노드가 한 대라는 상태 응답을 받을 때까지 잰 값입니다. 회차 간 차이는 일시 정지 0.161초, 강제 종료 0.006초였습니다. 상태 조회에는 70초 제한을 뒀습니다. 표의 값은 그 안에서 관측한 시간이며 로그가 찍히거나 서비스가 복구되기까지 걸린 시간은 알 수 없습니다. 두 회차의 조치 순서는 같았습니다.
+
+두 회차 모두 예상한 이탈과 재합류 기록이 남았습니다. 일시 정지만으로도 확인 요청이 시간 안에 끝나지 않았고, 네트워크를 분리하지 않아도 프로세스가 종료되자 연결이 끊겼습니다. 선출된 마스터의 상실은 시험하지 않았고, 두 회차의 이탈 기록에 `lagging`은 없었습니다.
+
+장애 대응을 마치기 전에 [조회에서 빠진 문서](../10-incident-runbook/#녹색으로-돌아온-뒤에도-문서가-한-건인-이유)를 확인하세요. 앞의 단일 문서 조회와 달리 이 절차는 검색에서 실패한 shard와 누락된 문서 ID를 대조합니다.
+
+[핵심 판단](#key-takeaway)
 
 ## 판단 기준
 
-| 상황 | 먼저 할 것 |
-| --- | --- |
-| node-left가 반복됨 | elected master 로그에서 reason과 `joining after restart` 여부 |
-| `disconnected`, 재시작 아님 | 노드 사이 장비의 idle timeout, keepalive, 세션 수명 |
-| `lagging`, check 실패 | `tcp_retries2`를 5로 낮추고 증상 변화를 봄 |
-| 네트워크가 아님 | GC, VM 정지, 디스크. `LagDetector` DEBUG와 주기적 `jstack` |
-| master가 자주 바뀜 | master 후보가 다른 역할을 겸하는지. 3대 전용으로 분리 |
-| `put-mapping`이 쌓임 | 늘어나는 필드를 찾아 소스를 고치고, 새 template에 한도와 `flattened` |
-| timeout 값을 늘리자는 의견 | 늘리지 않음. 원인을 가린 채 응답 없는 노드를 오래 붙잡게 됨 |
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
 
-## 참고 문서
+**이탈 당시 마스터의 `node-left` 사유를 먼저 읽고, 같은 노드 ID의 다음 합류 기록과 대조하세요.**
 
-- [Troubleshoot an unstable cluster](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)
-- [Discovery and cluster formation settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/discovery-cluster-formation-settings)
-- [Decrease the TCP retransmission timeout](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/system-config-tcpretries)
-- [Networking settings: long-lived connections](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings)
-- [Troubleshoot discovery](https://www.elastic.co/docs/troubleshoot/elasticsearch/discovery-troubleshooting)
-- [Node roles](https://www.elastic.co/docs/deploy-manage/distributed-architecture/clusters-nodes-shards/node-roles)
-- [Resilience in small clusters](https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-small-clusters)
-- [Size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)
-- [Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion)
+`disconnected`만으로 방화벽 문제를 확정할 수 없습니다. 두 회차 모두 강제 종료 뒤에 이 기록이 남았습니다. `joining after restart`가 있으면 해당 노드의 종료 사유와 재시작 시각부터 확인하세요.
+
+합류 기록을 찾지 못했다면 재시작하지 않았다고 단정하지 마세요. 시각이 맞지 않거나 기록이 부족하면 원인 판단을 보류하고 양쪽 전송 로그와 노드 부하를 대조하세요. 상태가 `green`으로 돌아와도 복구 판단은 보류하세요. 실패했던 경로에서 필요한 문서를 다시 읽어 확인하세요.
+
+</aside>

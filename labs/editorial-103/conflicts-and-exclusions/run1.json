@@ -1,0 +1,792 @@
+{
+  "input": {
+    "qty": [
+      1,
+      1,
+      2
+    ],
+    "attempts": {
+      "a": [
+        503,
+        200
+      ],
+      "b": [
+        200,
+        503
+      ],
+      "c": [
+        200,
+        200
+      ],
+      "d": [],
+      "e": [
+        null
+      ]
+    }
+  },
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "bba1a81f8c9b",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "ELjYVY9sQXmGZoF9SPiicQ",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "receipts",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "receipts"
+      }
+    ],
+    [
+      "POST",
+      "receipts/_bulk?refresh=true",
+      "{\"create\":{\"_id\":\"b\"}}\n{\"qty\": 1}\n",
+      0,
+      200,
+      {
+        "errors": false,
+        "took": 0,
+        "items": [
+          {
+            "create": {
+              "_index": "receipts",
+              "_id": "b",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 1,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 0,
+              "_primary_term": 1,
+              "status": 201
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "receipts/_doc/b",
+      null,
+      0,
+      200,
+      {
+        "_index": "receipts",
+        "_id": "b",
+        "_version": 1,
+        "_seq_no": 0,
+        "_primary_term": 1,
+        "found": true,
+        "_source": {
+          "qty": 1
+        }
+      }
+    ],
+    [
+      "POST",
+      "receipts/_bulk?refresh=true",
+      "{\"create\":{\"_id\":\"b\"}}\n{\"qty\": 1}\n",
+      1,
+      200,
+      {
+        "errors": true,
+        "took": 0,
+        "items": [
+          {
+            "create": {
+              "_index": "receipts",
+              "_id": "b",
+              "status": 409,
+              "error": {
+                "type": "version_conflict_engine_exception",
+                "reason": "[b]: version conflict, document already exists (current version [1])",
+                "index_uuid": "Gr-OSfnSRGSLEi625bLjRw",
+                "shard": "0",
+                "index": "receipts"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "receipts/_doc/b",
+      null,
+      1,
+      200,
+      {
+        "_index": "receipts",
+        "_id": "b",
+        "_version": 1,
+        "_seq_no": 0,
+        "_primary_term": 1,
+        "found": true,
+        "_source": {
+          "qty": 1
+        }
+      }
+    ],
+    [
+      "POST",
+      "receipts/_bulk?refresh=true",
+      "{\"create\":{\"_id\":\"b\"}}\n{\"qty\": 2}\n",
+      2,
+      200,
+      {
+        "errors": true,
+        "took": 0,
+        "items": [
+          {
+            "create": {
+              "_index": "receipts",
+              "_id": "b",
+              "status": 409,
+              "error": {
+                "type": "version_conflict_engine_exception",
+                "reason": "[b]: version conflict, document already exists (current version [1])",
+                "index_uuid": "Gr-OSfnSRGSLEi625bLjRw",
+                "shard": "0",
+                "index": "receipts"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "receipts/_doc/b",
+      null,
+      2,
+      200,
+      {
+        "_index": "receipts",
+        "_id": "b",
+        "_version": 1,
+        "_seq_no": 0,
+        "_primary_term": 1,
+        "found": true,
+        "_source": {
+          "qty": 1
+        }
+      }
+    ],
+    [
+      "PUT",
+      "requests",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "attempts": {
+              "type": "nested",
+              "properties": {
+                "op": {
+                  "type": "keyword"
+                },
+                "status": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "requests"
+      }
+    ],
+    [
+      "PUT",
+      "requests/_doc/a",
+      {
+        "attempts": [
+          {
+            "op": "payment",
+            "status": 503
+          },
+          {
+            "op": "cart",
+            "status": 200
+          }
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "requests",
+        "_id": "a",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "requests/_doc/b",
+      {
+        "attempts": [
+          {
+            "op": "payment",
+            "status": 200
+          },
+          {
+            "op": "cart",
+            "status": 503
+          }
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "requests",
+        "_id": "b",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "requests/_doc/c",
+      {
+        "attempts": [
+          {
+            "op": "payment",
+            "status": 200
+          },
+          {
+            "op": "cart",
+            "status": 200
+          }
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "requests",
+        "_id": "c",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "requests/_doc/d",
+      {
+        "attempts": []
+      },
+      null,
+      201,
+      {
+        "_index": "requests",
+        "_id": "d",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "requests/_doc/e",
+      {
+        "attempts": [
+          {
+            "op": "payment"
+          }
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "requests",
+        "_id": "e",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 4,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "requests/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "requests/_search?request_cache=false",
+      {
+        "query": {
+          "nested": {
+            "path": "attempts",
+            "query": {
+              "bool": {
+                "must_not": [
+                  {
+                    "term": {
+                      "attempts.status": 503
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "inside",
+      200,
+      {
+        "took": 35,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 4,
+            "relation": "eq"
+          },
+          "max_score": 0.0,
+          "hits": [
+            {
+              "_index": "requests",
+              "_id": "a",
+              "_score": 0.0,
+              "_source": {
+                "attempts": [
+                  {
+                    "op": "payment",
+                    "status": 503
+                  },
+                  {
+                    "op": "cart",
+                    "status": 200
+                  }
+                ]
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "b",
+              "_score": 0.0,
+              "_source": {
+                "attempts": [
+                  {
+                    "op": "payment",
+                    "status": 200
+                  },
+                  {
+                    "op": "cart",
+                    "status": 503
+                  }
+                ]
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "c",
+              "_score": 0.0,
+              "_source": {
+                "attempts": [
+                  {
+                    "op": "payment",
+                    "status": 200
+                  },
+                  {
+                    "op": "cart",
+                    "status": 200
+                  }
+                ]
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "e",
+              "_score": 0.0,
+              "_source": {
+                "attempts": [
+                  {
+                    "op": "payment"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "requests/_search?request_cache=false",
+      {
+        "query": {
+          "bool": {
+            "must_not": [
+              {
+                "nested": {
+                  "path": "attempts",
+                  "query": {
+                    "term": {
+                      "attempts.status": 503
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "outside",
+      200,
+      {
+        "took": 9,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 3,
+            "relation": "eq"
+          },
+          "max_score": 0.0,
+          "hits": [
+            {
+              "_index": "requests",
+              "_id": "c",
+              "_score": 0.0,
+              "_source": {
+                "attempts": [
+                  {
+                    "op": "payment",
+                    "status": 200
+                  },
+                  {
+                    "op": "cart",
+                    "status": 200
+                  }
+                ]
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "d",
+              "_score": 0.0,
+              "_source": {
+                "attempts": []
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "e",
+              "_score": 0.0,
+              "_source": {
+                "attempts": [
+                  {
+                    "op": "payment"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "requests/_search?request_cache=false",
+      {
+        "query": {
+          "bool": {
+            "filter": [
+              {
+                "nested": {
+                  "path": "attempts",
+                  "query": {
+                    "exists": {
+                      "field": "attempts.status"
+                    }
+                  }
+                }
+              }
+            ],
+            "must_not": [
+              {
+                "nested": {
+                  "path": "attempts",
+                  "query": {
+                    "term": {
+                      "attempts.status": 503
+                    }
+                  }
+                }
+              },
+              {
+                "nested": {
+                  "path": "attempts",
+                  "query": {
+                    "bool": {
+                      "must_not": [
+                        {
+                          "exists": {
+                            "field": "attempts.status"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "known",
+      200,
+      {
+        "took": 16,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 0.0,
+          "hits": [
+            {
+              "_index": "requests",
+              "_id": "c",
+              "_score": 0.0,
+              "_source": {
+                "attempts": [
+                  {
+                    "op": "payment",
+                    "status": 200
+                  },
+                  {
+                    "op": "cart",
+                    "status": 200
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "requests/_search?request_cache=false",
+      {
+        "query": {
+          "nested": {
+            "path": "attempts",
+            "query": {
+              "bool": {
+                "must_not": [
+                  {
+                    "term": {
+                      "attempts.status": 503
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "restore",
+      200,
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 4,
+            "relation": "eq"
+          },
+          "max_score": 0.0,
+          "hits": [
+            {
+              "_index": "requests",
+              "_id": "a",
+              "_score": 0.0,
+              "_source": {
+                "attempts": [
+                  {
+                    "op": "payment",
+                    "status": 503
+                  },
+                  {
+                    "op": "cart",
+                    "status": 200
+                  }
+                ]
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "b",
+              "_score": 0.0,
+              "_source": {
+                "attempts": [
+                  {
+                    "op": "payment",
+                    "status": 200
+                  },
+                  {
+                    "op": "cart",
+                    "status": 503
+                  }
+                ]
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "c",
+              "_score": 0.0,
+              "_source": {
+                "attempts": [
+                  {
+                    "op": "payment",
+                    "status": 200
+                  },
+                  {
+                    "op": "cart",
+                    "status": 200
+                  }
+                ]
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "e",
+              "_score": 0.0,
+              "_source": {
+                "attempts": [
+                  {
+                    "op": "payment"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

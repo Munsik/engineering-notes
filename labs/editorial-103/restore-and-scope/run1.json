@@ -1,0 +1,1051 @@
+{
+  "plugin_sha512": "42da7d07eff67f4e0d7c76baf5063d321a78274f6433b1dff6ce427aa666a5e8905d084aa8816e610c50a029fc5b8e44a6b68e49adfb445c0041b4f950608f76",
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "222a64c7355e",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "10lun5PiREigl_uFrKryOw",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_synonyms/source",
+      {
+        "synonyms_set": [
+          {
+            "id": "r00",
+            "synonyms": "pc0, computer0"
+          },
+          {
+            "id": "r01",
+            "synonyms": "pc1, computer1"
+          },
+          {
+            "id": "r02",
+            "synonyms": "pc2, computer2"
+          },
+          {
+            "id": "r03",
+            "synonyms": "pc3, computer3"
+          },
+          {
+            "id": "r04",
+            "synonyms": "pc4, computer4"
+          },
+          {
+            "id": "r05",
+            "synonyms": "pc5, computer5"
+          },
+          {
+            "id": "r06",
+            "synonyms": "pc6, computer6"
+          },
+          {
+            "id": "r07",
+            "synonyms": "pc7, computer7"
+          },
+          {
+            "id": "r08",
+            "synonyms": "pc8, computer8"
+          },
+          {
+            "id": "r09",
+            "synonyms": "pc9, computer9"
+          },
+          {
+            "id": "r10",
+            "synonyms": "pc10, computer10"
+          }
+        ]
+      },
+      null,
+      201,
+      {
+        "result": "created",
+        "reload_analyzers_details": {
+          "_shards": {
+            "total": 0,
+            "successful": 0,
+            "failed": 0
+          },
+          "reload_details": []
+        }
+      }
+    ],
+    [
+      "GET",
+      "_synonyms/source",
+      null,
+      null,
+      200,
+      {
+        "count": 11,
+        "synonyms_set": [
+          {
+            "id": "r00",
+            "synonyms": "pc0, computer0"
+          },
+          {
+            "id": "r01",
+            "synonyms": "pc1, computer1"
+          },
+          {
+            "id": "r02",
+            "synonyms": "pc2, computer2"
+          },
+          {
+            "id": "r03",
+            "synonyms": "pc3, computer3"
+          },
+          {
+            "id": "r04",
+            "synonyms": "pc4, computer4"
+          },
+          {
+            "id": "r05",
+            "synonyms": "pc5, computer5"
+          },
+          {
+            "id": "r06",
+            "synonyms": "pc6, computer6"
+          },
+          {
+            "id": "r07",
+            "synonyms": "pc7, computer7"
+          },
+          {
+            "id": "r08",
+            "synonyms": "pc8, computer8"
+          },
+          {
+            "id": "r09",
+            "synonyms": "pc9, computer9"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_synonyms/source?from=10&size=10",
+      null,
+      null,
+      200,
+      {
+        "count": 11,
+        "synonyms_set": [
+          {
+            "id": "r10",
+            "synonyms": "pc10, computer10"
+          }
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "_synonyms/partial",
+      {
+        "synonyms_set": [
+          {
+            "id": "r00",
+            "synonyms": "pc0, computer0"
+          },
+          {
+            "id": "r01",
+            "synonyms": "pc1, computer1"
+          },
+          {
+            "id": "r02",
+            "synonyms": "pc2, computer2"
+          },
+          {
+            "id": "r03",
+            "synonyms": "pc3, computer3"
+          },
+          {
+            "id": "r04",
+            "synonyms": "pc4, computer4"
+          },
+          {
+            "id": "r05",
+            "synonyms": "pc5, computer5"
+          },
+          {
+            "id": "r06",
+            "synonyms": "pc6, computer6"
+          },
+          {
+            "id": "r07",
+            "synonyms": "pc7, computer7"
+          },
+          {
+            "id": "r08",
+            "synonyms": "pc8, computer8"
+          },
+          {
+            "id": "r09",
+            "synonyms": "pc9, computer9"
+          }
+        ]
+      },
+      null,
+      201,
+      {
+        "result": "created",
+        "reload_analyzers_details": {
+          "_shards": {
+            "total": 0,
+            "successful": 0,
+            "failed": 0
+          },
+          "reload_details": []
+        }
+      }
+    ],
+    [
+      "GET",
+      "_synonyms/partial?size=20",
+      null,
+      null,
+      200,
+      {
+        "count": 10,
+        "synonyms_set": [
+          {
+            "id": "r00",
+            "synonyms": "pc0, computer0"
+          },
+          {
+            "id": "r01",
+            "synonyms": "pc1, computer1"
+          },
+          {
+            "id": "r02",
+            "synonyms": "pc2, computer2"
+          },
+          {
+            "id": "r03",
+            "synonyms": "pc3, computer3"
+          },
+          {
+            "id": "r04",
+            "synonyms": "pc4, computer4"
+          },
+          {
+            "id": "r05",
+            "synonyms": "pc5, computer5"
+          },
+          {
+            "id": "r06",
+            "synonyms": "pc6, computer6"
+          },
+          {
+            "id": "r07",
+            "synonyms": "pc7, computer7"
+          },
+          {
+            "id": "r08",
+            "synonyms": "pc8, computer8"
+          },
+          {
+            "id": "r09",
+            "synonyms": "pc9, computer9"
+          }
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "_synonyms/complete",
+      {
+        "synonyms_set": [
+          {
+            "id": "r00",
+            "synonyms": "pc0, computer0"
+          },
+          {
+            "id": "r01",
+            "synonyms": "pc1, computer1"
+          },
+          {
+            "id": "r02",
+            "synonyms": "pc2, computer2"
+          },
+          {
+            "id": "r03",
+            "synonyms": "pc3, computer3"
+          },
+          {
+            "id": "r04",
+            "synonyms": "pc4, computer4"
+          },
+          {
+            "id": "r05",
+            "synonyms": "pc5, computer5"
+          },
+          {
+            "id": "r06",
+            "synonyms": "pc6, computer6"
+          },
+          {
+            "id": "r07",
+            "synonyms": "pc7, computer7"
+          },
+          {
+            "id": "r08",
+            "synonyms": "pc8, computer8"
+          },
+          {
+            "id": "r09",
+            "synonyms": "pc9, computer9"
+          },
+          {
+            "id": "r10",
+            "synonyms": "pc10, computer10"
+          }
+        ]
+      },
+      null,
+      201,
+      {
+        "result": "created",
+        "reload_analyzers_details": {
+          "_shards": {
+            "total": 0,
+            "successful": 0,
+            "failed": 0
+          },
+          "reload_details": []
+        }
+      }
+    ],
+    [
+      "GET",
+      "_synonyms/complete?size=20",
+      null,
+      null,
+      200,
+      {
+        "count": 11,
+        "synonyms_set": [
+          {
+            "id": "r00",
+            "synonyms": "pc0, computer0"
+          },
+          {
+            "id": "r01",
+            "synonyms": "pc1, computer1"
+          },
+          {
+            "id": "r02",
+            "synonyms": "pc2, computer2"
+          },
+          {
+            "id": "r03",
+            "synonyms": "pc3, computer3"
+          },
+          {
+            "id": "r04",
+            "synonyms": "pc4, computer4"
+          },
+          {
+            "id": "r05",
+            "synonyms": "pc5, computer5"
+          },
+          {
+            "id": "r06",
+            "synonyms": "pc6, computer6"
+          },
+          {
+            "id": "r07",
+            "synonyms": "pc7, computer7"
+          },
+          {
+            "id": "r08",
+            "synonyms": "pc8, computer8"
+          },
+          {
+            "id": "r09",
+            "synonyms": "pc9, computer9"
+          },
+          {
+            "id": "r10",
+            "synonyms": "pc10, computer10"
+          }
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "_ml/filters/planned",
+      {
+        "items": [
+          "batch"
+        ]
+      },
+      null,
+      200,
+      {
+        "filter_id": "planned",
+        "items": [
+          "batch"
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/baseline?filter_path=job_id",
+      {
+        "analysis_config": {
+          "bucket_span": "15m",
+          "detectors": [
+            {
+              "function": "high_mean",
+              "field_name": "ms",
+              "partition_field_name": "host"
+            }
+          ]
+        },
+        "analysis_limits": {
+          "model_memory_limit": "32mb"
+        },
+        "data_description": {
+          "time_field": "time",
+          "time_format": "epoch_ms"
+        }
+      },
+      null,
+      200,
+      {
+        "job_id": "baseline"
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/baseline/_open",
+      null,
+      null,
+      200,
+      {
+        "opened": true,
+        "node": "zm0kHv6SSuClBJtsjAt-ag"
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/baseline/_data?filter_path=processed_record_count",
+      "7c3abad04143e34a40317d203d54e6b8d1fd9425828931711987905e0bf62ee9",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/baseline/_data?filter_path=processed_record_count",
+      "9314753d3ecfe3cf8cde3d6cbef4cfe431e1d76c7dd15bf71576c44786a9f857",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/baseline/_data?filter_path=processed_record_count",
+      "4a007103c957bee82c6d32ff77c04bab002a0b58c07a44f7f31fd6d882e15965",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/baseline/_data?filter_path=processed_record_count",
+      "ba1fdc20b39f0bcf209f86b62b2b9681e235d03ee77a8e17a25dbe9f2d2dc0ab",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/baseline/_data?filter_path=processed_record_count",
+      "eff834618c3f0ea449050217ce515f7b4433afd7be985f7c8c6b696ef226ada2",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/baseline/_data?filter_path=processed_record_count",
+      "0e698c055c99f80926c9769c8fae40ac08fb3a5b9d4aaa97873847db4c13b4ce",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/baseline/_data?filter_path=processed_record_count",
+      "ae3bd6d5e1cb73af4dd83e08836750db033340a6be61f65b787c7cb1049e93d7",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/baseline/_data?filter_path=processed_record_count",
+      "768223e609740cfbd640ecd0fb2572df666b657dd7318b4b2a43ba4c72421e24",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/baseline/_close",
+      null,
+      null,
+      200,
+      {
+        "closed": true
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/baseline/_stats?filter_path=jobs.state,jobs.data_counts.processed_record_count",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "data_counts": {
+              "processed_record_count": 8064
+            },
+            "state": "closed"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/baseline/results/records?exclude_interim=true&start=1765735200000&end=1765736100000&size=100",
+      null,
+      null,
+      200,
+      {
+        "count": 2,
+        "records": [
+          {
+            "job_id": "baseline",
+            "result_type": "record",
+            "probability": 7.818731443599078e-239,
+            "multi_bucket_impact": -5.0,
+            "record_score": 97.343910857944,
+            "initial_record_score": 97.343910857944,
+            "bucket_span": 900,
+            "detector_index": 0,
+            "is_interim": false,
+            "timestamp": 1765735200000,
+            "partition_field_name": "host",
+            "partition_field_value": "orders",
+            "function": "high_mean",
+            "function_description": "mean",
+            "typical": [
+              53.75096565249344
+            ],
+            "actual": [
+              203.33333333333334
+            ],
+            "field_name": "ms",
+            "anomaly_score_explanation": {
+              "single_bucket_impact": 229,
+              "multi_bucket_impact": 16,
+              "lower_confidence_bound": 49.45454482138569,
+              "typical_value": 53.449182881645655,
+              "upper_confidence_bound": 57.44382094190562,
+              "high_variance_penalty": true,
+              "incomplete_bucket_penalty": true
+            },
+            "event": {
+              "ingested": 1797896113242
+            },
+            "host": [
+              "orders"
+            ]
+          },
+          {
+            "job_id": "baseline",
+            "result_type": "record",
+            "probability": 7.818731443599078e-239,
+            "multi_bucket_impact": -5.0,
+            "record_score": 97.343910857944,
+            "initial_record_score": 97.343910857944,
+            "bucket_span": 900,
+            "detector_index": 0,
+            "is_interim": false,
+            "timestamp": 1765735200000,
+            "partition_field_name": "host",
+            "partition_field_value": "batch",
+            "function": "high_mean",
+            "function_description": "mean",
+            "typical": [
+              53.75096565249344
+            ],
+            "actual": [
+              203.33333333333334
+            ],
+            "field_name": "ms",
+            "anomaly_score_explanation": {
+              "single_bucket_impact": 229,
+              "multi_bucket_impact": 16,
+              "lower_confidence_bound": 49.45454482138569,
+              "typical_value": 53.449182881645655,
+              "upper_confidence_bound": 57.44382094190562,
+              "high_variance_penalty": true,
+              "incomplete_bucket_penalty": true
+            },
+            "event": {
+              "ingested": 1797896113241
+            },
+            "host": [
+              "batch"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/broad?filter_path=job_id",
+      {
+        "analysis_config": {
+          "bucket_span": "15m",
+          "detectors": [
+            {
+              "function": "high_mean",
+              "field_name": "ms",
+              "partition_field_name": "host",
+              "custom_rules": [
+                {
+                  "actions": [
+                    "skip_result"
+                  ],
+                  "conditions": [
+                    {
+                      "applies_to": "actual",
+                      "operator": "gt",
+                      "value": 120
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "analysis_limits": {
+          "model_memory_limit": "32mb"
+        },
+        "data_description": {
+          "time_field": "time",
+          "time_format": "epoch_ms"
+        }
+      },
+      null,
+      200,
+      {
+        "job_id": "broad"
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/broad/_open",
+      null,
+      null,
+      200,
+      {
+        "opened": true,
+        "node": "zm0kHv6SSuClBJtsjAt-ag"
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/broad/_data?filter_path=processed_record_count",
+      "7c3abad04143e34a40317d203d54e6b8d1fd9425828931711987905e0bf62ee9",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/broad/_data?filter_path=processed_record_count",
+      "9314753d3ecfe3cf8cde3d6cbef4cfe431e1d76c7dd15bf71576c44786a9f857",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/broad/_data?filter_path=processed_record_count",
+      "4a007103c957bee82c6d32ff77c04bab002a0b58c07a44f7f31fd6d882e15965",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/broad/_data?filter_path=processed_record_count",
+      "ba1fdc20b39f0bcf209f86b62b2b9681e235d03ee77a8e17a25dbe9f2d2dc0ab",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/broad/_data?filter_path=processed_record_count",
+      "eff834618c3f0ea449050217ce515f7b4433afd7be985f7c8c6b696ef226ada2",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/broad/_data?filter_path=processed_record_count",
+      "0e698c055c99f80926c9769c8fae40ac08fb3a5b9d4aaa97873847db4c13b4ce",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/broad/_data?filter_path=processed_record_count",
+      "ae3bd6d5e1cb73af4dd83e08836750db033340a6be61f65b787c7cb1049e93d7",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/broad/_data?filter_path=processed_record_count",
+      "768223e609740cfbd640ecd0fb2572df666b657dd7318b4b2a43ba4c72421e24",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/broad/_close",
+      null,
+      null,
+      200,
+      {
+        "closed": true
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/broad/_stats?filter_path=jobs.state,jobs.data_counts.processed_record_count",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "data_counts": {
+              "processed_record_count": 8064
+            },
+            "state": "closed"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/broad/results/records?exclude_interim=true&start=1765735200000&end=1765736100000&size=100",
+      null,
+      null,
+      200,
+      {
+        "count": 0,
+        "records": []
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/narrow?filter_path=job_id",
+      {
+        "analysis_config": {
+          "bucket_span": "15m",
+          "detectors": [
+            {
+              "function": "high_mean",
+              "field_name": "ms",
+              "partition_field_name": "host",
+              "custom_rules": [
+                {
+                  "actions": [
+                    "skip_result"
+                  ],
+                  "conditions": [
+                    {
+                      "applies_to": "actual",
+                      "operator": "gt",
+                      "value": 120
+                    }
+                  ],
+                  "scope": {
+                    "host": {
+                      "filter_id": "planned",
+                      "filter_type": "include"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "analysis_limits": {
+          "model_memory_limit": "32mb"
+        },
+        "data_description": {
+          "time_field": "time",
+          "time_format": "epoch_ms"
+        }
+      },
+      null,
+      200,
+      {
+        "job_id": "narrow"
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/narrow/_open",
+      null,
+      null,
+      200,
+      {
+        "opened": true,
+        "node": "zm0kHv6SSuClBJtsjAt-ag"
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/narrow/_data?filter_path=processed_record_count",
+      "7c3abad04143e34a40317d203d54e6b8d1fd9425828931711987905e0bf62ee9",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/narrow/_data?filter_path=processed_record_count",
+      "9314753d3ecfe3cf8cde3d6cbef4cfe431e1d76c7dd15bf71576c44786a9f857",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/narrow/_data?filter_path=processed_record_count",
+      "4a007103c957bee82c6d32ff77c04bab002a0b58c07a44f7f31fd6d882e15965",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/narrow/_data?filter_path=processed_record_count",
+      "ba1fdc20b39f0bcf209f86b62b2b9681e235d03ee77a8e17a25dbe9f2d2dc0ab",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/narrow/_data?filter_path=processed_record_count",
+      "eff834618c3f0ea449050217ce515f7b4433afd7be985f7c8c6b696ef226ada2",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/narrow/_data?filter_path=processed_record_count",
+      "0e698c055c99f80926c9769c8fae40ac08fb3a5b9d4aaa97873847db4c13b4ce",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/narrow/_data?filter_path=processed_record_count",
+      "ae3bd6d5e1cb73af4dd83e08836750db033340a6be61f65b787c7cb1049e93d7",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/narrow/_data?filter_path=processed_record_count",
+      "768223e609740cfbd640ecd0fb2572df666b657dd7318b4b2a43ba4c72421e24",
+      null,
+      202,
+      {
+        "processed_record_count": 1008
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/narrow/_close",
+      null,
+      null,
+      200,
+      {
+        "closed": true
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/narrow/_stats?filter_path=jobs.state,jobs.data_counts.processed_record_count",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "data_counts": {
+              "processed_record_count": 8064
+            },
+            "state": "closed"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/narrow/results/records?exclude_interim=true&start=1765735200000&end=1765736100000&size=100",
+      null,
+      null,
+      200,
+      {
+        "count": 1,
+        "records": [
+          {
+            "job_id": "narrow",
+            "result_type": "record",
+            "probability": 7.818731443599078e-239,
+            "multi_bucket_impact": -5.0,
+            "record_score": 97.343910857944,
+            "initial_record_score": 97.343910857944,
+            "bucket_span": 900,
+            "detector_index": 0,
+            "is_interim": false,
+            "timestamp": 1765735200000,
+            "partition_field_name": "host",
+            "partition_field_value": "orders",
+            "function": "high_mean",
+            "function_description": "mean",
+            "typical": [
+              53.75096565249344
+            ],
+            "actual": [
+              203.33333333333334
+            ],
+            "field_name": "ms",
+            "anomaly_score_explanation": {
+              "single_bucket_impact": 229,
+              "multi_bucket_impact": 16,
+              "lower_confidence_bound": 49.45454482138569,
+              "typical_value": 53.449182881645655,
+              "upper_confidence_bound": 57.44382094190562,
+              "high_variance_penalty": true,
+              "incomplete_bucket_penalty": true
+            },
+            "event": {
+              "ingested": 1797896117529
+            },
+            "host": [
+              "orders"
+            ]
+          }
+        ]
+      }
+    ]
+  ]
+}

@@ -2,6 +2,8 @@
 
 # Engineering Notes
 
+[Munsik Kim (@Munsik)](https://github.com/Munsik)
+
 [Read the notes](https://munsik.github.io/engineering-notes/en/) · [Experiments](https://munsik.github.io/engineering-notes/en/experiments/) · [Tools](https://munsik.github.io/engineering-notes/en/tools/) · [Workshops](https://munsik.github.io/engineering-notes/en/workshops/)
 
 A search result looks right, but the answer leaves out a key fact. Where did it disappear? These notes start with questions like this, explain the design decisions and show what I checked in the lab or in production. They reflect my experience. Consult the official documentation for product behavior.
@@ -58,3 +60,5 @@ In [site assets](src/site-assets.mjs), keep IDs stable, provide both titles and 
 ## License
 
 Text in `src/content/` uses [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lab code and site configuration use [MIT](LICENSE).
+
+A screenshot can include an interface or logo owned by someone else. Check the terms for those elements before reusing the image. See the [Elastic trademark guidelines](https://www.elastic.co/legal/trademarks) for names and marks.

@@ -1,0 +1,7927 @@
+[
+ {
+  "at": "2026-12-27T02:50:46.943+00:00",
+  "method": "GET",
+  "path": "",
+  "status": 200,
+  "body": null,
+  "response": {
+   "name": "cd7596a8b692",
+   "cluster_name": "docker-cluster",
+   "cluster_uuid": "qxWuRCYpQh257SJjcZoJjA",
+   "version": {
+    "number": "9.6.0",
+    "build_flavor": "default",
+    "build_type": "docker",
+    "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+    "build_date": "2026-12-01T21:35:14.664057884Z",
+    "build_snapshot": false,
+    "lucene_version": "10.5.2",
+    "minimum_wire_compatibility_version": "8.19.0",
+    "minimum_index_compatibility_version": "8.0.0"
+   },
+   "tagline": "You Know, for Search"
+  }
+ },
+ {
+  "at": "2026-12-27T02:50:46.978+00:00",
+  "method": "GET",
+  "path": "_license",
+  "status": 200,
+  "body": null,
+  "response": {
+   "license": {
+    "status": "active",
+    "uid": "3c4ba0e3-9ddd-4fab-a27b-25b6517c0b23",
+    "type": "trial",
+    "issue_date": "2026-12-27T02:50:25.889Z",
+    "issue_date_in_millis": 1798339825889,
+    "expiry_date": "2027-01-26T02:50:25.889Z",
+    "expiry_date_in_millis": 1800931825889,
+    "max_nodes": 1000,
+    "max_resource_units": null,
+    "issued_to": "docker-cluster",
+    "issuer": "elasticsearch",
+    "start_date_in_millis": -1
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T02:50:47.536+00:00",
+  "method": "GET",
+  "path": "kbn:/api/status",
+  "status": 200,
+  "body": null,
+  "response": {
+   "name": "48e3416fe262",
+   "uuid": "7eb0e7ab-6be4-4952-a2dc-52cf956ddb4c",
+   "version": {
+    "number": "9.6.0",
+    "build_hash": "7cd2c77d4e30b20bab895da66b523614d1df4931",
+    "build_number": 115644,
+    "build_snapshot": false,
+    "build_flavor": "traditional",
+    "build_date": "2026-12-01T17:09:15.196Z"
+   },
+   "status": {
+    "overall": {
+     "level": "available",
+     "summary": "All services and plugins are available"
+    },
+    "core": {
+     "elasticsearch": {
+      "level": "available",
+      "summary": "Elasticsearch is available",
+      "meta": {
+       "warningNodes": [],
+       "incompatibleNodes": []
+      }
+     },
+     "savedObjects": {
+      "level": "available",
+      "summary": "SavedObjects service has completed migrations and is available",
+      "meta": {
+       "migratedIndices": {
+        "migrated": 0,
+        "skipped": 0,
+        "patched": 7
+       }
+      }
+     }
+    },
+    "plugins": {
+     "alerting": {
+      "level": "available",
+      "summary": "Alerting is (probably) ready",
+      "reported": true
+     },
+     "triggersActionsUi": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "transform": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "stackConnectors": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "workflowsManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "automaticImport": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "stackAlerts": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ruleRegistry": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "contextEngine": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilderSml": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilder": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "streams": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "proposals": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityShared": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "metricsDataAccess": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityAIAssistant": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dashboard": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visualizationListing": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "links": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "eventAnnotationListing": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dashboardMarkdown": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilderDashboards": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "alertingVTwo": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "elasticsearchHome": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "customContent": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "contextEngineAgentBuilder": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilderWorkflows": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilderVisualizations": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cases": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "timelines": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "sessionView": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "kubernetesSecurity": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "aiops": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "discover": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "reporting": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "canvas": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ml": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchAssistant": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityAiAssistantManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityAgentBuilder": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "logsShared": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "upgradeAssistant": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "elasticAssistant": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "discoveries": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "exploratoryView": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "discoverEnhanced": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilderPlatform": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "genAiSettings": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agenticInvestigations": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "nightshiftInvestigations": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "significantEvents": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "significantEventsApp": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "nightshift": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityAlerting": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "osquery": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "monitoring": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "logstash": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ingestHub": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observability": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "uptime": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "slo": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "synthetics": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "apm": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ux": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityOnboarding": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityAIAssistantApp": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "infra": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "indexManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchNavigation": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchSynonyms": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchQueryRules": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchHomepage": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchGettingStarted": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "rollup": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "remoteClusters": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "crossClusterReplication": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "indexLifecycleManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "contentConnectors": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "enterpriseSearch": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "datasetQuality": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "streamsApp": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataQuality": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityLogsExplorer": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloudSecurityPosture": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloudDefend": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "alertzero": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "securitySolution": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "securitySolutionEss": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "security": {
+      "level": "available",
+      "summary": "All services and plugins are available",
+      "reported": true
+     },
+     "telemetry": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "otelTelemetryCollection": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "licenseManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "watcher": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "indicesMetadata": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "feedback": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "snapshotRestore": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "savedObjectsTagging": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "globalSearchBar": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "lists": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "files": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "filesManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "fileUpload": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloudLinks": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "apmDataAccess": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "imageEmbeddable": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "taskManagerDependencies": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "actions": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "notifications": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "telemetryManagementSection": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "inference": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "workflowsExtensions": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "workflowsExecutionEngine": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "entityStore": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "connectorEventsBridge": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "llmTasks": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "elasticConsole": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchInferenceEndpoints": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "inferenceWorkflows": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "esql": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "unifiedSearch": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "navigation": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visualizations": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeXy": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeVislib": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeVega": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeTimelion": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeTagcloud": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeTable": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeMetric": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeHeatmap": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visDefaultEditor": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "inputControlVis": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionTagcloud": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionPartitionVis": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypePie": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionMetricVis": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionLegacyMetricVis": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionHeatmap": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionGauge": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeGauge": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "eventAnnotation": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionXY": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeTimeseries": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "lens": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "kibanaOverview": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "inferenceEndpoint": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "graph": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "embeddableAlertsTable": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "maintenanceWindows": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataViewManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "esqlViews": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "controls": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "maps": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataVisualizer": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ingestPipelines": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "fleet": {
+      "level": "available",
+      "summary": "Fleet is setting up",
+      "reported": true
+     },
+     "urlForwarding": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "uiActions": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "translations": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "sloShared": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "screenshotMode": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "savedObjectsFinder": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "runtimeFields": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "noDataPage": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "monitoringCollection": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "mitreAttack": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "licenseApiGuard": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "kibanaUtils": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "kibanaReact": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "isomer": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "fieldsMetadata": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "fieldFormats": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "expressions": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "esUiShared": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "encryptedSavedObjects": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "elasticAssistantSharedState": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "discoverShared": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "customIntegrations": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "clientApps": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "devTools": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "usageCollection": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "telemetryCollectionManager": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "telemetryCollectionXpack": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "kibanaUsageCollection": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "contentManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloud": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "subscriptionStatus": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "intercepts": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "productIntercept": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cps": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "apmShared": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "newsfeed": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "share": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "inspector": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "sampleDataIngest": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "productDocBase": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ftrApis": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "reindexService": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "mapsEms": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "globalSearch": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "globalSearchProviders": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "features": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "nightshiftSources": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "banners": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "customBranding": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "screenshotting": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataViews": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataViewsAsCode": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "data": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "savedObjects": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "savedObjectsTaggingOss": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "logsDataAccess": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "kql": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "esqlDataGrid": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataViewFieldEditor": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataViewEditor": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "charts": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "apmSourcesAccess": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "anonymization": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "home": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchprofiler": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "painlessLab": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "management": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "spaces": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "savedObjectsManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "embeddable": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "urlDrilldown": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "unifiedDocViewer": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "savedSearch": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "presentationUtil": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "eventLog": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ecsDataQualityDashboard": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "aiAssistantManagementSelection": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "advancedSettings": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchSessionsManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "queryActivity": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataFederation": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloudDataMigration": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloudConnect": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "aiAnonymizationSettings": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "grokdebugger": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "console": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "licensing": {
+      "level": "available",
+      "summary": "License fetched",
+      "reported": true
+     },
+     "taskManager": {
+      "level": "available",
+      "summary": "Task Manager is healthy",
+      "reported": true
+     }
+    }
+   },
+   "metrics": {
+    "last_updated": "2026-12-27T02:50:44.518Z",
+    "collection_interval_in_millis": 5000,
+    "os": {
+     "platform": "linux",
+     "platformRelease": "linux-6.6.119-0-virt",
+     "load": {
+      "1m": 1.59,
+      "5m": 1.18,
+      "15m": 0.99
+     },
+     "memory": {
+      "total_in_bytes": 6212427776,
+      "free_in_bytes": 861335552,
+      "used_in_bytes": 5351092224
+     },
+     "uptime_in_millis": 660069910,
+     "distro": "Red Hat Linux",
+     "distroRelease": "Red Hat Linux-9.9",
+     "cpu": {
+      "cfs_quota_micros": -1,
+      "cfs_period_micros": 100000,
+      "control_group": "/",
+      "stat": {
+       "number_of_elapsed_periods": 0,
+       "number_of_times_throttled": 0,
+       "time_throttled_nanos": 0
+      }
+     },
+     "cpuacct": {
+      "control_group": "/",
+      "usage_nanos": 15141210
+     },
+     "cgroup_memory": {
+      "current_in_bytes": 1671335936,
+      "swap_current_in_bytes": 0
+     }
+    },
+    "process": {
+     "memory": {
+      "heap": {
+       "total_in_bytes": 1010921472,
+       "used_in_bytes": 751328232,
+       "size_limit": 1811939328
+      },
+      "resident_set_size_in_bytes": 1309962240,
+      "array_buffers_in_bytes": 4203816,
+      "external_in_bytes": 8662518
+     },
+     "pid": 7,
+     "event_loop_delay": 2104.492031,
+     "event_loop_delay_histogram": {
+      "min": 9.0112,
+      "max": 2104.492031,
+      "mean": 37.97688642519685,
+      "exceeds": 0,
+      "stddev": 187.67226380386683,
+      "fromTimestamp": "2026-12-27T02:50:39.590Z",
+      "lastUpdatedAt": "2026-12-27T02:50:44.516Z",
+      "percentiles": {
+       "50": 11.157503,
+       "75": 16.080895,
+       "90": 29.523967,
+       "95": 65.535999,
+       "99": 283.377663
+      }
+     },
+     "event_loop_utilization": {
+      "active": 4426.321153030556,
+      "idle": 499.90543199999996,
+      "utilization": 0.8985216324561532
+     },
+     "uptime_in_millis": 15027.774840999999
+    },
+    "processes": [
+     {
+      "memory": {
+       "heap": {
+        "total_in_bytes": 1010921472,
+        "used_in_bytes": 751328232,
+        "size_limit": 1811939328
+       },
+       "resident_set_size_in_bytes": 1309962240,
+       "array_buffers_in_bytes": 4203816,
+       "external_in_bytes": 8662518
+      },
+      "pid": 7,
+      "event_loop_delay": 2104.492031,
+      "event_loop_delay_histogram": {
+       "min": 9.0112,
+       "max": 2104.492031,
+       "mean": 37.97688642519685,
+       "exceeds": 0,
+       "stddev": 187.67226380386683,
+       "fromTimestamp": "2026-12-27T02:50:39.590Z",
+       "lastUpdatedAt": "2026-12-27T02:50:44.516Z",
+       "percentiles": {
+        "50": 11.157503,
+        "75": 16.080895,
+        "90": 29.523967,
+        "95": 65.535999,
+        "99": 283.377663
+       }
+      },
+      "event_loop_utilization": {
+       "active": 4426.321153030556,
+       "idle": 499.90543199999996,
+       "utilization": 0.8985216324561532
+      },
+      "uptime_in_millis": 15027.774840999999
+     }
+    ],
+    "response_times": {
+     "avg_in_millis": 0,
+     "max_in_millis": 0
+    },
+    "concurrent_connections": 1,
+    "requests": {
+     "disconnects": 0,
+     "total": 1,
+     "statusCodes": {},
+     "status_codes": {}
+    },
+    "elasticsearch_client": {
+     "totalActiveSockets": 54,
+     "totalIdleSockets": 86,
+     "totalQueuedRequests": 0
+    }
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T02:50:47.675+00:00",
+  "method": "DELETE",
+  "path": "notes-96-ua-lat",
+  "status": 404,
+  "body": null,
+  "response": {
+   "error": {
+    "root_cause": [
+     {
+      "type": "index_not_found_exception",
+      "reason": "no such index [notes-96-ua-lat]",
+      "resource.type": "index_or_alias",
+      "resource.id": "notes-96-ua-lat",
+      "index_uuid": "_na_",
+      "index": "notes-96-ua-lat"
+     }
+    ],
+    "type": "index_not_found_exception",
+    "reason": "no such index [notes-96-ua-lat]",
+    "resource.type": "index_or_alias",
+    "resource.id": "notes-96-ua-lat",
+    "index_uuid": "_na_",
+    "index": "notes-96-ua-lat"
+   },
+   "status": 404
+  }
+ },
+ {
+  "at": "2026-12-27T02:50:48.113+00:00",
+  "method": "PUT",
+  "path": "notes-96-ua-lat",
+  "status": 200,
+  "body": {
+   "mappings": {
+    "properties": {
+     "@timestamp": {
+      "type": "date"
+     },
+     "service.name": {
+      "type": "keyword"
+     },
+     "latency_ms": {
+      "type": "float"
+     }
+    }
+   }
+  },
+  "response": {
+   "acknowledged": true,
+   "shards_acknowledged": true,
+   "index": "notes-96-ua-lat"
+  }
+ },
+ {
+  "at": "2026-12-27T02:50:48.223+00:00",
+  "method": "POST",
+  "path": "notes-96-ua-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 642
+  }
+ },
+ {
+  "at": "2026-12-27T02:57:02.625+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua-keep",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 latency keep_last",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-route"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 1
+    },
+    "recovering": {
+     "count": 1
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "keep_last"
+   }
+  },
+  "response": {
+   "id": "notes-96-ua-keep",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 latency keep_last",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-route"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "keep_last"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 1
+    },
+    "recovering": {
+     "count": 1
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T02:56:59.021Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T02:56:59.021Z"
+  }
+ },
+ {
+  "at": "2026-12-27T02:57:04.643+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua-ignore",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 latency ignore",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   }
+  },
+  "response": {
+   "id": "notes-96-ua-ignore",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 latency ignore",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T02:57:00.491Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T02:57:00.491Z"
+  }
+ },
+ {
+  "at": "2026-12-27T02:57:06.651+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua-signal",
+  "status": 201,
+  "body": {
+   "kind": "signal",
+   "metadata": {
+    "name": "notes-96 latency signal",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   }
+  },
+  "response": {
+   "id": "notes-96-ua-signal",
+   "version": 1,
+   "kind": "signal",
+   "metadata": {
+    "name": "notes-96 latency signal",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T02:57:02.483Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T02:57:02.483Z"
+  }
+ },
+ {
+  "at": "2026-12-27T02:57:09.690+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/notes-96-classic-esql",
+  "status": 200,
+  "body": {
+   "name": "notes-96 classic esql latency",
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "tags": [
+    "notes-96"
+   ],
+   "schedule": {
+    "interval": "1m"
+   },
+   "alert_delay": {
+    "active": 2
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row"
+   }
+  },
+  "response": {
+   "id": "notes-96-classic-esql",
+   "enabled": true,
+   "name": "notes-96 classic esql latency",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row",
+    "excludeHitsFromPreviousRun": true,
+    "aggType": "count"
+   },
+   "scheduled_task_id": "notes-96-classic-esql",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-27T02:57:05.464Z",
+   "updated_at": "2026-12-27T02:57:05.464Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "pending",
+    "last_execution_date": "2026-12-27T02:57:05.464Z"
+   },
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 2
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T02:57:11.701+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-ua-policy",
+  "status": 201,
+  "body": {
+   "name": "notes-96 ua policy",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-route"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "on_status_change"
+   }
+  },
+  "response": {
+   "id": "notes-96-ua-policy",
+   "name": "notes-96 ua policy",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-route"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "on_status_change"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T02:57:07.536Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T02:57:07.536Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:00:00.554+00:00",
+  "method": "POST",
+  "path": "kbn:/api/workflows/workflow",
+  "status": 200,
+  "body": {
+   "id": "workflow-notes96-ua-notify",
+   "yaml": "name: notes-96 ua notify\ndescription: notes-96 lab. Records each action policy invocation.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-ua-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        group_key: '{{ inputs.payload.groupKey }}'\n        payload_json: '{{ inputs.payload | json }}'\n"
+  },
+  "response": {
+   "id": "workflow-notes96-ua-notify",
+   "owner_id": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0",
+   "access_control": {
+    "access_mode": "public",
+    "entries": []
+   },
+   "name": "notes-96 ua notify",
+   "description": "notes-96 lab. Records each action policy invocation.",
+   "enabled": true,
+   "tags": [
+    "notes-96"
+   ],
+   "managed": false,
+   "managedBy": null,
+   "definitionHash": null,
+   "originManagedWorkflowId": null,
+   "lifecycle": null,
+   "yaml": "name: notes-96 ua notify\ndescription: notes-96 lab. Records each action policy invocation.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-ua-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        group_key: '{{ inputs.payload.groupKey }}'\n        payload_json: '{{ inputs.payload | json }}'\n",
+   "definition": {
+    "version": "1",
+    "name": "notes-96 ua notify",
+    "description": "notes-96 lab. Records each action policy invocation.",
+    "enabled": true,
+    "tags": [
+     "notes-96"
+    ],
+    "steps": [
+     {
+      "name": "record",
+      "type": "elasticsearch.index",
+      "with": {
+       "document": {
+        "executed_at": "{{ execution.startedAt }}",
+        "policy_id": "{{ inputs.payload.policyId }}",
+        "group_key": "{{ inputs.payload.groupKey }}",
+        "payload_json": "{{ inputs.payload | json }}"
+       },
+       "index": "notes-96-ua-notify"
+      }
+     }
+    ],
+    "triggers": [
+     {
+      "type": "manual"
+     }
+    ]
+   },
+   "createdBy": "elastic",
+   "lastUpdatedBy": "elastic",
+   "valid": true,
+   "createdAt": "2026-12-27T02:59:57.907Z",
+   "lastUpdatedAt": "2026-12-27T02:59:57.907Z",
+   "version": 1
+  }
+ },
+ {
+  "at": "2026-12-27T03:06:30.027+00:00",
+  "method": "POST",
+  "path": "_query",
+  "status": 200,
+  "body": {
+   "query": "FROM .rule-events | WHERE type == \"alert\" AND status == \"no_data\" | STATS last_no_data = MAX(@timestamp) BY rule.id, group_hash"
+  },
+  "response": {
+   "took": 6,
+   "is_partial": false,
+   "completion_time_in_millis": 1798340787829,
+   "documents_found": 1,
+   "values_loaded": 3,
+   "rows_emitted": 7,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 679708,
+   "driver_nanos": 632291,
+   "start_time_in_millis": 1798340787823,
+   "expiration_time_in_millis": 1798772787793,
+   "columns": [
+    {
+     "name": "last_no_data",
+     "type": "date"
+    },
+    {
+     "name": "rule.id",
+     "type": "keyword"
+    },
+    {
+     "name": "group_hash",
+     "type": "keyword"
+    }
+   ],
+   "values": [
+    [
+     "2026-12-27T03:06:06.352Z",
+     "notes-96-ua-keep",
+     "d2e30fcd8efd39bcf6a5c67d705ee595784f633db4fa4e42979c2462074bbd16"
+    ]
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T03:14:00.105+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "terms": {
+        "rule.id": [
+         "notes-96-ua-keep",
+         "notes-96-ua-ignore",
+         "notes-96-ua-signal"
+        ]
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-27T02:57:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 68
+  }
+ },
+ {
+  "at": "2026-12-27T03:14:00.112+00:00",
+  "method": "POST",
+  "path": ".alert-actions/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "range": {
+     "@timestamp": {
+      "gte": "2026-12-27T02:57:00.000Z"
+     }
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 53
+  }
+ },
+ {
+  "at": "2026-12-27T03:14:00.119+00:00",
+  "method": "POST",
+  "path": "notes-96-ua-notify/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "match_all": {}
+   }
+  },
+  "response": {
+   "hits": 2
+  }
+ },
+ {
+  "at": "2026-12-27T03:14:00.131+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "event.provider": "alerting_v2"
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-27T02:57:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 29
+  }
+ },
+ {
+  "at": "2026-12-27T03:14:00.137+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "event.provider": "alerting"
+       }
+      },
+      {
+       "terms": {
+        "rule.id": [
+         "notes-96-classic-esql"
+        ]
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-27T02:57:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 57
+  }
+ },
+ {
+  "at": "2026-12-27T03:14:00.143+00:00",
+  "method": "POST",
+  "path": ".alerts-stack.alerts-default/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "terms": {
+     "kibana.alert.rule.uuid": [
+      "notes-96-classic-esql"
+     ]
+    }
+   },
+   "sort": [
+    {
+     "kibana.alert.start": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 2
+  }
+ },
+ {
+  "at": "2026-12-27T03:14:00.159+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua-keep",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-ua-keep",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 latency keep_last",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-route"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "keep_last"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 1
+    },
+    "recovering": {
+     "count": 1
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T02:56:59.021Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T02:56:59.021Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:14:00.171+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua-ignore",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-ua-ignore",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 latency ignore",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T02:57:00.491Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T02:57:00.491Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:14:00.182+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua-signal",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-ua-signal",
+   "version": 1,
+   "kind": "signal",
+   "metadata": {
+    "name": "notes-96 latency signal",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T02:57:02.483Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T02:57:02.483Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:14:00.206+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/rule/notes-96-classic-esql",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-classic-esql",
+   "enabled": true,
+   "name": "notes-96 classic esql latency",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row",
+    "excludeHitsFromPreviousRun": true,
+    "aggType": "count"
+   },
+   "scheduled_task_id": "notes-96-classic-esql",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-27T02:57:05.464Z",
+   "updated_at": "2026-12-27T02:57:05.464Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "ok",
+    "last_execution_date": "2026-12-27T03:13:12.389Z",
+    "last_duration": 737
+   },
+   "last_run": {
+    "outcome": "succeeded",
+    "outcome_order": 0,
+    "warning": null,
+    "outcome_msg": null,
+    "alerts_count": {
+     "new": 0,
+     "ignored": 0,
+     "recovered": 0,
+     "active": 0
+    }
+   },
+   "next_run": "2026-12-27T03:14:12.378Z",
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 2
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:14:00.240+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/action_policies?per_page=50",
+  "status": 200,
+  "body": null,
+  "response": {
+   "items": [
+    {
+     "id": "notes-96-ua-policy",
+     "name": "notes-96 ua policy",
+     "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-route"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "on_status_change"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-27T02:57:07.536Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-27T02:57:07.536Z"
+    }
+   ],
+   "total": 1,
+   "page": 1,
+   "per_page": 50
+  }
+ },
+ {
+  "at": "2026-12-27T03:14:00.260+00:00",
+  "method": "POST",
+  "path": "_query",
+  "status": 200,
+  "body": {
+   "query": "FROM .kibana-event-log-* | WHERE event.provider == \"alerting_v2\" AND @timestamp >= TO_DATETIME(\"2026-12-27T02:57:00.000Z\") | STATS n = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY event.action"
+  },
+  "response": {
+   "took": 13,
+   "is_partial": false,
+   "completion_time_in_millis": 1798341238050,
+   "documents_found": 29,
+   "values_loaded": 58,
+   "rows_emitted": 78,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 1322168,
+   "driver_nanos": 1727500,
+   "start_time_in_millis": 1798341238037,
+   "expiration_time_in_millis": 1798773237974,
+   "columns": [
+    {
+     "name": "n",
+     "type": "long"
+    },
+    {
+     "name": "first_seen",
+     "type": "date"
+    },
+    {
+     "name": "last_seen",
+     "type": "date"
+    },
+    {
+     "name": "event.action",
+     "type": "keyword"
+    }
+   ],
+   "values": [
+    [
+     2,
+     "2026-12-27T03:09:15.335Z",
+     "2026-12-27T03:10:15.347Z",
+     "dispatched"
+    ],
+    [
+     13,
+     "2026-12-27T02:57:09.650Z",
+     "2026-12-27T03:09:09.337Z",
+     "unmatched"
+    ],
+    [
+     10,
+     "2026-12-27T02:59:09.686Z",
+     "2026-12-27T03:08:15.312Z",
+     "throttled"
+    ],
+    [
+     4,
+     "2026-12-27T02:57:09.650Z",
+     "2026-12-27T02:58:09.670Z",
+     "dispatch_failed"
+    ]
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:00.035+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "terms": {
+        "rule.id": [
+         "notes-96-ua-keep",
+         "notes-96-ua-ignore",
+         "notes-96-ua-signal"
+        ]
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-27T02:57:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 68
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:00.047+00:00",
+  "method": "POST",
+  "path": ".alert-actions/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "range": {
+     "@timestamp": {
+      "gte": "2026-12-27T02:57:00.000Z"
+     }
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 53
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:00.057+00:00",
+  "method": "POST",
+  "path": "notes-96-ua-notify/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "match_all": {}
+   }
+  },
+  "response": {
+   "hits": 2
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:00.085+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "event.provider": "alerting_v2"
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-27T02:57:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 29
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:00.093+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "event.provider": "alerting"
+       }
+      },
+      {
+       "terms": {
+        "rule.id": [
+         "notes-96-classic-esql"
+        ]
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-27T02:57:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 73
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:00.099+00:00",
+  "method": "POST",
+  "path": ".alerts-stack.alerts-default/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "terms": {
+     "kibana.alert.rule.uuid": [
+      "notes-96-classic-esql"
+     ]
+    }
+   },
+   "sort": [
+    {
+     "kibana.alert.start": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 2
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:00.121+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua-keep",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-ua-keep",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 latency keep_last",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-route"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "keep_last"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 1
+    },
+    "recovering": {
+     "count": 1
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T02:56:59.021Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T02:56:59.021Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:00.133+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua-ignore",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-ua-ignore",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 latency ignore",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T02:57:00.491Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T02:57:00.491Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:00.150+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua-signal",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-ua-signal",
+   "version": 1,
+   "kind": "signal",
+   "metadata": {
+    "name": "notes-96 latency signal",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T02:57:02.483Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T02:57:02.483Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:00.169+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/rule/notes-96-classic-esql",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-classic-esql",
+   "enabled": true,
+   "name": "notes-96 classic esql latency",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row",
+    "excludeHitsFromPreviousRun": true,
+    "aggType": "count"
+   },
+   "scheduled_task_id": "notes-96-classic-esql",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-27T02:57:05.464Z",
+   "updated_at": "2026-12-27T02:57:05.464Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "ok",
+    "last_execution_date": "2026-12-27T03:21:12.526Z",
+    "last_duration": 598
+   },
+   "last_run": {
+    "outcome": "succeeded",
+    "outcome_order": 0,
+    "warning": null,
+    "outcome_msg": null,
+    "alerts_count": {
+     "new": 0,
+     "ignored": 0,
+     "recovered": 0,
+     "active": 0
+    }
+   },
+   "next_run": "2026-12-27T03:22:12.513Z",
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 2
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:00.184+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/action_policies?per_page=50",
+  "status": 200,
+  "body": null,
+  "response": {
+   "items": [
+    {
+     "id": "notes-96-ua-policy",
+     "name": "notes-96 ua policy",
+     "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-ua-notify"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-route"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "on_status_change"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-27T02:57:07.536Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-27T02:57:07.536Z"
+    }
+   ],
+   "total": 1,
+   "page": 1,
+   "per_page": 50
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:00.196+00:00",
+  "method": "POST",
+  "path": "_query",
+  "status": 200,
+  "body": {
+   "query": "FROM .kibana-event-log-* | WHERE event.provider == \"alerting_v2\" AND @timestamp >= TO_DATETIME(\"2026-12-27T02:57:00.000Z\") | STATS n = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY event.action"
+  },
+  "response": {
+   "took": 6,
+   "is_partial": false,
+   "completion_time_in_millis": 1798341717975,
+   "documents_found": 29,
+   "values_loaded": 58,
+   "rows_emitted": 78,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 917207,
+   "driver_nanos": 857624,
+   "start_time_in_millis": 1798341717969,
+   "expiration_time_in_millis": 1798773717815,
+   "columns": [
+    {
+     "name": "n",
+     "type": "long"
+    },
+    {
+     "name": "first_seen",
+     "type": "date"
+    },
+    {
+     "name": "last_seen",
+     "type": "date"
+    },
+    {
+     "name": "event.action",
+     "type": "keyword"
+    }
+   ],
+   "values": [
+    [
+     4,
+     "2026-12-27T02:57:09.650Z",
+     "2026-12-27T02:58:09.670Z",
+     "dispatch_failed"
+    ],
+    [
+     2,
+     "2026-12-27T03:09:15.335Z",
+     "2026-12-27T03:10:15.347Z",
+     "dispatched"
+    ],
+    [
+     10,
+     "2026-12-27T02:59:09.686Z",
+     "2026-12-27T03:08:15.312Z",
+     "throttled"
+    ],
+    [
+     13,
+     "2026-12-27T02:57:09.650Z",
+     "2026-12-27T03:09:09.337Z",
+     "unmatched"
+    ]
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:01.587+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua-keep",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:22:03.627+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua-ignore",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:22:05.652+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua-signal",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:22:07.698+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-ua-policy",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:22:07.763+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/workflows/workflow/workflow-notes96-ua-notify",
+  "status": 200,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:22:09.706+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/rule/notes-96-classic-esql",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:22:09.756+00:00",
+  "method": "DELETE",
+  "path": "notes-96-ua-lat,notes-96-ua-notify",
+  "status": 200,
+  "body": null,
+  "response": {
+   "acknowledged": true
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:09.777+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua-keep",
+  "status": 404,
+  "body": null,
+  "response": {
+   "code": "RULE_NOT_FOUND",
+   "error": "Not Found",
+   "message": "Rule with id \"notes-96-ua-keep\" not found",
+   "details": {
+    "rule_id": "notes-96-ua-keep"
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:09.790+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua-ignore",
+  "status": 404,
+  "body": null,
+  "response": {
+   "code": "RULE_NOT_FOUND",
+   "error": "Not Found",
+   "message": "Rule with id \"notes-96-ua-ignore\" not found",
+   "details": {
+    "rule_id": "notes-96-ua-ignore"
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:09.802+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-ua-signal",
+  "status": 404,
+  "body": null,
+  "response": {
+   "code": "RULE_NOT_FOUND",
+   "error": "Not Found",
+   "message": "Rule with id \"notes-96-ua-signal\" not found",
+   "details": {
+    "rule_id": "notes-96-ua-signal"
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:09.813+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-ua-policy",
+  "status": 404,
+  "body": null,
+  "response": {
+   "code": "ACTION_POLICY_NOT_FOUND",
+   "error": "Not Found",
+   "message": "Action policy with ID \"notes-96-ua-policy\" not found",
+   "details": {
+    "action_policy_id": "notes-96-ua-policy"
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:09.827+00:00",
+  "method": "GET",
+  "path": "kbn:/api/workflows/workflow/workflow-notes96-ua-notify",
+  "status": 404,
+  "body": null,
+  "response": {
+   "statusCode": 404,
+   "error": "Not Found",
+   "message": "Workflow not found"
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:09.839+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/rule/notes-96-classic-esql",
+  "status": 404,
+  "body": null,
+  "response": {
+   "statusCode": 404,
+   "error": "Not Found",
+   "message": "Saved object [alert/notes-96-classic-esql] not found"
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:09.848+00:00",
+  "method": "GET",
+  "path": "_cat/indices/notes-96*?v&expand_wildcards=all",
+  "status": 200,
+  "body": null,
+  "response": "health status index uuid pri rep docs.count docs.deleted store.size pri.store.size dataset.size\n"
+ },
+ {
+  "at": "2026-12-27T03:22:09.918+00:00",
+  "method": "DELETE",
+  "path": "notes-96-ua-lat",
+  "status": 404,
+  "body": null,
+  "response": {
+   "error": {
+    "root_cause": [
+     {
+      "type": "index_not_found_exception",
+      "reason": "no such index [notes-96-ua-lat]",
+      "resource.type": "index_or_alias",
+      "resource.id": "notes-96-ua-lat",
+      "index_uuid": "_na_",
+      "index": "notes-96-ua-lat"
+     }
+    ],
+    "type": "index_not_found_exception",
+    "reason": "no such index [notes-96-ua-lat]",
+    "resource.type": "index_or_alias",
+    "resource.id": "notes-96-ua-lat",
+    "index_uuid": "_na_",
+    "index": "notes-96-ua-lat"
+   },
+   "status": 404
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:09.977+00:00",
+  "method": "PUT",
+  "path": "notes-96-ua-lat",
+  "status": 200,
+  "body": {
+   "mappings": {
+    "properties": {
+     "@timestamp": {
+      "type": "date"
+     },
+     "service.name": {
+      "type": "keyword"
+     },
+     "latency_ms": {
+      "type": "float"
+     }
+    }
+   }
+  },
+  "response": {
+   "acknowledged": true,
+   "shards_acknowledged": true,
+   "index": "notes-96-ua-lat"
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:09.993+00:00",
+  "method": "POST",
+  "path": "notes-96-ua-lat/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 642
+  }
+ },
+ {
+  "at": "2026-12-27T03:22:10.147+00:00",
+  "method": "POST",
+  "path": "kbn:/api/workflows/workflow",
+  "status": 200,
+  "body": {
+   "id": "workflow-notes96-b-early",
+   "yaml": "name: workflow-notes96-b-early\ndescription: notes-96 lab. Records each action policy invocation.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-b-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        group_key: '{{ inputs.payload.groupKey }}'\n        payload_json: '{{ inputs.payload | json }}'\n"
+  },
+  "response": {
+   "id": "workflow-notes96-b-early",
+   "owner_id": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0",
+   "access_control": {
+    "access_mode": "public",
+    "entries": []
+   },
+   "name": "workflow-notes96-b-early",
+   "description": "notes-96 lab. Records each action policy invocation.",
+   "enabled": true,
+   "tags": [
+    "notes-96"
+   ],
+   "managed": false,
+   "managedBy": null,
+   "definitionHash": null,
+   "originManagedWorkflowId": null,
+   "lifecycle": null,
+   "yaml": "name: workflow-notes96-b-early\ndescription: notes-96 lab. Records each action policy invocation.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-b-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        group_key: '{{ inputs.payload.groupKey }}'\n        payload_json: '{{ inputs.payload | json }}'\n",
+   "definition": {
+    "version": "1",
+    "name": "workflow-notes96-b-early",
+    "description": "notes-96 lab. Records each action policy invocation.",
+    "enabled": true,
+    "tags": [
+     "notes-96"
+    ],
+    "steps": [
+     {
+      "name": "record",
+      "type": "elasticsearch.index",
+      "with": {
+       "document": {
+        "executed_at": "{{ execution.startedAt }}",
+        "policy_id": "{{ inputs.payload.policyId }}",
+        "group_key": "{{ inputs.payload.groupKey }}",
+        "payload_json": "{{ inputs.payload | json }}"
+       },
+       "index": "notes-96-b-notify"
+      }
+     }
+    ],
+    "triggers": [
+     {
+      "type": "manual"
+     }
+    ]
+   },
+   "createdBy": "elastic",
+   "lastUpdatedBy": "elastic",
+   "valid": true,
+   "createdAt": "2026-12-27T03:22:07.795Z",
+   "lastUpdatedAt": "2026-12-27T03:22:07.795Z",
+   "version": 1
+  }
+ },
+ {
+  "at": "2026-12-27T03:29:02.510+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-b-pb",
+  "status": 201,
+  "body": {
+   "name": "notes-96-b-pb",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-b-early"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-b"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "on_status_change"
+   }
+  },
+  "response": {
+   "id": "notes-96-b-pb",
+   "name": "notes-96-b-pb",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-b-early"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-b"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "on_status_change"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:28:58.275Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:28:58.275Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:29:04.519+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-b-early",
+  "status": 201,
+  "body": {
+   "name": "notes-96-b-early",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-b-early"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-wf"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "on_status_change"
+   }
+  },
+  "response": {
+   "id": "notes-96-b-early",
+   "name": "notes-96-b-early",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-b-early"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-wf"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "on_status_change"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:00.300Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:00.300Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:29:06.530+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-b-late",
+  "status": 201,
+  "body": {
+   "name": "notes-96-b-late",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-b-late"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-wf"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "on_status_change"
+   }
+  },
+  "response": {
+   "id": "notes-96-b-late",
+   "name": "notes-96-b-late",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-b-late"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-wf"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "on_status_change"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:02.307Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:02.307Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:29:08.549+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-u0",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-u0",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   }
+  },
+  "response": {
+   "id": "notes-96-b-u0",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-u0",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:04.326Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:04.326Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:29:10.563+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-p1",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-p1",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 1
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   }
+  },
+  "response": {
+   "id": "notes-96-b-p1",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-p1",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 1
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:06.342Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:06.342Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:29:12.581+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-r1",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-r1",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 1
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   }
+  },
+  "response": {
+   "id": "notes-96-b-r1",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-r1",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 1
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:08.355Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:08.355Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:29:14.589+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-kl",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-kl",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "keep_last"
+   }
+  },
+  "response": {
+   "id": "notes-96-b-kl",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-kl",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "keep_last"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:10.371Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:10.371Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:29:16.604+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-rs",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-rs",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   }
+  },
+  "response": {
+   "id": "notes-96-b-rs",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-rs",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:12.379Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:12.379Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:29:18.628+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-rs-r1",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-rs-r1",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 1
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   }
+  },
+  "response": {
+   "id": "notes-96-b-rs-r1",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-rs-r1",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 1
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:14.394Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:14.394Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:29:20.647+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-nt",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b NT",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   }
+  },
+  "response": {
+   "id": "notes-96-b-nt",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b NT",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:16.416Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:16.416Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:29:22.676+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-wf",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b WF",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-wf"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   }
+  },
+  "response": {
+   "id": "notes-96-b-wf",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b WF",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-wf"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:18.437Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:18.437Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:29:22.693+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-sig",
+  "status": 400,
+  "body": {
+   "kind": "signal",
+   "metadata": {
+    "name": "notes-96 b SIG",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   }
+  },
+  "response": {
+   "code": "BAD_REQUEST",
+   "error": "Bad Request",
+   "message": "[request body]: state_transition: state_transition is only allowed when kind is \"alert\"., metadata.routing_tags: metadata.routing_tags is only allowed when kind is \"alert\"., recovery: Signal rules cannot set recovery or no_data., no_data: Signal rules cannot set recovery or no_data.",
+   "details": {
+    "source": "body",
+    "errors": {
+     "errors": [],
+     "properties": {
+      "state_transition": {
+       "errors": [
+        "state_transition is only allowed when kind is \"alert\"."
+       ]
+      },
+      "metadata": {
+       "errors": [],
+       "properties": {
+        "routing_tags": {
+         "errors": [
+          "metadata.routing_tags is only allowed when kind is \"alert\"."
+         ]
+        }
+       }
+      },
+      "recovery": {
+       "errors": [
+        "Signal rules cannot set recovery or no_data."
+       ]
+      },
+      "no_data": {
+       "errors": [
+        "Signal rules cannot set recovery or no_data."
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:29:25.696+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/notes-96-b-c1",
+  "status": 200,
+  "body": {
+   "name": "notes-96-b-c1",
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "tags": [
+    "notes-96"
+   ],
+   "schedule": {
+    "interval": "1m"
+   },
+   "alert_delay": {
+    "active": 1
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row"
+   }
+  },
+  "response": {
+   "id": "notes-96-b-c1",
+   "enabled": true,
+   "name": "notes-96-b-c1",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row",
+    "excludeHitsFromPreviousRun": true,
+    "aggType": "count"
+   },
+   "scheduled_task_id": "notes-96-b-c1",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-27T03:29:21.431Z",
+   "updated_at": "2026-12-27T03:29:21.431Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "pending",
+    "last_execution_date": "2026-12-27T03:29:21.431Z"
+   },
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 1
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:29:28.738+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/notes-96-b-c2",
+  "status": 200,
+  "body": {
+   "name": "notes-96-b-c2",
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "tags": [
+    "notes-96"
+   ],
+   "schedule": {
+    "interval": "1m"
+   },
+   "alert_delay": {
+    "active": 2
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row"
+   }
+  },
+  "response": {
+   "id": "notes-96-b-c2",
+   "enabled": true,
+   "name": "notes-96-b-c2",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row",
+    "excludeHitsFromPreviousRun": true,
+    "aggType": "count"
+   },
+   "scheduled_task_id": "notes-96-b-c2",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-27T03:29:24.465Z",
+   "updated_at": "2026-12-27T03:29:24.465Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "pending",
+    "last_execution_date": "2026-12-27T03:29:24.465Z"
+   },
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 2
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:32:00.600+00:00",
+  "method": "POST",
+  "path": "kbn:/api/workflows/workflow",
+  "status": 200,
+  "body": {
+   "id": "workflow-notes96-b-late",
+   "yaml": "name: workflow-notes96-b-late\ndescription: notes-96 lab. Records each action policy invocation.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-b-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        group_key: '{{ inputs.payload.groupKey }}'\n        payload_json: '{{ inputs.payload | json }}'\n"
+  },
+  "response": {
+   "id": "workflow-notes96-b-late",
+   "owner_id": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0",
+   "access_control": {
+    "access_mode": "public",
+    "entries": []
+   },
+   "name": "workflow-notes96-b-late",
+   "description": "notes-96 lab. Records each action policy invocation.",
+   "enabled": true,
+   "tags": [
+    "notes-96"
+   ],
+   "managed": false,
+   "managedBy": null,
+   "definitionHash": null,
+   "originManagedWorkflowId": null,
+   "lifecycle": null,
+   "yaml": "name: workflow-notes96-b-late\ndescription: notes-96 lab. Records each action policy invocation.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-b-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        group_key: '{{ inputs.payload.groupKey }}'\n        payload_json: '{{ inputs.payload | json }}'\n",
+   "definition": {
+    "version": "1",
+    "name": "workflow-notes96-b-late",
+    "description": "notes-96 lab. Records each action policy invocation.",
+    "enabled": true,
+    "tags": [
+     "notes-96"
+    ],
+    "steps": [
+     {
+      "name": "record",
+      "type": "elasticsearch.index",
+      "with": {
+       "document": {
+        "executed_at": "{{ execution.startedAt }}",
+        "policy_id": "{{ inputs.payload.policyId }}",
+        "group_key": "{{ inputs.payload.groupKey }}",
+        "payload_json": "{{ inputs.payload | json }}"
+       },
+       "index": "notes-96-b-notify"
+      }
+     }
+    ],
+    "triggers": [
+     {
+      "type": "manual"
+     }
+    ]
+   },
+   "createdBy": "elastic",
+   "lastUpdatedBy": "elastic",
+   "valid": true,
+   "createdAt": "2026-12-27T03:31:57.793Z",
+   "lastUpdatedAt": "2026-12-27T03:31:57.793Z",
+   "version": 1
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.068+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "terms": {
+        "rule.id": [
+         "notes-96-b-u0",
+         "notes-96-b-p1",
+         "notes-96-b-r1",
+         "notes-96-b-kl",
+         "notes-96-b-rs",
+         "notes-96-b-rs-r1",
+         "notes-96-b-nt",
+         "notes-96-b-wf",
+         "notes-96-b-sig"
+        ]
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-27T03:29:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 187
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.078+00:00",
+  "method": "POST",
+  "path": ".alert-actions/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "range": {
+     "@timestamp": {
+      "gte": "2026-12-27T03:29:00.000Z"
+     }
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 246
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.088+00:00",
+  "method": "POST",
+  "path": "notes-96-b-notify/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "match_all": {}
+   }
+  },
+  "response": {
+   "hits": 34
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.102+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "event.provider": "alerting_v2"
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-27T03:29:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 88
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.115+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "event.provider": "alerting"
+       }
+      },
+      {
+       "terms": {
+        "rule.id": [
+         "notes-96-b-c1",
+         "notes-96-b-c2"
+        ]
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-27T03:29:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 116
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.120+00:00",
+  "method": "POST",
+  "path": ".alerts-stack.alerts-default/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "terms": {
+     "kibana.alert.rule.uuid": [
+      "notes-96-b-c1",
+      "notes-96-b-c2"
+     ]
+    }
+   },
+   "sort": [
+    {
+     "kibana.alert.start": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 4
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.134+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-u0",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-u0",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-u0",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:04.326Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:04.326Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.143+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-p1",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-p1",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-p1",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 1
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:06.342Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:06.342Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.154+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-r1",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-r1",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-r1",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 1
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:08.355Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:08.355Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.164+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-kl",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-kl",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-kl",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "keep_last"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:10.371Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:10.371Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.174+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-rs",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-rs",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-rs",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:12.379Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:12.379Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.182+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-rs-r1",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-rs-r1",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-rs-r1",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 1
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:14.394Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:14.394Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.190+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-nt",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-nt",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b NT",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:16.416Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:16.416Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.199+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-wf",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-wf",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b WF",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-wf"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:18.437Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:18.437Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.207+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-sig",
+  "status": 404,
+  "body": null,
+  "response": {
+   "code": "RULE_NOT_FOUND",
+   "error": "Not Found",
+   "message": "Rule with id \"notes-96-b-sig\" not found",
+   "details": {
+    "rule_id": "notes-96-b-sig"
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.222+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/rule/notes-96-b-c1",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-c1",
+   "enabled": true,
+   "name": "notes-96-b-c1",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row",
+    "excludeHitsFromPreviousRun": true,
+    "aggType": "count"
+   },
+   "scheduled_task_id": "notes-96-b-c1",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-27T03:29:21.431Z",
+   "updated_at": "2026-12-27T03:29:21.431Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "ok",
+    "last_execution_date": "2026-12-27T03:45:24.868Z",
+    "last_duration": 769
+   },
+   "last_run": {
+    "outcome": "succeeded",
+    "outcome_order": 0,
+    "warning": null,
+    "outcome_msg": null,
+    "alerts_count": {
+     "new": 0,
+     "ignored": 0,
+     "recovered": 0,
+     "active": 0
+    }
+   },
+   "next_run": "2026-12-27T03:46:24.854Z",
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 1
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.233+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/rule/notes-96-b-c2",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-c2",
+   "enabled": true,
+   "name": "notes-96-b-c2",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row",
+    "excludeHitsFromPreviousRun": true,
+    "aggType": "count"
+   },
+   "scheduled_task_id": "notes-96-b-c2",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-27T03:29:24.465Z",
+   "updated_at": "2026-12-27T03:29:24.465Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "ok",
+    "last_execution_date": "2026-12-27T03:45:27.870Z",
+    "last_duration": 807
+   },
+   "last_run": {
+    "outcome": "succeeded",
+    "outcome_order": 0,
+    "warning": null,
+    "outcome_msg": null,
+    "alerts_count": {
+     "new": 0,
+     "ignored": 0,
+     "recovered": 0,
+     "active": 0
+    }
+   },
+   "next_run": "2026-12-27T03:46:27.854Z",
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 2
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.246+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/action_policies?per_page=50",
+  "status": 200,
+  "body": null,
+  "response": {
+   "items": [
+    {
+     "id": "notes-96-b-early",
+     "name": "notes-96-b-early",
+     "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-b-early"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-wf"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "on_status_change"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-27T03:29:00.300Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-27T03:29:00.300Z"
+    },
+    {
+     "id": "notes-96-b-late",
+     "name": "notes-96-b-late",
+     "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-b-late"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-wf"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "on_status_change"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-27T03:29:02.307Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-27T03:29:02.307Z"
+    },
+    {
+     "id": "notes-96-b-pb",
+     "name": "notes-96-b-pb",
+     "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-b-early"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-b"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "on_status_change"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-27T03:28:58.275Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-27T03:28:58.275Z"
+    }
+   ],
+   "total": 3,
+   "page": 1,
+   "per_page": 50
+  }
+ },
+ {
+  "at": "2026-12-27T03:46:00.256+00:00",
+  "method": "POST",
+  "path": "_query",
+  "status": 200,
+  "body": {
+   "query": "FROM .kibana-event-log-* | WHERE event.provider == \"alerting_v2\" AND @timestamp >= TO_DATETIME(\"2026-12-27T03:29:00.000Z\") | STATS n = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY event.action"
+  },
+  "response": {
+   "took": 4,
+   "is_partial": false,
+   "completion_time_in_millis": 1798343158050,
+   "documents_found": 88,
+   "values_loaded": 176,
+   "rows_emitted": 196,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 518668,
+   "driver_nanos": 498415,
+   "start_time_in_millis": 1798343158046,
+   "expiration_time_in_millis": 1798775157889,
+   "columns": [
+    {
+     "name": "n",
+     "type": "long"
+    },
+    {
+     "name": "first_seen",
+     "type": "date"
+    },
+    {
+     "name": "last_seen",
+     "type": "date"
+    },
+    {
+     "name": "event.action",
+     "type": "keyword"
+    }
+   ],
+   "values": [
+    [
+     18,
+     "2026-12-27T03:29:18.640Z",
+     "2026-12-27T03:42:24.829Z",
+     "dispatched"
+    ],
+    [
+     13,
+     "2026-12-27T03:29:27.637Z",
+     "2026-12-27T03:41:27.805Z",
+     "unmatched"
+    ],
+    [
+     55,
+     "2026-12-27T03:30:18.662Z",
+     "2026-12-27T03:40:27.792Z",
+     "throttled"
+    ],
+    [
+     2,
+     "2026-12-27T03:29:27.637Z",
+     "2026-12-27T03:29:27.637Z",
+     "dispatch_failed"
+    ]
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.032+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "terms": {
+        "rule.id": [
+         "notes-96-b-u0",
+         "notes-96-b-p1",
+         "notes-96-b-r1",
+         "notes-96-b-kl",
+         "notes-96-b-rs",
+         "notes-96-b-rs-r1",
+         "notes-96-b-nt",
+         "notes-96-b-wf",
+         "notes-96-b-sig"
+        ]
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-27T03:29:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 187
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.045+00:00",
+  "method": "POST",
+  "path": ".alert-actions/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "range": {
+     "@timestamp": {
+      "gte": "2026-12-27T03:29:00.000Z"
+     }
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 246
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.052+00:00",
+  "method": "POST",
+  "path": "notes-96-b-notify/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "match_all": {}
+   }
+  },
+  "response": {
+   "hits": 34
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.071+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "event.provider": "alerting_v2"
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-27T03:29:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 88
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.082+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "event.provider": "alerting"
+       }
+      },
+      {
+       "terms": {
+        "rule.id": [
+         "notes-96-b-c1",
+         "notes-96-b-c2"
+        ]
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-27T03:29:00.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 148
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.087+00:00",
+  "method": "POST",
+  "path": ".alerts-stack.alerts-default/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "terms": {
+     "kibana.alert.rule.uuid": [
+      "notes-96-b-c1",
+      "notes-96-b-c2"
+     ]
+    }
+   },
+   "sort": [
+    {
+     "kibana.alert.start": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 4
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.099+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-u0",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-u0",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-u0",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:04.326Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:04.326Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.109+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-p1",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-p1",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-p1",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 1
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:06.342Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:06.342Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.119+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-r1",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-r1",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-r1",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 1
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:08.355Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:08.355Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.130+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-kl",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-kl",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-kl",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "keep_last"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:10.371Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:10.371Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.142+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-rs",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-rs",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-rs",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:12.379Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:12.379Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.152+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-rs-r1",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-rs-r1",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b notes-96-b-rs-r1",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-b"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "resolve"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 1
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:14.394Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:14.394Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.161+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-nt",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-nt",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b NT",
+    "tags": [
+     "notes-96"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:16.416Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:16.416Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.172+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-wf",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-wf",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 b WF",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-wf"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:29:18.437Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:29:18.437Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.187+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-sig",
+  "status": 404,
+  "body": null,
+  "response": {
+   "code": "RULE_NOT_FOUND",
+   "error": "Not Found",
+   "message": "Rule with id \"notes-96-b-sig\" not found",
+   "details": {
+    "rule_id": "notes-96-b-sig"
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.197+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/rule/notes-96-b-c1",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-c1",
+   "enabled": true,
+   "name": "notes-96-b-c1",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row",
+    "excludeHitsFromPreviousRun": true,
+    "aggType": "count"
+   },
+   "scheduled_task_id": "notes-96-b-c1",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-27T03:29:21.431Z",
+   "updated_at": "2026-12-27T03:29:21.431Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "ok",
+    "last_execution_date": "2026-12-27T03:53:22.491Z",
+    "last_duration": 556
+   },
+   "last_run": {
+    "outcome": "succeeded",
+    "outcome_order": 0,
+    "warning": null,
+    "outcome_msg": null,
+    "alerts_count": {
+     "new": 0,
+     "ignored": 0,
+     "recovered": 0,
+     "active": 0
+    }
+   },
+   "next_run": "2026-12-27T03:54:22.474Z",
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 1
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.209+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/rule/notes-96-b-c2",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-b-c2",
+   "enabled": true,
+   "name": "notes-96-b-c2",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": ".es-query",
+   "consumer": "stackAlerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": {
+     "esql": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000"
+    },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [
+     0
+    ],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row",
+    "excludeHitsFromPreviousRun": true,
+    "aggType": "count"
+   },
+   "scheduled_task_id": "notes-96-b-c2",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-27T03:29:24.465Z",
+   "updated_at": "2026-12-27T03:29:24.465Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "ok",
+    "last_execution_date": "2026-12-27T03:53:28.487Z",
+    "last_duration": 588
+   },
+   "last_run": {
+    "outcome": "succeeded",
+    "outcome_order": 0,
+    "warning": null,
+    "outcome_msg": null,
+    "alerts_count": {
+     "new": 0,
+     "ignored": 0,
+     "recovered": 0,
+     "active": 0
+    }
+   },
+   "next_run": "2026-12-27T03:54:28.479Z",
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 2
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.223+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/action_policies?per_page=50",
+  "status": 200,
+  "body": null,
+  "response": {
+   "items": [
+    {
+     "id": "notes-96-b-early",
+     "name": "notes-96-b-early",
+     "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-b-early"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-wf"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "on_status_change"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-27T03:29:00.300Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-27T03:29:00.300Z"
+    },
+    {
+     "id": "notes-96-b-late",
+     "name": "notes-96-b-late",
+     "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-b-late"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-wf"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "on_status_change"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-27T03:29:02.307Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-27T03:29:02.307Z"
+    },
+    {
+     "id": "notes-96-b-pb",
+     "name": "notes-96-b-pb",
+     "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-b-early"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-b"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "on_status_change"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-27T03:28:58.275Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-27T03:28:58.275Z"
+    }
+   ],
+   "total": 3,
+   "page": 1,
+   "per_page": 50
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:00.234+00:00",
+  "method": "POST",
+  "path": "_query",
+  "status": 200,
+  "body": {
+   "query": "FROM .kibana-event-log-* | WHERE event.provider == \"alerting_v2\" AND @timestamp >= TO_DATETIME(\"2026-12-27T03:29:00.000Z\") | STATS n = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY event.action"
+  },
+  "response": {
+   "took": 3,
+   "is_partial": false,
+   "completion_time_in_millis": 1798343638022,
+   "documents_found": 88,
+   "values_loaded": 176,
+   "rows_emitted": 196,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 582459,
+   "driver_nanos": 575251,
+   "start_time_in_millis": 1798343638019,
+   "expiration_time_in_millis": 1798775637851,
+   "columns": [
+    {
+     "name": "n",
+     "type": "long"
+    },
+    {
+     "name": "first_seen",
+     "type": "date"
+    },
+    {
+     "name": "last_seen",
+     "type": "date"
+    },
+    {
+     "name": "event.action",
+     "type": "keyword"
+    }
+   ],
+   "values": [
+    [
+     18,
+     "2026-12-27T03:29:18.640Z",
+     "2026-12-27T03:42:24.829Z",
+     "dispatched"
+    ],
+    [
+     13,
+     "2026-12-27T03:29:27.637Z",
+     "2026-12-27T03:41:27.805Z",
+     "unmatched"
+    ],
+    [
+     55,
+     "2026-12-27T03:30:18.662Z",
+     "2026-12-27T03:40:27.792Z",
+     "throttled"
+    ],
+    [
+     2,
+     "2026-12-27T03:29:27.637Z",
+     "2026-12-27T03:29:27.637Z",
+     "dispatch_failed"
+    ]
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:01.433+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-u0",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:54:03.448+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-p1",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:54:05.479+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-r1",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:54:07.504+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-kl",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:54:09.529+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-rs",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:54:11.552+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-rs-r1",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:54:13.575+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-nt",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:54:15.595+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-wf",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:54:15.612+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-b-sig",
+  "status": 404,
+  "body": null,
+  "response": {
+   "code": "RULE_NOT_FOUND",
+   "error": "Not Found",
+   "message": "Rule with id \"notes-96-b-sig\" not found",
+   "details": {
+    "rule_id": "notes-96-b-sig"
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:17.612+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/rule/notes-96-b-c1",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:54:19.633+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/rule/notes-96-b-c2",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:54:21.666+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-b-pb",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:54:23.690+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-b-early",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:54:25.713+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-b-late",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:54:25.770+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/workflows/workflow/workflow-notes96-b-early",
+  "status": 200,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:54:25.799+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/workflows/workflow/workflow-notes96-b-late",
+  "status": 200,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:54:25.906+00:00",
+  "method": "PUT",
+  "path": "notes-96-pc-lat",
+  "status": 200,
+  "body": {
+   "mappings": {
+    "properties": {
+     "@timestamp": {
+      "type": "date"
+     },
+     "service.name": {
+      "type": "keyword"
+     },
+     "latency_ms": {
+      "type": "float"
+     }
+    }
+   }
+  },
+  "response": {
+   "acknowledged": true,
+   "shards_acknowledged": true,
+   "index": "notes-96-pc-lat"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:26.026+00:00",
+  "method": "POST",
+  "path": "kbn:/api/workflows/workflow",
+  "status": 200,
+  "body": {
+   "id": "workflow-notes96-pc",
+   "yaml": "name: workflow-notes96-pc\ndescription: notes-96 lab. Records each action policy invocation.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-pc-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        group_key: '{{ inputs.payload.groupKey }}'\n        payload_json: '{{ inputs.payload | json }}'\n"
+  },
+  "response": {
+   "id": "workflow-notes96-pc",
+   "owner_id": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0",
+   "access_control": {
+    "access_mode": "public",
+    "entries": []
+   },
+   "name": "workflow-notes96-pc",
+   "description": "notes-96 lab. Records each action policy invocation.",
+   "enabled": true,
+   "tags": [
+    "notes-96"
+   ],
+   "managed": false,
+   "managedBy": null,
+   "definitionHash": null,
+   "originManagedWorkflowId": null,
+   "lifecycle": null,
+   "yaml": "name: workflow-notes96-pc\ndescription: notes-96 lab. Records each action policy invocation.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-pc-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        group_key: '{{ inputs.payload.groupKey }}'\n        payload_json: '{{ inputs.payload | json }}'\n",
+   "definition": {
+    "version": "1",
+    "name": "workflow-notes96-pc",
+    "description": "notes-96 lab. Records each action policy invocation.",
+    "enabled": true,
+    "tags": [
+     "notes-96"
+    ],
+    "steps": [
+     {
+      "name": "record",
+      "type": "elasticsearch.index",
+      "with": {
+       "document": {
+        "executed_at": "{{ execution.startedAt }}",
+        "policy_id": "{{ inputs.payload.policyId }}",
+        "group_key": "{{ inputs.payload.groupKey }}",
+        "payload_json": "{{ inputs.payload | json }}"
+       },
+       "index": "notes-96-pc-notify"
+      }
+     }
+    ],
+    "triggers": [
+     {
+      "type": "manual"
+     }
+    ]
+   },
+   "createdBy": "elastic",
+   "lastUpdatedBy": "elastic",
+   "valid": true,
+   "createdAt": "2026-12-27T03:54:23.722Z",
+   "lastUpdatedAt": "2026-12-27T03:54:23.722Z",
+   "version": 1
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:26.712+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-base",
+  "status": 201,
+  "body": {
+   "name": "notes-96-pc-base",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-pc"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-route"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   }
+  },
+  "response": {
+   "id": "notes-96-pc-base",
+   "name": "notes-96-pc-base",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-pc"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-route"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:54:23.829Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:54:23.829Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:27.715+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-both",
+  "status": 201,
+  "body": {
+   "name": "notes-96-pc-both",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-pc"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-route",
+     "ops"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   }
+  },
+  "response": {
+   "id": "notes-96-pc-both",
+   "name": "notes-96-pc-both",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-pc"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-route",
+     "ops"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:54:24.517Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:54:24.517Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:28.721+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-false",
+  "status": 201,
+  "body": {
+   "name": "notes-96-pc-false",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-pc"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-route",
+     "ops"
+    ],
+    "expression": "data.severity: \"critical\""
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   }
+  },
+  "response": {
+   "id": "notes-96-pc-false",
+   "name": "notes-96-pc-false",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-pc"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-route",
+     "ops"
+    ],
+    "expression": "data.severity: \"critical\""
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:54:25.519Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:54:25.519Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:29.726+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-true",
+  "status": 201,
+  "body": {
+   "name": "notes-96-pc-true",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-pc"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-route",
+     "ops"
+    ],
+    "expression": "data.severity: \"high\""
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   }
+  },
+  "response": {
+   "id": "notes-96-pc-true",
+   "name": "notes-96-pc-true",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-pc"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-route",
+     "ops"
+    ],
+    "expression": "data.severity: \"high\""
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:54:26.553Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:54:26.553Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:30.730+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-all",
+  "status": 201,
+  "body": {
+   "name": "notes-96-pc-all",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-pc"
+    }
+   ],
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   }
+  },
+  "response": {
+   "id": "notes-96-pc-all",
+   "name": "notes-96-pc-all",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-pc"
+    }
+   ],
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:54:27.531Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:54:27.531Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:30.740+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-empty",
+  "status": 400,
+  "body": {
+   "name": "notes-96-pc-empty",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-pc"
+    }
+   ],
+   "matcher": {},
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   }
+  },
+  "response": {
+   "code": "BAD_REQUEST",
+   "error": "Bad Request",
+   "message": "[request body]: matcher: matcher must set at least one of `tags`, `expression`; omit `matcher` for a catch-all policy.",
+   "details": {
+    "source": "body",
+    "errors": {
+     "errors": [],
+     "properties": {
+      "matcher": {
+       "errors": [
+        "matcher must set at least one of `tags`, `expression`; omit `matcher` for a catch-all policy."
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:30.749+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-int-per_alert",
+  "status": 400,
+  "body": {
+   "name": "notes-96-pc-int-per_alert",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-pc"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-none"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "time_interval",
+    "interval": "3m"
+   }
+  },
+  "response": {
+   "code": "BAD_REQUEST",
+   "error": "Bad Request",
+   "message": "[request body]: throttle.strategy: Strategy \"time_interval\" is not valid for grouping mode \"per_alert\"",
+   "details": {
+    "source": "body",
+    "errors": {
+     "errors": [],
+     "properties": {
+      "throttle": {
+       "errors": [],
+       "properties": {
+        "strategy": {
+         "errors": [
+          "Strategy \"time_interval\" is not valid for grouping mode \"per_alert\""
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:31.733+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-int-per_field",
+  "status": 201,
+  "body": {
+   "name": "notes-96-pc-int-per_field",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-pc"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-none"
+    ]
+   },
+   "grouping": {
+    "mode": "per_field",
+    "fields": [
+     "data.service.name"
+    ]
+   },
+   "throttle": {
+    "strategy": "time_interval",
+    "interval": "3m"
+   }
+  },
+  "response": {
+   "id": "notes-96-pc-int-per_field",
+   "name": "notes-96-pc-int-per_field",
+   "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-pc"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-none"
+    ]
+   },
+   "grouping": {
+    "mode": "per_field",
+    "fields": [
+     "data.service.name"
+    ]
+   },
+   "throttle": {
+    "strategy": "time_interval",
+    "interval": "3m"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:54:28.550Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:54:28.550Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:53.829+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-pc-route",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 pc route",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-route"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-pc-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   }
+  },
+  "response": {
+   "id": "notes-96-pc-route",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 pc route",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-route"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-pc-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:54:49.585Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:54:49.585Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:54:55.837+00:00",
+  "method": "PUT",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-pc-label",
+  "status": 201,
+  "body": {
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 pc label",
+    "tags": [
+     "notes-96",
+     "notes-96-route"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-pc-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   }
+  },
+  "response": {
+   "id": "notes-96-pc-label",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 pc label",
+    "tags": [
+     "notes-96",
+     "notes-96-route"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-pc-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:54:51.645Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:54:51.645Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:59:25.860+00:00",
+  "method": "POST",
+  "path": ".rule-events/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "terms": {
+        "rule.id": [
+         "notes-96-pc-route",
+         "notes-96-pc-label"
+        ]
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-27T03:54:51.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 10
+  }
+ },
+ {
+  "at": "2026-12-27T03:59:25.871+00:00",
+  "method": "POST",
+  "path": ".alert-actions/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "range": {
+     "@timestamp": {
+      "gte": "2026-12-27T03:54:51.000Z"
+     }
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 50
+  }
+ },
+ {
+  "at": "2026-12-27T03:59:25.885+00:00",
+  "method": "POST",
+  "path": "notes-96-pc-notify/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "match_all": {}
+   }
+  },
+  "response": {
+   "hits": 25
+  }
+ },
+ {
+  "at": "2026-12-27T03:59:25.898+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "event.provider": "alerting_v2"
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-27T03:54:51.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 20
+  }
+ },
+ {
+  "at": "2026-12-27T03:59:25.905+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "term": {
+        "event.provider": "alerting"
+       }
+      },
+      {
+       "terms": {
+        "rule.id": []
+       }
+      },
+      {
+       "range": {
+        "@timestamp": {
+         "gte": "2026-12-27T03:54:51.000Z"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 0
+  }
+ },
+ {
+  "at": "2026-12-27T03:59:25.911+00:00",
+  "method": "POST",
+  "path": ".alerts-stack.alerts-default/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "terms": {
+     "kibana.alert.rule.uuid": []
+    }
+   },
+   "sort": [
+    {
+     "kibana.alert.start": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 0
+  }
+ },
+ {
+  "at": "2026-12-27T03:59:25.927+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-pc-route",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-pc-route",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 pc route",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-route"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-pc-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:54:49.585Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:54:49.585Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:59:25.940+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-pc-label",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-pc-label",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 pc label",
+    "tags": [
+     "notes-96",
+     "notes-96-route"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-pc-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:54:51.645Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:54:51.645Z"
+  }
+ },
+ {
+  "at": "2026-12-27T03:59:25.952+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/v2/action_policies?per_page=50",
+  "status": 200,
+  "body": null,
+  "response": {
+   "items": [
+    {
+     "id": "notes-96-pc-all",
+     "name": "notes-96-pc-all",
+     "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-pc"
+      }
+     ],
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "every_time"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-27T03:54:27.531Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-27T03:54:27.531Z"
+    },
+    {
+     "id": "notes-96-pc-base",
+     "name": "notes-96-pc-base",
+     "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-pc"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-route"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "every_time"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-27T03:54:23.829Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-27T03:54:23.829Z"
+    },
+    {
+     "id": "notes-96-pc-both",
+     "name": "notes-96-pc-both",
+     "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-pc"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-route",
+       "ops"
+      ]
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "every_time"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-27T03:54:24.517Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-27T03:54:24.517Z"
+    },
+    {
+     "id": "notes-96-pc-false",
+     "name": "notes-96-pc-false",
+     "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-pc"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-route",
+       "ops"
+      ],
+      "expression": "data.severity: \"critical\""
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "every_time"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-27T03:54:25.519Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-27T03:54:25.519Z"
+    },
+    {
+     "id": "notes-96-pc-int-per_field",
+     "name": "notes-96-pc-int-per_field",
+     "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-pc"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-none"
+      ]
+     },
+     "grouping": {
+      "mode": "per_field",
+      "fields": [
+       "data.service.name"
+      ]
+     },
+     "throttle": {
+      "strategy": "time_interval",
+      "interval": "3m"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-27T03:54:28.550Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-27T03:54:28.550Z"
+    },
+    {
+     "id": "notes-96-pc-true",
+     "name": "notes-96-pc-true",
+     "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+     "enabled": true,
+     "destinations": [
+      {
+       "type": "workflow",
+       "id": "workflow-notes96-pc"
+      }
+     ],
+     "matcher": {
+      "tags": [
+       "notes-96-route",
+       "ops"
+      ],
+      "expression": "data.severity: \"high\""
+     },
+     "grouping": {
+      "mode": "per_alert"
+     },
+     "throttle": {
+      "strategy": "every_time"
+     },
+     "created_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "created_at": "2026-12-27T03:54:26.553Z",
+     "updated_by": {
+      "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+     },
+     "updated_at": "2026-12-27T03:54:26.553Z"
+    }
+   ],
+   "total": 6,
+   "page": 1,
+   "per_page": 50
+  }
+ },
+ {
+  "at": "2026-12-27T03:59:25.960+00:00",
+  "method": "POST",
+  "path": "_query",
+  "status": 200,
+  "body": {
+   "query": "FROM .kibana-event-log-* | WHERE event.provider == \"alerting_v2\" AND @timestamp >= TO_DATETIME(\"2026-12-27T03:54:51.000Z\") | STATS n = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY event.action"
+  },
+  "response": {
+   "took": 3,
+   "is_partial": false,
+   "completion_time_in_millis": 1798343963747,
+   "documents_found": 20,
+   "values_loaded": 40,
+   "rows_emitted": 45,
+   "bytes_read": 0,
+   "read_nanos": 0,
+   "read_cpu_nanos": 0,
+   "cpu_nanos": 556999,
+   "driver_nanos": 521042,
+   "start_time_in_millis": 1798343963744,
+   "expiration_time_in_millis": 1798775963588,
+   "columns": [
+    {
+     "name": "n",
+     "type": "long"
+    },
+    {
+     "name": "first_seen",
+     "type": "date"
+    },
+    {
+     "name": "last_seen",
+     "type": "date"
+    },
+    {
+     "name": "event.action",
+     "type": "keyword"
+    }
+   ],
+   "values": [
+    [
+     20,
+     "2026-12-27T03:55:01.530Z",
+     "2026-12-27T03:59:04.591Z",
+     "dispatched"
+    ]
+   ]
+  }
+ },
+ {
+  "at": "2026-12-27T03:59:27.205+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-pc-route",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:59:29.237+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/rules/notes-96-pc-label",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:59:31.249+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-base",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:59:33.259+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-both",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:59:35.269+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-false",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:59:37.286+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-true",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:59:39.300+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-all",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-27T03:59:39.320+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-empty",
+  "status": 404,
+  "body": null,
+  "response": {
+   "code": "ACTION_POLICY_NOT_FOUND",
+   "error": "Not Found",
+   "message": "Action policy with ID \"notes-96-pc-empty\" not found",
+   "details": {
+    "action_policy_id": "notes-96-pc-empty"
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:59:39.333+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-int-per_alert",
+  "status": 404,
+  "body": null,
+  "response": {
+   "code": "ACTION_POLICY_NOT_FOUND",
+   "error": "Not Found",
+   "message": "Action policy with ID \"notes-96-pc-int-per_alert\" not found",
+   "details": {
+    "action_policy_id": "notes-96-pc-int-per_alert"
+   }
+  }
+ },
+ {
+  "at": "2026-12-27T03:59:41.321+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/v2/action_policies/notes-96-pc-int-per_field",
+  "status": 204,
+  "body": null,
+  "response": ""
+ }
+]

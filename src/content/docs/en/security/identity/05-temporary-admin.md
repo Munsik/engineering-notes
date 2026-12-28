@@ -1,7 +1,7 @@
 ---
 title: "Does temporary admin access actually expire?"
 description: "Test an open session, an approved extension and an emergency task at expiry."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 Administrator access expires at 22:00. An operator signed in at 21:59 and can still save changes at 22:01. Ending the session could interrupt recovery. Which grant covers the next change?
 
-[Try the cases](#decision-25) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/plan.json)
+[Try the cases](#decision-25) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 8 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/plan.json).
 
 ## Conditions for the exercise
 
@@ -72,11 +74,13 @@ Checking only the extended deadline would allow both the change on a different s
 <aside id="key-takeaway" data-next="Match the command time and server to the latest grant and verify any required emergency approval." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Enforce temporary access expiry on new commands, including those in open sessions.**
+**If approval expires at 22:00, deny a new change at 22:00 even in a 21:59 session unless an extension is in force.**
 
 A session check alone let a change through at the 22:00 cutoff and a retry one minute later. It also missed an approved extension.
 
 For each command, verify the server, current deadline and any required emergency approval. Hold new commands if you cannot verify an extension. For recovery already in progress, agree on a safe stopping point or handover with the operator.
+
+Distinguish continuing recovery in the session opened at 21:59 from submitting a new change at 22:01. Permission to finish the recovery does not authorize the new change.
 
 </aside>
 
@@ -100,6 +104,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. AC-2.2 covers automated handling of temporary and emergency accounts, AC-2.7 privileged accounts and AC-12 session termination. Specify separately how far an ongoing recovery may proceed.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-2.2, AC-2.7, AC-12](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

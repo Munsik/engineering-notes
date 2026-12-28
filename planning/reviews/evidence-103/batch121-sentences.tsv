@@ -1,0 +1,176 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+detection/01-trustworthy-alerting.md	3	3	데이터 도착·룰 실행·커넥터 전송을 따로 확인, 수집 중단·룰 실패 감시 필요	본문 전체 요약	ok	-
+detection/01-trustworthy-alerting.md	13	10	검색·실행·수신 순 확인으로 구간을 좁힘	운영 판단(본문 구조)	n/a	-
+detection/01-trustworthy-alerting.md	16	13	Classic Alerting 기준, 2026-12-25에 공식 문서와 대조	커밋 1ed2838(2026-12-25 01:38 KST), batch90-sources 해시; 이번 12-26 GET 해시 17개 모두 동일	ok	날짜 유지
+detection/01-trustworthy-alerting.md	16	13	UA 9.5 실험, 9.6 정식	claims L01	ok	-
+detection/01-trustworthy-alerting.md	17	14	ECH 9.5.5, 2026-11-30, 1회, 07:17:31 UTC, 캡처 KST	ech-9.5.5.json _env; 캡처 화면 Nov 30 2026	revise→ok	날짜·“한 번” 추가(양 언어)
+detection/01-trustworthy-alerting.md	18	15	실험 코드와 결과 위치	claims L02	ok	-
+detection/01-trustworthy-alerting.md	19	16	Security 탐지 룰 제외; 라이선스·설정 필드; ECH·자체 관리형 구독표	claims L03–L06, defaults	ok	-
+detection/01-trustworthy-alerting.md	20	17	로컬 Kibana 9.6.0에서 연속 조건 최초 경보 지연 두 차례 확인	labs/replay, labs/controlled environment.json(9.6.0 docker trial)	revise→ok	"EN에 ""Two"" 누락 → EN 수정"
+detection/01-trustworthy-alerting.md	27-39	24-36	도식: 수집→index→실행→alert→action, 다섯 원인	표 43–47, 문서	revise→ok	"④의 “정지/disabled”는 룰 실행 자체를 멈춤(create-manage-rules: ""disable them to stop running checks"")이라 알림 억제가 아님 → “snooze”(문서: ""rule checks continue to run … but alerts will not generate actions"")로 수정"
+detection/01-trustworthy-alerting.md	43	40	데이터 끊김 시 닫히거나 열린 채 남거나 누락 경보	claims L11	ok	-
+detection/01-trustworthy-alerting.md	44	41	늦은 데이터는 실행 시점에 값 없음	ech-9.5.5.json host-c	ok	-
+detection/01-trustworthy-alerting.md	45	42	실행 실패는 Failed 표시, 알림 없음	rules-list-failed.jpg; ech-9.5.5.json	ok	-
+detection/01-trustworthy-alerting.md	46	43	연속 조건 대기·억제, flapping·snooze·점검 시간	claims L07; create-manage-rules snooze	ok	-
+detection/01-trustworthy-alerting.md	47	44	alert·action 실행은 있으나 수신 없음	ech-9.5.5.json webhook 실패 6	ok	-
+detection/01-trustworthy-alerting.md	51	48	15초 간격 40분 설정, 구간 포함/제외, 마지막 쓰기 T+39.6	run_in_kibana.js; ech-9.5.5.json	ok	-
+detection/01-trustworthy-alerting.md	55-61	52-58	생성 계획 표	run_in_kibana.js lat/tick	ok	코드 주석(6-7)과 코드(6–8) 차이는 labs 쪽 문제
+detection/01-trustworthy-alerting.md	63	60	custom threshold 4개 1분마다 호스트별 1분 평균>200; ES query 2개	run_in_kibana.js ct()	ok	-
+detection/01-trustworthy-alerting.md	65	62	규칙 확인과 액션 작업 구분, Task Manager 적체·지연, 복제본 1개	claims L08·L09	ok	-
+detection/01-trustworthy-alerting.md	69-74	66-71	룰 설정 표	run_in_kibana.js setup(); defaults	ok	-
+detection/01-trustworthy-alerting.md	76	73	Index 커넥터 문서를 수신 기록으로 사용, Webhook·열람 불명	run_in_kibana.js doc(); ech-9.5.5.json	ok	-
+detection/01-trustworthy-alerting.md	78	75	캡처: 15건, lab-5-2, nodata host-a/b/c Active	alerts-table-lab.jpg 판독	ok	캡처 배포·버전 별도 기록 없음
+detection/01-trustworthy-alerting.md	88-91	85-88	무자료 표	records.tsv	ok	단일 회차
+detection/01-trustworthy-alerting.md	93	90	recover 룰이 입력 중단 뒤 host-a 경보를 닫음, 새 정상값 없음	ech-9.5.5.json; 생성기 40분 중단	ok	-
+detection/01-trustworthy-alerting.md	97	94	한 번도 보고하지 않은 호스트는 예상 목록 필요	"custom threshold 문서: ""previously detected group"""	ok	-
+detection/01-trustworthy-alerting.md	101-103	98-100	권장 설정 표, 상위 그룹만 검사	claims L10·L11	ok	-
+detection/01-trustworthy-alerting.md	105	102	무자료 선택지, 9.4.0·9.2.8, 9.4.7·9.5.4 수정	claims L11·L12	ok	-
+detection/01-trustworthy-alerting.md	107	104	무그룹 시 조회 실패로도 누락 경보; 그룹별은 이전 그룹; 자동 확장 주의; Mark as untracked	"custom threshold 문서 ""or when the rule fails to query Elasticsearch"", ""not recommended for dynamically scaling"", ""Mark as untracked"""	ok	링크는 105행에 있음(같은 문서)
+detection/01-trustworthy-alerting.md	109	106	no data alert가 같은 alert로 이어짐, host-a active→no data, 계속 열림	custom threshold 문서(no data↔triggered 같은 alert); 캡처 lab-ct-nodata host-a Active 234 min; ech-9.5.5.json 41.1	ok	-
+detection/01-trustworthy-alerting.md	115	112	host-c 6분간 4분 지연, 앞 4분 400ms, 도착 후 이벤트 시각별 1분 평균	run_in_kibana.js; ech-9.5.5.json	ok	-
+detection/01-trustworthy-alerting.md	118-123	115-120	host-c 평균 표	ech-9.5.5.json	ok	원문서 없음, 140·313 배치는 확인 필요(c12-c13.md)
+detection/01-trustworthy-alerting.md	125	122	host-c 임계값 경보 없음, 이유, nodata T+13.1	ech-9.5.5.json alerts_for_host_c_threshold 0	ok	이유 설명은 설계(4분 지연)에서 도출
+detection/01-trustworthy-alerting.md	129	126	1분 조회는 4분 늦은 값을 놓침	논리; ech-9.5.5.json	ok	-
+detection/01-trustworthy-alerting.md	131	128	GET≠검색, 9.6.0 Trial 2회 결과	claims L13·L14	ok	-
+detection/01-trustworthy-alerting.md	133	130	event.ingested 정의, 쿼리 범위·분모, 상한 없으면 미래 이벤트	claims L15; visibility run open/bounded	ok	-
+detection/01-trustworthy-alerting.md	143	140	p99 정의, 50초 가정 반례, 실행 간격 대조	claims L16; 산술	ok	-
+detection/01-trustworthy-alerting.md	144	141	지연이 들쭉날쭉한 소스는 실시간 threshold 부적합	운영 권고	n/a	-
+detection/01-trustworthy-alerting.md	148-150	145-147	55초·111초 결과와 조건, 실행한 것은 검색	claims L17	ok	-
+detection/01-trustworthy-alerting.md	156-157	153-154	짧은 튐 active 시각, delay3 없음, T+37.1	records.tsv	ok	-
+detection/01-trustworthy-alerting.md	159	156	alert_delay.active는 연속 충족 횟수, 3회는 첫 위반 뒤 두 번 더	defaults alert_delay; ES query 문서	ok	-
+detection/01-trustworthy-alerting.md	163	160	T+20–32 1분마다 오감, 12분에 10번 넘게 바뀔 상황	run_in_kibana.js lat	ok	"계획 기준 표현(""상황"")"
+detection/01-trustworthy-alerting.md	167-169	164-166	flapping 표	records.tsv	ok	-
+detection/01-trustworthy-alerting.md	171	168	공간 기준 20/4; flapping 시 회복 지연으로 통지 감소	records; claims L18; defaults	revise→ok	출처 링크 추가(view-alerts)
+detection/01-trustworthy-alerting.md	172	169	T+34에 새 active 없음, 직전 active 뒤 recovered 없음, 실행별 판정 이력 없음	ech-9.5.5.json	ok	-
+detection/01-trustworthy-alerting.md	174	171	flapping 두 설정 동시 변경, 효과 분리 불가	run_in_kibana.js; claims L19	ok	-
+detection/01-trustworthy-alerting.md	180-182	177-179	설정 권고 표; 알림 빈도 옵션	"create-manage-rules ""only when the alert status changes"", summary on custom interval"	ok	-
+detection/01-trustworthy-alerting.md	184	181	Alerts 화면에서 flapping 필터로 주기적 확인	"view-alerts에 flapping 상태는 있으나 ""flapping 필터"" UI는 문서에서 확인 못 함"	revise→ok	“flapping 상태인 alert를 주기적으로 확인”으로 축소(양 언어)
+detection/01-trustworthy-alerting.md	190	187	missing-index 룰이 실험 내내 실패, Failed, alert·알림 0	rules-list-failed.jpg; ech-9.5.5.json 실패 34	ok	“alert 0”은 Index 수신 기록에 해당 룰 없음으로 확인
+detection/01-trustworthy-alerting.md	192	189	캡처 설명	rules-list-failed.jpg 판독	ok	캡처 20:34 KST
+detection/01-trustworthy-alerting.md	194-197	191-194	실패 이유는 event log에 남음, 오류 문구	ech-9.5.5.json esql_rule_error; claims L20	ok	-
+detection/01-trustworthy-alerting.md	200	197	07:19–08:10 실패 34; 평가 불가 구간 판단 보류	ech-9.5.5.json	ok	-
+detection/01-trustworthy-alerting.md	204-213	201-210	감시 ES|QL, 5분/15분/row, missing-index 경보, 이름 병합·중복 범위 주의	run_in_kibana.js watch(); ech-9.5.5.json watch_rules	ok	-
+detection/01-trustworthy-alerting.md	215	212	event log technical preview	claims L20	ok	-
+detection/01-trustworthy-alerting.md	216	213	저장 시 API 키, Serverless 미확인	claims L21	ok	-
+detection/01-trustworthy-alerting.md	217	214	실패 룰이 많으면 감시 알림 증가	ech-9.5.5.json shared_lab_24h(186 룰 실패) 맥락, 운영 권고	n/a	-
+detection/01-trustworthy-alerting.md	223	220	es-gap에 Index·Webhook, 07:28:58 active, 존재하지 않는 주소	run_in_kibana.js; ech-9.5.5.json	ok	-
+detection/01-trustworthy-alerting.md	226	223	webhook 오류 문구	ech-9.5.5.json webhook_error	ok	-
+detection/01-trustworthy-alerting.md	229	226	성공 34, Webhook 실패 6, 연결 키 없음	ech-9.5.5.json	ok	-
+detection/01-trustworthy-alerting.md	231	228	사건 X 2/2/3, 9.6.0 Basic 2회	claims L22	ok	-
+detection/01-trustworthy-alerting.md	237-241	234-238	action 실패 감시 쿼리	run_in_kibana.js watch(); event-log 문서 event.provider 예시	ok	-
+detection/01-trustworthy-alerting.md	244	241	별도 수동 시험에서 lab-broken-webhook 경보, 외부 전달 미확인	ech-9.5.5.json watch_rules	ok	단일·시각 원본 없음
+detection/01-trustworthy-alerting.md	246-250	243-247	heartbeat 권고	운영 권고	n/a	-
+detection/01-trustworthy-alerting.md	254-265	251-262	운영 전 검증 표·월간 점검	운영 권고(기대 결과)	n/a	-
+detection/01-trustworthy-alerting.md	269	268	로컬 9.6.0, 2분 p95>2000 1분마다; 153초/160초; 표본 16·14·16·16; 지연 값; 네 경보 복구	records.tsv; notify.py; 02-rules-policy.console	revise→ok	표본 부족 원인 “실행 지연/Scheduling delays”를 생성기 요청·중간 조회 시간으로 정정(notify.py 루프: 문서마다 요청, 3건마다 sample(), sleep 10)
+detection/01-trustworthy-alerting.md	271	270	차이 57.14/82.27, 다른 작업·실행 시각 차이, 외부 통지 미측정	rc_replay.py; notify.py setup(UA 룰·워크플로)	ok	-
+detection/01-trustworthy-alerting.md	277	276	9.6.0 두 Classic 룰 동시, 14/20건, 지연·시차 정의	controlled README; rc_ctrl.py	ok	Trial 라이선스는 본문 미기재(오류 아님)
+detection/01-trustworthy-alerting.md	281-286	280-285	표와 1.080초	rc_ctrl.py	ok	-
+detection/01-trustworthy-alerting.md	295-299	294-298	핵심 판단(수정 안 함)	34/6 ech-9.5.5.json	ok	C26은 조정자
+detection/01-trustworthy-alerting.md	305-312	304-311	결정 표	본문 권고 요약	n/a	-
+ingest/03-no-gap-ingest.md	2-3	2-3	제목·설명: 재시도와 버퍼 보호 구간, 한 대씩 중단해 전환·적체 해소 검증	본문 구성	n/a	재시작 후 복구는 시험하지 않음(18행 명시). 설명의 '재시작 뒤 적체가 해소되는지 검증합니다'는 절차 안내로 읽힘
+ingest/03-no-gap-ingest.md	13	10	도입 질문과 대조 필요	판단	n/a	-
+ingest/03-no-gap-ingest.md	16	13	2026-12-25 Stack 9.x 문서 대조	batch90-review(12월 25일 재확인)	ok	이번 재확인은 2026-12-26. 날짜 갱신은 조정자 판단
+ingest/03-no-gap-ingest.md	17	14	Fleet 실험 Hosted 9.5.5 + Agent 9.5.5 1대	fleet-output-change.js 주석, no-gap/README	ok	README-only 환경 기록
+ingest/03-no-gap-ingest.md	18	15	2026-12-20 UDP→Filebeat 9.5.5→Logstash 9.5.5×2→ES 9.6.0, 정상 종료·응답 지연, 500 EPS, PQ 없음, 재시작 복구 미확인	delivery/environment.json, README, 커밋 0dbf2c30·da1c95fb(2026-12-20)	ok	과거 12회(커밋 2026-12-18)는 이 항목 범위 밖. 본문에서 '과거 시험'으로 구분
+ingest/03-no-gap-ingest.md	27	22	소스가 결정	판단	n/a	-
+ingest/03-no-gap-ingest.md	31-33	26-28	소스별 동작 표	일반 동작·04 원고	n/a	구체 제품 동작 아님
+ingest/03-no-gap-ingest.md	35	30	memory queue 이벤트는 프로세스 종료 시 사라짐	logstash-output: memory queue keeps all events in memory	ok	-
+ingest/03-no-gap-ingest.md	39	34	Beats at-least-once, 미ack 시 재전송·중복	filebeat-deduplication	revise	Agent 근거 없음 → Agent 분리·확인 필요(수정)
+ingest/03-no-gap-ingest.md	40	35	TCP·UDP 입력 ack 없음, HTTP 429·지연 재시도, 시간 초과 후 처리 지속	persistent-queues, plugins-inputs-http	revise	KO에 jitter 추가해 EN과 일치(수정)
+ingest/03-no-gap-ingest.md	41	36	Agent disk queue 설정 불가; 큐 가득 차면 파일 입력 대기·UDP는 둘 곳 없음	beats-agent-comparison; logstash-output memory queue	ok	파일·UDP 차이는 큐 동작에서의 추론, 04에서 실측
+ingest/03-no-gap-ingest.md	43-58	38-53	mermaid 1: 파일→Agent 재읽기, push→Logstash 송신 측 재시도 의존, Agent→Logstash ack 기반 재전송, Logstash→ES Bulk	위 근거	ok	'ack 기반 재전송'은 '가능'의 의미로 읽힘. Agent max_retries 제한은 39행에서 보완
+ingest/03-no-gap-ingest.md	62-67	57-62	패턴 표(재전송·중복 가능, LB health check, Kafka 분리, 소스 보존)	deploying-scaling, logstash-output	n/a	설계 요약
+ingest/03-no-gap-ingest.md	71	66	출력 수정과 교체 결과 차이	fleet-settings-changing-outputs	ok	-
+ingest/03-no-gap-ingest.md	73	68	구독표 정책별/통합별 출력, 받는 클러스터 같은 등급	subscriptions, agent-policy, integration-level-outputs	ok	-
+ingest/03-no-gap-ingest.md	77-78	72-73	수정: 재수집 없음 / 새 출력: 처음부터 다시 보낼 가능성 높음	changing-outputs; Fleet 시험 3단계	ok	host 추가·LB 주소 변경은 문서 원칙의 적용 예. 실측은 preset 수정만
+ingest/03-no-gap-ingest.md	82-84	77-79	UUID, registry 재생성, 수정 권고, 정적 IP→LB 예	changing-outputs	ok	-
+ingest/03-no-gap-ingest.md	86	81	재수집 양은 경로·수정 시각·제외 조건에 좌우, 여러 Agent 겹침, 순번·ID로 확인	판단·08 링크	n/a	-
+ingest/03-no-gap-ingest.md	90-96	85-91	판단과 canary·ignore_older·정책 분할·fingerprint _id 절차	filestream(ignore_older), 05, data streams	ok	'같은 _id도 다른 backing index면 못 막음'은 visibility-and-rollover 실측과 data streams 문서
+ingest/03-no-gap-ingest.md	98	93	Fleet 시험: Agent 1대·1,000줄, 누적 문서 수, COUNT_DISTINCT 매번 1,000(추정치), 1회	CSV, JS, count_distinct	ok	recompute 일치
+ingest/03-no-gap-ingest.md	100-108	95-103	7단계 표	CSV	ok	-
+ingest/03-no-gap-ingest.md	110-112	105-107	같은 클러스터라도 할당 출력 바꾸면 재읽기, 되돌려도 위치 미승계, 수정은 재읽기 없음, 5분 넘은 파일 미재입력	CSV 2·3·4·7단계	ok	단일 실행 범위
+ingest/03-no-gap-ingest.md	116	111	loadbalance 동작	logstash-output	ok	-
+ingest/03-no-gap-ingest.md	118	113	대상 클러스터 자산 설치, Fleet Server·APM 정책 제한	ls-output-settings	ok	-
+ingest/03-no-gap-ingest.md	126	121	미응답 전송을 다른 Logstash가 처리 → 자동 ID면 두 문서	ack/delay 실측, deduplication	ok	-
+ingest/03-no-gap-ingest.md	127	122	Beats 그룹 분산, 최소 2대 권고	deploying-scaling	ok	-
+ingest/03-no-gap-ingest.md	129	124	그림 캡션: Logstash hosts 두 대, Advanced YAML loadbalance	이미지 직접 확인(Edit output, lab-ls-01/02:5044, loadbalance: true)	ok	버전은 이미지 자체에 없음. 커밋 4fcd620 메시지와 labs/ingest/README의 'lab 9.5.5(Hosted)'로만 추정
+ingest/03-no-gap-ingest.md	131	126	할당 전 기존 출력 유지, Output for integrations에서 선택, 바꾸면 재수집 가능	agent-policy, changing-outputs	ok	-
+ingest/03-no-gap-ingest.md	133-173	128-168	pipeline 예와 enrich none·구조 변경 금지·client auth·_id 분기	logstash-output, plugins-inputs-elastic_agent	ok	-
+ingest/03-no-gap-ingest.md	169	164	9200은 자체 관리형 예, Serverless는 443과 API 키	plugins-outputs-elasticsearch	ok	-
+ingest/03-no-gap-ingest.md	175	170	compose 실습: 정지 순서만, 카운터·ID 없음	labs/ingest/compose/run-capture.sh, README	ok	-
+ingest/03-no-gap-ingest.md	177	172	total 4,130일 때 저장 수 질문, 두 조건 비교	udp-1-stop-500 vs ack	ok	-
+ingest/03-no-gap-ingest.md	181	176	HAProxy 같은 LB 권고	deploying-scaling	ok	-
+ingest/03-no-gap-ingest.md	183-195	178-190	HAProxy 예	예시	n/a	문서 기준, 미실행(no-gap/README)
+ingest/03-no-gap-ingest.md	199-201	194-196	연결 단위 분산, drain, VIP 이중화	일반 운영 지식	n/a	확인 범위 밖 일반론
+ingest/03-no-gap-ingest.md	205	200	Kafka가 뒤쪽 정지 중 보관	deploying-scaling(Kafka as data hub)	ok	-
+ingest/03-no-gap-ingest.md	207	202	앞뒤 Agent 구성, Fleet 일원화	kafka-output-settings, kafka_log	n/a	설계 선택
+ingest/03-no-gap-ingest.md	209	204	참조 아키텍처는 Logstash→Kafka→Logstash/ES Sink	agent-kafka-es	ok	-
+ingest/03-no-gap-ingest.md	211-222	206-217	mermaid 2(같은 group_id)	kafka_log	ok	-
+ingest/03-no-gap-ingest.md	226	221	출력만 Kafka로, 파일 재수집 가능, 통합별 출력 구독, 같은 구조 JSON·data_stream 필드	fleet-settings, kafka-output-settings	ok	-
+ingest/03-no-gap-ingest.md	230	225	ACK reliability 권고, local commit 위험, Do not wait	kafka-output-settings + (추가) kafka-output, Kafka 4.1 producer configs	revise	leader 설명 근거 추가, 'Do not wait' 표현 완화(수정)
+ingest/03-no-gap-ingest.md	231	226	Default topic 운용	설계 조언	n/a	-
+ingest/03-no-gap-ingest.md	232	227	CreateTime 기본, 원래 시각, 즉시 삭제, 3.6 검사, LogAppendTime 미검사	kafka-output-settings	ok	-
+ingest/03-no-gap-ingest.md	234	229	ACK·timestamp 근거, timestamp는 broker/topic 설정	kafka-output-settings	ok	-
+ingest/03-no-gap-ingest.md	238	233	같은 Group ID, partition 1 Agent, 승계, partition<Agent면 유휴	kafka_log(one consumer per partition per group)	ok	승계·유휴는 consumer group 의미에서 도출
+ingest/03-no-gap-ingest.md	240	235	message 필드, logs-kafka_log.generic, mapping·pipeline 미경유	kafka_log	ok	-
+ingest/03-no-gap-ingest.md	242-281	237-276	unwrap pipeline	labs/ingest/no-gap/kafka-agent-unwrap.console(동일 본문)	ok	원고 코드와 console 파일 일치
+ingest/03-no-gap-ingest.md	283	278	add_to_root 덮어씀(replace), kafka.* 잔존	json-processor, kafka_log	ok	-
+ingest/03-no-gap-ingest.md	284	279	@metadata._id 이동, 9.5.5 기록 409(원본 없음)	console 주석	ok	-
+ingest/03-no-gap-ingest.md	285	280	@metadata.pipeline 미실행·삭제, @custom으로	pipeline 동작(remove)	ok	-
+ingest/03-no-gap-ingest.md	286-287	281-282	reroute 기본값, 대상 pipeline 실행, type 변경 불가	reroute-processor	ok	-
+ingest/03-no-gap-ingest.md	288	283	1.3.0 reroute 권한	kafka_log changelog	ok	-
+ingest/03-no-gap-ingest.md	289	284	on_failure로 error.message, reroute 조건 거짓 시 무오류	ingest-pipelines, 코드	ok	-
+ingest/03-no-gap-ingest.md	291	286	참조 구성과 다름, _simulate 비교 권고	agent-kafka-es	ok	-
+ingest/03-no-gap-ingest.md	295-300	290-295	Logstash가 필요한 경우, ecs_compatibility 끄기	kafka-output-settings	ok	-
+ingest/03-no-gap-ingest.md	314	309	Kafka 소비 Logstash에 PQ 권고	deploying-scaling	ok	-
+ingest/03-no-gap-ingest.md	316	311	Kafka 보존 > 소비 계층 정지 시간	판단	n/a	-
+ingest/03-no-gap-ingest.md	320	315	파일 로그 기록 위치부터 재개, 회전 삭제 시 손실	filestream 일반	ok	-
+ingest/03-no-gap-ingest.md	322	317	9.x fingerprint 기본, 1024 byte, inode 재사용	filebeat-input-filestream	ok	-
+ingest/03-no-gap-ingest.md	326	321	작은 파일 9.5 전후, 롤백 위험	file-identity	ok	filestream 페이지 상단 Important 상자와 문서 내부 불일치(보고)
+ingest/03-no-gap-ingest.md	327	322	copytruncate 9.5 자동 감지, 전략 옵션 기술 미리 보기·무시	filebeat-input-filestream(Stack GA 9.5+ 노트, technical preview)	ok	-
+ingest/03-no-gap-ingest.md	328	323	fingerprint 설정 변경 → 전체 재수집	filebeat-input-filestream	ok	-
+ingest/03-no-gap-ingest.md	329	324	id 변경 → 상태 잃고 처음부터; Fleet stream id 형식(lab 확인)	filestream('may cause data duplication'); CSV 6단계	revise	3열의 미기록 형식 삭제·축소(수정). 2열 '처음부터 다시 읽음'은 문서보다 강한 표현(미수정, 조정자 판단)
+ingest/03-no-gap-ingest.md	330	325	file_identity 변경 규칙	filebeat-input-filestream	ok	-
+ingest/03-no-gap-ingest.md	331	326	Custom Logs 패키지 전환 상태 미이전, Ignore Older/Exclude Files; 직접 이전 take_over 베타; log 입력 9.0 비활성	integrations/filestream, migrate-to-filestream, filebeat-input-filestream	revise	take_over 상태 표기가 문서별로 다름(수정)
+ingest/03-no-gap-ingest.md	333	328	RFC 3164 연도 없음, 재알림 가능	02 원고	ok	02의 근거에 의존
+ingest/03-no-gap-ingest.md	337	332	PQ 위치, 큐 쓰기 후 ACK, 처리 완료 표시, 송신자 ACK≠ES 저장	persistent-queues	ok	-
+ingest/03-no-gap-ingest.md	339-344	334-339	PQ 기본값 표	persistent-queues, logstash-settings-file	ok	queue.drain 기본 false는 미링크 settings 문서 근거
+ingest/03-no-gap-ingest.md	346-351	341-346	logstash.yml 예(50gb, writes 1)	예시	n/a	-
+ingest/03-no-gap-ingest.md	355-357	350-352	재시작 재개, 체크포인트 전 손실, 재처리, 비복제, writes 1 권고, RAID	persistent-queues, deploying-scaling	ok	-
+ingest/03-no-gap-ingest.md	358	353	비용 미측정	사실(측정 기록 없음)	ok	-
+ingest/03-no-gap-ingest.md	359	354	출력별 PQ 분리, isolator도 한쪽 가득 차면 둘 다 정지	persistent-queues(사용자 인용), pipeline-to-pipeline	ok	-
+ingest/03-no-gap-ingest.md	365-373	360-368	순차 업그레이드 절차(drain, _node/stats/pipelines events.in, 압축 drain, refresh 후 대조)	persistent-queues, refresh API	ok	절차 권고
+ingest/03-no-gap-ingest.md	375	370	Bulk 200이어도 개별 실패, 400·404 DLQ, DLQ 꺼지면 폐기	dead-letter-queues, plugins-outputs-elasticsearch	ok	-
+ingest/03-no-gap-ingest.md	379	374	자동 업그레이드 rollout 규칙, 수동 기간, 예약 구독	upgrade-elastic-agent	revise	Stack 9.1 이상 추가(수정)
+ingest/03-no-gap-ingest.md	380	375	업그레이드 중 Agent 재시작, TCP/UDP 수신 중단	upgrade-elastic-agent('download, install, and run the new version')에서 도출	ok	재시작에 걸리는 시간과 입력별 중단 길이는 미측정(batch-delivery C08 기록과 동일). 원고는 시간을 말하지 않음
+ingest/03-no-gap-ingest.md	381	376	수동 rollback 조건	upgrade-elastic-agent	ok	-
+ingest/03-no-gap-ingest.md	385	380	Serverless 호스팅 Fleet Server, 온프레미스 불가, LB·timeout·/api/status	fleet-server, add-fleet-server-on-prem	ok	-
+ingest/03-no-gap-ingest.md	386	381	Fleet Server 정지 시 데이터 전송 지속	fleet-server(control plane)	revise	근거 없음 → 제어 계층 설명으로 좁히고 확인 필요(수정)
+ingest/03-no-gap-ingest.md	390	385	끊김은 건수 감소로 보임, 06 대시보드	06 원고	n/a	-
+ingest/03-no-gap-ingest.md	391	386	내장 알림 구독·평가판, 기본 꺼짐, 90%·5%	alert-templates	revise	Stack 9.2 이상 추가(수정)
+ingest/03-no-gap-ingest.md	392	387	queue_backpressure	tuning-logstash	ok	-
+ingest/03-no-gap-ingest.md	396	391	순번 0~3,999, 8초 500 EPS, 새 index, 순번 목록 재집계	capture.py, replay 결과	ok	-
+ingest/03-no-gap-ingest.md	398	393	두 회차 ACK 4,000, 지표와 저장 결과 다름	udp-{1,2}-stop-500	ok	-
+ingest/03-no-gap-ingest.md	400-403	395-398	과거 중지 표	recompute	ok	-
+ingest/03-no-gap-ingest.md	405	400	1,950~2,079 두 번, 원래 ID·ACK 시각 없음, failed 260 오용 경고	recompute, delivery README	ok	-
+ingest/03-no-gap-ingest.md	407	402	후속 4·10회, 2.00~2.16초, total 4,130/failed 130, 8회 원장 2회 요약	recompute, ledgers.py	ok	-
+ingest/03-no-gap-ingest.md	409	404	3,900 → 4,000, 대조군 3,510 → 4,000	stop-1, pair-1	ok	-
+ingest/03-no-gap-ingest.md	411	406	측정 순서, 원인 구분 불가, 최종 refresh, 운영 권고	capture.py L48-52, L97-123, refresh API	ok	-
+ingest/03-no-gap-ingest.md	413	408	첫 130건 응답 5초 지연, timeout 3초, A→B, 2회 역순	capture.py	ok	-
+ingest/03-no-gap-ingest.md	415-419	410-414	지연·ID 표	ack/*	ok	-
+ingest/03-no-gap-ingest.md	421	416	0~129 A·B 각 1회, 같은 시각·본문, 다른 경로·ID; 고정 ID 4,130 처리·4,000 저장	ack/*, check.py	ok	-
+ingest/03-no-gap-ingest.md	423	418	누락·반복 동시 예시	산술	ok	빠진 2개, 반복 1개, 초과 2건 검산
+ingest/03-no-gap-ingest.md	425	420	256바이트 전체 고정 키, 실무 키 권고, data stream create 충돌·rollover 후 다른 index	capture.py, bulk API, data streams	ok	-
+ingest/03-no-gap-ingest.md	427	422	8,000 EPS 수치, 판단 한계	recompute	ok	-
+ingest/03-no-gap-ingest.md	429	424	같은 순번 두 번: 자동 ID 2건, 고정 ID 갱신, 새 노드 동일	receipt-and-analysis	ok	-
+ingest/03-no-gap-ingest.md	433	428	재시작 순번 a·b: 42→b만, a-42/b-42 각 1건, Trial	retries-and-revisions	ok	Trial은 코드 설정
+ingest/03-no-gap-ingest.md	435	430	실행 구분값 포함 권고	판단	n/a	-
+ingest/03-no-gap-ingest.md	437	432	data stream 쓰기 인덱스, Trial 2회, 201/409/201, 인덱스별 1건, 409로 내용 동일성 불명	visibility-and-rollover, bulk API	ok	-
+ingest/03-no-gap-ingest.md	439	434	Basic 2회, a·b vs a·a, b 1건 누락·a 1건 초과	identity-and-receipts	ok	-
+ingest/03-no-gap-ingest.md	441	436	환경·재현, UDP × 12	labs/replay(main)	ok	-
+ingest/03-no-gap-ingest.md	445-456	440-451	핵심 판단 블록	recompute	ok	수정하지 않음(C26은 조정자)
+ingest/03-no-gap-ingest.md	458-466	453-461	판단 표	본문 요약	ok	-
+ingest/03-no-gap-ingest.md	470-483	465-478	참고 문서 14개	모두 200	ok	새로 추가한 두 링크는 본문에만 있음
+ingest/03-no-gap-ingest.md	39·331·386	34·326·381	"본문에 남은 ""확인 필요"" 표기"	문서·시험 범위	revise	조정자: 독자용 문장(문서에서 확인하지 못함, 두 문서의 단계가 다름, 시험하지 않음)으로 바꿈
+ingest/03-no-gap-ingest.md	329	324	id 변경 시 처음부터 다시 읽음	filestream 입력 참조 경고	revise	"조정자: ""중복이 생길 수 있음""으로 좁힘"
+detection/01-trustworthy-alerting.md	17	14	ECH 9.5.5 2026-11-30 1회	ech-9.5.5.json _env date·t0_utc	ok	조정자 확인

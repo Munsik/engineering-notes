@@ -1,0 +1,20 @@
+source_id	method	digest	detail	url
+1519	github-blob	8b2031fa8497938bad91eea75c823c7d084efd07	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/results/ech-9.6.0.json
+240	sha256	b673cd4fd6166a6b5fa8557962704bdf95a80437a555ba6552946c9f4fbb0cac	5958 characters	https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/get-started
+315	sha256	448a50b794739082970146700cdafce9df9c9a38ecf6ba709775b0d2691afb4b	35948 characters	https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps
+1520	sha256	96bce2118872deaee55468d9d78b653513c5f40a3a2c98452580c94e685db97f	3676 characters	https://www.elastic.co/docs/explore-analyze/workflows/steps
+1521	github-tree	48f3aea2403487666a74fe75b5636662929ed4e9	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval
+1513	sha256	6ca46efe419f04de5b0655b9e6ef60be5d01b30ee3ac1038fc8018c3cf4f3f77	12083 characters	https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting
+1489	sha256	864740cd5955ed8e0170db56e364c9b2895bc67aa55661e1c81f212d5a6dc60b	2957 characters	https://www.elastic.co/docs/deploy-manage/cloud-connect
+274	sha256	6cc0331b95243263232e277904013028c5cd9fedafe7ea3e0628fb620de2cbcd	22605 characters	https://www.elastic.co/docs/explore-analyze/elastic-inference/eis
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	7e06628c1d8b5cc2b875a9c3228fbf6be734f23a13d6b783f82ce748d5ca2409	34237 characters	https://www.elastic.co/subscriptions/cloud
+1522	github-blob	9aa7f937cfa37ede30af9657500ab5f1648211b4	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/build.py
+1523	github-blob	bfd552ee1c48ce2646ad3963a060aaa9b75d9338	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/workflows/eval-score.yaml
+1524	github-blob	fd047b56387f91c86fa13e9a79d4f95f350311c0	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/run.console
+1525	github-blob	0b92806af4f8af93b5a1be6c51603c3e39cf8991	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/alert.console
+1526	github-blob	9e96f9db6ccd1a9d66a5b19a61c7ea52dfec5d24	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/workflows/rejudge-grounded.yaml
+1518	github-tree	454af5df7f611e0ed9a408e9fd3076b01f91e546	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/editorial-103/approval-and-grades
+1603	github-tree	3067ad67af08d9e9faeeb7e55dc4f7f6ae49331e	034ff133aec8d684630cc9e1deea25b8c33bdaa3	https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades
+1599	sha256	647fa5c6277d4f864fe37140a1de68501136072b59e4c7db94372a2c2be0dfab	3051 characters	https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-avg-aggregation
+1600	sha256	e5d05aee671740e9ea59ebdc9f776ad752eca1a3eaed6dfd281109970009b8cc	2433 characters	https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation

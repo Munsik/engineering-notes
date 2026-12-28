@@ -9,7 +9,7 @@ POST kbn:/api/data_views/data_view
   }
 }
 
-# space 간 복사. createNewCopies 기본값이 true이므로 ID를 유지하려면 명시
+# 기존 대상을 갱신하는 예. createNewCopies 기본값은 true. 원본 ID 보존을 전제하지 말고 destinationId 확인
 POST kbn:/api/spaces/_copy_saved_objects
 {
   "spaces": ["production"],

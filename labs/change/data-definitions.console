@@ -1,4 +1,4 @@
-# 04. 데이터 정의 변경
+# 04. 데이터 정의 변경. 과거 예시이며 공유 환경에서 일괄 실행하지 않는다. 새 격리 시험은 write-generation/README.ko.md 참고.
 
 # 적용 전 확인: template 결과
 POST _index_template/_simulate_index/logs-app-default
@@ -32,8 +32,8 @@ GET _data_stream/logs-app-default/_mappings
 GET _data_stream/logs-app-default/_settings
 
 # 적용 전 확인: default, final pipeline과 mapping 검증까지(simulate ingest API, experimental)
-# pipeline_substitutions는 default, final pipeline 자리에만 적용된다. logs@custom 변경은 default pipeline 정의에 합쳐서 넣는다
-# 문서마다 _id를 넣는다. 빼면 "_id should have been set on the coordinating node" 오류로 mapping 검증 결과가 나오지 않는다
+# 이 예시는 default pipeline을 대체한다. 하위 pipeline만 대체할 때는 실제 출력 필드도 확인한다.
+# 이전 실험에서 ID를 생략했을 때 문서 오류가 있었다. 여기서는 _id를 지정한다.
 POST _ingest/_simulate
 {
   "docs": [

@@ -1,0 +1,24 @@
+[
+  "GET",
+  "/_nodes/_local/stats/indices?level=indices&filter_path=nodes.*.indices.indices.lab-fields-tiny.mappings",
+  200,
+  {
+    "nodes": {
+      "4ThYzuznQ5-4VqyRt1Vrzg": {
+        "indices": {
+          "indices": {
+            "lab-fields-tiny": {
+              "mappings": {
+                "total_count": 18,
+                "total_estimated_overhead_in_bytes": 18432,
+                "total_segments": 0,
+                "total_segment_fields": 0,
+                "average_fields_per_segment": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]

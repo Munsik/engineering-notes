@@ -1,0 +1,244 @@
+{
+ "run1": {
+  "A0 sample matches 12-18 (span, 3/1001/448, 14074)": true,
+  "A0 install-day offset ms": 1209600000,
+  "A2 aligned to 12-18 min/max": true,
+  "1 processed 14074 and 1461 buckets (3 jobs)": true,
+  "2 advanced 118 records": true,
+  "2 top-3 within 0.005": [
+   true,
+   true,
+   false
+  ],
+  "2 top-5 observed": [
+   [
+    99.62449295210544,
+    1,
+    1800100800000
+   ],
+   [
+    98.80882399074758,
+    0,
+    1800100800000
+   ],
+   [
+    97.02662,
+    2,
+    1799150400000
+   ],
+   [
+    94.70149,
+    0,
+    1799150400000
+   ],
+   [
+    91.92096,
+    0,
+    1797069600000
+   ]
+  ],
+  "3 population top 99.62 same bucket, 101 records": true,
+  "3 low top 95.21 @1799150400000, 5 records": true,
+  "4 forecasts 672/168/400": true,
+  "5 record_score>=80 count": 5,
+  "6 snapshots, before/after revert, after reset": [
+   1,
+   118,
+   118,
+   0
+  ],
+  "6 snapshot latest_record_time_stamp": 1801777526000,
+  "6 reset leaves 0 (3 jobs)": true,
+  "model_bytes (advanced, low, population)": [
+   25034752,
+   24641536,
+   24641536
+  ],
+  "7 lab2 processed 14074, memory ok": true,
+  "7 estimate": "16mb",
+  "E3 paged records == count": true,
+  "8 d1 actual = distinct URLs of that IP = 88": true,
+  "8 d0 actual = 404 count = 101": true,
+  "9 scores >= 95": true,
+  "9 typicals (d1, d0)": [
+   1.0,
+   1.1676900963377828
+  ],
+  "9 top influencers": [
+   [
+    "30.156.16.164",
+    99.62,
+    true
+   ],
+   [
+    "404",
+    98.81,
+    true
+   ]
+  ],
+  "9 no detector 2 record in that bucket": true,
+  "9 hour total vs hourly median": [
+   124,
+   6.0
+  ],
+  "9 404s by IP in that hour": [
+   [
+    "30.156.16.164",
+    100
+   ],
+   [
+    "30.156.16.163",
+    1
+   ]
+  ],
+  "10 module setup 200, 3 jobs": true,
+  "10 only low_request_rate has summary_count_field_name": {
+   "low_request_rate": "doc_count",
+   "response_code_rates": null,
+   "url_scanning": null
+  },
+  "10 processed": {
+   "low_request_rate": 1216,
+   "response_code_rates": 14074,
+   "url_scanning": 14074
+  },
+  "11 overall buckets >=50 for top_n 1,2,3": [
+   3,
+   2,
+   1
+  ],
+  "11 non-increasing": true,
+  "12 low_request_rate 168, url_scanning 400": true,
+  "13 advanced forecast by detector/partition": {
+   "0": {
+    "200": 168,
+    "404": 168,
+    "503": 168
+   },
+   "2": {
+    "(none)": 168
+   }
+  }
+ },
+ "run2": {
+  "A0 sample matches 12-18 (span, 3/1001/448, 14074)": true,
+  "A0 install-day offset ms": 1209600000,
+  "A2 aligned to 12-18 min/max": true,
+  "1 processed 14074 and 1461 buckets (3 jobs)": true,
+  "2 advanced 118 records": true,
+  "2 top-3 within 0.005": [
+   true,
+   true,
+   false
+  ],
+  "2 top-5 observed": [
+   [
+    99.62449295210544,
+    1,
+    1800100800000
+   ],
+   [
+    98.80882399074758,
+    0,
+    1800100800000
+   ],
+   [
+    97.02662,
+    2,
+    1799150400000
+   ],
+   [
+    94.70149,
+    0,
+    1799150400000
+   ],
+   [
+    77.05267,
+    0,
+    1797069600000
+   ]
+  ],
+  "3 population top 99.62 same bucket, 101 records": true,
+  "3 low top 95.21 @1799150400000, 5 records": true,
+  "4 forecasts 672/168/400": true,
+  "5 record_score>=80 count": 4,
+  "6 snapshots, before/after revert, after reset": [
+   1,
+   118,
+   118,
+   0
+  ],
+  "6 snapshot latest_record_time_stamp": 1801777526000,
+  "6 reset leaves 0 (3 jobs)": true,
+  "model_bytes (advanced, low, population)": [
+   24772608,
+   24248320,
+   24641536
+  ],
+  "7 lab2 processed 14074, memory ok": true,
+  "7 estimate": "16mb",
+  "E3 paged records == count": true,
+  "8 d1 actual = distinct URLs of that IP = 88": true,
+  "8 d0 actual = 404 count = 101": true,
+  "9 scores >= 95": true,
+  "9 typicals (d1, d0)": [
+   1.0,
+   1.1676900963377828
+  ],
+  "9 top influencers": [
+   [
+    "30.156.16.164",
+    99.62,
+    true
+   ],
+   [
+    "404",
+    98.81,
+    true
+   ]
+  ],
+  "9 no detector 2 record in that bucket": true,
+  "9 hour total vs hourly median": [
+   124,
+   6.0
+  ],
+  "9 404s by IP in that hour": [
+   [
+    "30.156.16.164",
+    100
+   ],
+   [
+    "30.156.16.163",
+    1
+   ]
+  ],
+  "10 module setup 200, 3 jobs": true,
+  "10 only low_request_rate has summary_count_field_name": {
+   "low_request_rate": "doc_count",
+   "response_code_rates": null,
+   "url_scanning": null
+  },
+  "10 processed": {
+   "low_request_rate": 1216,
+   "response_code_rates": 14074,
+   "url_scanning": 14074
+  },
+  "11 overall buckets >=50 for top_n 1,2,3": [
+   3,
+   2,
+   1
+  ],
+  "11 non-increasing": true,
+  "12 low_request_rate 168, url_scanning 400": true,
+  "13 advanced forecast by detector/partition": {
+   "0": {
+    "200": 168,
+    "404": 168,
+    "503": 168
+   },
+   "2": {
+    "(none)": 168
+   }
+  }
+ }
+}

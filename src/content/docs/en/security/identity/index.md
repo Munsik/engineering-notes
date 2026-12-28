@@ -1,7 +1,7 @@
 ---
 title: Identity and access
 description: A scheduled close ran after an account was disabled. Trace who still had authority at execution.
-translatedFrom: fa42fc3e948d5e4ac0151671fd02c1d8bdef7413
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: Overview
   order: 0

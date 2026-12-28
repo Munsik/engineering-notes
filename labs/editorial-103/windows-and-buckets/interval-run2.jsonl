@@ -1,0 +1,4 @@
+{"case": "steady", "input_pct": [16, 16, 16, 16, 16, 16], "hour_pct": "16", "hour_matches": true, "ten_min_matches": [0, 1, 2, 3, 4, 5]}
+{"case": "boundary", "input_pct": [25, 14, 14, 14, 14, 15], "hour_pct": "16", "hour_matches": true, "ten_min_matches": [1, 2, 3, 4, 5]}
+{"case": "missing", "input_pct": [null, 14, 14, 14, 14, 15], "status": "incomplete"}
+{"case": "recovered", "input_pct": [25, 14, 14, 14, 14, 15], "hour_pct": "16", "hour_matches": true, "ten_min_matches": [1, 2, 3, 4, 5]}

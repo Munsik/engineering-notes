@@ -1,0 +1,23 @@
+source_id	method	digest	detail	url
+1003	github-tree	03d765bcd77c2944f08b5c8b9f6395a1487dba3a	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/detection/trustworthy-alerting
+1407	sha256	a479f4c55aa73a0f50ac92f47acbda17a39d4aca8fac4245808635f5c479dfdc	6012 characters	https://www.elastic.co/docs/api/kibana/operation/operation-getruletypes
+1408	sha256	af702b6e23fe72bcfbad50173750cfd10c790ba5cf4fcfa09e8b938c44c6e011	2077 characters	https://www.elastic.co/docs/api/kibana/operation/operation-get-actions-connector-types
+567	sha256	3e20072b9f3c75906653b6a28abb042ec234b2a31b0403f9887bc5aa1d47bd12	34237 characters	https://www.elastic.co/subscriptions/cloud
+250	sha256	b70d82a6446ec4516482f794f5154cad7628016f29d46f6ac9039ae33edb3113	3483 characters	https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows
+199	sha256	01c025567db0c2178a5b8679deb948a340c5688b5abe2b2ebf31a71e175c0d08	7100 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-alerting-production-considerations
+204	sha256	b1221be2ddecb656e183415cdecf9e069aae2007b8a1f0219d69a98ab2e05fa0	13039 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-task-manager-scaling-considerations
+1409	sha256	f516d1aae4bf7087b2b8cfcc1ab9d203dbe5f47aca08d9ce308a63c1a8c77eab	7211 characters	https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-index-threshold
+508	sha256	b2855a321d707e2e4f79c5ad5194d4afe61ab9e01457418115a511f4603f1d8c	13964 characters	https://www.elastic.co/docs/solutions/observability/incident-management/create-custom-threshold-rule
+1169	sha256	60e2cb398339e593edb8264a3723240010bc12934af5416fdb52b1f28b165d79	8460 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-get
+1632	github-tree	5090ea7eaaf24fd341861657c19b15063f96ce63	07f4f57c2e2744aea50cc2f1294e35722654b701	https://github.com/Munsik/engineering-notes/tree/07f4f57c2e2744aea50cc2f1294e35722654b701/labs/editorial-103/visibility-and-rollover
+1326	sha256	b07f184d7bfc1b2b5983173270864db9f70675ba24020dfd3b3c866a2640a124	12169 characters	https://www.elastic.co/docs/reference/ecs/ecs-event
+251	sha256	d4bf468e23d3204e12b11b54bd60af743c8913cdb58a99c0f11ea17f2af0159e	12632 characters	https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query
+1410	github-tree	8e9e0217296df1b961f997c806619fa034058b9b	92c332d5ee3831033e163d797d6347004583e1fa	https://github.com/Munsik/engineering-notes/tree/92c332d5ee3831033e163d797d6347004583e1fa/labs/editorial-103/windows-and-turns
+248	sha256	411d348e0b29316ed6ec0637d1f4c9c61aee8f236cc09610e9610da4621646af	10941 characters	https://www.elastic.co/docs/explore-analyze/alerting/alerts/create-manage-rules
+249	sha256	863609415cd20e2d39cacf9572f0a6d1625171075d086f6fff1d7cbe33b3384d	4723 characters	https://www.elastic.co/docs/explore-analyze/alerting/alerts/event-log-index
+1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
+923	github-blob	57607f14e1735fdc63ca0adfdfddda9a42e18ebb	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/signal-input.json
+913	github-blob	45b2005257b07866126c4527f611d3056cdaed10	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/notifications.json
+993	github-tree	29bd05915ab53f31e29dd9529b5ead217b4a8a2e	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/controlled
+789	github-blob	dbbc8dec51d0420efcf72cf908e0bd684903bbcf	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json
+788	github-blob	ce499c21a9cdc50d744003bbdb4e0a3871e4ba04	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json

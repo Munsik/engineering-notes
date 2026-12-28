@@ -2,6 +2,8 @@
 
 # Engineering Notes
 
+김문식 · [Munsik Kim (@Munsik)](https://github.com/Munsik)
+
 [글 읽기](https://munsik.github.io/engineering-notes/) · [실험실](https://munsik.github.io/engineering-notes/experiments/) · [도구](https://munsik.github.io/engineering-notes/tools/) · [워크숍](https://munsik.github.io/engineering-notes/workshops/)
 
 검색 결과는 맞는데 답변에서 중요한 사실이 빠졌다면 어디부터 확인해야 할까요? 현장에서 만난 이런 질문들을 출발점으로 삼아 설계 과정에서 어떤 선택을 했고 실험실이나 운영 환경에서 무엇을 확인했는지 정리했습니다. 개인의 경험을 담은 글입니다. 제품의 정확한 동작은 공식 문서에서 확인하세요.
@@ -58,3 +60,5 @@ npm run check:translations
 ## 라이선스
 
 `src/content/`의 글에는 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), 실험 코드와 사이트 설정에는 [MIT](LICENSE)를 적용합니다.
+
+직접 촬영한 화면에도 다른 권리자가 있는 제품 인터페이스와 로고가 포함될 수 있습니다. 그림을 재사용할 때는 해당 요소의 이용 조건을 따로 확인하세요. 제품명과 상표는 [Elastic 상표 지침](https://www.elastic.co/legal/trademarks)을 참고하세요.

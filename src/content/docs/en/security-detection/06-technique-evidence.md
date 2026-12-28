@@ -1,7 +1,7 @@
 ---
 title: "Do more ATT&CK mappings mean broader detection coverage?"
 description: "Report technique mappings, test runs, rule matches and confirmed alert delivery separately."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 Your team is preparing a detection report. One behavior has several technique labels and another has none. What evidence tells you whether an alert actually reached an analyst?
 
-[Try the cases](#decision-16) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/16-technique-evidence/plan.json)
+[Try the cases](#decision-16) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 6 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/16-technique-evidence/plan.json).
 
 ## Conditions for the exercise
 
@@ -70,11 +72,13 @@ The rule missed transfer B. Delivery failed after a hit in E. Restore D was neve
 <aside id="key-takeaway" data-next="For each test ID, identify the last verified step from execution through rule evaluation to alert delivery." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Report how many planned behaviors produced an alert that reached an analyst.**
+**Report confirmed alert deliveries separately from the eight technique mappings.**
 
 The exercise lists 8 mappings across 6 behaviors. It marks 5 tests as run and confirms alert delivery for 2 of those 5. One had no mapping.
 
 Match rule results to delivery records by test ID. Fix and retest the missed rule match and the delivery failure separately. Schedule the test that never ran. Recover the missing receipt before classifying the retry.
+
+Assign the unrun case to the test owner and the missing receipt to the delivery owner. Each needs different evidence before a retest.
 
 </aside>
 
@@ -98,6 +102,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/16-technique-evidence/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/16-technique-evidence/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. CA-2 and SI-4 cover assessment and monitoring. Here we require evidence of execution, a rule match and delivery to the operations team. A technique mapping alone establishes none of those outcomes.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CA-2, SI-4](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [MITRE ATT&CK](https://attack.mitre.org/resources/pre-introduction/) · How should I not use ATT&CK?

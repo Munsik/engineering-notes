@@ -6,6 +6,31 @@ def read(path):
     return json.loads(Path(path).read_text())
 
 
+def check_windows():
+    # A full count bounds the completion time. The prior count bounds the other side.
+    windows = []
+    for kind in ("kafka", "memory"):
+        polls = read(f"samples/{kind}-2-0.json")["samples"]
+        assert all(row[1] < 16000 for row in polls[:-1])
+        assert polls[-1][1] == 16000
+        windows.append((polls[-2][0], polls[-1][0]))
+    assert windows == [(2.8861, 3.3520), (3.2600, 3.7025)]
+    assert windows[1][0] < windows[0][1]
+    print("overlapping full-count windows (s)", windows)
+
+    for kind, expected_us, expected_pct in (
+        ("balanced", [420825, 380311], [11.2, 16.5]),
+        ("throughput", [399024, 363814], [29.0, 26.4]),
+    ):
+        for r in (1, 2):
+            rows = read(f"samples/{kind}-{r}-0.json")["samples"]
+            cpu_us = rows[-1][2] - rows[0][2]
+            elapsed = rows[-1][0] - rows[0][0]
+            assert cpu_us == expected_us[r - 1]
+            assert round(cpu_us / 10000 / elapsed, 1) == expected_pct[r - 1]
+            print(kind, r, "CPU (ms)", cpu_us / 1000)
+
+
 def report():
     for kind in (
         "balanced",
@@ -99,7 +124,17 @@ def validate():
     assert set(ids) == expected and len(ids) == len(expected)
     assert [c["version"] for c in data["changes"]] == ["9.5.5", "9.5.4"] * 2
     assert all(c["same_id"] for c in data["changes"])
+    counts = []
     for c in data["changes"]:
+        # Use the first qualifying poll, not the eventual set of received IDs.
+        t, sent, found, _ = next(
+            row for row in data["polls"]
+            if row[0] >= c["launched"]
+            and row[2] > c["sent_before"]
+            and row[3]["canary"][1:3] == ["online", c["version"]]
+        )
+        assert t == c["observed"]
+        counts.append((sent, found))
         print(
             c["version"],
             "same ID",
@@ -107,9 +142,14 @@ def validate():
             "observed after",
             round(c["observed"] - c["start"], 3),
         )
+    assert counts[0] == (308, 289)
+    gaps = [sent - found for sent, found in counts]
+    assert gaps == [19, 20, 16, 15]
+    print("sent minus searchable at observation", gaps)
     print(Counter(v for n, v in data["received"]))
 
 
 if __name__ == "__main__":
+    check_windows()
     report()
     validate()

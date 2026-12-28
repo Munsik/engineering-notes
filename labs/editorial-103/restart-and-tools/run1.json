@@ -1,0 +1,1221 @@
+{
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "a50031520779",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "di1pc2hGQQySTsPelOySHw",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/full",
+      {
+        "analysis_config": {
+          "bucket_span": "5m",
+          "detectors": [
+            {
+              "function": "count"
+            }
+          ]
+        },
+        "analysis_limits": {
+          "model_memory_limit": "32mb"
+        },
+        "data_description": {
+          "time_field": "time"
+        }
+      },
+      null,
+      200,
+      {
+        "job_id": "full",
+        "job_type": "anomaly_detector",
+        "job_version": "12.0.0",
+        "create_time": 1797914040017,
+        "analysis_config": {
+          "bucket_span": "5m",
+          "detectors": [
+            {
+              "detector_description": "count",
+              "function": "count",
+              "detector_index": 0
+            }
+          ],
+          "influencers": [],
+          "model_prune_window": "30d"
+        },
+        "analysis_limits": {
+          "model_memory_limit": "32mb",
+          "categorization_examples_limit": 4
+        },
+        "data_description": {
+          "time_field": "time",
+          "time_format": "epoch_ms"
+        },
+        "model_snapshot_retention_days": 10,
+        "daily_model_snapshot_retention_after_days": 1,
+        "results_index_name": "shared",
+        "allow_lazy_open": false
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/full/_open",
+      null,
+      null,
+      200,
+      {
+        "opened": true,
+        "node": "YFi-8hIiTwWepJVLESvpHg"
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/full/_data",
+      "{\"time\": 1704067200000}\n{\"time\": 1704067500000}\n{\"time\": 1704067800000}\n{\"time\": 1704068100000}\n{\"time\": 1704068400000}\n{\"time\": 1704068700000}\n{\"time\": 1704069000000}\n{\"time\": 1704069300000}\n{\"time\": 1704069600000}\n{\"time\": 1704069900000}\n{\"time\": 1704070200000}\n{\"time\": 1704070500000}\n{\"time\": 1704070800000}\n{\"time\": 1704071100000}\n",
+      null,
+      202,
+      {
+        "job_id": "full",
+        "processed_record_count": 14,
+        "processed_field_count": 0,
+        "input_bytes": 336,
+        "input_field_count": 0,
+        "invalid_date_count": 0,
+        "missing_field_count": 0,
+        "out_of_order_timestamp_count": 0,
+        "empty_bucket_count": 0,
+        "sparse_bucket_count": 0,
+        "bucket_count": 13,
+        "earliest_record_timestamp": 1704067200000,
+        "latest_record_timestamp": 1704071100000,
+        "last_data_time": 1797914041317,
+        "input_record_count": 14
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/full/_close",
+      null,
+      null,
+      200,
+      {
+        "closed": true
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/full/results/buckets?exclude_interim=true&sort=timestamp&desc=true&size=12",
+      null,
+      null,
+      200,
+      {
+        "count": 13,
+        "buckets": [
+          {
+            "job_id": "full",
+            "timestamp": 1704070800000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704070500000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704070200000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704069900000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704069600000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704069300000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704069000000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704068700000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704068400000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704068100000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704067800000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704067500000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/full/results/buckets?exclude_interim=true&sort=timestamp&desc=true&size=12&start=1704067200000&end=1704070800000",
+      null,
+      null,
+      200,
+      {
+        "count": 12,
+        "buckets": [
+          {
+            "job_id": "full",
+            "timestamp": 1704070500000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704070200000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704069900000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704069600000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704069300000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704069000000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704068700000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704068400000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704068100000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704067800000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704067500000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914041423
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "full",
+            "timestamp": 1704067200000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 10,
+            "event": {
+              "ingested": 1797914041414
+            },
+            "result_type": "bucket"
+          }
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/gap",
+      {
+        "analysis_config": {
+          "bucket_span": "5m",
+          "detectors": [
+            {
+              "function": "count"
+            }
+          ]
+        },
+        "analysis_limits": {
+          "model_memory_limit": "32mb"
+        },
+        "data_description": {
+          "time_field": "time"
+        }
+      },
+      null,
+      200,
+      {
+        "job_id": "gap",
+        "job_type": "anomaly_detector",
+        "job_version": "12.0.0",
+        "create_time": 1797914041931,
+        "analysis_config": {
+          "bucket_span": "5m",
+          "detectors": [
+            {
+              "detector_description": "count",
+              "function": "count",
+              "detector_index": 0
+            }
+          ],
+          "influencers": [],
+          "model_prune_window": "30d"
+        },
+        "analysis_limits": {
+          "model_memory_limit": "32mb",
+          "categorization_examples_limit": 4
+        },
+        "data_description": {
+          "time_field": "time",
+          "time_format": "epoch_ms"
+        },
+        "model_snapshot_retention_days": 10,
+        "daily_model_snapshot_retention_after_days": 1,
+        "results_index_name": "shared",
+        "allow_lazy_open": false
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/gap/_open",
+      null,
+      null,
+      200,
+      {
+        "opened": true,
+        "node": "YFi-8hIiTwWepJVLESvpHg"
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/gap/_data",
+      "{\"time\": 1704067200000}\n{\"time\": 1704067500000}\n{\"time\": 1704067800000}\n{\"time\": 1704068400000}\n{\"time\": 1704068400000}\n{\"time\": 1704068700000}\n{\"time\": 1704069000000}\n{\"time\": 1704069300000}\n{\"time\": 1704069600000}\n{\"time\": 1704069900000}\n{\"time\": 1704070200000}\n{\"time\": 1704070500000}\n{\"time\": 1704070800000}\n{\"time\": 1704071100000}\n",
+      null,
+      202,
+      {
+        "job_id": "gap",
+        "processed_record_count": 14,
+        "processed_field_count": 0,
+        "input_bytes": 336,
+        "input_field_count": 0,
+        "invalid_date_count": 0,
+        "missing_field_count": 0,
+        "out_of_order_timestamp_count": 0,
+        "empty_bucket_count": 1,
+        "sparse_bucket_count": 0,
+        "bucket_count": 13,
+        "earliest_record_timestamp": 1704067200000,
+        "latest_record_timestamp": 1704071100000,
+        "last_data_time": 1797914042279,
+        "latest_empty_bucket_timestamp": 1704068100000,
+        "input_record_count": 14
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/gap/_close",
+      null,
+      null,
+      200,
+      {
+        "closed": true
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/gap/results/buckets?exclude_interim=true&sort=timestamp&desc=true&size=12",
+      null,
+      null,
+      200,
+      {
+        "count": 13,
+        "buckets": [
+          {
+            "job_id": "gap",
+            "timestamp": 1704070800000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704070500000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704070200000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704069900000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704069600000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704069300000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704069000000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704068700000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704068400000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 2,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704068100000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 0,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704067800000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704067500000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/gap/results/buckets?exclude_interim=true&sort=timestamp&desc=true&size=12&start=1704067200000&end=1704070800000",
+      null,
+      null,
+      200,
+      {
+        "count": 12,
+        "buckets": [
+          {
+            "job_id": "gap",
+            "timestamp": 1704070500000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704070200000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704069900000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704069600000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704069300000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704069000000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704068700000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704068400000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 2,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704068100000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 0,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704067800000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704067500000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042360
+            },
+            "result_type": "bucket"
+          },
+          {
+            "job_id": "gap",
+            "timestamp": 1704067200000,
+            "anomaly_score": 0.0,
+            "bucket_span": 300,
+            "initial_anomaly_score": 0.0,
+            "event_count": 1,
+            "is_interim": false,
+            "bucket_influencers": [],
+            "processing_time_ms": 0,
+            "event": {
+              "ingested": 1797914042348
+            },
+            "result_type": "bucket"
+          }
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "lab-wf-heartbeat",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "workflow": {
+              "type": "keyword"
+            },
+            "@timestamp": {
+              "type": "date"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "lab-wf-heartbeat"
+      }
+    ],
+    [
+      "PUT",
+      "lab-wf-heartbeat/_doc/a?refresh=true",
+      {
+        "workflow": "lab-wf-heartbeat",
+        "@timestamp": "2024-01-01T00:00:00Z"
+      },
+      null,
+      201,
+      {
+        "_index": "lab-wf-heartbeat",
+        "_id": "a",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM lab-wf-heartbeat\n| WHERE workflow == \"lab-wf-heartbeat\"\n| STATS last_run = MAX(@timestamp), runs = COUNT(*)\n| WHERE runs == 0 OR last_run IS NULL OR last_run <= TO_DATETIME(\"2024-01-01T00:03:00Z\") - 3 minutes"
+      },
+      null,
+      200,
+      {
+        "took": 461,
+        "is_partial": false,
+        "completion_time_in_millis": 1797914043327,
+        "documents_found": 1,
+        "values_loaded": 1,
+        "rows_emitted": 8,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 10155834,
+        "driver_nanos": 11808583,
+        "start_time_in_millis": 1797914042866,
+        "expiration_time_in_millis": 1798346043222,
+        "columns": [
+          {
+            "name": "last_run",
+            "type": "date"
+          },
+          {
+            "name": "runs",
+            "type": "long"
+          }
+        ],
+        "values": [
+          [
+            "2024-01-01T00:00:00.000Z",
+            1
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "lab-wf-heartbeat/_doc/a?refresh=true",
+      {
+        "workflow": "lab-wf-heartbeat",
+        "@timestamp": "2024-01-01T00:05:00Z"
+      },
+      null,
+      200,
+      {
+        "_index": "lab-wf-heartbeat",
+        "_id": "a",
+        "_version": 2,
+        "result": "updated",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM lab-wf-heartbeat\n| WHERE workflow == \"lab-wf-heartbeat\"\n| STATS last_run = MAX(@timestamp), runs = COUNT(*)\n| WHERE runs == 0 OR last_run IS NULL OR last_run <= TO_DATETIME(\"2024-01-01T00:03:00Z\") - 3 minutes"
+      },
+      null,
+      200,
+      {
+        "took": 26,
+        "is_partial": false,
+        "completion_time_in_millis": 1797914043511,
+        "documents_found": 1,
+        "values_loaded": 1,
+        "rows_emitted": 6,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 693789,
+        "driver_nanos": 843125,
+        "start_time_in_millis": 1797914043485,
+        "expiration_time_in_millis": 1798346043422,
+        "columns": [
+          {
+            "name": "last_run",
+            "type": "date"
+          },
+          {
+            "name": "runs",
+            "type": "long"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "PUT",
+      "lab-wf-heartbeat/_doc/a?refresh=true",
+      {
+        "workflow": "lab-wf-heartbeat",
+        "@timestamp": "2024-01-01T00:00:00Z"
+      },
+      null,
+      200,
+      {
+        "_index": "lab-wf-heartbeat",
+        "_id": "a",
+        "_version": 3,
+        "result": "updated",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM lab-wf-heartbeat\n| WHERE workflow == \"lab-wf-heartbeat\"\n| STATS last_run = MAX(@timestamp), runs = COUNT(*)\n| WHERE runs == 0 OR last_run IS NULL OR last_run <= TO_DATETIME(\"2024-01-01T00:03:00Z\") - 3 minutes"
+      },
+      null,
+      200,
+      {
+        "took": 9,
+        "is_partial": false,
+        "completion_time_in_millis": 1797914043655,
+        "documents_found": 1,
+        "values_loaded": 1,
+        "rows_emitted": 8,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 714585,
+        "driver_nanos": 1298833,
+        "start_time_in_millis": 1797914043646,
+        "expiration_time_in_millis": 1798346043623,
+        "columns": [
+          {
+            "name": "last_run",
+            "type": "date"
+          },
+          {
+            "name": "runs",
+            "type": "long"
+          }
+        ],
+        "values": [
+          [
+            "2024-01-01T00:00:00.000Z",
+            1
+          ]
+        ]
+      }
+    ]
+  ]
+}

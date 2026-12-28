@@ -1,0 +1,1119 @@
+{
+  "different_fields": [],
+  "inputs": {
+    "controlled/anomaly.py": "d3347c1f37bb5ee47f4e28812d170e33070400b32eb2132ba675d6a827420a92",
+    "controlled/results/anomaly1.json": "7f3cfaab1d56c39ecde1b944f5ee348158e8fa97851bee6eb400745f81125303",
+    "controlled/results/anomaly2.json": "6c2ca6ba983c900b78c0f1a865ab250bf131a4f2998d53bdfc3b64ca356c76be",
+    "editorial-103/keep-matches/run1.json": "8ef977a1ac007de5527c3dc2842e0c31c695861ee825cfb3543a39b71afd3081",
+    "editorial-103/keep-matches/run2.json": "3a2376f34644b59847767e3075b32dc2c5781de4159fd2de30b2d491c7552c56",
+    "editorial-103/restore-and-scope/run1.json": "1c9db97fec3b7e83de70c88feac1aeacf346d27ad27059aacf88233ced1d01be",
+    "editorial-103/restore-and-scope/run2.json": "6c862770b3bad761645aa82c3a95e03d43587f3889f43406f7562d18d0faf980",
+    "editorial-103/synonym-cache/runs.ndjson": "8853ae0234562a3ce3b462f0254d6518a195cfba8a83341067ada65f37be428a",
+    "replay/results/ml1.json": "213392a2036a3bc2d186a5450cde1fbda7cd93140da034b4353901908d7d430a",
+    "replay/results/ml2.json": "09d506f035d72491b1ff3ee1c83f091d09dceac8bb2d479d06f3a70a270cf361",
+    "replay/signals.py": "35aa602e0175d2fc3de69d956376a36534af7754ad9e24fd507b433e11e46bec"
+  },
+  "python": "3.12.16",
+  "runs": [
+    {
+      "cache": {
+        "after_count": [
+          0,
+          3,
+          2
+        ],
+        "after_zero": [
+          0,
+          4,
+          2
+        ],
+        "clear1_count": [
+          1,
+          4,
+          3
+        ],
+        "clear1_zero": [
+          1,
+          4,
+          4
+        ],
+        "uncached": [
+          1,
+          4,
+          2
+        ]
+      },
+      "counts": {
+        "468": {
+          "api": 3,
+          "traffic": 20,
+          "web": 30
+        },
+        "492": {
+          "api": 150,
+          "traffic": 94,
+          "web": 1
+        }
+      },
+      "forecast": [
+        [
+          503,
+          149.1571279553916
+        ],
+        [
+          504,
+          149.17582193989278
+        ],
+        [
+          505,
+          149.19825944195503
+        ],
+        [
+          506,
+          149.224730333191
+        ],
+        [
+          507,
+          149.255511292625
+        ],
+        [
+          508,
+          149.290860395807
+        ]
+      ],
+      "mild": {
+        "count": 30952,
+        "results": {
+          "01": {
+            "maximum": 94.04693610474982,
+            "other25": [],
+            "records": 1
+          },
+          "02": {
+            "maximum": 96.44180612349567,
+            "other25": [],
+            "records": 1
+          },
+          "03": {
+            "maximum": 96.44180612349567,
+            "other25": [],
+            "records": 3
+          },
+          "04": {
+            "maximum": 99.64188827178685,
+            "other25": [],
+            "records": 1
+          },
+          "05": {
+            "maximum": 96.44180612349567,
+            "other25": [],
+            "records": 1
+          },
+          "06": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "06base": {
+            "maximum": 88.24156907727188,
+            "other25": [
+              486,
+              487,
+              493
+            ],
+            "records": 1
+          },
+          "07": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "08": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "08user": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "09": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "10": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "11": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "12": {
+            "maximum": 99.64188827178685,
+            "other25": [],
+            "records": 4
+          }
+        },
+        "sha": "8a6ba8a3be24c516d2aa03d8c2e462ccb73f06f71e558af0833615431f10831c",
+        "wait": [
+          0.16
+        ]
+      },
+      "mixed": [
+        {
+          "function": "high_distinct_count",
+          "index": 2,
+          "score": 99.64188827178685
+        },
+        {
+          "function": "count",
+          "index": 1,
+          "score": 97.61631199619302
+        },
+        {
+          "function": "count",
+          "index": 1,
+          "score": 91.65931583736898
+        },
+        {
+          "function": "count",
+          "index": 1,
+          "score": 87.45794955371355
+        }
+      ],
+      "model_bytes": [
+        182092,
+        32896,
+        110444,
+        53302
+      ],
+      "normal": {
+        "count": 30954,
+        "results": {
+          "01": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "02": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "03": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "04": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "05": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "06": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "06base": {
+            "maximum": 0.033229635094564995,
+            "other25": [
+              486,
+              487
+            ],
+            "records": 1
+          },
+          "07": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "08": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "08user": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "09": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "10": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "11": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "12": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          }
+        },
+        "sha": "c9e7a4372828edb1e52b8a46cec29cd1dfa31f1835a5fde8df65c9b14f95c8cc",
+        "wait": [
+          0.01
+        ]
+      },
+      "pages": {
+        "_synonyms/complete?size=20": {
+          "r00": "pc0, computer0",
+          "r01": "pc1, computer1",
+          "r02": "pc2, computer2",
+          "r03": "pc3, computer3",
+          "r04": "pc4, computer4",
+          "r05": "pc5, computer5",
+          "r06": "pc6, computer6",
+          "r07": "pc7, computer7",
+          "r08": "pc8, computer8",
+          "r09": "pc9, computer9",
+          "r10": "pc10, computer10"
+        },
+        "_synonyms/partial?size=20": {
+          "r00": "pc0, computer0",
+          "r01": "pc1, computer1",
+          "r02": "pc2, computer2",
+          "r03": "pc3, computer3",
+          "r04": "pc4, computer4",
+          "r05": "pc5, computer5",
+          "r06": "pc6, computer6",
+          "r07": "pc7, computer7",
+          "r08": "pc8, computer8",
+          "r09": "pc9, computer9"
+        },
+        "_synonyms/source": {
+          "r00": "pc0, computer0",
+          "r01": "pc1, computer1",
+          "r02": "pc2, computer2",
+          "r03": "pc3, computer3",
+          "r04": "pc4, computer4",
+          "r05": "pc5, computer5",
+          "r06": "pc6, computer6",
+          "r07": "pc7, computer7",
+          "r08": "pc8, computer8",
+          "r09": "pc9, computer9"
+        },
+        "_synonyms/source?from=10&size=10": {
+          "r10": "pc10, computer10"
+        }
+      },
+      "queries": [
+        [
+          "notebook",
+          [
+            "a"
+          ]
+        ],
+        [
+          "portable",
+          []
+        ],
+        [
+          "notebook",
+          []
+        ],
+        [
+          "portable",
+          [
+            "a"
+          ]
+        ],
+        [
+          "notebook",
+          [
+            "a"
+          ]
+        ],
+        [
+          "portable",
+          [
+            "a"
+          ]
+        ],
+        [
+          "notebook",
+          [
+            "a"
+          ]
+        ],
+        [
+          "portable",
+          []
+        ],
+        [
+          "notebook",
+          [
+            "a"
+          ]
+        ],
+        [
+          "portable",
+          [
+            "a"
+          ]
+        ]
+      ],
+      "replay": {
+        "01": {
+          "maximum": 94.04693610474982,
+          "other25": [],
+          "records": 1
+        },
+        "02": {
+          "maximum": 96.44540991099271,
+          "other25": [],
+          "records": 2
+        },
+        "03": {
+          "maximum": 96.44180612349567,
+          "other25": [],
+          "records": 3
+        },
+        "04": {
+          "maximum": 99.64188827178685,
+          "other25": [],
+          "records": 1
+        },
+        "05": {
+          "maximum": 96.44180612349567,
+          "other25": [],
+          "records": 1
+        },
+        "06": {
+          "maximum": 98.20695212756466,
+          "other25": [],
+          "records": 1
+        },
+        "06base": {
+          "maximum": 92.06808091654477,
+          "other25": [
+            486,
+            487,
+            493
+          ],
+          "records": 1
+        },
+        "07": {
+          "maximum": 51.38909481919251,
+          "other25": [],
+          "records": 1
+        },
+        "08": {
+          "maximum": null,
+          "other25": [],
+          "records": 0
+        },
+        "09": {
+          "maximum": 99.64188827178685,
+          "other25": [],
+          "records": 1
+        },
+        "10": {
+          "maximum": 96.44180612349567,
+          "other25": [],
+          "records": 1
+        },
+        "11": {
+          "maximum": null,
+          "other25": [],
+          "records": 0
+        },
+        "12": {
+          "maximum": 99.64188827178685,
+          "other25": [],
+          "records": 4
+        },
+        "12s0": {
+          "maximum": null,
+          "other25": [],
+          "records": 0
+        },
+        "12s1": {
+          "maximum": 97.61631199619302,
+          "other25": [],
+          "records": 3
+        },
+        "12s2": {
+          "maximum": 99.64188827178685,
+          "other25": [],
+          "records": 1
+        }
+      },
+      "strong": {
+        "count": 31210,
+        "results": {
+          "01": {
+            "maximum": 94.04693610474982,
+            "other25": [],
+            "records": 1
+          },
+          "02": {
+            "maximum": 96.44540991099271,
+            "other25": [],
+            "records": 2
+          },
+          "03": {
+            "maximum": 96.44180612349567,
+            "other25": [],
+            "records": 3
+          },
+          "04": {
+            "maximum": 99.64188827178685,
+            "other25": [],
+            "records": 1
+          },
+          "05": {
+            "maximum": 96.44180612349567,
+            "other25": [],
+            "records": 1
+          },
+          "06": {
+            "maximum": 98.20695212756466,
+            "other25": [],
+            "records": 1
+          },
+          "06base": {
+            "maximum": 92.06808091654477,
+            "other25": [
+              486,
+              487,
+              493
+            ],
+            "records": 1
+          },
+          "07": {
+            "maximum": 51.38909481919251,
+            "other25": [],
+            "records": 1
+          },
+          "08": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "08user": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "09": {
+            "maximum": 99.64188827178685,
+            "other25": [],
+            "records": 1
+          },
+          "10": {
+            "maximum": 96.44180612349567,
+            "other25": [],
+            "records": 1
+          },
+          "11": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "12": {
+            "maximum": 99.64188827178685,
+            "other25": [],
+            "records": 4
+          }
+        },
+        "sha": "bde02b44b72e7026cff30c63e1823b6223d17088ea5c745cd402f4469df3b52a",
+        "wait": [
+          0.85
+        ]
+      }
+    },
+    {
+      "cache": {
+        "after_count": [
+          0,
+          3,
+          2
+        ],
+        "after_zero": [
+          0,
+          4,
+          2
+        ],
+        "clear1_count": [
+          1,
+          4,
+          3
+        ],
+        "clear1_zero": [
+          1,
+          4,
+          4
+        ],
+        "uncached": [
+          1,
+          4,
+          2
+        ]
+      },
+      "counts": {
+        "468": {
+          "api": 3,
+          "traffic": 20,
+          "web": 30
+        },
+        "492": {
+          "api": 150,
+          "traffic": 94,
+          "web": 1
+        }
+      },
+      "forecast": [
+        [
+          503,
+          149.1571279553916
+        ],
+        [
+          504,
+          149.17582193989278
+        ],
+        [
+          505,
+          149.19825944195503
+        ],
+        [
+          506,
+          149.224730333191
+        ],
+        [
+          507,
+          149.255511292625
+        ],
+        [
+          508,
+          149.290860395807
+        ]
+      ],
+      "mild": {
+        "count": 30952,
+        "results": {
+          "01": {
+            "maximum": 94.04693610474982,
+            "other25": [],
+            "records": 1
+          },
+          "02": {
+            "maximum": 96.44180612349567,
+            "other25": [],
+            "records": 1
+          },
+          "03": {
+            "maximum": 96.44180612349567,
+            "other25": [],
+            "records": 3
+          },
+          "04": {
+            "maximum": 99.64188827178685,
+            "other25": [],
+            "records": 1
+          },
+          "05": {
+            "maximum": 96.44180612349567,
+            "other25": [],
+            "records": 1
+          },
+          "06": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "06base": {
+            "maximum": 88.24156907727188,
+            "other25": [
+              486,
+              487,
+              493
+            ],
+            "records": 1
+          },
+          "07": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "08": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "08user": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "09": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "10": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "11": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "12": {
+            "maximum": 99.64188827178685,
+            "other25": [],
+            "records": 4
+          }
+        },
+        "sha": "8a6ba8a3be24c516d2aa03d8c2e462ccb73f06f71e558af0833615431f10831c",
+        "wait": [
+          0.16
+        ]
+      },
+      "mixed": [
+        {
+          "function": "high_distinct_count",
+          "index": 2,
+          "score": 99.64188827178685
+        },
+        {
+          "function": "count",
+          "index": 1,
+          "score": 97.61631199619302
+        },
+        {
+          "function": "count",
+          "index": 1,
+          "score": 91.65931583736898
+        },
+        {
+          "function": "count",
+          "index": 1,
+          "score": 87.45794955371355
+        }
+      ],
+      "model_bytes": [
+        182092,
+        32896,
+        110444,
+        53302
+      ],
+      "normal": {
+        "count": 30954,
+        "results": {
+          "01": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "02": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "03": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "04": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "05": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "06": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "06base": {
+            "maximum": 0.033229635094564995,
+            "other25": [
+              486,
+              487
+            ],
+            "records": 1
+          },
+          "07": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "08": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "08user": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "09": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "10": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "11": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "12": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          }
+        },
+        "sha": "c9e7a4372828edb1e52b8a46cec29cd1dfa31f1835a5fde8df65c9b14f95c8cc",
+        "wait": [
+          0.01
+        ]
+      },
+      "pages": {
+        "_synonyms/complete?size=20": {
+          "r00": "pc0, computer0",
+          "r01": "pc1, computer1",
+          "r02": "pc2, computer2",
+          "r03": "pc3, computer3",
+          "r04": "pc4, computer4",
+          "r05": "pc5, computer5",
+          "r06": "pc6, computer6",
+          "r07": "pc7, computer7",
+          "r08": "pc8, computer8",
+          "r09": "pc9, computer9",
+          "r10": "pc10, computer10"
+        },
+        "_synonyms/partial?size=20": {
+          "r00": "pc0, computer0",
+          "r01": "pc1, computer1",
+          "r02": "pc2, computer2",
+          "r03": "pc3, computer3",
+          "r04": "pc4, computer4",
+          "r05": "pc5, computer5",
+          "r06": "pc6, computer6",
+          "r07": "pc7, computer7",
+          "r08": "pc8, computer8",
+          "r09": "pc9, computer9"
+        },
+        "_synonyms/source": {
+          "r00": "pc0, computer0",
+          "r01": "pc1, computer1",
+          "r02": "pc2, computer2",
+          "r03": "pc3, computer3",
+          "r04": "pc4, computer4",
+          "r05": "pc5, computer5",
+          "r06": "pc6, computer6",
+          "r07": "pc7, computer7",
+          "r08": "pc8, computer8",
+          "r09": "pc9, computer9"
+        },
+        "_synonyms/source?from=10&size=10": {
+          "r10": "pc10, computer10"
+        }
+      },
+      "queries": [
+        [
+          "notebook",
+          [
+            "a"
+          ]
+        ],
+        [
+          "portable",
+          []
+        ],
+        [
+          "notebook",
+          []
+        ],
+        [
+          "portable",
+          [
+            "a"
+          ]
+        ],
+        [
+          "notebook",
+          [
+            "a"
+          ]
+        ],
+        [
+          "portable",
+          [
+            "a"
+          ]
+        ],
+        [
+          "notebook",
+          [
+            "a"
+          ]
+        ],
+        [
+          "portable",
+          []
+        ],
+        [
+          "notebook",
+          [
+            "a"
+          ]
+        ],
+        [
+          "portable",
+          [
+            "a"
+          ]
+        ]
+      ],
+      "replay": {
+        "01": {
+          "maximum": 94.04693610474982,
+          "other25": [],
+          "records": 1
+        },
+        "02": {
+          "maximum": 96.44540991099271,
+          "other25": [],
+          "records": 2
+        },
+        "03": {
+          "maximum": 96.44180612349567,
+          "other25": [],
+          "records": 3
+        },
+        "04": {
+          "maximum": 99.64188827178685,
+          "other25": [],
+          "records": 1
+        },
+        "05": {
+          "maximum": 96.44180612349567,
+          "other25": [],
+          "records": 1
+        },
+        "06": {
+          "maximum": 98.20695212756466,
+          "other25": [],
+          "records": 1
+        },
+        "06base": {
+          "maximum": 92.06808091654477,
+          "other25": [
+            486,
+            487,
+            493
+          ],
+          "records": 1
+        },
+        "07": {
+          "maximum": 51.38909481919251,
+          "other25": [],
+          "records": 1
+        },
+        "08": {
+          "maximum": null,
+          "other25": [],
+          "records": 0
+        },
+        "09": {
+          "maximum": 99.64188827178685,
+          "other25": [],
+          "records": 1
+        },
+        "10": {
+          "maximum": 96.44180612349567,
+          "other25": [],
+          "records": 1
+        },
+        "11": {
+          "maximum": null,
+          "other25": [],
+          "records": 0
+        },
+        "12": {
+          "maximum": 99.64188827178685,
+          "other25": [],
+          "records": 4
+        },
+        "12s0": {
+          "maximum": null,
+          "other25": [],
+          "records": 0
+        },
+        "12s1": {
+          "maximum": 97.61631199619302,
+          "other25": [],
+          "records": 3
+        },
+        "12s2": {
+          "maximum": 99.64188827178685,
+          "other25": [],
+          "records": 1
+        }
+      },
+      "strong": {
+        "count": 31210,
+        "results": {
+          "01": {
+            "maximum": 94.04693610474982,
+            "other25": [],
+            "records": 1
+          },
+          "02": {
+            "maximum": 96.44540991099271,
+            "other25": [],
+            "records": 2
+          },
+          "03": {
+            "maximum": 96.44180612349567,
+            "other25": [],
+            "records": 3
+          },
+          "04": {
+            "maximum": 99.64188827178685,
+            "other25": [],
+            "records": 1
+          },
+          "05": {
+            "maximum": 96.44180612349567,
+            "other25": [],
+            "records": 1
+          },
+          "06": {
+            "maximum": 98.20695212756466,
+            "other25": [],
+            "records": 1
+          },
+          "06base": {
+            "maximum": 92.06808091654477,
+            "other25": [
+              486,
+              487,
+              493
+            ],
+            "records": 1
+          },
+          "07": {
+            "maximum": 51.38909481919251,
+            "other25": [],
+            "records": 1
+          },
+          "08": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "08user": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "09": {
+            "maximum": 99.64188827178685,
+            "other25": [],
+            "records": 1
+          },
+          "10": {
+            "maximum": 96.44180612349567,
+            "other25": [],
+            "records": 1
+          },
+          "11": {
+            "maximum": null,
+            "other25": [],
+            "records": 0
+          },
+          "12": {
+            "maximum": 99.64188827178685,
+            "other25": [],
+            "records": 4
+          }
+        },
+        "sha": "bde02b44b72e7026cff30c63e1823b6223d17088ea5c745cd402f4469df3b52a",
+        "wait": [
+          0.85
+        ]
+      }
+    }
+  ],
+  "synthetic": [
+    [
+      {
+        "count": 11,
+        "keys_match": true,
+        "mismatch": [],
+        "r10": "pc10, computer10"
+      },
+      {
+        "count": 11,
+        "keys_match": true,
+        "mismatch": [
+          "r10"
+        ],
+        "r10": "pc10, computer1"
+      },
+      {
+        "count": 11,
+        "keys_match": true,
+        "mismatch": [],
+        "r10": "pc10, computer10"
+      }
+    ],
+    [
+      {
+        "count": 11,
+        "keys_match": true,
+        "mismatch": [],
+        "r10": "pc10, computer10"
+      },
+      {
+        "count": 11,
+        "keys_match": true,
+        "mismatch": [
+          "r10"
+        ],
+        "r10": "pc10, computer1"
+      },
+      {
+        "count": 11,
+        "keys_match": true,
+        "mismatch": [],
+        "r10": "pc10, computer10"
+      }
+    ]
+  ]
+}

@@ -1,0 +1,8 @@
+{"case": "same", "rows": 2, "passed": 1, "comparable": true, "issues": [], "changed": []}
+{"case": "reverse", "rows": 2, "passed": 1, "comparable": true, "issues": [], "changed": []}
+{"case": "offset", "rows": 2, "passed": 1, "comparable": true, "issues": [], "changed": ["A", "B"]}
+{"case": "edit_answer", "rows": 2, "passed": 1, "comparable": false, "issues": ["A:answer"], "changed": null}
+{"case": "same_sid", "rows": 2, "passed": 1, "comparable": false, "issues": ["A:passage"], "changed": null}
+{"case": "edit_instruction", "rows": 2, "passed": 1, "comparable": false, "issues": ["A:instruction"], "changed": null}
+{"case": "duplicate", "rows": 2, "passed": 0, "comparable": false, "issues": ["A:duplicate", "B:missing"], "changed": null}
+{"case": "restore", "rows": 2, "passed": 1, "comparable": true, "issues": [], "changed": []}

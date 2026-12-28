@@ -4,7 +4,7 @@ POST _query?format=txt
 
 # 재채점별 정답 수
 POST _query?format=txt
-{"query":"FROM notes-96-eval-judgments | STATS n = COUNT(*), ok = SUM(CASE(verdict == \"correct\", 1, 0)) BY judge_run_id, judge_model, source_run_id | SORT judge_run_id"}
+{"query":"FROM notes-96-eval-judgments | STATS n = COUNT(*), ok = SUM(CASE(verdict == \"correct\", 1, 0)) BY judge_run_id, requested_connector_id, judge_model, source_run_id | SORT judge_run_id"}
 
 # 같은 답에 판정이 갈린 질문
 POST _query?format=txt

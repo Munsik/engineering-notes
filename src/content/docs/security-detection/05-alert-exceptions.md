@@ -1,6 +1,6 @@
 ---
 title: "오탐을 줄이면 좋은 탐지 룰이 될까?"
-description: "야간 계정 전체를 제외할 때와 승인된 작업만 제외할 때의 경보 수와 미탐을 비교합니다."
+description: "야간 정산 경보를 줄일 때 계정 전체를 제외하면 위반도 놓칠 수 있습니다. 작업 번호와 수신처로 예외를 좁혀 미탐을 다시 셉니다."
 head:
   - tag: script
     attrs:
@@ -20,7 +20,9 @@ related:
 
 야간 정산 경보가 쌓이자 당직팀에서 정산 계정을 예외로 두자는 제안이 나왔습니다. 같은 계정으로 평소와 다른 수신처에 보낸 파일까지 조사 목록에서 빼도 될까요?
 
-[사례별로 직접 판단하기](#decision-10) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/plan.json)
+[사례별로 직접 판단하기](#decision-10) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 10건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -68,6 +70,8 @@ related:
 
 승인 범위만 제외하면 정기 정산(A)과 승인된 재시도(C)가 빠집니다. 남은 경보 6건 중 4건이 위반입니다. 수신처 변경(B)과 임의 작업(D)은 남지만 처음부터 경보가 없던 위반(I)은 세 조건 모두 놓칩니다.
 
+**승인 정보가 틀리면 어떻게 될까요?** [두 회차의 경보를 그대로 두고](https://github.com/Munsik/engineering-notes/blob/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/labels.py) 수신처 재조사로 A만 위반으로 바뀌었다고 가정했습니다. 작업 번호와 수신처를 함께 보는 규칙은 여전히 A를 제외합니다. 전체 위반은 5건에서 6건으로, 놓친 위반은 1건에서 2건으로 늘어납니다. 승인 이력이 뒤집히면 해당 기간의 제외 목록부터 다시 조사하세요. 합성 정답을 바꿔 본 계산입니다.
+
 ## 업무에 적용할 때
 
 <aside id="key-takeaway" data-next="예외로 빠진 전송을 수신처 조사 기록과 맞춰 보고, 처음부터 경보가 없던 전송도 따로 살펴보세요." aria-labelledby="takeaway-label" tabindex="-1">
@@ -79,7 +83,11 @@ related:
 
 당직 책임자는 예외 적용 전후에 사라진 경보를 한 건씩 대조하세요. 위반이 새로 빠지면 예외를 철회하고, 처음부터 경보가 없던 전송은 별도로 점검하세요.
 
+예외를 철회한 뒤에는 평소 정산 파일과 다른 수신처로 보낸 시험 파일을 다시 대조하세요. 야간 경보 총량만 보면 어느 쪽이 돌아왔는지 모릅니다.
+
 </aside>
+
+예외 적용을 결정할 때는 경보가 없는 경우와 경보 이력을 조회하지 못한 경우를 구분합니다. 전송 I는 처음부터 경보가 없었습니다. 반대로 야간 작업 번호만 보이고 수신처 승인 기록을 불러올 수 없다면 기존 경보를 남겨 둡니다. 이 가정은 표의 열 건에 포함되지 않습니다.
 
 ```mermaid
 flowchart TD
@@ -101,6 +109,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. SI-4.5는 경보를 만들 조건을 조직이 정하도록 합니다. 이 사례의 야간 계정, 작업, 수신처 조건은 경보 예외를 시험하기 위해 골랐습니다. 예외로 빠진 전송도 AU-6의 검토 대상에 넣을 수 있습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · SI-4.5, AU-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

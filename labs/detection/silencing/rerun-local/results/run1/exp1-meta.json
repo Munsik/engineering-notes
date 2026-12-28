@@ -1,0 +1,52 @@
+{
+ "T0": "2026-12-26T15:51:00.000Z",
+ "plan": {
+  "T0": "2026-12-26T15:51:00.000Z",
+  "breach_start": "2026-12-26T15:53:00.000Z",
+  "ack_alpha": "2026-12-26T15:56:00.000Z",
+  "deactivate_beta": "2026-12-26T15:58:00.000Z",
+  "delta_stops": "2026-12-26T16:00:00.000Z",
+  "unack_alpha": "2026-12-26T16:01:00.000Z",
+  "mw_start": "2026-12-26T16:03:00.000Z",
+  "ui_snooze_eps": "2026-12-26T16:04:00.000Z",
+  "mw_end": "2026-12-26T16:07:00.000Z",
+  "policy_snooze": "2026-12-26T16:09:00.000Z",
+  "classic_snooze": "2026-12-26T16:09:00.000Z",
+  "policy_snooze_until": "2026-12-26T16:13:00.000Z",
+  "breach_end": "2026-12-26T16:17:00.000Z",
+  "end": "2026-12-26T16:25:00.000Z",
+  "docs": 1284
+ },
+ "past_snooze_status": 400,
+ "maintenance_window": {
+  "id": "fb124126-0d18-4f5e-be4f-18861079f080",
+  "title": "notes-96 gamma maintenance",
+  "enabled": true,
+  "schedule": {
+   "custom": {
+    "start": "2026-12-26T16:03:00.000Z",
+    "duration": "4m"
+   }
+  },
+  "created_by": "elastic",
+  "updated_by": "elastic",
+  "created_at": "2026-12-26T16:00:47.970Z",
+  "updated_at": "2026-12-26T16:00:47.970Z",
+  "status": "upcoming",
+  "scope": {
+   "alerting": {
+    "enabled": true,
+    "query": {
+     "kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: \"notes96-gamma\""
+    }
+   },
+   "alerting_v2": {
+    "enabled": true,
+    "query": {
+     "kql": "data.service.name: \"notes96-gamma\""
+    }
+   }
+  }
+ },
+ "collected_at": "2026-12-26T16:24:00+00:00"
+}

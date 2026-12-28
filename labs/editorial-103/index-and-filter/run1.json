@@ -1,0 +1,1132 @@
+{
+  "input": {
+    "logs-a": [
+      "cart",
+      "payment failed"
+    ],
+    "logs-b": [
+      "payment",
+      "request handled"
+    ]
+  },
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "fd44ac5cfa4a",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "wLE4sjWxTmCgcjVpM8yXLQ",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "logs-a",
+      {
+        "settings": {
+          "number_of_replicas": 0,
+          "number_of_shards": 1
+        },
+        "mappings": {
+          "properties": {
+            "service.name": {
+              "type": "keyword"
+            },
+            "message": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "logs-a"
+      }
+    ],
+    [
+      "PUT",
+      "logs-a/_doc/42?refresh=true",
+      {
+        "message": "payment failed",
+        "service": {
+          "name": "cart"
+        }
+      },
+      null,
+      201,
+      {
+        "_index": "logs-a",
+        "_id": "42",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "logs-b",
+      {
+        "settings": {
+          "number_of_replicas": 0,
+          "number_of_shards": 1
+        },
+        "mappings": {
+          "properties": {
+            "service.name": {
+              "type": "keyword"
+            },
+            "message": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "logs-b"
+      }
+    ],
+    [
+      "PUT",
+      "logs-b/_doc/42?refresh=true",
+      {
+        "message": "request handled",
+        "service": {
+          "name": "payment"
+        }
+      },
+      null,
+      201,
+      {
+        "_index": "logs-b",
+        "_id": "42",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM logs-a,logs-b METADATA _index, _id | WHERE MATCH(message, \"payment\") | KEEP _index, _id"
+      },
+      null,
+      200,
+      {
+        "took": 518,
+        "is_partial": false,
+        "completion_time_in_millis": 1798000483178,
+        "documents_found": 1,
+        "values_loaded": 2,
+        "rows_emitted": 6,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 28511660,
+        "driver_nanos": 101236751,
+        "start_time_in_millis": 1798000482660,
+        "expiration_time_in_millis": 1798432483189,
+        "columns": [
+          {
+            "name": "_index",
+            "type": "keyword"
+          },
+          {
+            "name": "_id",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            "logs-a",
+            "42"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM logs-a,logs-b METADATA _index, _id | WHERE service.name == \"payment\" | KEEP _index, _id"
+      },
+      null,
+      200,
+      {
+        "took": 27,
+        "is_partial": false,
+        "completion_time_in_millis": 1798000483369,
+        "documents_found": 1,
+        "values_loaded": 2,
+        "rows_emitted": 6,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1140626,
+        "driver_nanos": 1541750,
+        "start_time_in_millis": 1798000483342,
+        "expiration_time_in_millis": 1798432483189,
+        "columns": [
+          {
+            "name": "_index",
+            "type": "keyword"
+          },
+          {
+            "name": "_id",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            "logs-b",
+            "42"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM logs-a,logs-b METADATA _index, _id | WHERE MATCH(message, \"payment\") | KEEP _index, _id"
+      },
+      null,
+      200,
+      {
+        "took": 11,
+        "is_partial": false,
+        "completion_time_in_millis": 1798000483467,
+        "documents_found": 1,
+        "values_loaded": 2,
+        "rows_emitted": 6,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1395791,
+        "driver_nanos": 1194666,
+        "start_time_in_millis": 1798000483456,
+        "expiration_time_in_millis": 1798432483390,
+        "columns": [
+          {
+            "name": "_index",
+            "type": "keyword"
+          },
+          {
+            "name": "_id",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            "logs-a",
+            "42"
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "_ml/filters/batch-control",
+      {
+        "items": [
+          "batch"
+        ]
+      },
+      null,
+      200,
+      {
+        "filter_id": "batch-control",
+        "items": [
+          "batch"
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "_ml/filters/batch-test",
+      {
+        "items": [
+          "batch"
+        ]
+      },
+      null,
+      200,
+      {
+        "filter_id": "batch-test",
+        "items": [
+          "batch"
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/control?filter_path=job_id",
+      {
+        "analysis_config": {
+          "bucket_span": "15m",
+          "detectors": [
+            {
+              "function": "high_mean",
+              "field_name": "ms",
+              "partition_field_name": "host",
+              "custom_rules": [
+                {
+                  "actions": [
+                    "skip_result"
+                  ],
+                  "scope": {
+                    "host": {
+                      "filter_id": "batch-control",
+                      "filter_type": "include"
+                    }
+                  },
+                  "conditions": [
+                    {
+                      "applies_to": "actual",
+                      "operator": "gt",
+                      "value": 120
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "data_description": {
+          "time_field": "time",
+          "time_format": "epoch_ms"
+        }
+      },
+      null,
+      200,
+      {
+        "job_id": "control"
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/shared?filter_path=job_id",
+      {
+        "analysis_config": {
+          "bucket_span": "15m",
+          "detectors": [
+            {
+              "function": "high_mean",
+              "field_name": "ms",
+              "partition_field_name": "host",
+              "custom_rules": [
+                {
+                  "actions": [
+                    "skip_result"
+                  ],
+                  "scope": {
+                    "host": {
+                      "filter_id": "batch-control",
+                      "filter_type": "include"
+                    }
+                  },
+                  "conditions": [
+                    {
+                      "applies_to": "actual",
+                      "operator": "gt",
+                      "value": 120
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "data_description": {
+          "time_field": "time",
+          "time_format": "epoch_ms"
+        }
+      },
+      null,
+      200,
+      {
+        "job_id": "shared"
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/isolated?filter_path=job_id",
+      {
+        "analysis_config": {
+          "bucket_span": "15m",
+          "detectors": [
+            {
+              "function": "high_mean",
+              "field_name": "ms",
+              "partition_field_name": "host",
+              "custom_rules": [
+                {
+                  "actions": [
+                    "skip_result"
+                  ],
+                  "scope": {
+                    "host": {
+                      "filter_id": "batch-test",
+                      "filter_type": "include"
+                    }
+                  },
+                  "conditions": [
+                    {
+                      "applies_to": "actual",
+                      "operator": "gt",
+                      "value": 120
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "data_description": {
+          "time_field": "time",
+          "time_format": "epoch_ms"
+        }
+      },
+      null,
+      200,
+      {
+        "job_id": "isolated"
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/_all?filter_path=jobs.job_id,jobs.analysis_config.detectors.custom_rules",
+      null,
+      "before",
+      200,
+      {
+        "jobs": [
+          {
+            "job_id": "control",
+            "analysis_config": {
+              "detectors": [
+                {
+                  "custom_rules": [
+                    {
+                      "actions": [
+                        "skip_result"
+                      ],
+                      "scope": {
+                        "host": {
+                          "filter_id": "batch-control",
+                          "filter_type": "include"
+                        }
+                      },
+                      "conditions": [
+                        {
+                          "applies_to": "actual",
+                          "operator": "gt",
+                          "value": 120.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "job_id": "isolated",
+            "analysis_config": {
+              "detectors": [
+                {
+                  "custom_rules": [
+                    {
+                      "actions": [
+                        "skip_result"
+                      ],
+                      "scope": {
+                        "host": {
+                          "filter_id": "batch-test",
+                          "filter_type": "include"
+                        }
+                      },
+                      "conditions": [
+                        {
+                          "applies_to": "actual",
+                          "operator": "gt",
+                          "value": 120.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "job_id": "shared",
+            "analysis_config": {
+              "detectors": [
+                {
+                  "custom_rules": [
+                    {
+                      "actions": [
+                        "skip_result"
+                      ],
+                      "scope": {
+                        "host": {
+                          "filter_id": "batch-control",
+                          "filter_type": "include"
+                        }
+                      },
+                      "conditions": [
+                        {
+                          "applies_to": "actual",
+                          "operator": "gt",
+                          "value": 120.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/filters",
+      null,
+      "before",
+      200,
+      {
+        "count": 2,
+        "filters": [
+          {
+            "filter_id": "batch-control",
+            "items": [
+              "batch"
+            ]
+          },
+          {
+            "filter_id": "batch-test",
+            "items": [
+              "batch"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_ml/filters/batch-control/_update",
+      {
+        "add_items": [
+          "orders"
+        ]
+      },
+      null,
+      200,
+      {
+        "filter_id": "batch-control",
+        "items": [
+          "batch",
+          "orders"
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/_all?filter_path=jobs.job_id,jobs.analysis_config.detectors.custom_rules",
+      null,
+      "batch-control/add_items",
+      200,
+      {
+        "jobs": [
+          {
+            "job_id": "control",
+            "analysis_config": {
+              "detectors": [
+                {
+                  "custom_rules": [
+                    {
+                      "actions": [
+                        "skip_result"
+                      ],
+                      "scope": {
+                        "host": {
+                          "filter_id": "batch-control",
+                          "filter_type": "include"
+                        }
+                      },
+                      "conditions": [
+                        {
+                          "applies_to": "actual",
+                          "operator": "gt",
+                          "value": 120.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "job_id": "isolated",
+            "analysis_config": {
+              "detectors": [
+                {
+                  "custom_rules": [
+                    {
+                      "actions": [
+                        "skip_result"
+                      ],
+                      "scope": {
+                        "host": {
+                          "filter_id": "batch-test",
+                          "filter_type": "include"
+                        }
+                      },
+                      "conditions": [
+                        {
+                          "applies_to": "actual",
+                          "operator": "gt",
+                          "value": 120.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "job_id": "shared",
+            "analysis_config": {
+              "detectors": [
+                {
+                  "custom_rules": [
+                    {
+                      "actions": [
+                        "skip_result"
+                      ],
+                      "scope": {
+                        "host": {
+                          "filter_id": "batch-control",
+                          "filter_type": "include"
+                        }
+                      },
+                      "conditions": [
+                        {
+                          "applies_to": "actual",
+                          "operator": "gt",
+                          "value": 120.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/filters",
+      null,
+      "batch-control/add_items",
+      200,
+      {
+        "count": 2,
+        "filters": [
+          {
+            "filter_id": "batch-control",
+            "items": [
+              "batch",
+              "orders"
+            ]
+          },
+          {
+            "filter_id": "batch-test",
+            "items": [
+              "batch"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_ml/filters/batch-control/_update",
+      {
+        "remove_items": [
+          "orders"
+        ]
+      },
+      null,
+      200,
+      {
+        "filter_id": "batch-control",
+        "items": [
+          "batch"
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/_all?filter_path=jobs.job_id,jobs.analysis_config.detectors.custom_rules",
+      null,
+      "batch-control/remove_items",
+      200,
+      {
+        "jobs": [
+          {
+            "job_id": "control",
+            "analysis_config": {
+              "detectors": [
+                {
+                  "custom_rules": [
+                    {
+                      "actions": [
+                        "skip_result"
+                      ],
+                      "scope": {
+                        "host": {
+                          "filter_id": "batch-control",
+                          "filter_type": "include"
+                        }
+                      },
+                      "conditions": [
+                        {
+                          "applies_to": "actual",
+                          "operator": "gt",
+                          "value": 120.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "job_id": "isolated",
+            "analysis_config": {
+              "detectors": [
+                {
+                  "custom_rules": [
+                    {
+                      "actions": [
+                        "skip_result"
+                      ],
+                      "scope": {
+                        "host": {
+                          "filter_id": "batch-test",
+                          "filter_type": "include"
+                        }
+                      },
+                      "conditions": [
+                        {
+                          "applies_to": "actual",
+                          "operator": "gt",
+                          "value": 120.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "job_id": "shared",
+            "analysis_config": {
+              "detectors": [
+                {
+                  "custom_rules": [
+                    {
+                      "actions": [
+                        "skip_result"
+                      ],
+                      "scope": {
+                        "host": {
+                          "filter_id": "batch-control",
+                          "filter_type": "include"
+                        }
+                      },
+                      "conditions": [
+                        {
+                          "applies_to": "actual",
+                          "operator": "gt",
+                          "value": 120.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/filters",
+      null,
+      "batch-control/remove_items",
+      200,
+      {
+        "count": 2,
+        "filters": [
+          {
+            "filter_id": "batch-control",
+            "items": [
+              "batch"
+            ]
+          },
+          {
+            "filter_id": "batch-test",
+            "items": [
+              "batch"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_ml/filters/batch-test/_update",
+      {
+        "add_items": [
+          "orders"
+        ]
+      },
+      null,
+      200,
+      {
+        "filter_id": "batch-test",
+        "items": [
+          "batch",
+          "orders"
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/_all?filter_path=jobs.job_id,jobs.analysis_config.detectors.custom_rules",
+      null,
+      "batch-test/add_items",
+      200,
+      {
+        "jobs": [
+          {
+            "job_id": "control",
+            "analysis_config": {
+              "detectors": [
+                {
+                  "custom_rules": [
+                    {
+                      "actions": [
+                        "skip_result"
+                      ],
+                      "scope": {
+                        "host": {
+                          "filter_id": "batch-control",
+                          "filter_type": "include"
+                        }
+                      },
+                      "conditions": [
+                        {
+                          "applies_to": "actual",
+                          "operator": "gt",
+                          "value": 120.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "job_id": "isolated",
+            "analysis_config": {
+              "detectors": [
+                {
+                  "custom_rules": [
+                    {
+                      "actions": [
+                        "skip_result"
+                      ],
+                      "scope": {
+                        "host": {
+                          "filter_id": "batch-test",
+                          "filter_type": "include"
+                        }
+                      },
+                      "conditions": [
+                        {
+                          "applies_to": "actual",
+                          "operator": "gt",
+                          "value": 120.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "job_id": "shared",
+            "analysis_config": {
+              "detectors": [
+                {
+                  "custom_rules": [
+                    {
+                      "actions": [
+                        "skip_result"
+                      ],
+                      "scope": {
+                        "host": {
+                          "filter_id": "batch-control",
+                          "filter_type": "include"
+                        }
+                      },
+                      "conditions": [
+                        {
+                          "applies_to": "actual",
+                          "operator": "gt",
+                          "value": 120.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/filters",
+      null,
+      "batch-test/add_items",
+      200,
+      {
+        "count": 2,
+        "filters": [
+          {
+            "filter_id": "batch-control",
+            "items": [
+              "batch"
+            ]
+          },
+          {
+            "filter_id": "batch-test",
+            "items": [
+              "batch",
+              "orders"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_ml/filters/batch-test/_update",
+      {
+        "remove_items": [
+          "orders"
+        ]
+      },
+      null,
+      200,
+      {
+        "filter_id": "batch-test",
+        "items": [
+          "batch"
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/_all?filter_path=jobs.job_id,jobs.analysis_config.detectors.custom_rules",
+      null,
+      "batch-test/remove_items",
+      200,
+      {
+        "jobs": [
+          {
+            "job_id": "control",
+            "analysis_config": {
+              "detectors": [
+                {
+                  "custom_rules": [
+                    {
+                      "actions": [
+                        "skip_result"
+                      ],
+                      "scope": {
+                        "host": {
+                          "filter_id": "batch-control",
+                          "filter_type": "include"
+                        }
+                      },
+                      "conditions": [
+                        {
+                          "applies_to": "actual",
+                          "operator": "gt",
+                          "value": 120.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "job_id": "isolated",
+            "analysis_config": {
+              "detectors": [
+                {
+                  "custom_rules": [
+                    {
+                      "actions": [
+                        "skip_result"
+                      ],
+                      "scope": {
+                        "host": {
+                          "filter_id": "batch-test",
+                          "filter_type": "include"
+                        }
+                      },
+                      "conditions": [
+                        {
+                          "applies_to": "actual",
+                          "operator": "gt",
+                          "value": 120.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "job_id": "shared",
+            "analysis_config": {
+              "detectors": [
+                {
+                  "custom_rules": [
+                    {
+                      "actions": [
+                        "skip_result"
+                      ],
+                      "scope": {
+                        "host": {
+                          "filter_id": "batch-control",
+                          "filter_type": "include"
+                        }
+                      },
+                      "conditions": [
+                        {
+                          "applies_to": "actual",
+                          "operator": "gt",
+                          "value": 120.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/filters",
+      null,
+      "batch-test/remove_items",
+      200,
+      {
+        "count": 2,
+        "filters": [
+          {
+            "filter_id": "batch-control",
+            "items": [
+              "batch"
+            ]
+          },
+          {
+            "filter_id": "batch-test",
+            "items": [
+              "batch"
+            ]
+          }
+        ]
+      }
+    ]
+  ]
+}

@@ -1,0 +1,2612 @@
+[
+ {
+  "at": "2026-12-26T20:36:06.574+00:00",
+  "method": "GET",
+  "path": "",
+  "status": 200,
+  "body": null,
+  "response": {
+   "name": "75728c31e63c",
+   "cluster_name": "docker-cluster",
+   "cluster_uuid": "fVUQftb6Rw-sfl1OLwKwEA",
+   "version": {
+    "number": "9.6.0",
+    "build_flavor": "default",
+    "build_type": "docker",
+    "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+    "build_date": "2026-12-01T21:35:14.664057884Z",
+    "build_snapshot": false,
+    "lucene_version": "10.5.2",
+    "minimum_wire_compatibility_version": "8.19.0",
+    "minimum_index_compatibility_version": "8.0.0"
+   },
+   "tagline": "You Know, for Search"
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:06.602+00:00",
+  "method": "GET",
+  "path": "kbn:/api/status",
+  "status": 200,
+  "body": null,
+  "response": {
+   "name": "6fb7c08be7ea",
+   "uuid": "f43b4804-ca78-4ca3-a87a-3242377e8f20",
+   "version": {
+    "number": "9.6.0",
+    "build_hash": "7cd2c77d4e30b20bab895da66b523614d1df4931",
+    "build_number": 115644,
+    "build_snapshot": false,
+    "build_flavor": "traditional",
+    "build_date": "2026-12-01T17:09:15.196Z"
+   },
+   "status": {
+    "overall": {
+     "level": "available",
+     "summary": "All services and plugins are available"
+    },
+    "core": {
+     "elasticsearch": {
+      "level": "available",
+      "summary": "Elasticsearch is available",
+      "meta": {
+       "warningNodes": [],
+       "incompatibleNodes": []
+      }
+     },
+     "savedObjects": {
+      "level": "available",
+      "summary": "SavedObjects service has completed migrations and is available",
+      "meta": {
+       "migratedIndices": {
+        "migrated": 0,
+        "skipped": 0,
+        "patched": 7
+       }
+      }
+     }
+    },
+    "plugins": {
+     "alerting": {
+      "level": "available",
+      "summary": "Alerting is (probably) ready",
+      "reported": true
+     },
+     "triggersActionsUi": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "transform": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "stackConnectors": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "workflowsManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "automaticImport": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "stackAlerts": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ruleRegistry": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "contextEngine": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilderSml": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilder": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "streams": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "proposals": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityShared": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "metricsDataAccess": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityAIAssistant": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dashboard": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visualizationListing": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "links": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "eventAnnotationListing": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dashboardMarkdown": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilderDashboards": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "alertingVTwo": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "elasticsearchHome": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "customContent": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "contextEngineAgentBuilder": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilderWorkflows": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilderVisualizations": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cases": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "timelines": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "sessionView": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "kubernetesSecurity": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "aiops": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "discover": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "reporting": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "canvas": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ml": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchAssistant": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityAiAssistantManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityAgentBuilder": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "logsShared": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "upgradeAssistant": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "elasticAssistant": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "discoveries": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "exploratoryView": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "discoverEnhanced": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agentBuilderPlatform": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "genAiSettings": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "agenticInvestigations": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "nightshiftInvestigations": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "significantEvents": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "significantEventsApp": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "nightshift": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityAlerting": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "osquery": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "monitoring": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "logstash": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ingestHub": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observability": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "uptime": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "slo": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "synthetics": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "apm": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ux": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityOnboarding": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityAIAssistantApp": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "infra": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "indexManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchNavigation": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchSynonyms": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchQueryRules": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchHomepage": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchGettingStarted": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "rollup": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "remoteClusters": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "crossClusterReplication": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "indexLifecycleManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "contentConnectors": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "enterpriseSearch": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "datasetQuality": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "streamsApp": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataQuality": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "observabilityLogsExplorer": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloudSecurityPosture": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloudDefend": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "alertzero": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "securitySolution": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "securitySolutionEss": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "security": {
+      "level": "available",
+      "summary": "All services and plugins are available",
+      "reported": true
+     },
+     "telemetry": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "otelTelemetryCollection": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "licenseManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "watcher": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "indicesMetadata": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "feedback": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "snapshotRestore": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "savedObjectsTagging": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "globalSearchBar": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "lists": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "files": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "filesManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "fileUpload": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloudLinks": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "apmDataAccess": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "imageEmbeddable": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "taskManagerDependencies": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "actions": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "notifications": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "telemetryManagementSection": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "inference": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "workflowsExtensions": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "workflowsExecutionEngine": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "entityStore": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "connectorEventsBridge": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "llmTasks": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "elasticConsole": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchInferenceEndpoints": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "inferenceWorkflows": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "esql": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "unifiedSearch": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "navigation": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visualizations": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeXy": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeVislib": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeVega": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeTimelion": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeTagcloud": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeTable": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeMetric": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeHeatmap": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visDefaultEditor": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "inputControlVis": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionTagcloud": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionPartitionVis": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypePie": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionMetricVis": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionLegacyMetricVis": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionHeatmap": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionGauge": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeGauge": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "eventAnnotation": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "expressionXY": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "visTypeTimeseries": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "lens": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "kibanaOverview": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "inferenceEndpoint": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "graph": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "embeddableAlertsTable": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "maintenanceWindows": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataViewManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "esqlViews": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "controls": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "maps": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataVisualizer": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ingestPipelines": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "fleet": {
+      "level": "available",
+      "summary": "Fleet is setting up",
+      "reported": true
+     },
+     "urlForwarding": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "uiActions": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "translations": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "sloShared": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "screenshotMode": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "savedObjectsFinder": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "runtimeFields": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "noDataPage": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "monitoringCollection": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "mitreAttack": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "licenseApiGuard": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "kibanaUtils": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "kibanaReact": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "isomer": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "fieldsMetadata": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "fieldFormats": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "expressions": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "esUiShared": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "encryptedSavedObjects": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "elasticAssistantSharedState": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "discoverShared": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "customIntegrations": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "clientApps": {
+      "level": "available",
+      "summary": "All services are available"
+     },
+     "devTools": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "usageCollection": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "telemetryCollectionManager": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "telemetryCollectionXpack": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "kibanaUsageCollection": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "contentManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloud": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "subscriptionStatus": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "intercepts": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "productIntercept": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cps": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "apmShared": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "newsfeed": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "share": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "inspector": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "sampleDataIngest": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "productDocBase": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ftrApis": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "reindexService": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "mapsEms": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "globalSearch": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "globalSearchProviders": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "features": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "nightshiftSources": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "banners": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "customBranding": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "screenshotting": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataViews": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataViewsAsCode": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "data": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "savedObjects": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "savedObjectsTaggingOss": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "logsDataAccess": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "kql": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "esqlDataGrid": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataViewFieldEditor": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataViewEditor": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "charts": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "apmSourcesAccess": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "anonymization": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "home": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchprofiler": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "painlessLab": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "management": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "spaces": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "savedObjectsManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "embeddable": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "urlDrilldown": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "unifiedDocViewer": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "savedSearch": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "presentationUtil": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "eventLog": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "ecsDataQualityDashboard": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "aiAssistantManagementSelection": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "advancedSettings": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "searchSessionsManagement": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "queryActivity": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "dataFederation": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloudDataMigration": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "cloudConnect": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "aiAnonymizationSettings": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "grokdebugger": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "console": {
+      "level": "available",
+      "summary": "All services and plugins are available"
+     },
+     "licensing": {
+      "level": "available",
+      "summary": "License fetched",
+      "reported": true
+     },
+     "taskManager": {
+      "level": "available",
+      "summary": "Task Manager is healthy",
+      "reported": true
+     }
+    }
+   },
+   "metrics": {
+    "last_updated": "2026-12-26T20:36:04.156Z",
+    "collection_interval_in_millis": 5000,
+    "os": {
+     "platform": "linux",
+     "platformRelease": "linux-6.6.119-0-virt",
+     "load": {
+      "1m": 1.65,
+      "5m": 0.89,
+      "15m": 0.72
+     },
+     "memory": {
+      "total_in_bytes": 6212427776,
+      "free_in_bytes": 875188224,
+      "used_in_bytes": 5337239552
+     },
+     "uptime_in_millis": 637589550,
+     "distro": "Red Hat Linux",
+     "distroRelease": "Red Hat Linux-9.9",
+     "cpu": {
+      "cfs_quota_micros": -1,
+      "cfs_period_micros": 100000,
+      "control_group": "/",
+      "stat": {
+       "number_of_elapsed_periods": 0,
+       "number_of_times_throttled": 0,
+       "time_throttled_nanos": 0
+      }
+     },
+     "cpuacct": {
+      "control_group": "/",
+      "usage_nanos": 14094556
+     },
+     "cgroup_memory": {
+      "current_in_bytes": 1792290816,
+      "swap_current_in_bytes": 0
+     }
+    },
+    "process": {
+     "memory": {
+      "heap": {
+       "total_in_bytes": 1010356224,
+       "used_in_bytes": 770254456,
+       "size_limit": 1811939328
+      },
+      "resident_set_size_in_bytes": 1323704320,
+      "array_buffers_in_bytes": 4010593,
+      "external_in_bytes": 8470671
+     },
+     "pid": 7,
+     "event_loop_delay": 1429.209087,
+     "event_loop_delay_histogram": {
+      "min": 9.09312,
+      "max": 1429.209087,
+      "mean": 28.83714976744186,
+      "exceeds": 0,
+      "stddev": 115.25520299635976,
+      "fromTimestamp": "2026-12-26T20:35:59.187Z",
+      "lastUpdatedAt": "2026-12-26T20:36:04.154Z",
+      "percentiles": {
+       "50": 10.412031,
+       "75": 13.172735,
+       "90": 24.002559,
+       "95": 48.136191,
+       "99": 306.708479
+      }
+     },
+     "event_loop_utilization": {
+      "active": 4231.529827970109,
+      "idle": 735.907966,
+      "utilization": 0.8518536121593095
+     },
+     "uptime_in_millis": 14427.31934
+    },
+    "processes": [
+     {
+      "memory": {
+       "heap": {
+        "total_in_bytes": 1010356224,
+        "used_in_bytes": 770254456,
+        "size_limit": 1811939328
+       },
+       "resident_set_size_in_bytes": 1323704320,
+       "array_buffers_in_bytes": 4010593,
+       "external_in_bytes": 8470671
+      },
+      "pid": 7,
+      "event_loop_delay": 1429.209087,
+      "event_loop_delay_histogram": {
+       "min": 9.09312,
+       "max": 1429.209087,
+       "mean": 28.83714976744186,
+       "exceeds": 0,
+       "stddev": 115.25520299635976,
+       "fromTimestamp": "2026-12-26T20:35:59.187Z",
+       "lastUpdatedAt": "2026-12-26T20:36:04.154Z",
+       "percentiles": {
+        "50": 10.412031,
+        "75": 13.172735,
+        "90": 24.002559,
+        "95": 48.136191,
+        "99": 306.708479
+       }
+      },
+      "event_loop_utilization": {
+       "active": 4231.529827970109,
+       "idle": 735.907966,
+       "utilization": 0.8518536121593095
+      },
+      "uptime_in_millis": 14427.31934
+     }
+    ],
+    "response_times": {
+     "avg_in_millis": 0,
+     "max_in_millis": 0
+    },
+    "concurrent_connections": 1,
+    "requests": {
+     "disconnects": 0,
+     "total": 1,
+     "statusCodes": {},
+     "status_codes": {}
+    },
+    "elasticsearch_client": {
+     "totalActiveSockets": 35,
+     "totalIdleSockets": 100,
+     "totalQueuedRequests": 0
+    }
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:06.609+00:00",
+  "method": "GET",
+  "path": "_license",
+  "status": 200,
+  "body": null,
+  "response": {
+   "license": {
+    "status": "active",
+    "uid": "1a5cafc7-0262-4520-a339-4a262afc9fce",
+    "type": "trial",
+    "issue_date": "2026-12-26T20:35:48.782Z",
+    "issue_date_in_millis": 1798317348782,
+    "expiry_date": "2027-01-25T20:35:48.782Z",
+    "expiry_date_in_millis": 1800909348782,
+    "max_nodes": 1000,
+    "max_resource_units": null,
+    "issued_to": "docker-cluster",
+    "issuer": "elasticsearch",
+    "start_date_in_millis": -1
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:06.975+00:00",
+  "method": "PUT",
+  "path": "replay-spike",
+  "status": 200,
+  "body": {
+   "mappings": {
+    "properties": {
+     "ts": {
+      "type": "date"
+     },
+     "latency_ms": {
+      "type": "long"
+     }
+    }
+   }
+  },
+  "response": {
+   "acknowledged": true,
+   "shards_acknowledged": true,
+   "index": "replay-spike"
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:07.129+00:00",
+  "method": "POST",
+  "path": "replay-spike/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 1440
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:08.099+00:00",
+  "method": "PUT",
+  "path": "_ml/anomaly_detectors/timed-1",
+  "status": 200,
+  "body": {
+   "analysis_config": {
+    "bucket_span": "5m",
+    "detectors": [
+     {
+      "function": "high_mean",
+      "field_name": "latency_ms"
+     }
+    ]
+   },
+   "data_description": {
+    "time_field": "ts"
+   },
+   "analysis_limits": {
+    "model_memory_limit": "32mb"
+   }
+  },
+  "response": {
+   "job_id": "timed-1",
+   "job_type": "anomaly_detector",
+   "job_version": "12.0.0",
+   "create_time": 1798317365039,
+   "analysis_config": {
+    "bucket_span": "5m",
+    "detectors": [
+     {
+      "detector_description": "high_mean(latency_ms)",
+      "function": "high_mean",
+      "field_name": "latency_ms",
+      "detector_index": 0
+     }
+    ],
+    "influencers": [],
+    "model_prune_window": "30d"
+   },
+   "analysis_limits": {
+    "model_memory_limit": "32mb",
+    "categorization_examples_limit": 4
+   },
+   "data_description": {
+    "time_field": "ts",
+    "time_format": "epoch_ms"
+   },
+   "model_snapshot_retention_days": 10,
+   "daily_model_snapshot_retention_after_days": 1,
+   "results_index_name": "shared",
+   "allow_lazy_open": false
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:08.160+00:00",
+  "method": "PUT",
+  "path": "_ml/datafeeds/timed-1",
+  "status": 200,
+  "body": {
+   "job_id": "timed-1",
+   "indices": [
+    "replay-spike"
+   ]
+  },
+  "response": {
+   "datafeed_id": "timed-1",
+   "job_id": "timed-1",
+   "authorization": {
+    "roles": [
+     "superuser"
+    ]
+   },
+   "query_delay": "103835ms",
+   "chunking_config": {
+    "mode": "auto"
+   },
+   "indices_options": {
+    "ignore_unavailable": false,
+    "expand_wildcards": [
+     "open"
+    ],
+    "allow_no_indices": true,
+    "ignore_throttled": true
+   },
+   "query": {
+    "match_all": {}
+   },
+   "indices": [
+    "replay-spike"
+   ],
+   "scroll_size": 1000,
+   "delayed_data_check_config": {
+    "enabled": true
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:13.054+00:00",
+  "method": "POST",
+  "path": "_ml/anomaly_detectors/timed-1/_open",
+  "status": 200,
+  "body": null,
+  "response": {
+   "opened": true,
+   "node": "102TZYo3TweltRv6MOhywg"
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:13.140+00:00",
+  "method": "PUT",
+  "path": "_ml/anomaly_detectors/timed-2",
+  "status": 200,
+  "body": {
+   "analysis_config": {
+    "bucket_span": "5m",
+    "detectors": [
+     {
+      "function": "high_mean",
+      "field_name": "latency_ms"
+     }
+    ]
+   },
+   "data_description": {
+    "time_field": "ts"
+   },
+   "analysis_limits": {
+    "model_memory_limit": "32mb"
+   }
+  },
+  "response": {
+   "job_id": "timed-2",
+   "job_type": "anomaly_detector",
+   "job_version": "12.0.0",
+   "create_time": 1798317370948,
+   "analysis_config": {
+    "bucket_span": "5m",
+    "detectors": [
+     {
+      "detector_description": "high_mean(latency_ms)",
+      "function": "high_mean",
+      "field_name": "latency_ms",
+      "detector_index": 0
+     }
+    ],
+    "influencers": [],
+    "model_prune_window": "30d"
+   },
+   "analysis_limits": {
+    "model_memory_limit": "32mb",
+    "categorization_examples_limit": 4
+   },
+   "data_description": {
+    "time_field": "ts",
+    "time_format": "epoch_ms"
+   },
+   "model_snapshot_retention_days": 10,
+   "daily_model_snapshot_retention_after_days": 1,
+   "results_index_name": "shared",
+   "allow_lazy_open": false
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:13.153+00:00",
+  "method": "PUT",
+  "path": "_ml/datafeeds/timed-2",
+  "status": 200,
+  "body": {
+   "job_id": "timed-2",
+   "indices": [
+    "replay-spike"
+   ]
+  },
+  "response": {
+   "datafeed_id": "timed-2",
+   "job_id": "timed-2",
+   "authorization": {
+    "roles": [
+     "superuser"
+    ]
+   },
+   "query_delay": "89867ms",
+   "chunking_config": {
+    "mode": "auto"
+   },
+   "indices_options": {
+    "ignore_unavailable": false,
+    "expand_wildcards": [
+     "open"
+    ],
+    "allow_no_indices": true,
+    "ignore_throttled": true
+   },
+   "query": {
+    "match_all": {}
+   },
+   "indices": [
+    "replay-spike"
+   ],
+   "scroll_size": 1000,
+   "delayed_data_check_config": {
+    "enabled": true
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:13.353+00:00",
+  "method": "POST",
+  "path": "_ml/anomaly_detectors/timed-2/_open",
+  "status": 200,
+  "body": null,
+  "response": {
+   "opened": true,
+   "node": "102TZYo3TweltRv6MOhywg"
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:14.315+00:00",
+  "method": "GET",
+  "path": "kbn:/internal/ml/saved_objects/initialize",
+  "status": 200,
+  "body": null,
+  "response": {
+   "jobs": [
+    {
+     "id": "timed-2",
+     "type": "anomaly-detector"
+    }
+   ],
+   "datafeeds": [],
+   "trainedModels": [],
+   "success": true
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:16.530+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/timed-1-1",
+  "status": 200,
+  "body": {
+   "name": "timed-1-1",
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "tags": [
+    "notes-96"
+   ],
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "timed-1"
+     ],
+     "groupIds": []
+    },
+    "severity": 25,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   },
+   "alert_delay": {
+    "active": 1
+   }
+  },
+  "response": {
+   "id": "timed-1-1",
+   "enabled": true,
+   "name": "timed-1-1",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "timed-1"
+     ],
+     "groupIds": []
+    },
+    "severity": 25,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   },
+   "mapped_params": {
+    "severity": ""
+   },
+   "scheduled_task_id": "timed-1-1",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T20:36:13.188Z",
+   "updated_at": "2026-12-26T20:36:13.188Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "pending",
+    "last_execution_date": "2026-12-26T20:36:13.188Z"
+   },
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 1
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:18.564+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/timed-1-2",
+  "status": 200,
+  "body": {
+   "name": "timed-1-2",
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "tags": [
+    "notes-96"
+   ],
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "timed-1"
+     ],
+     "groupIds": []
+    },
+    "severity": 25,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   },
+   "alert_delay": {
+    "active": 2
+   }
+  },
+  "response": {
+   "id": "timed-1-2",
+   "enabled": true,
+   "name": "timed-1-2",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "timed-1"
+     ],
+     "groupIds": []
+    },
+    "severity": 25,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   },
+   "mapped_params": {
+    "severity": ""
+   },
+   "scheduled_task_id": "timed-1-2",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T20:36:15.202Z",
+   "updated_at": "2026-12-26T20:36:15.202Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "pending",
+    "last_execution_date": "2026-12-26T20:36:15.202Z"
+   },
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 2
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:20.568+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/timed-2-1",
+  "status": 200,
+  "body": {
+   "name": "timed-2-1",
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "tags": [
+    "notes-96"
+   ],
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "timed-2"
+     ],
+     "groupIds": []
+    },
+    "severity": 25,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   },
+   "alert_delay": {
+    "active": 1
+   }
+  },
+  "response": {
+   "id": "timed-2-1",
+   "enabled": true,
+   "name": "timed-2-1",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "timed-2"
+     ],
+     "groupIds": []
+    },
+    "severity": 25,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   },
+   "mapped_params": {
+    "severity": ""
+   },
+   "scheduled_task_id": "timed-2-1",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T20:36:17.205Z",
+   "updated_at": "2026-12-26T20:36:17.205Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "pending",
+    "last_execution_date": "2026-12-26T20:36:17.205Z"
+   },
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 1
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:22.585+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/timed-2-2",
+  "status": 200,
+  "body": {
+   "name": "timed-2-2",
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "tags": [
+    "notes-96"
+   ],
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "timed-2"
+     ],
+     "groupIds": []
+    },
+    "severity": 25,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   },
+   "alert_delay": {
+    "active": 2
+   }
+  },
+  "response": {
+   "id": "timed-2-2",
+   "enabled": true,
+   "name": "timed-2-2",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "timed-2"
+     ],
+     "groupIds": []
+    },
+    "severity": 25,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   },
+   "mapped_params": {
+    "severity": ""
+   },
+   "scheduled_task_id": "timed-2-2",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T20:36:19.211Z",
+   "updated_at": "2026-12-26T20:36:19.211Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "pending",
+    "last_execution_date": "2026-12-26T20:36:19.211Z"
+   },
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 2
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:35.698+00:00",
+  "method": "POST",
+  "path": "_ml/datafeeds/timed-1/_start",
+  "status": 200,
+  "body": {
+   "start": "1798230600000",
+   "end": "1798317000000"
+  },
+  "response": {
+   "started": true,
+   "node": "102TZYo3TweltRv6MOhywg"
+  }
+ },
+ {
+  "at": "2026-12-26T20:36:35.834+00:00",
+  "method": "POST",
+  "path": "_ml/datafeeds/timed-2/_start",
+  "status": 200,
+  "body": {
+   "start": "1798230600000",
+   "end": "1798317000000"
+  },
+  "response": {
+   "started": true,
+   "node": "102TZYo3TweltRv6MOhywg"
+  }
+ },
+ {
+  "at": "2026-12-26T20:40:05.860+00:00",
+  "method": "POST",
+  "path": ".ml-anomalies-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "terms": {
+        "job_id": [
+         "timed-1",
+         "timed-2"
+        ]
+       }
+      },
+      {
+       "term": {
+        "result_type": "bucket"
+       }
+      },
+      {
+       "range": {
+        "anomaly_score": {
+         "gte": 25
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sort": [
+    {
+     "timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 6
+  }
+ },
+ {
+  "at": "2026-12-26T20:40:05.883+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "terms": {
+     "rule.id": [
+      "timed-1-1",
+      "timed-1-2",
+      "timed-2-1",
+      "timed-2-2"
+     ]
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 38
+  }
+ },
+ {
+  "at": "2026-12-26T20:40:07.892+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/rule/timed-1-1",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T20:40:09.901+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/rule/timed-1-2",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T20:40:11.915+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/rule/timed-2-1",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T20:40:13.931+00:00",
+  "method": "DELETE",
+  "path": "kbn:/api/alerting/rule/timed-2-2",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T20:40:13.939+00:00",
+  "method": "POST",
+  "path": "_ml/anomaly_detectors/timed-1/_close?force=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "closed": true
+  }
+ },
+ {
+  "at": "2026-12-26T20:40:13.947+00:00",
+  "method": "POST",
+  "path": "_ml/anomaly_detectors/timed-2/_close?force=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "closed": true
+  }
+ },
+ {
+  "at": "2026-12-26T20:40:14.095+00:00",
+  "method": "PUT",
+  "path": "notes-96-ad-src",
+  "status": 200,
+  "body": {
+   "mappings": {
+    "properties": {
+     "@timestamp": {
+      "type": "date"
+     },
+     "service.name": {
+      "type": "keyword"
+     },
+     "latency_ms": {
+      "type": "float"
+     }
+    }
+   }
+  },
+  "response": {
+   "acknowledged": true,
+   "shards_acknowledged": true,
+   "index": "notes-96-ad-src"
+  }
+ },
+ {
+  "at": "2026-12-26T20:40:14.121+00:00",
+  "method": "POST",
+  "path": "notes-96-ad-src/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 780
+  }
+ },
+ {
+  "at": "2026-12-26T20:49:50.099+00:00",
+  "method": "PUT",
+  "path": "_ml/anomaly_detectors/notes-96-ad-ingested",
+  "status": 200,
+  "body": {
+   "description": "notes-96 lab. event.ingested evaluation test.",
+   "groups": [
+    "notes-96"
+   ],
+   "analysis_config": {
+    "bucket_span": "5m",
+    "detectors": [
+     {
+      "function": "high_mean",
+      "field_name": "latency_ms"
+     }
+    ]
+   },
+   "data_description": {
+    "time_field": "@timestamp"
+   },
+   "analysis_limits": {
+    "model_memory_limit": "16mb"
+   },
+   "datafeed_config": {
+    "datafeed_id": "datafeed-notes-96-ad-ingested",
+    "indices": [
+     "notes-96-ad-src"
+    ],
+    "query_delay": "30s",
+    "frequency": "1m",
+    "query": {
+     "match_all": {}
+    }
+   }
+  },
+  "response": {
+   "job_id": "notes-96-ad-ingested",
+   "job_type": "anomaly_detector",
+   "job_version": "12.0.0",
+   "create_time": 1798318187901,
+   "datafeed_config": {
+    "datafeed_id": "datafeed-notes-96-ad-ingested",
+    "job_id": "notes-96-ad-ingested",
+    "authorization": {
+     "roles": [
+      "superuser"
+     ]
+    },
+    "query_delay": "30s",
+    "chunking_config": {
+     "mode": "auto"
+    },
+    "indices_options": {
+     "ignore_unavailable": false,
+     "expand_wildcards": [
+      "open"
+     ],
+     "allow_no_indices": true,
+     "ignore_throttled": true
+    },
+    "query": {
+     "match_all": {}
+    },
+    "frequency": "1m",
+    "indices": [
+     "notes-96-ad-src"
+    ],
+    "scroll_size": 1000,
+    "delayed_data_check_config": {
+     "enabled": true
+    }
+   },
+   "groups": [
+    "notes-96"
+   ],
+   "description": "notes-96 lab. event.ingested evaluation test.",
+   "analysis_config": {
+    "bucket_span": "5m",
+    "detectors": [
+     {
+      "detector_description": "high_mean(latency_ms)",
+      "function": "high_mean",
+      "field_name": "latency_ms",
+      "detector_index": 0
+     }
+    ],
+    "influencers": [],
+    "model_prune_window": "30d"
+   },
+   "analysis_limits": {
+    "model_memory_limit": "16mb",
+    "categorization_examples_limit": 4
+   },
+   "data_description": {
+    "time_field": "@timestamp",
+    "time_format": "epoch_ms"
+   },
+   "model_snapshot_retention_days": 10,
+   "daily_model_snapshot_retention_after_days": 1,
+   "results_index_name": "shared",
+   "allow_lazy_open": false
+  }
+ },
+ {
+  "at": "2026-12-26T20:49:50.264+00:00",
+  "method": "POST",
+  "path": "_ml/anomaly_detectors/notes-96-ad-ingested/_open",
+  "status": 200,
+  "body": null,
+  "response": {
+   "opened": true,
+   "node": "102TZYo3TweltRv6MOhywg"
+  }
+ },
+ {
+  "at": "2026-12-26T20:49:50.321+00:00",
+  "method": "POST",
+  "path": "_ml/datafeeds/datafeed-notes-96-ad-ingested/_start",
+  "status": 200,
+  "body": {
+   "start": "2026-12-25T20:40:00.000Z"
+  },
+  "response": {
+   "started": true,
+   "node": "102TZYo3TweltRv6MOhywg"
+  }
+ },
+ {
+  "at": "2026-12-26T20:52:44.086+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/notes-96-ad-rule",
+  "status": 200,
+  "body": {
+   "name": "notes-96 ad ingested",
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "tags": [
+    "notes-96"
+   ],
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "notes-96-ad-ingested"
+     ],
+     "groupIds": []
+    },
+    "severity": 50,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   }
+  },
+  "response": {
+   "id": "notes-96-ad-rule",
+   "enabled": true,
+   "name": "notes-96 ad ingested",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "notes-96-ad-ingested"
+     ],
+     "groupIds": []
+    },
+    "severity": 50,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   },
+   "mapped_params": {
+    "severity": ""
+   },
+   "scheduled_task_id": "notes-96-ad-rule",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T20:52:40.005Z",
+   "updated_at": "2026-12-26T20:52:40.005Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "pending",
+    "last_execution_date": "2026-12-26T20:52:40.005Z"
+   },
+   "revision": 0,
+   "running": false
+  }
+ },
+ {
+  "at": "2026-12-26T21:01:01.218+00:00",
+  "method": "GET",
+  "path": "kbn:/internal/ml/saved_objects/initialize",
+  "status": 200,
+  "body": null,
+  "response": {
+   "jobs": [
+    {
+     "id": "notes-96-ad-ingested",
+     "type": "anomaly-detector"
+    }
+   ],
+   "datafeeds": [],
+   "trainedModels": [
+    {
+     "id": ".elser_model_2"
+    }
+   ],
+   "success": true
+  }
+ },
+ {
+  "at": "2026-12-26T21:01:04.248+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/notes-96-ad-rule2",
+  "status": 200,
+  "body": {
+   "name": "notes-96 ad ingested 2",
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "tags": [
+    "notes-96"
+   ],
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "notes-96-ad-ingested"
+     ],
+     "groupIds": []
+    },
+    "severity": 50,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   }
+  },
+  "response": {
+   "id": "notes-96-ad-rule2",
+   "enabled": true,
+   "name": "notes-96 ad ingested 2",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "notes-96-ad-ingested"
+     ],
+     "groupIds": []
+    },
+    "severity": 50,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   },
+   "mapped_params": {
+    "severity": ""
+   },
+   "scheduled_task_id": "notes-96-ad-rule2",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T21:01:00.194Z",
+   "updated_at": "2026-12-26T21:01:00.194Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "pending",
+    "last_execution_date": "2026-12-26T21:01:00.194Z"
+   },
+   "revision": 0,
+   "running": false
+  }
+ },
+ {
+  "at": "2026-12-26T21:25:00.119+00:00",
+  "method": "POST",
+  "path": "notes-96-ad-src/_bulk?refresh=true",
+  "status": 200,
+  "body": null,
+  "response": {
+   "errors": false,
+   "items": 15
+  }
+ },
+ {
+  "at": "2026-12-26T21:46:54.765+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/notes-96-ad-rule3",
+  "status": 200,
+  "body": {
+   "name": "notes-96 ad ingested 3 (alert delay 2)",
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "tags": [
+    "notes-96"
+   ],
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "alert_delay": {
+    "active": 2
+   },
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "notes-96-ad-ingested"
+     ],
+     "groupIds": []
+    },
+    "severity": 25,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   }
+  },
+  "response": {
+   "id": "notes-96-ad-rule3",
+   "enabled": true,
+   "name": "notes-96 ad ingested 3 (alert delay 2)",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "schedule": {
+    "interval": "1m"
+   },
+   "actions": [],
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "notes-96-ad-ingested"
+     ],
+     "groupIds": []
+    },
+    "severity": 25,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   },
+   "mapped_params": {
+    "severity": ""
+   },
+   "scheduled_task_id": "notes-96-ad-rule3",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T21:46:50.625Z",
+   "updated_at": "2026-12-26T21:46:50.625Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "pending",
+    "last_execution_date": "2026-12-26T21:46:50.625Z"
+   },
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 2
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T21:52:43.448+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/notes-96-ad-rule4",
+  "status": 200,
+  "body": {
+   "name": "notes-96 ad ingested 4 (alert delay 2, 5m)",
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "tags": [
+    "notes-96"
+   ],
+   "schedule": {
+    "interval": "5m"
+   },
+   "actions": [],
+   "alert_delay": {
+    "active": 2
+   },
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "notes-96-ad-ingested"
+     ],
+     "groupIds": []
+    },
+    "severity": 25,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   }
+  },
+  "response": {
+   "id": "notes-96-ad-rule4",
+   "enabled": true,
+   "name": "notes-96 ad ingested 4 (alert delay 2, 5m)",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "schedule": {
+    "interval": "5m"
+   },
+   "actions": [],
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "notes-96-ad-ingested"
+     ],
+     "groupIds": []
+    },
+    "severity": 25,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   },
+   "mapped_params": {
+    "severity": ""
+   },
+   "scheduled_task_id": "notes-96-ad-rule4",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T21:52:39.338Z",
+   "updated_at": "2026-12-26T21:52:39.338Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "pending",
+    "last_execution_date": "2026-12-26T21:52:39.338Z"
+   },
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 2
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T21:52:43.463+00:00",
+  "method": "GET",
+  "path": "kbn:/api/alerting/rule/notes-96-ad-rule4",
+  "status": 200,
+  "body": null,
+  "response": {
+   "id": "notes-96-ad-rule4",
+   "enabled": true,
+   "name": "notes-96 ad ingested 4 (alert delay 2, 5m)",
+   "tags": [
+    "notes-96"
+   ],
+   "rule_type_id": "xpack.ml.anomaly_detection_alert",
+   "consumer": "alerts",
+   "schedule": {
+    "interval": "5m"
+   },
+   "actions": [],
+   "params": {
+    "jobSelection": {
+     "jobIds": [
+      "notes-96-ad-ingested"
+     ],
+     "groupIds": []
+    },
+    "severity": 25,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+   },
+   "mapped_params": {
+    "severity": ""
+   },
+   "scheduled_task_id": "notes-96-ad-rule4",
+   "created_by": "elastic",
+   "updated_by": "elastic",
+   "created_at": "2026-12-26T21:52:39.338Z",
+   "updated_at": "2026-12-26T21:52:39.338Z",
+   "api_key_owner": "elastic",
+   "api_key_created_by_user": false,
+   "throttle": null,
+   "mute_all": false,
+   "notify_when": null,
+   "muted_alert_ids": [],
+   "execution_status": {
+    "status": "pending",
+    "last_execution_date": "2026-12-26T21:52:39.338Z"
+   },
+   "revision": 0,
+   "running": false,
+   "alert_delay": {
+    "active": 2
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T22:17:00.039+00:00",
+  "method": "POST",
+  "path": ".kibana-event-log-*/_search?ignore_unavailable=true",
+  "status": 200,
+  "body": {
+   "size": 10000,
+   "query": {
+    "prefix": {
+     "rule.id": "notes-96-ad-rule"
+    }
+   },
+   "sort": [
+    {
+     "@timestamp": "asc"
+    }
+   ]
+  },
+  "response": {
+   "hits": 415
+  }
+ },
+ {
+  "at": "2026-12-26T22:17:00.303+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/notes-96-ad-rule/_disable",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T22:17:01.313+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/notes-96-ad-rule2/_disable",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T22:17:02.325+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/notes-96-ad-rule3/_disable",
+  "status": 204,
+  "body": null,
+  "response": ""
+ },
+ {
+  "at": "2026-12-26T22:17:03.333+00:00",
+  "method": "POST",
+  "path": "kbn:/api/alerting/rule/notes-96-ad-rule4/_disable",
+  "status": 204,
+  "body": null,
+  "response": ""
+ }
+]

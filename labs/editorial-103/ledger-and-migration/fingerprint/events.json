@@ -1,0 +1,7 @@
+[
+ {"@timestamp": "2026-12-24T09:00:00.000Z", "host": {"name": "web-01"}, "message": "user=u1 action=login result=ok", "seq": 1, "event_id": "e1"},
+ {"@timestamp": "2026-12-24T09:00:01.000Z", "host": {"name": "web-01"}, "message": "user=u2 action=login result=failed", "seq": 2, "event_id": "e2"},
+ {"@timestamp": "2026-12-24T09:00:01.000Z", "host": {"name": "web-01"}, "message": "user=u2 action=login result=failed", "seq": 3, "event_id": "e3"},
+ {"@timestamp": "2026-12-24T09:00:02.000Z", "host": {"name": "web-02"}, "message": "user=u3 action=logout result=ok", "seq": 4, "event_id": "e4"},
+ {"@timestamp": "2026-12-24T09:00:03.000Z", "host": {"name": "web-01"}, "message": "user=u1 action=logout result=ok", "seq": 5, "event_id": "e5"}
+]

@@ -1,0 +1,61 @@
+slug	ko_line	en_line	figure	raw_file	code	recomputed_value	match	note
+detection/01-trustworthy-alerting.md	17	14	시작 07:17:31 UTC, 2026-11-30, ECH 9.5.5	labs/detection/trustworthy-alerting/results/ech-9.5.5.json _env	-	07:17:31 / 2026-11-30	Y	date는 본문에 이번에 추가. 단일 회차
+detection/01-trustworthy-alerting.md	51	48	15초 간격 40분, 마지막 쓰기 T+39.6	labs/detection/trustworthy-alerting/results/ech-9.5.5.json _env; run_in_kibana.js	run_in_kibana.js setInterval 15000, m>40 stop	39.6	Y	README-only 아님(결과 파일). 실제 생성 문서 원본은 없음
+detection/01-trustworthy-alerting.md	55-61	52-58	생성 계획(T+6–8 등)	labs/detection/trustworthy-alerting/run_in_kibana.js lat/tick	코드 대조	m>=6&&m<8 등	Y	"계획값. 코드 상단 주석은 ""6-7""로 코드(6–8)와 다름(본문은 코드와 일치). 실제 표본 시각 원본 없음"
+detection/01-trustworthy-alerting.md	88	85	lab-ct-recover host-a recovered T+44.0	labs/detection/trustworthy-alerting/results/ech-9.5.5.json	recompute/rc_ech.py	44.0 (08:01:32)	Y	단일 회차
+detection/01-trustworthy-alerting.md	89	86	lab-ct-nodata host-b nodata T+10.1, recovered T+16.1; T+41.1 a/b/c nodata	labs/detection/trustworthy-alerting/results/ech-9.5.5.json	recompute/rc_ech.py	10.1/16.1/41.1×3	Y	단일 회차
+detection/01-trustworthy-alerting.md	90	87	lab-es-gap-host-b 07:28:58 active, 07:34:00 recovered, 07:59:57 active	labs/detection/trustworthy-alerting/results/ech-9.5.5.json	recompute/rc_ech.py	일치	Y	단일 회차
+detection/01-trustworthy-alerting.md	91	88	lab-ct-delay3 host-b 구간 알림 없음, T+41.1 recovered	labs/detection/trustworthy-alerting/results/ech-9.5.5.json	recompute/rc_ech.py	없음/41.1	Y	단일 회차
+detection/01-trustworthy-alerting.md	118-123	115-120	host-c 1분 평균 140/400/400/400/313	labs/detection/trustworthy-alerting/results/ech-9.5.5.json host_c_late_data_after_arrival	기록값 전사(원본 문서 없음)	140,400,400,400,313	Y	집계만 저장. 원문서 미보존이라 재계산 불가. 140·313은 계획(T+12/16 경계)과 약 15초 어긋난 표본 배치를 시사(확인 필요, 본문 주장에는 영향 없음)
+detection/01-trustworthy-alerting.md	125	122	host-c 임계값 경보 0, nodata T+13.1	labs/detection/trustworthy-alerting/results/ech-9.5.5.json	recompute/rc_ech.py	0 / 13.1	Y	단일 회차
+detection/01-trustworthy-alerting.md	156	153	active 07:24:31 / 07:24:34 / 07:24:40, delay3 없음	labs/detection/trustworthy-alerting/results/ech-9.5.5.json	recompute/rc_ech.py	일치	Y	단일 회차
+detection/01-trustworthy-alerting.md	157	154	delay3 T+37.1, 약 3분 뒤	labs/detection/trustworthy-alerting/results/ech-9.5.5.json	recompute/rc_ech.py	37.1 (34→3.1분)	Y	단일 회차
+detection/01-trustworthy-alerting.md	167-169	164-166	T+20–32 알림 수 3/3/3/0, T+34.2 recovered, T+35.2 active	labs/detection/trustworthy-alerting/results/ech-9.5.5.json	recompute/rc_ech.py	3,3,3,0; 34.2; 35.2	Y	단일 회차
+detection/01-trustworthy-alerting.md	171	168	공간 flapping 20회 중 4회	labs/detection/trustworthy-alerting/results/ech-9.5.5.json space_flapping_settings	Kibana v9.5.5 rules_settings.ts 기본값 대조	20/4	Y	기본값과도 일치
+detection/01-trustworthy-alerting.md	172	169	T+34 이후 recover/nodata 새 active 없음	labs/detection/trustworthy-alerting/results/ech-9.5.5.json	recompute/rc_ech.py	[] (23.2~41 사이 없음)	Y	단일 회차
+detection/01-trustworthy-alerting.md	200	197	lab-esql-missing-index 실패 34 (07:19–08:10)	labs/detection/trustworthy-alerting/results/ech-9.5.5.json event_log_counts	기록값	34	Y	event log 원본 행 없음, 집계만
+detection/01-trustworthy-alerting.md	229	226	es-gap 성공 34, webhook 실패 6	labs/detection/trustworthy-alerting/results/ech-9.5.5.json event_log_counts	기록값; e67fbe4 recount.py 2회	34 / 6	Y	집계만. recount1·2 동일
+detection/01-trustworthy-alerting.md	78	75	Alerts 화면 15건, Active 3(lab-ct-nodata host-a/b/c)	src/assets/detection/alerts-table-lab.jpg	이미지 판독	15 Alerts, 3 Active now	Y	캡처 배포·버전은 asset-sources에 미기록(커밋 60e75d6만)
+detection/01-trustworthy-alerting.md	192	189	Rules 화면 Failed 1, Succeeded 8, 0%	src/assets/detection/rules-list-failed.jpg	이미지 판독	Succeeded 8, Failed 1, 0%	Y	캡처 시각 20:34 KST(실험 종료 뒤)
+detection/01-trustworthy-alerting.md	213	210	감시 룰 5분/15분/row, missing-index 경보	labs/detection/trustworthy-alerting/results/ech-9.5.5.json watch_rules; run_in_kibana.js watch()	코드 대조	5m/15m/row	Y	경보 생성은 요약 문자열만(원본 없음)
+detection/01-trustworthy-alerting.md	244	241	수동 시험에서 lab-broken-webhook 경보	labs/detection/trustworthy-alerting/results/ech-9.5.5.json watch_rules	기록 문자열	active after manual test	Y	수동 시험 시각·원본 없음, 단일
+detection/01-trustworthy-alerting.md	131	128	GET 보임, 검색 0→refresh 후 1, 9.6.0 Trial 2회	07f4f57:labs/editorial-103/visibility-and-rollover/run1.json,run2.json	check.py 2회 실행	0/1, bounded end only	Y	두 실행 출력 바이트 동일
+detection/01-trustworthy-alerting.md	133,137	130,134	종료 시각 상한이 없으면 미래 이벤트 포함	07f4f57 visibility-and-rollover run1/2 (_query open/bounded)	check.py	open=end,future; bounded=end	Y	-
+detection/01-trustworthy-alerting.md	148-150	145-147	55초 폭 6~10 5건, 111초 60건·합계 61, ID 10 중복	92c332d:labs/editorial-103/windows-and-turns/run1.json,run2.json	trial.py 2회 실행	[6..10]; 60; 61; repeat 10	Y	두 실행 출력 바이트 동일
+detection/01-trustworthy-alerting.md	231	228	사건 X 2/2/3건, Webhook 미확인→확인, 9.6.0 Basic 2회	e67fbe4:labs/editorial-103/identity-and-receipts/run1.txt,run2.txt, run1|2/responses.jsonl	run1.txt·run2.txt diff(첫 줄 이미지 ID 제외), license type basic	2,2,3	Y	compare.py는 Docker 기동이라 실행 생략
+detection/01-trustworthy-alerting.md	269	268	고부하 16/14, 정상 16/16	labs/replay/results/signal-input.json	recompute/rc_replay.py 2회	16,14 / 16,16	Y	두 그룹 입력 개수가 달라 고정 입력 아님
+detection/01-trustworthy-alerting.md	269	268	한 번 58.69/37.38초, 두 번 115.83/119.65초	labs/replay/results/notifications.json .kibana-event-log-*	rc_replay.py	58.69,37.38,115.83,119.65	Y	-
+detection/01-trustworthy-alerting.md	269	268	네 경보 모두 복구	notifications.json recovered-instance	rc_replay.py	4 pairs	Y	-
+detection/01-trustworthy-alerting.md	271	270	차이 57.14/82.27초	signal-input + notifications	rc_replay.py	57.14 / 82.27	Y	-
+detection/01-trustworthy-alerting.md	281-284	280-283	31.561/32.501, 88.897/88.757, 57.336/56.256, 5ms/5ms	labs/controlled/results/inputs.json, events.json	recompute/rc_ctrl.py 2회	일치	Y	phase1·2는 한 세션 내 동일 입력 반복
+detection/01-trustworthy-alerting.md	286	285	추가 지연 차이 1.080초	inputs.json, events.json	rc_ctrl.py	1.08	Y	-
+detection/01-trustworthy-alerting.md	277	276	5,000ms 14건, 100ms 20건, 10초 간격	inputs.json	rc_ctrl.py	14/20	Y	-
+detection/01-trustworthy-alerting.md	299	298	룰 성공 34, Webhook 실패 6 (핵심 판단)	labs/detection/trustworthy-alerting/results/ech-9.5.5.json	기록값	34/6	Y	key-takeaway 수정 없음
+ingest/03-no-gap-ingest.md	17	14	Fleet 시험 환경 Hosted 9.5.5, Agent 9.5.5, 1회	labs/ingest/no-gap/fleet-output-change.js(주석), README.md	-	스크립트 주석·README에만 기재, API 응답 원본 없음	README-only	2026-12-04 커밋 1080d598. 단일 실행
+ingest/03-no-gap-ingest.md	18	15	500 EPS, Filebeat/Logstash 9.5.5, ES 9.6.0, PQ 없음, 2026-12-20	labs/editorial-103/delivery/environment.json, README.ko.md, capture.py	capture.py	이미지 digest 4개, 커밋 0dbf2c30·da1c95fb 2026-12-20 KST	yes	과거 12회는 labs/replay/environment.json(동일 버전, 커밋 2026-12-18)
+ingest/03-no-gap-ingest.md	98-108	93-103	Fleet 누적 1000/2000/2000/3000/3000/4000/4000, distinct 1000	labs/ingest/no-gap/results/fleet-output-change.csv	recompute.py	docs 1000,2000,2000,3000,3000,4000,4000; distinct 1000×7; reread -,yes,no,yes,no,yes,no	yes	단일 순차 실행. 본문이 1회임을 명시
+ingest/03-no-gap-ingest.md	329	324	stream id 형식 filestream-filestream.filestream-<policy ID>(lab 확인)	없음(CSV에 'stream id changed' 메모만)	-	재현 불가	no	미기록 관측 → 삭제·축소(수정 완료)
+ingest/03-no-gap-ingest.md	284	279	Kafka unwrap 두 번째 create 409(9.5.5)	labs/ingest/no-gap/kafka-agent-unwrap.console(주석)	-	응답 원본 없음	README-only	본문이 원본 부재를 명시
+ingest/03-no-gap-ingest.md	396	391	순번 0~3,999, 8초 500 EPS	capture.py L40-45	recompute.py	payload 256B, 20ms마다 10건(i/500), 4000건	yes	-
+ingest/03-no-gap-ingest.md	398	393	두 회차 acked 4,000	labs/replay/results/udp-{1,2}-stop-500.json	recompute.py	acked 4000/4000	yes	-
+ingest/03-no-gap-ingest.md	402	397	1회차 total/failed 4,130/130, 저장 4,000/고유 4,000, 중복 0	udp-1-stop-500.json	recompute.py / check.py	4130/130, 4000/4000, 0	yes	check.py 2회 동일 출력
+ingest/03-no-gap-ingest.md	403	398	2회차 4,260/260, 4,130/4,000, 130	udp-2-stop-500.json	recompute.py / check.py	4260/260, 4130/4000, 130	yes	-
+ingest/03-no-gap-ingest.md	405	400	1,950~2,079 두 번씩	udp-2-stop-500.json(ids zlib)	recompute.py	1950-2079 연속 130개, 3회 이상 0	yes	-
+ingest/03-no-gap-ingest.md	407	402	대조군 4회, 정상 종료 10회 모두 4,000 저장	delivery/pair-*, stop-*, recorded/*, stops/*	recompute.py / check.py	controls 4 all 4000; stops 10 all (4000,4130,130,0)	yes	예비 4회는 요약 JSON만(TSV 없음), 8회는 원장
+ingest/03-no-gap-ingest.md	407	402	종료 요청 2.00~2.16초	stops/stop-*.json stop_after_seconds; capture.py(예비·recorded는 2초 고정)	recompute.py	2.0,2.08,2.16,2.16,2.08,2.0 + 예비·recorded 2.0(코드)	yes	예비 2회의 2초는 0dbf2c30 capture.py L153 코드로 확인
+ingest/03-no-gap-ingest.md	407	402	total 4,130 / failed 130(10회)	same	recompute.py	all True	yes	-
+ingest/03-no-gap-ingest.md	407	402	8회 원장, 2회 요약만	delivery/trials.tar.xz, ledgers.json	ledgers.py --archive	Verified 16 trials: 64000 sent 64260 stored(2회 동일)	yes	16 = recorded 4 + stops 6 + ack 6
+ingest/03-no-gap-ingest.md	409	404	stop-1 9.069초 acked 4,000 active 0 _count 3,900 → 10.086초 4,000	delivery/stop-1.json	recompute.py / rr recount.py	9.069s 3900 → 10.086s 4000	yes	-
+ingest/03-no-gap-ingest.md	409	404	pair-1 3,510 → 4,000(같은 출력 조건)	delivery/pair-1.json	recompute.py	8.179s 3510 total 4000 → 9.185s 4000	yes	pair-2·stop-2는 3900→4000(본문 미사용)
+ingest/03-no-gap-ingest.md	411	406	측정 순서와 최종 refresh(코드 줄)	capture.py@3050eb7 L48-52, L97-123	git show	stats(): Filebeat 후 ES 조회; 안정 후 _refresh	yes	3050eb7과 HEAD의 delivery 폴더 동일
+ingest/03-no-gap-ingest.md	413	408	첫 130건 응답 5초 지연, Filebeat timeout 3초, 반대 순서 2회	capture.py L61-80, L198-212	-	sleep(5), timeout 3, order normal-1,delay-1,stable-1,stable-2,delay-2,normal-2	yes	timeout 3초는 시험 설정값(기본 30s 아님)
+ingest/03-no-gap-ingest.md	417	412	정상 응답 A/B 4,000/0, 4,000/4,000, 0	ack/normal-{1,2}.json	recompute.py	A 4000/4000 B 0/0, count 4000, repeated 0(2회)	yes	-
+ingest/03-no-gap-ingest.md	418	413	지연 자동 ID 130/4,000, 4,130/4,000, 130	ack/delay-{1,2}.json	recompute.py	A 130 B 4000, count 4130, 0-129, same_ts, diff_rx, diff_id(2회)	yes	-
+ingest/03-no-gap-ingest.md	419	414	지연 고정 ID 130/4,000, 4,000/4,000, 0	ack/stable-{1,2}.json	recompute.py	A 130 B 4000, count 4000(2회)	yes	document_id=%{message}, index action(일반 인덱스)
+ingest/03-no-gap-ingest.md	425	420	256바이트 메시지 전체를 고정 키	capture.py payload(), logstash() fixed	-	"8+248=256, document_id=>""%{message}"""	yes	-
+ingest/03-no-gap-ingest.md	427	422	8,000 EPS 48,298/53,475, 38,520/50,063, 40,120/51,663, 1,600	labs/replay/results/udp-{1,2}-{pair,stop}-8000.json	recompute.py / check.py	48298/53475, 38520/50063, 40120/51663, 1600·1600	yes	-
+ingest/03-no-gap-ingest.md	429	424	자동 ID 두 건, 고정 ID 갱신, 새 노드 반복	receipt-and-analysis/run{1,2}.json	recompute.py	generated 2 hits, stable 201→200 1 hit(2회)	yes	-
+ingest/03-no-gap-ingest.md	433	428	a,b 순 쓰고 b 재시도: 42→b만, a-42/b-42 각 1건	retries-and-revisions/run{1,2}.json	recompute.py / check.py	single [42:b], scoped [a-42,b-42](2회)	yes	Trial 설정은 ids-and-source/trial.py 코드
+ingest/03-no-gap-ingest.md	437	432	create 201/409, 롤오버 후 201, 인덱스별 1건	visibility-and-rollover/run{1,2}.json	recompute.py / check.py	[201,409,201], copies 1/1/2, trial(2회)	yes	-
+ingest/03-no-gap-ingest.md	439	434	Basic 2회, 비교 사본 b 1건 누락·a 1건 초과	identity-and-receipts/run{1,2}.txt, responses.jsonl	recompute.py / recount.py	events1 {'a':2} missing b extra a:1; run1=run2; license basic	yes	-
+ingest/03-no-gap-ingest.md	450	445	(요점) 4,000개 모두 저장, 130개 두 번, 10회 중복 0	위 동일	recompute.py	일치	yes	요점은 수정하지 않음

@@ -1,0 +1,118 @@
+slug	ko_line	en_line	figure	raw_file	code	recomputed_value	match	note
+detection/03-silencing.md	32	29	ack 1, unack 1, suppress(reason ack)	labs/detection/silencing/results/ech-9.6.0.json (silence_actions, alert_actions_counts_since_0829) @6ff1cb0 blob 895da8c	labs/detection/silencing/08-results.console 1번 쿼리	ack 1 · unack 1 · suppress ack 4	yes	ECH 단일 실행 요약값. 개별 원문 없음. 재계산 불가(요약 문자열 대조)
+detection/03-silencing.md	33	30	deactivate 1, suppress(reason deactivate)	ech-9.6.0.json silence_actions, alert_actions_counts_since_0829	04-alert-actions.console	deactivate 1 · suppress deactivate 2	yes	본문은 건수 미기재. 단일 실행
+detection/03-silencing.md	34	31	snooze 1(expiry), Indefinitely expiry null, 자동 만료 시 unsnooze 없음, Unsnooze 1건	ech-9.6.0.json silence_actions, experiment_3_indefinite_and_unsnooze	11-snooze-results.console 4번	snooze 1 expiry 08:50:11.334 · 11:57:15 expiry null · 12:01:03 unsnooze	yes	단일 실행
+detection/03-silencing.md	35	32	정책 중지 사유 suppress 미관측	ech-9.6.0.json alert_actions_counts_since_0829.policy_snooze	08-results.console 2번	suppress 기록 없음	yes	단일 실행. 9.6.0 소스의 action_subtype 목록에도 policy snooze 값 없음
+detection/03-silencing.md	42	39	p95 > 2000 경보, 2000은 high	labs/detection/silencing/02-setup.console	02-setup.console notes-96-ua2-main	"breach ""WHERE p95_latency_ms > 2000"", severity "">= 2000 high"""	yes	코드 대조
+detection/03-silencing.md	42	39	08:31–08:56 네 서비스 활성, beta 재개방, delta 08:40 no_data	ech-9.6.0.json rule_events_main	08-results.console	alpha/gamma/eps 08:31:33–08:56:33 · beta 08:38:33 inactive, 08:39:31 새 episode · delta 08:40:32 no_data	yes	단일 실행
+detection/03-silencing.md	42	39	int3 08:46:50 추가	ech-9.6.0.json _env.late_items	-	08:46:50	yes	-
+detection/03-silencing.md	51-56	48-53	조작 시각 6건	ech-9.6.0.json silence_actions	gen.py plan(T0 08:29)	08:38:20 · 08:38:30 · 08:41–08:45 · 08:42:02 · 08:44:22 · 08:47:16	yes	-
+detection/03-silencing.md	66-69	61-64	정책별 수신 분 목록 4×2	ech-9.6.0.json notifications_by_policy_minute	08-results.console	문자열 일치(4서비스×2정책)	yes	분 단위만 존재. 같은 분 중복 구분 불가(본문 명시)
+detection/03-silencing.md	71	66	47–50분 rep1 수신 없음	ech-9.6.0.json notifications_by_policy_minute.rep1	-	alpha 46→51, beta 46→51, gamma 46→51, eps 43→51	yes	-
+detection/03-silencing.md	75	70	ack 억제 4건, 38–41 무수신, 42분 수신, pst3 35→42, 39 억제	ech-9.6.0.json alert_actions_counts_since_0829, notifications_by_policy_minute	-	"ack 4 · rep1 37→42 · pst3 35→42 · ""39 ack로 멈춤"""	yes	단일 실행
+detection/03-silencing.md	81	76	08:38:30 resolve, 08:38:33 inactive, 회복 통지 없음, 08:39 새 경보	ech-9.6.0.json silence_actions, rule_events_main, notifications_by_policy_minute	04-alert-actions.console	08:38:33.974 inactive · rep1/pst3에 38i 없음 · 39 수신	yes	-
+detection/03-silencing.md	91	86	08:44:22+6분=08:50:22, expiry 08:50:11.334, snooze suppress 7, pst3 43→50, rep1 51	ech-9.6.0.json silence_actions, alert_actions_counts_since_0829	-	08:50:22(산술) · 08:50:11.334 · 7 · 43→50 · 51	yes	차이 원인 미상(본문 명시)
+detection/03-silencing.md	95-103	90-98	exp3: snz 11:34:23 1h, ctl fire 16, snz fire1/snooze1/suppress15, ctl active14/inactive2, snz active1	ech-9.6.0.json experiment_3_snooze_new_episode	11-snooze-results.console 1–3번, gen3.py	11:34:23.603 · 16 · 1/1/15 · 14/2(11:40:29, 11:50:28) · 1(11:33:28)	yes	단일 실행. ctl 14 = 11:33–39 7건 + 11:43–49 7건으로 분해 일치
+detection/03-silencing.md	97	92	두 서비스 11:40 닫힘, 11:43 새 episode	ech-9.6.0.json experiment_3_snooze_new_episode.rule_events	11-snooze-results.console 1번	11:40 inactive · 11:43 새 episode.id	yes	-
+detection/03-silencing.md	115	110	snoozed_until 08:51	ech-9.6.0.json silence_actions; gen.py at(22)	gen.py	T0 08:29+22분=08:51	yes	요청 원문은 gen.py 생성물(03-timed.console 미보관)
+detection/03-silencing.md	118	113	alpha pst3 50, rep1 51	ech-9.6.0.json notifications_by_policy_minute	-	pst3 50 · rep1 51	yes	-
+detection/03-silencing.md	126-136	121-131	maintenance window 요청 본문	labs/detection/silencing/gen.py (mw dict)	gen.py	start T0+12분=08:41, duration 4m, KQL 일치	yes	생성 코드 기준. 실제 전송 원문은 미보관
+detection/03-silencing.md	141	136	gamma 41–44 무수신, mw 억제 4, 45 수신, pst3 39/45/49/53	ech-9.6.0.json	-	rep1 40→45 · suppress maintenance_window 4 · pst3 39 45 49 53	yes	-
+detection/03-silencing.md	143	138	beta rep1 매분(41–44)	ech-9.6.0.json notifications_by_policy_minute.rep1.beta	-	39–46	yes	-
+detection/03-silencing.md	147-152	142-147	zeta 09:26–29 닫힘 09:30, theta 09:27–35 닫힘 09:36, window 09:25–09:33, 세 정책	ech-9.6.0.json experiment_2_mw_open_close, _env.experiment_2	gen2.py, 12-recovery-scope.console	일치	yes	단일 실행
+detection/03-silencing.md	156	151	zeta active 4건 억제, payload에 서비스명 없음	ech-9.6.0.json experiment_2_mw_open_close.zeta	-	"suppress 4 · ""payload에 서비스 이름 없음"""	yes	-
+detection/03-silencing.md	160-172	155-167	exp4: T0 14:27, window 14:29–14:43, 14:31 열림, 14:36 닫힘, mw2 suppress 6, mw1 5, 14:36:25 수신, 14:47까지 mw2 미수신	ech-9.6.0.json experiment_4_recovery_group_hash_scope	gen4.py, 13-recovery-results.console	일치	yes	단일 실행. 서비스와 필터를 함께 바꿈(본문 명시)
+detection/03-silencing.md	186-187	181-182	Classic event log window id 분포	ech-9.6.0.json experiment_2_mw_open_close.*.classic_event_log	08-results.console event log 쿼리	zeta 3+1, theta 5, 이후 3+1 없음	yes	connector 없음 → 전달 미확인(본문 명시)
+detection/03-silencing.md	193	188	alert 문서 maintenance_window_ids(zeta 있음, theta·gamma 없음)	ech-9.6.0.json classic_alert_doc, classic.alert_doc_mw_ids_exp1	08-results.console	일치	yes	-
+detection/03-silencing.md	195	190	Classic snooze 예약 HTTP 200, 공개 GET에 snooze 필드 없음	ech-9.6.0.json silence_actions(08:39:10), classic.snooze_visibility	07-find-silences.console 4번	200 · 공개 GET 없음	yes	internal API에는 있음(본문 미언급, 무방)
+detection/03-silencing.md	216	211	첫 쿼리 WHERE 없이 2행(alpha 1/1, eps 08:50:11.334), WHERE 있으면 0행, actor.type user	ech-9.6.0.json find_silences_query, silence_actions	11-snooze-results.console 5번	일치	yes	-
+detection/03-silencing.md	222-224	217-219	Indefinitely/Unsnooze 3건과 두 쿼리 결과	ech-9.6.0.json experiment_3_indefinite_and_unsnooze	11-snooze-results.console 4–6번	일치	yes	-
+detection/03-silencing.md	246	241	해제 뒤 첫 쿼리 1행, 두 번째 0행	ech-9.6.0.json experiment_3_indefinite_and_unsnooze	-	12:05 1행 / 0행	yes	-
+detection/03-silencing.md	254	249	rep1 snoozed_until 만료 뒤 잔존, 다른 정책 null	ech-9.6.0.json action_policy_snooze_after_expiry	07-find-silences.console 2번	일치	yes	응답 원문 없음(본문 명시)
+detection/03-silencing.md	256	251	일회성 window 종료 뒤 status archived	ech-9.6.0.json experiment_2_mw_open_close.mw_find; labs/ops-checks/results/window-status.json	-	archived(ECH) · unscoped-0 13:59:42 archived(로컬)	yes	9.6.0 소스(get_maintenance_window_date_and_status.ts)도 만료 뒤 Archived
+detection/03-silencing.md	260-262	255-257	합성 이력 3개 후보, 13:00 최댓값, 끝 제외 시 1개, 두 회차	labs/editorial-103/receipt-and-silence/run1.json, run2.json @c35de1f	check.py(오프라인 검증)	run1·run2: candidates 3, early False, boundary False, active True	yes	check.py 2회 실행 출력 byte 동일(log/detection03/rs-check-run1·2.txt). 두 회차는 매번 새 9.6.0 노드(README)
+detection/03-silencing.md	272-279	267-274	09:44 인계 합성 4경우 + 해제 경우	labs/editorial-103/collector-and-alert/run1.json, run2.json @7bba83b	run.py → compare.py	same/new/no-id/second-ack 모두 group_candidate True(후보 1) · cleared no-ack	yes	제품 미실행 결정적 Python. run1·run2 blob 동일(2cb272d), 재실행 2회 byte 동일하고 저장본과 동일. 독립 재현이 아닌 재계산
+detection/03-silencing.md	293-294	288-289	scope 생략 4/4/0/4, V2 2/2/2/2	labs/ops-checks/results/alerts.json, windows.json, explicit.json	report.py summarize_windows; log/detection03/recompute.py	unscoped-0·1: fire4 notified4 suppress0 receipts4 · ua-all-0·1: 2/2/2/2	yes	"report.py 2회·독립 recompute.py 2회 각각 byte 동일. ""두 번""은 같은 로컬 실행 안의 교차 구간(13:57:38, 13:59:48, 14:01:38, 14:03:48)"
+detection/03-silencing.md	296	291	0/4, 2/4, 구간 간 차이 0%p	같은 파일	같은 코드	0.0% ×2 · 50.0% ×2	yes	-
+detection/03-silencing.md	298	293	직전 평가 −5.12/−5.05, fire +5.28/+5.39, 첫 평가 +54.90/+54.94, suppress +63.97/+63.94(두 그룹 함께), executed_at +6	alerts.json	recompute.py	prev −5.12/−5.05 · fire 5.28/5.39 · first 54.90/54.94 · suppress 63.97(c459,6d84)/63.94(c459,6d84) · receipt 6.0	yes	"두 그룹 동시 억제 확인 → 원문 ""각각"" 오독 소지 수정"
+detection/03-silencing.md	298	293	첫 생략 구간 상태 조회는 종료 후 시작	window-status.json, windows.json	recompute.py	unscoped-0 종료 13:59:38, 첫 조회 13:59:42	yes	-
+detection/03-silencing.md	289	284	2026-12-18, Kibana 9.6.0, west/east 5000 ms, 정책 하나	labs/ops-checks/environment.json, results/cluster.json, alerts.py	alerts.py	kibana:9.6.0 · send() west/east 5000 · rep1만 생성	yes	-
+detection/03-silencing.md	315	310	합성 집계 A·B 2줄, A·A 2줄, 늦은 B 3줄, ES 9.6.0 두 번	labs/editorial-103/handoff/run1.json, run2.json @aac508b	trial.py(인자 없음=오프라인 검증)	baseline 2 · retry 2 · late 3 · version 9.6.0, run1=run2	yes	trial.py 2회 byte 동일(log/detection03/handoff-check-run1·2.txt)
+search/03-esql.md	198	195	A match_only_text like median r1/r2	labs/search/esql/results/exp_a.json	run.py exp_a; common.timed_esql runs=10 warmup=2	6,323 / 6,113	Y	summary only; per-request took absent
+search/03-esql.md	198	195	A match_only_text match median r1/r2	labs/search/esql/results/exp_a.json	run.py exp_a; common.timed_esql runs=10 warmup=2	23 / 27	Y	summary only; per-request took absent
+search/03-esql.md	198	195	A match_only_text match_phrase median r1/r2	labs/search/esql/results/exp_a.json	run.py exp_a; common.timed_esql runs=10 warmup=2	3,550 / 3,463.5	Y	summary only; per-request took absent
+search/03-esql.md	199	196	A text like median r1/r2	labs/search/esql/results/exp_a.json	run.py exp_a; common.timed_esql runs=10 warmup=2	626 / 568	Y	summary only; per-request took absent
+search/03-esql.md	199	196	A text match median r1/r2	labs/search/esql/results/exp_a.json	run.py exp_a; common.timed_esql runs=10 warmup=2	15 / 12.5	Y	summary only; per-request took absent
+search/03-esql.md	199	196	A text match_phrase median r1/r2	labs/search/esql/results/exp_a.json	run.py exp_a; common.timed_esql runs=10 warmup=2	11.5 / 9	Y	summary only; per-request took absent
+search/03-esql.md	194	191	A match_only_text last-response count (all 6)	exp_a.json	r = last response	100,110	Y	-
+search/03-esql.md	194	191	A text last-response count (all 6)	exp_a.json	r = last response	29,948	Y	-
+search/03-esql.md	230	227	B keyword_eq median r1/r2	exp_b.json	run.py exp_b; runs=10 warmup=2; profile separate	7.5 / 12	Y	ops r1=LuceneCountOperator r2=LuceneCountOperator
+search/03-esql.md	231	228	B keyword_in median r1/r2	exp_b.json	run.py exp_b; runs=10 warmup=2; profile separate	9.5 / 11.5	Y	ops r1=LuceneCountOperator r2=LuceneCountOperator
+search/03-esql.md	232	229	B range_long median r1/r2	exp_b.json	run.py exp_b; runs=10 warmup=2; profile separate	9.5 / 10	Y	ops r1=LuceneCountOperator r2=LuceneCountOperator
+search/03-esql.md	233	230	B ip_cidr median r1/r2	exp_b.json	run.py exp_b; runs=10 warmup=2; profile separate	12 / 7.5	Y	ops r1=LuceneCountOperator r2=LuceneCountOperator
+search/03-esql.md	234	231	B like_prefix median r1/r2	exp_b.json	run.py exp_b; runs=10 warmup=2; profile separate	11.5 / 9	Y	ops r1=LuceneCountOperator r2=LuceneCountOperator
+search/03-esql.md	235	232	B function_on_field median r1/r2	exp_b.json	run.py exp_b; runs=10 warmup=2; profile separate	9.5 / 9.5	Y	ops r1=LuceneCountOperator r2=LuceneCountOperator
+search/03-esql.md	236	233	B eval_then_where median r1/r2	exp_b.json	run.py exp_b; runs=10 warmup=2; profile separate	156 / 69	Y	ops r1=FilterOperator+LuceneSourceOperator+ValuesSourceReaderOperator r2=FilterOperator+LuceneSourceOperator+ValuesSourceReaderOperator
+search/03-esql.md	226	223	B count keyword_eq & eval_then_where	exp_b.json	-	125,063	Y	-
+search/03-esql.md	267	264	C no_keep bytes r1/r2	exp_c.json	len(json.dumps(r, ensure_ascii=False).encode())	427,724 / 427,724	Y	-
+search/03-esql.md	267	264	C no_keep median r1/r2	exp_c.json	runs=15 warmup=2	91 / 65	Y	-
+search/03-esql.md	267	264	C no_keep columns|rows	exp_c.json	-	22 | 1,000	Y	r2 same
+search/03-esql.md	268	265	C keep4 bytes r1/r2	exp_c.json	len(json.dumps(r, ensure_ascii=False).encode())	124,253 / 124,253	Y	-
+search/03-esql.md	268	265	C keep4 median r1/r2	exp_c.json	runs=15 warmup=2	62 / 51	Y	-
+search/03-esql.md	268	265	C keep4 columns|rows	exp_c.json	-	4 | 1,000	Y	r2 same
+search/03-esql.md	269	266	C keep4_limit100 bytes r1/r2	exp_c.json	len(json.dumps(r, ensure_ascii=False).encode())	12,663 / 12,664	Y	-
+search/03-esql.md	269	266	C keep4_limit100 median r1/r2	exp_c.json	runs=15 warmup=2	25 / 21	Y	-
+search/03-esql.md	269	266	C keep4_limit100 columns|rows	exp_c.json	-	4 | 100	Y	r2 same
+search/03-esql.md	288	285	D CASE median r1/r2	exp_d.json	runs=10 warmup=2	193 / 121	Y	-
+search/03-esql.md	288	285	D agg WHERE median r1/r2	exp_d.json	runs=10 warmup=2	111.5 / 84	Y	-
+search/03-esql.md	288	285	D sample (auth) total	exp_d.json	sorted(values)[0]	125,099	Y	sample=(125099, 7589, 15078, 'auth')
+search/03-esql.md	288	285	D sample errors	exp_d.json	-	7,589	Y	-
+search/03-esql.md	288	285	D sample warns	exp_d.json	-	15,078	Y	-
+search/03-esql.md	300	297	E DSL median r1/r2	exp_e.json	timed_search runs=15 warmup=3	3 / 4	Y	-
+search/03-esql.md	300	297	E ESQL median r1/r2	exp_e.json	timed_esql runs=15 warmup=3	20 / 18	Y	-
+search/03-esql.md	300	297	E top1	exp_e.json	-	host-00171	Y	count=345
+search/03-esql.md	296	293	G DISSECT median r1/r2	exp_g.json	runs=8 warmup=1	1,764 / 1,714.5	Y	-
+search/03-esql.md	296	293	G GROK median r1/r2	exp_g.json	runs=8 warmup=1	1,891.5 / 2,141	Y	-
+search/03-esql.md	296	293	G st non-null count	exp_g.json	-	12,536	Y	-
+search/03-esql.md	100	97	F score_with_metadata	exp_f.json	single record	3.0	Y	single run
+search/03-esql.md	105	102	F match_after_eval_ok	exp_f.json	single record	100,110	Y	single run
+search/03-esql.md	105	102	F match_after_stats error	exp_f.json	single record	STATS	Y	single run; error text
+search/03-esql.md	252	249	F text_eq_partial	exp_f.json	single record	0	Y	single run
+search/03-esql.md	253	250	F text_match	exp_f.json	single record	29,948	Y	single run
+search/03-esql.md	254	251	F text_eq_case	exp_f.json	single record	0	Y	single run
+search/03-esql.md	255	252	F text_eq_exact	exp_f.json	single record	1,499	Y	single run
+search/03-esql.md	165	162	H indexed_field	exp_h.json	single record	1	Y	single run; ECH 9.5.5 2026-11-29
+search/03-esql.md	165	162	H after_eval_col	exp_h.json	single record	0	Y	whole_value/to_text keys absent: []
+search/03-esql.md	105	102	H after_stats/after_limit errors	exp_h.json	single record	LIMIT	Y	single run
+search/03-esql.md	113	110	runtime row1 took (execution order)	labs/repeat-96/ech-runtime.json	recheck_search.py order	27, 9, 9, 8	Y	-
+search/03-esql.md	113	110	runtime row1 median	ech-runtime.json	statistics.median	9	Y	range 8-27; documents_found=[1]; count=[25000]
+search/03-esql.md	114	111	runtime row2 took (execution order)	labs/repeat-96/ech-runtime.json	recheck_search.py order	879, 390, 382, 603	Y	-
+search/03-esql.md	114	111	runtime row2 median	ech-runtime.json	statistics.median	496.5	Y	range 382-879; documents_found=[200000]; count=[0]
+search/03-esql.md	115	112	runtime row3 took (execution order)	labs/repeat-96/ech-runtime.json	recheck_search.py order	737, 402, 392, 391	Y	-
+search/03-esql.md	115	112	runtime row3 median	ech-runtime.json	statistics.median	397	Y	range 391-737; documents_found=[200000]; count=[25000]
+search/03-esql.md	116	113	runtime row4 took (execution order)	labs/repeat-96/ech-runtime.json	recheck_search.py order	967, 872, 592, 598	Y	-
+search/03-esql.md	116	113	runtime row4 median	ech-runtime.json	statistics.median	735	Y	range 592-967; documents_found=[200000]; count=[25000]
+search/03-esql.md	117	114	runtime row5 took (execution order)	labs/repeat-96/ech-runtime.json	recheck_search.py order	710, 536, 527, 522	Y	-
+search/03-esql.md	117	114	runtime row5 median	ech-runtime.json	statistics.median	531.5	Y	range 522-710; documents_found=[200000]; count=[25000]
+search/03-esql.md	118	115	runtime row6 took (execution order)	labs/repeat-96/ech-runtime.json	recheck_search.py order	3079, 2048, 1596, 1368	Y	-
+search/03-esql.md	118	115	runtime row6 median	ech-runtime.json	statistics.median	1822	Y	range 1368-3079; documents_found=[200000]; count=[50000]
+search/03-esql.md	119	116	runtime row7 took (execution order)	labs/repeat-96/ech-runtime.json	recheck_search.py order	371, 167, 136, 139	Y	-
+search/03-esql.md	119	116	runtime row7 median	ech-runtime.json	statistics.median	153	Y	range 136-371; documents_found=[25000]; count=[25000]
+search/03-esql.md	121	118	runtime documents_found row4->row7	ech-runtime.json	-	200,000	Y	[200000]->[25000]
+search/03-esql.md	157	154	runtime row1 documents_found	ech-runtime.json	-	1	Y	[1]
+search/03-esql.md	123	120	runtime row4 range	ech-runtime.json	min-max	592	Y	592-967
+search/03-esql.md	123	120	runtime row6 range	ech-runtime.json	min-max	1,368	Y	1368-3079
+search/03-esql.md	72	69	boundaries run1 COUNT(*),COUNT(tag)	labs/editorial-103/boundaries/run1.ndjson	cases.py	3	Y	values=[[3, 4]] exists=2
+search/03-esql.md	290	287	reconciliation run1 [rows,known,case,where]	labs/editorial-103/reconciliation/run1.ndjson	cases.py	null	Y	[[[4, 3, 2, 2]], [[1, 1, 0, 0]], [[1, 0, 0, 0]], [[0, 0, None, 0]]]
+search/03-esql.md	273	270	esql-limits run1 rows	labs/editorial-103/esql-limits/run1.json	trial.py	10,000	Y	[1000, 10000, 10003, 1000]
+search/03-esql.md	275	272	esql-limits run1 LIMIT5|STATS vs STATS|LIMIT5	esql-limits/run1.json	-	10,003	Y	[[[5]], [[10003]]]
+search/03-esql.md	135	132	membership run1 MATCH then service	membership-and-score/run1.json	-	B	Y	[[['B'], ['C']], [['A'], ['C']]]
+search/03-esql.md	155	152	index-and-filter run1	index-and-filter/run1.json	-	42	Y	[[['logs-a', '42']], [['logs-b', '42']], [['logs-a', '42']]]
+search/03-esql.md	320	317	partial-results run1 [total,errors] (fail: lower, bounded; restored: lower, bounded)	partial-results/run1.json	-	3/4	Y	[[[3, 3]], [[1, 1]], [[4, 3]], [[2, 1]]]
+search/03-esql.md	72	69	boundaries run2 COUNT(*),COUNT(tag)	labs/editorial-103/boundaries/run2.ndjson	cases.py	3	Y	values=[[3, 4]] exists=2
+search/03-esql.md	290	287	reconciliation run2 [rows,known,case,where]	labs/editorial-103/reconciliation/run2.ndjson	cases.py	null	Y	[[[4, 3, 2, 2]], [[1, 1, 0, 0]], [[1, 0, 0, 0]], [[0, 0, None, 0]]]
+search/03-esql.md	273	270	esql-limits run2 rows	labs/editorial-103/esql-limits/run2.json	trial.py	10,000	Y	[1000, 10000, 10003, 1000]
+search/03-esql.md	275	272	esql-limits run2 LIMIT5|STATS vs STATS|LIMIT5	esql-limits/run2.json	-	10,003	Y	[[[5]], [[10003]]]
+search/03-esql.md	135	132	membership run2 MATCH then service	membership-and-score/run2.json	-	B	Y	[[['B'], ['C']], [['A'], ['C']]]
+search/03-esql.md	155	152	index-and-filter run2	index-and-filter/run2.json	-	42	Y	[[['logs-a', '42']], [['logs-b', '42']], [['logs-a', '42']]]
+search/03-esql.md	320	317	partial-results run2 [total,errors] (fail: lower, bounded; restored: lower, bounded)	partial-results/run2.json	-	3/4	Y	[[[3, 3]], [[1, 1]], [[4, 3]], [[2, 1]]]

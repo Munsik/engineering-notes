@@ -1,0 +1,1010 @@
+{
+  "input": {
+    "a": [
+      90,
+      10
+    ],
+    "b": [
+      10,
+      90
+    ],
+    "requests": [
+      59999,
+      60000,
+      60001
+    ]
+  },
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "6b3315162816",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "00PAipX0SfGNuwYegrrItg",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "raw",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0,
+          "index.mode": "time_series",
+          "index.routing_path": [
+            "host"
+          ],
+          "index.time_series.start_time": "2026-01-01T00:00:00Z",
+          "index.time_series.end_time": "2026-01-02T00:00:00Z"
+        },
+        "mappings": {
+          "properties": {
+            "@timestamp": {
+              "type": "date"
+            },
+            "host": {
+              "type": "keyword",
+              "time_series_dimension": true
+            },
+            "level": {
+              "type": "long",
+              "time_series_metric": "gauge"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "raw"
+      }
+    ],
+    [
+      "POST",
+      "raw/_doc",
+      {
+        "@timestamp": 1767225600000,
+        "host": "a",
+        "level": 90
+      },
+      null,
+      201,
+      {
+        "_index": "raw",
+        "_id": "JHtjgpkZHpZ3ePzU0vcX7HIRjQNL9j0eOuuQxOIFpr-2kNkw43___mSJJVf_eNc4nA",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "raw/_doc",
+      {
+        "@timestamp": 1767225660000,
+        "host": "a",
+        "level": 10
+      },
+      null,
+      201,
+      {
+        "_index": "raw",
+        "_id": "JHtjgpkZHpZ3ePzU0vcX7HIRjQNL9j0eOuuQxOIFpr-2kNkw43___mSJJG2feNc4nA",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "raw/_doc",
+      {
+        "@timestamp": 1767225600000,
+        "host": "b",
+        "level": 10
+      },
+      null,
+      201,
+      {
+        "_index": "raw",
+        "_id": "JHtjgpkZHpZ3ePzU0vcX7HL07PgQknfnikKSLSnf_vJO1FtRPn___mSJJVf_0SwvLQ",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "raw/_doc",
+      {
+        "@timestamp": 1767225660000,
+        "host": "b",
+        "level": 90
+      },
+      null,
+      201,
+      {
+        "_index": "raw",
+        "_id": "JHtjgpkZHpZ3ePzU0vcX7HL07PgQknfnikKSLSnf_vJO1FtRPn___mSJJG2f0SwvLQ",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "raw/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "PUT",
+      "raw/_block/write",
+      null,
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "indices": [
+          {
+            "name": "raw",
+            "blocked": true
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "raw/_downsample/summary",
+      {
+        "fixed_interval": "5m"
+      },
+      null,
+      200,
+      {
+        "acknowledged": true
+      }
+    ],
+    [
+      "POST",
+      "summary/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "raw/_search?request_cache=false",
+      {
+        "size": 0,
+        "aggs": {
+          "hosts": {
+            "terms": {
+              "field": "host"
+            },
+            "aggs": {
+              "min": {
+                "min": {
+                  "field": "level"
+                }
+              },
+              "max": {
+                "max": {
+                  "field": "level"
+                }
+              },
+              "sum": {
+                "sum": {
+                  "field": "level"
+                }
+              },
+              "value_count": {
+                "value_count": {
+                  "field": "level"
+                }
+              },
+              "avg": {
+                "avg": {
+                  "field": "level"
+                }
+              },
+              "minutes": {
+                "date_histogram": {
+                  "field": "@timestamp",
+                  "fixed_interval": "1m",
+                  "min_doc_count": 1
+                },
+                "aggs": {
+                  "peak": {
+                    "max": {
+                      "field": "level"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "raw",
+      200,
+      {
+        "took": 64,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 4,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": []
+        },
+        "aggregations": {
+          "hosts": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "a",
+                "doc_count": 2,
+                "min": {
+                  "value": 10.0
+                },
+                "max": {
+                  "value": 90.0
+                },
+                "sum": {
+                  "value": 100.0
+                },
+                "value_count": {
+                  "value": 2
+                },
+                "avg": {
+                  "value": 50.0
+                },
+                "minutes": {
+                  "buckets": [
+                    {
+                      "key_as_string": "2026-01-01T00:00:00.000Z",
+                      "key": 1767225600000,
+                      "doc_count": 1,
+                      "peak": {
+                        "value": 90.0
+                      }
+                    },
+                    {
+                      "key_as_string": "2026-01-01T00:01:00.000Z",
+                      "key": 1767225660000,
+                      "doc_count": 1,
+                      "peak": {
+                        "value": 10.0
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "key": "b",
+                "doc_count": 2,
+                "min": {
+                  "value": 10.0
+                },
+                "max": {
+                  "value": 90.0
+                },
+                "sum": {
+                  "value": 100.0
+                },
+                "value_count": {
+                  "value": 2
+                },
+                "avg": {
+                  "value": 50.0
+                },
+                "minutes": {
+                  "buckets": [
+                    {
+                      "key_as_string": "2026-01-01T00:00:00.000Z",
+                      "key": 1767225600000,
+                      "doc_count": 1,
+                      "peak": {
+                        "value": 10.0
+                      }
+                    },
+                    {
+                      "key_as_string": "2026-01-01T00:01:00.000Z",
+                      "key": 1767225660000,
+                      "doc_count": 1,
+                      "peak": {
+                        "value": 90.0
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      "POST",
+      "summary/_search?request_cache=false",
+      {
+        "size": 0,
+        "aggs": {
+          "hosts": {
+            "terms": {
+              "field": "host"
+            },
+            "aggs": {
+              "min": {
+                "min": {
+                  "field": "level"
+                }
+              },
+              "max": {
+                "max": {
+                  "field": "level"
+                }
+              },
+              "sum": {
+                "sum": {
+                  "field": "level"
+                }
+              },
+              "value_count": {
+                "value_count": {
+                  "field": "level"
+                }
+              },
+              "avg": {
+                "avg": {
+                  "field": "level"
+                }
+              },
+              "minutes": {
+                "date_histogram": {
+                  "field": "@timestamp",
+                  "fixed_interval": "1m",
+                  "min_doc_count": 1
+                },
+                "aggs": {
+                  "peak": {
+                    "max": {
+                      "field": "level"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "summary",
+      200,
+      {
+        "took": 10,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": []
+        },
+        "aggregations": {
+          "hosts": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "a",
+                "doc_count": 2,
+                "min": {
+                  "value": 10.0
+                },
+                "max": {
+                  "value": 90.0
+                },
+                "sum": {
+                  "value": 100.0
+                },
+                "value_count": {
+                  "value": 2
+                },
+                "avg": {
+                  "value": 50.0
+                },
+                "minutes": {
+                  "buckets": [
+                    {
+                      "key_as_string": "2026-01-01T00:00:00.000Z",
+                      "key": 1767225600000,
+                      "doc_count": 2,
+                      "peak": {
+                        "value": 90.0
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "key": "b",
+                "doc_count": 2,
+                "min": {
+                  "value": 10.0
+                },
+                "max": {
+                  "value": 90.0
+                },
+                "sum": {
+                  "value": 100.0
+                },
+                "value_count": {
+                  "value": 2
+                },
+                "avg": {
+                  "value": 50.0
+                },
+                "minutes": {
+                  "buckets": [
+                    {
+                      "key_as_string": "2026-01-01T00:00:00.000Z",
+                      "key": 1767225600000,
+                      "doc_count": 2,
+                      "peak": {
+                        "value": 90.0
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      "POST",
+      "raw/_search?request_cache=false",
+      {
+        "size": 0,
+        "aggs": {
+          "hosts": {
+            "terms": {
+              "field": "host"
+            },
+            "aggs": {
+              "min": {
+                "min": {
+                  "field": "level"
+                }
+              },
+              "max": {
+                "max": {
+                  "field": "level"
+                }
+              },
+              "sum": {
+                "sum": {
+                  "field": "level"
+                }
+              },
+              "value_count": {
+                "value_count": {
+                  "field": "level"
+                }
+              },
+              "avg": {
+                "avg": {
+                  "field": "level"
+                }
+              },
+              "minutes": {
+                "date_histogram": {
+                  "field": "@timestamp",
+                  "fixed_interval": "1m",
+                  "min_doc_count": 1
+                },
+                "aggs": {
+                  "peak": {
+                    "max": {
+                      "field": "level"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "raw",
+      200,
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 4,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": []
+        },
+        "aggregations": {
+          "hosts": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "a",
+                "doc_count": 2,
+                "min": {
+                  "value": 10.0
+                },
+                "max": {
+                  "value": 90.0
+                },
+                "sum": {
+                  "value": 100.0
+                },
+                "value_count": {
+                  "value": 2
+                },
+                "avg": {
+                  "value": 50.0
+                },
+                "minutes": {
+                  "buckets": [
+                    {
+                      "key_as_string": "2026-01-01T00:00:00.000Z",
+                      "key": 1767225600000,
+                      "doc_count": 1,
+                      "peak": {
+                        "value": 90.0
+                      }
+                    },
+                    {
+                      "key_as_string": "2026-01-01T00:01:00.000Z",
+                      "key": 1767225660000,
+                      "doc_count": 1,
+                      "peak": {
+                        "value": 10.0
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "key": "b",
+                "doc_count": 2,
+                "min": {
+                  "value": 10.0
+                },
+                "max": {
+                  "value": 90.0
+                },
+                "sum": {
+                  "value": 100.0
+                },
+                "value_count": {
+                  "value": 2
+                },
+                "avg": {
+                  "value": 50.0
+                },
+                "minutes": {
+                  "buckets": [
+                    {
+                      "key_as_string": "2026-01-01T00:00:00.000Z",
+                      "key": 1767225600000,
+                      "doc_count": 1,
+                      "peak": {
+                        "value": 10.0
+                      }
+                    },
+                    {
+                      "key_as_string": "2026-01-01T00:01:00.000Z",
+                      "key": 1767225660000,
+                      "doc_count": 1,
+                      "peak": {
+                        "value": 90.0
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      "PUT",
+      "events",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "ts": {
+              "type": "date"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "events"
+      }
+    ],
+    [
+      "PUT",
+      "events/_doc/x",
+      {
+        "ts": 1767225659999
+      },
+      null,
+      201,
+      {
+        "_index": "events",
+        "_id": "x",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "events/_doc/y",
+      {
+        "ts": 1767225660000
+      },
+      null,
+      201,
+      {
+        "_index": "events",
+        "_id": "y",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "events/_doc/z",
+      {
+        "ts": 1767225660001
+      },
+      null,
+      201,
+      {
+        "_index": "events",
+        "_id": "z",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "events/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "events/_search?request_cache=false",
+      {
+        "query": {
+          "range": {
+            "ts": {
+              "gte": 1767225600000,
+              "lt": 1767225660000
+            }
+          }
+        }
+      },
+      "lt",
+      200,
+      {
+        "took": 15,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "events",
+              "_id": "x",
+              "_score": 1.0,
+              "_source": {
+                "ts": 1767225659999
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "events/_search?request_cache=false",
+      {
+        "query": {
+          "range": {
+            "ts": {
+              "gte": 1767225660000,
+              "lt": 1767225720000
+            }
+          }
+        }
+      },
+      "lt",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "events",
+              "_id": "y",
+              "_score": 1.0,
+              "_source": {
+                "ts": 1767225660000
+              }
+            },
+            {
+              "_index": "events",
+              "_id": "z",
+              "_score": 1.0,
+              "_source": {
+                "ts": 1767225660001
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "events/_search?request_cache=false",
+      {
+        "query": {
+          "range": {
+            "ts": {
+              "gte": 1767225600000,
+              "lte": 1767225660000
+            }
+          }
+        }
+      },
+      "lte",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "events",
+              "_id": "x",
+              "_score": 1.0,
+              "_source": {
+                "ts": 1767225659999
+              }
+            },
+            {
+              "_index": "events",
+              "_id": "y",
+              "_score": 1.0,
+              "_source": {
+                "ts": 1767225660000
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "events/_search?request_cache=false",
+      {
+        "query": {
+          "range": {
+            "ts": {
+              "gte": 1767225600000,
+              "lt": 1767225660000
+            }
+          }
+        }
+      },
+      "lt",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "events",
+              "_id": "x",
+              "_score": 1.0,
+              "_source": {
+                "ts": 1767225659999
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

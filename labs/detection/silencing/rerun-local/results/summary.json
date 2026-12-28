@@ -1,0 +1,1425 @@
+{
+ "run1": {
+  "environment": {
+   "elasticsearch": "9.6.0",
+   "lucene": "10.5.2",
+   "kibana": "9.6.0",
+   "kibana_build": "7cd2c77d4e30b20bab895da66b523614d1df4931",
+   "license": "trial",
+   "started": "2026-12-26T15:46:45+00:00"
+  },
+  "exp1": {
+   "T0": "2026-12-26T15:51:00.000Z",
+   "operations_min": {
+    "ack": 9.32,
+    "deactivate": 9.47,
+    "unack": 13.0,
+    "snooze": 15.35
+   },
+   "maintenance_window": [
+    "2026-12-26T16:03:00.000Z",
+    "4m"
+   ],
+   "policy_snooze": [
+    "2026-12-26T16:09:17.007+00:00",
+    "2026-12-26T16:13:00.000Z"
+   ],
+   "notified_minutes": {
+    "notes-96-ua2-crit": {
+     "gamma": [
+      "3"
+     ]
+    },
+    "notes-96-ua2-int3": {
+     "alpha": [
+      "18",
+      "21",
+      "26",
+      "28"
+     ],
+     "beta": [
+      "18",
+      "21",
+      "26"
+     ],
+     "eps": [
+      "21",
+      "26"
+     ],
+     "gamma": [
+      "18",
+      "21",
+      "26"
+     ]
+    },
+    "notes-96-ua2-pst3": {
+     "alpha": [
+      "3",
+      "6",
+      "13",
+      "18",
+      "21",
+      "26",
+      "28i"
+     ],
+     "beta": [
+      "3",
+      "6",
+      "9",
+      "13",
+      "18",
+      "21",
+      "26",
+      "28i"
+     ],
+     "delta": [
+      "3",
+      "6",
+      "10",
+      "11i"
+     ],
+     "eps": [
+      "3",
+      "6",
+      "10",
+      "14",
+      "21",
+      "26",
+      "28i"
+     ],
+     "gamma": [
+      "3",
+      "6",
+      "10",
+      "16",
+      "20",
+      "25",
+      "28i"
+     ]
+    },
+    "notes-96-ua2-rep1": {
+     "alpha": [
+      "3",
+      "3",
+      "5",
+      "5",
+      "6",
+      "7",
+      "8",
+      "13",
+      "14",
+      "15",
+      "16",
+      "18",
+      "22",
+      "23",
+      "25",
+      "26",
+      "26",
+      "28i"
+     ],
+     "beta": [
+      "3",
+      "3",
+      "5",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "18",
+      "22",
+      "23",
+      "25",
+      "26",
+      "26",
+      "28i"
+     ],
+     "delta": [
+      "3",
+      "3",
+      "5",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11i"
+     ],
+     "eps": [
+      "3",
+      "3",
+      "5",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "22",
+      "23",
+      "25",
+      "26",
+      "26",
+      "28i"
+     ],
+     "gamma": [
+      "3",
+      "3",
+      "5",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "16",
+      "18",
+      "22",
+      "23",
+      "25",
+      "26",
+      "26",
+      "28i"
+     ]
+    }
+   },
+   "receipts_minutes": {
+    "notes-96-ua2-crit gamma": [
+     "3"
+    ],
+    "notes-96-ua2-int3 alpha": [
+     "17",
+     "21",
+     "26",
+     "28i"
+    ],
+    "notes-96-ua2-int3 beta": [
+     "17",
+     "21",
+     "26"
+    ],
+    "notes-96-ua2-int3 eps": [
+     "21",
+     "26"
+    ],
+    "notes-96-ua2-int3 gamma": [
+     "17",
+     "21",
+     "26"
+    ],
+    "notes-96-ua2-pst3 alpha": [
+     "3",
+     "6",
+     "13",
+     "18",
+     "22",
+     "26",
+     "28i"
+    ],
+    "notes-96-ua2-pst3 beta": [
+     "3",
+     "6",
+     "9",
+     "13",
+     "18",
+     "22",
+     "26",
+     "28i"
+    ],
+    "notes-96-ua2-pst3 delta": [
+     "3",
+     "6",
+     "10",
+     "12i"
+    ],
+    "notes-96-ua2-pst3 eps": [
+     "3",
+     "6",
+     "10",
+     "15",
+     "22",
+     "26",
+     "28i"
+    ],
+    "notes-96-ua2-pst3 gamma": [
+     "3",
+     "6",
+     "10",
+     "17",
+     "20",
+     "25",
+     "28i"
+    ],
+    "notes-96-ua2-rep1 alpha": [
+     "3",
+     "3",
+     "5",
+     "5",
+     "7",
+     "7",
+     "9",
+     "14",
+     "15",
+     "15",
+     "16",
+     "18",
+     "22",
+     "23",
+     "25",
+     "25",
+     "26",
+     "28i"
+    ],
+    "notes-96-ua2-rep1 beta": [
+     "3",
+     "3",
+     "5",
+     "5",
+     "7",
+     "7",
+     "9",
+     "10",
+     "10",
+     "12",
+     "12",
+     "14",
+     "15",
+     "15",
+     "16",
+     "18",
+     "22",
+     "23",
+     "25",
+     "25",
+     "26",
+     "28i"
+    ],
+    "notes-96-ua2-rep1 delta": [
+     "3",
+     "3",
+     "5",
+     "5",
+     "7",
+     "7",
+     "9",
+     "10",
+     "10",
+     "12i"
+    ],
+    "notes-96-ua2-rep1 eps": [
+     "3",
+     "3",
+     "5",
+     "5",
+     "7",
+     "7",
+     "9",
+     "10",
+     "10",
+     "12",
+     "12",
+     "14",
+     "15",
+     "22",
+     "23",
+     "25",
+     "25",
+     "26",
+     "28i"
+    ],
+    "notes-96-ua2-rep1 gamma": [
+     "3",
+     "3",
+     "5",
+     "5",
+     "7",
+     "7",
+     "9",
+     "10",
+     "10",
+     "12",
+     "16",
+     "18",
+     "22",
+     "23",
+     "25",
+     "25",
+     "26",
+     "28i"
+    ]
+   },
+   "fire_by_policy": {
+    "notes-96-ua2-pst3": 33,
+    "notes-96-ua2-rep1": 87,
+    "notes-96-ua2-crit": 1,
+    "notes-96-ua2-int3": 15
+   },
+   "suppress": {
+    "throttled": 112,
+    "deactivate": 1,
+    "ack": 4,
+    "maintenance_window": 4,
+    "snooze": 6
+   },
+   "checks": {
+    "1_ack_silences_both": true,
+    "1_ack_suppress_count": 4,
+    "1_first_alpha_notice_after_unack_s": 59.3,
+    "2_recovered_after_deactivate_s": -0.0,
+    "2_beta_inactive_notice_near_deactivate": [],
+    "2_beta_alert_ids": 2,
+    "3_gamma_silent_in_window": true,
+    "3_mw_suppress_count": 4,
+    "3_first_gamma_notice_after_end_s": 59.5,
+    "3_beta_rep1_minutes_in_window": [
+     12,
+     13,
+     14,
+     15
+    ],
+    "4_eps_silent_until_expiry": true,
+    "4_snooze_set_to_expiry_s": 361.07,
+    "4_snooze_suppress_count": 6,
+    "4_unsnooze_records": 0,
+    "5_rep1_silent_in_policy_snooze": true,
+    "5_policy_snooze_suppress_records": [],
+    "5_snoozed_until_after_expiry": "2026-12-26T16:13:00.000Z",
+    "5_past_snooze_status": 400,
+    "6_crit": [
+     [
+      "gamma",
+      "active",
+      3
+     ]
+    ],
+    "classic_public_snooze_fields": [],
+    "classic_internal_snooze_schedule": true
+   }
+  },
+  "exp2": {
+   "T1": "2026-12-26T16:28:00.000Z",
+   "window": [
+    "2026-12-26T16:30:00.000Z",
+    "8m"
+   ],
+   "rule_event_minutes": {
+    "zeta": {
+     "breached": [
+      3,
+      4,
+      5
+     ],
+     "recovered": [
+      6
+     ]
+    },
+    "theta": {
+     "breached": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "recovered": [
+      12
+     ]
+    }
+   },
+   "notified_minutes": {
+    "notes-96-ua2-int3": {
+     "theta": [
+      "11",
+      "13"
+     ],
+     "zeta": [
+      "7"
+     ]
+    },
+    "notes-96-ua2-pst3": {
+     "theta": [
+      "11",
+      "13i"
+     ],
+     "zeta": [
+      "7i"
+     ]
+    },
+    "notes-96-ua2-rep1": {
+     "theta": [
+      "11",
+      "11",
+      "13i"
+     ],
+     "zeta": [
+      "7i"
+     ]
+    }
+   },
+   "checks": {
+    "7_zeta_active_notices_in_window": [],
+    "7_zeta_inactive_notices": [
+     "notes-96-ua2-pst3",
+     "notes-96-ua2-rep1"
+    ],
+    "7_theta_first_active_after_end_s": 60.7,
+    "7_theta_active_in_window": [],
+    "7_classic_first_record_has_window_id": {
+     "notes96-zeta new-instance": false,
+     "notes96-zeta active-instance": false,
+     "notes96-theta new-instance": false,
+     "notes96-theta active-instance": false,
+     "notes96-zeta recovered-instance": true,
+     "notes96-theta recovered-instance": false
+    },
+    "7_mw_suppress": {
+     "zeta": 3,
+     "theta": 6
+    }
+   }
+  },
+  "exp3": {
+   "T0": "2026-12-26T16:48:00.000Z",
+   "notified_minutes": {
+    "notes-96-ua3-rep1": {
+     "ctl": [
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9i",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19i"
+     ],
+     "snz": [
+      "3"
+     ]
+    }
+   },
+   "checks": {
+    "8_alert_ids_per_group": {
+     "ctl": 2,
+     "snz": 2
+    },
+    "8_snz_notices_after_snooze": 0,
+    "8_counts": {
+     "ctl fire ": 14,
+     "ctl notified ": 14,
+     "snz fire ": 1,
+     "snz notified ": 1,
+     "snz suppress snooze": 13
+    },
+    "8_find_queries": [
+     {
+      "after": "ctl indefinite",
+      "old": [
+       "snz"
+      ],
+      "new": [
+       "ctl",
+       "snz"
+      ]
+     },
+     {
+      "after": "ctl unsnooze",
+      "old": [
+       "snz"
+      ],
+      "new": [
+       "snz"
+      ]
+     },
+     {
+      "after": "snz unsnooze",
+      "old": [
+       "snz"
+      ],
+      "new": []
+     }
+    ],
+    "8_snooze_records": [
+     {
+      "group": "snz",
+      "type": "snooze",
+      "expiry": "2026-12-26T17:51:23.000Z",
+      "min": 3.36
+     },
+     {
+      "group": "ctl",
+      "type": "snooze",
+      "expiry": null,
+      "min": 26.22
+     },
+     {
+      "group": "ctl",
+      "type": "unsnooze",
+      "expiry": null,
+      "min": 30.02
+     },
+     {
+      "group": "snz",
+      "type": "unsnooze",
+      "expiry": null,
+      "min": 32.52
+     }
+    ]
+   }
+  },
+  "exp4": {
+   "T0": "2026-12-26T17:26:00.000Z",
+   "rule_events": {
+    "mw1 breached": 4,
+    "mw1 recovered": 1,
+    "mw2 breached": 4,
+    "mw2 recovered": 1,
+    "out breached": 4,
+    "out recovered": 1
+   },
+   "notified_minutes": {
+    "notes-96-ua4-rep1": {
+     "mw1": [
+      "9i"
+     ],
+     "out": [
+      "5",
+      "6",
+      "7",
+      "8",
+      "9i"
+     ]
+    }
+   },
+   "checks": {
+    "9_counts": {
+     "mw1 notified inactive": 1,
+     "mw1 suppress maintenance_window": 4,
+     "mw2 suppress maintenance_window": 5,
+     "out notified active": 4,
+     "out notified inactive": 1
+    }
+   }
+  },
+  "scope": [
+   {
+    "n": 0,
+    "condition": "omit",
+    "returned_scope": null,
+    "start_after_eval_seen_at_creation_s": 89.49,
+    "start_after_last_eval_s": 29.48,
+    "evaluations_inside": [
+     "2026-12-26T17:51:17",
+     "2026-12-26T17:52:17"
+    ],
+    "fire": 4,
+    "suppress": 0,
+    "suppress_reasons": []
+   },
+   {
+    "n": 1,
+    "condition": "v2",
+    "returned_scope": {
+     "alerting": {
+      "enabled": false,
+      "query": {
+       "kql": ""
+      }
+     },
+     "alerting_v2": {
+      "enabled": true
+     }
+    },
+    "start_after_eval_seen_at_creation_s": 89.34,
+    "start_after_last_eval_s": 29.39,
+    "evaluations_inside": [
+     "2026-12-26T17:56:17",
+     "2026-12-26T17:57:17"
+    ],
+    "fire": 0,
+    "suppress": 4,
+    "suppress_reasons": [
+     "maintenance_window"
+    ]
+   },
+   {
+    "n": 2,
+    "condition": "omit",
+    "returned_scope": null,
+    "start_after_eval_seen_at_creation_s": 89.27,
+    "start_after_last_eval_s": 29.26,
+    "evaluations_inside": [
+     "2026-12-26T18:01:19",
+     "2026-12-26T18:02:19"
+    ],
+    "fire": 4,
+    "suppress": 0,
+    "suppress_reasons": []
+   },
+   {
+    "n": 3,
+    "condition": "v2",
+    "returned_scope": {
+     "alerting": {
+      "enabled": false,
+      "query": {
+       "kql": ""
+      }
+     },
+     "alerting_v2": {
+      "enabled": true
+     }
+    },
+    "start_after_eval_seen_at_creation_s": 89.22,
+    "start_after_last_eval_s": 29.18,
+    "evaluations_inside": [
+     "2026-12-26T18:06:19",
+     "2026-12-26T18:07:19"
+    ],
+    "fire": 0,
+    "suppress": 4,
+    "suppress_reasons": [
+     "maintenance_window"
+    ]
+   }
+  ]
+ },
+ "run2": {
+  "environment": {
+   "elasticsearch": "9.6.0",
+   "lucene": "10.5.2",
+   "kibana": "9.6.0",
+   "kibana_build": "7cd2c77d4e30b20bab895da66b523614d1df4931",
+   "license": "trial",
+   "started": "2026-12-26T18:10:21+00:00"
+  },
+  "exp1": {
+   "T0": "2026-12-26T18:15:00.000Z",
+   "operations_min": {
+    "ack": 9.35,
+    "deactivate": 9.51,
+    "unack": 13.04,
+    "snooze": 15.38
+   },
+   "maintenance_window": [
+    "2026-12-26T18:27:00.000Z",
+    "4m"
+   ],
+   "policy_snooze": [
+    "2026-12-26T18:33:16.787+00:00",
+    "2026-12-26T18:37:00.000Z"
+   ],
+   "notified_minutes": {
+    "notes-96-ua2-crit": {
+     "gamma": [
+      "2"
+     ]
+    },
+    "notes-96-ua2-int3": {
+     "alpha": [
+      "18",
+      "22",
+      "26"
+     ],
+     "beta": [
+      "18",
+      "22",
+      "26"
+     ],
+     "eps": [
+      "21",
+      "25"
+     ],
+     "gamma": [
+      "18",
+      "22",
+      "26",
+      "28"
+     ]
+    },
+    "notes-96-ua2-pst3": {
+     "alpha": [
+      "2",
+      "6",
+      "13",
+      "17",
+      "21",
+      "25",
+      "28i"
+     ],
+     "beta": [
+      "2",
+      "6",
+      "10",
+      "14",
+      "18",
+      "22",
+      "26",
+      "28i"
+     ],
+     "delta": [
+      "2",
+      "6",
+      "10",
+      "11i"
+     ],
+     "eps": [
+      "2",
+      "6",
+      "10",
+      "14",
+      "21",
+      "25",
+      "28i"
+     ],
+     "gamma": [
+      "2",
+      "6",
+      "10",
+      "16",
+      "20",
+      "24",
+      "28i"
+     ]
+    },
+    "notes-96-ua2-rep1": {
+     "alpha": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28i"
+     ],
+     "beta": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28i"
+     ],
+     "delta": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11i"
+     ],
+     "eps": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28i"
+     ],
+     "gamma": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "16",
+      "17",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28i"
+     ]
+    }
+   },
+   "receipts_minutes": {
+    "notes-96-ua2-crit gamma": [
+     "2"
+    ],
+    "notes-96-ua2-int3 alpha": [
+     "18",
+     "22",
+     "26"
+    ],
+    "notes-96-ua2-int3 beta": [
+     "18",
+     "22",
+     "26"
+    ],
+    "notes-96-ua2-int3 eps": [
+     "21",
+     "25"
+    ],
+    "notes-96-ua2-int3 gamma": [
+     "18",
+     "22",
+     "26",
+     "28i"
+    ],
+    "notes-96-ua2-pst3 alpha": [
+     "2",
+     "6",
+     "13",
+     "17",
+     "21",
+     "25",
+     "28i"
+    ],
+    "notes-96-ua2-pst3 beta": [
+     "2",
+     "6",
+     "10",
+     "14",
+     "18",
+     "22",
+     "26",
+     "28i"
+    ],
+    "notes-96-ua2-pst3 delta": [
+     "2",
+     "6",
+     "10",
+     "11i"
+    ],
+    "notes-96-ua2-pst3 eps": [
+     "2",
+     "6",
+     "10",
+     "14",
+     "21",
+     "25",
+     "28i"
+    ],
+    "notes-96-ua2-pst3 gamma": [
+     "2",
+     "6",
+     "10",
+     "16",
+     "20",
+     "24",
+     "28i"
+    ],
+    "notes-96-ua2-rep1 alpha": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28i"
+    ],
+    "notes-96-ua2-rep1 beta": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28i"
+    ],
+    "notes-96-ua2-rep1 delta": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11i"
+    ],
+    "notes-96-ua2-rep1 eps": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28i"
+    ],
+    "notes-96-ua2-rep1 gamma": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "16",
+     "17",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28i"
+    ]
+   },
+   "fire_by_policy": {
+    "notes-96-ua2-pst3": 33,
+    "notes-96-ua2-rep1": 90,
+    "notes-96-ua2-crit": 1,
+    "notes-96-ua2-int3": 15
+   },
+   "suppress": {
+    "throttled": 117,
+    "ack": 4,
+    "deactivate": 1,
+    "maintenance_window": 4,
+    "snooze": 6
+   },
+   "checks": {
+    "1_ack_silences_both": true,
+    "1_ack_suppress_count": 4,
+    "1_first_alpha_notice_after_unack_s": 39.2,
+    "2_recovered_after_deactivate_s": -0.0,
+    "2_beta_inactive_notice_near_deactivate": [],
+    "2_beta_alert_ids": 2,
+    "3_gamma_silent_in_window": true,
+    "3_mw_suppress_count": 4,
+    "3_first_gamma_notice_after_end_s": 41.2,
+    "3_beta_rep1_minutes_in_window": [
+     12,
+     13,
+     14,
+     15
+    ],
+    "4_eps_silent_until_expiry": true,
+    "4_snooze_set_to_expiry_s": 359.156,
+    "4_snooze_suppress_count": 6,
+    "4_unsnooze_records": 0,
+    "5_rep1_silent_in_policy_snooze": true,
+    "5_policy_snooze_suppress_records": [],
+    "5_snoozed_until_after_expiry": "2026-12-26T18:37:00.000Z",
+    "5_past_snooze_status": 400,
+    "6_crit": [
+     [
+      "gamma",
+      "active",
+      2
+     ]
+    ],
+    "classic_public_snooze_fields": [],
+    "classic_internal_snooze_schedule": true
+   }
+  },
+  "exp2": {
+   "T1": "2026-12-26T18:52:00.000Z",
+   "window": [
+    "2026-12-26T18:54:00.000Z",
+    "8m"
+   ],
+   "rule_event_minutes": {
+    "zeta": {
+     "breached": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "recovered": [
+      7
+     ]
+    },
+    "theta": {
+     "breached": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "recovered": [
+      13
+     ]
+    }
+   },
+   "notified_minutes": {
+    "notes-96-ua2-int3": {
+     "theta": [
+      "10",
+      "13"
+     ],
+     "zeta": [
+      "7"
+     ]
+    },
+    "notes-96-ua2-pst3": {
+     "theta": [
+      "10",
+      "13i"
+     ],
+     "zeta": [
+      "7i"
+     ]
+    },
+    "notes-96-ua2-rep1": {
+     "theta": [
+      "10",
+      "11",
+      "12",
+      "13i"
+     ],
+     "zeta": [
+      "7i"
+     ]
+    }
+   },
+   "checks": {
+    "7_zeta_active_notices_in_window": [],
+    "7_zeta_inactive_notices": [
+     "notes-96-ua2-pst3",
+     "notes-96-ua2-rep1"
+    ],
+    "7_theta_first_active_after_end_s": 44.2,
+    "7_theta_active_in_window": [],
+    "7_classic_first_record_has_window_id": {
+     "notes96-zeta new-instance": false,
+     "notes96-zeta active-instance": false,
+     "notes96-theta new-instance": false,
+     "notes96-theta active-instance": false,
+     "notes96-zeta recovered-instance": true,
+     "notes96-theta recovered-instance": false
+    },
+    "7_mw_suppress": {
+     "zeta": 4,
+     "theta": 6
+    }
+   }
+  },
+  "exp3": {
+   "T0": "2026-12-26T19:12:00.000Z",
+   "notified_minutes": {
+    "notes-96-ua3-rep1": {
+     "ctl": [
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9i",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19i"
+     ],
+     "snz": [
+      "3"
+     ]
+    }
+   },
+   "checks": {
+    "8_alert_ids_per_group": {
+     "ctl": 2,
+     "snz": 2
+    },
+    "8_snz_notices_after_snooze": 0,
+    "8_counts": {
+     "ctl fire ": 14,
+     "ctl notified ": 14,
+     "snz fire ": 1,
+     "snz notified ": 1,
+     "snz suppress snooze": 13
+    },
+    "8_find_queries": [
+     {
+      "after": "ctl indefinite",
+      "old": [
+       "snz"
+      ],
+      "new": [
+       "ctl",
+       "snz"
+      ]
+     },
+     {
+      "after": "ctl unsnooze",
+      "old": [
+       "snz"
+      ],
+      "new": [
+       "snz"
+      ]
+     },
+     {
+      "after": "snz unsnooze",
+      "old": [
+       "snz"
+      ],
+      "new": []
+     }
+    ],
+    "8_snooze_records": [
+     {
+      "group": "snz",
+      "type": "snooze",
+      "expiry": "2026-12-26T20:15:23.000Z",
+      "min": 3.36
+     },
+     {
+      "group": "ctl",
+      "type": "snooze",
+      "expiry": null,
+      "min": 26.25
+     },
+     {
+      "group": "ctl",
+      "type": "unsnooze",
+      "expiry": null,
+      "min": 30.05
+     },
+     {
+      "group": "snz",
+      "type": "unsnooze",
+      "expiry": null,
+      "min": 32.57
+     }
+    ]
+   }
+  },
+  "exp4": {
+   "T0": "2026-12-26T19:50:00.000Z",
+   "rule_events": {
+    "mw1 breached": 4,
+    "mw1 recovered": 1,
+    "mw2 breached": 4,
+    "mw2 recovered": 1,
+    "out breached": 4,
+    "out recovered": 1
+   },
+   "notified_minutes": {
+    "notes-96-ua4-rep1": {
+     "mw1": [
+      "9i"
+     ],
+     "out": [
+      "5",
+      "6",
+      "7",
+      "8",
+      "9i"
+     ]
+    }
+   },
+   "checks": {
+    "9_counts": {
+     "mw1 notified inactive": 1,
+     "mw1 suppress maintenance_window": 4,
+     "mw2 suppress maintenance_window": 5,
+     "out notified active": 4,
+     "out notified inactive": 1
+    }
+   }
+  },
+  "scope": [
+   {
+    "n": 0,
+    "condition": "omit",
+    "returned_scope": null,
+    "start_after_eval_seen_at_creation_s": 89.13,
+    "start_after_last_eval_s": 29.07,
+    "evaluations_inside": [
+     "2026-12-26T20:16:15",
+     "2026-12-26T20:17:12"
+    ],
+    "fire": 4,
+    "suppress": 0,
+    "suppress_reasons": []
+   },
+   {
+    "n": 1,
+    "condition": "v2",
+    "returned_scope": {
+     "alerting": {
+      "enabled": false,
+      "query": {
+       "kql": ""
+      }
+     },
+     "alerting_v2": {
+      "enabled": true
+     }
+    },
+    "start_after_eval_seen_at_creation_s": 89.06,
+    "start_after_last_eval_s": 29.04,
+    "evaluations_inside": [
+     "2026-12-26T20:21:13",
+     "2026-12-26T20:22:13"
+    ],
+    "fire": 0,
+    "suppress": 4,
+    "suppress_reasons": [
+     "maintenance_window"
+    ]
+   },
+   {
+    "n": 2,
+    "condition": "omit",
+    "returned_scope": null,
+    "start_after_eval_seen_at_creation_s": 89.96,
+    "start_after_last_eval_s": 29.92,
+    "evaluations_inside": [
+     "2026-12-26T20:26:13",
+     "2026-12-26T20:27:13"
+    ],
+    "fire": 4,
+    "suppress": 0,
+    "suppress_reasons": []
+   },
+   {
+    "n": 3,
+    "condition": "v2",
+    "returned_scope": {
+     "alerting": {
+      "enabled": false,
+      "query": {
+       "kql": ""
+      }
+     },
+     "alerting_v2": {
+      "enabled": true
+     }
+    },
+    "start_after_eval_seen_at_creation_s": 89.87,
+    "start_after_last_eval_s": 29.86,
+    "evaluations_inside": [
+     "2026-12-26T20:31:13",
+     "2026-12-26T20:32:13"
+    ],
+    "fire": 0,
+    "suppress": 4,
+    "suppress_reasons": [
+     "maintenance_window"
+    ]
+   }
+  ]
+ }
+}

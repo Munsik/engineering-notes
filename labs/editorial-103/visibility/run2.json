@@ -1,0 +1,424 @@
+{
+  "input": [
+    {
+      "tenant": "A",
+      "host.name": "recent",
+      "data_stream.dataset": "demo",
+      "event.ingested": "2026-01-02T23:46:00Z"
+    },
+    {
+      "tenant": "A",
+      "host.name": "edge",
+      "data_stream.dataset": "demo",
+      "event.ingested": "2026-01-02T23:45:00Z"
+    },
+    {
+      "tenant": "B",
+      "host.name": "day",
+      "data_stream.dataset": "demo",
+      "event.ingested": "2026-01-02T00:00:00Z"
+    },
+    {
+      "tenant": "B",
+      "host.name": "older",
+      "data_stream.dataset": "demo",
+      "event.ingested": "2026-01-01T23:59:59Z"
+    }
+  ],
+  "run": 2,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "90a525abfcfd",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "b9qHzzTaQdiRs5f85gyRfA",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "PUT",
+      "sample-events",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "tenant": {
+              "type": "keyword"
+            },
+            "host.name": {
+              "type": "keyword"
+            },
+            "data_stream.dataset": {
+              "type": "keyword"
+            },
+            "event.ingested": {
+              "type": "date"
+            }
+          }
+        },
+        "aliases": {
+          "only-a": {
+            "filter": {
+              "term": {
+                "tenant": "A"
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "sample-events"
+      }
+    ],
+    [
+      "POST",
+      "sample-events/_bulk?refresh=true",
+      "generated-ndjson",
+      null,
+      200,
+      {
+        "errors": false,
+        "took": 0,
+        "items": [
+          {
+            "index": {
+              "_index": "sample-events",
+              "_id": "GW9zlqIBtR8I5Apdhna5",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 1,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 0,
+              "_primary_term": 1,
+              "status": 201
+            }
+          },
+          {
+            "index": {
+              "_index": "sample-events",
+              "_id": "Gm9zlqIBtR8I5Apdhna5",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 1,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 1,
+              "_primary_term": 1,
+              "status": 201
+            }
+          },
+          {
+            "index": {
+              "_index": "sample-events",
+              "_id": "G29zlqIBtR8I5Apdhna5",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 1,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 2,
+              "_primary_term": 1,
+              "status": 201
+            }
+          },
+          {
+            "index": {
+              "_index": "sample-events",
+              "_id": "HG9zlqIBtR8I5Apdhna5",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 1,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 3,
+              "_primary_term": 1,
+              "status": 201
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "sample-events/_search",
+      {
+        "query": {
+          "match_all": {}
+        }
+      },
+      null,
+      200,
+      {
+        "took": 25,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 4,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "sample-events",
+              "_id": "GW9zlqIBtR8I5Apdhna5",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "A",
+                "host.name": "recent",
+                "data_stream.dataset": "demo",
+                "event.ingested": "2026-01-02T23:46:00Z"
+              }
+            },
+            {
+              "_index": "sample-events",
+              "_id": "Gm9zlqIBtR8I5Apdhna5",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "A",
+                "host.name": "edge",
+                "data_stream.dataset": "demo",
+                "event.ingested": "2026-01-02T23:45:00Z"
+              }
+            },
+            {
+              "_index": "sample-events",
+              "_id": "G29zlqIBtR8I5Apdhna5",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "B",
+                "host.name": "day",
+                "data_stream.dataset": "demo",
+                "event.ingested": "2026-01-02T00:00:00Z"
+              }
+            },
+            {
+              "_index": "sample-events",
+              "_id": "HG9zlqIBtR8I5Apdhna5",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "B",
+                "host.name": "older",
+                "data_stream.dataset": "demo",
+                "event.ingested": "2026-01-01T23:59:59Z"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "only-a/_search",
+      {
+        "query": {
+          "match_all": {}
+        }
+      },
+      null,
+      200,
+      {
+        "took": 6,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "sample-events",
+              "_id": "GW9zlqIBtR8I5Apdhna5",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "A",
+                "host.name": "recent",
+                "data_stream.dataset": "demo",
+                "event.ingested": "2026-01-02T23:46:00Z"
+              }
+            },
+            {
+              "_index": "sample-events",
+              "_id": "Gm9zlqIBtR8I5Apdhna5",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "A",
+                "host.name": "edge",
+                "data_stream.dataset": "demo",
+                "event.ingested": "2026-01-02T23:45:00Z"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM sample-events\n| WHERE event.ingested >= TO_DATETIME(\"2026-01-03T00:00:00Z\") - 1 day\n| STATS last_ingested = MAX(event.ingested) BY data_stream.dataset, host.name\n| EVAL silent_min = DATE_DIFF(\"minutes\", last_ingested, TO_DATETIME(\"2026-01-03T00:00:00Z\"))\n| WHERE silent_min >= 15\n| SORT silent_min DESC"
+      },
+      null,
+      200,
+      {
+        "took": 458,
+        "is_partial": false,
+        "completion_time_in_millis": 1797820483962,
+        "documents_found": 3,
+        "values_loaded": 9,
+        "rows_emitted": 25,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 19960292,
+        "driver_nanos": 19534167,
+        "start_time_in_millis": 1797820483504,
+        "expiration_time_in_millis": 1798252483961,
+        "columns": [
+          {
+            "name": "last_ingested",
+            "type": "date"
+          },
+          {
+            "name": "data_stream.dataset",
+            "type": "keyword"
+          },
+          {
+            "name": "host.name",
+            "type": "keyword"
+          },
+          {
+            "name": "silent_min",
+            "type": "integer"
+          }
+        ],
+        "values": [
+          [
+            "2026-01-02T00:00:00.000Z",
+            "demo",
+            "day",
+            1440
+          ],
+          [
+            "2026-01-02T23:45:00.000Z",
+            "demo",
+            "edge",
+            15
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM sample-events\n| WHERE event.ingested >= TO_DATETIME(\"2026-01-03T00:00:00Z\") - 2 days\n| STATS last_ingested = MAX(event.ingested) BY data_stream.dataset, host.name\n| EVAL silent_min = DATE_DIFF(\"minutes\", last_ingested, TO_DATETIME(\"2026-01-03T00:00:00Z\"))\n| WHERE silent_min >= 15\n| SORT silent_min DESC"
+      },
+      null,
+      200,
+      {
+        "took": 23,
+        "is_partial": false,
+        "completion_time_in_millis": 1797820484066,
+        "documents_found": 4,
+        "values_loaded": 12,
+        "rows_emitted": 34,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1376417,
+        "driver_nanos": 5213790,
+        "start_time_in_millis": 1797820484043,
+        "expiration_time_in_millis": 1798252483961,
+        "columns": [
+          {
+            "name": "last_ingested",
+            "type": "date"
+          },
+          {
+            "name": "data_stream.dataset",
+            "type": "keyword"
+          },
+          {
+            "name": "host.name",
+            "type": "keyword"
+          },
+          {
+            "name": "silent_min",
+            "type": "integer"
+          }
+        ],
+        "values": [
+          [
+            "2026-01-02T00:00:00.000Z",
+            "demo",
+            "day",
+            1440
+          ],
+          [
+            "2026-01-01T23:59:59.000Z",
+            "demo",
+            "older",
+            1440
+          ],
+          [
+            "2026-01-02T23:45:00.000Z",
+            "demo",
+            "edge",
+            15
+          ]
+        ]
+      }
+    ]
+  ]
+}

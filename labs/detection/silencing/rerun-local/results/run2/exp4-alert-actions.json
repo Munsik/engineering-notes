@@ -1,0 +1,305 @@
+[
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "maintenance_window:2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "@timestamp": "2026-12-26T19:55:10.795841768Z",
+  "group_hash": "f33f15518e3c173ea6fafe17983b66f9869bcb5fac7a556971003c1aa2c5169f",
+  "action_type": "suppress",
+  "last_series_event_timestamp": "2026-12-26T19:55:03.547Z",
+  "maintenance_window_id": "2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "source": "internal",
+  "space_id": "default",
+  "action_subtype": "maintenance_window"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "maintenance_window:2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "@timestamp": "2026-12-26T19:55:10.795986518Z",
+  "group_hash": "fedb6659ebfb30664e3d17ca6132670d59e58c140fec57121028076b6f33f7a9",
+  "action_type": "suppress",
+  "last_series_event_timestamp": "2026-12-26T19:55:03.547Z",
+  "maintenance_window_id": "2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "source": "internal",
+  "space_id": "default",
+  "action_subtype": "maintenance_window"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "dispatched by policy notes-96-ua4-rep1",
+  "@timestamp": "2026-12-26T19:55:10.796016768Z",
+  "group_hash": "c2250f5fe09c8970ad3baacbfa6e18770d91f3f66ffadff6b97a8f5883015197",
+  "action_type": "fire",
+  "last_series_event_timestamp": "2026-12-26T19:55:03.547Z",
+  "source": "internal",
+  "space_id": "default"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "notified by policy notes-96-ua4-rep1",
+  "alert_status": "active",
+  "@timestamp": "2026-12-26T19:55:10.796037185Z",
+  "action_type": "notified",
+  "group_hash": "c2250f5fe09c8970ad3baacbfa6e18770d91f3f66ffadff6b97a8f5883015197",
+  "last_series_event_timestamp": "2026-12-26T19:55:10.795Z",
+  "action_group_id": "a3d331feaa6bd1fdfecfc2edfd6bb3d63bb6994a",
+  "source": "internal",
+  "space_id": "default"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "maintenance_window:2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "@timestamp": "2026-12-26T19:56:11.071816089Z",
+  "group_hash": "f33f15518e3c173ea6fafe17983b66f9869bcb5fac7a556971003c1aa2c5169f",
+  "action_type": "suppress",
+  "last_series_event_timestamp": "2026-12-26T19:56:03.561Z",
+  "maintenance_window_id": "2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "source": "internal",
+  "space_id": "default",
+  "action_subtype": "maintenance_window"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "maintenance_window:2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "@timestamp": "2026-12-26T19:56:11.071994214Z",
+  "group_hash": "fedb6659ebfb30664e3d17ca6132670d59e58c140fec57121028076b6f33f7a9",
+  "action_type": "suppress",
+  "last_series_event_timestamp": "2026-12-26T19:56:03.561Z",
+  "maintenance_window_id": "2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "source": "internal",
+  "space_id": "default",
+  "action_subtype": "maintenance_window"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "dispatched by policy notes-96-ua4-rep1",
+  "@timestamp": "2026-12-26T19:56:11.072030130Z",
+  "group_hash": "c2250f5fe09c8970ad3baacbfa6e18770d91f3f66ffadff6b97a8f5883015197",
+  "action_type": "fire",
+  "last_series_event_timestamp": "2026-12-26T19:56:03.561Z",
+  "source": "internal",
+  "space_id": "default"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "notified by policy notes-96-ua4-rep1",
+  "alert_status": "active",
+  "@timestamp": "2026-12-26T19:56:11.072055922Z",
+  "action_type": "notified",
+  "group_hash": "c2250f5fe09c8970ad3baacbfa6e18770d91f3f66ffadff6b97a8f5883015197",
+  "last_series_event_timestamp": "2026-12-26T19:56:11.071Z",
+  "action_group_id": "a3d331feaa6bd1fdfecfc2edfd6bb3d63bb6994a",
+  "source": "internal",
+  "space_id": "default"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "maintenance_window:2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "@timestamp": "2026-12-26T19:57:11.342092367Z",
+  "group_hash": "f33f15518e3c173ea6fafe17983b66f9869bcb5fac7a556971003c1aa2c5169f",
+  "action_type": "suppress",
+  "last_series_event_timestamp": "2026-12-26T19:57:03.589Z",
+  "maintenance_window_id": "2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "source": "internal",
+  "space_id": "default",
+  "action_subtype": "maintenance_window"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "maintenance_window:2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "@timestamp": "2026-12-26T19:57:11.342219742Z",
+  "group_hash": "fedb6659ebfb30664e3d17ca6132670d59e58c140fec57121028076b6f33f7a9",
+  "action_type": "suppress",
+  "last_series_event_timestamp": "2026-12-26T19:57:03.589Z",
+  "maintenance_window_id": "2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "source": "internal",
+  "space_id": "default",
+  "action_subtype": "maintenance_window"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "dispatched by policy notes-96-ua4-rep1",
+  "@timestamp": "2026-12-26T19:57:11.342246826Z",
+  "group_hash": "c2250f5fe09c8970ad3baacbfa6e18770d91f3f66ffadff6b97a8f5883015197",
+  "action_type": "fire",
+  "last_series_event_timestamp": "2026-12-26T19:57:03.589Z",
+  "source": "internal",
+  "space_id": "default"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "notified by policy notes-96-ua4-rep1",
+  "alert_status": "active",
+  "@timestamp": "2026-12-26T19:57:11.342265742Z",
+  "action_type": "notified",
+  "group_hash": "c2250f5fe09c8970ad3baacbfa6e18770d91f3f66ffadff6b97a8f5883015197",
+  "last_series_event_timestamp": "2026-12-26T19:57:11.341Z",
+  "action_group_id": "a3d331feaa6bd1fdfecfc2edfd6bb3d63bb6994a",
+  "source": "internal",
+  "space_id": "default"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "maintenance_window:2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "@timestamp": "2026-12-26T19:58:10.647723771Z",
+  "group_hash": "f33f15518e3c173ea6fafe17983b66f9869bcb5fac7a556971003c1aa2c5169f",
+  "action_type": "suppress",
+  "last_series_event_timestamp": "2026-12-26T19:58:03.588Z",
+  "maintenance_window_id": "2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "source": "internal",
+  "space_id": "default",
+  "action_subtype": "maintenance_window"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "maintenance_window:2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "@timestamp": "2026-12-26T19:58:10.648110979Z",
+  "group_hash": "fedb6659ebfb30664e3d17ca6132670d59e58c140fec57121028076b6f33f7a9",
+  "action_type": "suppress",
+  "last_series_event_timestamp": "2026-12-26T19:58:03.588Z",
+  "maintenance_window_id": "2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "source": "internal",
+  "space_id": "default",
+  "action_subtype": "maintenance_window"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "dispatched by policy notes-96-ua4-rep1",
+  "@timestamp": "2026-12-26T19:58:10.648155521Z",
+  "group_hash": "c2250f5fe09c8970ad3baacbfa6e18770d91f3f66ffadff6b97a8f5883015197",
+  "action_type": "fire",
+  "last_series_event_timestamp": "2026-12-26T19:58:03.588Z",
+  "source": "internal",
+  "space_id": "default"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "notified by policy notes-96-ua4-rep1",
+  "alert_status": "active",
+  "@timestamp": "2026-12-26T19:58:10.648176604Z",
+  "action_type": "notified",
+  "group_hash": "c2250f5fe09c8970ad3baacbfa6e18770d91f3f66ffadff6b97a8f5883015197",
+  "last_series_event_timestamp": "2026-12-26T19:58:10.646Z",
+  "action_group_id": "a3d331feaa6bd1fdfecfc2edfd6bb3d63bb6994a",
+  "source": "internal",
+  "space_id": "default"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "maintenance_window:2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "@timestamp": "2026-12-26T19:59:10.918806799Z",
+  "group_hash": "f33f15518e3c173ea6fafe17983b66f9869bcb5fac7a556971003c1aa2c5169f",
+  "action_type": "suppress",
+  "last_series_event_timestamp": "2026-12-26T19:59:03.618Z",
+  "maintenance_window_id": "2d5bd4cc-60f7-4f8d-a523-9eeafcbeeb19",
+  "source": "internal",
+  "space_id": "default",
+  "action_subtype": "maintenance_window"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "dispatched by policy notes-96-ua4-rep1",
+  "@timestamp": "2026-12-26T19:59:10.919031758Z",
+  "group_hash": "c2250f5fe09c8970ad3baacbfa6e18770d91f3f66ffadff6b97a8f5883015197",
+  "action_type": "fire",
+  "last_series_event_timestamp": "2026-12-26T19:59:03.618Z",
+  "source": "internal",
+  "space_id": "default"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "dispatched by policy notes-96-ua4-rep1",
+  "@timestamp": "2026-12-26T19:59:10.919060049Z",
+  "group_hash": "fedb6659ebfb30664e3d17ca6132670d59e58c140fec57121028076b6f33f7a9",
+  "action_type": "fire",
+  "last_series_event_timestamp": "2026-12-26T19:59:03.618Z",
+  "source": "internal",
+  "space_id": "default"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "notified by policy notes-96-ua4-rep1",
+  "alert_status": "inactive",
+  "@timestamp": "2026-12-26T19:59:10.919084216Z",
+  "action_type": "notified",
+  "group_hash": "c2250f5fe09c8970ad3baacbfa6e18770d91f3f66ffadff6b97a8f5883015197",
+  "last_series_event_timestamp": "2026-12-26T19:59:10.918Z",
+  "action_group_id": "a3d331feaa6bd1fdfecfc2edfd6bb3d63bb6994a",
+  "source": "internal",
+  "space_id": "default"
+ },
+ {
+  "actor": {
+   "type": "internal"
+  },
+  "rule_id": "notes-96-ua4-main",
+  "reason": "notified by policy notes-96-ua4-rep1",
+  "alert_status": "inactive",
+  "@timestamp": "2026-12-26T19:59:10.919101133Z",
+  "action_type": "notified",
+  "group_hash": "fedb6659ebfb30664e3d17ca6132670d59e58c140fec57121028076b6f33f7a9",
+  "last_series_event_timestamp": "2026-12-26T19:59:10.918Z",
+  "action_group_id": "18b05bdc5d4e6e0574359937ee157c71debdc5fb",
+  "source": "internal",
+  "space_id": "default"
+ }
+]

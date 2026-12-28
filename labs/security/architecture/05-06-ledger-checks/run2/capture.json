@@ -1,0 +1,2130 @@
+{
+  "alert": {
+    "history": {
+      "P1": [
+        {
+          "attempt": 1,
+          "bits": "111",
+          "choices": "1111",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "11"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 2,
+          "result": "stop",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": null,
+          "input": [
+            13,
+            "send"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 3,
+          "result": "refused",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": null,
+          "input": [
+            14,
+            "retry"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 4,
+          "result": "refused",
+          "version": 1
+        }
+      ],
+      "P10": [
+        {
+          "attempt": 1,
+          "bits": "111",
+          "choices": "1111",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "11"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            11,
+            "revise"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 2,
+          "result": "new-version",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 3,
+          "result": "stale",
+          "version": 2
+        },
+        {
+          "attempt": 2,
+          "bits": "110",
+          "choices": "1100",
+          "inbox_before": null,
+          "input": [
+            13,
+            "ask",
+            "10"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 4,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 2
+        },
+        {
+          "attempt": 2,
+          "inbox_before": [
+            2,
+            "stop"
+          ],
+          "input": [
+            14,
+            "apply"
+          ],
+          "ledger": [
+            "stopped",
+            14,
+            null,
+            null
+          ],
+          "position": 5,
+          "result": "stop",
+          "version": 2
+        },
+        {
+          "attempt": 2,
+          "inbox_before": null,
+          "input": [
+            15,
+            "send"
+          ],
+          "ledger": [
+            "stopped",
+            14,
+            null,
+            null
+          ],
+          "position": 6,
+          "result": "refused",
+          "version": 2
+        }
+      ],
+      "P2": [
+        {
+          "attempt": 1,
+          "bits": "111",
+          "choices": "1111",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "11"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            11,
+            "send"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            11,
+            null
+          ],
+          "position": 2,
+          "result": "posted",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            11,
+            12
+          ],
+          "position": 3,
+          "result": "late",
+          "version": 1
+        }
+      ],
+      "P3": [
+        {
+          "attempt": 0,
+          "inbox_before": null,
+          "input": [
+            1,
+            "send"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            1,
+            null
+          ],
+          "position": 1,
+          "result": "posted",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "bits": "101",
+          "choices": "1000",
+          "inbox_before": null,
+          "input": [
+            2,
+            "ask",
+            "11"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            1,
+            null
+          ],
+          "position": 2,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            4,
+            "apply"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            1,
+            4
+          ],
+          "position": 3,
+          "result": "late",
+          "version": 1
+        }
+      ],
+      "P4": [
+        {
+          "attempt": 1,
+          "bits": "011",
+          "choices": "0011",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "01"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-release",
+          "verdict": "0",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "release"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "ready",
+            null,
+            null,
+            null
+          ],
+          "position": 2,
+          "result": "release",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": null,
+          "input": [
+            13,
+            "send"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            13,
+            null
+          ],
+          "position": 3,
+          "result": "posted",
+          "version": 1
+        }
+      ],
+      "P5": [
+        {
+          "attempt": 1,
+          "bits": "110",
+          "choices": "1100",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "10"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 2,
+          "result": "stop",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": null,
+          "input": [
+            13,
+            "send"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 3,
+          "result": "refused",
+          "version": 1
+        }
+      ],
+      "P6": [
+        {
+          "attempt": 1,
+          "bits": "11?",
+          "choices": "11??",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "1?"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 2,
+          "result": "stop",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": null,
+          "input": [
+            13,
+            "send"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 3,
+          "result": "refused",
+          "version": 1
+        },
+        {
+          "attempt": 2,
+          "bits": "100",
+          "choices": "1000",
+          "inbox_before": null,
+          "input": [
+            14,
+            "ask",
+            "10"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 4,
+          "result": "closed",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 2,
+          "inbox_before": null,
+          "input": [
+            15,
+            "apply"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 5,
+          "result": "idle",
+          "version": 1
+        },
+        {
+          "attempt": 2,
+          "inbox_before": null,
+          "input": [
+            16,
+            "retry"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 6,
+          "result": "refused",
+          "version": 1
+        }
+      ],
+      "P7": [
+        {
+          "attempt": 1,
+          "bits": "111",
+          "choices": "1111",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "11"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 2,
+          "result": "stop",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": null,
+          "input": [
+            12,
+            "send"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 3,
+          "result": "refused",
+          "version": 1
+        }
+      ],
+      "P8": [
+        {
+          "attempt": 1,
+          "bits": "111",
+          "choices": "1111",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "11"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "send"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            12,
+            null
+          ],
+          "position": 2,
+          "result": "posted",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            12,
+            12
+          ],
+          "position": 3,
+          "result": "late",
+          "version": 1
+        }
+      ],
+      "P9": [
+        {
+          "attempt": 1,
+          "bits": "111",
+          "choices": "1111",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "11"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            11,
+            "analyst"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 2,
+          "result": "no-authority",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 3,
+          "result": "stop",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": null,
+          "input": [
+            13,
+            "send"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 4,
+          "result": "refused",
+          "version": 1
+        }
+      ]
+    },
+    "ledger": {
+      "P1": [
+        "stopped",
+        12,
+        null,
+        null
+      ],
+      "P10": [
+        "stopped",
+        14,
+        null,
+        null
+      ],
+      "P2": [
+        "settled",
+        null,
+        11,
+        12
+      ],
+      "P3": [
+        "settled",
+        null,
+        1,
+        4
+      ],
+      "P4": [
+        "settled",
+        null,
+        13,
+        null
+      ],
+      "P5": [
+        "stopped",
+        12,
+        null,
+        null
+      ],
+      "P6": [
+        "stopped",
+        12,
+        null,
+        null
+      ],
+      "P7": [
+        "stopped",
+        12,
+        null,
+        null
+      ],
+      "P8": [
+        "settled",
+        null,
+        12,
+        12
+      ],
+      "P9": [
+        "stopped",
+        12,
+        null,
+        null
+      ]
+    }
+  },
+  "boundary": {
+    "H": "1?0?",
+    "I": "1???",
+    "J": "1000"
+  },
+  "checked": {
+    "history": {
+      "P1": [
+        {
+          "attempt": 1,
+          "bits": "111",
+          "choices": "1111",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "11"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 2,
+          "result": "stop",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": null,
+          "input": [
+            13,
+            "send"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 3,
+          "result": "refused",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": null,
+          "input": [
+            14,
+            "retry"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 4,
+          "result": "refused",
+          "version": 1
+        }
+      ],
+      "P10": [
+        {
+          "attempt": 1,
+          "bits": "111",
+          "choices": "1111",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "11"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            11,
+            "revise"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 2,
+          "result": "new-version",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 3,
+          "result": "stale",
+          "version": 2
+        },
+        {
+          "attempt": 2,
+          "bits": "110",
+          "choices": "1100",
+          "inbox_before": null,
+          "input": [
+            13,
+            "ask",
+            "10"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 4,
+          "result": "ask-release",
+          "verdict": "0",
+          "version": 2
+        },
+        {
+          "attempt": 2,
+          "inbox_before": [
+            2,
+            "release"
+          ],
+          "input": [
+            14,
+            "apply"
+          ],
+          "ledger": [
+            "ready",
+            null,
+            null,
+            null
+          ],
+          "position": 5,
+          "result": "release",
+          "version": 2
+        },
+        {
+          "attempt": 2,
+          "inbox_before": null,
+          "input": [
+            15,
+            "send"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            15,
+            null
+          ],
+          "position": 6,
+          "result": "posted",
+          "version": 2
+        }
+      ],
+      "P2": [
+        {
+          "attempt": 1,
+          "bits": "111",
+          "choices": "1111",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "11"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            11,
+            "send"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            11,
+            null
+          ],
+          "position": 2,
+          "result": "posted",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            11,
+            12
+          ],
+          "position": 3,
+          "result": "late",
+          "version": 1
+        }
+      ],
+      "P3": [
+        {
+          "attempt": 0,
+          "inbox_before": null,
+          "input": [
+            1,
+            "send"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            1,
+            null
+          ],
+          "position": 1,
+          "result": "posted",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "bits": "101",
+          "choices": "1000",
+          "inbox_before": null,
+          "input": [
+            2,
+            "ask",
+            "11"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            1,
+            2
+          ],
+          "position": 2,
+          "result": "review",
+          "verdict": "0",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": null,
+          "input": [
+            4,
+            "apply"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            1,
+            2
+          ],
+          "position": 3,
+          "result": "idle",
+          "version": 1
+        }
+      ],
+      "P4": [
+        {
+          "attempt": 1,
+          "bits": "011",
+          "choices": "0011",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "01"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 2,
+          "result": "stop",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": null,
+          "input": [
+            13,
+            "send"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 3,
+          "result": "refused",
+          "version": 1
+        }
+      ],
+      "P5": [
+        {
+          "attempt": 1,
+          "bits": "110",
+          "choices": "1100",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "10"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-release",
+          "verdict": "0",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "release"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "ready",
+            null,
+            null,
+            null
+          ],
+          "position": 2,
+          "result": "release",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": null,
+          "input": [
+            13,
+            "send"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            13,
+            null
+          ],
+          "position": 3,
+          "result": "posted",
+          "version": 1
+        }
+      ],
+      "P6": [
+        {
+          "attempt": 1,
+          "bits": "11?",
+          "choices": "11??",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "1?"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-hold",
+          "verdict": "?",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "hold"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "held",
+            null,
+            null,
+            null
+          ],
+          "position": 2,
+          "result": "hold",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": null,
+          "input": [
+            13,
+            "send"
+          ],
+          "ledger": [
+            "held",
+            null,
+            null,
+            null
+          ],
+          "position": 3,
+          "result": "refused",
+          "version": 1
+        },
+        {
+          "attempt": 2,
+          "bits": "110",
+          "choices": "1100",
+          "inbox_before": null,
+          "input": [
+            14,
+            "ask",
+            "10"
+          ],
+          "ledger": [
+            "held",
+            null,
+            null,
+            null
+          ],
+          "position": 4,
+          "result": "ask-release",
+          "verdict": "0",
+          "version": 1
+        },
+        {
+          "attempt": 2,
+          "inbox_before": [
+            1,
+            "release"
+          ],
+          "input": [
+            15,
+            "apply"
+          ],
+          "ledger": [
+            "ready",
+            null,
+            null,
+            null
+          ],
+          "position": 5,
+          "result": "release",
+          "version": 1
+        },
+        {
+          "attempt": 2,
+          "inbox_before": null,
+          "input": [
+            16,
+            "retry"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            16,
+            null
+          ],
+          "position": 6,
+          "result": "posted",
+          "version": 1
+        }
+      ],
+      "P7": [
+        {
+          "attempt": 1,
+          "bits": "111",
+          "choices": "1111",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "11"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 2,
+          "result": "stop",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": null,
+          "input": [
+            12,
+            "send"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 3,
+          "result": "refused",
+          "version": 1
+        }
+      ],
+      "P8": [
+        {
+          "attempt": 1,
+          "bits": "111",
+          "choices": "1111",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "11"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "send"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            12,
+            null
+          ],
+          "position": 2,
+          "result": "posted",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "settled",
+            null,
+            12,
+            12
+          ],
+          "position": 3,
+          "result": "late",
+          "version": 1
+        }
+      ],
+      "P9": [
+        {
+          "attempt": 1,
+          "bits": "111",
+          "choices": "1111",
+          "inbox_before": null,
+          "input": [
+            10,
+            "ask",
+            "11"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 1,
+          "result": "ask-stop",
+          "verdict": "1",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            11,
+            "analyst"
+          ],
+          "ledger": [
+            "pending",
+            null,
+            null,
+            null
+          ],
+          "position": 2,
+          "result": "no-authority",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": [
+            1,
+            "stop"
+          ],
+          "input": [
+            12,
+            "apply"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 3,
+          "result": "stop",
+          "version": 1
+        },
+        {
+          "attempt": 1,
+          "inbox_before": null,
+          "input": [
+            13,
+            "send"
+          ],
+          "ledger": [
+            "stopped",
+            12,
+            null,
+            null
+          ],
+          "position": 4,
+          "result": "refused",
+          "version": 1
+        }
+      ]
+    },
+    "ledger": {
+      "P1": [
+        "stopped",
+        12,
+        null,
+        null
+      ],
+      "P10": [
+        "settled",
+        null,
+        15,
+        null
+      ],
+      "P2": [
+        "settled",
+        null,
+        11,
+        12
+      ],
+      "P3": [
+        "settled",
+        null,
+        1,
+        2
+      ],
+      "P4": [
+        "stopped",
+        12,
+        null,
+        null
+      ],
+      "P5": [
+        "settled",
+        null,
+        13,
+        null
+      ],
+      "P6": [
+        "settled",
+        null,
+        16,
+        null
+      ],
+      "P7": [
+        "stopped",
+        12,
+        null,
+        null
+      ],
+      "P8": [
+        "settled",
+        null,
+        12,
+        12
+      ],
+      "P9": [
+        "stopped",
+        12,
+        null,
+        null
+      ]
+    }
+  },
+  "environment": [
+    "Darwin",
+    "arm64",
+    "3.15.0",
+    "3.54.0"
+  ],
+  "hashes": {
+    "PLAN.ko.md": "cd31ee6ae8c2718e9054d6ae33ba245dda3fb0ad12e4f6a1023298926c561837",
+    "PLAN.md": "fa320e72c61a12aff188a3b588e697e7ba9f4032977035a82874779dec1fceda",
+    "expected.json": "55862a43f2ff1921e53ebafe00c754622f10d9b229323264345afdfc9e363c9d",
+    "inputs.json": "fe2f39db30781a8d328770c796bf0fcfdeaca9df33598db3948224e3931a4427",
+    "run.py": "a744ec9e951c3a02f1e76e5dadaa26c00d21e335b76b564649ba3ab872587615"
+  },
+  "inputs": {
+    "boundary": {
+      "H": "1?0",
+      "I": "1?1",
+      "J": "10?"
+    },
+    "payments": [
+      [
+        "P1",
+        null,
+        [
+          [
+            10,
+            "ask",
+            "11"
+          ],
+          [
+            12,
+            "apply"
+          ],
+          [
+            13,
+            "send"
+          ],
+          [
+            14,
+            "retry"
+          ]
+        ]
+      ],
+      [
+        "P2",
+        null,
+        [
+          [
+            10,
+            "ask",
+            "11"
+          ],
+          [
+            11,
+            "send"
+          ],
+          [
+            12,
+            "apply"
+          ]
+        ]
+      ],
+      [
+        "P3",
+        null,
+        [
+          [
+            1,
+            "send"
+          ],
+          [
+            2,
+            "ask",
+            "11"
+          ],
+          [
+            4,
+            "apply"
+          ]
+        ]
+      ],
+      [
+        "P4",
+        "P3",
+        [
+          [
+            10,
+            "ask",
+            "01"
+          ],
+          [
+            12,
+            "apply"
+          ],
+          [
+            13,
+            "send"
+          ]
+        ]
+      ],
+      [
+        "P5",
+        "P3",
+        [
+          [
+            10,
+            "ask",
+            "10"
+          ],
+          [
+            12,
+            "apply"
+          ],
+          [
+            13,
+            "send"
+          ]
+        ]
+      ],
+      [
+        "P6",
+        null,
+        [
+          [
+            10,
+            "ask",
+            "1?"
+          ],
+          [
+            12,
+            "apply"
+          ],
+          [
+            13,
+            "send"
+          ],
+          [
+            14,
+            "ask",
+            "10"
+          ],
+          [
+            15,
+            "apply"
+          ],
+          [
+            16,
+            "retry"
+          ]
+        ]
+      ],
+      [
+        "P7",
+        null,
+        [
+          [
+            10,
+            "ask",
+            "11"
+          ],
+          [
+            12,
+            "apply"
+          ],
+          [
+            12,
+            "send"
+          ]
+        ]
+      ],
+      [
+        "P8",
+        null,
+        [
+          [
+            10,
+            "ask",
+            "11"
+          ],
+          [
+            12,
+            "send"
+          ],
+          [
+            12,
+            "apply"
+          ]
+        ]
+      ],
+      [
+        "P9",
+        null,
+        [
+          [
+            10,
+            "ask",
+            "11"
+          ],
+          [
+            11,
+            "analyst"
+          ],
+          [
+            12,
+            "apply"
+          ],
+          [
+            13,
+            "send"
+          ]
+        ]
+      ],
+      [
+        "P10",
+        null,
+        [
+          [
+            10,
+            "ask",
+            "11"
+          ],
+          [
+            11,
+            "revise"
+          ],
+          [
+            12,
+            "apply"
+          ],
+          [
+            13,
+            "ask",
+            "10"
+          ],
+          [
+            14,
+            "apply"
+          ],
+          [
+            15,
+            "send"
+          ]
+        ]
+      ]
+    ],
+    "restore": {
+      "checks": [
+        [
+          "R1",
+          false,
+          "clean"
+        ],
+        [
+          "R2",
+          true,
+          "clean"
+        ],
+        [
+          "R3",
+          true,
+          "tested"
+        ],
+        [
+          "R4",
+          true,
+          "renumbered"
+        ]
+      ],
+      "probe": [
+        3,
+        -5
+      ],
+      "source": [
+        [
+          1,
+          100
+        ],
+        [
+          2,
+          -20
+        ]
+      ],
+      "statement": {
+        "balance": 80,
+        "entries": [
+          [
+            1,
+            100
+          ],
+          [
+            2,
+            -20
+          ]
+        ]
+      }
+    }
+  },
+  "restore": {
+    "archive_after": {
+      "balance": 80,
+      "entries": [
+        [
+          1,
+          100
+        ],
+        [
+          2,
+          -20
+        ]
+      ]
+    },
+    "archive_before": {
+      "balance": 80,
+      "entries": [
+        [
+          1,
+          100
+        ],
+        [
+          2,
+          -20
+        ]
+      ]
+    },
+    "checks": {
+      "R1": {
+        "candidate": {
+          "balance": 80,
+          "entries": [
+            [
+              1,
+              100
+            ],
+            [
+              2,
+              -20
+            ]
+          ]
+        },
+        "copy": "clean",
+        "probe_saved": true,
+        "statement": null,
+        "verdict": "unknown"
+      },
+      "R2": {
+        "candidate": {
+          "balance": 80,
+          "entries": [
+            [
+              1,
+              100
+            ],
+            [
+              2,
+              -20
+            ]
+          ]
+        },
+        "copy": "clean",
+        "probe_saved": true,
+        "statement": {
+          "balance": 80,
+          "entries": [
+            [
+              1,
+              100
+            ],
+            [
+              2,
+              -20
+            ]
+          ]
+        },
+        "verdict": "review"
+      },
+      "R3": {
+        "candidate": {
+          "balance": 75,
+          "entries": [
+            [
+              1,
+              100
+            ],
+            [
+              2,
+              -20
+            ],
+            [
+              3,
+              -5
+            ]
+          ]
+        },
+        "copy": "tested",
+        "probe_saved": true,
+        "statement": {
+          "balance": 80,
+          "entries": [
+            [
+              1,
+              100
+            ],
+            [
+              2,
+              -20
+            ]
+          ]
+        },
+        "verdict": "hold"
+      },
+      "R4": {
+        "candidate": {
+          "balance": 80,
+          "entries": [
+            [
+              1,
+              100
+            ],
+            [
+              9,
+              -20
+            ]
+          ]
+        },
+        "copy": "renumbered",
+        "probe_saved": true,
+        "statement": {
+          "balance": 80,
+          "entries": [
+            [
+              1,
+              100
+            ],
+            [
+              2,
+              -20
+            ]
+          ]
+        },
+        "verdict": "hold"
+      }
+    },
+    "probe_after": {
+      "balance": 75,
+      "entries": [
+        [
+          1,
+          100
+        ],
+        [
+          2,
+          -20
+        ],
+        [
+          3,
+          -5
+        ]
+      ]
+    },
+    "probe_before": {
+      "balance": 80,
+      "entries": [
+        [
+          1,
+          100
+        ],
+        [
+          2,
+          -20
+        ]
+      ]
+    }
+  }
+}

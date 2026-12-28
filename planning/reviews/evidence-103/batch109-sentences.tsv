@@ -1,0 +1,121 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+ml/anomaly-detection/03-memory-and-scale.md	13	10	도입: 한 구간 최대 500대, 월 고유 500→5,000	가상 사례(22행 명시)	n/a	가상 사례
+ml/anomaly-detection/03-memory-and-scale.md	15	12	전체 5,000과 구간 500을 구분해 다시 추정, 재생하며 실사용과 당시 한도 대조	권고; operation-ml-estimate-model-memory, ml-configuring-alerts	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	18	15	정정: ML 노드 없을 때 열기 성공과 실제 할당 구분	labs lazy; operation-ml-open-job	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	22	19	범위: 9.x 자체 구축·ECH, 9.6.0 기록과 문서 대조, GA 표시	release-notes; appliesTo	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	24	21	12월 18일 추가 실측	labs/repeat-96/README.md	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	26	23	구독표 등급, 자체 구축 Platinum 기존 고객용	subscriptions(ML 절 Anomaly detection 행)	revise	Security 절 행 → ML 절 행으로 교정(등급 결론 불변)
+ml/anomaly-detection/03-memory-and-scale.md	33	30	고유값 수는 필드 역할에 따라 다름, manage_ml 필요	operation-ml-estimate-model-memory	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	37	34	overall_cardinality = by/over/partition 필드 전체 기간 고유값	operation-ml-estimate-model-memory	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	38	35	max_bucket_cardinality = influencer의 bucket 최대; 비 influencer는 영향 없음	operation-ml-estimate-model-memory	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	40	37	partition으로 호스트별 기준선, influencer로 영향 호스트; bucket별 합산 시 중복	operation-ml-estimate-model-memory (partition/influencer 정의는 일반 개념)	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	57	54	두 회차 26mb→167mb, model_memory_estimate, 학습 없음	contracts run1·2 6·7행	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	59	56	overall 생략 시 400 두 번, 복원 26mb	collector run1·2	ok	"오류 메시지 ""[Overall] cardinality estimate required for [partition_field_name]"""
+ml/anomaly-detection/03-memory-and-scale.md	61	58	09 로그 작업은 bucket당 trace.id 고유값	09 KO 1829~ 절	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	63	60	일부 교체 예: 두 구간 각 2건	설명 예시	ok	"EN ""only one host""를 ""only some hosts""로 교정(표 3행은 두 대 교체)"
+ml/anomaly-detection/03-memory-and-scale.md	65	62	표 2/3/4, 구간 최대 2	memory-check.py, scope-and-ranking	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	71	68	가운데 행 합산 시 a 이중 계산; 기존 합성 시험 첫↔마지막 2회; 가운데 행은 별도 계산; 처리 건수로 학습 호스트 모름	scope-and-ranking run1·2; memory-check.py	ok	처리 건수 문장은 논리적 귀결
+ml/anomaly-detection/03-memory-and-scale.md	75	72	작업 통계 여러 번 저장, monitor_ml	operation-ml-get-job-stats	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	81	78	호스트 목록 대조, processed_record_count 차이 대조	operation-ml-get-job-stats	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	81	78	미리 집계했다면 집계 후 레코드 기준	"ml-configuring-aggregation ""the anomaly detection job expects to receive aggregated input"""	ok	문서가 job 입력이 집계값임을 명시; processed_record_count의 집계 단위 정의 문장은 없음(추론). 확인 필요로 둘지 조정자 판단
+ml/anomaly-detection/03-memory-and-scale.md	81	78	invalid_date_count, out_of_order_timestamp_count 확인	operation-ml-get-job-stats	ok	필드 존재 확인; 해석은 필드명 기반
+ml/anomaly-detection/03-memory-and-scale.md	83	80	log_time·model_bytes·한도·최고치·memory_status 저장	ml-configuring-alerts 필드 설명; operation-ml-get-job-stats	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	83	80	최고치는 지금까지 쓴 최댓값	"ml-configuring-alerts ""peak number of bytes of memory ever used by the model"""	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	87	84	ok: 조회 시점 정상	상태 enum; 해석	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	88	85	soft_limit 60% 초과, 오래된 모델 적극 정리, 분류 예시 중단	ml-configuring-alerts; anomaly-detection-scale	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	89	86	hard_limit 새 대상 모델링 못함; 한도 여력 또는 분할; 재시작만으로 복구 가정 금지	"anomaly-detection-scale ""no longer models new entities ... recreate the job with a larger model memory limit"""	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	91	88	ECH 9.6.0 high_mean 단일 detector 15m, 16mb, -15m만	repeat-96 console.py 163~184행, README	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	95	92	표 값	ech-ml.json	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	98	95	차이 258,048, closed, 16MiB 초과, filter_path로 두 필드만, 한도·최고치 확인 불가	ech-ml.json; console.py 184행	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	100	97	Trial 16mb, 입력 전 최고치 없음, 새 노드 두 곳 2건 후 닫기	limits-and-grades fed1·2, compare.py	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	104	101	표 입력 전 16, 필드 없음	fed1·2	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	105	102	첫 건 직후 조회 안 함	compare.py sequence(_data 1회)	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	106	103	종료 후 16,777,216, 최고치	fed1·2	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	108	105	두 건 한 번에, 첫 건 직후 미상, 16은 입력 전만, 사용률 계산 금지, 최고치>한도, 524,288 차이, ok만으로 실행 중 상태 모름	fed1·2	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	110	107	다음 재생 권고, 누락 시 보류	권고	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	114	111	model_memory_limit 근사 한도	operation-ml-put-job; anomaly-detection-scale	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	114	111	15m×20=5h, 기본 30일	operation-ml-put-job 8.1 이후 기본	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	114	111	결과 보관 줄이면 저장 결과 감소; 오래 쓰지 않은 모델 정리는 별도 설정	anomaly-detection-scale; operation-ml-put-job(model_prune_window)	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	118	115	model_memory_limit 기본	operation-ml-put-job	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	119	116	model_prune_window	operation-ml-put-job	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	120	117	results_index_name	anomaly-detection-scale	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	121	118	model_plot_config	anomaly-detection-scale; operation-ml-put-job	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	122	119	results_retention_days	operation-ml-put-job; anomaly-detection-scale	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	123	120	renormalization_window_days	operation-ml-put-job; anomaly-detection-scale	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	124	121	snapshot 보존	operation-ml-put-job	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	125	122	background_persist_interval	operation-ml-put-job	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	127	124	상한 기본값(수동 0, 자동 최대)	machine-learning-settings	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	127	124	상한 64mb 실험 결과, 열지 않음	latest-and-cap run1·2	ok	"기존 작업 미영향은 machine-learning-settings ""Existing jobs are not affected""와도 일치"
+ml/anomaly-detection/03-memory-and-scale.md	129	126	데이터 피드 멈추고 작업 닫은 뒤 변경	"anomaly-detection-scale ""update the model memory limit for a job while it is closed""; 06 절"	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	129	126	Kibana 9.5.0 Apply	kibana release notes 9.5.0 #266590; anomaly-detection-scale	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	129	126	현재 사용량보다 낮추려면 새 작업	"anomaly-detection-scale ""you must recreate the job"""	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	129	126	hard_limit 놓친 대상은 새 작업에서 재생	"anomaly-detection-scale ""recreate the job with a larger model memory limit"""	ok	"""원본 보존 확인""은 운영 권고"
+ml/anomaly-detection/03-memory-and-scale.md	133	130	가장 큰 작업 한 노드, 총량 확인	anomaly-detection-scale	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	135	132	use_auto 시 고정 비율 무시, 기본 30%, 90% 예시 조건	machine-learning-settings; anomaly-detection-scale	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	135	132	ECH 자동 확장 시 최대 노드 크기 확인	"anomaly-detection-scale ""up to the size that fits on the maximum size the cluster can scale to"""	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	137	134	allow_lazy_open과 max_lazy_ml_nodes, 외부 프로세스, 운영자	operation-ml-update-job; machine-learning-settings	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	139	136	lazy 4조합 결과	lazy run1·2	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	141	138	node 비면 보류, opened·노드 배정 후 데이터 피드 시작	operation-ml-open-job; operation-ml-get-job-stats	ok	-
+ml/anomaly-detection/03-memory-and-scale.md	148	145	요점 굵은 문장	권고	ok	수정 안 함
+ml/anomaly-detection/03-memory-and-scale.md	150	147	요점 26mb→167mb	contracts	ok	수정 안 함
+ml/anomaly-detection/03-memory-and-scale.md	152	149	요점 운영 판단	권고	ok	수정 안 함
+ingest/02-where-to-parse.md	3	3	description: 처리 단계별 failure store, DLQ, _ignored 추적	본문 요약	n/a	-
+ingest/02-where-to-parse.md	13	10	도입 상황과 시험 스트림 재전송 권고	권고	n/a	-
+ingest/02-where-to-parse.md	16	13	9.x 기준, 12월 22일 재확인	작성 기록	ok	이번 회차 12월 25일 재조회 결과 변화 없음. 날짜 문구는 과거 확인 기록이라 유지
+ingest/02-where-to-parse.md	17	14	failure store GA 9.1, 9.2 logs-*-* 기본	claims C01	ok	-
+ingest/02-where-to-parse.md	18	15	Streams UI GA 9.2, wired preview	claims C02	ok	-
+ingest/02-where-to-parse.md	19	16	처리량 비교 안 함	작성 범위	n/a	-
+ingest/02-where-to-parse.md	20	17	9.6.0 60건 재처리 2회	records 20/17	ok	-
+ingest/02-where-to-parse.md	31	28	integration pipeline: 파싱·ECS·dashboard, 업그레이드로 갱신, ES ingest CPU, 직접 수정은 덮어씀	claims C07(간접)	ok	'덮어씀'은 Fleet 문서의 직접 편집 금지와 @custom 유지 문구로 간접 지지
+ingest/02-where-to-parse.md	32	29	@custom은 업그레이드 후에도 유지	claims C07 'persist across all version upgrades'	ok	-
+ingest/02-where-to-parse.md	33	30	Logstash 장단점, 이중화 직접	일반 설명·03 내부 링크	n/a	-
+ingest/02-where-to-parse.md	35	32	elastic_integration filter 동작과 재실행 방지	claims C04, C05	revise	'처리한 이벤트' → '처리에 성공한 이벤트', '같은 pipeline' → '기본 pipeline'에 재실행 방지 표시(한영)
+ingest/02-where-to-parse.md	37-42	34-39	Enterprise, Java 21, 권한, 9.2 필드, 일부 processor·inference·geoip, 첫 filter	claims C04, C05	ok	-
+ingest/02-where-to-parse.md	46	43	요청/기본/최종 pipeline, 9.6.0 2회 결과	claims C03, C06; records 46	ok	-
+ingest/02-where-to-parse.md	48	45	8.4 @custom, 8.12 범위	claims C07	ok	-
+ingest/02-where-to-parse.md	50-55	47-52	@custom 이름별 범위 표	claims C07	ok	logs-nginx.access@custom(dataset)는 metrics-system.cpu@custom 예시와 같은 규칙
+ingest/02-where-to-parse.md	57-70	54-67	Console 예시	예시	n/a	실행 기록 없음. 문법은 문서 예시와 같은 형태
+ingest/02-where-to-parse.md	72	69	업그레이드 덮어씀, labels.site 필수 시 ignore_failure 위험	claims C07, C09	ok	-
+ingest/02-where-to-parse.md	76-79	73-76	오류 처리 예제와 위치별 후속 단계	claims C08, C09	ok	-
+ingest/02-where-to-parse.md	81	78	처리 성공 시 failure store 미기록, _ignored 미기록, 색인 단계 매핑 충돌은 ingest on_failure로 처리 불가	claims C10, C12(실패 단계 두 가지)	ok	마지막 문장은 failure store 문서의 '파이프라인 뒤 색인 단계에서 매핑 파싱' 설명으로 지지
+ingest/02-where-to-parse.md	83-90	80-87	_simulate 비교 결과	records 83-88	ok	-
+ingest/02-where-to-parse.md	92	89	시험 스트림 확인 방법	권고	n/a	-
+ingest/02-where-to-parse.md	100	95	failure store 꺼짐 → 거부, 켜짐 → used	claims C12 (not_enabled 400, used 201)	ok	-
+ingest/02-where-to-parse.md	101	96	객체 필드에 문자열 → 거부, ignore_malformed 비적용	records 137-138(logsdb·ignore_malformed true에서도 document_parsing_exception 30)	ok	공식 문구 대신 lab 근거. labs의 9.6.0 defaults에서 logsdb ignore_malformed true 확인
+ingest/02-where-to-parse.md	102	97	ignore_above/ignore_malformed → 저장·미검색·_ignored, Data Set Quality degraded	claims C10, C15	ok	-
+ingest/02-where-to-parse.md	103-104	98-99	Logstash 400·404 DLQ/버림, 409 경고 후 버림	claims C14	ok	-
+ingest/02-where-to-parse.md	108-109	103-104	failure store redirect, 제외 실패 유형	claims C12	ok	-
+ingest/02-where-to-parse.md	110	105	Beats output 409·429·4xx·dead_letter_index·지표	claims C13, X03, X04	ok	-
+ingest/02-where-to-parse.md	111	106	Logstash 재시도와 413	claims C14	ok	-
+ingest/02-where-to-parse.md	112	107	Data Set Quality beta	claims C15	ok	-
+ingest/02-where-to-parse.md	120-123	115-118	원본 보존, 권한, 보존 30일, data_stream_options, failed	claims C12	ok	KO 122 '업그레이드만으로 활성화를 가정할 수 없음'과 EN 117 'Check the effective settings ... after an upgrade'는 같은 판단을 다르게 표현. 수정 불요
+ingest/02-where-to-parse.md	127	122	9.5.5에서 공식 절차 실행	claims C16; remediation README	ok	9.5.5는 README와 console 주석에만 기록
+ingest/02-where-to-parse.md	129-133	124-128	재처리 5단계	claims C16, C06	ok	최종 pipeline 중복 주의는 index-modules 문구 기반 권고
+ingest/02-where-to-parse.md	137-141	132-136	9.5.5 결과 표	records 137-141	ok	-
+ingest/02-where-to-parse.md	145	140	logsdb, ignore_malformed와 _ignored, mapping 실패 원인	records 145; claims C10	ok	-
+ingest/02-where-to-parse.md	146	141	두 종류 동시 처리, 모의 실행 순서, 문서별 값 동일성 미확인	records 146	ok	원본 부재를 본문이 명시
+ingest/02-where-to-parse.md	147	142	failure store 60 잔존, 중복 집계 위험	records 147	ok	-
+ingest/02-where-to-parse.md	151	146	Streams Data quality·Processing 탭	claims C18	ok	-
+ingest/02-where-to-parse.md	153-155	148-150	화면 120·35, 쓰기 응답 알 수 없음	records 153-155	ok	캡처 원본(요청·응답) 없음. 본문은 화면 수치로만 제한
+ingest/02-where-to-parse.md	157	152	bulk 예시 201 두 경로, used 시 확인 필드	claims C12	ok	document.index·error.type·error.message는 failure 문서 필드표에 있음
+ingest/02-where-to-parse.md	166	161	ignore_above 배열 시험	records 166	ok	-
+ingest/02-where-to-parse.md	174	169	RFC 3164 연도 없음	RFC 3164(외부 링크 없음)	ok	RFC 3164 TIMESTAMP는 'Mmm dd hh:mm:ss' 형식으로 연도 없음. 본문 링크 없음
+ingest/02-where-to-parse.md	175	170	9시간 차이(서울)	예시	n/a	-
+ingest/02-where-to-parse.md	176	171	multiline은 수집 단계	Filebeat 'Manage multiline messages'(본문 링크 아님, GET 200, sha256 2d85cce4…)	ok	configure multiline settings ... to specify which lines are part of a single event. '파싱 단계에서 되돌릴 수 없음'은 ingest pipeline이 문서 단위로 처리한다는 데서 나온 추론
+ingest/02-where-to-parse.md	177	172	숫자 필드 비어 있음 → _ignored	claims C10	ok	-
+ingest/02-where-to-parse.md	178	173	logsdb keyword 8191, 9.6.0 2회	claims C20, C21; records 178	ok	-
+ingest/02-where-to-parse.md	180	175	syslog input 8.14 deprecated	claims C22	ok	-
+ingest/02-where-to-parse.md	184	179	업그레이드 전 _simulate	권고	n/a	-
+ingest/02-where-to-parse.md	185	180	업그레이드 mapping 변경, 새 backing index부터, failure store·data view conflict, 필드 한도	타입 충돌 문장을 failure store와 backing index 간 타입 차이로 좁힘(조정자, data view 근거 없음)	revise	'업그레이드 자체 실패' → 'Limit of total fields 오류' 범위로 좁힘(한영). data view field conflict 표시는 공식 문구 미확인(확인 필요)
+ingest/02-where-to-parse.md	186	181	자동 정책 갱신	claims C23	ok	-
+ingest/02-where-to-parse.md	187	182	롤백 범위, Agent 별도, 코드 Enterprise 검사, Space 권한, 7일, TTL	claims C24-C27	ok	Agent 롤백은 별도 API(Rollback an agent, Experimental since 9.4)로 '별도 작업' 지지. 구독 등급은 확인 필요 유지
+ingest/02-where-to-parse.md	188	183	매일 점검	권고	n/a	-
+ingest/02-where-to-parse.md	189	184	DLQ 1024mb, drop_newer	claims C28	ok	-
+ingest/02-where-to-parse.md	193	188	9.6.0 두 회차 결과	records 193	ok	-
+ingest/02-where-to-parse.md	195	190	270/300, broken line 30건	records 195; claims C29, C30	ok	-
+ingest/02-where-to-parse.md	197	192	보류 판단, 집계만으로 ID별 정확성 불명	records(개별 ID 원본 없음)	ok	-
+ingest/02-where-to-parse.md	199	194	60건 잔존, rollover 구분	records 199	ok	-
+ingest/02-where-to-parse.md	201	196	네 건 bulk 시험	records 201; claims C31, C32	ok	-
+ingest/02-where-to-parse.md	207	202	pending 거절, 필드 한도 무시	records 207; claims C36	ok	-
+ingest/02-where-to-parse.md	212-214	207-209	핵심 판단	판단(변경 금지)	ok	배열 짧은 값만 색인돼도 필드 존재 → records 166 지지
+ingest/02-where-to-parse.md	220-223	215-218	권장 표	위 claims C12-C14 종합	ok	-

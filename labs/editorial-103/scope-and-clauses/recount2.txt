@@ -1,0 +1,8 @@
+first_took 1832 1789 absolute difference in ms 43
+rep_took_p50 64.5 53 absolute difference in ms 11.5
+filter_only 125063
+filter_plus_should 125063
+filter_plus_should_msm1 8652
+filter_with_nested_should_bool 8652
+should_only 69434
+count difference 116411

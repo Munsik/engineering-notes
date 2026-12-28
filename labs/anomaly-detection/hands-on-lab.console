@@ -24,6 +24,7 @@ GET kibana_sample_data_logs/_search
 # ============================================================
 # Lab 2. Advanced job 하나에 detector 3개
 # ============================================================
+# 데이터 피드 필터를 적용해 전체 고유 개수와 1시간별 고유 개수의 최댓값(hourly_)을 필드별로 구하세요.
 POST _ml/anomaly_detectors/_estimate_model_memory
 {
   "analysis_config": {
@@ -36,7 +37,7 @@ POST _ml/anomaly_detectors/_estimate_model_memory
     "influencers": ["clientip", "response.keyword"]
   },
   "overall_cardinality":    { "response.keyword": <codes>, "clientip": <ips> },
-  "max_bucket_cardinality": { "response.keyword": <codes>, "clientip": <ips> }
+  "max_bucket_cardinality": { "response.keyword": <hourly_codes>, "clientip": <hourly_ips> }
 }
 
 PUT _ml/anomaly_detectors/lab-weblogs-advanced
@@ -70,8 +71,9 @@ PUT _ml/datafeeds/datafeed-lab-weblogs-advanced
 
 POST _ml/anomaly_detectors/lab-weblogs-advanced/_open
 
+# Lab 0의 밀리초 정수를 사용합니다. 종료 시각은 포함되지 않으므로 최댓값에 1을 더해 숫자 문자열로 넣습니다.
 POST _ml/datafeeds/datafeed-lab-weblogs-advanced/_start
-{ "start": "<Lab 0의 min_t>", "end": "<Lab 0의 max_t>" }
+{ "start": "<min_t.value>", "end": "<max_t.value + 1>" }
 
 
 # ============================================================
@@ -100,6 +102,8 @@ GET _ml/anomaly_detectors/low_request_rate,response_code_rates,url_scanning/resu
 # ============================================================
 # Lab 4. Noise 대응: filter와 custom rule
 # ============================================================
+# Lab 2의 별도 복사본으로 시험합니다. 기준 작업을 보존하고 작업·피드 ID와 결과 인덱스 이름을 바꾸세요.
+# 처음 열기 전이면 중지와 닫기는 생략합니다. detectors에서 한 항목만 남기고 적용 후 Lab 2와 같은 구간으로 피드를 시작하세요.
 # 원래 그런 줄 아는 client를 filter list로 등록
 PUT _ml/filters/lab-trusted-clients
 { "description": "알려진 정상 client", "items": ["<정상 IP 1>", "<정상 IP 2>"] }
@@ -128,8 +132,9 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_open
 # ============================================================
 # Lab 5. Calendar
 # ============================================================
+# 규칙 없는 별도 작업 ID를 넣고 점검 시각을 실제 로그 구간 안으로 옮기세요. 분석 전에 등록합니다.
 PUT _ml/calendars/lab-maintenance
-{ "description": "실습: 계획된 점검", "job_ids": ["lab"] }
+{ "description": "실습: 계획된 점검", "job_ids": ["<calendar-test-job-id>"] }
 
 POST _ml/calendars/lab-maintenance/events
 {
@@ -163,6 +168,7 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_forecast
 
 # ============================================================
 # Lab 8. Snapshot 복구와 reset
+# 아래 복원과 초기화 중 하나만 고르세요. 모델과 결과가 삭제될 수 있습니다. 별도 실습 작업인지 확인하고 비교 기록을 먼저 보관하세요.
 # ============================================================
 GET _ml/anomaly_detectors/lab-weblogs-advanced/model_snapshots
 
@@ -178,6 +184,8 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_reset
 
 # ============================================================
 # Lab 9. 정리
+# 실습용 알림 규칙을 먼저 끄고 수신 기록을 보관하세요. 실습에서 만든 대상만 ID별로 정리합니다.
+# 필터와 캘린더는 다른 작업이 참조하면 삭제하지 마세요.
 # ============================================================
 POST _ml/datafeeds/datafeed-lab-weblogs-advanced/_stop
 POST _ml/anomaly_detectors/lab-weblogs-advanced/_close

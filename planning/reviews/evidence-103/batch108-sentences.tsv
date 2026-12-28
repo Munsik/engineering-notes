@@ -1,0 +1,136 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+ml/anomaly-detection/02-bucket-span-and-data.md	13	10	도입(질문과 상황)	-	n/a	질문문
+ml/anomaly-detection/02-bucket-span-and-data.md	16	13	범위 9.x 자체 관리형·ECH, AD Stack GA, 12/25 대조, 9.5.5·9.6.0 정의	claims L01-L02	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	18	15	12/18 추가 실측	repeat-96 README	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	20	17	구독·Platinum 기존 고객·읽기 권한	claims L04-L05, defaults	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	25	22	10·90ms, 00:15 500ms는 다음 구간	pairs-and-values run: a 00:00 10, b 00:14:59 90, c 00:15 500, gte/lt	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	27	24	9.6.0 Trial 2회, 평균 50→10→50, 기본 missing 무시, 검색 집계만	run1/2 재계산; avg 문서	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	29	26	9.6.0 Basic 2회, 2문서·2값·50ms, a2/b0, 복원 1/1	ownership run1/2 재계산	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	35	32	frequency·query_delay 정의, 15분 구간·5분 조회는 확정 아님, 잠정 결과	put-datafeed, alerts	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	37	34	기본 5m, 보통 5m~1h, 하루 정수배	put-job	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	38	35	고려 요소 4가지	Run a job: 'granularity… frequency of the input data… typical duration… frequency at which alerting is required'	ok	본문 링크 없음, 참고 문서 목록에 있음
+ml/anomaly-detection/02-bucket-span-and-data.md	40-45	37-42	두 버전 rare process 작업 45m·2h	upstream raw JSON 직접 GET + verify.py	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	47	44	rare는 한 번 이상 출현, 긴 구간은 덜 드물어 보임	rare functions	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	48	45	1시간 미만 권장, Windows 2h	rare functions; upstream	revise	수정 완료
+ml/anomaly-detection/02-bucket-span-and-data.md	50	47	여러 구간 새 작업으로 비교, bucket_span 변경 불가, 실시간 경보는 별도	put-job analysis_config	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	51	48	짧은 구간·고카디널리티 자원	scale 문서	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	53	50	집계 정수배, 15m/5m에 3m frequency 불가	aggregation 문서; 3은 5로 나누어떨어지지 않음	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	59	56	ECH 9.6.0, 14일 5분 4,032개, 평소 50~60, 18시 첫 세 값 200·207·203, frequency 5m, high_mean 2회	console.py 생성식 50+(7i mod 11)+150·[3960≤i<3963]; ech-ml.json processed 4032×closed	ok	재계산: 비급증 범위 50~60
+ml/anomaly-detection/02-bucket-span-and-data.md	62-65	59-62	표: 200/203.33/92.08, 12/4/1, 90.65/90.65/92.49, 94.89/94.89/92.49	ech-ml.json 오프라인 재계산	ok	두 회차 차이 0
+ml/anomaly-detection/02-bucket-span-and-data.md	67	64	두 회차 동일, 1,105/12=92.08, 확정 레코드 정의, 건수≠장애·알림 수	재계산; get-records	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	69	66	initial/record score, 재정규화, 0~100, 구간 점수 종합	get-records; view-results	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	71	68	90 이상 셋 모두, 93 이상 최초 0·조회 2, 사후 기준, 규칙 유형	재계산; alerts	ok	README는 '75와 90' 기준이라고 적혀 있어 글의 90·93과 다름 — 사후 기준임은 글이 명시
+ml/anomaly-detection/02-bucket-span-and-data.md	73	70	경계 시작, 재생으로 실시간 지연 불가	18:00은 5m·15m·1h 모두 경계	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	77	74	오프셋 집계 40/70→100→70, 집계만	receipt-windows run1/2	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	81-86	78-83	학습 데이터 표	FAQ	revise	rare 행 수정 완료
+ml/anomaly-detection/02-bucket-span-and-data.md	88-90	85-87	최소 vs 경험칙, 3주·수백 구간, 예측	FAQ	ok	'3주 만에 학습 보장 없음'은 경험칙의 성격에서 나온 보수적 진술
+ml/anomaly-detection/02-bucket-span-and-data.md	92	89	과거 장애·평소 구간 재생 후 경보	06 내부 링크	n/a	권고
+ml/anomaly-detection/02-bucket-span-and-data.md	96-107	93-104	keyword 가정 term/terms 예시	term query	ok	예시 실행 결과는 주장하지 않음
+ml/anomaly-detection/02-bucket-span-and-data.md	109	106	runtime_mappings로 계산 필드, 원본 인덱스 불변	put-datafeed 'Specifies runtime fields for the datafeed search'	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	113	110	검색 가능해진 뒤면 처음 분석에서 빠짐	delayed data: 'documents that are indexed late'	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	115	112	query_delay 정의·기본 60~120초	put-datafeed	revise	이유 문구 수정 완료
+ml/anomaly-detection/02-bucket-span-and-data.md	117	114	반복 지연 시 low_count 오탐	delayed data: 'consistently delayed … low_count function may provide false positives'	ok	본문 링크 없음, 다음 문장 링크와 같은 페이지
+ml/anomaly-detection/02-bucket-span-and-data.md	119	116	검사 범위·주기·30분 예	delayed data; put-datafeed; 계산 max(2h,4h)=4h, min(15m,4h)=15m	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	121	118	주석 기록, 자동 반영 안 함, query_delay 증가 후 확인	delayed data: 'the end user is notified' / 'most common course… do nothing… increase the query_delay'	ok	자동 반영 부재는 원문이 직접 단언하지 않으나 처리 방법 설명과 일치
+ml/anomaly-detection/02-bucket-span-and-data.md	123	120	지연 검사 제약	delayed data important 상자	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	129	126	경계 x·y·z 범위 쿼리, 3→4	sample-boundaries run1/2	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	131	128	같은 조건 재집계 vs event_count	get-buckets	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	132	129	120 vs 100 예, event.ingested	ECS	ok	숫자는 가상 예시로 표기됨
+ml/anomaly-detection/02-bucket-span-and-data.md	133	130	query_delay만 늘려 시험, P95 후보	-	n/a	권고(저자 판단). P95는 효과 근거 없음 → V04
+ml/anomaly-detection/02-bucket-span-and-data.md	137	134	count·sum 빈 구간, non_zero_count/non_null_sum, 집단 분석 미지원	function reference; count/sum 문서	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	139	136	count·mean 양방향, high_/low_ 계열	count functions; metric functions(ml-metric-functions.md GET 200: 'mean … detects anomalies in the arithmetic mean'; high_mean/low_mean)	ok	mean 문장은 링크 없음
+ml/anomaly-detection/02-bucket-span-and-data.md	141	138	집계 데이터 피드 요약 위치	aggregation 문서	revise	'데이터 노드'→클러스터 분산 수정 완료
+ml/anomaly-detection/02-bucket-span-and-data.md	143-149	140-146	집계 조건 목록, chunking	aggregation; put-datafeed	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	151	148	09장 A2 composite 예	09 내부 앵커 존재	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	155-164	152-161	핵심 판단(C26 범위)	ech-ml 재계산	ok	수치(93 미만/5m·15m만 93 초과) 일치, 변경하지 않음
+ml/anomaly-detection/02-bucket-span-and-data.md	166-173	163-170	판단 표	위 각 행	ok	-
+ml/anomaly-detection/02-bucket-span-and-data.md	175	172	기록 권고, 03 링크	-	n/a	-
+data/04-shards-and-bulk.md	13	10	도입: 한 노드 쓰기 대기열 시나리오와 판단	가정 시나리오	n/a	사실 주장 아님
+data/04-shards-and-bulk.md	16	13	9.5.5·9.6.0 자체 관리형, ECH 9.6.0 결과; 12-24 문서 재확인	labs README·run json 버전 기록	ok	12-25 본 검토로 재확인. 날짜 갱신 여부는 조정자 판단
+data/04-shards-and-bulk.md	17	14	Serverless 샤딩 자동 관리, routing·ILM 미지원, DSL	differences 페이지	ok	-
+data/04-shards-and-bulk.md	18	15	기존 실험 단일 노드 9.5.5 vCPU1 heap1GB; ECH 12-20 hot 3대	labs/data README; ech README·crossover date_kst	ok	9.5.5 환경은 README만(원본 응답 미기록)
+data/04-shards-and-bulk.md	25	22	primary 증가가 처리량이 되려면 배치·분산·동시성 필요, 단일 노드로 측정 불가	size-shards(노드 분산), indexing-speed(다중 워커)	ok	종합 판단
+data/04-shards-and-bulk.md	27	24	shard=Lucene index, shard마다 segment·mapping·통계	"size-shards ""Each Elasticsearch shard is a separate Lucene index""; 01편"	ok	-
+data/04-shards-and-bulk.md	31	28	shard당 단일 스레드, 다수 shard는 search pool 소모	size-shards	ok	-
+data/04-shards-and-bulk.md	32	29	index·shard·segment·필드 heap, segment마다 필드명 복사	size-shards	ok	-
+data/04-shards-and-bulk.md	33	30	master heap 1GB당 3,000 미만	size-shards	ok	문서는 master nodes
+data/04-shards-and-bulk.md	34	31	클러스터 한도 기본값	misc cluster settings	ok	-
+data/04-shards-and-bulk.md	36	33	미할당 포함, 생성·복원·재열기 실패, 배치 한도 설정 두 종, 미할당	misc settings; total-shards-per-node; increase-shard-limit	ok	-
+data/04-shards-and-bulk.md	40	37	샤드 지침의 첫 시험 권장값	size-shards	ok	-
+data/04-shards-and-bulk.md	42	39	10–50GB	size-shards	ok	-
+data/04-shards-and-bulk.md	43	40	2억 미만, 하드 한도·삭제 포함	size-shards	ok	-
+data/04-shards-and-bulk.md	44	41	ILM 50gb·10gb, 두 조건 가장 큰 primary	size-shards; ilm-rollover	ok	-
+data/04-shards-and-bulk.md	46	43	대표 장비로 처리량·복구 시간 측정 후 조정	size-shards 일반 권고	ok	권고
+data/04-shards-and-bulk.md	50	47	indices 마지막 항목=쓰기 인덱스, managed_by, next_generation_managed_by; 당시 ILM 응답 없음	get-data-stream API; 저장소 조사	revise	당시 ILM 응답이 무엇인지 독자가 알 수 없어 9.5.5 내장 logs 정책 응답과 값 미제시를 명시(양 언어)
+data/04-shards-and-bulk.md	54	51	ILM explain phase_definition, 캐시된 정의	ilm-explain; index-lifecycle	ok	-
+data/04-shards-and-bulk.md	55	52	DSL 기본값과 변경 가능성	DSL settings	ok	-
+data/04-shards-and-bulk.md	56	53	Unmanaged	get-data-stream managed_by 값	ok	-
+data/04-shards-and-bulk.md	58	55	max_* 하나+min_* 전부, 빈 인덱스, 2억	ilm-rollover	ok	-
+data/04-shards-and-bulk.md	60	57	7d 예시 9+2 대기, 10+1 충족, min_age는 rollover 기준	ilm-rollover(min_primary_shard_size 가장 큰 primary; min_age 기준일)	ok	계산 예시 검산: 최대 primary 9<10 대기, 10≥10 충족
+data/04-shards-and-bulk.md	64	61	bulk는 coordinating에서 shard별 분할	BulkOperation.java v9.5.5 groupBulkRequestsByShards	ok	참고 목록 링크만, 인라인 링크 없음
+data/04-shards-and-bulk.md	75	72	도달한 shard마다 작업, 기본 translog 동기화	translog	ok	-
+data/04-shards-and-bulk.md	77	74	증가분/요청 수 방식과 한계	run.py node_stats	ok	-
+data/04-shards-and-bulk.md	81	78	조건·설정·시드·총 문서 수	run.py exp_a	ok	-
+data/04-shards-and-bulk.md	82	79	1·2회차, 재시작, 마지막 요청 KiB 계산	run.py; README; loggen 재생성 31/31 일치	ok	재시작 사실은 README 기재만
+data/04-shards-and-bulk.md	88-102	85-99	표 두 개	A_bulk_shards.csv	ok	records.tsv
+data/04-shards-and-bulk.md	104	101	write 거절 0, write_coordination 미기록	A csv write_rejected; run.py는 write만 수집	ok	-
+data/04-shards-and-bulk.md	106	103	36.7~105.4배, 고정비 분리 불가	A csv	ok	-
+data/04-shards-and-bulk.md	107	104	19.87·19.88, 평균 약 5건	A csv	ok	-
+data/04-shards-and-bulk.md	108	105	5,000건 순위 반전 -12.0%/+2.0%, 순서 혼재	A csv; run.py 순서	ok	-
+data/04-shards-and-bulk.md	109	106	3회차 값, 비교 제외	A csv run 3	ok	-
+data/04-shards-and-bulk.md	113	110	9.6.0 Basic, 새 노드, 예열 3,000, 20,000건, 400 예상, 2회차 역순	bulk/replay.py; run1/2.json	ok	-
+data/04-shards-and-bulk.md	117-120	114-117	9.6.0 표	bulk run json	ok	-
+data/04-shards-and-bulk.md	122	119	오류 없음, 작업 수 일치, 순위 반전, 계산식, 버전 비교 불가	bulk/replay.py verify	ok	-
+data/04-shards-and-bulk.md	126	123	두 컨테이너 vCPU2 공유, 분산, 순위 반전	distribution README·check.py	ok	-
+data/04-shards-and-bulk.md	128	125	ECH hot 3대, 예열 실패 제외 후 재시작	ech README	ok	예열 실패 원본은 미보관(README 서술만) → 확인 필요 표기 불필요(제외 사유 서술)
+data/04-shards-and-bulk.md	130	127	노드당 1 shard, 복제본 0, 20,000건, 슬라이스 3·500, 예열, 순서	ech/requests.py total_shards_per_node:1; observations	ok	-
+data/04-shards-and-bulk.md	134-135	131-132	ECH 표	observations.json	ok	-
+data/04-shards-and-bulk.md	137	134	took 기반 계산, 네 쌍 모두 선행 우세, 7.1%, 같은 노드, 0.22초	ech/check.py	ok	-
+data/04-shards-and-bulk.md	139	136	_bulk 5,000, 작업 1/3, took 0 7/8, 25,000·312,487,500	observations	ok	-
+data/04-shards-and-bulk.md	143	140	10만 건, A/B/C, 순서 반전, 새 index, 3개는 노드당 1	crossover.json settings	ok	-
+data/04-shards-and-bulk.md	147-152	144-149	crossover 표	crossover.json	ok	-
+data/04-shards-and-bulk.md	154	151	처리 건수, 노드 배치, A·C·B 결과	crossover.json	revise	회차마다 달랐다 → 세 배치(ABC·CAB·BCA) 각 2회로 정정(양 언어)
+data/04-shards-and-bulk.md	156	153	3/6 쌍, 중앙값 111,984/110,134	crossover.json	ok	-
+data/04-shards-and-bulk.md	158	155	쓰기 분산 확인, 1초 미만, CPU 순간값	crossover cat_nodes 샘플	ok	-
+data/04-shards-and-bulk.md	160	157	용량 시험 절차	권고	n/a	-
+data/04-shards-and-bulk.md	164	161	복제본 시험 설계	ech/requests.py msearch	ok	-
+data/04-shards-and-bulk.md	166	163	384/126/258, 37→34, p95 4ms, 단계별 중앙값	ech/check.py	ok	-
+data/04-shards-and-bulk.md	168	165	shard마다 사본 선택, 캐시 감소 가능	reading-writing; search-speed	ok	-
+data/04-shards-and-bulk.md	172	169	100건부터 두 배, 작은 쪽, 수십 MB	indexing-speed	ok	-
+data/04-shards-and-bulk.md	174	171	1,000~5,000 사이 미검증	A 표	ok	-
+data/04-shards-and-bulk.md	176	173	allocated_processors, node.processors	nodes-info; thread-pool	ok	-
+data/04-shards-and-bulk.md	180-184	177-181	기본값 표	thread-pool; networking; indexing-pressure	ok	defaults.tsv
+data/04-shards-and-bulk.md	186	183	errors·items 순서, 409 의미와 판단	bulk; create	ok	-
+data/04-shards-and-bulk.md	188	185	9.6.0 Trial 두 번, 201·409·201, 20/90	bulk-and-deletes	ok	-
+data/04-shards-and-bulk.md	190	187	429 항목만 백오프 재전송, 대기열 확인	indexing-speed + bulk items	ok	결합 추론
+data/04-shards-and-bulk.md	194	191	정정: 별칭 실험 A2·B2/A2, 권한 별도	visibility	ok	-
+data/04-shards-and-bulk.md	196	193	권한·보관 기한 우선 확인	권고	n/a	-
+data/04-shards-and-bulk.md	200-202	197-199	세 구조 표	security/limitations; operation-index; mapping-routing; differences	ok	-
+data/04-shards-and-bulk.md	206	203	100 tenant × 3, 30만 건, logsdb, primary1 replica0	run.py exp_b	ok	-
+data/04-shards-and-bulk.md	213-222	210-219	다중 테넌트 표	B_multitenant.csv/jsonl delta	ok	records.tsv
+data/04-shards-and-bulk.md	224	221	heap 추정 필드명	run.py cluster_footprint	ok	-
+data/04-shards-and-bulk.md	226	223	같은 입력, 시드, 순서, 시간 포함 범위, 20·10회 중앙값	run.py exp_b	ok	-
+data/04-shards-and-bulk.md	228	225	3.33·3.49배, 약 17건	B csv	ok	-
+data/04-shards-and-bulk.md	229	226	1.66배, 0.2·1.1ms, 15.7·19.1배, 비교 방식	B csv; run.py 쿼리	ok	-
+data/04-shards-and-bulk.md	230	227	357바이트, 100배, 실제 JVM 아님	B csv	ok	-
+data/04-shards-and-bulk.md	236	233	라이선스 적용 단위	license	ok	-
+data/04-shards-and-bulk.md	238	235	자체 관리형 Platinum·Enterprise, Platinum 기존 고객만	pricing/self-managed; subscriptions	ok	-
+data/04-shards-and-bulk.md	239	236	ECH Platinum·Enterprise, Billing 경로	subscriptions/cloud; manage-subscription	ok	-
+data/04-shards-and-bulk.md	241	238	DLS 읽기 전용, OR, 전체 허용 역할	DLS 문서	ok	-
+data/04-shards-and-bulk.md	243	240	전환 전 시험 절차	권고	n/a	-
+data/04-shards-and-bulk.md	245	242	9.6.0 Trial 계정별 a1·a2/b1·b2, 역할 추가·제거	routing-and-restore access1/2	ok	access.py 미재실행
+data/04-shards-and-bulk.md	249	246	hot spotting 정의와 원인	hotspotting	revise	"원인 ""특정 index에 몰린 쓰기"" → ""작업 부하(task load)""(양 언어)"
+data/04-shards-and-bulk.md	253	250	C 실험 조건	run.py exp_c	ok	-
+data/04-shards-and-bulk.md	262	259	74.5%·74.4%, 단일 노드 한계, 기본 분할	C_skew.json; mapping-routing	ok	-
+data/04-shards-and-bulk.md	263	260	partition 제약, routing 생략 중복, 큰 tenant 분리	mapping-routing	ok	-
+data/04-shards-and-bulk.md	267	264	9.6.0 Trial ID 42 샤드 3·2	routing-and-restore run1/2	revise	기록은 있으나 링크 없음 → 같은 고정 링크 추가(양 언어)
+data/04-shards-and-bulk.md	269	266	required 400, 재시도 뒤 1건, 누락만 막음	routing-and-restore run json(status 400)	ok	-
+data/04-shards-and-bulk.md	271	268	잘못된 routing 409·409·201, 검색 1/2, 정정 후 1, 2회	routing-and-identity	ok	recount.py 미재실행
+data/04-shards-and-bulk.md	275	272	hotspotting 기반, 9.1 write_coordination, 미재실행 명시	hotspotting; thread-pool	ok	-
+data/04-shards-and-bulk.md	299	296	queue/active 시점값, 누적값 차분, primary 합산, 재시작·이동 시 재기준	cat-thread-pool; indices-stats	ok	"재시작 리셋은 hotspotting ""accumulate during the uptime"""
+data/04-shards-and-bulk.md	303	300	한도 오류 메시지, 임시 조치·근본 해결	size-shards	ok	-
+data/04-shards-and-bulk.md	304	301	shards_capacity details, cluster stats 할당 샤드만	troubleshooting-shards-capacity; cluster-stats	ok	-
+data/04-shards-and-bulk.md	305	302	_cat/count, 빈 인덱스 정리 전 확인	size-shards	ok	-
+data/04-shards-and-bulk.md	306	303	shrink, reindex 병합	size-shards	ok	-
+data/04-shards-and-bulk.md	315	312	요점: ECH 1개는 한 노드 2만 건, 3개는 세 노드	observations.json	ok	요점 변경 없음
+data/04-shards-and-bulk.md	321-326	318-323	판단표	본문 근거 종합	ok	-

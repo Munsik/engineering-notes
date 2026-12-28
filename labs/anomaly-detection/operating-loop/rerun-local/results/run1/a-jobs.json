@@ -1,0 +1,128 @@
+{
+ "lab-loop-latency": {
+  "description": "host별 평균 지연 이상 (운영 루프 실습)",
+  "groups": [
+   "lab-loop"
+  ],
+  "analysis_config": {
+   "bucket_span": "15m",
+   "detectors": [
+    {
+     "function": "high_mean",
+     "field_name": "latency_ms",
+     "partition_field_name": "host.name",
+     "detector_description": "host별 평균 지연 상승",
+     "custom_rules": [
+      {
+       "actions": [
+        "skip_result"
+       ],
+       "scope": {
+        "host.name": {
+         "filter_id": "lab-loop-planned-hosts",
+         "filter_type": "include"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "influencers": [
+    "host.name",
+    "service.name"
+   ]
+  },
+  "data_description": {
+   "time_field": "@timestamp"
+  },
+  "analysis_limits": {
+   "model_memory_limit": "64mb"
+  },
+  "results_index_name": "lab-loop",
+  "custom_settings": {
+   "owner": "ops-team",
+   "revision": 1
+  }
+ },
+ "lab-loop-latency-rule": {
+  "description": "host별 평균 지연 이상 (custom rule을 나중에 넣는 비교용)",
+  "groups": [
+   "lab-loop"
+  ],
+  "analysis_config": {
+   "bucket_span": "15m",
+   "detectors": [
+    {
+     "function": "high_mean",
+     "field_name": "latency_ms",
+     "partition_field_name": "host.name"
+    }
+   ],
+   "influencers": [
+    "host.name",
+    "service.name"
+   ]
+  },
+  "data_description": {
+   "time_field": "@timestamp"
+  },
+  "analysis_limits": {
+   "model_memory_limit": "64mb"
+  },
+  "results_index_name": "lab-loop"
+ },
+ "lab-loop-control": {
+  "description": "PLAN.md control job (lab-loop-control)",
+  "groups": [
+   "lab-loop"
+  ],
+  "analysis_config": {
+   "bucket_span": "15m",
+   "detectors": [
+    {
+     "function": "high_mean",
+     "field_name": "latency_ms",
+     "partition_field_name": "host.name"
+    }
+   ],
+   "influencers": [
+    "host.name",
+    "service.name"
+   ]
+  },
+  "data_description": {
+   "time_field": "@timestamp"
+  },
+  "analysis_limits": {
+   "model_memory_limit": "64mb"
+  },
+  "results_index_name": "lab-loop"
+ },
+ "lab-loop-scope-only": {
+  "description": "PLAN.md control job (lab-loop-scope-only)",
+  "groups": [
+   "lab-loop"
+  ],
+  "analysis_config": {
+   "bucket_span": "15m",
+   "detectors": [
+    {
+     "function": "high_mean",
+     "field_name": "latency_ms",
+     "partition_field_name": "host.name"
+    }
+   ],
+   "influencers": [
+    "host.name",
+    "service.name"
+   ]
+  },
+  "data_description": {
+   "time_field": "@timestamp"
+  },
+  "analysis_limits": {
+   "model_memory_limit": "64mb"
+  },
+  "results_index_name": "lab-loop"
+ }
+}

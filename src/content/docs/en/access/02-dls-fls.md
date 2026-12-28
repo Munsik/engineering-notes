@@ -1,24 +1,25 @@
 ---
 title: "Elasticsearch DLS and FLS with multiple roles"
-description: "DLS limits which documents a user can read. FLS limits the fields. Check whether another role grants unrestricted access to the same index."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+description: "DLS limits which documents a user can read. FLS limits the fields. Check the documents and fields returned with all applicable read grants on the same index."
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 02. DLS and FLS
   order: 2
 ---
 
-Splitting indices by team keeps access control simple, but when several teams share the same logs or one search page has to find everything, splitting is hard. That is where DLS and FLS come in.
-Two questions always come up once you turn them on: does it slow things down, and is everything really hidden? Below I answer both with measurements.
+Two departments share an index. Staff should see their own department’s records, but salaries must stay hidden even within the department. What do document-level security (DLS) and field-level security (FLS) change in the results and in query latency?
 
 :::note[Scope]
-- Elasticsearch 9.x. Official documentation rechecked in November 2026 ([Controlling access at the document and field level](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)).
-- Measured on Elastic Cloud Hosted 9.5.5. I reindexed 2 million syslog documents from the lab and added `dept` (20 teams), `grade` (5% `secret`), `owner`, `salary` and `ssn_masked` fields (`lab-acl`, 1 shard, 1 segment). I sent the same requests with API keys carrying different DLS and FLS settings.
-- Test code and results are in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access).
+We checked the documentation against the archived results on December 28, 2026. [DLS and FLS](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level) are generally available in Stack 9.6. Both [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) list them under Platinum and Enterprise. The performance tables summarize [individual responses from local 9.6.0 Trial runs](https://github.com/Munsik/engineering-notes/tree/3d8a83328dbc1b5ed922994ec6f7f03a99588762/labs/access).
+
+New self-managed customers can no longer buy Platinum. Existing subscribers can renew or expand their subscriptions.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Settings
 
-DLS is a query in the role's index privileges, and FLS is `field_security`.
+This read-only role for the payments team assumes `org.id` is a `keyword` field. The `query` selects the department. The `field_security` rule excludes salary and identification numbers along with their subfields.
 
 ```json
 POST _security/role/data-payment-logs-read
@@ -30,104 +31,87 @@ POST _security/role/data-payment-logs-read
       "query": { "term": { "org.id": "payment" } },
       "field_security": {
         "grant": ["*"],
-        "except": ["user.ssn", "user.salary"]
+        "except": ["user.ssn", "user.ssn.*", "user.salary", "user.salary.*"]
       }
     }
   ]
 }
 ```
 
-- The DLS query uses the same syntax as a search query. The field that decides access per document (such as `org.id`) must be in the document at index time. Most of DLS design is making sure ingest fills that field every time.
-- Templates that build the query from user attributes are common, for example inserting `{{_user.metadata.group_id}}`. For SSO users, check first with `GET _security/_authenticate` that the metadata the template uses is actually populated.
-- Multi-fields must be hidden separately. Hiding `city` still shows `city.keyword`. Put both `city` and `city.*` in `except`.
-- Users with DLS or FLS on an index are expected not to write to it. The update API and updates inside bulk requests are not supported.
+The `*` in `grant` can expose new fields that do not match an exclusion. If you know which fields people need, list those explicitly. Verify the result with all the user’s other read grants in effect.
+
+Check the [documented restrictions](https://www.elastic.co/docs/deploy-manage/security/limitations) first. Design accounts with document or field restrictions for read-only use. Update operations, including those in bulk requests, are unsupported. The DLS role query cannot contain `has_child` or `has_parent`. This restriction does not apply to those queries in a search request.
 
 ## Performance
 
-I sent the same three requests with different privileges only. For each request I cleared the query cache and request cache, measured the took of the first request, then sent it 12 more times and took the median (request cache off).
+The measurement used the `sample` index, separate from `logs-app-*` in the configuration example. We indexed 20,000 synthetic documents on one primary with no replicas. For document numbers 0 through 19,999, the department is the remainder after division by 20. The salary is 3,000 plus the remainder after division by 7,000.
 
-| Privileges | Visible documents | Search (match, 10 hits) first / median | Aggregation (owner top 10 + avg salary) median | Count median |
-| --- | --- | --- | --- | --- |
-| No restriction | 2,000,000 | 0 / 0 ms | 128 ms | 1 ms |
-| DLS one team (5%) | 100,101 | 4 / 1 ms | 60 ms | 0 ms |
-| DLS ten teams (50%) | 1,001,022 | 4 / 2 ms | 104 ms | 1 ms |
-| DLS bool (3 teams, excluding `secret`) | 260,324 | 13 / 2 ms | 69 ms | 1 ms |
-| FLS (excluding `salary`, `ssn_masked`) | 2,000,000 | 8 / 2 ms | 78 ms | 1 ms |
+`all` grants unrestricted read access. `department` limits results to department 3. `masked` hides salary only. `both` applies both restrictions. `both_plus_read` adds unrestricted read access to the same index. We configured each case through role descriptors on an API key.
 
-- With DLS, search time was almost the same. Only the first request took 4 to 13 ms longer. The result of the DLS query is built into a bitset per segment and cached, and later requests reuse it.
-- Aggregations got faster, because only visible documents are aggregated. The FLS aggregation is faster because the average of the hidden `salary` was not computed (the result is null).
-- This is the best case: one shard and one segment. On an index with many segments that keep changing as data arrives, every new segment needs its bitset built again, so the first-request cost shows up more often. Repeat the same comparison on your production index.
+Each run used a fresh node and made 13 searches under each of five conditions. We reversed the order in the second run. Before each condition, we requested a reset of the query and request caches. We did not retain the reset responses. We disabled the request cache for every search. In all 130 responses, we checked the exact match count, the salary aggregation and the fields in the single hit returned. Counts and means agreed across runs.
 
-What actually matters for DLS performance is the kind of query. `term` and `terms` on keyword fields build bitsets quickly. `wildcard`, `regexp`, script queries or `terms` with many values can make the first request noticeably slower. Keep DLS queries simple and compute complex conditions into a permission field at ingest time.
+[`took` in a search response](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) measures server processing time. We did not measure end-to-end latency at the client.
+
+| Grant | Matching documents | Mean salary |
+| --- | ---: | ---: |
+| `all` | 20,000 | 6,349.5 |
+| `department` | 1,000 | 6,343 |
+| `masked` | 20,000 | `null` |
+| `both` | 1,000 | `null` |
+| `both_plus_read` | 20,000 | 6,349.5 |
+
+Compare the two cases that matched 1,000 documents from department 3. The mean salary was 6,343 for `department` and `null` for `both`. A null mean when salary is hidden does not mean zero pay. We sorted by `_doc` and requested one hit. Within each run and condition, all 13 responses returned the same document ID. That sample cannot establish field visibility across all 20,000 documents.
+
+Timings below are in milliseconds. Each cell gives the first request, then the median and range for the next 12 requests. We sorted those 12 values and averaged the sixth and seventh to obtain the median.
+
+| Grant | Run 1, first / median / range | Run 2, first / median / range |
+| --- | --- | --- |
+| `all` | 43 / 2 / 1–8 | 2 / 1 / 1–2 |
+| `department` | 15 / 2 / 1–6 | 9 / 1 / 1–7 |
+| `masked` | 5 / 1 / 1–3 | 2 / 2 / 1–9 |
+| `both` | 4 / 2 / 1–5 | 13 / 2 / 1–2 |
+| `both_plus_read` | 1 / 1 / 1–3 | 38 / 2 / 1–5 |
+
+The slowest first request switched from `all` in run one to `both_plus_read` in run two. Each was the first condition on its node. For a given condition, the two medians differed by 0–1 ms. These runs cannot isolate the cost of the execution order or of a security setting. First establish that the workload returns equivalent documents, fields and aggregates, then compare initial and repeated requests separately.
+
+The [original 9.5.5 collector](https://github.com/Munsik/engineering-notes/blob/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/labs/access/run_in_kibana.js#L55-L59) stored only the seventh value as `median` in the [summary](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/results/ech-9.5.5.json). The sixth value and individual responses are unavailable, so the comparison excludes those timings.
 
 ## What still leaks
 
-### FLS
-
-With a key that hides `salary` and `ssn_masked`, I tried several ways to get at them.
-
-| Attempt | Result |
-| --- | --- |
-| `_source` | Neither field |
-| `avg` aggregation | null |
-| `range` query (`salary >= 9000`) | 0 hits. 284,634 as admin |
-| `exists` query | 0 hits |
-| `_field_caps` | Neither field in the list |
-
-Fields hidden by FLS behaved as if they did not exist for that user. Counting matches on a value condition did not reveal anything either.
-
-### DLS
-
-With a key that sees only `dept: d3`:
-
-| Attempt | Result | What leaks |
-| --- | --- | --- |
-| `terms` aggregation (`dept`) | Only d3, 100,101 | Nothing |
-| `_field_caps` | All fields, including `salary` and `ssn_masked` | Field names |
-| `bg_count` of `significant_terms` | 2,000,000 | Total documents in the index |
-| BM25 statistics in `explain` | N = 2,000,000 | Total documents, term frequencies |
-| `_terms_enum` | Empty list | Nothing |
-| `profile: true` | Rejected: `A search request cannot be profiled if document level security is enabled` | Nothing |
-
-DLS hides documents, but index-level information remains. The official documentation also says the index statistics used for scoring ignore the role query, and that aggregations can reveal terms or counts from documents the user cannot access.
-Two cases matter in practice.
-
-- The field names themselves are sensitive (a business or project name in a field name). DLS cannot hide them, so add FLS or split the index.
-- The size of another team's data is sensitive (total transactions). Split the index.
+The [security limitations](https://www.elastic.co/docs/deploy-manage/security/limitations) explain that DLS leaves the global index statistics used for scoring unchanged. Aggregations can reveal information about inaccessible documents. If even another team’s data volume or field names are sensitive, consider separate indices and check read access to each one. The salary test cannot establish that these other details stayed private.
 
 ## When several roles combine
 
-When several roles apply to the same index, DLS queries combine with OR and FLS fields combine as a union. What I measured:
+For roles granting read access to the same index, [document filters combine with OR and the allowed fields form a union](../01-roles-and-spaces/#when-several-roles-combine). An unrestricted grant can remove a restriction imposed by another role.
 
-| Combination | Documents visible | `salary` |
-| --- | --- | --- |
-| DLS (d3) + FLS role alone | 100,101 | Hidden |
-| The role above + `read` on `lab-*` | 2,000,000 | Visible |
-| d3 (no FLS) + d4 (FLS excluding `salary`) | 200,390 | Visible for d3 and d4 |
-
-In the last combination the d4 role tried to hide `salary`, but the d3 role had no FLS, so "all fields" applied to the whole index. If teams need different fields hidden, split the index instead of solving it with DLS and FLS combinations. Role design is in [01](../01-roles-and-spaces/#when-several-roles-combine).
+In a [separate test](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review) with four synthetic tickets, we checked every field on every returned hit in both runs. Access to department A alone returned IDs 0 and 2 with a mean salary of 4,000. Hiding salary and contact details left just the department and ticket number on those same two hits, with a null mean salary. Adding unrestricted read access exposed salaries and contact details on all four tickets across both departments. The mean for those four tickets was 4,500.
 
 ## Operational checks
 
-- Missing permission fields: a document whose ingest missed the permission field (such as `org.id`) matches no DLS query and is visible to nobody (or, with a `must_not` style query, to everybody). Add a rule that counts documents without the permission field every day.
-
-```sql
-FROM logs-app-*
-| WHERE @timestamp > NOW() - 1 day AND org.id IS NULL
-| STATS missing = COUNT(*) BY data_stream.dataset
-```
-
-- Unsupported queries: DLS role queries cannot use `has_child`, `has_parent`, terms lookup or date math with `now`. Suggesters are ignored for users with DLS.
-- Request cache: a role query templated with a stored script disables the request cache. For pages such as dashboards that repeat the same requests, use inline templates or fixed queries.
-- RAG and agents: semantic search and agent tools that run with user privileges get DLS applied as is. [Search 07](../../search/07-context-assembly/#permissions) checked this the same way.
+- Include a document with no department. Excluding one department and explicitly allowing another can give different results when the field is missing.
+- The [request cache](https://www.elastic.co/docs/deploy-manage/security/limitations) is disabled for DLS queries templated with stored scripts and searches that mix local and remote indices. The separate [node query cache](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/node-query-cache-settings) does not cache `term` queries. We did not isolate the effect of each cache here.
+- For applications that call a search tool, repeat the test with the credentials it actually uses. See [checking access before assembling context](../../search/07-context-assembly/).
 
 ## Decision guide
 
+[Two other local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103) used two documents, each containing `team` and `private`. The limited role exposed only `team` on team A’s document. Adding unrestricted read access to the same index exposed both fields on both documents. This comparison did not measure latency.
+
+[Key takeaway](#key-takeaway)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**If a team member can see a salary that policy keeps private, put approval on hold.**
+
+Hiding other departments’ records can still leave salaries visible within a team. Check every read grant for the identity that runs the search. Correct excessive access, then confirm that no permitted documents are missing and no other documents appear. Verify that salaries stay hidden in both hits and aggregations.
+
+</aside>
+
 | Decision | Guide |
 | --- | --- |
-| Split index or DLS | Split if data volume or field names are sensitive too; DLS if only document content is |
-| DLS query | `term` or `terms` on keyword fields. Compute complex conditions into a permission field at ingest |
-| FLS | Put sensitive fields and their multi-fields in `except` together |
-| Several roles | No unrestricted role on the same index. Split the index if teams need different FLS |
-| Checking performance | Measure first and repeated requests separately on the production index |
-| Operational watch | Count documents missing the permission field |
+| Index boundaries and DLS | Consider separate indices if departments need different field access or even data volume is sensitive. |
+| Document filter | Use `term` or `terms` on `keyword` fields. If you calculate access fields at ingest, account for later permission changes. |
+| Field restrictions | Consider an explicit list of allowed fields. With `except`, check sensitive fields and their subfields together. |
+| Multiple roles | Look for other roles granting unrestricted read access to the same index. |
+| Performance | Separate first and repeated requests for equivalent results. |
+| Monitoring | Track documents missing a field needed for access decisions. |

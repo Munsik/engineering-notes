@@ -1,0 +1,1275 @@
+{
+  "input": {
+    "chat-errors": [
+      "A",
+      "A",
+      "A",
+      "A",
+      "A",
+      "A"
+    ],
+    "active-receipts": [
+      "R1",
+      "R2"
+    ]
+  },
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "86a778905c34",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "jv5CiEUTR0uKQzGAhSZKKg",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors",
+      {
+        "settings": {
+          "number_of_replicas": 0,
+          "number_of_shards": 1
+        },
+        "mappings": {
+          "properties": {
+            "event_key": {
+              "type": "keyword"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "chat-errors"
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/1",
+      {
+        "event_key": "A"
+      },
+      "initial",
+      201,
+      {
+        "_index": "chat-errors",
+        "_id": "1",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/2",
+      {
+        "event_key": "A"
+      },
+      "initial",
+      201,
+      {
+        "_index": "chat-errors",
+        "_id": "2",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/3",
+      {
+        "event_key": "A"
+      },
+      "initial",
+      201,
+      {
+        "_index": "chat-errors",
+        "_id": "3",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/4",
+      {
+        "event_key": "A"
+      },
+      "initial",
+      201,
+      {
+        "_index": "chat-errors",
+        "_id": "4",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/5",
+      {
+        "event_key": "A"
+      },
+      "initial",
+      201,
+      {
+        "_index": "chat-errors",
+        "_id": "5",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 4,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/6",
+      {
+        "event_key": "A"
+      },
+      "initial",
+      201,
+      {
+        "_index": "chat-errors",
+        "_id": "6",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 5,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "chat-errors/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM chat-errors | STATS n = COUNT(*) BY event_key"
+      },
+      "initial",
+      200,
+      {
+        "took": 627,
+        "is_partial": false,
+        "completion_time_in_millis": 1798004445445,
+        "documents_found": 6,
+        "values_loaded": 6,
+        "rows_emitted": 17,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 18360295,
+        "driver_nanos": 19705083,
+        "start_time_in_millis": 1798004444818,
+        "expiration_time_in_millis": 1798436445430,
+        "columns": [
+          {
+            "name": "n",
+            "type": "long"
+          },
+          {
+            "name": "event_key",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            6,
+            "A"
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/1",
+      {
+        "event_key": "A"
+      },
+      "change",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "1",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 6,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/2",
+      {
+        "event_key": "B"
+      },
+      "change",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "2",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 7,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/3",
+      {
+        "event_key": "C"
+      },
+      "change",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "3",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 8,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/4",
+      {
+        "event_key": "D"
+      },
+      "change",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "4",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 9,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/5",
+      {
+        "event_key": "E"
+      },
+      "change",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "5",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 10,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/6",
+      {
+        "event_key": "F"
+      },
+      "change",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "6",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 11,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "chat-errors/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM chat-errors | STATS n = COUNT(*) BY event_key"
+      },
+      "change",
+      200,
+      {
+        "took": 118,
+        "is_partial": false,
+        "completion_time_in_millis": 1798004446134,
+        "documents_found": 6,
+        "values_loaded": 6,
+        "rows_emitted": 42,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 94321291,
+        "driver_nanos": 94277375,
+        "start_time_in_millis": 1798004446016,
+        "expiration_time_in_millis": 1798436446031,
+        "columns": [
+          {
+            "name": "n",
+            "type": "long"
+          },
+          {
+            "name": "event_key",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            1,
+            "A"
+          ],
+          [
+            1,
+            "B"
+          ],
+          [
+            1,
+            "C"
+          ],
+          [
+            1,
+            "D"
+          ],
+          [
+            1,
+            "E"
+          ],
+          [
+            1,
+            "F"
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/1",
+      {
+        "event_key": "A"
+      },
+      "restore",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "1",
+        "_version": 3,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 12,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/2",
+      {
+        "event_key": "A"
+      },
+      "restore",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "2",
+        "_version": 3,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 13,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/3",
+      {
+        "event_key": "A"
+      },
+      "restore",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "3",
+        "_version": 3,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 14,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/4",
+      {
+        "event_key": "A"
+      },
+      "restore",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "4",
+        "_version": 3,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 15,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/5",
+      {
+        "event_key": "A"
+      },
+      "restore",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "5",
+        "_version": 3,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 16,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/6",
+      {
+        "event_key": "A"
+      },
+      "restore",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "6",
+        "_version": 3,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 17,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "chat-errors/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM chat-errors | STATS n = COUNT(*) BY event_key"
+      },
+      "restore",
+      200,
+      {
+        "took": 12,
+        "is_partial": false,
+        "completion_time_in_millis": 1798004446904,
+        "documents_found": 6,
+        "values_loaded": 6,
+        "rows_emitted": 17,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1442417,
+        "driver_nanos": 1398375,
+        "start_time_in_millis": 1798004446892,
+        "expiration_time_in_millis": 1798436446833,
+        "columns": [
+          {
+            "name": "n",
+            "type": "long"
+          },
+          {
+            "name": "event_key",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            6,
+            "A"
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/1",
+      {
+        "event_key": "A"
+      },
+      "unknown",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "1",
+        "_version": 4,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 18,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/2",
+      {
+        "event_key": "A"
+      },
+      "unknown",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "2",
+        "_version": 4,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 19,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/3",
+      {
+        "event_key": "A"
+      },
+      "unknown",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "3",
+        "_version": 4,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 20,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/4",
+      {
+        "event_key": "A"
+      },
+      "unknown",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "4",
+        "_version": 4,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 21,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/5",
+      {
+        "event_key": "A"
+      },
+      "unknown",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "5",
+        "_version": 4,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 22,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "chat-errors/_doc/6",
+      {},
+      "unknown",
+      200,
+      {
+        "_index": "chat-errors",
+        "_id": "6",
+        "_version": 4,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 23,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "chat-errors/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM chat-errors | STATS n = COUNT(*) BY event_key"
+      },
+      "unknown",
+      200,
+      {
+        "took": 15,
+        "is_partial": false,
+        "completion_time_in_millis": 1798004447401,
+        "documents_found": 6,
+        "values_loaded": 5,
+        "rows_emitted": 22,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 5909668,
+        "driver_nanos": 7049374,
+        "start_time_in_millis": 1798004447386,
+        "expiration_time_in_millis": 1798436447233,
+        "columns": [
+          {
+            "name": "n",
+            "type": "long"
+          },
+          {
+            "name": "event_key",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            1,
+            null
+          ],
+          [
+            5,
+            "A"
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "active-receipts",
+      {
+        "settings": {
+          "number_of_replicas": 0,
+          "number_of_shards": 1
+        },
+        "mappings": {
+          "properties": {
+            "event_key": {
+              "type": "keyword"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "active-receipts"
+      }
+    ],
+    [
+      "PUT",
+      "active-receipts/_doc/1",
+      {
+        "event_key": "R1"
+      },
+      "initial",
+      201,
+      {
+        "_index": "active-receipts",
+        "_id": "1",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "active-receipts/_doc/2",
+      {
+        "event_key": "R2"
+      },
+      "initial",
+      201,
+      {
+        "_index": "active-receipts",
+        "_id": "2",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "active-receipts/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM active-receipts | STATS n = COUNT(*) BY event_key"
+      },
+      "initial",
+      200,
+      {
+        "took": 11,
+        "is_partial": false,
+        "completion_time_in_millis": 1798004447760,
+        "documents_found": 2,
+        "values_loaded": 2,
+        "rows_emitted": 14,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 994083,
+        "driver_nanos": 887793,
+        "start_time_in_millis": 1798004447749,
+        "expiration_time_in_millis": 1798436447634,
+        "columns": [
+          {
+            "name": "n",
+            "type": "long"
+          },
+          {
+            "name": "event_key",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            1,
+            "R1"
+          ],
+          [
+            1,
+            "R2"
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "active-receipts/_doc/1",
+      {
+        "event_key": "R1"
+      },
+      "change",
+      200,
+      {
+        "_index": "active-receipts",
+        "_id": "1",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "active-receipts/_doc/2",
+      {
+        "event_key": "R1"
+      },
+      "change",
+      200,
+      {
+        "_index": "active-receipts",
+        "_id": "2",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "active-receipts/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM active-receipts | STATS n = COUNT(*) BY event_key"
+      },
+      "change",
+      200,
+      {
+        "took": 9,
+        "is_partial": false,
+        "completion_time_in_millis": 1798004447980,
+        "documents_found": 2,
+        "values_loaded": 2,
+        "rows_emitted": 9,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 807124,
+        "driver_nanos": 762042,
+        "start_time_in_millis": 1798004447971,
+        "expiration_time_in_millis": 1798436447835,
+        "columns": [
+          {
+            "name": "n",
+            "type": "long"
+          },
+          {
+            "name": "event_key",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            2,
+            "R1"
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "active-receipts/_doc/1",
+      {
+        "event_key": "R1"
+      },
+      "restore",
+      200,
+      {
+        "_index": "active-receipts",
+        "_id": "1",
+        "_version": 3,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 4,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "active-receipts/_doc/2",
+      {
+        "event_key": "R2"
+      },
+      "restore",
+      200,
+      {
+        "_index": "active-receipts",
+        "_id": "2",
+        "_version": 3,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 5,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "active-receipts/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM active-receipts | STATS n = COUNT(*) BY event_key"
+      },
+      "restore",
+      200,
+      {
+        "took": 12,
+        "is_partial": false,
+        "completion_time_in_millis": 1798004448219,
+        "documents_found": 2,
+        "values_loaded": 2,
+        "rows_emitted": 14,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1119250,
+        "driver_nanos": 993750,
+        "start_time_in_millis": 1798004448207,
+        "expiration_time_in_millis": 1798436448035,
+        "columns": [
+          {
+            "name": "n",
+            "type": "long"
+          },
+          {
+            "name": "event_key",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            1,
+            "R1"
+          ],
+          [
+            1,
+            "R2"
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "active-receipts/_doc/1",
+      {
+        "event_key": "R1"
+      },
+      "unknown",
+      200,
+      {
+        "_index": "active-receipts",
+        "_id": "1",
+        "_version": 4,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 6,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "active-receipts/_doc/2",
+      {},
+      "unknown",
+      200,
+      {
+        "_index": "active-receipts",
+        "_id": "2",
+        "_version": 4,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 7,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "active-receipts/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM active-receipts | STATS n = COUNT(*) BY event_key"
+      },
+      "unknown",
+      200,
+      {
+        "took": 10,
+        "is_partial": false,
+        "completion_time_in_millis": 1798004448458,
+        "documents_found": 2,
+        "values_loaded": 1,
+        "rows_emitted": 14,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1324417,
+        "driver_nanos": 1151250,
+        "start_time_in_millis": 1798004448448,
+        "expiration_time_in_millis": 1798436448435,
+        "columns": [
+          {
+            "name": "n",
+            "type": "long"
+          },
+          {
+            "name": "event_key",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            1,
+            null
+          ],
+          [
+            1,
+            "R1"
+          ]
+        ]
+      }
+    ]
+  ]
+}

@@ -1,0 +1,45 @@
+slug	ko_line	en_line	figure	raw_file	code	recomputed_value	match	note
+ml/anomaly-detection/07-scenarios.md	13	10	평소 1% → 16%	labs/controlled/anomaly.py + replay/signals.py gen	생성식	app0 평소 0.01+(h%3)*0.001, mild 0.16	yes	"EN ""about 1%"""
+ml/anomaly-detection/07-scenarios.md	148	145	16%×6 vs 25,14,14,14,14,15 평균 16%, 10분 6구간/첫 구간만 탈출	0e49559:labs/editorial-103/windows-and-buckets/run1.json·run2.json	check.py(2회 실행, 출력 sha256 b459ba2e… 동일)	10m: 0.16×6, 0.25, 0.14×4, 0.15; 1h: (6,0.16),(6,0.16); lt 0.25 → 첫째 6/6, 둘째 5/6(0.25만 탈출)	yes	-
+ml/anomaly-detection/07-scenarios.md	282	279	504시간, 1시간 bucket, 새 작업 16개, 마지막 24시간 exclude_interim	replay/results/ml1.json·ml2.json, signals.py	recompute.py	jobs 16, state closed 전부, n=504, start+(n-24)h~, exclude_interim True	yes	-
+ml/anomaly-detection/07-scenarios.md	282	279	492시간 = 2026-12-03 12:00 UTC	ml1/2 start 1794528000000	recompute.py	2026-12-03T12:00:00+00:00	yes	-
+ml/anomaly-detection/07-scenarios.md	286	283	01~06: 94.05 96.45 96.44 99.64 96.44 98.21	ml1.json, ml2.json	recompute.py max record_score h=492	94.05 96.45 96.44 99.64 96.44 98.21 (두 회차 동일)	yes	-
+ml/anomaly-detection/07-scenarios.md	290	287	07~12: 51.39, 기록 없음, 99.64, 96.44, forecast, 99.64	ml1.json, ml2.json	recompute.py	51.39, 08 n_rec 0, 99.64, 96.44, 11 n_rec 0 + forecast, 99.64	yes	-
+ml/anomaly-detection/07-scenarios.md	282	279	두 회차 소수 둘째 자리까지 동일	ml1/ml2	recompute.py	16개 작업 max492 문자열 동일	yes	-
+ml/anomaly-detection/07-scenarios.md	292	289	예측 6개 503~508시간, 마지막 149.29, 100+0.1h=150.80	ml1/ml2 cases.11.forecast	recompute.py	hours [503..508], last 149.29, gen 150.80 (양 회차)	yes	503은 마지막 입력 구간(0..503)과 겹침
+ml/anomaly-detection/07-scenarios.md	294	291	12: detector_index 2 = 99.64, 0번·12s0 기록 없음	ml1/ml2	recompute.py	492 det_idx [1,2], 최고 99.64는 idx 2, 12s0 n_rec 0	yes	-
+ml/anomaly-detection/07-scenarios.md	294	291	01 service: web 94.05	ml1/ml2 cases.01.input.query	recompute.py	"{""term"":{""service"":""web""}}, 94.05"	yes	-
+ml/anomaly-detection/07-scenarios.md	294	291	model_bytes 182,092 vs 196,642	ml1/ml2 stats	recompute.py	182092; 32896+110444+53302=196642	yes	-
+ml/anomaly-detection/07-scenarios.md	300	297	호스트 4대 시간당 1건, 같은 입력 2,016건, 예외 하나만 차이	controlled/results/anomaly1·2.json	recompute.py	processed 2016 (06base·06 모든 프로필), cfg 차이 custom_rules만	yes	504×4=2016
+ml/anomaly-detection/07-scenarios.md	300	297	두 번째 회차 순서 뒤집음, 조건마다 새 작업 14개	anomaly1/2	recompute.py	order normal,mild,strong / strong,mild,normal; njobs 14	yes	-
+ml/anomaly-detection/07-scenarios.md	304	301	평소 0.01: 0.03→없음, 2→0	anomaly1/2	recompute.py	06base 0.03 other25 2 / 06 n=0 other25 0	yes	-
+ml/anomaly-detection/07-scenarios.md	305	302	약한 0.16: 88.24→없음, 3→0	anomaly1/2	recompute.py	88.24, 3 / 0건, 0	yes	-
+ml/anomaly-detection/07-scenarios.md	306	303	강한 0.85: 92.07→98.21, 3→0	anomaly1/2	recompute.py	92.07, 3 / 98.21, 0	yes	-
+ml/anomaly-detection/07-scenarios.md	308	305	다른 세 시간 486·487·493, 486은 0.18에 98.18	anomaly1/2 mild 06base	recompute.py	other_hours [486,487,493], h486 98.18; 생성식 incident-6 app0 0.18	yes	-
+ml/anomaly-detection/07-scenarios.md	308	305	예외 적용 작업 마지막 24시간 records.count 0	anomaly1/2 mild 06	recompute.py	records.count 0 (양 회차)	yes	-
+ml/anomaly-detection/07-scenarios.md	310	307	08 약한·강한 한 건 로그인, 지역 비교 유무 무관 기록 없음, 21일 이력	anomaly1/2 08·08user	recompute.py	08/08user records.count 0 전 프로필; processed 211(약·강)/210(정상); 504h=21일	yes	-
+ml/anomaly-detection/07-scenarios.md	319-321	316-318	네 작업 점수표	anomaly1/2	recompute.py	normal 0.03·0·0·0 / mild 88.24·0·0·0 / strong 92.07·98.21·0·0	yes	0.00은 saved score 채움값
+ml/anomaly-detection/07-scenarios.md	336	333	요점: app0 16% → 88.24, 예외 시 기록 없음	anomaly1/2	recompute.py	일치	yes	"KO ""두 합성 실험""은 실제로 한 실험의 두 회차(EN ""both synthetic runs"") — 요점 블록이라 미수정, 보고"
+ml/anomaly-detection/07-scenarios.md	18	15	작업 18개·데이터 피드 18개	raw.githubusercontent v9.5.5·v9.6.0 36+36	kb.py	각 태그 36파일(18+18), 해시 72/72가 labs/editorial-103/provenance/upstream.tsv와 일치	yes	-
+ml/anomaly-detection/10-operating-loop.md	21	18	9.5.5 실측 환경·데이터 끝 시각	labs/anomaly-detection/operating-loop/results/ech-9.5.5.json (blob 044da5d)	gen_metrics.py; operating-loop.console	_env: ECH 9.5.5, 2026-11-30, end 2026-11-30T06:10:00Z	일치	요약 전사본 1건. 응답 원문·반복 실행 없음 → 이번에 양 언어에 명시
+ml/anomaly-detection/10-operating-loop.md	104-109	101-106	triage h12 99.27/6/high, h27 94.47/1/(없음)	ech-9.5.5.json triage_query	operating-loop.console triage ES|QL	[[99.27,6,h12,high,payments],[94.47,1,h27,null,null]]	일치	단일 기록. 재실행 비교 없음(C12 보류)
+ml/anomaly-detection/10-operating-loop.md	111	108	h27은 장애를 넣지 않은 호스트	gen_metrics.py	samples()	h07·h12 외 주입 없음(일중 변동+gauss 잡음)	일치	코드 독해
+ml/anomaly-detection/10-operating-loop.md	122	117	Acknowledge 성공·변경자 미기록, Edit tags 실패 메시지, Technical preview 표시	ech-9.5.5.json alerts_page_ui	-	acknowledge/edit_tags(404 /internal/rac/alerts/tags)/page_label	일치	화면 관찰 요약 1회. 스크린샷 loop-alert-row-actions.jpg
+ml/anomaly-detection/10-operating-loop.md	200	193	50대·5분·15분·마지막 3일 h07 02:00~02:30 KST 4배	gen_metrics.py; operating-loop.console	hour_kst==2 and minute<30; t>now-3d; bucket_span 15m	코드와 일치	일치	-
+ml/anomaly-detection/10-operating-loop.md	202-205	195-198	두 작업 구성·열린 상태 변경	ech-9.5.5.json custom_rule_timing; operating-loop.console §1~4	-	filter h99만→h07 추가/h99 제거; rule job _update	일치	"console 주석 ""job이 닫힌 뒤 다시 열고"""
+ml/anomaly-detection/10-operating-loop.md	228-232	221-225	h07 100,99 / 71,51 / 11-30 02:00 없음	ech-9.5.5.json h07_records_both_jobs	recompute_ml10.py	[(11-28 02:00,100),(11-28 02:15,99),(11-29 02:00,71),(11-29 02:15,51),(11-30 02:00,null)]	일치	두 job 같음은 요약 키 이름 근거. 작업별 원 응답 없음
+ml/anomaly-detection/10-operating-loop.md	245-246	238-239	notifications 두 메시지	ech-9.5.5.json notifications	-	문자열 동일	일치	-
+ml/anomaly-detection/10-operating-loop.md	249	242	02:00 점수 100→71	ech-9.5.5.json	recompute	100, 71	일치	-
+ml/anomaly-detection/10-operating-loop.md	278	271	3행→4행, 판정 행 2→3, 2/3→3/4	labs/editorial-103/counting/run1.ndjson, run2.ndjson (tree 13c67a5)	cases.py; verify.py(2회 실행 동일)	[[3,2,3]]→[[4,3,3]] 양 회차	일치	9.6.0 Trial 단일 노드 두 번 새로
+ml/anomaly-detection/10-operating-loop.md	280	273	h12 6구간 중 5개 ≥75, 09:15~10:00 99×4, 10:15 81, 10:30 53	ech-9.5.5.json h12_incident_records	recompute	5/6, 99×4, 81@10:15, 53@10:30	일치	"본문 ""09:15부터 10:15까지 99 네 번, 81 한 번"" 해석 일치"
+ml/anomaly-detection/10-operating-loop.md	280	273	경보 문서 한 건 anomaly_score 값 4개	ech-9.5.5.json alert.anomaly_score_values_in_doc	-	4 (fired_for h12)	일치	요약값만. 값 자체 미보존
+ml/anomaly-detection/10-operating-loop.md	284	277	.alerts-ilm-policy 30d/50gb, 삭제 단계 없음	ech-9.5.5.json alerts_ilm	-	문자열 일치	일치	요약 1건
+ml/anomaly-detection/10-operating-loop.md	288	281	현재 판정 A·B, 마감 A, 조인 3행	labs/editorial-103/review-denominators/run1.json, run2.json (tree af2bcf0)	check.py(2회 동일 출력)	[[A,tp],[B,fp],[C,None]] / [[A,tp],[B,pending],[C,pending]]	일치	9.6.0 Basic 새 노드 2회
+ml/anomaly-detection/10-operating-loop.md	290	283	999→TP, 1000→FP+TP, 1001→TP	labs/editorial-103/ties-and-copies/run1·run2/responses.jsonl, run1.log, run2.log (tree 3e374b8)	compare.py(Docker, 미실행); recompute_ml10.py로 응답 재파싱	[[TP],[FP,TP],[TP]] 양 회차; run1.log==run2.log	일치	재계산만. 새 실행 아님
+ml/anomaly-detection/10-operating-loop.md	177	172	999/1000/1001/1000/미기록 → ms 3건, 초 절삭 4건, 미기록 1건	labs/editorial-103/vector-and-deadline/run1.json, run2.json (tree 3ee79d7 @5ed4740)	check.py(2회 동일 출력)	[a,b,d] / [a,b,c,d] / [e] 양 회차, license trial	일치	본문에 링크가 없었음 → 이번에 고정 링크 추가
+ml/anomaly-detection/10-operating-loop.md	175	170	1,000ms와 1,001ms 동일 기록, 재시도 시 마감 뒤 기록 가능	labs/editorial-103/vector-and-deadline/response-run1.jsonl, response-run2.jsonl	response-check.py(-IB 2회, 저장본과 cmp 일치)	저장본과 byte 동일	일치(모의)	"제품 실행이 아닌 Python 모의. 본문은 ""가정""으로 서술해 범위 내"
+ml/anomaly-detection/10-operating-loop.md	321	314	12-20 ID 지정 404, 접두어 200·0건	labs/anomaly-detection/operating-loop/results/agent-recheck.json (blob 2c409d2)	-	[(404,None),(200,{count:0})], date_kst 2026-12-20	일치	Console 전사 요약 1회
+ml/anomaly-detection/10-operating-loop.md	24	21	2026-12-14 ECH 9.6.0 Agent Builder 시험·삭제	원본 없음(commit 7619b78c 2026-12-14T04:45Z 메시지만)	-	-	확인 필요	삭제 대상(작업·datafeed·대화) 기록 없음. 처리 건수는 본문에서 이미 재확인 불가로 명시
+ml/anomaly-detection/10-operating-loop.md	329	322	5건: 3/5(60%), 2/3(66.7%), 2/5(40%), 대기 1·2·3분 중앙값 2, pending 2건 null	labs/replay/results/verdict1.json, verdict2.json (blob 03dbd99, b9734ea)	verdict.py; replay/verify.py(2회 동일); recompute_ml10.py	[5,3,2,2.0,mix,60,66.7,40] / [2,0,0,null,pending,0,null,100] 양 회차	일치	같은 노드에서 인덱스를 지우고 두 번 새로 만든 것. 독립 노드 2회는 아님. environment.json license trial
+ml/anomaly-detection/10-operating-loop.md	341	334	미판정 2건 전부 오탐 2/5, 전부 정탐 4/5	verdict1.json	recompute	2/5, 4/5	일치	산술
+ml/anomaly-detection/10-operating-loop.md	337	330	a0·b9 → a,b; b10+a1 중복 → a,a; 복원 → a,b	labs/editorial-103/verdict-and-rank/run1.json, run2.json (tree 61ec0c4)	compare.py(2회 동일 출력)	[[a,b],[a,a],[a,b]] 양 회차, Basic	일치	-

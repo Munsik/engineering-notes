@@ -1,7 +1,7 @@
 ---
 title: "How should you investigate a transfer during an employee’s notice period?"
 description: "Check the files and recipients against the handover scope regardless of departure dates."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 An employee hands over 300 records. A colleague sends one of the same documents to a personal address. Would you rank them the same way with departure dates hidden?
 
-[Try the cases](#decision-27) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/plan.json)
+[Try the cases](#decision-27) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/plan.json).
 
 ## Conditions for the exercise
 
@@ -71,11 +73,13 @@ An unrelated file (E) needs investigation even at the right destination. A missi
 <aside id="key-takeaway" data-next="Compare the record ID and recipient on the handover list with the transfer log." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Apply the same test to personal-address transfers regardless of departure plans.**
+**Reviewing only departing employees can miss the same transfer by someone who is staying.**
 
-Screening only departing employees missed one of two otherwise identical transfers. Some large handovers were authorized.
+That filter missed one of two otherwise identical transfers in the exercise. Some large handovers were authorized.
 
 Check both the record ID and the destination against the approved handover list. If the handover is in scope, volume alone does not warrant expanding the investigation. Follow the scheduled offboarding process separately.
+
+If one item falls outside the handover approval, investigate that item and destination separately. The exception alone cannot establish a violation for every other transfer.
 
 </aside>
 
@@ -96,6 +100,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. AC-21 addresses sharing permissions, PS-4 termination and IR-4 incident handling. Our sample policy requires approval for both the handover list and its destination.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-21, PS-4, IR-4](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

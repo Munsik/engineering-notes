@@ -1,0 +1,19 @@
+## pass 1
+mes.mjs rc=0 sha=a324d7051bee49c3
+rounding/check.py rc=0 sha=658ab73459ec7ce5 lines=16
+lines-and-handlers/compare.py rc=0 sha=df8d9be43a3a0d5d lines=8
+weights-and-windows/compare.py rc=0 sha=b62700be10d2a5b7 lines=14
+pipeline-and-outcomes/compare.py rc=0 sha=1e9bbe23882a92f4 lines=2
+versions-and-rates/compare.py rc=0 sha=c2b23e4c4eb2d34f lines=2
+approval-and-grades/check.py rc=0 sha=b8d6db6ace36957c lines=2
+approval-and-grades/grades.py rc=0 sha=b4964b712f82e88d lines=2
+## pass 2
+mes.mjs rc=0 sha=a324d7051bee49c3
+rounding/check.py rc=0 sha=658ab73459ec7ce5 lines=16
+lines-and-handlers/compare.py rc=0 sha=df8d9be43a3a0d5d lines=8
+weights-and-windows/compare.py rc=0 sha=b62700be10d2a5b7 lines=14
+pipeline-and-outcomes/compare.py rc=0 sha=1e9bbe23882a92f4 lines=2
+versions-and-rates/compare.py rc=0 sha=c2b23e4c4eb2d34f lines=2
+approval-and-grades/check.py rc=0 sha=b8d6db6ace36957c lines=2
+approval-and-grades/grades.py rc=0 sha=b4964b712f82e88d lines=2
+targets-and-routing/compare.py: no offline mode (capture only); raw run1/run2 retained, not rerun

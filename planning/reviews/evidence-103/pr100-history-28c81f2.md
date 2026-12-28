@@ -1,0 +1,14 @@
+# 직전 PR 검토 기록
+
+## 최신 검토 · [28c81f2](https://github.com/Munsik/engineering-notes/commit/28c81f2e8aa1178c677add6348b65c61a24268e6) · Draft 유지
+
+2026년 12월 22일 · [54개 기준](https://github.com/Munsik/engineering-notes/blob/28c81f2e8aa1178c677add6348b65c61a24268e6/planning/reviews/evidence-103/matrix.tsv) · [추가 기준](https://github.com/Munsik/engineering-notes/blob/28c81f2e8aa1178c677add6348b65c61a24268e6/planning/reviews/evidence-103/project-v1.tsv) · [판정 사유](https://github.com/Munsik/engineering-notes/blob/28c81f2e8aa1178c677add6348b65c61a24268e6/planning/reviews/evidence-103/decisions.tsv) · [직전 기록](https://github.com/Munsik/engineering-notes/blob/28c81f2e8aa1178c677add6348b65c61a24268e6/planning/reviews/evidence-103/pr100-history-a68926e.md)
+
+- **미결 41편 350→349건**. 103편 5,562건 중 확인 4,059건, 비해당 1,154건이다. 추가 표 41편은 두 편의 V01을 포함해 확인 172건, 미확인 281→279건이다. 39편 일부 확인, 2편 전부 미확인이다. 보안 36편을 포함한 62편은 추가 표 미기록이다. 완결 검사 종료 코드 1, 최종 승인 0편이다.
+- [수집 06](https://github.com/Munsik/engineering-notes/blob/28c81f2e8aa1178c677add6348b65c61a24268e6/planning/reviews/evidence-103/batch-flow-review.md)은 배포 패널 P1의 2분과 예제의 5분을 구분했다. 같은 호스트에서 데이터셋 하나가 15분간 조용해도 다른 데이터셋이 수신되면 호스트 단위 표가 비었다. 필터 전 등록 목록과 마지막 수신을 대조한다. 설치별 매핑과 과거 수치 확인을 포함해 8건을 유지했다.
+- [이상 탐지 01](https://github.com/Munsik/engineering-notes/blob/28c81f2e8aa1178c677add6348b65c61a24268e6/planning/reviews/evidence-103/batch-forecast-review.md)은 마지막 입력이 23시 UTC인 조건에서 다음 날 24개 시각 중 24시간 요청은 23개, 25시간 요청은 24개를 채웠다. 기존 672건의 시계열별 내역과 예측 정확도는 미확인이다. C45 수치 출처를 확인해 7→6건이다.
+- [새 합성 시험과 원본](https://github.com/Munsik/engineering-notes/tree/b7b9c79ae4aa55d10c129bb453689c947e81e0a3/labs/editorial-103/window-and-forecast)은 자체 구축 Elasticsearch 9.6.0 Trial에서 두 번 실행했고 두 회차의 무수신 대상과 예측 시각이 일치했다. 기존 UDP와 Web logs, ECH 이상 기록은 재집계했다. [한국어](https://github.com/Munsik/engineering-notes/commit/84977ca99d0e50a32198b9804f9be921b836fad1) · [영어](https://github.com/Munsik/engineering-notes/commit/07dfe5d0a0cd76f08415b228172e0864d14c7420)
+- 절별 모델 답변은 11/12 일치했다. 25시간 요청의 영문 설명과 선택 기호가 어긋났다. 해시가 동일한 전이 시험은 단답 3/4, 설명형 4/4를 재사용했다. 실제 독자는 미확인이다.
+- [인계 14편](https://github.com/Munsik/engineering-notes/blob/28c81f2e8aa1178c677add6348b65c61a24268e6/planning/reviews/evidence-103/handoff-7f1a678.md)은 [012bf2b](https://github.com/Munsik/engineering-notes/commit/012bf2b1761afc34d4d40409b60f9861138fd448)까지 반영 14편, 부분 반영·보류·대기 각 0편이다. 원본 28개와 교체 구간을 대조했다. 이번 후속 검토로 인계 대상 미결 117→116건을 전체에 포함했다.
+
+한국 시각 17:35:03 공유 트리 확인, 17:35:52 예약, 17:36:26~17:39:08 두 편 병렬 검토, 17:38:06~17:39:25 격리 시험 두 회차, 17:42:03~17:44:07 모델 시험. 17:44:07~17:47:32 로컬 빌드, 링크 251쪽, SEO 250쪽, 번역, 원본 검산, 한영 두 편의 320px·1280px 표와 언어 전환, 핵심 판단 직접 진입 및 390px 요점 화면을 확인했다. 17:49:29 푸시 확인 후 원격 원고와 표를 대조했다. 최종 커밋의 원고 206개와 추가 표 82개 해시가 일치했다. [GitHub 검사](https://github.com/Munsik/engineering-notes/actions/runs/51014829606)는 17:49:33~17:53:42, 작업 실행은 17:49:41~17:53:41(4분)이다. 한영 각 103편의 320px·1280px 탐색과 화면 검사를 포함해 성공했다. 17:53:56 최신 SHA의 검사 결과를 재확인했다. Draft를 유지하며 병합과 배포는 하지 않았다.

@@ -1,0 +1,2 @@
+["GET", "?filter_path=version.number", "200", {"version": {"number": "9.6.0"}}]
+["GET", "_license?filter_path=license.type,license.status", "404", {}]

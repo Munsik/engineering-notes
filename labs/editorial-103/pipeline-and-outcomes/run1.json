@@ -1,0 +1,810 @@
+{
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "9e3f794bcd7e",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "Xf56q9qdQSi4ViP8yTFaFg",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_ingest/pipeline/line-a",
+      {
+        "processors": [
+          {
+            "set": {
+              "field": "result",
+              "value": "ok"
+            }
+          }
+        ],
+        "description": "line"
+      },
+      null,
+      200,
+      {
+        "acknowledged": true
+      }
+    ],
+    [
+      "PUT",
+      "_ingest/pipeline/line-b",
+      {
+        "processors": [
+          {
+            "set": {
+              "field": "result",
+              "value": "ok"
+            }
+          }
+        ]
+      },
+      null,
+      200,
+      {
+        "acknowledged": true
+      }
+    ],
+    [
+      "GET",
+      "_ingest/pipeline/line-*",
+      null,
+      null,
+      200,
+      {
+        "line-b": {
+          "processors": [
+            {
+              "set": {
+                "field": "result",
+                "value": "ok"
+              }
+            }
+          ],
+          "created_date_millis": 1797907269624,
+          "modified_date_millis": 1797907269624
+        },
+        "line-a": {
+          "processors": [
+            {
+              "set": {
+                "field": "result",
+                "value": "ok"
+              }
+            }
+          ],
+          "description": "line",
+          "created_date_millis": 1797907269547,
+          "modified_date_millis": 1797907269547
+        }
+      }
+    ],
+    [
+      "GET",
+      "_ingest/pipeline/line-*?filter_path=*.description",
+      null,
+      null,
+      200,
+      {
+        "line-a": {
+          "description": "line"
+        }
+      }
+    ],
+    [
+      "GET",
+      "_ingest/pipeline/line-*",
+      null,
+      null,
+      200,
+      {
+        "line-b": {
+          "processors": [
+            {
+              "set": {
+                "field": "result",
+                "value": "ok"
+              }
+            }
+          ],
+          "created_date_millis": 1797907269624,
+          "modified_date_millis": 1797907269624
+        },
+        "line-a": {
+          "processors": [
+            {
+              "set": {
+                "field": "result",
+                "value": "ok"
+              }
+            }
+          ],
+          "description": "line",
+          "created_date_millis": 1797907269547,
+          "modified_date_millis": 1797907269547
+        }
+      }
+    ],
+    [
+      "PUT",
+      "track",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "line": {
+              "type": "keyword"
+            },
+            "event": {
+              "properties": {
+                "outcome": {
+                  "type": "keyword"
+                }
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "track"
+      }
+    ],
+    [
+      "PUT",
+      "track/_doc/a?refresh=true",
+      {
+        "line": "2",
+        "event": {
+          "outcome": "success"
+        }
+      },
+      null,
+      201,
+      {
+        "_index": "track",
+        "_id": "a",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "track/_doc/b?refresh=true",
+      {
+        "line": "2",
+        "event": {
+          "outcome": "success"
+        }
+      },
+      null,
+      201,
+      {
+        "_index": "track",
+        "_id": "b",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "track/_search",
+      {
+        "aggs": {
+          "lines": {
+            "terms": {
+              "field": "line"
+            },
+            "aggs": {
+              "error_count": {
+                "filter": {
+                  "term": {
+                    "event.outcome": "failure"
+                  }
+                }
+              },
+              "success_count": {
+                "filter": {
+                  "term": {
+                    "event.outcome": "success"
+                  }
+                }
+              },
+              "failed_transaction_rate": {
+                "bucket_script": {
+                  "buckets_path": {
+                    "failure_count": "error_count>_count",
+                    "success_count": "success_count>_count"
+                  },
+                  "script": "if ((params.failure_count + params.success_count)==0){return 0;}else{return 100 * (params.failure_count/(params.failure_count + params.success_count));}"
+                }
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 55,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "track",
+              "_id": "a",
+              "_score": 1.0,
+              "_source": {
+                "line": "2",
+                "event": {
+                  "outcome": "success"
+                }
+              }
+            },
+            {
+              "_index": "track",
+              "_id": "b",
+              "_score": 1.0,
+              "_source": {
+                "line": "2",
+                "event": {
+                  "outcome": "success"
+                }
+              }
+            }
+          ]
+        },
+        "aggregations": {
+          "lines": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "2",
+                "doc_count": 2,
+                "error_count": {
+                  "doc_count": 0
+                },
+                "success_count": {
+                  "doc_count": 2
+                },
+                "failed_transaction_rate": {
+                  "value": 0.0
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      "PUT",
+      "track/_doc/a?refresh=true",
+      {
+        "line": "2",
+        "event": {
+          "outcome": "unknown"
+        }
+      },
+      null,
+      200,
+      {
+        "_index": "track",
+        "_id": "a",
+        "_version": 2,
+        "result": "updated",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "track/_doc/b?refresh=true",
+      {
+        "line": "2",
+        "event": {
+          "outcome": "unknown"
+        }
+      },
+      null,
+      200,
+      {
+        "_index": "track",
+        "_id": "b",
+        "_version": 2,
+        "result": "updated",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "track/_search",
+      {
+        "aggs": {
+          "lines": {
+            "terms": {
+              "field": "line"
+            },
+            "aggs": {
+              "error_count": {
+                "filter": {
+                  "term": {
+                    "event.outcome": "failure"
+                  }
+                }
+              },
+              "success_count": {
+                "filter": {
+                  "term": {
+                    "event.outcome": "success"
+                  }
+                }
+              },
+              "failed_transaction_rate": {
+                "bucket_script": {
+                  "buckets_path": {
+                    "failure_count": "error_count>_count",
+                    "success_count": "success_count>_count"
+                  },
+                  "script": "if ((params.failure_count + params.success_count)==0){return 0;}else{return 100 * (params.failure_count/(params.failure_count + params.success_count));}"
+                }
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "track",
+              "_id": "a",
+              "_score": 1.0,
+              "_source": {
+                "line": "2",
+                "event": {
+                  "outcome": "unknown"
+                }
+              }
+            },
+            {
+              "_index": "track",
+              "_id": "b",
+              "_score": 1.0,
+              "_source": {
+                "line": "2",
+                "event": {
+                  "outcome": "unknown"
+                }
+              }
+            }
+          ]
+        },
+        "aggregations": {
+          "lines": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "2",
+                "doc_count": 2,
+                "error_count": {
+                  "doc_count": 0
+                },
+                "success_count": {
+                  "doc_count": 0
+                },
+                "failed_transaction_rate": {
+                  "value": 0.0
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      "PUT",
+      "track/_doc/a?refresh=true",
+      {
+        "line": "2",
+        "event": {
+          "outcome": "success"
+        }
+      },
+      null,
+      200,
+      {
+        "_index": "track",
+        "_id": "a",
+        "_version": 3,
+        "result": "updated",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 4,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "track/_doc/b?refresh=true",
+      {
+        "line": "2",
+        "event": {
+          "outcome": "failure"
+        }
+      },
+      null,
+      200,
+      {
+        "_index": "track",
+        "_id": "b",
+        "_version": 3,
+        "result": "updated",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 5,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "track/_search",
+      {
+        "aggs": {
+          "lines": {
+            "terms": {
+              "field": "line"
+            },
+            "aggs": {
+              "error_count": {
+                "filter": {
+                  "term": {
+                    "event.outcome": "failure"
+                  }
+                }
+              },
+              "success_count": {
+                "filter": {
+                  "term": {
+                    "event.outcome": "success"
+                  }
+                }
+              },
+              "failed_transaction_rate": {
+                "bucket_script": {
+                  "buckets_path": {
+                    "failure_count": "error_count>_count",
+                    "success_count": "success_count>_count"
+                  },
+                  "script": "if ((params.failure_count + params.success_count)==0){return 0;}else{return 100 * (params.failure_count/(params.failure_count + params.success_count));}"
+                }
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "track",
+              "_id": "a",
+              "_score": 1.0,
+              "_source": {
+                "line": "2",
+                "event": {
+                  "outcome": "success"
+                }
+              }
+            },
+            {
+              "_index": "track",
+              "_id": "b",
+              "_score": 1.0,
+              "_source": {
+                "line": "2",
+                "event": {
+                  "outcome": "failure"
+                }
+              }
+            }
+          ]
+        },
+        "aggregations": {
+          "lines": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "2",
+                "doc_count": 2,
+                "error_count": {
+                  "doc_count": 1
+                },
+                "success_count": {
+                  "doc_count": 1
+                },
+                "failed_transaction_rate": {
+                  "value": 50.0
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      "PUT",
+      "track/_doc/a?refresh=true",
+      {
+        "line": "2",
+        "event": {
+          "outcome": "success"
+        }
+      },
+      null,
+      200,
+      {
+        "_index": "track",
+        "_id": "a",
+        "_version": 4,
+        "result": "updated",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 6,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "track/_doc/b?refresh=true",
+      {
+        "line": "2",
+        "event": {
+          "outcome": "success"
+        }
+      },
+      null,
+      200,
+      {
+        "_index": "track",
+        "_id": "b",
+        "_version": 4,
+        "result": "updated",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 7,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "track/_search",
+      {
+        "aggs": {
+          "lines": {
+            "terms": {
+              "field": "line"
+            },
+            "aggs": {
+              "error_count": {
+                "filter": {
+                  "term": {
+                    "event.outcome": "failure"
+                  }
+                }
+              },
+              "success_count": {
+                "filter": {
+                  "term": {
+                    "event.outcome": "success"
+                  }
+                }
+              },
+              "failed_transaction_rate": {
+                "bucket_script": {
+                  "buckets_path": {
+                    "failure_count": "error_count>_count",
+                    "success_count": "success_count>_count"
+                  },
+                  "script": "if ((params.failure_count + params.success_count)==0){return 0;}else{return 100 * (params.failure_count/(params.failure_count + params.success_count));}"
+                }
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 6,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "track",
+              "_id": "a",
+              "_score": 1.0,
+              "_source": {
+                "line": "2",
+                "event": {
+                  "outcome": "success"
+                }
+              }
+            },
+            {
+              "_index": "track",
+              "_id": "b",
+              "_score": 1.0,
+              "_source": {
+                "line": "2",
+                "event": {
+                  "outcome": "success"
+                }
+              }
+            }
+          ]
+        },
+        "aggregations": {
+          "lines": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "2",
+                "doc_count": 2,
+                "error_count": {
+                  "doc_count": 0
+                },
+                "success_count": {
+                  "doc_count": 2
+                },
+                "failed_transaction_rate": {
+                  "value": 0.0
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  ]
+}

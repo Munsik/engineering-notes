@@ -71,7 +71,7 @@ for (const lang of ['','en/']) {
     const {search,context} = observation.summary[method];
     const label = {
       bm25:'BM25',dense:lang?'Dense':'벡터 검색',rrf:'RRF',
-      rerank:lang?'RRF + reranker':'RRF 후 재정렬'
+      rerank:lang?'RRF + reranker':'RRF 후 reranking'
     }[method];
     const metrics = ['hit','precision','recall','rr','ap','ndcg'].map(key=>fixed(search[3][key]));
     const counts = [context[1].anyRelevant,context[1].allPatterns,context[3].allPatterns].map(n=>n+'/30');

@@ -27,7 +27,7 @@ Engineering Notes는 엔터프라이즈 환경에서 Search, Security, Observabi
 
 자격: CISSP, CISA, CKA, CKAD, Elastic Certified Engineer
 
-- GitHub: [Munsik](https://github.com/Munsik)
+- GitHub: [@Munsik](https://github.com/Munsik)
 - LinkedIn: [Munsik Kim](https://www.linkedin.com/in/munsik-kim-69a9ab144)
 
 ## 이 사이트의 글

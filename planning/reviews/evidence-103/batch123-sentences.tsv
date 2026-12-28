@@ -1,0 +1,170 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+search/07-context-assembly.md	2-3	2-3	제목·설명: 근거가 prompt에서 빠질 수 있음, 권한·절·출처·날짜 확인	본문 전체 요지	n/a	요약
+search/07-context-assembly.md	13	10	도입 사례: 답에는 금요일 기한만, 기록에는 두 절 ID	context-cut/compare.py 합성 사례	ok	가상 장면, 273행 모의 계산과 일치
+search/07-context-assembly.md	15	12	진단 순서(최종 입력→검색 결과→권한 검색)	지침	n/a	-
+search/07-context-assembly.md	18	15	12-25에 ES·Kibana 9.6.0 변경 사항 확인	release notes 페이지; 커밋 a93c402 2026-12-25 08:47 KST	ok	확인일은 커밋 시각과 일치. 확인 행위 자체의 별도 기록은 없음
+search/07-context-assembly.md	18	15	Agent Builder Stack 9.3부터 GA	get-started 배지 9.3+ GA	ok	-
+search/07-context-assembly.md	18	15	Hosted 실험은 9.5.5	ech-9.5.5.json _env.cluster	ok	date 2026-11-30
+search/07-context-assembly.md	19	16	ECH 9.5.5 Enterprise, 06 절 index, jina-embeddings-v5-text-small, linear 0.3/0.7 + jina-reranker-v3, Haiku 4.5 on EIS	_env	ok	Agent Builder 호출의 LLM은 기록 없음 → 206행에 명시(수정)
+search/07-context-assembly.md	20	17	합성 문서·질문 8개, 전체 문서는 합성 원본에서 직접 읽음, 조건별 응답 1건	run_in_kibana.js unit(): RL.CORPUS.docs; 결과 8행	ok	-
+search/07-context-assembly.md	21	18	코드와 결과 위치	labs/search/context-assembly	ok	-
+search/07-context-assembly.md	22	19	9.6.0 검색 결과로 로컬 Ollama 응답·토큰 두 차례	replay/environment.json 9.6.0, answer1/2	ok	"EN 19에 ""two runs"" 추가(수정)"
+search/07-context-assembly.md	29-41	26-38	도식: 재작성→권한 필터→검색→고르기→형식→LLM→출처, 기록	본문 설계 설명	n/a	제품 동작 주장 아님. 06 hybrid+rerank는 _env와 일치
+search/07-context-assembly.md	43	40	재작성 시 사용자 권한 대화만, 검색 후 권한 검사 시 상위 결과 소실 가능	지침/일반 논리	n/a	-
+search/07-context-assembly.md	51-54	48-51	단위별 장단점 표	지침	n/a	-
+search/07-context-assembly.md	58	55	순위 고정, 1/3/10/문서 전체, 32건, 식당 기대 문구 찾지 못, 부당직자 메모	run_in_kibana.js; ech note	ok	-
+search/07-context-assembly.md	62-69	59-66	표 8행×4열	ech rows fact/note	ok	-
+search/07-context-assembly.md	71	68	6/8,7/8,8/8,8/8; SEV2 모순	재계산; note	ok	-
+search/07-context-assembly.md	73	70	중앙값 150/493/1807/533.5자	재계산	ok	-
+search/07-context-assembly.md	75	72	DB 상위 3 #3,#1,#4; 문서 ID 나왔지만 4시간 없음; 10절·문서 전체에서 4시간; 앞뒤 절 조건 미시험	ech rows[1]	ok	-
+search/07-context-assembly.md	76	73	SEV2 3·10절 “찾지 못했습니다” 뒤 5영업일	ech note	ok	-
+search/07-context-assembly.md	76	73	위치·방해 효과 연구	arXiv 2505.15561 초록	ok	-
+search/07-context-assembly.md	78	75	#1과 #2 필요, 상위 3에 하나만	corpus; top_hits	ok	-
+search/07-context-assembly.md	78	75	12편은 9.6.0 새 순위로 Recall·nDCG	search/12 25·35행	ok	-
+search/07-context-assembly.md	80	77	토큰 예산·절 수 지침	지침	n/a	-
+search/07-context-assembly.md	84	81	doc_id만 검색 시 기본 10건	paginate 페이지	ok	-
+search/07-context-assembly.md	86	83	9.6.0 체험판 두 번, 11절, 11번만 예외, 기본 1~10, size 11, 전체 11	page.py es1/es2 재생	ok	-
+search/07-context-assembly.md	88	85	semantic highlighting 필드 동작	semantic_text 검색 페이지	ok	-
+search/07-context-assembly.md	90-102	87-99	예제 요청	문서 예제 필드명	ok	실행 기록 없음. 예제로만 제시
+search/07-context-assembly.md	104	101	diversify Stack 9.3 Preview, query_vector(_builder), 실험 미사용	diversify 페이지; 코드에 없음	ok	-
+search/07-context-assembly.md	106	103	별도 합성 시험: apply 두 절, _source section만→ID 유지·문장 소실, body 복원 두 회차	bucket-and-source run1/run2	ok	"본문 표현 ""월요일까지 연장할 수 있다는 문장""은 원문 ""With approval, apply by Monday.""의 의역"
+search/07-context-assembly.md	110	107	context chunk에 ID·제목·갱신 날짜	run_in_kibana.js fmt	ok	-
+search/07-context-assembly.md	113-114	110-111	예시 [db-access#2] … (갱신 2026-10-15)	corpus db-access#2	ok	-
+search/07-context-assembly.md	117	114	지시문: 답 끝에 문서 ID; 인용 검사는 문서 ID 문자열; [vpn-win]만으로 충족; 32건 전문 없음	_env.prompt; cites_expect 코드; note; 결과 JSON	ok	-
+search/07-context-assembly.md	119	116	판본·시행 기간 기록, 삭제 뒤 캐시 확인	지침	n/a	-
+search/07-context-assembly.md	121	118	9.6.0 네 건 두 번, 반환 2건, 1ms 전 구판·정각 신판, 필터 제거 시 혼합, 복원	versions-and-rates run1/2 재생	ok	Trial 라이선스(본문 미기재, 오류 아님)
+search/07-context-assembly.md	127	124	DLS 읽기 전용, OR, 무제한 역할	DLS 페이지	ok	-
+search/07-context-assembly.md	127	124	절마다 권한이 다르면 별도 문서	지침(DLS는 문서 단위)	n/a	-
+search/07-context-assembly.md	129	126	실험 환경 Hosted Enterprise; Hosted EIS 바로 사용; 실행 요금 확인	_env; EIS 페이지; monitor-usage	ok	-
+search/07-context-assembly.md	131	128	자체 관리형 Enterprise에 Agent Builder; EIS 연결 요건; Cloud Connect	subscriptions; EIS 연결 페이지	ok	-
+search/07-context-assembly.md	133	130	DLS Platinum·Enterprise, linear·재정렬·Inference API·EIS Enterprise; 합성 필터 Basic, DLS 미사용	subscriptions 두 표; record-sets check.py basic	ok	-
+search/07-context-assembly.md	137	134	audience all/dev/ops; 예시는 ES 권한만; feature_dev_tools.all	corpus; run_in_kibana.js dls()	ok	-
+search/07-context-assembly.md	139-153	136-150	API key 예시	mkKey 코드	ok	applications·metadata 생략은 137행에서 밝힘
+search/07-context-assembly.md	155-159	152-156	보이는 절 65/35/49, 응답 칸	ech dls; corpus 집계	ok	관리자 65는 코드가 아닌 기록·말뭉치로 확인
+search/07-context-assembly.md	161	158	세 칸만 기록; 두 키로 count·검색, 생성은 로그인 세션; all 키 상위 3에 매뉴얼 없음	dls rows; esAs/ask 코드	revise→ok	단일 실행임을 추가(수정)
+search/07-context-assembly.md	163	160	monitor_inference 제거 시 오류	ech without_monitor_inference	ok	제거 단계 코드 없음, 단일 관측(C13 보고)
+search/07-context-assembly.md	166-167	163-164	오류 문자열	ech 기록 문자열	ok	-
+search/07-context-assembly.md	170	167	02편 안내	내부 링크	ok	-
+search/07-context-assembly.md	176-181	173-178	agent 도구 결정 4가지	지침	n/a	-
+search/07-context-assembly.md	185	182	index search 도구는 index pattern·자연어; 현재 사용자/키 권한; 관리자와 DLS key로 확인	index-search-tools; permissions; agent()	ok	"EN ""I checked""→""We checked"""
+search/07-context-assembly.md	187-195	184-192	tool 정의	agent() 코드; tools API 문서	ok	코드의 tags 생략
+search/07-context-assembly.md	197	194	질문 문구	agent_builder.question	ok	-
+search/07-context-assembly.md	199	196	그림 캡션: tool 1회, 4시간·8시간, db-access#2	이미지 직접 확인	ok	이미지에 7s 표시, 배포·버전 표시 없음
+search/07-context-assembly.md	201-204	198-201	호출 1/3, 12.8/23.4초, 답	agent_builder	ok	단일 회차
+search/07-context-assembly.md	206	203	첫 결과 외장 저장장치·계정 잠김·위키 권한; 대화별 시간만 기록	first_results; corpus	revise→ok	단일 실행, LLM 미기록, 그림 7s 대응 불명 추가(수정)
+search/07-context-assembly.md	208	205	키 권한 다섯 개; view_index_metadata·monitor_inference 용도	agent() 코드; permissions	ok	-
+search/07-context-assembly.md	210	207	09편 안내; MCP 권한 원칙; Context Engine 9.6+·Serverless Experimental, 미사용	permissions; context-engine	ok	MCP 문장은 원칙 적용(해석), 시험 안 함
+search/07-context-assembly.md	214	211	요청 ID 연결·기록 지침	지침	n/a	-
+search/07-context-assembly.md	216-221	213-218	기록 표	지침	n/a	-
+search/07-context-assembly.md	223	220	trace 기본 구조 정보, 내용 수집 별도, space별 data stream	collect-traces	ok	-
+search/07-context-assembly.md	227	226	BGE-M3 결합 순위, Gemma 4, 32번×2=64, 역순, 토큰 중앙값	retrieval.py; answer1/2	ok	결합=BM25와 BGE-M3 RRF
+search/07-context-assembly.md	229	228	공백 제거 6/8, 누락 4시간·100GB	재계산	ok	-
+search/07-context-assembly.md	231	230	db-access#2 4위, 인용·시간 적으라 안내, 기본 시간 없음	answer/rank	ok	-
+search/07-context-assembly.md	233	232	10절 1,279.10/525.35ms, 순서·캐시 미분리	재계산	ok	-
+search/07-context-assembly.md	235	234	링크 목록	main=HEAD	ok	-
+search/07-context-assembly.md	239	238	검색 없이 Gemma 4에 3·1·4절, 2절 추가해도 경로만	context1/2.jsonl	ok	-
+search/07-context-assembly.md	241	240	직접 질문: 2절 없으면 찾지 못함, 있으면 4시간	context1/2.jsonl	ok	-
+search/07-context-assembly.md	245	244	7+1문항, 기존 순위 재사용, 48건	controlled README; context1/2	ok	-
+search/07-context-assembly.md	247-252	246-251	분모 7, 네 검사 정의	verify.py context()	ok	-
+search/07-context-assembly.md	254-257	253-256	점수표	독립 재계산	ok	-
+search/07-context-assembly.md	259	258	[vpn-win#3]만 두 번째 검사 탈락	context1 one 조건	ok	같은 조건의 [backup#4]도 2번 검사 탈락(5/7의 다른 한 건). 본문은 한 사례만 예시
+search/07-context-assembly.md	261	260	문서 제외 8/8 보류, 정답 절 모두 1위, 6/8과 비교 불가	재계산	ok	-
+search/07-context-assembly.md	263	262	링크 목록	main=HEAD	ok	-
+search/07-context-assembly.md	267	266	연장 질문 도입	지침	n/a	-
+search/07-context-assembly.md	269	268	9.6.0 Basic, base/note/exception/private 순위, visible, size 2·3·2	record-sets check.py	ok	-
+search/07-context-assembly.md	271	270	total 3, base·note, 3건일 때만 exception, private 0, 모델 미호출	run1/run2	ok	-
+search/07-context-assembly.md	273	272	78자 중 47자, ID·제목 유지, 승인·월요일 소실, 복원, 두 번 같음, 글자 수 예시	context-cut compare.py run1/run2	ok	-
+search/07-context-assembly.md	282-288	281-287	핵심 판단	compare.py, record-sets	ok	C26은 조정자 검토. 사실 오류 없음, 수정 안 함
+search/07-context-assembly.md	292-299	291-298	판단 표	지침	n/a	-
+search/10-rag-evaluation.md	3	3	설명: 사람·GPT-5.2 각 30/36 통과, GPT-5.2가 긴급 변경 오류 놓침	ech-9.6.0.json grounded_incorrect_sets·hand_labels	ok	EN은 'critical error'로 일반화
+search/10-rag-evaluation.md	13	10	에이전트가 Orbit을 등록처로 안내; 매뉴얼상 Orbit은 승인 버튼, 등록은 변경 관리 시스템	ech-9.6.0.json notable_answers.q17; corpus deploy-freeze#2	ok	답변 전문 없음, 요지 서술
+search/10-rag-evaluation.md	15	12	사람·GPT 각 30개; 12편은 절 전달 확인	recompute; 12편 description	ok	-
+search/10-rag-evaluation.md	18	15	정정 12/20: 재계산, 지시·라벨 동시 변경, 4회 범위 두 문항, 경보 수동	git b96e42f(2026-12-20 KST); ech-9.6.0.json	ok	-
+search/10-rag-evaluation.md	22	19	AB 시작·AI 단계 문서가 실행 방법 설명; 수치는 합성 질문 실행 기록	claims L02·L03	ok	-
+search/10-rag-evaluation.md	23	20	AB Stack 9.3 GA, Workflows 9.4 GA; 12/14~15 UTC Hosted 9.6.0 Dev Tools	배지; ech-9.6.0.json _env.measured, deployment	ok	-
+search/10-rag-evaluation.md	23	20	자체 구축·Serverless 커넥터 설정 미확인	-	revise→ok	내부 표지 '확인이 필요' 제거
+search/10-rag-evaluation.md	24	21	미리 설정된 EIS 엔드포인트·커넥터, 새 커넥터·API 키 없음; 답·채점 모델 목록	README 환경; ech-9.6.0.json _env	ok	-
+search/10-rag-evaluation.md	25	22	가상 매뉴얼 18문서 65절	corpus.py; records.py	ok	-
+search/10-rag-evaluation.md	26	23	36문항, 설정, 집계, 일부 문항별 판정; 답변 전문·사유 없음	labs 트리	ok	-
+search/10-rag-evaluation.md	28	25	구독 조건 세 문장, 사용량 별도 확인, 2026-12-23	claims L06~L10	ok	210861f 커밋은 2026-12-24 01:07 KST(=12-23 UTC). 날짜 표기 유지 가능, 조정자 판단
+search/10-rag-evaluation.md	35	32	사람이 인용 근거 부족으로 본 답 6개; 세 모델 인용 원문 채점	hand_labels.attribution.base-1	ok	-
+search/10-rag-evaluation.md	37-41	34-38	표: 놓친 답·탈락 답·일치	recompute	ok	-
+search/10-rag-evaluation.md	43	40	q17·u02 방향, 29+5, Wi-Fi 방법 없음, 사유 전문 없음	recompute; questions u02 unanswerable; corpus에 Wi-Fi 없음	ok	-
+search/10-rag-evaluation.md	45	42	Sonnet·Gemini 일치 같음; 배포 판단 어려움; Gemini q27 재검토	recompute	ok	해석 문장
+search/10-rag-evaluation.md	49	46	첫 회 33·29·20, Sonnet 4회 32~34	ech-9.6.0.json	ok	-
+search/10-rag-evaluation.md	51-56	48-53	확인 사항 표	본문 절 앵커	n/a	안내 표
+search/10-rag-evaluation.md	60	57	30개 답 있음, 6개 미답, 찾지 못했다고 답해야 함, 기준 답·근거 절·필수 표현	questions.json	ok	미답 6개는 relevant·must가 빈 배열(JSON 예시에 표시)
+search/10-rag-evaluation.md	62-74	59-71	q17·u02 JSON	questions.json	ok	원문과 일치
+search/10-rag-evaluation.md	76	75	질문 말투 안내	-	n/a	작성 지침
+search/10-rag-evaluation.md	78	77	검색 최대 2회, 세 문장, 고정 거절 문구, answer·citations·found	build.py INSTRUCTIONS; rag-eval.yaml schema	ok	-
+search/10-rag-evaluation.md	82	81	ES|QL tool로 검색	build.py tools	ok	-
+search/10-rag-evaluation.md	84-89	83-88	구성 표	build.py SEC_RERANK·SEC_NORERANK·DOC; run.console agent·inference	ok	-
+search/10-rag-evaluation.md	91	90	doc 포함 이유; base→doc 검색 단위·재정렬 동시 변경	build.py DOC 쿼리에 RERANK 없음	ok	-
+search/10-rag-evaluation.md	93	92	첫 워크플로 구성, 기본 수집 파이프라인 검사	rag-eval.yaml; build.py default_pipeline	ok	-
+search/10-rag-evaluation.md	95-103	94-102	mermaid 흐름	workflows/*.yaml, alert.console	ok	인덱스·단계 이름 일치. 그림·스크린샷 없음
+search/10-rag-evaluation.md	105-142	106-143	YAML 발췌	workflows/rag-eval.yaml	ok	발췌(save 단계 생략)
+search/10-rag-evaluation.md	144	145	출력 경로; run.console 주석 6~12분, 회차별 시각 없음	ai-steps; run.console	ok	-
+search/10-rag-evaluation.md	147	148	ai.prompt connector-id, ai.agent inference-id, 9.6.0 관측 Sonnet 5, 중단 예정, 상호 배타, 권장	ai-steps; ech-9.6.0.json _env.judge_model_note	revise→ok	미지정 시 Feature Settings 배정 모델 설명 추가
+search/10-rag-evaluation.md	148	149	이전 judge_model 의미, 현재 필드, 커넥터 ID 한계	rejudge*.yaml; README	ok	-
+search/10-rag-evaluation.md	153	154	Painless 거절·통과 규칙, '|' 대안	build.py SCORE_SCRIPT	ok	-
+search/10-rag-evaluation.md	155-160	156-161	결정론·Sonnet 표	ech-9.6.0.json runs	ok	-
+search/10-rag-evaluation.md	162-163	163-164	36건 통과; 덧붙인 문장 미검사; found false 반례(코드 도출)	ech-9.6.0.json; build.py	ok	-
+search/10-rag-evaluation.md	169	170	차이 구분	-	n/a	-
+search/10-rag-evaluation.md	173	174	72개 직접 라벨, 기준, 덧붙임 감점 안 함	hand_labels.rule	ok	라벨 독립 재현 없음
+search/10-rag-evaluation.md	175	176	35·35, 공통 34, q17/q07	recompute	ok	-
+search/10-rag-evaluation.md	177	178	q17 정답 절차	corpus deploy-freeze#2; questions q17	ok	-
+search/10-rag-evaluation.md	179	180	보관 요약: Orbit을 변경 관리 시스템으로 소개	notable_answers.q17	ok	-
+search/10-rag-evaluation.md	183	184	33·34·33·32, 2/36≈5.6%p, 상쇄 가능	ech-9.6.0.json; recompute	ok	-
+search/10-rag-evaluation.md	187	188	GPT·Gemini 같은 기준 채점(+ 단일 실행 명시)	ech-9.6.0.json; run.console	revise→ok	C12 범위 축소 문장 추가
+search/10-rag-evaluation.md	189-194	190-195	재채점 표	ech-9.6.0.json	ok	-
+search/10-rag-evaluation.md	196	197	일치 건수, 재계산 범위	recompute; judge_vs_hand_labels	ok	-
+search/10-rag-evaluation.md	198	199	base-doc 차이 Sonnet 최대, 28→… , GPT norerank<doc	recompute	ok	-
+search/10-rag-evaluation.md	200	201	q09 Gemini 감점 사유(CorpPass 초기화), 매뉴얼에 있음	why gemini is low; corpus account-lock#2	ok	-
+search/10-rag-evaluation.md	202	203	notable_answers vs rejudge_incorrect_sets 충돌, Gemini Orbit 사유	ech-9.6.0.json	ok	-
+search/10-rag-evaluation.md	206	207	두 번째 워크플로 동작	rejudge-grounded.yaml	ok	-
+search/10-rag-evaluation.md	208-231	209-232	YAML 발췌	rejudge-grounded.yaml	ok	루브릭은 241-246에 따로
+search/10-rag-evaluation.md	233	234	size, passages_found=hits.total.value, 프롬프트는 hits.hits; 11개 예시(코드 도출)	search API; yaml	ok	-
+search/10-rag-evaluation.md	235	236	원문 미저장, 재검색	yaml save 단계에 passage 없음	ok	-
+search/10-rag-evaluation.md	237	238	합성 두 문항 시험, 2회 동일	latest-and-cap/rag-check.py, rag-run1/2.jsonl	ok	링크 추가
+search/10-rag-evaluation.md	239	240	보관 권고	-	n/a	-
+search/10-rag-evaluation.md	241-246	242-247	채점 기준 원문	rejudge-grounded.yaml prompt	ok	-
+search/10-rag-evaluation.md	248	249	두 기준 차이, 수동 30/36·34/36	hand_labels	ok	-
+search/10-rag-evaluation.md	250-255	251-256	근거 채점 표	ech-9.6.0.json grounded_rubric	ok	-
+search/10-rag-evaluation.md	257	258	계산 방법 설명	records.py	ok	-
+search/10-rag-evaluation.md	259	260	flash GPT·사람 34, q07·q19 / q07·q15, 33+1=34, q19 문장 미상	recompute; questions	revise→ok	'확인이 필요' → '확인할 수 없습니다'
+search/10-rag-evaluation.md	261-266	262-267	일치표	recompute	ok	-
+search/10-rag-evaluation.md	268	269	고정 라벨 짝 비교 수치	recompute	ok	-
+search/10-rag-evaluation.md	270	271	8·4·3, 7·7·3, doc 라벨 없음	recompute	ok	-
+search/10-rag-evaluation.md	272	273	q06 사례, 평균 0.94, 0개는 미답 6개	doc-1 pattern 주석	ok	요약값만 있음
+search/10-rag-evaluation.md	274	275	norerank 효과 -1·+3·0	recompute	ok	-
+search/10-rag-evaluation.md	280	281	flash>base, 1·5·9점	recompute	ok	-
+search/10-rag-evaluation.md	282	283	35/36, 34 vs 30, 분리 불가	self_preference_check	ok	-
+search/10-rag-evaluation.md	286	287	트레이스에 ai.prompt 없음, step-executions에서 셈, 런타임 필드	ech-9.6.0.json tokens note; step_counts query	ok	-
+search/10-rag-evaluation.md	288-292	289-293	SQL	results.console 마지막 쿼리	ok	원문 일치
+search/10-rag-evaluation.md	294-302	295-303	토큰 표	ech-9.6.0.json	ok	-
+search/10-rag-evaluation.md	304	305	146 별도, SQL로 확인 불가, 148+36=184, 38건, 184 제외	ech-9.6.0.json; recompute	revise→ok	'확인이 필요' 제거
+search/10-rag-evaluation.md	306	307	12.1%, 해석 한계(+토크나이저 주의)	recompute; ech-9.6.0.json tokens note	revise→ok	기록의 'not comparable across providers' 반영
+search/10-rag-evaluation.md	308	309	추론 예산, Billing→Usage	eis 페이지	revise→ok	캐시 단가 전제 축소
+search/10-rag-evaluation.md	310	311	Hosted 9.5+ 실행 과금 세부	monitor-workflows	revise→ok	'확인이 필요' 제거(사실 부분은 ok)
+search/10-rag-evaluation.md	314	315	점수 정의, 재채점 시 correctness 유지	eval-score.yaml	ok	-
+search/10-rag-evaluation.md	316-327	317-328	YAML 발췌	eval-score.yaml	ok	발췌(judge_run_id·n·variant 등 생략)
+search/10-rag-evaluation.md	329	330	@timestamp=시작 시각, 분모 n·m, 첫 행, null, n만 저장	eval-score.yaml	ok	-
+search/10-rag-evaluation.md	333	334	3단계 jg-*-s1 미생성, 대체 ID	run.console; alert.console	ok	-
+search/10-rag-evaluation.md	334	335	source_run_id·rubric 미검사, 커넥터 혼합 예	eval-score.yaml	ok	가정 예시
+search/10-rag-evaluation.md	335	336	ID 36개 1회씩	questions ids	ok	-
+search/10-rag-evaluation.md	337	338	1분·2일·최신 1건·구성 미분리·actions 비어 있음	alert.console	ok	-
+search/10-rag-evaluation.md	339-344	340-345	규칙 JSON	alert.console	ok	tags 필드만 생략
+search/10-rag-evaluation.md	346	347	base·doc 점수, 00:31:28 / 00:31:40.516, 복구, doc 수정 기록 없음	ech-9.6.0.json scores·score_drop_rule	ok	-
+search/10-rag-evaluation.md	348	349	Trial 2회, 1분 간격, 1→0→0 / 1→1→0	latest-and-cap	ok	-
+search/10-rag-evaluation.md	350	351	예약 트리거 뺀 복사본 1회, waiting_for_child, 8분13초(6분9초, 1분44초)	ech-9.6.0.json nightly_chain·workflow_notes	ok	요약만
+search/10-rag-evaluation.md	352-379	353-380	예약 YAML 발췌	eval-nightly.yaml	ok	size·manual trigger 생략
+search/10-rag-evaluation.md	381	382	0.861(31/36), 0.806(29/36), 약 1분 뒤 경보, correctness 원인	ech-9.6.0.json nightly_chain; recompute 60.1s	ok	-
+search/10-rag-evaluation.md	383	384	3회 31/36, 원인 단정 불가, 기본 입력 OpenAI-GPT-5-2	ech-9.6.0.json; rejudge-grounded.yaml default	ok	-
+search/10-rag-evaluation.md	387-389	388-390	운영 제안	-	n/a	-
+search/10-rag-evaluation.md	391	392	400 메시지, 일일 예약 미확인	ech-9.6.0.json workflow_notes	revise→ok	'확인이 필요' 제거
+search/10-rag-evaluation.md	393	394	결측 시험 Basic 2회	approval-and-grades	ok	-
+search/10-rag-evaluation.md	395	396	0.8, 0/null, 기존 조건 미검출	approval-and-grades/grades.py	ok	-
+search/10-rag-evaluation.md	397	398	Trial 집계 0.5→1, 2→1, 복원 0.5, COUNT(*)	limits-and-grades; eval-score.yaml	ok	-
+search/10-rag-evaluation.md	404-408	405-409	핵심 판단	recompute	ok	변경하지 않음(C26은 조정자)
+search/10-rag-evaluation.md	412-421	413-422	판단 기준 표	본문 요약	ok	'36개에서 한 문제 약 2.8%p' 재계산
+search/07-context-assembly.md	요점	요점	영어 요점의 세 조건 단계가 평서문	"한국어 요점의 ""~라면"" 조건"	revise	조정자: 영어를 If 조건문으로 복원

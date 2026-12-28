@@ -1,0 +1,200 @@
+{
+ "items": [
+  {
+   "id": "notes-96-ua2-crit",
+   "name": "notes-96 ua2 critical only",
+   "description": "notes-96 lab. Critical severity only.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua2-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua2"
+    ],
+    "expression": "severity: \"critical\""
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "on_status_change"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T15:46:56.125Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T15:46:56.125Z"
+  },
+  {
+   "id": "notes-96-ua2-rep1",
+   "name": "notes-96 ua2 every time",
+   "description": "notes-96 lab. Sends on every dispatcher cycle.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua2-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua2"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   },
+   "snoozed_until": "2026-12-26T16:13:00.000Z",
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T15:46:54.084Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T16:09:13.951Z"
+  },
+  {
+   "id": "notes-96-ua2-pst3",
+   "name": "notes-96 ua2 per status interval 3m",
+   "description": "notes-96 lab. On status change, repeated every 3 minutes.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua2-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua2"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "per_status_interval",
+    "interval": "3m"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T15:46:55.062Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T15:46:55.062Z"
+  },
+  {
+   "id": "notes-96-ua2-int3",
+   "name": "notes-96 ua2 time interval 3m",
+   "description": "notes-96 lab. At most once every 3 minutes.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua2-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua2"
+    ]
+   },
+   "grouping": {
+    "mode": "per_field",
+    "fields": [
+     "data.service.name"
+    ]
+   },
+   "throttle": {
+    "strategy": "time_interval",
+    "interval": "3m"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T16:08:48.718Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T16:08:48.718Z"
+  },
+  {
+   "id": "notes-96-ua3-rep1",
+   "name": "notes-96 ua3 every time",
+   "description": "notes-96 lab. Sends on every dispatcher cycle.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua3-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua3"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T16:44:01.286Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T16:44:01.286Z"
+  },
+  {
+   "id": "notes-96-ua4-rep1",
+   "name": "notes-96 ua4 every time",
+   "description": "notes-96 lab. Sends on every dispatcher cycle.",
+   "enabled": true,
+   "destinations": [
+    {
+     "type": "workflow",
+     "id": "workflow-notes96-ua4-notify"
+    }
+   ],
+   "matcher": {
+    "tags": [
+     "notes-96-ua4"
+    ]
+   },
+   "grouping": {
+    "mode": "per_alert"
+   },
+   "throttle": {
+    "strategy": "every_time"
+   },
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-26T17:22:02.527Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-26T17:22:02.527Z"
+  }
+ ],
+ "total": 6,
+ "page": 1,
+ "per_page": 50
+}

@@ -1,0 +1,36 @@
+{
+ "es": {
+  "number": "9.6.0",
+  "build_flavor": "default",
+  "build_type": "docker",
+  "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+  "build_date": "2026-12-01T21:35:14.664057884Z",
+  "build_snapshot": false,
+  "lucene_version": "10.5.2",
+  "minimum_wire_compatibility_version": "8.19.0",
+  "minimum_index_compatibility_version": "8.0.0"
+ },
+ "kibana": {
+  "number": "9.6.0",
+  "build_hash": "7cd2c77d4e30b20bab895da66b523614d1df4931",
+  "build_number": 115644,
+  "build_snapshot": false,
+  "build_flavor": "traditional",
+  "build_date": "2026-12-01T17:09:15.196Z"
+ },
+ "license": {
+  "status": "active",
+  "uid": "40641d2b-08fc-4215-924c-10050ccf2c2e",
+  "type": "trial",
+  "issue_date": "2026-12-27T06:09:41.729Z",
+  "issue_date_in_millis": 1798351781729,
+  "expiry_date": "2027-01-26T06:09:41.729Z",
+  "expiry_date_in_millis": 1800943781729,
+  "max_nodes": 1000,
+  "max_resource_units": null,
+  "issued_to": "docker-cluster",
+  "issuer": "elasticsearch",
+  "start_date_in_millis": -1
+ },
+ "started": "2026-12-27T06:10:02.331+00:00"
+}

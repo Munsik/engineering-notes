@@ -1,0 +1,17 @@
+source_id	method	digest	detail	url
+1015	github-tree	7b2bc245f1745d5dadaff9d871fdc0db81e59fc9	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96
+566	sha256	14518387c4f3c187121d0e7320047625e05af79058e2878c65233fcab1c801dc	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	7e06628c1d8b5cc2b875a9c3228fbf6be734f23a13d6b783f82ce748d5ca2409	34237 characters	https://www.elastic.co/subscriptions/cloud
+138	sha256	ea52515a052d5c237b508582f9cb8b4d3ac615e7e6852ff050aafdcce8eca91f	54424 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-estimate-model-memory
+971	github-tree	9a5c4efe9df814630bb29f1e4b02df7facdf05d6	467ce033e1b897274413319211a114fd6ede762d	https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts
+1487	github-tree	0240297c12d89b97b116b0d443a683aac3a1e7f8	f54bac790a988fcc17c0334b377f6047e3cd8370	https://github.com/Munsik/engineering-notes/tree/f54bac790a988fcc17c0334b377f6047e3cd8370/labs/editorial-103/scope-and-ranking
+140	sha256	39f0a8b572168503b6bb93f14bcace7b4123ea9e5abe236466a5a50535110433	5967 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats
+290	sha256	03556f0682949d134d9032ca00a7b15e5560aa4f3536e585f4b5c40c62770e4f	17573 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts
+883	github-blob	9bedb0950579d5893c7ddd8f3094fcfb144d8214	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json
+147	sha256	73a32375871c6fb4e66f98aa48e220eb03d800090ce339738f04832f7227ad79	88426 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job
+282	sha256	87257d6a140e1cc88afea140b89d093723628fefb6d21185be3f4bd9fe582528	15210 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale
+1413	sha256	92a779bcac109a83472dbeb549e1c1198786dac7d53fd7defc564b961338551b	420648 characters	https://www.elastic.co/docs/release-notes/kibana
+151	sha256	d9aeec9c291e3d41d13a1439d5b6eccccb0a086a20a57be0bf9c734cf1a3c9ad	68999 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job
+371	sha256	ac20ca863b374378d2b00160c3df09e4ca6f48a09df4b46de5521dc1e390fa97	17419 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings
+972	github-tree	788cce5dc9ccf5a718673651892a54e7c300ba4d	467ce033e1b897274413319211a114fd6ede762d	https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/lazy
+143	sha256	8c0a2b451aeea69334de95250ca607851770cdd6753c473abbe0b1a9f93d1bfe	1186 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-open-job

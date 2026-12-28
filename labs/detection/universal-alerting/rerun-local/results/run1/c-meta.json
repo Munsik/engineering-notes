@@ -1,0 +1,348 @@
+{
+ "collected_at": "2026-12-27T03:59:25+00:00",
+ "rules": {
+  "notes-96-pc-route": {
+   "id": "notes-96-pc-route",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 pc route",
+    "tags": [
+     "notes-96"
+    ],
+    "routing_tags": [
+     "notes-96-route"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-pc-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:54:49.585Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:54:49.585Z"
+  },
+  "notes-96-pc-label": {
+   "id": "notes-96-pc-label",
+   "version": 1,
+   "kind": "alert",
+   "metadata": {
+    "name": "notes-96 pc label",
+    "tags": [
+     "notes-96",
+     "notes-96-route"
+    ]
+   },
+   "time_field": "@timestamp",
+   "schedule": {
+    "every": "1m",
+    "lookback": "2m"
+   },
+   "query": {
+    "base": "FROM notes-96-pc-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": {
+     "segment": "WHERE p95_latency_ms > 2000"
+    }
+   },
+   "recovery": {
+    "strategy": "no_breach"
+   },
+   "no_data": {
+    "strategy": "ignore"
+   },
+   "state_transition": {
+    "pending": {
+     "count": 0
+    },
+    "recovering": {
+     "count": 0
+    }
+   },
+   "grouping": {
+    "fields": [
+     "service.name"
+    ]
+   },
+   "enabled": true,
+   "created_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "created_at": "2026-12-27T03:54:51.645Z",
+   "updated_by": {
+    "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+   },
+   "updated_at": "2026-12-27T03:54:51.645Z"
+  }
+ },
+ "classic": {},
+ "policies": {
+  "items": [
+   {
+    "id": "notes-96-pc-all",
+    "name": "notes-96-pc-all",
+    "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+    "enabled": true,
+    "destinations": [
+     {
+      "type": "workflow",
+      "id": "workflow-notes96-pc"
+     }
+    ],
+    "grouping": {
+     "mode": "per_alert"
+    },
+    "throttle": {
+     "strategy": "every_time"
+    },
+    "created_by": {
+     "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+    },
+    "created_at": "2026-12-27T03:54:27.531Z",
+    "updated_by": {
+     "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+    },
+    "updated_at": "2026-12-27T03:54:27.531Z"
+   },
+   {
+    "id": "notes-96-pc-base",
+    "name": "notes-96-pc-base",
+    "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+    "enabled": true,
+    "destinations": [
+     {
+      "type": "workflow",
+      "id": "workflow-notes96-pc"
+     }
+    ],
+    "matcher": {
+     "tags": [
+      "notes-96-route"
+     ]
+    },
+    "grouping": {
+     "mode": "per_alert"
+    },
+    "throttle": {
+     "strategy": "every_time"
+    },
+    "created_by": {
+     "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+    },
+    "created_at": "2026-12-27T03:54:23.829Z",
+    "updated_by": {
+     "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+    },
+    "updated_at": "2026-12-27T03:54:23.829Z"
+   },
+   {
+    "id": "notes-96-pc-both",
+    "name": "notes-96-pc-both",
+    "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+    "enabled": true,
+    "destinations": [
+     {
+      "type": "workflow",
+      "id": "workflow-notes96-pc"
+     }
+    ],
+    "matcher": {
+     "tags": [
+      "notes-96-route",
+      "ops"
+     ]
+    },
+    "grouping": {
+     "mode": "per_alert"
+    },
+    "throttle": {
+     "strategy": "every_time"
+    },
+    "created_by": {
+     "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+    },
+    "created_at": "2026-12-27T03:54:24.517Z",
+    "updated_by": {
+     "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+    },
+    "updated_at": "2026-12-27T03:54:24.517Z"
+   },
+   {
+    "id": "notes-96-pc-false",
+    "name": "notes-96-pc-false",
+    "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+    "enabled": true,
+    "destinations": [
+     {
+      "type": "workflow",
+      "id": "workflow-notes96-pc"
+     }
+    ],
+    "matcher": {
+     "tags": [
+      "notes-96-route",
+      "ops"
+     ],
+     "expression": "data.severity: \"critical\""
+    },
+    "grouping": {
+     "mode": "per_alert"
+    },
+    "throttle": {
+     "strategy": "every_time"
+    },
+    "created_by": {
+     "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+    },
+    "created_at": "2026-12-27T03:54:25.519Z",
+    "updated_by": {
+     "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+    },
+    "updated_at": "2026-12-27T03:54:25.519Z"
+   },
+   {
+    "id": "notes-96-pc-int-per_field",
+    "name": "notes-96-pc-int-per_field",
+    "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+    "enabled": true,
+    "destinations": [
+     {
+      "type": "workflow",
+      "id": "workflow-notes96-pc"
+     }
+    ],
+    "matcher": {
+     "tags": [
+      "notes-96-none"
+     ]
+    },
+    "grouping": {
+     "mode": "per_field",
+     "fields": [
+      "data.service.name"
+     ]
+    },
+    "throttle": {
+     "strategy": "time_interval",
+     "interval": "3m"
+    },
+    "created_by": {
+     "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+    },
+    "created_at": "2026-12-27T03:54:28.550Z",
+    "updated_by": {
+     "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+    },
+    "updated_at": "2026-12-27T03:54:28.550Z"
+   },
+   {
+    "id": "notes-96-pc-true",
+    "name": "notes-96-pc-true",
+    "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+    "enabled": true,
+    "destinations": [
+     {
+      "type": "workflow",
+      "id": "workflow-notes96-pc"
+     }
+    ],
+    "matcher": {
+     "tags": [
+      "notes-96-route",
+      "ops"
+     ],
+     "expression": "data.severity: \"high\""
+    },
+    "grouping": {
+     "mode": "per_alert"
+    },
+    "throttle": {
+     "strategy": "every_time"
+    },
+    "created_by": {
+     "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+    },
+    "created_at": "2026-12-27T03:54:26.553Z",
+    "updated_by": {
+     "profile_uid": "u_mGBROF_q5bmFCATbLXAcCwKa0k8JvONAwSruelyKA5E_0"
+    },
+    "updated_at": "2026-12-27T03:54:26.553Z"
+   }
+  ],
+  "total": 6,
+  "page": 1,
+  "per_page": 50
+ },
+ "event_log_summary": {
+  "took": 3,
+  "is_partial": false,
+  "completion_time_in_millis": 1798343963747,
+  "documents_found": 20,
+  "values_loaded": 40,
+  "rows_emitted": 45,
+  "bytes_read": 0,
+  "read_nanos": 0,
+  "read_cpu_nanos": 0,
+  "cpu_nanos": 556999,
+  "driver_nanos": 521042,
+  "start_time_in_millis": 1798343963744,
+  "expiration_time_in_millis": 1798775963588,
+  "columns": [
+   {
+    "name": "n",
+    "type": "long"
+   },
+   {
+    "name": "first_seen",
+    "type": "date"
+   },
+   {
+    "name": "last_seen",
+    "type": "date"
+   },
+   {
+    "name": "event.action",
+    "type": "keyword"
+   }
+  ],
+  "values": [
+   [
+    20,
+    "2026-12-27T03:55:01.530Z",
+    "2026-12-27T03:59:04.591Z",
+    "dispatched"
+   ]
+  ]
+ }
+}

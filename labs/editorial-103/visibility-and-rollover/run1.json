@@ -1,0 +1,729 @@
+{
+  "input": {
+    "@timestamp": "2026-01-01T01:00:00Z",
+    "sequence": 42
+  },
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "0a3cd9987270",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "XhJKghWbTJyzaacpvW9bLQ",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "visibility",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0,
+          "refresh_interval": "-1"
+        },
+        "mappings": {
+          "properties": {
+            "@timestamp": {
+              "type": "date"
+            },
+            "event.ingested": {
+              "type": "date"
+            },
+            "data_stream.dataset": {
+              "type": "keyword"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "visibility"
+      }
+    ],
+    [
+      "PUT",
+      "visibility/_doc/start",
+      {
+        "@timestamp": "2026-01-01T00:00:00Z",
+        "data_stream.dataset": "start",
+        "event.ingested": "2026-01-01T01:00:00Z"
+      },
+      null,
+      201,
+      {
+        "_index": "visibility",
+        "_id": "start",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "visibility/_doc/end",
+      {
+        "@timestamp": "2026-01-01T01:00:00Z",
+        "data_stream.dataset": "end",
+        "event.ingested": "2026-01-01T01:00:00Z"
+      },
+      null,
+      201,
+      {
+        "_index": "visibility",
+        "_id": "end",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "visibility/_doc/future",
+      {
+        "@timestamp": "2026-01-01T01:00:01Z",
+        "data_stream.dataset": "future",
+        "event.ingested": "2026-01-01T01:00:00Z"
+      },
+      null,
+      201,
+      {
+        "_index": "visibility",
+        "_id": "future",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "visibility/_doc/missing",
+      {
+        "@timestamp": "2026-01-01T00:30:00Z",
+        "data_stream.dataset": "missing"
+      },
+      null,
+      201,
+      {
+        "_index": "visibility",
+        "_id": "missing",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "GET",
+      "visibility/_doc/end",
+      null,
+      "get-before",
+      200,
+      {
+        "_index": "visibility",
+        "_id": "end",
+        "_version": 1,
+        "_seq_no": 1,
+        "_primary_term": 1,
+        "found": true,
+        "_source": {
+          "@timestamp": "2026-01-01T01:00:00Z",
+          "data_stream.dataset": "end",
+          "event.ingested": "2026-01-01T01:00:00Z"
+        }
+      }
+    ],
+    [
+      "POST",
+      "visibility/_search",
+      {
+        "query": {
+          "ids": {
+            "values": [
+              "end"
+            ]
+          }
+        }
+      },
+      "before",
+      200,
+      {
+        "took": 16,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 0,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": []
+        }
+      }
+    ],
+    [
+      "POST",
+      "visibility/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "visibility/_doc/end",
+      null,
+      "get-after",
+      200,
+      {
+        "_index": "visibility",
+        "_id": "end",
+        "_version": 1,
+        "_seq_no": 1,
+        "_primary_term": 1,
+        "found": true,
+        "_source": {
+          "@timestamp": "2026-01-01T01:00:00Z",
+          "data_stream.dataset": "end",
+          "event.ingested": "2026-01-01T01:00:00Z"
+        }
+      }
+    ],
+    [
+      "POST",
+      "visibility/_search",
+      {
+        "query": {
+          "ids": {
+            "values": [
+              "end"
+            ]
+          }
+        }
+      },
+      "after",
+      200,
+      {
+        "took": 18,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "visibility",
+              "_id": "end",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-01-01T01:00:00Z",
+                "data_stream.dataset": "end",
+                "event.ingested": "2026-01-01T01:00:00Z"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM visibility\n| WHERE @timestamp > TO_DATETIME(\"2026-01-01T01:00:00Z\") - 1 hour AND event.ingested IS NOT NULL\n| EVAL delay_s = DATE_DIFF(\"second\", @timestamp, event.ingested)\n| STATS p50 = PERCENTILE(delay_s, 50), p99 = PERCENTILE(delay_s, 99), worst = MAX(delay_s) BY data_stream.dataset\n| SORT p99 DESC"
+      },
+      "open",
+      200,
+      {
+        "took": 648,
+        "is_partial": false,
+        "completion_time_in_millis": 1797971723979,
+        "documents_found": 2,
+        "values_loaded": 6,
+        "rows_emitted": 18,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 29273544,
+        "driver_nanos": 70431084,
+        "start_time_in_millis": 1797971723331,
+        "expiration_time_in_millis": 1798403723907,
+        "columns": [
+          {
+            "name": "p50",
+            "type": "double"
+          },
+          {
+            "name": "p99",
+            "type": "double"
+          },
+          {
+            "name": "worst",
+            "type": "integer"
+          },
+          {
+            "name": "data_stream.dataset",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            0.0,
+            0.0,
+            0,
+            "end"
+          ],
+          [
+            -1.0,
+            -1.0,
+            -1,
+            "future"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM visibility\n| WHERE @timestamp > TO_DATETIME(\"2026-01-01T01:00:00Z\") - 1 hour AND @timestamp <= TO_DATETIME(\"2026-01-01T01:00:00Z\") AND event.ingested IS NOT NULL\n| EVAL delay_s = DATE_DIFF(\"second\", @timestamp, event.ingested)\n| STATS p50 = PERCENTILE(delay_s, 50), p99 = PERCENTILE(delay_s, 99), worst = MAX(delay_s) BY data_stream.dataset\n| SORT p99 DESC"
+      },
+      "bounded",
+      200,
+      {
+        "took": 22,
+        "is_partial": false,
+        "completion_time_in_millis": 1797971724081,
+        "documents_found": 1,
+        "values_loaded": 3,
+        "rows_emitted": 9,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1734376,
+        "driver_nanos": 1626126,
+        "start_time_in_millis": 1797971724059,
+        "expiration_time_in_millis": 1798403723907,
+        "columns": [
+          {
+            "name": "p50",
+            "type": "double"
+          },
+          {
+            "name": "p99",
+            "type": "double"
+          },
+          {
+            "name": "worst",
+            "type": "integer"
+          },
+          {
+            "name": "data_stream.dataset",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            0.0,
+            0.0,
+            0,
+            "end"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM visibility\n| WHERE @timestamp > NOW() - 1 hour AND @timestamp <= NOW() AND event.ingested IS NOT NULL\n| EVAL delay_s = DATE_DIFF(\"second\", @timestamp, event.ingested)\n| STATS p50 = PERCENTILE(delay_s, 50), p99 = PERCENTILE(delay_s, 99), worst = MAX(delay_s) BY data_stream.dataset\n| SORT p99 DESC"
+      },
+      "live-syntax",
+      200,
+      {
+        "took": 11,
+        "is_partial": false,
+        "completion_time_in_millis": 1797971724161,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 0,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 354668,
+        "driver_nanos": 601041,
+        "start_time_in_millis": 1797971724150,
+        "expiration_time_in_millis": 1798403724108,
+        "columns": [
+          {
+            "name": "p50",
+            "type": "double"
+          },
+          {
+            "name": "p99",
+            "type": "double"
+          },
+          {
+            "name": "worst",
+            "type": "integer"
+          },
+          {
+            "name": "data_stream.dataset",
+            "type": "keyword"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "PUT",
+      "_index_template/replay",
+      {
+        "index_patterns": [
+          "replay-*"
+        ],
+        "data_stream": {},
+        "template": {
+          "settings": {
+            "number_of_shards": 1,
+            "number_of_replicas": 0
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true
+      }
+    ],
+    [
+      "PUT",
+      "_data_stream/replay-test",
+      null,
+      null,
+      200,
+      {
+        "acknowledged": true
+      }
+    ],
+    [
+      "POST",
+      "replay-test/_bulk?refresh=true",
+      "{\"create\":{\"_id\":\"a-42\"}}\n{\"@timestamp\": \"2026-01-01T01:00:00Z\", \"sequence\": 42}\n",
+      "first",
+      200,
+      {
+        "errors": false,
+        "took": 0,
+        "items": [
+          {
+            "create": {
+              "_index": ".ds-replay-test-2026.12.22-000001",
+              "_id": "a-42",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 1,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 0,
+              "_primary_term": 1,
+              "status": 201
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "replay-test/_search",
+      {
+        "query": {
+          "ids": {
+            "values": [
+              "a-42"
+            ]
+          }
+        }
+      },
+      "first",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": ".ds-replay-test-2026.12.22-000001",
+              "_id": "a-42",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-01-01T01:00:00Z",
+                "sequence": 42
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "replay-test/_bulk?refresh=true",
+      "{\"create\":{\"_id\":\"a-42\"}}\n{\"@timestamp\": \"2026-01-01T01:00:00Z\", \"sequence\": 42}\n",
+      "same",
+      200,
+      {
+        "errors": true,
+        "took": 0,
+        "items": [
+          {
+            "create": {
+              "_index": ".ds-replay-test-2026.12.22-000001",
+              "_id": "a-42",
+              "status": 409,
+              "failure_store": "not_enabled",
+              "error": {
+                "type": "version_conflict_engine_exception",
+                "reason": "[a-42]: version conflict, document already exists (current version [1])",
+                "index_uuid": "2LWFV8rrTueyvgyjM4IgYg",
+                "shard": "0",
+                "index": ".ds-replay-test-2026.12.22-000001"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "replay-test/_search",
+      {
+        "query": {
+          "ids": {
+            "values": [
+              "a-42"
+            ]
+          }
+        }
+      },
+      "same",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": ".ds-replay-test-2026.12.22-000001",
+              "_id": "a-42",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-01-01T01:00:00Z",
+                "sequence": 42
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "replay-test/_rollover",
+      null,
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "old_index": ".ds-replay-test-2026.12.22-000001",
+        "new_index": ".ds-replay-test-2026.12.22-000002",
+        "rolled_over": true,
+        "dry_run": false,
+        "lazy": false,
+        "conditions": {}
+      }
+    ],
+    [
+      "POST",
+      "replay-test/_bulk?refresh=true",
+      "{\"create\":{\"_id\":\"a-42\"}}\n{\"@timestamp\": \"2026-01-01T01:00:00Z\", \"sequence\": 42}\n",
+      "next",
+      200,
+      {
+        "errors": false,
+        "took": 0,
+        "items": [
+          {
+            "create": {
+              "_index": ".ds-replay-test-2026.12.22-000002",
+              "_id": "a-42",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 1,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 0,
+              "_primary_term": 1,
+              "status": 201
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "replay-test/_search",
+      {
+        "query": {
+          "ids": {
+            "values": [
+              "a-42"
+            ]
+          }
+        }
+      },
+      "next",
+      200,
+      {
+        "took": 10,
+        "timed_out": false,
+        "_shards": {
+          "total": 2,
+          "successful": 2,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": ".ds-replay-test-2026.12.22-000001",
+              "_id": "a-42",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-01-01T01:00:00Z",
+                "sequence": 42
+              }
+            },
+            {
+              "_index": ".ds-replay-test-2026.12.22-000002",
+              "_id": "a-42",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-01-01T01:00:00Z",
+                "sequence": 42
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

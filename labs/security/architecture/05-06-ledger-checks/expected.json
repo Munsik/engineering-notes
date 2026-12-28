@@ -1,0 +1,56 @@
+{
+  "boundary": {"H": "1?0?", "I": "1???", "J": "1000"},
+  "targets": {
+    "stop": ["P1","P2","P4","P7","P8","P9"],
+    "settle": ["P5","P6","P10"],
+    "already_settled": ["P3"]
+  },
+  "traces": {
+    "P1": {
+      "both": ["111/1111", "ask-stop stop refused refused", ["stopped",12,null,null]]
+    },
+    "P2": {
+      "both": ["111/1111", "ask-stop posted late", ["settled",null,11,12]]
+    },
+    "P3": {
+      "alert": ["101/1000", "posted ask-stop late", ["settled",null,1,4]],
+      "checked": ["101/1000", "posted review idle", ["settled",null,1,2]]
+    },
+    "P4": {
+      "alert": ["011/0011", "ask-release release posted", ["settled",null,13,null]],
+      "checked": ["011/0011", "ask-stop stop refused", ["stopped",12,null,null]]
+    },
+    "P5": {
+      "alert": ["110/1100", "ask-stop stop refused", ["stopped",12,null,null]],
+      "checked": ["110/1100", "ask-release release posted", ["settled",null,13,null]]
+    },
+    "P6": {
+      "alert": ["11?/11?? 100/1000", "ask-stop stop refused closed idle refused", ["stopped",12,null,null]],
+      "checked": ["11?/11?? 110/1100", "ask-hold hold refused ask-release release posted", ["settled",null,16,null]]
+    },
+    "P7": {
+      "both": ["111/1111", "ask-stop stop refused", ["stopped",12,null,null]]
+    },
+    "P8": {
+      "both": ["111/1111", "ask-stop posted late", ["settled",null,12,12]]
+    },
+    "P9": {
+      "both": ["111/1111", "ask-stop no-authority stop refused", ["stopped",12,null,null]]
+    },
+    "P10": {
+      "alert": ["111/1111 110/1100", "ask-stop new-version stale ask-stop stop refused", ["stopped",14,null,null]],
+      "checked": ["111/1111 110/1100", "ask-stop new-version stale ask-release release posted", ["settled",null,15,null]]
+    }
+  },
+  "restore": {
+    "close": {"entries": [[1,100],[2,-20]], "balance": 80},
+    "debit": {"entries": [[1,100],[2,-20],[3,-5]], "balance": 75},
+    "moved": {"entries": [[1,100],[9,-20]], "balance": 80},
+    "checks": {
+      "R1": ["clean",false,"close","unknown"],
+      "R2": ["clean",true,"close","review"],
+      "R3": ["tested",true,"debit","hold"],
+      "R4": ["renumbered",true,"moved","hold"]
+    }
+  }
+}

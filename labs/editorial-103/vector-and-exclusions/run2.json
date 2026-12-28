@@ -1,0 +1,792 @@
+{
+  "plugin_sha512": "42da7d07eff67f4e0d7c76baf5063d321a78274f6433b1dff6ce427aa666a5e8905d084aa8816e610c50a029fc5b8e44a6b68e49adfb445c0041b4f950608f76",
+  "run": 2,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "76d0432a6947",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "1pNtqmduTiakRP7HZIy8eg",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "basic"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "vectors",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0,
+          "index.mapping.exclude_source_vectors": false
+        },
+        "mappings": {
+          "properties": {
+            "v": {
+              "type": "dense_vector",
+              "dims": 3
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "vectors"
+      }
+    ],
+    [
+      "PUT",
+      "vectors/_doc/a",
+      {
+        "v": "P4AAAEAAAABAQAAA"
+      },
+      null,
+      201,
+      {
+        "_index": "vectors",
+        "_id": "a",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "vectors/_doc/b",
+      {
+        "v": [
+          1.0,
+          2.0,
+          3.0
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "vectors",
+        "_id": "b",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "vectors/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "vectors/_search",
+      {
+        "fields": [
+          "v"
+        ]
+      },
+      null,
+      200,
+      {
+        "took": 24,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "vectors",
+              "_id": "a",
+              "_score": 1.0,
+              "_source": {
+                "v": "P4AAAEAAAABAQAAA"
+              },
+              "fields": {
+                "v": [
+                  1.0,
+                  2.0,
+                  3.0
+                ]
+              }
+            },
+            {
+              "_index": "vectors",
+              "_id": "b",
+              "_score": 1.0,
+              "_source": {
+                "v": [
+                  1.0,
+                  2.0,
+                  3.0
+                ]
+              },
+              "fields": {
+                "v": [
+                  1.0,
+                  2.0,
+                  3.0
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "vectors/_search",
+      {
+        "fields": [
+          {
+            "field": "v",
+            "format": "binary"
+          }
+        ]
+      },
+      null,
+      200,
+      {
+        "took": 4,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "vectors",
+              "_id": "a",
+              "_score": 1.0,
+              "_source": {
+                "v": "P4AAAEAAAABAQAAA"
+              },
+              "fields": {
+                "v": [
+                  "P4AAAEAAAABAQAAA"
+                ]
+              }
+            },
+            {
+              "_index": "vectors",
+              "_id": "b",
+              "_score": 1.0,
+              "_source": {
+                "v": [
+                  1.0,
+                  2.0,
+                  3.0
+                ]
+              },
+              "fields": {
+                "v": [
+                  "P4AAAEAAAABAQAAA"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "vectors/_search",
+      {
+        "fields": [
+          "v"
+        ]
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "vectors",
+              "_id": "a",
+              "_score": 1.0,
+              "_source": {
+                "v": "P4AAAEAAAABAQAAA"
+              },
+              "fields": {
+                "v": [
+                  1.0,
+                  2.0,
+                  3.0
+                ]
+              }
+            },
+            {
+              "_index": "vectors",
+              "_id": "b",
+              "_score": 1.0,
+              "_source": {
+                "v": [
+                  1.0,
+                  2.0,
+                  3.0
+                ]
+              },
+              "fields": {
+                "v": [
+                  1.0,
+                  2.0,
+                  3.0
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "requests",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "origin": {
+              "type": "keyword"
+            },
+            "path": {
+              "type": "keyword"
+            },
+            "ms": {
+              "type": "long"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "requests"
+      }
+    ],
+    [
+      "PUT",
+      "requests/_doc/A",
+      {
+        "ms": 0,
+        "path": "/health",
+        "origin": "probe"
+      },
+      null,
+      201,
+      {
+        "_index": "requests",
+        "_id": "A",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "requests/_doc/B",
+      {
+        "ms": 1,
+        "path": "/health",
+        "origin": "user"
+      },
+      null,
+      201,
+      {
+        "_index": "requests",
+        "_id": "B",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "requests/_doc/C",
+      {
+        "ms": 2,
+        "path": "/app",
+        "origin": "user"
+      },
+      null,
+      201,
+      {
+        "_index": "requests",
+        "_id": "C",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "requests/_doc/D",
+      {
+        "ms": 59999,
+        "path": "/app"
+      },
+      null,
+      201,
+      {
+        "_index": "requests",
+        "_id": "D",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "requests/_doc/C",
+      {
+        "ms": 2,
+        "path": "/app",
+        "origin": "user"
+      },
+      null,
+      200,
+      {
+        "_index": "requests",
+        "_id": "C",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 4,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "requests/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "requests/_search",
+      {
+        "query": {
+          "bool": {
+            "filter": [
+              {
+                "range": {
+                  "ms": {
+                    "gte": 0,
+                    "lt": 60000
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 4,
+            "relation": "eq"
+          },
+          "max_score": 0.0,
+          "hits": [
+            {
+              "_index": "requests",
+              "_id": "A",
+              "_score": 0.0,
+              "_source": {
+                "ms": 0,
+                "path": "/health",
+                "origin": "probe"
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "B",
+              "_score": 0.0,
+              "_source": {
+                "ms": 1,
+                "path": "/health",
+                "origin": "user"
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "D",
+              "_score": 0.0,
+              "_source": {
+                "ms": 59999,
+                "path": "/app"
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "C",
+              "_score": 0.0,
+              "_source": {
+                "ms": 2,
+                "path": "/app",
+                "origin": "user"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "requests/_search",
+      {
+        "query": {
+          "bool": {
+            "filter": [
+              {
+                "range": {
+                  "ms": {
+                    "gte": 0,
+                    "lt": 60000
+                  }
+                }
+              }
+            ],
+            "must_not": [
+              {
+                "term": {
+                  "path": "/health"
+                }
+              }
+            ]
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 15,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 0.0,
+          "hits": [
+            {
+              "_index": "requests",
+              "_id": "D",
+              "_score": 0.0,
+              "_source": {
+                "ms": 59999,
+                "path": "/app"
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "C",
+              "_score": 0.0,
+              "_source": {
+                "ms": 2,
+                "path": "/app",
+                "origin": "user"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "requests/_search",
+      {
+        "query": {
+          "bool": {
+            "filter": [
+              {
+                "range": {
+                  "ms": {
+                    "gte": 0,
+                    "lt": 60000
+                  }
+                }
+              }
+            ],
+            "must_not": [
+              {
+                "term": {
+                  "origin": "probe"
+                }
+              }
+            ]
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 3,
+            "relation": "eq"
+          },
+          "max_score": 0.0,
+          "hits": [
+            {
+              "_index": "requests",
+              "_id": "B",
+              "_score": 0.0,
+              "_source": {
+                "ms": 1,
+                "path": "/health",
+                "origin": "user"
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "D",
+              "_score": 0.0,
+              "_source": {
+                "ms": 59999,
+                "path": "/app"
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "C",
+              "_score": 0.0,
+              "_source": {
+                "ms": 2,
+                "path": "/app",
+                "origin": "user"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "requests/_search",
+      {
+        "query": {
+          "bool": {
+            "filter": [
+              {
+                "range": {
+                  "ms": {
+                    "gte": 0,
+                    "lt": 60000
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 4,
+            "relation": "eq"
+          },
+          "max_score": 0.0,
+          "hits": [
+            {
+              "_index": "requests",
+              "_id": "A",
+              "_score": 0.0,
+              "_source": {
+                "ms": 0,
+                "path": "/health",
+                "origin": "probe"
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "B",
+              "_score": 0.0,
+              "_source": {
+                "ms": 1,
+                "path": "/health",
+                "origin": "user"
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "D",
+              "_score": 0.0,
+              "_source": {
+                "ms": 59999,
+                "path": "/app"
+              }
+            },
+            {
+              "_index": "requests",
+              "_id": "C",
+              "_score": 0.0,
+              "_source": {
+                "ms": 2,
+                "path": "/app",
+                "origin": "user"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

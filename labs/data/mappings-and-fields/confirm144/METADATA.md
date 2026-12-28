@@ -1,0 +1,5 @@
+# A small index as a control
+
+The 50,017 index count for 50,000 numeric fields in the two scope tests leaves one timestamp and 16 additional mappers. The [9.5.5 implementation](https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/index/mapper/MappingLookup.java#L332-L338) counts metadata mappers as well. Independently create an empty index and write a fixed timestamp and one long field. Check the per-index mapping estimate, explicit properties, and the metadata field names exposed by field capabilities with empty fields included. Then write a second long and check again. Repeat on a second new 9.5.5 Basic node.
+
+The predicted trajectory is 18 to 19 mappers and two to three properties with no multi-fields, objects, aliases or runtime definitions. Expect 16 metadata names if field caps exposes every metadata mapper and no extra names. If the returned set differs, keep it separate and withhold a one-to-one attribution. This control cannot reconstruct metadata on the old cluster or measure actual memory use. No claims about other versions or index modes.

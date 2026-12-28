@@ -1,0 +1,7 @@
+{"baseline": true, "case": "normal", "close": true, "docs": [[1], [2]], "expected": true, "groups": {"1": 1, "2": 1}, "review_documents": [], "sent": [1, 2]}
+{"baseline": false, "case": "multiple", "close": false, "docs": [[1, 2]], "expected": false, "groups": {"1": 1, "2": 1}, "review_documents": [1], "sent": [1, 2]}
+{"baseline": false, "case": "missing_field", "close": false, "docs": [[1], []], "expected": false, "groups": {"1": 1}, "review_documents": [2], "sent": [1, 2]}
+{"baseline": true, "case": "both", "close": false, "docs": [[1, 2], []], "expected": false, "groups": {"1": 1, "2": 1}, "review_documents": [1, 2], "sent": [1, 2]}
+{"baseline": false, "case": "retry", "close": false, "docs": [[1], [1], [2]], "expected": false, "groups": {"1": 2, "2": 1}, "review_documents": [], "sent": [1, 2]}
+{"baseline": false, "case": "before_late", "close": false, "docs": [[1]], "expected": false, "groups": {"1": 1}, "review_documents": [], "sent": [1, 2]}
+{"baseline": true, "case": "after_late", "close": true, "docs": [[1], [2]], "expected": true, "groups": {"1": 1, "2": 1}, "review_documents": [], "sent": [1, 2]}

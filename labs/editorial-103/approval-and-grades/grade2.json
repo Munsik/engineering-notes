@@ -1,0 +1,502 @@
+{
+  "plugin_sha512": "42da7d07eff67f4e0d7c76baf5063d321a78274f6433b1dff6ce427aa666a5e8905d084aa8816e610c50a029fc5b8e44a6b68e49adfb445c0041b4f950608f76",
+  "run": 2,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "fbedb72ea27b",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "2DOD9GFrQPyr_ZJtoPAKsQ",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "basic"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "judgments",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "judge_run_id": {
+              "type": "keyword"
+            },
+            "verdict": {
+              "type": "keyword"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "judgments"
+      }
+    ],
+    [
+      "PUT",
+      "judgments/_doc/0",
+      {
+        "judge_run_id": "current",
+        "verdict": "correct"
+      },
+      null,
+      201,
+      {
+        "_index": "judgments",
+        "_id": "0",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "judgments/_doc/1",
+      {
+        "judge_run_id": "current",
+        "verdict": "correct"
+      },
+      null,
+      201,
+      {
+        "_index": "judgments",
+        "_id": "1",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "judgments/_doc/2",
+      {
+        "judge_run_id": "current",
+        "verdict": "correct"
+      },
+      null,
+      201,
+      {
+        "_index": "judgments",
+        "_id": "2",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "judgments/_doc/3",
+      {
+        "judge_run_id": "current",
+        "verdict": "correct"
+      },
+      null,
+      201,
+      {
+        "_index": "judgments",
+        "_id": "3",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "judgments/_doc/4",
+      {
+        "judge_run_id": "current",
+        "verdict": "incorrect"
+      },
+      null,
+      201,
+      {
+        "_index": "judgments",
+        "_id": "4",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 4,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "judgments/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM judgments | WHERE judge_run_id == \"stale\" | STATS m = COUNT(*), ok = SUM(CASE(verdict == \"correct\", 1, 0)) | EVAL attribution = CASE(m == 0, null, ROUND(TO_DOUBLE(ok) / m, 3)) | KEEP m, attribution"
+      },
+      null,
+      200,
+      {
+        "took": 564,
+        "is_partial": false,
+        "completion_time_in_millis": 1797882278576,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 7,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 5857251,
+        "driver_nanos": 5624958,
+        "start_time_in_millis": 1797882278012,
+        "expiration_time_in_millis": 1798314278447,
+        "columns": [
+          {
+            "name": "m",
+            "type": "long"
+          },
+          {
+            "name": "attribution",
+            "type": "double"
+          }
+        ],
+        "values": [
+          [
+            0,
+            null
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM judgments | WHERE judge_run_id == \"current\" | STATS m = COUNT(*), ok = SUM(CASE(verdict == \"correct\", 1, 0)) | EVAL attribution = CASE(m == 0, null, ROUND(TO_DOUBLE(ok) / m, 3)) | KEEP m, attribution"
+      },
+      null,
+      200,
+      {
+        "took": 24,
+        "is_partial": false,
+        "completion_time_in_millis": 1797882278682,
+        "documents_found": 5,
+        "values_loaded": 5,
+        "rows_emitted": 22,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 11817292,
+        "driver_nanos": 12427375,
+        "start_time_in_millis": 1797882278658,
+        "expiration_time_in_millis": 1798314278647,
+        "columns": [
+          {
+            "name": "m",
+            "type": "long"
+          },
+          {
+            "name": "attribution",
+            "type": "double"
+          }
+        ],
+        "values": [
+          [
+            5,
+            0.8
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "scores",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "correctness": {
+              "type": "double"
+            },
+            "attribution": {
+              "type": "double"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "scores"
+      }
+    ],
+    [
+      "PUT",
+      "scores/_doc/1?refresh=true",
+      {
+        "correctness": 0.9,
+        "attribution": null
+      },
+      null,
+      201,
+      {
+        "_index": "scores",
+        "_id": "1",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM scores | WHERE correctness < 0.9 OR attribution < 0.8 | KEEP correctness, attribution"
+      },
+      null,
+      200,
+      {
+        "took": 18,
+        "is_partial": false,
+        "completion_time_in_millis": 1797882279056,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 0,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 261833,
+        "driver_nanos": 358541,
+        "start_time_in_millis": 1797882279038,
+        "expiration_time_in_millis": 1798314279048,
+        "columns": [
+          {
+            "name": "correctness",
+            "type": "double"
+          },
+          {
+            "name": "attribution",
+            "type": "double"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM scores | WHERE correctness < 0.9 OR attribution < 0.8 OR attribution IS NULL | KEEP correctness, attribution"
+      },
+      null,
+      200,
+      {
+        "took": 11,
+        "is_partial": false,
+        "completion_time_in_millis": 1797882279192,
+        "documents_found": 1,
+        "values_loaded": 1,
+        "rows_emitted": 6,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 2789666,
+        "driver_nanos": 3342709,
+        "start_time_in_millis": 1797882279181,
+        "expiration_time_in_millis": 1798314279048,
+        "columns": [
+          {
+            "name": "correctness",
+            "type": "double"
+          },
+          {
+            "name": "attribution",
+            "type": "double"
+          }
+        ],
+        "values": [
+          [
+            0.9,
+            null
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "scores/_doc/1?refresh=true",
+      {
+        "correctness": 0.9,
+        "attribution": 0.8
+      },
+      null,
+      200,
+      {
+        "_index": "scores",
+        "_id": "1",
+        "_version": 2,
+        "result": "updated",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM scores | WHERE correctness < 0.9 OR attribution < 0.8 | KEEP correctness, attribution"
+      },
+      null,
+      200,
+      {
+        "took": 9,
+        "is_partial": false,
+        "completion_time_in_millis": 1797882279386,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 0,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 194249,
+        "driver_nanos": 143042,
+        "start_time_in_millis": 1797882279377,
+        "expiration_time_in_millis": 1798314279248,
+        "columns": [
+          {
+            "name": "correctness",
+            "type": "double"
+          },
+          {
+            "name": "attribution",
+            "type": "double"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM scores | WHERE correctness < 0.9 OR attribution < 0.8 OR attribution IS NULL | KEEP correctness, attribution"
+      },
+      null,
+      200,
+      {
+        "took": 10,
+        "is_partial": false,
+        "completion_time_in_millis": 1797882279451,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 0,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 463627,
+        "driver_nanos": 395208,
+        "start_time_in_millis": 1797882279441,
+        "expiration_time_in_millis": 1798314279450,
+        "columns": [
+          {
+            "name": "correctness",
+            "type": "double"
+          },
+          {
+            "name": "attribution",
+            "type": "double"
+          }
+        ],
+        "values": []
+      }
+    ]
+  ]
+}

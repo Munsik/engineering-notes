@@ -1,0 +1,49 @@
+[
+  "GET",
+  "/_nodes/_local/stats/indices?level=indices&filter_path=nodes.*.indices.mappings,nodes.*.indices.indices.*.mappings",
+  200,
+  {
+    "nodes": {
+      "yQeR11JzQP2W4z3cvKXJCw": {
+        "indices": {
+          "mappings": {
+            "total_count": 50097,
+            "total_estimated_overhead_in_bytes": 51299328,
+            "total_segments": 0,
+            "total_segment_fields": 0,
+            "average_fields_per_segment": 0
+          },
+          "indices": {
+            ".ds-.logs-elasticsearch.deprecation-default-2026.12.27-000001": {
+              "mappings": {
+                "total_count": 46,
+                "total_estimated_overhead_in_bytes": 47104,
+                "total_segments": 0,
+                "total_segment_fields": 0,
+                "average_fields_per_segment": 0
+              }
+            },
+            ".ds-ilm-history-7-2026.12.27-000001": {
+              "mappings": {
+                "total_count": 34,
+                "total_estimated_overhead_in_bytes": 34816,
+                "total_segments": 0,
+                "total_segment_fields": 0,
+                "average_fields_per_segment": 0
+              }
+            },
+            "lab-fields-50000": {
+              "mappings": {
+                "total_count": 50017,
+                "total_estimated_overhead_in_bytes": 51217408,
+                "total_segments": 0,
+                "total_segment_fields": 0,
+                "average_fields_per_segment": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]

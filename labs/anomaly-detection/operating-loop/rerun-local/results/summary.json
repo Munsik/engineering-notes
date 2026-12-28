@@ -1,0 +1,542 @@
+{
+ "run1": {
+  "environment": {
+   "elasticsearch": "9.6.0",
+   "kibana": "9.6.0",
+   "license": "trial",
+   "started": "2026-12-27T02:38:13+00:00"
+  },
+  "input": {
+   "start": "2026-12-13T01:10:00Z",
+   "now": "2026-12-27T01:10:00Z",
+   "cut": "2026-12-26T01:10:00Z",
+   "docs": 201600
+  },
+  "h07_before": {
+   "12-25 02:00": {
+    "control": 99.9,
+    "J1": 99.9,
+    "J2": 99.9,
+    "J3": 99.9
+   },
+   "12-25 02:15": {
+    "control": 99.0,
+    "J1": 99.0,
+    "J2": 99.0,
+    "J3": 99.0
+   },
+   "12-26 02:00": {
+    "control": 51.2,
+    "J1": 51.2,
+    "J2": 51.2,
+    "J3": 51.2
+   },
+   "12-26 02:15": {
+    "control": 41.8,
+    "J1": 41.8,
+    "J2": 41.8,
+    "J3": 41.8
+   }
+  },
+  "h07_after": {
+   "12-27 02:00": {
+    "control": 30.7,
+    "J1": null,
+    "J2": null,
+    "J3": null
+   },
+   "12-27 02:15": {
+    "control": 26.0,
+    "J1": null,
+    "J2": null,
+    "J3": null
+   }
+  },
+  "h12_records_ge50": [
+   [
+    "12-27 04:15",
+    {
+     "lab-loop-latency": 99.3,
+     "lab-loop-control": 99.3,
+     "lab-loop-latency-rule": 99.3,
+     "lab-loop-scope-only": 99.3
+    }
+   ],
+   [
+    "12-27 04:30",
+    {
+     "lab-loop-latency": 95.7,
+     "lab-loop-control": 95.7,
+     "lab-loop-latency-rule": 95.7,
+     "lab-loop-scope-only": 95.7
+    }
+   ],
+   [
+    "12-27 04:45",
+    {
+     "lab-loop-latency": 89.0,
+     "lab-loop-latency-rule": 89.0,
+     "lab-loop-control": 89.0,
+     "lab-loop-scope-only": 89.0
+    }
+   ],
+   [
+    "12-27 05:00",
+    {
+     "lab-loop-latency": 76.4,
+     "lab-loop-latency-rule": 76.4,
+     "lab-loop-control": 76.4,
+     "lab-loop-scope-only": 76.4
+    }
+   ]
+  ],
+  "h12_records_ge75_J1": 4,
+  "notifications": [
+   [
+    "12-27 11:39",
+    "lab-loop-latency",
+    "Filter [lab-loop-planned-hosts] has been modified; added items: ['h07'], removed items: ['h99']"
+   ],
+   [
+    "12-27 11:39",
+    "lab-loop-latency-rule",
+    "Job updated: [detectors]"
+   ],
+   [
+    "12-27 11:39",
+    "lab-loop-scope-only",
+    "Job updated: [detectors]"
+   ]
+  ],
+  "triage": [
+   {
+    "max_score": 99.2702786271948,
+    "buckets": 4,
+    "host.name": "h12",
+    "criticality": "high",
+    "owner_team": "payments"
+   }
+  ],
+  "rules_created": {
+   "at": "2026-12-27T02:39:41.445345+00:00",
+   "rules": [
+    "notes-loop-top48",
+    "notes-loop-topdefault"
+   ]
+  },
+  "alerts_by_rule": {
+   "notes-loop-top48": [
+    {
+     "status": "recovered",
+     "start": "2026-12-27T02:39:38.297Z",
+     "anomaly_score_values": 1,
+     "anomaly_score": [
+      99.2702786271948
+     ]
+    }
+   ]
+  },
+  "ilm_hot": {
+   "min_age": "0ms",
+   "actions": {
+    "rollover": {
+     "max_age": "30d",
+     "max_primary_shard_size": "50gb"
+    }
+   }
+  },
+  "ilm_phases": [
+   "hot"
+  ],
+  "verdicts": {
+   "V0": {
+    "mix": [
+     5,
+     3,
+     2,
+     2.0,
+     60.0,
+     66.7,
+     40.0
+    ],
+    "pending": [
+     2,
+     0,
+     0,
+     null,
+     0.0,
+     null,
+     100.0
+    ]
+   },
+   "V1": {
+    "mix": [
+     5,
+     3,
+     2,
+     2.0,
+     60.0,
+     66.7,
+     40.0
+    ],
+    "pending": [
+     2,
+     0,
+     0,
+     null,
+     0.0,
+     null,
+     100.0
+    ]
+   },
+   "V2": {
+    "mix": [
+     5,
+     3,
+     2,
+     2.0,
+     60.0,
+     66.7,
+     40.0
+    ],
+    "pending": [
+     2,
+     0,
+     0,
+     null,
+     0.0,
+     null,
+     100.0
+    ]
+   },
+   "V3": {
+    "mix": [
+     5,
+     3,
+     1,
+     2.0,
+     60.0,
+     33.3,
+     40.0
+    ],
+    "pending": [
+     2,
+     0,
+     0,
+     null,
+     0.0,
+     null,
+     100.0
+    ]
+   },
+   "V4": {
+    "mix": [
+     5,
+     3,
+     2,
+     2.0,
+     60.0,
+     66.7,
+     40.0
+    ],
+    "pending": [
+     3,
+     1,
+     1,
+     1.0,
+     33.3,
+     100.0,
+     66.7
+    ]
+   }
+  },
+  "checks": {
+   "A1_before_all_jobs_same_and_present": true,
+   "A2_after_no_record_J1_J2_J3": true,
+   "A3_after_control_has_record": true,
+   "A4_filter_message": true,
+   "A4_job_updated_J2_J3": true,
+   "A5_h12_all_jobs": true,
+   "B_first_row_h12_high_ge90": true,
+   "B_first_row_buckets_ge5": false,
+   "B_other_rows_no_criticality": true,
+   "C_top48_opened": true,
+   "C_ilm_hot_30d_50gb_no_delete": true,
+   "D_V0": true,
+   "D_V1_eq_V0": true,
+   "D_V2_eq_V0": true,
+   "D_V3_mix": true,
+   "D_V4_pending": true
+  }
+ },
+ "run2": {
+  "environment": {
+   "elasticsearch": "9.6.0",
+   "kibana": "9.6.0",
+   "license": "trial",
+   "started": "2026-12-27T02:44:19+00:00"
+  },
+  "input": {
+   "start": "2026-12-13T01:10:00Z",
+   "now": "2026-12-27T01:10:00Z",
+   "cut": "2026-12-26T01:10:00Z",
+   "docs": 201600
+  },
+  "h07_before": {
+   "12-25 02:00": {
+    "control": 99.9,
+    "J1": 99.9,
+    "J2": 99.9,
+    "J3": 99.9
+   },
+   "12-25 02:15": {
+    "control": 99.0,
+    "J1": 99.0,
+    "J2": 99.0,
+    "J3": 99.0
+   },
+   "12-26 02:00": {
+    "control": 51.2,
+    "J1": 51.2,
+    "J2": 51.2,
+    "J3": 51.2
+   },
+   "12-26 02:15": {
+    "control": 41.8,
+    "J1": 41.8,
+    "J2": 41.8,
+    "J3": 41.8
+   }
+  },
+  "h07_after": {
+   "12-27 02:00": {
+    "control": 30.7,
+    "J1": null,
+    "J2": null,
+    "J3": null
+   },
+   "12-27 02:15": {
+    "control": 26.0,
+    "J1": null,
+    "J2": null,
+    "J3": null
+   }
+  },
+  "h12_records_ge50": [
+   [
+    "12-27 04:15",
+    {
+     "lab-loop-latency": 99.3,
+     "lab-loop-control": 99.3,
+     "lab-loop-scope-only": 99.3,
+     "lab-loop-latency-rule": 99.3
+    }
+   ],
+   [
+    "12-27 04:30",
+    {
+     "lab-loop-latency": 95.7,
+     "lab-loop-control": 95.7,
+     "lab-loop-latency-rule": 95.7,
+     "lab-loop-scope-only": 95.7
+    }
+   ],
+   [
+    "12-27 04:45",
+    {
+     "lab-loop-latency": 89.0,
+     "lab-loop-latency-rule": 89.0,
+     "lab-loop-control": 89.0,
+     "lab-loop-scope-only": 89.0
+    }
+   ],
+   [
+    "12-27 05:00",
+    {
+     "lab-loop-latency": 76.4,
+     "lab-loop-control": 76.4,
+     "lab-loop-scope-only": 76.4,
+     "lab-loop-latency-rule": 76.4
+    }
+   ]
+  ],
+  "h12_records_ge75_J1": 4,
+  "notifications": [
+   [
+    "12-27 11:45",
+    "lab-loop-latency",
+    "Filter [lab-loop-planned-hosts] has been modified; added items: ['h07'], removed items: ['h99']"
+   ],
+   [
+    "12-27 11:45",
+    "lab-loop-latency-rule",
+    "Job updated: [detectors]"
+   ],
+   [
+    "12-27 11:45",
+    "lab-loop-scope-only",
+    "Job updated: [detectors]"
+   ]
+  ],
+  "triage": [
+   {
+    "max_score": 99.2702786271948,
+    "buckets": 4,
+    "host.name": "h12",
+    "criticality": "high",
+    "owner_team": "payments"
+   }
+  ],
+  "rules_created": {
+   "at": "2026-12-27T02:45:48.815002+00:00",
+   "rules": [
+    "notes-loop-top48",
+    "notes-loop-topdefault"
+   ]
+  },
+  "alerts_by_rule": {
+   "notes-loop-top48": [
+    {
+     "status": "recovered",
+     "start": "2026-12-27T02:45:44.957Z",
+     "anomaly_score_values": 1,
+     "anomaly_score": [
+      99.2702786271948
+     ]
+    }
+   ]
+  },
+  "ilm_hot": {
+   "min_age": "0ms",
+   "actions": {
+    "rollover": {
+     "max_age": "30d",
+     "max_primary_shard_size": "50gb"
+    }
+   }
+  },
+  "ilm_phases": [
+   "hot"
+  ],
+  "verdicts": {
+   "V0": {
+    "mix": [
+     5,
+     3,
+     2,
+     2.0,
+     60.0,
+     66.7,
+     40.0
+    ],
+    "pending": [
+     2,
+     0,
+     0,
+     null,
+     0.0,
+     null,
+     100.0
+    ]
+   },
+   "V1": {
+    "mix": [
+     5,
+     3,
+     2,
+     2.0,
+     60.0,
+     66.7,
+     40.0
+    ],
+    "pending": [
+     2,
+     0,
+     0,
+     null,
+     0.0,
+     null,
+     100.0
+    ]
+   },
+   "V2": {
+    "mix": [
+     5,
+     3,
+     2,
+     2.0,
+     60.0,
+     66.7,
+     40.0
+    ],
+    "pending": [
+     2,
+     0,
+     0,
+     null,
+     0.0,
+     null,
+     100.0
+    ]
+   },
+   "V3": {
+    "mix": [
+     5,
+     3,
+     1,
+     2.0,
+     60.0,
+     33.3,
+     40.0
+    ],
+    "pending": [
+     2,
+     0,
+     0,
+     null,
+     0.0,
+     null,
+     100.0
+    ]
+   },
+   "V4": {
+    "mix": [
+     5,
+     3,
+     2,
+     2.0,
+     60.0,
+     66.7,
+     40.0
+    ],
+    "pending": [
+     3,
+     1,
+     1,
+     1.0,
+     33.3,
+     100.0,
+     66.7
+    ]
+   }
+  },
+  "checks": {
+   "A1_before_all_jobs_same_and_present": true,
+   "A2_after_no_record_J1_J2_J3": true,
+   "A3_after_control_has_record": true,
+   "A4_filter_message": true,
+   "A4_job_updated_J2_J3": true,
+   "A5_h12_all_jobs": true,
+   "B_first_row_h12_high_ge90": true,
+   "B_first_row_buckets_ge5": false,
+   "B_other_rows_no_criticality": true,
+   "C_top48_opened": true,
+   "C_ilm_hot_30d_50gb_no_delete": true,
+   "D_V0": true,
+   "D_V1_eq_V0": true,
+   "D_V2_eq_V0": true,
+   "D_V3_mix": true,
+   "D_V4_pending": true
+  }
+ }
+}

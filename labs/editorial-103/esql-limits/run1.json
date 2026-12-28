@@ -1,0 +1,750 @@
+{
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "?filter_path=version.number",
+      null,
+      null,
+      200,
+      {
+        "version": {
+          "number": "9.6.0"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "notes-esql-limit",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "dynamic": "strict",
+          "properties": {
+            "n": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "notes-esql-limit"
+      }
+    ],
+    [
+      "POST",
+      "notes-esql-limit/_bulk?refresh=true&filter_path=errors",
+      "generated-ndjson",
+      null,
+      200,
+      {
+        "errors": false
+      }
+    ],
+    [
+      "GET",
+      "notes-esql-limit/_count",
+      null,
+      null,
+      200,
+      {
+        "count": 10003,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "_cluster/settings?include_defaults=true&flat_settings=true&filter_path=defaults.esql*,persistent.esql*",
+      null,
+      null,
+      200,
+      {
+        "defaults": {
+          "esql.agg.partitioning_count_threshold": "400000",
+          "esql.agg.partitioning_memory_threshold": "16777216b",
+          "esql.block_loader.size.ordinals": "100kb",
+          "esql.block_loader.size.script": "300kb",
+          "esql.bytes_ref_ram_overestimate_factor": "2.5",
+          "esql.bytes_ref_ram_overestimate_threshold": "1mb",
+          "esql.command.completion.enabled": "true",
+          "esql.command.completion.limit": "100",
+          "esql.command.dense_vector.batch_size": "20",
+          "esql.command.dense_vector.default_inference_id": "",
+          "esql.command.dense_vector.enabled": "true",
+          "esql.command.dense_vector.limit": "1000",
+          "esql.command.rerank.enabled": "true",
+          "esql.command.rerank.limit": "1000",
+          "esql.data_sources.max_count": "100",
+          "esql.datasets.max_count": "1000",
+          "esql.datasource.federated_identity.enabled": "false",
+          "esql.datasource.local_allowed_paths": [],
+          "esql.datasource.managed_identity.enabled": "false",
+          "esql.datasource.workload_identity.enabled": "false",
+          "esql.default_data_partitioning": "AUTO",
+          "esql.doc_sequence_bytes_ref_field_threshold": "500",
+          "esql.docs_threshold_auto_partitioning": "250000",
+          "esql.external.admission.rescue.enabled": "true",
+          "esql.external.allowed_endpoint_hosts": [],
+          "esql.external.cache.enabled": "true",
+          "esql.external.cache.footer.coalesce": "true",
+          "esql.external.cache.footer.parsed.size": "1%",
+          "esql.external.cache.footer.size": "0.5%",
+          "esql.external.cache.footer.ttl": "5m",
+          "esql.external.cache.listing.ttl": "5m",
+          "esql.external.cache.schema.ttl": "20m",
+          "esql.external.cache.size": "0.5%",
+          "esql.external.cache.stripe.columns": "projected",
+          "esql.external.cache.stripe.size": "8mb",
+          "esql.external.csv.direct_block.enabled": "true",
+          "esql.external.federated_identity.enabled": "false",
+          "esql.external.first_attempt_listing_files": "1000",
+          "esql.external.local_allowed_paths": [],
+          "esql.external.managed_identity.enabled": "false",
+          "esql.external.max_concurrent_requests": "4",
+          "esql.external.max_concurrent_segmenters": "0",
+          "esql.external.max_decompression_ratio": "200",
+          "esql.external.max_decompression_ratio.zstd": "2000",
+          "esql.external.max_discovered_files": "25000",
+          "esql.external.max_glob_expansion": "100",
+          "esql.external.max_listed_objects": "1000000",
+          "esql.external.schema_max_fields": "1000",
+          "esql.external.throttle_max_retry_duration": "30",
+          "esql.external.workload_identity.enabled": "false",
+          "esql.federation.enabled": "true",
+          "esql.grok.watchdog.max_execution_time": "1000ms",
+          "esql.in_subquery_hash_join_threshold": "100",
+          "esql.intermediate_local_relation_max_size": "16106127b",
+          "esql.lucene_topn_limit": "10000",
+          "esql.max_keyword_sort_fields": "10",
+          "esql.min_competitive.global_merge.batch_pages": "1",
+          "esql.min_competitive.global_merge.max_pending_keys": "20000",
+          "esql.min_competitive.timestamp_optimization.enabled": "true",
+          "esql.parallel_operator_max_workers": "4",
+          "esql.parallel_operator_promotion_threshold_rows": "1000000",
+          "esql.partial_agg_emit_keys_threshold": "100000",
+          "esql.partial_agg_emit_unique_threshold": "0.1",
+          "esql.query.allow_partial_results": "true",
+          "esql.query.flattened.enabled": "true",
+          "esql.query.lookup_join_streaming": "true",
+          "esql.query.max_branch_count": "20",
+          "esql.query.max_branch_count_per_merge": "8",
+          "esql.query.max_branch_level": "5",
+          "esql.query.max_command_count": "500",
+          "esql.query.max_fillnull_fields": "1000",
+          "esql.query.result_truncation_default_size": "1000",
+          "esql.query.result_truncation_max_size": "10000",
+          "esql.query.roundto_pushdown_threshold": "127",
+          "esql.query.settings.approximation": "false",
+          "esql.query.settings.column_metadata": "false",
+          "esql.query.settings.time_zone": "Z",
+          "esql.query.settings.unmapped_fields": "DEFAULT",
+          "esql.query.settings.wildcards_match_datasets": "false",
+          "esql.query.settings.wildcards_match_views": "false",
+          "esql.query.string_like_on_index": "true",
+          "esql.query.timeseries_result_truncation_default_size": "10000",
+          "esql.query.timeseries_result_truncation_max_size": "10000000",
+          "esql.querylog.include.user": "false",
+          "esql.querylog.threshold.debug": "-1",
+          "esql.querylog.threshold.info": "-1",
+          "esql.querylog.threshold.trace": "-1",
+          "esql.querylog.threshold.warn": "-1",
+          "esql.reduction_late_materialization": "false",
+          "esql.reuse_column_loaders_threshold": "30",
+          "esql.source.cache.enabled": "true",
+          "esql.source.cache.listing.ttl": "5m",
+          "esql.source.cache.schema.ttl": "5m",
+          "esql.source.cache.size": "0.5%",
+          "esql.source_reservation_factor": "10.0",
+          "esql.time_series.target_chunk_rows": "100000",
+          "esql.ts_info_partial_emit_threshold": "4mb",
+          "esql.ts_info_sample_limit_multiplier": "10",
+          "esql.ts_info_sample_min_rows": "10000",
+          "esql.values_loading_jumbo_size": "1048576b",
+          "esql.views.max_count": "500",
+          "esql.views.max_view_depth": "10",
+          "esql.views.max_view_length": "10000",
+          "esql.worker.thread_pool_size": "-1",
+          "esql_worker.queue_size": "1000",
+          "esql_worker.size": "2"
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM notes-esql-limit | KEEP n | SORT n"
+      },
+      null,
+      200,
+      {
+        "took": 427,
+        "is_partial": false,
+        "completion_time_in_millis": 1797726647937,
+        "documents_found": 1000,
+        "values_loaded": 1000,
+        "rows_emitted": 9000,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 27641209,
+        "driver_nanos": 83198957,
+        "start_time_in_millis": 1797726647510,
+        "expiration_time_in_millis": 1798158647817,
+        "columns": [
+          {
+            "name": "n",
+            "type": "integer"
+          }
+        ],
+        "values_range": [
+          0,
+          1000,
+          1
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM notes-esql-limit | KEEP n | SORT n | LIMIT 10003"
+      },
+      null,
+      200,
+      {
+        "took": 105,
+        "is_partial": false,
+        "completion_time_in_millis": 1797726648114,
+        "documents_found": 10000,
+        "values_loaded": 10000,
+        "rows_emitted": 90000,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 40716337,
+        "driver_nanos": 52850207,
+        "start_time_in_millis": 1797726648009,
+        "expiration_time_in_millis": 1798158648018,
+        "columns": [
+          {
+            "name": "n",
+            "type": "integer"
+          }
+        ],
+        "values_range": [
+          0,
+          10000,
+          1
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM notes-esql-limit | STATS total = COUNT(*) | LIMIT 5"
+      },
+      null,
+      200,
+      {
+        "took": 55,
+        "is_partial": false,
+        "completion_time_in_millis": 1797726648232,
+        "documents_found": 1,
+        "values_loaded": 0,
+        "rows_emitted": 5,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 2146874,
+        "driver_nanos": 2041541,
+        "start_time_in_millis": 1797726648177,
+        "expiration_time_in_millis": 1798158648218,
+        "columns": [
+          {
+            "name": "total",
+            "type": "long"
+          }
+        ],
+        "values": [
+          [
+            10003
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM notes-esql-limit | LIMIT 5 | STATS total = COUNT(*)"
+      },
+      null,
+      200,
+      {
+        "took": 32,
+        "is_partial": false,
+        "completion_time_in_millis": 1797726648323,
+        "documents_found": 5,
+        "values_loaded": 0,
+        "rows_emitted": 28,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 4452209,
+        "driver_nanos": 6657166,
+        "start_time_in_millis": 1797726648291,
+        "expiration_time_in_millis": 1798158648218,
+        "columns": [
+          {
+            "name": "total",
+            "type": "long"
+          }
+        ],
+        "values": [
+          [
+            5
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "_cluster/settings",
+      {
+        "persistent": {
+          "esql.query.result_truncation_max_size": 10003
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "persistent": {
+          "esql": {
+            "query": {
+              "result_truncation_max_size": "10003"
+            }
+          }
+        },
+        "transient": {}
+      }
+    ],
+    [
+      "GET",
+      "_cluster/settings?include_defaults=true&flat_settings=true&filter_path=defaults.esql*,persistent.esql*",
+      null,
+      null,
+      200,
+      {
+        "persistent": {
+          "esql.query.result_truncation_max_size": "10003"
+        },
+        "defaults": {
+          "esql.agg.partitioning_count_threshold": "400000",
+          "esql.agg.partitioning_memory_threshold": "16777216b",
+          "esql.block_loader.size.ordinals": "100kb",
+          "esql.block_loader.size.script": "300kb",
+          "esql.bytes_ref_ram_overestimate_factor": "2.5",
+          "esql.bytes_ref_ram_overestimate_threshold": "1mb",
+          "esql.command.completion.enabled": "true",
+          "esql.command.completion.limit": "100",
+          "esql.command.dense_vector.batch_size": "20",
+          "esql.command.dense_vector.default_inference_id": "",
+          "esql.command.dense_vector.enabled": "true",
+          "esql.command.dense_vector.limit": "1000",
+          "esql.command.rerank.enabled": "true",
+          "esql.command.rerank.limit": "1000",
+          "esql.data_sources.max_count": "100",
+          "esql.datasets.max_count": "1000",
+          "esql.datasource.federated_identity.enabled": "false",
+          "esql.datasource.local_allowed_paths": [],
+          "esql.datasource.managed_identity.enabled": "false",
+          "esql.datasource.workload_identity.enabled": "false",
+          "esql.default_data_partitioning": "AUTO",
+          "esql.doc_sequence_bytes_ref_field_threshold": "500",
+          "esql.docs_threshold_auto_partitioning": "250000",
+          "esql.external.admission.rescue.enabled": "true",
+          "esql.external.allowed_endpoint_hosts": [],
+          "esql.external.cache.enabled": "true",
+          "esql.external.cache.footer.coalesce": "true",
+          "esql.external.cache.footer.parsed.size": "1%",
+          "esql.external.cache.footer.size": "0.5%",
+          "esql.external.cache.footer.ttl": "5m",
+          "esql.external.cache.listing.ttl": "5m",
+          "esql.external.cache.schema.ttl": "20m",
+          "esql.external.cache.size": "0.5%",
+          "esql.external.cache.stripe.columns": "projected",
+          "esql.external.cache.stripe.size": "8mb",
+          "esql.external.csv.direct_block.enabled": "true",
+          "esql.external.federated_identity.enabled": "false",
+          "esql.external.first_attempt_listing_files": "1000",
+          "esql.external.local_allowed_paths": [],
+          "esql.external.managed_identity.enabled": "false",
+          "esql.external.max_concurrent_requests": "4",
+          "esql.external.max_concurrent_segmenters": "0",
+          "esql.external.max_decompression_ratio": "200",
+          "esql.external.max_decompression_ratio.zstd": "2000",
+          "esql.external.max_discovered_files": "25000",
+          "esql.external.max_glob_expansion": "100",
+          "esql.external.max_listed_objects": "1000000",
+          "esql.external.schema_max_fields": "1000",
+          "esql.external.throttle_max_retry_duration": "30",
+          "esql.external.workload_identity.enabled": "false",
+          "esql.federation.enabled": "true",
+          "esql.grok.watchdog.max_execution_time": "1000ms",
+          "esql.in_subquery_hash_join_threshold": "100",
+          "esql.intermediate_local_relation_max_size": "16106127b",
+          "esql.lucene_topn_limit": "10000",
+          "esql.max_keyword_sort_fields": "10",
+          "esql.min_competitive.global_merge.batch_pages": "1",
+          "esql.min_competitive.global_merge.max_pending_keys": "20000",
+          "esql.min_competitive.timestamp_optimization.enabled": "true",
+          "esql.parallel_operator_max_workers": "4",
+          "esql.parallel_operator_promotion_threshold_rows": "1000000",
+          "esql.partial_agg_emit_keys_threshold": "100000",
+          "esql.partial_agg_emit_unique_threshold": "0.1",
+          "esql.query.allow_partial_results": "true",
+          "esql.query.flattened.enabled": "true",
+          "esql.query.lookup_join_streaming": "true",
+          "esql.query.max_branch_count": "20",
+          "esql.query.max_branch_count_per_merge": "8",
+          "esql.query.max_branch_level": "5",
+          "esql.query.max_command_count": "500",
+          "esql.query.max_fillnull_fields": "1000",
+          "esql.query.result_truncation_default_size": "1000",
+          "esql.query.roundto_pushdown_threshold": "127",
+          "esql.query.settings.approximation": "false",
+          "esql.query.settings.column_metadata": "false",
+          "esql.query.settings.time_zone": "Z",
+          "esql.query.settings.unmapped_fields": "DEFAULT",
+          "esql.query.settings.wildcards_match_datasets": "false",
+          "esql.query.settings.wildcards_match_views": "false",
+          "esql.query.string_like_on_index": "true",
+          "esql.query.timeseries_result_truncation_default_size": "10000",
+          "esql.query.timeseries_result_truncation_max_size": "10000000",
+          "esql.querylog.include.user": "false",
+          "esql.querylog.threshold.debug": "-1",
+          "esql.querylog.threshold.info": "-1",
+          "esql.querylog.threshold.trace": "-1",
+          "esql.querylog.threshold.warn": "-1",
+          "esql.reduction_late_materialization": "false",
+          "esql.reuse_column_loaders_threshold": "30",
+          "esql.source.cache.enabled": "true",
+          "esql.source.cache.listing.ttl": "5m",
+          "esql.source.cache.schema.ttl": "5m",
+          "esql.source.cache.size": "0.5%",
+          "esql.source_reservation_factor": "10.0",
+          "esql.time_series.target_chunk_rows": "100000",
+          "esql.ts_info_partial_emit_threshold": "4mb",
+          "esql.ts_info_sample_limit_multiplier": "10",
+          "esql.ts_info_sample_min_rows": "10000",
+          "esql.values_loading_jumbo_size": "1048576b",
+          "esql.views.max_count": "500",
+          "esql.views.max_view_depth": "10",
+          "esql.views.max_view_length": "10000",
+          "esql.worker.thread_pool_size": "-1",
+          "esql_worker.queue_size": "1000",
+          "esql_worker.size": "2"
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM notes-esql-limit | KEEP n | SORT n | LIMIT 10003"
+      },
+      null,
+      200,
+      {
+        "took": 43,
+        "is_partial": false,
+        "completion_time_in_millis": 1797726648575,
+        "documents_found": 10003,
+        "values_loaded": 10003,
+        "rows_emitted": 100030,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 30431294,
+        "driver_nanos": 34021752,
+        "start_time_in_millis": 1797726648532,
+        "expiration_time_in_millis": 1798158648418,
+        "columns": [
+          {
+            "name": "n",
+            "type": "integer"
+          }
+        ],
+        "values_range": [
+          0,
+          10003,
+          1
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM notes-esql-limit | KEEP n | SORT n"
+      },
+      null,
+      200,
+      {
+        "took": 12,
+        "is_partial": false,
+        "completion_time_in_millis": 1797726648651,
+        "documents_found": 1000,
+        "values_loaded": 1000,
+        "rows_emitted": 9000,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 2923877,
+        "driver_nanos": 3686874,
+        "start_time_in_millis": 1797726648639,
+        "expiration_time_in_millis": 1798158648619,
+        "columns": [
+          {
+            "name": "n",
+            "type": "integer"
+          }
+        ],
+        "values_range": [
+          0,
+          1000,
+          1
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "_cluster/settings",
+      {
+        "persistent": {
+          "esql.query.result_truncation_default_size": 17
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "persistent": {
+          "esql": {
+            "query": {
+              "result_truncation_default_size": "17"
+            }
+          }
+        },
+        "transient": {}
+      }
+    ],
+    [
+      "GET",
+      "_cluster/settings?include_defaults=true&flat_settings=true&filter_path=defaults.esql*,persistent.esql*",
+      null,
+      null,
+      200,
+      {
+        "persistent": {
+          "esql.query.result_truncation_default_size": "17",
+          "esql.query.result_truncation_max_size": "10003"
+        },
+        "defaults": {
+          "esql.agg.partitioning_count_threshold": "400000",
+          "esql.agg.partitioning_memory_threshold": "16777216b",
+          "esql.block_loader.size.ordinals": "100kb",
+          "esql.block_loader.size.script": "300kb",
+          "esql.bytes_ref_ram_overestimate_factor": "2.5",
+          "esql.bytes_ref_ram_overestimate_threshold": "1mb",
+          "esql.command.completion.enabled": "true",
+          "esql.command.completion.limit": "100",
+          "esql.command.dense_vector.batch_size": "20",
+          "esql.command.dense_vector.default_inference_id": "",
+          "esql.command.dense_vector.enabled": "true",
+          "esql.command.dense_vector.limit": "1000",
+          "esql.command.rerank.enabled": "true",
+          "esql.command.rerank.limit": "1000",
+          "esql.data_sources.max_count": "100",
+          "esql.datasets.max_count": "1000",
+          "esql.datasource.federated_identity.enabled": "false",
+          "esql.datasource.local_allowed_paths": [],
+          "esql.datasource.managed_identity.enabled": "false",
+          "esql.datasource.workload_identity.enabled": "false",
+          "esql.default_data_partitioning": "AUTO",
+          "esql.doc_sequence_bytes_ref_field_threshold": "500",
+          "esql.docs_threshold_auto_partitioning": "250000",
+          "esql.external.admission.rescue.enabled": "true",
+          "esql.external.allowed_endpoint_hosts": [],
+          "esql.external.cache.enabled": "true",
+          "esql.external.cache.footer.coalesce": "true",
+          "esql.external.cache.footer.parsed.size": "1%",
+          "esql.external.cache.footer.size": "0.5%",
+          "esql.external.cache.footer.ttl": "5m",
+          "esql.external.cache.listing.ttl": "5m",
+          "esql.external.cache.schema.ttl": "20m",
+          "esql.external.cache.size": "0.5%",
+          "esql.external.cache.stripe.columns": "projected",
+          "esql.external.cache.stripe.size": "8mb",
+          "esql.external.csv.direct_block.enabled": "true",
+          "esql.external.federated_identity.enabled": "false",
+          "esql.external.first_attempt_listing_files": "1000",
+          "esql.external.local_allowed_paths": [],
+          "esql.external.managed_identity.enabled": "false",
+          "esql.external.max_concurrent_requests": "4",
+          "esql.external.max_concurrent_segmenters": "0",
+          "esql.external.max_decompression_ratio": "200",
+          "esql.external.max_decompression_ratio.zstd": "2000",
+          "esql.external.max_discovered_files": "25000",
+          "esql.external.max_glob_expansion": "100",
+          "esql.external.max_listed_objects": "1000000",
+          "esql.external.schema_max_fields": "1000",
+          "esql.external.throttle_max_retry_duration": "30",
+          "esql.external.workload_identity.enabled": "false",
+          "esql.federation.enabled": "true",
+          "esql.grok.watchdog.max_execution_time": "1000ms",
+          "esql.in_subquery_hash_join_threshold": "100",
+          "esql.intermediate_local_relation_max_size": "16106127b",
+          "esql.lucene_topn_limit": "10000",
+          "esql.max_keyword_sort_fields": "10",
+          "esql.min_competitive.global_merge.batch_pages": "1",
+          "esql.min_competitive.global_merge.max_pending_keys": "20000",
+          "esql.min_competitive.timestamp_optimization.enabled": "true",
+          "esql.parallel_operator_max_workers": "4",
+          "esql.parallel_operator_promotion_threshold_rows": "1000000",
+          "esql.partial_agg_emit_keys_threshold": "100000",
+          "esql.partial_agg_emit_unique_threshold": "0.1",
+          "esql.query.allow_partial_results": "true",
+          "esql.query.flattened.enabled": "true",
+          "esql.query.lookup_join_streaming": "true",
+          "esql.query.max_branch_count": "20",
+          "esql.query.max_branch_count_per_merge": "8",
+          "esql.query.max_branch_level": "5",
+          "esql.query.max_command_count": "500",
+          "esql.query.max_fillnull_fields": "1000",
+          "esql.query.roundto_pushdown_threshold": "127",
+          "esql.query.settings.approximation": "false",
+          "esql.query.settings.column_metadata": "false",
+          "esql.query.settings.time_zone": "Z",
+          "esql.query.settings.unmapped_fields": "DEFAULT",
+          "esql.query.settings.wildcards_match_datasets": "false",
+          "esql.query.settings.wildcards_match_views": "false",
+          "esql.query.string_like_on_index": "true",
+          "esql.query.timeseries_result_truncation_default_size": "10000",
+          "esql.query.timeseries_result_truncation_max_size": "10000000",
+          "esql.querylog.include.user": "false",
+          "esql.querylog.threshold.debug": "-1",
+          "esql.querylog.threshold.info": "-1",
+          "esql.querylog.threshold.trace": "-1",
+          "esql.querylog.threshold.warn": "-1",
+          "esql.reduction_late_materialization": "false",
+          "esql.reuse_column_loaders_threshold": "30",
+          "esql.source.cache.enabled": "true",
+          "esql.source.cache.listing.ttl": "5m",
+          "esql.source.cache.schema.ttl": "5m",
+          "esql.source.cache.size": "0.5%",
+          "esql.source_reservation_factor": "10.0",
+          "esql.time_series.target_chunk_rows": "100000",
+          "esql.ts_info_partial_emit_threshold": "4mb",
+          "esql.ts_info_sample_limit_multiplier": "10",
+          "esql.ts_info_sample_min_rows": "10000",
+          "esql.values_loading_jumbo_size": "1048576b",
+          "esql.views.max_count": "500",
+          "esql.views.max_view_depth": "10",
+          "esql.views.max_view_length": "10000",
+          "esql.worker.thread_pool_size": "-1",
+          "esql_worker.queue_size": "1000",
+          "esql_worker.size": "2"
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM notes-esql-limit | KEEP n | SORT n"
+      },
+      null,
+      200,
+      {
+        "took": 9,
+        "is_partial": false,
+        "completion_time_in_millis": 1797726648848,
+        "documents_found": 17,
+        "values_loaded": 17,
+        "rows_emitted": 153,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1143996,
+        "driver_nanos": 1222625,
+        "start_time_in_millis": 1797726648839,
+        "expiration_time_in_millis": 1798158648819,
+        "columns": [
+          {
+            "name": "n",
+            "type": "integer"
+          }
+        ],
+        "values_range": [
+          0,
+          17,
+          1
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM notes-esql-limit | KEEP n | SORT n | LIMIT 20"
+      },
+      null,
+      200,
+      {
+        "took": 14,
+        "is_partial": false,
+        "completion_time_in_millis": 1797726648926,
+        "documents_found": 20,
+        "values_loaded": 20,
+        "rows_emitted": 180,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1167374,
+        "driver_nanos": 1794958,
+        "start_time_in_millis": 1797726648912,
+        "expiration_time_in_millis": 1798158648819,
+        "columns": [
+          {
+            "name": "n",
+            "type": "integer"
+          }
+        ],
+        "values_range": [
+          0,
+          20,
+          1
+        ]
+      }
+    ]
+  ]
+}

@@ -10,10 +10,9 @@ import { securityReadingOrder } from '../security-reading-order.mjs';
 import { getCollection } from 'astro:content';
 import { siteAreas, siteCollections } from '../site-areas.mjs';
 import { siteUpdates } from '../site-updates.mjs';
-import { gitDates } from './git-dates.mjs';
+import { gitDates, publicationDay as ymd } from './git-dates.mjs';
 import { localizedId } from './i18n.mjs';
 
-const ymd = (d) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(d);
 const indexId = (id) => id.replace(/(^|\/)index$/, '');
 const parse = (v) => v.split('.').map(Number);
 const cmp = (a, b) => {

@@ -1,0 +1,19 @@
+[
+  "PUT",
+  "/lab-fields-tiny/_doc/1?refresh=true",
+  200,
+  {
+    "_index": "lab-fields-tiny",
+    "_id": "1",
+    "_version": 2,
+    "result": "updated",
+    "forced_refresh": true,
+    "_shards": {
+      "total": 1,
+      "successful": 1,
+      "failed": 0
+    },
+    "_seq_no": 1,
+    "_primary_term": 1
+  }
+]

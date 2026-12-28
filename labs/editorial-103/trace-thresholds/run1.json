@@ -1,0 +1,540 @@
+{
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "start_ms": 1797693447000,
+  "http": [
+    [
+      "GET",
+      "?filter_path=version.number",
+      null,
+      200,
+      {
+        "version": {
+          "number": "9.6.0"
+        }
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type",
+      null,
+      200,
+      {
+        "license": {
+          "type": "basic"
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "ROW n = [1,2,3,4,5,6] | MV_EXPAND n | EVAL name = \"execute_tool custom\", status = CASE(n <= 0, \"Error\", \"Ok\") | WHERE name LIKE \"execute_tool *\" AND status == \"Error\" | STATS failures = COUNT(*) BY name | WHERE failures > 5"
+      },
+      200,
+      {
+        "took": 418,
+        "is_partial": false,
+        "completion_time_in_millis": 1797693448062,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 18,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 3352459,
+        "driver_nanos": 40312291,
+        "start_time_in_millis": 1797693447644,
+        "expiration_time_in_millis": 1798125447992,
+        "columns": [
+          {
+            "name": "failures",
+            "type": "long"
+          },
+          {
+            "name": "name",
+            "type": "keyword"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "ROW n = [1,2,3,4,5,6] | MV_EXPAND n | EVAL name = \"execute_tool custom\", status = CASE(n <= 0, \"Error\", \"Ok\") | WHERE name LIKE \"execute_tool *\" AND status == \"Error\" | STATS failures = COUNT(*) BY name | WHERE failures > 0"
+      },
+      200,
+      {
+        "took": 23,
+        "is_partial": false,
+        "completion_time_in_millis": 1797693448148,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 18,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 240792,
+        "driver_nanos": 209333,
+        "start_time_in_millis": 1797693448125,
+        "expiration_time_in_millis": 1798125447992,
+        "columns": [
+          {
+            "name": "failures",
+            "type": "long"
+          },
+          {
+            "name": "name",
+            "type": "keyword"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "ROW n = [1,2,3,4,5,6] | MV_EXPAND n | EVAL name = \"execute_tool custom\", status = CASE(n <= 2, \"Error\", \"Ok\") | WHERE name LIKE \"execute_tool *\" AND status == \"Error\" | STATS failures = COUNT(*) BY name | WHERE failures > 5"
+      },
+      200,
+      {
+        "took": 9,
+        "is_partial": false,
+        "completion_time_in_millis": 1797693448221,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 22,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 3840917,
+        "driver_nanos": 3802333,
+        "start_time_in_millis": 1797693448212,
+        "expiration_time_in_millis": 1798125448192,
+        "columns": [
+          {
+            "name": "failures",
+            "type": "long"
+          },
+          {
+            "name": "name",
+            "type": "keyword"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "ROW n = [1,2,3,4,5,6] | MV_EXPAND n | EVAL name = \"execute_tool custom\", status = CASE(n <= 2, \"Error\", \"Ok\") | WHERE name LIKE \"execute_tool *\" AND status == \"Error\" | STATS failures = COUNT(*) BY name | WHERE failures > 0"
+      },
+      200,
+      {
+        "took": 5,
+        "is_partial": false,
+        "completion_time_in_millis": 1797693448276,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 24,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 389666,
+        "driver_nanos": 363958,
+        "start_time_in_millis": 1797693448271,
+        "expiration_time_in_millis": 1798125448192,
+        "columns": [
+          {
+            "name": "failures",
+            "type": "long"
+          },
+          {
+            "name": "name",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            2,
+            "execute_tool custom"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "ROW n = [1,2,3,4,5,6] | MV_EXPAND n | EVAL name = \"execute_tool custom\", status = CASE(n <= 5, \"Error\", \"Ok\") | WHERE name LIKE \"execute_tool *\" AND status == \"Error\" | STATS failures = COUNT(*) BY name | WHERE failures > 5"
+      },
+      200,
+      {
+        "took": 8,
+        "is_partial": false,
+        "completion_time_in_millis": 1797693448338,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 25,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 318958,
+        "driver_nanos": 297417,
+        "start_time_in_millis": 1797693448330,
+        "expiration_time_in_millis": 1798125448192,
+        "columns": [
+          {
+            "name": "failures",
+            "type": "long"
+          },
+          {
+            "name": "name",
+            "type": "keyword"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "ROW n = [1,2,3,4,5,6] | MV_EXPAND n | EVAL name = \"execute_tool custom\", status = CASE(n <= 5, \"Error\", \"Ok\") | WHERE name LIKE \"execute_tool *\" AND status == \"Error\" | STATS failures = COUNT(*) BY name | WHERE failures > 0"
+      },
+      200,
+      {
+        "took": 10,
+        "is_partial": false,
+        "completion_time_in_millis": 1797693448401,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 27,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 315916,
+        "driver_nanos": 447375,
+        "start_time_in_millis": 1797693448391,
+        "expiration_time_in_millis": 1798125448393,
+        "columns": [
+          {
+            "name": "failures",
+            "type": "long"
+          },
+          {
+            "name": "name",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            5,
+            "execute_tool custom"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "ROW n = [1,2,3,4,5,6] | MV_EXPAND n | EVAL name = \"execute_tool custom\", status = CASE(n <= 6, \"Error\", \"Ok\") | WHERE name LIKE \"execute_tool *\" AND status == \"Error\" | STATS failures = COUNT(*) BY name | WHERE failures > 5"
+      },
+      200,
+      {
+        "took": 7,
+        "is_partial": false,
+        "completion_time_in_millis": 1797693448469,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 28,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 347457,
+        "driver_nanos": 542709,
+        "start_time_in_millis": 1797693448462,
+        "expiration_time_in_millis": 1798125448393,
+        "columns": [
+          {
+            "name": "failures",
+            "type": "long"
+          },
+          {
+            "name": "name",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            6,
+            "execute_tool custom"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "ROW n = [1,2,3,4,5,6] | MV_EXPAND n | EVAL name = \"execute_tool custom\", status = CASE(n <= 6, \"Error\", \"Ok\") | WHERE name LIKE \"execute_tool *\" AND status == \"Error\" | STATS failures = COUNT(*) BY name | WHERE failures > 0"
+      },
+      200,
+      {
+        "took": 6,
+        "is_partial": false,
+        "completion_time_in_millis": 1797693448529,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 28,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 317292,
+        "driver_nanos": 292791,
+        "start_time_in_millis": 1797693448523,
+        "expiration_time_in_millis": 1798125448393,
+        "columns": [
+          {
+            "name": "failures",
+            "type": "long"
+          },
+          {
+            "name": "name",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            6,
+            "execute_tool custom"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "ROW tokens = [48859,100000,100001,117721,256000,256001] | MV_EXPAND tokens | WHERE tokens > 256000 | SORT tokens"
+      },
+      200,
+      {
+        "took": 27,
+        "is_partial": false,
+        "completion_time_in_millis": 1797693448613,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 8,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 3227460,
+        "driver_nanos": 4965375,
+        "start_time_in_millis": 1797693448586,
+        "expiration_time_in_millis": 1798125448593,
+        "columns": [
+          {
+            "name": "tokens",
+            "type": "integer"
+          }
+        ],
+        "values": [
+          [
+            256001
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "ROW tokens = [48859,100000,100001,117721,256000,256001] | MV_EXPAND tokens | WHERE tokens > 100000 | SORT tokens"
+      },
+      200,
+      {
+        "took": 5,
+        "is_partial": false,
+        "completion_time_in_millis": 1797693448672,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 14,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 236625,
+        "driver_nanos": 205709,
+        "start_time_in_millis": 1797693448667,
+        "expiration_time_in_millis": 1798125448593,
+        "columns": [
+          {
+            "name": "tokens",
+            "type": "integer"
+          }
+        ],
+        "values": [
+          [
+            100001
+          ],
+          [
+            117721
+          ],
+          [
+            256000
+          ],
+          [
+            256001
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "ROW executions = 4, errors = 1 | EVAL error_rate = TO_DOUBLE(errors) / executions | WHERE executions >= 20 AND error_rate > 0.1 | KEEP executions, errors"
+      },
+      200,
+      {
+        "took": 13,
+        "is_partial": false,
+        "completion_time_in_millis": 1797693448736,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 0,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 51625,
+        "driver_nanos": 26834,
+        "start_time_in_millis": 1797693448723,
+        "expiration_time_in_millis": 1798125448593,
+        "columns": [
+          {
+            "name": "executions",
+            "type": "integer"
+          },
+          {
+            "name": "errors",
+            "type": "integer"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "ROW executions = 19, errors = 3 | EVAL error_rate = TO_DOUBLE(errors) / executions | WHERE executions >= 20 AND error_rate > 0.1 | KEEP executions, errors"
+      },
+      200,
+      {
+        "took": 4,
+        "is_partial": false,
+        "completion_time_in_millis": 1797693448788,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 0,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 51750,
+        "driver_nanos": 24042,
+        "start_time_in_millis": 1797693448784,
+        "expiration_time_in_millis": 1798125448593,
+        "columns": [
+          {
+            "name": "executions",
+            "type": "integer"
+          },
+          {
+            "name": "errors",
+            "type": "integer"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "ROW executions = 20, errors = 2 | EVAL error_rate = TO_DOUBLE(errors) / executions | WHERE executions >= 20 AND error_rate > 0.1 | KEEP executions, errors"
+      },
+      200,
+      {
+        "took": 4,
+        "is_partial": false,
+        "completion_time_in_millis": 1797693448841,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 0,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 46792,
+        "driver_nanos": 24625,
+        "start_time_in_millis": 1797693448837,
+        "expiration_time_in_millis": 1798125448794,
+        "columns": [
+          {
+            "name": "executions",
+            "type": "integer"
+          },
+          {
+            "name": "errors",
+            "type": "integer"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "ROW executions = 20, errors = 3 | EVAL error_rate = TO_DOUBLE(errors) / executions | WHERE executions >= 20 AND error_rate > 0.1 | KEEP executions, errors"
+      },
+      200,
+      {
+        "took": 3,
+        "is_partial": false,
+        "completion_time_in_millis": 1797693448888,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 2,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 82125,
+        "driver_nanos": 57458,
+        "start_time_in_millis": 1797693448885,
+        "expiration_time_in_millis": 1798125448794,
+        "columns": [
+          {
+            "name": "executions",
+            "type": "integer"
+          },
+          {
+            "name": "errors",
+            "type": "integer"
+          }
+        ],
+        "values": [
+          [
+            20,
+            3
+          ]
+        ]
+      }
+    ]
+  ]
+}

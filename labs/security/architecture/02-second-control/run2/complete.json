@@ -1,0 +1,11 @@
+{
+  "files": {
+    "decisions.jsonl": "c162080946098e7ab1807995ab0910333bc7113fdeae65cf7a428914ed578d61",
+    "receipts.jsonl": "5b88f31b0a4b0a7a58352ff2a2f35ebc80100ee60eaf43fc912bc41c1cebb7c3",
+    "replies.jsonl": "58e7432702c6dbe15b45ab5ba3c8b45d677942a09530419f34f8ec2517b51c2f",
+    "requests.jsonl": "dca8edd2286d7aeb53dc9df7659d60787fb54cbf42765f5c506df80929e86c95",
+    "start.json": "afc2c0ce13985605902d8c6a6de7cc2468aa4c570757dab1061f32b09a2fa00f"
+  },
+  "integrity": "ok",
+  "utc": "2026-12-27T11:40:21.262688+00:00"
+}

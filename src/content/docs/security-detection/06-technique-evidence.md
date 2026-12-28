@@ -20,7 +20,9 @@ related:
 
 관제팀이 탐지 현황을 보고하려고 합니다. 한 행위에 기법 이름이 여러 개 붙어 있고, 다른 행위에는 이름이 하나도 없습니다. 어느 행위에서 경보가 실제로 도착했는지는 무엇으로 확인할까요?
 
-[사례별로 직접 판단하기](#decision-16) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/16-technique-evidence/plan.json)
+[사례별로 직접 판단하기](#decision-16) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 6건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/16-technique-evidence/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -69,11 +71,13 @@ ATT&CK 매핑은 탐지 규칙에 관련 공격 기법을 연결해 두는 일�
 <aside id="key-takeaway" data-next="시험 번호별로 실행 기록, 룰 판정, 관제팀 수신 기록 중 어디까지 확인했는지 표시하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**탐지 현황에는 시험 대상 중 관제팀이 경보를 받은 행위를 따로 집계하세요.**
+**기법 연결 8건을 탐지 8건으로 보고하지 마세요.**
 
 가상 행위 6개에 기법을 8번 연결했습니다. 5개를 시험한 것으로 설정했고 그중 2개에서 경보 수신을 확인했습니다. 하나는 기법을 연결하지 않은 행위였습니다.
 
 탐지 담당자는 시험 번호별로 룰 판정과 수신 기록을 대조하세요. 룰이 놓친 건과 전달에 실패한 건은 각각 수정한 뒤 재시험하세요. 미실시 1건은 일정을 잡고, 수신 여부를 모르는 1건은 기록을 복구한 뒤 판단하세요.
+
+미실시 항목에는 시험 담당자를, 수신 여부가 불분명한 항목에는 전달 경로 담당자를 지정하세요. 재시험 전에 확보할 기록이 다릅니다.
 
 </aside>
 
@@ -97,6 +101,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/16-technique-evidence/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/16-technique-evidence/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. CA-2와 SI-4는 통제 평가와 시스템 감시를 다룹니다. 이 실습에서는 시험 실행, 규칙 일치, 관제팀 수신을 각각 확인합니다. 기법을 목록에 연결한 것만으로는 세 단계를 확인할 수 없습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CA-2, SI-4](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [MITRE ATT&CK](https://attack.mitre.org/resources/pre-introduction/) · 전체 매핑을 목표로 삼을 때의 한계

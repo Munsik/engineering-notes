@@ -1,150 +1,143 @@
 ---
 title: "Collecting Elasticsearch diagnostics in an air-gapped network"
-description: "Identify what can leave the network. When diagnostics must stay on site, collect the relevant API responses locally and compare them with the incident timeline."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+description: "Agree on export limits and recipients before collecting diagnostics. Match responses to incident logs on site and verify service recovery separately from collection success."
+translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
 sidebar:
   label: 09. Offline diagnostics
   order: 9
 ---
 
-Many clusters in finance, manufacturing and the public sector run on air-gapped networks. Taking a diagnostics file out requires a transfer review, and in many places it cannot leave at all. The information needed to find the cause of an outage then stays only with the customer's own staff.
-This article starts with what the support diagnostic tool collects, then covers how to gather and analyze the same information yourself when it cannot leave.
+An isolated site cannot export diagnostics during an incident. Which records must stay on site, and what approved summary can explain the timeline and impact to a support team?
 
-:::note[Scope]
-- Elasticsearch 9.x, self-managed. The official documentation and the support-diagnostics repository were rechecked in November 2026.
-- The collection script is in [`labs/operations/offline-collect.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/offline-collect.sh). Every request is a GET.
-- The 37 requests in the script were called on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. `_nodes/shutdown` returns 403 on ECH because it needs operator privileges, and `_cluster/allocation/explain` returns 400 when there are no unassigned shards. We ran the full script twice in a separate local lab on December 18.
+:::note[Scope and assumptions]
+- This guide covers self-managed Elasticsearch 9.x on Linux. The documentation review was on December 28, 2026. Each [December 20 collection run](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence) used a fresh 9.6.0 Basic node. We did not test Hosted permissions, an actual export review or the effectiveness of masking.
+- The [collection script](https://github.com/Munsik/engineering-notes/blob/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/offline-collect.sh) below sends 37 GET requests. The [task management API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list) is experimental. The response format may change. Check the response on your version before automating it.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## What the support diagnostic tool collects
 
-Elastic's [Support Diagnostic](https://github.com/elastic/support-diagnostics) tool gathers most cluster stats and settings at one point in time into an archive. Every call is a read-only GET, and the official documentation says it is safe to run on production clusters. With a very large number of indices, a few calls such as `_cluster/state` and `_stats` can take a long time ([Capture diagnostics](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnostic)).
+[Support Diagnostic](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnostic) archives statistics and settings from the time of collection. It makes read-only requests to Elasticsearch, but calls such as `_stats` can take time on clusters with many indices. During an incident, first save the timestamp and response of a representative failed request on site. Consider the current load when choosing what else to collect.
 
-| Mode | What it collects | Where it runs |
+| Mode | Data collected | Access needed |
 | --- | --- | --- |
-| `local` (default) | REST APIs, OS command output, Elasticsearch and GC logs, thread dumps | The host running Elasticsearch |
-| `remote` | The same as `local`, over ssh | Another host |
-| `api` | REST APIs only | Anywhere. Elastic Cloud Hosted, ECE and ECK also use this mode |
+| `local` (default) | API responses, OS information, Elasticsearch and GC logs | Run on the node and read its logs |
+| `remote` | The same items as `local` over SSH | SSH access to the remote host |
+| `api` | API responses only | Access to Elasticsearch. Collect OS information and logs separately |
 
-The repository's `elastic-rest.yml` defines more than 100 API calls per version for 9.x. They cover cluster state, node stats, shard placement, mappings and settings, ILM and SLM, ML and security settings. `local` mode adds the output of `top`, `ss`, `iostat`, `sysctl -a`, `dmesg`, `/proc/<pid>/limits` and `jstack` (per `diags.yml`).
+Check the Java requirements for the tool version you plan to bring on site and prepare the runtime in advance. The [`--bypassDiagVerify` option](https://github.com/elastic/support-diagnostics) skips the version check on GitHub. Server certificate verification is separate. Check the tool’s log for failed or missing items after collection. The log filename can vary by version.
 
-```bash
-./diagnostics.sh --type local --host localhost --port 9200 -u elastic -p --bypassDiagVerify --ssl --noVerify
-```
+## If you can send them out, mask first
 
-`--bypassDiagVerify` skips the startup step that checks online for a newer version. Use it on air-gapped networks. The tool needs a Java runtime, so go through the import process for it together with the release zip ahead of time.
+Before collecting anything, confirm permitted fields and recipients with the data owner and security team. Keep the originals on site and mask a copy for review. If only a summary is permitted, include approved details such as timestamps, affected services, error types and gaps in coverage. Withhold even the summary if approval is unclear.
 
-## If you can send them out: mask first
+The [sanitization utility](https://github.com/elastic/support-diagnostics#file-sanitization-utility) masks node IDs and names, IPv4 and IPv6 addresses, and MAC addresses by default. Within a run, the same IP gets the same replacement across files. A later run can assign a different value to that IP. Match nodes internally before comparing two archives.
 
-The tool has a separate `scrub` feature for masking output. Even without configuration, it replaces node IDs, node names, IPv4, IPv6 and MAC addresses with random values. The cluster name is not masked by default, so specify it as a token if you want it masked. The same value is replaced with the same substitute in every file, so you can still tell nodes apart, but the substitutes differ between runs ([support-diagnostics README: File Sanitization Utility](https://github.com/elastic/support-diagnostics#file-sanitization-utility)).
-
-```yaml
-# config/scrub.yml (must be under config in the tool's install directory)
-tokens:
-  - token: 'corp-[a-z0-9]+'       # host name pattern
-  - token: 'logs-billing-.*'      # index name pattern
-remove:
-  - ".*.gz"                       # leave out compressed older logs
-```
+Add literal strings or regular expressions to `config/scrub.yml` under the installation directory. This example processes an Elasticsearch diagnostic archive.
 
 ```bash
 ./scrub.sh -i /path/to/local-diagnostics-20261127-101500.zip
 ```
 
-The output is an archive with `scrubbed-` prefixed to the original file name. Anything not masked automatically has to be specified as a token.
+Open the output archive whose name starts with `scrubbed-` and review the items below. Automated masking may leave identifiers behind or remove details needed to match a node to an event. Review the copy again if it falls outside the approved scope. Keep diagnostic files off public forums.
 
-| What you may need to mask | Files it appears in |
+| Check for | Where to look |
 | --- | --- |
-| Index, data stream and alias names | Almost every file |
-| Field names | `mapping`, `indices_stats`, `cluster_state` |
-| User and role names | `security_users`, `security_roles`, `security_role_mappings` |
-| Certificate details | `ssl_certs` |
-| Values inside ingest pipelines | `pipelines` |
-| Document content inside log messages | Elasticsearch logs, slow logs |
+| Names that identify a customer or business process | Cluster, index, alias and field names |
+| Account and system identifiers | Roles, certificates and hostnames |
+| Business data and request contents | Logs, pipeline definitions and running task descriptions |
+| Evidence needed to reconstruct the incident | Timestamps, time zones, consistent node aliases and error types |
 
-Submitting "which APIs were called (the read-only list) and what was masked (the scrub configuration)" with the transfer request often speeds up approval.
+<span id="if-you-cannot-send-them-out-collect-the-same-information-yourself"></span>
 
-## If you cannot send them out: collect the same information yourself
+## Collect only what you need on site
 
-If the tool cannot be brought in, or its output cannot leave, collect only the APIs you need and read them on site. The list below is a selection of the APIs support diagnostic collects that are most often useful for finding the cause of an outage. The collection script runs this list as is and writes the results to files.
+If the tool is available on site, you can analyze its output there. Otherwise, select only the approved requests below. The full script also retrieves mappings and pipeline definitions, which can contain sensitive information. Check the storage location and the account’s [privileges](https://www.elastic.co/docs/reference/elasticsearch/security-privileges) first.
 
-| Purpose | API |
+The cluster `monitor` privilege alone does not cover all 37 requests. For example, check index `monitor` for [CAT shards](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-shards), `view_index_metadata` for [mappings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping) and cluster `read_pipeline` for ingest pipelines. Check template and snapshot lifecycle management (SLM) privileges for each request as well. Avoid broadening access just to complete the collection.
+
+| Purpose | Example requests |
 | --- | --- |
-| Overall status and root cause diagnosis | `_health_report`, `_cluster/health` |
-| Settings changed from the defaults | `_cluster/settings?flat_settings`, `_cluster/settings?include_defaults&flat_settings` |
-| Node layout and resources | `_cat/nodes`, `_nodes`, `_nodes/stats` |
-| What is running now | `_nodes/hot_threads`, `_tasks?detailed`, `_cat/thread_pool`, `_cluster/pending_tasks` |
-| Shard placement and why shards are unassigned | `_cat/shards`, `_cat/allocation`, `_cluster/allocation/explain`, `_cat/recovery` |
-| Memory protection | `_cat/circuit_breaker`, `breakers` and `indexing_pressure` in `_nodes/stats` |
-| Data structure | `_cluster/stats`, `_cat/indices`, `_stats?level=shards`, `_mapping`, `_settings`, templates |
-| Lifecycle and backups | `_ilm/status`, `*/_ilm/explain?only_errors=true`, `_slm/stats`, `_snapshot` |
+| Health and unassigned shard count | [`_health_report`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report), [`_cluster/health`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health) |
+| Cluster and node settings | [`_cluster/settings`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings), [`_nodes`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-info) |
+| Running tasks and pending cluster state updates | `_tasks?detailed=true`, [`_cluster/pending_tasks`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-pending-tasks) |
+| CPU activity and rejections | [`_nodes/hot_threads`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-hot-threads), [`_cat/thread_pool`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-thread-pool) |
+| Shard placement | `_cat/shards`, [`_cluster/allocation/explain`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain) |
+| JVM and memory protection | `jvm`, `breakers` and `indexing_pressure` in [`_nodes/stats`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-stats) |
+
+The script sends all 37 requests in sequence and has no selection option. [`_cat/circuit_breaker`](https://www.elastic.co/docs/troubleshoot/elasticsearch/circuit-breaker-errors) is available from 9.3. The full list, including `_nodes/shutdown`, belongs to the isolated lab. In production, run individual requests that your version supports and your team has approved.
+
+This example assumes permission to run the full set in a lab and collect data from the host. Supply a node address that matches the certificate, a trusted CA file and a diagnostic account. If `ES_API_KEY` is set, the script uses it. Otherwise, it prompts for the diagnostic user’s password.
 
 ```bash
-ES_URL=https://localhost:9200 ES_API_KEY=<key> ./offline-collect.sh
-# Output: one file per API under es-collect-<timestamp>/, plus _status.txt (HTTP codes) and os.txt
+ES_URL=https://es01.example.org:9200 CURL_CA_BUNDLE=/path/to/ca.pem \
+  ES_USER=diagnostics ./offline-collect.sh
 ```
 
-- Collecting once while things are bad can miss the cause. Collect two or three times, 5 to 10 minutes apart, while the symptom lasts. Then you can see how cumulative values (rejections, GC counts) grew and which hot threads keep showing up.
-- `allocation_explain` returns 400 when there are no unassigned shards. In a healthy cluster, an error in this file is not a problem (checked on 9.5.5 locally).
-- If APIs return 401, the `.security` index may be unavailable. Create a file realm user on each node and send requests to that node directly ([10](../10-incident-runbook/#when-nobody-can-log-in)). With 503 `master_not_discovered_exception`, there is no master and most APIs do not respond. The logs are then the only clue ([07](../07-unstable-cluster/#when-the-master-changes-often)).
-- Logs cannot be collected through the API. On each node, copy `<cluster>.log` (or `_server.json`) and `gc.log` from before and after the outage. On an unstable cluster, the elected master's log matters most.
+Record the request times, time zone, targets, transport errors and gaps separately. Compare the HTTP codes in `_status.txt` with the response files in the new output directory. The contents of `os.txt` describe the environment running the script. If you ran it elsewhere, collect OS information and logs on the node separately. For authentication failures, see [Operations 10](../10-incident-runbook/#when-nobody-can-log-in).
 
 ## Reading order
 
-This is the order I use on site.
+If nodes keep leaving, match `node-left` and `node-join` timestamps in the [elected master’s logs](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster) to the incident timeline. A node that left and rejoined between samples can look healthy when you collect the data.
 
 ```mermaid
 flowchart TD
-    A["health_report<br/>indicators that are not green, and diagnosis"] --> B["cat_nodes<br/>node count, roles, uptime, heap, disk"]
-    B --> C["cluster_settings<br/>what was changed from the defaults"]
-    C --> D["cat_shards, allocation_explain<br/>unassigned shards and why"]
-    D --> E["cat_thread_pool, tasks, pending_tasks<br/>where things are stuck"]
-    E --> F["nodes_hot_threads<br/>what CPU is spent on"]
-    F --> G["nodes_stats<br/>GC, breakers, indexing_pressure"]
-    G --> H["cluster_stats, cat_indices<br/>shard count, field count, size"]
-    H --> I["Logs<br/>starting with the elected master"]
+    A["Incident time and failed request"] --> B{"Nodes keep leaving?"}
+    B -->|Yes| C["Match departures and returns in master logs"]
+    B -->|No| D["Check health, allocation and running tasks"]
+    C --> E["Record gaps and evidence still needed"]
+    D --> E
 ```
 
-| File | Look at first | Then go to |
+| File | First check | Next step |
 | --- | --- | --- |
-| `health_report` | `diagnosis` of indicators whose `status` is not green | The matching article |
-| `cat_nodes` | The expected node count, short `uptime`, one node with unusually high heap or disk | [03](../03-node-failure-triage/), [04](../04-disk-full/) |
-| `cluster_settings` | Whether `cluster.routing.allocation.enable`, watermarks, breakers or thread pools were changed | [02](../02-red-yellow/) |
-| `allocation_explain` | `can_allocate` and the decider name | [Fixes by cause in 02](../02-red-yellow/#fixes-by-cause) |
-| `cat_thread_pool` | Pools with non-zero `rejected`, a `queue` that stays high | [05](../05-slow-cluster/#thread-pools-and-rejections) |
-| `tasks`, `cluster_pending_tasks` | Long-running tasks, piled-up `put-mapping` and `ilm-` | [05](../05-slow-cluster/#when-cluster-tasks-pile-up), [06](../06-expensive-queries/) |
-| `nodes_stats` | `jvm.gc.collectors`, `breakers.*.tripped`, indexing_pressure rejection counts | [03](../03-node-failure-triage/#circuit-breaker-429) |
-| `cluster_stats` | Total shard count, `mappings.total_field_count` | [When the cluster state is large in 07](../07-unstable-cluster/#when-the-cluster-state-is-large) |
+| `health_report`, `cluster_health` | Symptoms by indicator and unassigned shard count | Check for [allocation problems](../02-red-yellow/) |
+| `cluster_settings` | Explicit `persistent` and `transient` values | Look up the actor and time in deployment and change records |
+| `allocation_explain` | Target index, primary flag, `can_allocate` and reason for denial | [Fixes by cause](../02-red-yellow/#fixes-by-cause) |
+| `cat_thread_pool` | `queue` is the current backlog. `rejected` is [cumulative](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests) | [Compare the same node and pool over time](../05-slow-cluster/#thread-pools-and-rejections) |
+| `tasks`, `cluster_pending_tasks` | Distinguish running requests from pending cluster state updates | Check [expensive requests](../06-expensive-queries/) or [cluster task delays](../05-slow-cluster/#when-cluster-tasks-pile-up) |
+| `nodes_stats` | Increases in GC counts and `breakers.*.tripped` | Check for [memory pressure](../03-node-failure-triage/#circuit-breaker-429) |
 
-`cluster_settings` is collected both without and with defaults. The first file shows straight away who changed what, so outages caused by a settings change are found quickly.
+With `include_defaults=true`, the [cluster settings API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings) includes configuration and defaults from one node. Compare with `GET _nodes/settings` to check for differences across nodes. Calculate counter changes only within the same running process. If a value falls, check [node uptime](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes) first.
 
 ## A complete file count can hide missing evidence
 
-On December 18, 2026, we copied `offline-collect.sh` into n1 of a three-node Elasticsearch 9.6.0 cluster on Rancher Desktop. We ran it twice with separate output directories.
+On December 18, 2026, we collected data from one node in a three-node 9.6.0 cluster. The [original code](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/diagnostics.py) and [records](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/offline.json) show 37 nonempty response files in each run but only 36/37 HTTP 200 responses (97.3%). The `allocation_explain` request returned 400. Both `swap` and `dmesg` had zero lines. Without the error body or individual command exit codes, the reasons for the 400 and the empty sections remain unknown. Empty output cannot establish zero swap use or rule out memory pressure.
 
-| Metric | Run 1 | Run 2 |
+<span id="a-higher-http-success-rate-with-a-missing-replica"></span>
+
+## Why all 37 requests succeeded with an unassigned replica
+
+The [December 20 test](https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence) used a fresh node for each of two runs. We collected data with one primary and no replicas on a synthetic index, requested one replica, then repeated the collection in the same order. For each state the denominator is the script’s 37 GET requests.
+
+| State | HTTP 200 in runs 1 and 2 | Allocation explanation without a target |
 | --- | --- | --- |
-| Script elapsed time | 1.030 s | 0.846 s |
-| HTTP 200 / requests | 36 / 37 | 36 / 37 |
-| Nonempty response files | 37 / 37 | 37 / 37 |
+| Green, no unassigned shards | 36/37 and 36/37 (97.3% each) | 400, no unassigned shard to explain |
+| Yellow, one unassigned replica | 37/37 and 37/37 (100% each) | 200, `same_shard` denied placement on the same node |
 
-Only `allocation_explain` returned 400, both times. There were no unassigned shards to explain. `_nodes/shutdown` returned 200 locally after returning 403 on ECH 9.5.5. Deployment and permissions differed, so the version effect cannot be isolated.
+The HTTP success rates matched across runs in each state. The extra 200 on yellow came from the allocation explanation API. It found an unassigned replica and explained why placement failed. In both runs the replica of shard 0 in the `evidence` index was unassigned. Read the error body before attributing any other 400 to the same cause.
 
-The 200 count divided by requests gives 97.3% success. Counting nonempty files gives 100%. When these diverge, use `_status.txt` to locate error bodies. Check OS sections separately. The image lacked `swapon` and `dmesg`, leaving both sections empty. That does not rule out swapping or OOM events. Collect those records on the host. The archive retains status codes, file sizes and section line counts while excluding identifying system details.
+On yellow, the cluster had two active primaries in the first run and one in the second. We limited the comparison to the target shard and the counts by HTTP status. None of the 37 requests was a user search, so we cannot tell from these records whether users’ searches succeeded. Check `_cluster/health` and shard placement for an active replica. Check application responses from the same interval to determine whether user searches succeeded.
 
-[Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [diagnostics.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py) · [offline.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/offline.json)
+[Key takeaway](#key-takeaway)
 
 ## Decision guide
 
-| Situation | Recommendation |
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Before gathering diagnostics, agree on what can leave the site and who can receive it.** If approval is unclear, withhold even the summary.
+
+If records must stay on site, match application responses to node logs at the time of the incident. Check where the affected shard was allocated.
+
+All 37 diagnostic requests can succeed while a replica remains unassigned. To tell whether users’ searches succeeded, check their actual responses. If the records for that interval are missing, leave the cause open and list what to collect next time.
+
+</aside>
+
+| Situation | First action |
 | --- | --- |
-| Can be sent out, review required | Support diagnostic in `local` mode plus `scrub`. Submit the call list and scrub configuration with the review |
-| The tool can be brought in, output cannot leave | Collect with the tool and read it on site in the order above |
-| The tool cannot be brought in either | A GET script such as `offline-collect.sh`, plus log copies |
-| The outage is still going on | Collect before restarting anything. Two or three times, 5 to 10 minutes apart |
-| APIs do not respond | Collect at least the logs and OS information. The elected master's log first |
-
-## References
-
-- [GitHub elastic/support-diagnostics](https://github.com/elastic/support-diagnostics)
-- [Capture diagnostics](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnostic)
+| Export scope is unclear | Keep the data on site and verify the approved fields and recipients |
+| Every collection request succeeded | Compare shard placement with actual user responses at the time of the incident |
+| Symptoms persist | If the cluster can handle it, collect again and compare counter changes on the same node |
+| APIs are unavailable | Start with node and master logs and host records |

@@ -1,0 +1,39 @@
+{
+  "fields": ["first_hit", "second_hit", "common_down"],
+  "version": "v1",
+  "cases": {
+    "initial": {
+      "A": [1, 1, 0],
+      "B": [1, 1, 0],
+      "C": [1, 0, 0],
+      "D": [0, 1, 0],
+      "E": [1, 1, 1],
+      "F": [0, 0, 0],
+      "G": [0, null, 0],
+      "H": [0, 0, 0]
+    },
+    "additional": {
+      "A": [1, 1, 0],
+      "B": [1, 0, 0],
+      "C": [0, 1, 0],
+      "D": [0, 0, 0],
+      "E": [1, 1, 1],
+      "F": [0, 1, 0],
+      "G": [0, 0, 0],
+      "H": [0, null, 0]
+    }
+  },
+  "rounds": {
+    "initial": ["first", "second", "either"],
+    "additional": ["first", "either"]
+  },
+  "completions": [0, 1],
+  "recovery": [
+    ["E", [1, 1, 1], false],
+    ["E", [1, 1, 0], false],
+    ["F", [0, 1, 0], false],
+    ["F", [0, 0, 0], false],
+    ["G", [0, 0, 0], true],
+    ["G", [0, 0, 0], false]
+  ]
+}

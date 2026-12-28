@@ -1,0 +1,45 @@
+{
+ "T1": "2026-12-26T16:28:00.000Z",
+ "plan": {
+  "T1": "2026-12-26T16:28:00.000Z",
+  "mw_start": "2026-12-26T16:30:00.000Z",
+  "zeta_breach": "2026-12-26T16:31:00.000Z",
+  "zeta_breach_end": "2026-12-26T16:33:00.000Z",
+  "theta_breach": "2026-12-26T16:32:00.000Z",
+  "mw_end": "2026-12-26T16:38:00.000Z",
+  "theta_breach_end": "2026-12-26T16:39:00.000Z",
+  "data_end": "2026-12-26T16:50:00.000Z",
+  "docs": 312
+ },
+ "maintenance_window": {
+  "id": "17a4c4db-b3e7-4ed0-b1e6-54efb55234fa",
+  "title": "notes-96 zeta theta maintenance",
+  "enabled": true,
+  "schedule": {
+   "custom": {
+    "start": "2026-12-26T16:30:00.000Z",
+    "duration": "8m"
+   }
+  },
+  "created_by": "elastic",
+  "updated_by": "elastic",
+  "created_at": "2026-12-26T16:23:58.236Z",
+  "updated_at": "2026-12-26T16:23:58.236Z",
+  "status": "upcoming",
+  "scope": {
+   "alerting": {
+    "enabled": true,
+    "query": {
+     "kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: (\"notes96-zeta\" or \"notes96-theta\")"
+    }
+   },
+   "alerting_v2": {
+    "enabled": true,
+    "query": {
+     "kql": "data.service.name: (\"notes96-zeta\" or \"notes96-theta\")"
+    }
+   }
+  }
+ },
+ "collected_at": "2026-12-26T16:43:59+00:00"
+}

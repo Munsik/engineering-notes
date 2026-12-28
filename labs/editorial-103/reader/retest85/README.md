@@ -1,0 +1,1 @@
+Run `python3 -B retest.py revision` from a fresh output directory using the absolute path to the script at 1bb4454 manuscript content. The local models and settings follow probe.py and transfer/evaluate.py. The first pass supplies the four updated rows in each shared file. Both passes are preserved here. No human participation.

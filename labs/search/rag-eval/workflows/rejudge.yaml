@@ -62,7 +62,8 @@ steps:
           document:
             judge_run_id: "{{ inputs.judge_run_id }}"
             source_run_id: "{{ inputs.source_run_id }}"
-            judge_model: "{{ inputs.judge_connector_id }}"
+            requested_connector_id: "{{ inputs.judge_connector_id }}"
+            judge_model: "{{ steps.judge.output.metadata.usage.connectorId }}"
             agent_model: "{{ foreach.item._source.agent_model }}"
             variant: "{{ foreach.item._source.variant }}"
             qid: "{{ foreach.item._source.qid }}"

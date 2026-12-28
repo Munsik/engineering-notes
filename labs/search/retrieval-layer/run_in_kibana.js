@@ -20,6 +20,13 @@ window.RL = (() => {
     return { status: r.status, body: await r.json().catch(() => null) };
   };
   const results = {};
+  const median = (ordered) => {
+    if (!ordered.length || ordered.some(x => !Number.isFinite(x) || x < 0)) {
+      throw new Error('Missing or invalid samples');
+    }
+    const m = Math.floor(ordered.length / 2);
+    return ordered.length % 2 ? ordered[m] : (ordered[m - 1] + ordered[m]) / 2;
+  };
   const ANALYSIS = { analyzer: { ko: { type: 'custom', tokenizer: 'nori_tokenizer', filter: ['lowercase', 'nori_part_of_speech', 'nori_readingform'] } } };
 
   // 문서 단위 index: 문서 하나를 semantic_text 필드 하나에 통째로 넣고 chunking을 Elasticsearch에 맡깁니다.
@@ -92,7 +99,7 @@ window.RL = (() => {
       }
     }
     lens.sort((a, b) => a - b);
-    return { chunks, words_median: lens[lens.length >> 1], words_max: lens[lens.length - 1], chunks_spanning_sections: spanning };
+    return { chunks, word_counts_sorted: lens, words_median: median(lens), words_max: lens[lens.length - 1], chunks_spanning_sections: spanning };
   };
 
   // 문서 단위 index의 결과를 절 단위로 바꿉니다. semantic highlight의 1등 chunk가 어느 절과 가장 많이 겹치는지로 정합니다.
@@ -121,12 +128,13 @@ window.RL = (() => {
       const t0 = performance.now();
       let r = await es('POST', `${index}/_search`, body);
       // console proxy는 Elasticsearch 오류도 200으로 감쌉니다. hits가 없으면 2초 뒤 한 번 더 보냅니다.
-      if (!r.body?.hits) { await new Promise((s) => setTimeout(s, 2000)); r = await es('POST', `${index}/_search`, body); }
+      const retried = !r.body?.hits;
+      if (retried) { await new Promise((s) => setTimeout(s, 2000)); r = await es('POST', `${index}/_search`, body); }
       const wall = performance.now() - t0;
-      if (!r.body?.hits) throw new Error(`${label} ${q.q} ${JSON.stringify(r.body).slice(0, 400)}`);
+      if (r.status !== 200 || !r.body?.hits || r.body.timed_out !== false || r.body._shards?.failed !== 0) throw new Error(`${label} ${q.q} ${JSON.stringify(r.body).slice(0, 400)}`);
       const hits = r.body.hits.hits;
       const ranked = hits.map((h) => (h._id.includes('#') ? h._id : sectionOfFragment(h._id, (h.highlight?.content || [''])[0])));
-      rows.push({ q: q.q, type: q.type, top3: ranked.slice(0, 3), took: r.body.took, wall: Math.round(wall), sec: score(ranked, q.relevant, 10), doc: docScore(ranked, q.relevant) });
+      rows.push({ retried, q: q.q, type: q.type, top3: ranked.slice(0, 3), took: r.body.took, wall: Math.round(wall), sec: score(ranked, q.relevant, 10), doc: docScore(ranked, q.relevant) });
     }
     const agg = (filter) => {
       const xs = rows.filter(filter);
@@ -137,7 +145,7 @@ window.RL = (() => {
     const walls = rows.map((r) => r.wall).sort((a, b) => a - b);
     return {
       label, index, all: agg(() => true), keyword: agg((x) => x.type === 'keyword'), paraphrase: agg((x) => x.type === 'paraphrase'), mixed: agg((x) => x.type === 'mixed'),
-      took_median_ms: tooks[Math.floor(tooks.length / 2)], wall_median_ms: walls[Math.floor(walls.length / 2)], rows,
+      took_median_ms: median(tooks), wall_median_ms: median(walls), rows,
     };
   };
 

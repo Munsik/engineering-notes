@@ -1,0 +1,211 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+change/11-upgrade-95-96.md	2	2	제목: 확인할 변경 5가지	breaking-changes 9.6.0 5항목	ok	-
+change/11-upgrade-95-96.md	3	3	9.5.7 deprecations API 여섯 항목 무경고	957-state-before, rerun/957-state (R6)	ok	-
+change/11-upgrade-95-96.md	13	10	9.5.7 시험 환경 GET _migration/deprecations 여섯 항목 무경고	R6	ok	-
+change/11-upgrade-95-96.md	16	13	2026-12-14 로컬 self-managed 단일 노드, 9.5.7→같은 data path로 9.6.0	results 타임스탬프(R5), GET / 응답, README	ok	날짜 UTC·KST 모두 12-14
+change/11-upgrade-95-96.md	16	13	security와 ML은 껐습니다	labs/change/upgrade-95-96/README.md	확인 필요	README 서술만, 노드 설정·_xpack 응답 원본 없음(C13)
+change/11-upgrade-95-96.md	16	13	합성 데이터, 셸 스크립트가 인덱스 삭제	fixtures.sh, state.sh, ttl-fixtures.sh, README	ok	-
+change/11-upgrade-95-96.md	17	14	rolling upgrade·다중 노드·Kibana/integration 미재현	README	ok	-
+change/11-upgrade-95-96.md	17	14	(개정 전) ECH 9.6.0 확인 내용은 03과 04에	03 §업그레이드…, 04 §pipeline…	revise	03에는 ECH 결과 없음(7d6d78b4에서 제거), 04는 자체 관리형 9.6.0 Basic → metrics-lifecycle-96.console로 교체
+change/11-upgrade-95-96.md	18	15	9.6.0 변경 목록과 두 회차 기록을 2026-12-25 대조	커밋 8643205(2026-12-25T10:37 KST) 도입, batch99-review	ok	-
+change/11-upgrade-95-96.md	18	15	9.6.0은 시험한 버전, 패치 known issues 확인 권고	권고	n/a	-
+change/11-upgrade-95-96.md	19	16	원래 업그레이드 기록에 구독 등급 없음	results/ 전체에 _license 응답 없음	ok	-
+change/11-upgrade-95-96.md	19	16	별도 벡터 시험 Basic	vector-and-exclusions check.py license assert	ok	-
+change/11-upgrade-95-96.md	20	17	Serverless ILM 미지원, Stack에만	ILM 문서	ok	-
+change/11-upgrade-95-96.md	20	17	Serverless에도 ingest 한도, 상향은 지원 요청	ingest settings	ok	-
+change/11-upgrade-95-96.md	21	18	스크립트·점검·결과 위치	6c4a0ae 트리 = HEAD	ok	-
+change/11-upgrade-95-96.md	30	27	표 1행: 최소 수명주기, 업그레이드 직후, 기존 backing index 즉시 DSL, 대응 minimum.enabled false	DSL 문서; 960-state-after-start, rerun/960-state; 960-optout	ok	-
+change/11-upgrade-95-96.md	31	28	표 2행: metrics 정책·prefer_ilm 미지정, 첫 rollover, 새 backing index prefer_ilm false·DSL, 대응 두 가지	DSL 문서; 960-dsl-rollover, rerun	ok	-
+change/11-upgrade-95-96.md	32	29	표 3행: lookup index 건너뜀, ILM 멈춤, retry·move 400	breaking-changes #157195; 960-lookup, rerun	ok	-
+change/11-upgrade-95-96.md	33	30	표 4행: 1mb 넘는 기존 pipeline 시뮬레이션 응답, 재PUT 400	960-pipeline-size, rerun	ok	-
+change/11-upgrade-95-96.md	34	31	표 5행: dense_vector fields 기본 숫자 배열, format: binary	#159603; 960-state-after-start, rerun/960-after	ok	binary는 업그레이드 실험에서 rerun 1회
+change/11-upgrade-95-96.md	36	33	두 회차 모두 전환 전후 여섯 항목 비어 있음	R6	ok	-
+change/11-upgrade-95-96.md	36	33	Kibana Upgrade Assistant 미실행	README(Kibana 없음)	ok	-
+change/11-upgrade-95-96.md	36	33	기본값은 수명주기·수집 설정 문서에	문서	ok	-
+change/11-upgrade-95-96.md	38-46	35-43	기본값 표 7행	defaults.tsv	ok	-
+change/11-upgrade-95-96.md	48	45	9.5.7에서 minimum.enabled 끄기 → 400 not recognized	957-preferfalse(R14)	ok	한 회차 자료
+change/11-upgrade-95-96.md	52	49	precheck-96.py 표준 라이브러리로 설정 조회	precheck-96.py	ok	-
+change/11-upgrade-95-96.md	52	49	수정 안 한 metrics 정책 일부 스트림에 _simulate POST	precheck-96.py 분기	ok	-
+change/11-upgrade-95-96.md	52	49	템플릿 변경 안 함, 보안 시 manage_index_templates	simulate-template API 문서	ok	-
+change/11-upgrade-95-96.md	52	49	요청 거부 시 중단	urllib 예외 미처리(코드)	ok	-
+change/11-upgrade-95-96.md	52	49	다음은 첫 9.5.7 결과의 일부	precheck-957.txt	ok	-
+change/11-upgrade-95-96.md	54-73	51-70	출력 발췌	precheck-957.txt	ok	파이프라인 4줄 생략
+change/11-upgrade-95-96.md	75	72	metrics 정책 스트림에서 no change여도 확인, prefer_ilm 명시 시 true/false 모두 no change 가능	precheck-96.py explicit 분기	ok	-
+change/11-upgrade-95-96.md	79	76	표 TSDS 행	precheck-96.py	ok	-
+change/11-upgrade-95-96.md	80	77	metrics policy 미수정 판정: version 1, hot에 rollover만	precheck-96.py, DSL 문서	ok	-
+change/11-upgrade-95-96.md	81	78	lookup index 조회 API	precheck-96.py(expand_wildcards=all 추가)	ok	-
+change/11-upgrade-95-96.md	82	79	pipeline: 공백 없는 JSON 크기와 개수	precheck-96.py separators	ok	-
+change/11-upgrade-95-96.md	83	80	dense_vector: field_caps, exclude_source_vectors false	precheck-96.py	ok	-
+change/11-upgrade-95-96.md	85	82	(개정 전) 가상 응답으로 두 번 확인, 6개 중 5개, 최소 정의 확대 시 교체	원본 없음	revise	코드 사실([:5])로 축소
+change/11-upgrade-95-96.md	85	82	(개정 후) 크기 큰 순서로 다섯 개만 출력, 6개 이상이면 일부 누락	precheck-96.py sorted(...)[:5]	ok	-
+change/11-upgrade-95-96.md	87	84	추정값은 실제 요청보다 작거나 클 수 있음, 들여쓰기는 증가	코드·논리	ok	-
+change/11-upgrade-95-96.md	87	84	Python 기본 설정은 한글 이스케이프	Python json 문서	ok	-
+change/11-upgrade-95-96.md	89	86	‘가’ 180,000, 1,080,034 / 540,034, 1,048,576 한쪽만 초과	R2, R3	ok	-
+change/11-upgrade-95-96.md	89	86	이 계산으로 저장 크기·PUT 성공 여부 모름	논리	ok	-
+change/11-upgrade-95-96.md	91	88	9.6.0 Trial 두 노드, 한글→이스케이프→한글, 두 번 모두 200→400→200	encoding-and-retries run1/run2	ok	-
+change/11-upgrade-95-96.md	91	88	가운데 요청은 본문 크기 한도 초과	응답 reason 'pipeline request body of size'	ok	-
+change/11-upgrade-95-96.md	91	88	거절 직후 GET에 앞서 저장한 정의	run logs 'saved definition matches'	ok	-
+change/11-upgrade-95-96.md	91	88	프로세서 없어 처리 결과 별도	definition processors=[]	ok	-
+change/11-upgrade-95-96.md	95	92	TSDS 3개+일반 1개 같은 데이터 경로, preferfalse만 두 버전 따로	fixtures.sh, preferfalse.sh	ok	-
+change/11-upgrade-95-96.md	99-103	96-100	TSDS 표 5행	R7, R8, R9	ok	-
+change/11-upgrade-95-96.md	105	102	최소 수명주기 rollover·tail merge, 보관 기간이 있어도 삭제·다운샘플 없음	DSL 문서	ok	-
+change/11-upgrade-95-96.md	105	102	unmanaged _lifecycle minimum_lifecycle_enabled true	R15	ok	-
+change/11-upgrade-95-96.md	105	102	자동 rollover 시점 미확인	기록 없음	ok	-
+change/11-upgrade-95-96.md	107	104	preferfalse 삭제 min_age 3650d	preferfalse.sh	ok	-
+change/11-upgrade-95-96.md	107	104	9.6.0에서 ILM 관리 해제 → 이 정책에 삭제 못 맡김	960-preferfalse managed:false; DSL 문서	ok	-
+change/11-upgrade-95-96.md	107	104	3650일 대기·디스크 측정 안 함	—	ok	-
+change/11-upgrade-95-96.md	109	106	metrics는 03의 조건 그대로	03 조건 목록; fixtures.sh	ok	-
+change/11-upgrade-95-96.md	109	106	"000002에 prefer_ilm ""false"" 명시"	R15b	ok	-
+change/11-upgrade-95-96.md	109	106	000001 _lifecycle/explain이 metrics ILM 관리 설명	960-dsl-rollover unmanaged_reason	ok	-
+change/11-upgrade-95-96.md	113	110	두 클러스터 설정 순서대로, 첫 번째는 새 세대에만	after-96.sh; DSL 문서	ok	-
+change/11-upgrade-95-96.md	117-119	114-116	되돌리기 표 3행	R8, R8b	ok	-
+change/11-upgrade-95-96.md	121	118	preferfalse min false→ILM, null→DSL	R9	ok	-
+change/11-upgrade-95-96.md	121	118	1번만 넣었을 때 000002 미확인	after-96.sh 순서	ok	-
+change/11-upgrade-95-96.md	121	118	metrics_enabled만 바꾸면 기존 인덱스 설정 그대로	DSL 문서 'doesn't affect existing indices'	ok	-
+change/11-upgrade-95-96.md	121	118	(개정 전) ECH 9.6.0 _settings 결과가 03에	03에 없음	revise	metrics-lifecycle-96.console로 교체, 반복 기록 없음 명시
+change/11-upgrade-95-96.md	123	120	템플릿 변경은 새 backing index에	modify-data-stream 문서	ok	-
+change/11-upgrade-95-96.md	123	120	스트림 설정·생성 요청 명시값 우선	DSL 문서	ok	-
+change/11-upgrade-95-96.md	127-129	124-126	원하는 것 표 3행	DSL 문서; R8; 960-preferfalse	ok	-
+change/11-upgrade-95-96.md	133	130	LOOKUP JOIN 오른쪽 index.mode: lookup	검색 03	ok	-
+change/11-upgrade-95-96.md	133	130	9.5.7 삭제 단계 정책·move → acknowledged true	957-state-before	ok	rerun/957-state도 200
+change/11-upgrade-95-96.md	133	130	poll_interval 10s, 07:18:21·07:18:46, 25초, 404, 정확한 삭제 시각 모름	957-lookup-move(R4)	ok	한 회차
+change/11-upgrade-95-96.md	135	132	9.6.0 ILM·DSL 모두 lookup 건너뜀	#157195	ok	-
+change/11-upgrade-95-96.md	135	132	notes-lookup2·notes-plain-ttl에 12m 정책 동일 적용 후 업그레이드	ttl-fixtures.sh	ok	-
+change/11-upgrade-95-96.md	137	134	unmanaged_reason 문구	R13	ok	-
+change/11-upgrade-95-96.md	138	135	retry·move 400 문구	R13	ok	-
+change/11-upgrade-95-96.md	139	136	07:31:31 plain-ttl 사라짐, lookup2 남음	R13b	ok	-
+change/11-upgrade-95-96.md	140	136	재실행 때 둘 다 남음, 삭제 완료 재확인 기록 없음	rerun/960-after	ok	-
+change/11-upgrade-95-96.md	142	138	move 승인만으로 삭제 완료 확인 불가	957-state(200) vs 960 기록	ok	-
+change/11-upgrade-95-96.md	146	142	제한 값·검사 시점은 04에	04 표	ok	-
+change/11-upgrade-95-96.md	148	144	x 1,100,000개, 1,100,097바이트(줄바꿈 포함 재계산)	R1	ok	재계산(새 실행 아님)으로 명시
+change/11-upgrade-95-96.md	148	144	9.6.0 _simulate 두 회차 msg ok, 필터로 tagged 미확인	R11	ok	-
+change/11-upgrade-95-96.md	148	144	같은 본문 재PUT 두 번 400	R11	ok	-
+change/11-upgrade-95-96.md	151	147	오류 메시지	960-pipeline-size	ok	-
+change/11-upgrade-95-96.md	154	150	오류에서 두 값 모두 1mb	같음	ok	-
+change/11-upgrade-95-96.md	154	150	파싱 전 원문 검사 후 직렬화 크기 검사	ingest 문서	ok	-
+change/11-upgrade-95-96.md	154	150	합계 비증가 교체 허용은 total에만	ingest 문서; IngestService 소스 주석	ok	-
+change/11-upgrade-95-96.md	154	150	작은 정의 PUT 두 회차 acknowledged	R11	ok	-
+change/11-upgrade-95-96.md	156	152	max_pipelines 23, notes-new 거부·notes-small 승인 두 회차	R11	ok	-
+change/11-upgrade-95-96.md	156	152	첫 기록 23, 재실행 18, 재실행 filter_path로 설명 없는 정의 누락	R12; after-96.sh	ok	첫 회차 집계 방법 미기록
+change/11-upgrade-95-96.md	158	154	line-a·line-b 두 노드, 필터 시 line-a만, 다시 둘	pipeline-and-outcomes run1/2	ok	-
+change/11-upgrade-95-96.md	158	154	과거 기록의 차이 원인 모름	—	ok	-
+change/11-upgrade-95-96.md	164	160	read_pipeline만으로 등록 불가, manage_pipeline 또는 manage_ingest_pipelines	API 문서	ok	-
+change/11-upgrade-95-96.md	166	162	본문 정의 시뮬레이션은 후보, ID 시뮬레이션은 저장 정의	simulate API 문서	ok	가정 사례
+change/11-upgrade-95-96.md	168	164	if_version=2 → 400, ID 시뮬레이션 old, if_version=1 후 new, 두 번 같음, 거절 사유 버전 충돌	alias-and-version run1/2	ok	출처 링크 추가
+change/11-upgrade-95-96.md	170	166	권고 절차	—	n/a	-
+change/11-upgrade-95-96.md	174	170	exclude_source_vectors false 인덱스에 두 형식, 문서1 Base64, 문서2 배열	fixtures.sh; R10	ok	-
+change/11-upgrade-95-96.md	178-180	174-176	fields 결과 표	R10	ok	binary 행은 rerun 1회
+change/11-upgrade-95-96.md	182	178	9.6.0 재실행 _source에 두 형식 그대로	rerun/960-after	ok	-
+change/11-upgrade-95-96.md	182	178	새 인덱스 기본 exclude_source_vectors true, 미시험	dense-vector 문서	ok	-
+change/11-upgrade-95-96.md	184	180	새 9.6.0 노드, Basic, 기본 0/2, binary 2/2, 다시 0/2, 두 회차	vector-and-exclusions	ok	-
+change/11-upgrade-95-96.md	188	184	9.5.7·9.6.0 모두 s3 비호환 스토리지 업로드 오류	known issues	ok	-
+change/11-upgrade-95-96.md	188	184	스냅샷 생성·저장소 분석 실패 가능, S3와 완전 호환은 무관	known issues	ok	-
+change/11-upgrade-95-96.md	188	184	이번 실험은 이 경로 미검증, simple_pattern은 08	—; 08	ok	-
+change/11-upgrade-95-96.md	195	191	요점 굵은 문장	위 사실들	ok	key-takeaway 변경 없음
+change/11-upgrade-95-96.md	197	193	별도 시험 Base64 클라이언트 기본 0건, binary (1,2,3)	vector-and-exclusions	ok	-
+change/11-upgrade-95-96.md	199	195	notes-big msg ok는 입력값, 재PUT 두 회차 400	R11	ok	-
+change/11-upgrade-95-96.md	201	197	전환 조건	권고	n/a	-
+change/11-upgrade-95-96.md	205-211	201-207	체크리스트	권고	n/a	-
+ingest/06-flow-dashboard.md	2	2	제목: Agent→ES 수집 지연 dashboard	본문 범위	n/a	제목
+ingest/06-flow-dashboard.md	3	3	description: 단계별 처리량·적체·지연을 같은 시간축	P1·P2·P3 정의(dashboard.json)	ok	-
+ingest/06-flow-dashboard.md	13	10	입력량과 색인 처리량이 함께 줄면 소스 송신 감소도 원인일 수 있음	keys-and-senders run1·2(lower 시나리오)	ok	일반 추론+합성 시험
+ingest/06-flow-dashboard.md	13	10	첫 번째 패널에 소스 송신 건수가 없다	dashboard.json P1 3개 layer(agent_acked, logstash_in, stored)	ok	-
+ingest/06-flow-dashboard.md	16	13	이전 UDP 손실률·손실 구간 판단 철회, 송수신 원본 확인 불가	fe714baa 커밋(2026-12-21); batch-flow-review V06	ok	-
+ingest/06-flow-dashboard.md	16	13	아래 시험은 별도 기록 사용	replay/results, editorial-103 각 폴더	ok	-
+ingest/06-flow-dashboard.md	20	17	2026-12-21 무수신 조건·내장 알림·Dashboards API 재확인	fe714baa 2026-12-21; visibility README 2026-12-21	ok	-
+ingest/06-flow-dashboard.md	21	18	Dashboards API 9.5 GA	L29	ok	-
+ingest/06-flow-dashboard.md	22	19	화면·패널 정의 Stack 9.5.5 기준	"0bca17c captures 진행 상황 ""lab ECH 9.5.5"""	ok	그림1 데이터는 Agent 9.5.3(같은 스택)
+ingest/06-flow-dashboard.md	23	20	ES 9.6.0 + Filebeat/Logstash 9.5.5에서 도착률·ACK 비율 두 차례	replay/environment.json, udp-1/2-*	ok	-
+ingest/06-flow-dashboard.md	34	31	소스 행: 소스가 보낸 건수	설계 서술	n/a	-
+ingest/06-flow-dashboard.md	35	32	Agent 입력 행 필드·data stream	defaults.tsv 35행	ok	-
+ingest/06-flow-dashboard.md	36	33	Agent 출력 행 필드, filled.pct 0~1, 9.5.3은 elastic_agent-*	패키지 2.9.6 필드; README P3; 9.5.3 색인 위치는 작성자 메모	확인 필요	9.5.3 관찰 원본 없음(V07)
+ingest/06-flow-dashboard.md	37	34	Logstash 행 필드·DLQ·data stream	logstash 2.11.3 필드	ok	DLQ 필드명은 미지정
+ingest/06-flow-dashboard.md	38	35	Elasticsearch 행: 문서 증가·indexing rate·failure store·_ignored·Stack Monitoring	data set quality(_ignored), failure store 문서	ok	-
+ingest/06-flow-dashboard.md	39	36	지연 = event.ingested - @timestamp	P2 쿼리	ok	-
+ingest/06-flow-dashboard.md	41	38	flow 4개 필드, current·last_1_minute	L02	ok	-
+ingest/06-flow-dashboard.md	47	44	Fleet Agent 상세·[Elastic Agent] dashboard: 상태·CPU·메모리·입출력 이벤트, Agent 단위	monitor-elastic-agent 71·127행	ok	-
+ingest/06-flow-dashboard.md	48	45	Logstash integration dashboard: 노드·pipeline 처리량·plugin별 시간·flow; Stack Monitoring UI 비표시	L02; 패키지 dashboard 목록(Nodes/Pipelines/Single Pipeline View), plugins data stream	ok	plugin별 시간 패널 단위는 미확인
+ingest/06-flow-dashboard.md	49	46	Stack Monitoring pipeline viewer: 구조·plugin별 시간, Stack Monitoring 수집 시만	Pipeline Viewer UI 문서(검색); L02 비호환 문구	ok	미링크
+ingest/06-flow-dashboard.md	50	47	Streams 9.2 GA, data quality 탭 실패 문서·오류 종류, 수집기 단계 안 보임	"L03, Streams 72행 ""Data quality: Get information about failed and degraded documents"""	ok	-
+ingest/06-flow-dashboard.md	51	48	Data Set Quality beta, degraded 비율, 실패 문서는 failure store	L06	ok	-
+ingest/06-flow-dashboard.md	55	52	Logstash integration 2.11.3 Basic, Metrics (Elastic Agent)/Stack Monitoring 선택	L02	ok	-
+ingest/06-flow-dashboard.md	56	53	Streams 실패 문서 안 보이면 failure store 설정·권한	L03,L04	ok	-
+ingest/06-flow-dashboard.md	56	53	failure store 9.1 GA; 과부하 거절·버전 충돌 제외; 쓰기 응답 확인	"L05 ""always returned as-is"""	ok	-
+ingest/06-flow-dashboard.md	57	54	Data Set Quality Stack·Serverless 베타; Discover 바로 열기 Serverless 전용; Streams Map Serverless preview	L06,L07	ok	-
+ingest/06-flow-dashboard.md	59	56	그림1 캡션: 메모리·최대 queue·초당 ack(성공·실패)·문제 이벤트	그림 판독(Memory Usage, Max Queue Usage, Acknowledged Events /s Success/Failed, Events with issues /s)	ok	-
+ingest/06-flow-dashboard.md	61	58	9.5.3 Agent 한 대로 본 Agent metrics	0bca17c captures C-04	확인 필요	작성자 기록만, 원 지표 없음
+ingest/06-flow-dashboard.md	61	58	View more agent metrics로 열림	L39	ok	-
+ingest/06-flow-dashboard.md	61	58	안내 문구: Agent 한 대 선택해야 의미	"패키지 마크다운 ""designed to be viewed only after filtering to a specific Agent"""	ok	-
+ingest/06-flow-dashboard.md	61	58	UDP/TCP Input Metrics 포함(lab 목록)	2.9.6 zip dashboard 목록	ok	-
+ingest/06-flow-dashboard.md	62	59	그림2 캡션: Pipelines Overview, worker 사용률·초당 수신	그림 판독; captures C-05	ok	-
+ingest/06-flow-dashboard.md	64	61	23:16 무렵 상승, 23:25 무렵 봉우리	그림 판독	ok	원 시계열 없음, 그림 판독값
+ingest/06-flow-dashboard.md	64	61	노드별 입력 비교 권고	권고	n/a	-
+ingest/06-flow-dashboard.md	68	65	예제 쿼리는 여러 소스 합산; 공유 카운터로 개별 소스 누락 계산 불가	P1 쿼리(BY 소스 없음)	ok	-
+ingest/06-flow-dashboard.md	70	67	ES|QL 패널은 data view ID 비의존	L08	ok	-
+ingest/06-flow-dashboard.md	74	71	배포 JSON P1 2분, 예시 5분, 출력 이상 표는 추가 예시	dashboard.json(P1 2분, 출력 이상 패널 없음)	ok	-
+ingest/06-flow-dashboard.md	78-84	75-81	패널 표 7행	records.tsv 78-84; dashboard.json	ok	-
+ingest/06-flow-dashboard.md	86	83	input_throughput에 큐 대기 포함; P1 저장 완료로 읽지 말 것	L10	ok	-
+ingest/06-flow-dashboard.md	86	83	system_packet_drops Linux 전용 gauge; counter 매핑 확인	L11; 패키지는 counter로 정의	ok	-
+ingest/06-flow-dashboard.md	90	87	Stack 9.5.5, Agent 9.5.3·9.5.4, Logstash 2대	compose README, .env.example 9.5.4, captures 9.5.3	확인 필요	9.5.3 원본 없음
+ingest/06-flow-dashboard.md	94	91	Agent 9.2부터 자체 모니터링 OTel 기본	L14	ok	-
+ingest/06-flow-dashboard.md	94	91	9.5.3에서 beat.stats.*가 elastic_agent-*에 component.id별, filebeat-* 없음	panels.esql 주석(작성자 lab)	확인 필요	원 응답 없음
+ingest/06-flow-dashboard.md	95	92	TS·INCREASE 9.4 GA; 와일드카드 time_series 아닌 인덱스 제외	L12,L15	ok	-
+ingest/06-flow-dashboard.md	95	92	재시작 전후 표본 누락 시 원장 대조	권고	n/a	-
+ingest/06-flow-dashboard.md	97	94	P2는 @timestamp로 묶음; 늦은 문서 P1엔 event.ingested, P2엔 발생 시각	P1-c BUCKET(event.ingested), P2 BUCKET(@timestamp)	ok	-
+ingest/06-flow-dashboard.md	97	94	미도착 이벤트는 지연 계산에서 빠짐	P2 WHERE event.ingested IS NOT NULL	ok	-
+ingest/06-flow-dashboard.md	107	104	최근 하루·15분 이상만 표시; WHERE→STATS; 하루 넘은 소스·event.ingested 전부 없는 소스 빠짐	L16,L17; visibility run	ok	-
+ingest/06-flow-dashboard.md	109	106	배포 JSON·panels.esql P7은 하한만	dashboard.json·panels.esql P7	ok	-
+ingest/06-flow-dashboard.md	109	106	9.6.0 Trial 2회: 15분 전·1초 후, MAX 미래값→빠짐, 상한 추가 시 복귀	L18; check.py x2	ok	-
+ingest/06-flow-dashboard.md	120	117	P1 Agent 선 = 출력 대상 ACK 수 5분 추정; Logstash ACK면 ES 저장 별도 확인	L19	ok	-
+ingest/06-flow-dashboard.md	120	117	UDP 수신량은 received_events_total	L11	ok	-
+ingest/06-flow-dashboard.md	130	127	두 조건은 lab에서 숫자를 맞춰 넣음	README P1 행	확인 필요	대조 원본 없음
+ingest/06-flow-dashboard.md	132	129	*monitoring* component는 자체 지표·로그 몫	monitor-elastic-agent(자체 모니터링); 작성자 메모	ok	-
+ingest/06-flow-dashboard.md	133	130	9.5.4 ES 출력 시 udp-default·elasticsearch-default 양쪽 같은 acked; Logstash 출력 시 elasticsearch-* 없음	panels.esql 주석, README	확인 필요	원 응답 없음(V07·C45)
+ingest/06-flow-dashboard.md	135	132	INCREASE 결과 소수(수정: 타입 double)	increase 문서 Supported types	revise	수정함
+ingest/06-flow-dashboard.md	135	132	RATE는 초당 값	RATE 문서(검색)	ok	-
+ingest/06-flow-dashboard.md	135	132	lab TO_LONG max-min이 INCREASE보다 작음	원본 없음	확인 필요	작성자 lab 메모
+ingest/06-flow-dashboard.md	137	134	events.in counter, in 예약어라 backtick, flow는 total.flow 아래(lab 9.5.5, 2.11.3)	L02; 2.11.3 zip	ok	in 예약어는 ES|QL IN 연산자 근거(문서 미인용)
+ingest/06-flow-dashboard.md	146	143	P4 호스트별 5분 평균 worker_util·queue_backpressure; 차트엔 사용률만	dashboard.json P4(y=worker_util만)	ok	-
+ingest/06-flow-dashboard.md	146	143	queue_backpressure = 입력이 큐에 넣으려 시도한 시간	"L20; nodestats ""cumulative time spent by all inputs blocked pushing events"""	ok	-
+ingest/06-flow-dashboard.md	148	145	여러 파이프라인 섞임; BY에 pipeline.name 추가; 평소보다 계속 오르면 필터·출력 점검	L20; logstash.pipeline.name 필드	ok	-
+ingest/06-flow-dashboard.md	159	156	그림3 캡션: 세 선 거의 겹침, 아래 지연·큐	그림 판독: P2는 선 차트, P3는 표	revise	수집 지연 선 차트와 Agent queue 사용률 표로 수정
+ingest/06-flow-dashboard.md	161	158	세 선 거의 겹침; Agent 이전 누락은 확인 불가	"그림 판독; captures C-06 ""Logstash 한 대 정지에도 선이 벌어지지 않음"""	ok	-
+ingest/06-flow-dashboard.md	163	160	쿼리는 중복·과다·폐기 증가 표시; 직접 ES 출력에 해석 적용	쿼리 WHERE	ok	-
+ingest/06-flow-dashboard.md	179	176	9.6.0 합성 데이터로 검증; 필드는 2.9.6 정의 확인	counter1·2; 2.9.6 zip	ok	-
+ingest/06-flow-dashboard.md	181	178	duplicates: 재시도·재생이 같은 ID 생성 가능	추론(문서 미인용)	n/a	권고
+ingest/06-flow-dashboard.md	182	179	toomany↔HTTP 429	"APM 진단 문서(미링크) ""toomany ... 429 Too many Requests""; L21"	ok	링크 추가 후보
+ingest/06-flow-dashboard.md	183	180	dropped=재시도 불가 오류로 포기	"L19 ""gave up sending ... permanent (non-retryable) error"""	ok	-
+ingest/06-flow-dashboard.md	183	180	failure store 없는 data stream 직접 쓰기 mapping 충돌 예	02 글 링크; 일반 동작	ok	02 절 범위는 이번 검토 밖
+ingest/06-flow-dashboard.md	183	180	beats는 output.events.failure_store로 셈, 2.9.6엔 정의 없음	L19 해당 필드 설명; 2.9.6 zip	ok	-
+ingest/06-flow-dashboard.md	185	182	9.6.0 Trial 2회, A·B 각 2건(08:44·08:59), 09:00 판단, B 08:59 비우면 16분, 둘 다 비우면 사라짐, 복구 후 빔	objects run1·2.log	revise	"KO ""각각 … 두 건"" 중의성 → ""두 건씩""으로 수정(EN은 원래 명확)"
+ingest/06-flow-dashboard.md	187	184	B 전체 2, 시각 있는 건수 2→1→0→2	objects log	ok	-
+ingest/06-flow-dashboard.md	191	188	P7 2회, 관측 시각 고정·시험 인덱스; 15분·정확히 하루 표시; 1초 더 오래된 대상은 이틀; 무수신 대상 빠짐	L23	ok	-
+ingest/06-flow-dashboard.md	193	190	h의 a 15분 전, b 1분 전; host만 빔, dataset까지 a; a 추가 후 빔; 두 번 같음	L24	ok	-
+ingest/06-flow-dashboard.md	195	192	배포 JSON 기본 6시간; 전체·패널 시간 범위	dashboard.json; L25	ok	-
+ingest/06-flow-dashboard.md	197	194	9.6.0 Basic, A 15분·B 14분59초, 묶으면 빔, site 추가 시 A만, 두 번	L26; responses	ok	-
+ingest/06-flow-dashboard.md	199	196	A 1초 전 추가 후 빔; C 안 보임; 1,000행 경고	responses; README	ok	-
+ingest/06-flow-dashboard.md	203-209	200-206	알림 표 7행	L28; 쿼리 정의	ok	소스 무수신·UDP drop 행은 권고
+ingest/06-flow-dashboard.md	211	208	2.9.8 Basic은 지표 패키지; 내장 알림 9.2 GA·구독 선행·자동 생성·기본 꺼짐	L27,L28	ok	-
+ingest/06-flow-dashboard.md	213	210	소스별 정상 간격 상이, dataset별 기준	권고	n/a	-
+ingest/06-flow-dashboard.md	215	212	10시·10시 15분 인계 예시	예시	n/a	-
+ingest/06-flow-dashboard.md	219	216	Dashboards API 9.4 실험, 9.5 GA breaking, Serverless 2026-07-13	L29	ok	-
+ingest/06-flow-dashboard.md	221	218	dashboard는 labs 폴더에, lab 9.5.5에서 PUT으로 생성; 같은 ID PUT은 빠진 패널 삭제; GET 후 전체 전송	L30,L31; 커밋 4fcd6206	ok	-
+ingest/06-flow-dashboard.md	230	227	type data_table·xy; P1-b·P4가 Logstash 필드 참조	dashboard.json	ok	-
+ingest/06-flow-dashboard.md	236	233	2026-12-18 9.6.0에서 TS 실행; 2 data stream, 5 시계열, 1분 간격 3점, 시작값 10	counter1·2 start, counters.py	ok	-
+ingest/06-flow-dashboard.md	240-241	237-238	mixed 3/2/1/100 3.0%·3.0%; retry 0/4/0/0 null	counter1·2	ok	-
+ingest/06-flow-dashboard.md	243	240	정상 계열과 제외 두 계열 안 나옴; dup 비율 식	counter1·2(행 2개)	ok	-
+ingest/06-flow-dashboard.md	245	242	CASE 결과 동일; took 715/96, 48/49; 순서 고정; 합성 카운터, 실제 유실 없음	counter1·2	ok	-
+ingest/06-flow-dashboard.md	251	248	독립형 Filebeat 9.5.5 매회 새로; acked/received; 3 경로×2 부하×2회=12회 100%	udp.py receiver(); udp 12	ok	-
+ingest/06-flow-dashboard.md	253	250	한 대 정지, 초당 8,000건 두 번; 64,000 ID 중 고유 ID 비율	udp stop-8000	ok	-
+ingest/06-flow-dashboard.md	257-258	254-255	표 두 행	recompute	ok	-
+ingest/06-flow-dashboard.md	260	257	duplicates 0; 1,600 ID 두 번씩; 23,880 vs 25,480	recompute	ok	-
+ingest/06-flow-dashboard.md	262	259	18.04%p; 누락 지점 특정 불가	recompute	ok	-
+ingest/06-flow-dashboard.md	264	261	failed 3,200 두 번; 500건 130·260 모든 ID; failed 누락에 더하지 말 것; 수신 0이면 미정	recompute; L19	ok	-
+ingest/06-flow-dashboard.md	266	263	합성 기록 두 상황, 4→2; 송신 2면 모두 저장; 4면 3·4번 다음 확인 때 도착; 9.6.0 Trial ES|QL 두 번 동일; 실제 지연 아님	L37	ok	-
+ingest/06-flow-dashboard.md	277-281	274-278	핵심 판단 블록	C26 조정자 소관; 60.19·78.22 recompute 일치	ok	수정 안 함
+ingest/06-flow-dashboard.md	287-290	284-287	판단 표	앞 절 근거	ok	-
+ingest/06-flow-dashboard.md	294-300	291-297	참고 문서 목록	claims L39·L28·L40·L20·L03·L07·L06·L08	ok	-
+change/11-upgrade-95-96.md	16	13	security·ML 끔	labs/change/upgrade-95-96/README.md 3행뿐	revise	조정자: README 기준으로 한정
+change/11-upgrade-95-96.md	188	184	9.5.7 azure 알려진 문제	known issues 9.5.7 항목	revise	조정자: 9.5.7 스냅샷 선행 권고와 직접 관련되어 추가
+ingest/06-flow-dashboard.md	133	130	9.5.4 ES 출력에서 같은 acked를 두 component가 보고	0bca17c lab 메모뿐	revise	조정자: 확인 필요로 표시
+ingest/06-flow-dashboard.md	135	132	TO_LONG 비교가 INCREASE보다 작음과 원인	lab 메모뿐	revise	조정자: 메모 관찰로 한정하고 크기·원인을 확인 필요로 표시

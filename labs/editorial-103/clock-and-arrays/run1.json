@@ -1,0 +1,666 @@
+{
+  "input": {
+    "clock": [
+      "00:45:00",
+      "01:00:01"
+    ],
+    "codes": {
+      "short": [
+        "abc"
+      ],
+      "long": [
+        "abcd"
+      ],
+      "both": [
+        "abc",
+        "abcd"
+      ],
+      "empty": []
+    }
+  },
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "20b1395dfc8e",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "UMnudi5PTre6SITm9u-msA",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "receipts",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "event.ingested": {
+              "type": "date"
+            },
+            "host.name": {
+              "type": "keyword"
+            },
+            "data_stream.dataset": {
+              "type": "keyword"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "receipts"
+      }
+    ],
+    [
+      "PUT",
+      "receipts/_doc/0?refresh=true",
+      {
+        "host.name": "h",
+        "data_stream.dataset": "d",
+        "event.ingested": "2026-01-01T00:45:00Z"
+      },
+      null,
+      201,
+      {
+        "_index": "receipts",
+        "_id": "0",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM receipts\n| WHERE event.ingested >= TO_DATETIME(\"2026-01-01T01:00:00Z\") - 1 day\n| STATS last_ingested = MAX(event.ingested) BY data_stream.dataset, host.name\n| EVAL silent_min = DATE_DIFF(\"minutes\", last_ingested, TO_DATETIME(\"2026-01-01T01:00:00Z\"))\n| WHERE silent_min >= 15\n| SORT silent_min DESC"
+      },
+      "control",
+      200,
+      {
+        "took": 524,
+        "is_partial": false,
+        "completion_time_in_millis": 1797975238642,
+        "documents_found": 1,
+        "values_loaded": 3,
+        "rows_emitted": 9,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 17332793,
+        "driver_nanos": 65378500,
+        "start_time_in_millis": 1797975238118,
+        "expiration_time_in_millis": 1798407238470,
+        "columns": [
+          {
+            "name": "last_ingested",
+            "type": "date"
+          },
+          {
+            "name": "data_stream.dataset",
+            "type": "keyword"
+          },
+          {
+            "name": "host.name",
+            "type": "keyword"
+          },
+          {
+            "name": "silent_min",
+            "type": "integer"
+          }
+        ],
+        "values": [
+          [
+            "2026-01-01T00:45:00.000Z",
+            "d",
+            "h",
+            15
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "receipts/_doc/1?refresh=true",
+      {
+        "host.name": "h",
+        "data_stream.dataset": "d",
+        "event.ingested": "2026-01-01T01:00:01Z"
+      },
+      null,
+      201,
+      {
+        "_index": "receipts",
+        "_id": "1",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM receipts\n| WHERE event.ingested >= TO_DATETIME(\"2026-01-01T01:00:00Z\") - 1 day\n| STATS last_ingested = MAX(event.ingested) BY data_stream.dataset, host.name\n| EVAL silent_min = DATE_DIFF(\"minutes\", last_ingested, TO_DATETIME(\"2026-01-01T01:00:00Z\"))\n| WHERE silent_min >= 15\n| SORT silent_min DESC"
+      },
+      "open",
+      200,
+      {
+        "took": 18,
+        "is_partial": false,
+        "completion_time_in_millis": 1797975238789,
+        "documents_found": 2,
+        "values_loaded": 6,
+        "rows_emitted": 9,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1526121,
+        "driver_nanos": 1919417,
+        "start_time_in_millis": 1797975238771,
+        "expiration_time_in_millis": 1798407238672,
+        "columns": [
+          {
+            "name": "last_ingested",
+            "type": "date"
+          },
+          {
+            "name": "data_stream.dataset",
+            "type": "keyword"
+          },
+          {
+            "name": "host.name",
+            "type": "keyword"
+          },
+          {
+            "name": "silent_min",
+            "type": "integer"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM receipts\n| WHERE event.ingested >= TO_DATETIME(\"2026-01-01T01:00:00Z\") - 1 day AND event.ingested <= TO_DATETIME(\"2026-01-01T01:00:00Z\")\n| STATS last_ingested = MAX(event.ingested) BY data_stream.dataset, host.name\n| EVAL silent_min = DATE_DIFF(\"minutes\", last_ingested, TO_DATETIME(\"2026-01-01T01:00:00Z\"))\n| WHERE silent_min >= 15\n| SORT silent_min DESC"
+      },
+      "bounded",
+      200,
+      {
+        "took": 21,
+        "is_partial": false,
+        "completion_time_in_millis": 1797975238862,
+        "documents_found": 1,
+        "values_loaded": 3,
+        "rows_emitted": 9,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1932249,
+        "driver_nanos": 2015332,
+        "start_time_in_millis": 1797975238841,
+        "expiration_time_in_millis": 1798407238672,
+        "columns": [
+          {
+            "name": "last_ingested",
+            "type": "date"
+          },
+          {
+            "name": "data_stream.dataset",
+            "type": "keyword"
+          },
+          {
+            "name": "host.name",
+            "type": "keyword"
+          },
+          {
+            "name": "silent_min",
+            "type": "integer"
+          }
+        ],
+        "values": [
+          [
+            "2026-01-01T00:45:00.000Z",
+            "d",
+            "h",
+            15
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM receipts\n| WHERE event.ingested >= NOW() - 1 day AND event.ingested <= NOW()\n| STATS last_ingested = MAX(event.ingested) BY data_stream.dataset, host.name\n| EVAL silent_min = DATE_DIFF(\"minutes\", last_ingested, NOW())\n| WHERE silent_min >= 15\n| SORT silent_min DESC"
+      },
+      "syntax",
+      200,
+      {
+        "took": 11,
+        "is_partial": false,
+        "completion_time_in_millis": 1797975238937,
+        "documents_found": 0,
+        "values_loaded": 0,
+        "rows_emitted": 0,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 223000,
+        "driver_nanos": 169791,
+        "start_time_in_millis": 1797975238926,
+        "expiration_time_in_millis": 1798407238873,
+        "columns": [
+          {
+            "name": "last_ingested",
+            "type": "date"
+          },
+          {
+            "name": "data_stream.dataset",
+            "type": "keyword"
+          },
+          {
+            "name": "host.name",
+            "type": "keyword"
+          },
+          {
+            "name": "silent_min",
+            "type": "integer"
+          }
+        ],
+        "values": []
+      }
+    ],
+    [
+      "PUT",
+      "arrays",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "code": {
+              "type": "keyword",
+              "ignore_above": 3
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "arrays"
+      }
+    ],
+    [
+      "PUT",
+      "arrays/_doc/short",
+      {
+        "code": [
+          "abc"
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "arrays",
+        "_id": "short",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "arrays/_doc/long",
+      {
+        "code": [
+          "abcd"
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "arrays",
+        "_id": "long",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "arrays/_doc/both",
+      {
+        "code": [
+          "abc",
+          "abcd"
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "arrays",
+        "_id": "both",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "arrays/_doc/empty",
+      {
+        "code": []
+      },
+      null,
+      201,
+      {
+        "_index": "arrays",
+        "_id": "empty",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "arrays/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "arrays/_search",
+      {
+        "query": {
+          "exists": {
+            "field": "code"
+          }
+        }
+      },
+      "exists",
+      200,
+      {
+        "took": 20,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "arrays",
+              "_id": "short",
+              "_score": 1.0,
+              "_source": {
+                "code": [
+                  "abc"
+                ]
+              }
+            },
+            {
+              "_index": "arrays",
+              "_id": "both",
+              "_score": 1.0,
+              "_ignored": [
+                "code"
+              ],
+              "_source": {
+                "code": [
+                  "abc",
+                  "abcd"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "arrays/_search",
+      {
+        "query": {
+          "term": {
+            "_ignored": "code"
+          }
+        }
+      },
+      "ignored",
+      200,
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 0.18232156,
+          "hits": [
+            {
+              "_index": "arrays",
+              "_id": "long",
+              "_score": 0.18232156,
+              "_ignored": [
+                "code"
+              ],
+              "_source": {
+                "code": [
+                  "abcd"
+                ]
+              }
+            },
+            {
+              "_index": "arrays",
+              "_id": "both",
+              "_score": 0.18232156,
+              "_ignored": [
+                "code"
+              ],
+              "_source": {
+                "code": [
+                  "abc",
+                  "abcd"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "arrays/_search",
+      {
+        "query": {
+          "term": {
+            "code": "abc"
+          }
+        }
+      },
+      "abc",
+      200,
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 0.18232156,
+          "hits": [
+            {
+              "_index": "arrays",
+              "_id": "short",
+              "_score": 0.18232156,
+              "_source": {
+                "code": [
+                  "abc"
+                ]
+              }
+            },
+            {
+              "_index": "arrays",
+              "_id": "both",
+              "_score": 0.18232156,
+              "_ignored": [
+                "code"
+              ],
+              "_source": {
+                "code": [
+                  "abc",
+                  "abcd"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "arrays/_search",
+      {
+        "query": {
+          "term": {
+            "code": "abcd"
+          }
+        }
+      },
+      "abcd",
+      200,
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 0,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": []
+        }
+      }
+    ]
+  ]
+}

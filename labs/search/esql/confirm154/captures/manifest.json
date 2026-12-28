@@ -1,0 +1,22 @@
+{
+  "utc": "2026-12-27T12:28:32.576319+00:00",
+  "sha256": {
+    "9.5.7-1/http.jsonl.gz": "0aa31b33c6886e610ed245dd6f66160c749fa1bc45a182dd6903586d98b99bc2",
+    "9.5.7-1/node.json": "4b9d66c1f9582f9959eb1032b5504143a88cad35bda328cef1991d13db4ef890",
+    "9.5.7-1/ready.jsonl": "f47c554541bf7addabdd4fdaff1b696aa96036e86659bece505b5e11a2aa62d6",
+    "9.5.7-1/removed.json": "aa740db6bfc9baf0a4c59a7097efe05710ac93f51cad0bb3b77346e786b4a015",
+    "9.5.7-2/http.jsonl.gz": "c9354081ac306b3e8a4ed5d566a44cdce867b44ea8a4763ab82012135b2a208d",
+    "9.5.7-2/node.json": "0ef376082f9fd24868fe269b1c80dad5cd78c45d8158cac401ee30b2f425eac3",
+    "9.5.7-2/ready.jsonl": "5683722046e68b7c0676a66e7a5a58c5ef1f6e03e7916eef585f6d1add89bf65",
+    "9.5.7-2/removed.json": "27f8379231febcaeea5e00f8ad3cf50f488a3fb00bdcbd29172606343ff9236b",
+    "9.6.0-1/http.jsonl.gz": "b4ac3c4212d5775ed6538998c47e0c2edc3f10b09e93bbbb80115e0644dc48ad",
+    "9.6.0-1/node.json": "a0cc5b77be356a1b949fe12cbcbecc6c4bf6cdc68c6e178859f19d8d8d95acc8",
+    "9.6.0-1/ready.jsonl": "4ede268d1e77aea7f593c37cc67aae959a24150154215dcb6d70cc1881959373",
+    "9.6.0-1/removed.json": "1c91de21c7ae7d2c4438984f91855d08dcb84e57c7f671e6a42d7a516737c7c3",
+    "9.6.0-2/http.jsonl.gz": "f28f70e94c7593a370f8a3dcbbe2d0feedfddafec3bc2fbb33733ea779578c49",
+    "9.6.0-2/node.json": "9f350fe175c3e07ba664c9f21b88c811d47311e95d29d48c039bed5784889cac",
+    "9.6.0-2/ready.jsonl": "11cce6cc1c819ac537a9091133b43733b750e230322a46f607ba0fef0158d964",
+    "9.6.0-2/removed.json": "ad4c0df27e76afcf72687113262093c2be9721004b5bc562bb7d445a64512e95",
+    "start.json": "0c4a2350e55ee2051dfc56dec93de8e2c179d5f94f3c2fe313415da58a11ad45"
+  }
+}

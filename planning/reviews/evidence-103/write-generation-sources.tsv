@@ -1,0 +1,44 @@
+source_id	method	digest	detail	url
+1247	github-tree	7038804f91d9499d27a01f60a5728fc0eb8f4f71	0629984fd48e77c9dc16a32a9ef5a4037803969a	https://github.com/Munsik/engineering-notes/tree/0629984fd48e77c9dc16a32a9ef5a4037803969a/labs/change/write-generation
+136	sha256	74d172add2c46377f11cfc97b2d437887c6799f15638f727b5db1cf68e08436a	5688 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ingest-simulate
+156	sha256	0d26bc9c6dabc689a37a6342ac875f8dbbdf26f956d5a3196304250fae21689a	239178 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-simulate-ingest
+325	sha256	07a529dae6b4efff2601cece2319d02462b92e0139d7a578722f446333c4bf71	6244 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams
+1225	sha256	f110475640b9c54755cb5c7917bd4696b2bcc903ee303ddd0b560efafb36fe11	123721 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-rollover
+133	sha256	615c823bc37708937bc275c1a3da87e43e013cc57301047bd5d0d9ef229c0c2e	218935 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-index-template
+124	sha256	c79d05fb2c9dca803eaa2c55b1e5dcb5a99d61ac63ed3fefce14cf64f7170e76	216853 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-component-template
+1220	sha256	95474ea1c7ae9fa3cea2eb52a9574436ab9a4db8e8990c0dadbf098afd7c034f	217345 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-index-template
+1209	sha256	16dfba2e39e54841ab7b57c7b3c442810bd340f52ddae87320666d7099cdc215	119570 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping
+1248	sha256	5c14b65617dc16b7275f441de98d40fda1e236c378162614be417140ecfe9d70	2423 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ingest-put-pipeline
+345	sha256	de7c4203e449c1282441caa1a3c436274bf5fedce2fc5fcc4ac3ee8a58565257	30830 characters	https://www.elastic.co/docs/manage-data/ingest/transform-enrich/ingest-pipelines
+1249	sha256	5063110645a8430bfb523df6300af32c12dbfda2463d589657126c3f1b7434ff	120404 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-mapping
+332	sha256	05ab32fc396eb40c2485d4b525b5d35513f7e632b1797bf8cf0b68bb0a702338	18464 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/modify-data-stream
+131	sha256	7442e53b145c301b769820be99bf117d95a4f90c6adfa44ceb7dce4310daa455	230069 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-data-stream-mappings
+132	sha256	a0ca7882b7e546dce3efa1d9a6ce3af4c40b399bbfa11e8b9008c044d41c8bd9	107775 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-data-stream-settings
+498	sha256	eefc355fe5bd638f393642804a7a126daece604914c554285a56d14a2bb16049	18402 characters	https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes
+1072	sha256	81fd46224106d3245c51726aa3f193212a34b403282f327795bb1bd20adc53c5	1692 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings
+1250	github-blob	26ca06126927ef505f05d124533934f383979264	0629984fd48e77c9dc16a32a9ef5a4037803969a	https://github.com/Munsik/engineering-notes/blob/0629984fd48e77c9dc16a32a9ef5a4037803969a/labs/change/write-generation/raw/run1.jsonl
+1251	github-blob	b7597b3c89ae139e473c3730a633dcf17bed99df	0629984fd48e77c9dc16a32a9ef5a4037803969a	https://github.com/Munsik/engineering-notes/blob/0629984fd48e77c9dc16a32a9ef5a4037803969a/labs/change/write-generation/raw/run2.jsonl
+369	sha256	3323913334bac6ee52850e961b50f702c14d7b6391fbe7b2bab89a523f3350e4	2580 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/ingest-settings
+1252	sha256	bcea1bf3560cd49c2522c19b229f4c81b96fc11af096c27395d95c19f96549e5	218027 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-template
+1253	github-blob	83cd9012e3b879e3774b7f969e1362e7682d8ae9	0629984fd48e77c9dc16a32a9ef5a4037803969a	https://github.com/Munsik/engineering-notes/blob/0629984fd48e77c9dc16a32a9ef5a4037803969a/labs/change/write-generation/run.py
+1234	sha256	bbe641f701bb4a2eac7ed8ca6ee8e7375058180b6e6950d5c4802c8187dd2dc6	4281 characters	https://www.elastic.co/docs/reference/enrich-processor/set-processor
+128	sha256	8fe9d221507627bd04990c4db904a4da7c661e0f9a43b68c8ac77b8afe515e49	15516 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-index
+1254	github-blob	92cd902a257d33fe86e77bad048599a10a4229b4	0629984fd48e77c9dc16a32a9ef5a4037803969a	https://github.com/Munsik/engineering-notes/blob/0629984fd48e77c9dc16a32a9ef5a4037803969a/labs/change/write-generation/check.py
+1255	sha256	d6003582cafe474e4adfd5badacce4338f60a00d1f7a1bed267625743be0ae60	1850 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/coerce
+1256	sha256	758ee76eb7de34cf4d47bdd8db485062ca4e86f1e9385e2d72b2be5228c24655	4203 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-malformed
+1119	sha256	4d0221e42abb9d860c5ba2f13c012b2c4a3a1c219366ab9665bb14ba935a30db	4199 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-field-caps
+153	sha256	7e81b4107a423d7ca313f46be0fbea307c953fbe5b65da0311328100bf1bb227	19713 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex
+967	github-tree	6c6ffda0b3a186fbec000ff24f5cfa7ea0f10283	416d56e5286b02e3967a332feec99033248845e5	https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness
+957	github-tree	1dc7cebcf5be4dbc0467f56b0dae68d3660894c4	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103
+398	sha256	b46245d3419d456cf253d1ba98ee97719fd41551a335b5b9776e4e4c4be7d4e6	3092 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/multi-fields
+1015	github-tree	7b2bc245f1745d5dadaff9d871fdc0db81e59fc9	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96
+1257	github-blob	bd70fffad8bde6a7e5b682f45df9d74c27f41eeb	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/console.py
+881	github-blob	b582b6bef086373bf698e3188c1c9f22e5e40bc5	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-mapping.json
+1258	sha256	07869b40b1fafbfb432398a7736a878935a167dff3d88b300622784fb01148c8	19672 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-update-by-query
+1259	github-blob	43fd038595018ccf80509a6b77f48914e980878c	3fe29c562495ea792b0279f8cc2e7916ede86f0a	https://github.com/Munsik/engineering-notes/blob/3fe29c562495ea792b0279f8cc2e7916ede86f0a/labs/change/README.md
+971	github-tree	9a5c4efe9df814630bb29f1e4b02df7facdf05d6	467ce033e1b897274413319211a114fd6ede762d	https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts
+1260	sha256	576c39b798ceb9bc26855ed091196cb2a721a64ca59e57205426e90e9ec6087d	6253 characters	https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management
+349	sha256	ff1c71cbd6d74f8f977bd5ea0349bd9d75af1425ee681d5bc4c416aa7178ff8c	5794 characters	https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management/policy-updates
+1098	sha256	2641167b1e065ecd5f91de47725de5c25031a6f3b2c9566e5c70495615ebf800	6156 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ilm-explain-lifecycle
+566	sha256	14518387c4f3c187121d0e7320047625e05af79058e2878c65233fcab1c801dc	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	8898c1b1b34a6efab7c25da1f02cf853a9d23f162f2f52ba2a8890a3d45b3688	34237 characters	https://www.elastic.co/subscriptions/cloud

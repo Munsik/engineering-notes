@@ -1,0 +1,9 @@
+sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17
+[(1, 'new'), (2, 'new')]
+[(1, 'new'), (2, 'old')]
+[(1, 'new'), (2, None)]
+[(1, 'new'), (2, 'new')]
+500 {'model_memory_estimate': '26mb'}
+5000 {'model_memory_estimate': '167mb'}
+None {'error': {'root_cause': [{'type': 'illegal_argument_exception', 'reason': '[Overall] cardinality estimate required for [partition_field_name] [host.name] but not supplied'}], 'type': 'illegal_argument_exception', 'reason': '[Overall] cardinality estimate required for [partition_field_name] [host.name] but not supplied'}, 'status': 400}
+500 {'model_memory_estimate': '26mb'}

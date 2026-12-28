@@ -1,0 +1,26 @@
+source_id	method	digest	detail	url
+1217	github-tree	9cf54140a38f465f62289fb23c734dd6879dc875	078bb55e71a75a417b28eb4641aa7a134bdb3b22	https://github.com/Munsik/engineering-notes/tree/078bb55e71a75a417b28eb4641aa7a134bdb3b22/labs/change/restore-gate
+1218	github-blob	3e23bd7fd18eec25c034f9bb41320fd6b720e9ea	384c9adde09f1915e6b228dba9b16e8fcd607f91	https://github.com/Munsik/engineering-notes/blob/384c9adde09f1915e6b228dba9b16e8fcd607f91/labs/change/change-process.console
+1219	github-blob	43fd038595018ccf80509a6b77f48914e980878c	384c9adde09f1915e6b228dba9b16e8fcd607f91	https://github.com/Munsik/engineering-notes/blob/384c9adde09f1915e6b228dba9b16e8fcd607f91/labs/change/README.md
+219	sha256	7cf8ac91b5bc71c09b41465b3747313dd6be3e8959110ec342539160ac23f2ee	16868 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore
+222	sha256	68b9513005b322bf527e190ad1afa7e78dd8be9d5f5e557940d1224bfc106e9e	20369 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot
+337	sha256	9932c15ef812a15c9cacc654ef6788df58ba78f4e131df5bfa0475507d36baae	12281 characters	https://www.elastic.co/docs/manage-data/data-store/templates
+1220	sha256	95474ea1c7ae9fa3cea2eb52a9574436ab9a4db8e8990c0dadbf098afd7c034f	217345 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-index-template
+1125	sha256	28291f55c7969536b22ecaf8c7d696e13d693934e9b588173e0317ec77aff1ec	7429 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/shared-file-system-repository
+1221	sha256	4e05ffeeefc00cfe0592cba23c3264777bd2aaa802427e227b242da496c8d8cb	99130 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-restore
+1222	github-blob	e2591f7a95784f732807121e94649847f43eaae4	078bb55e71a75a417b28eb4641aa7a134bdb3b22	https://github.com/Munsik/engineering-notes/blob/078bb55e71a75a417b28eb4641aa7a134bdb3b22/labs/change/restore-gate/raw/run1.jsonl
+1223	github-blob	2a26a2e4289e69aac9af8398ebbc9d778a553128	078bb55e71a75a417b28eb4641aa7a134bdb3b22	https://github.com/Munsik/engineering-notes/blob/078bb55e71a75a417b28eb4641aa7a134bdb3b22/labs/change/restore-gate/raw/run2.jsonl
+1066	sha256	8ef3eae59b8ccc8580e3332b4475d35c4ddd028d8517fab42a914bac693aac91	12120 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health
+127	sha256	22e79a1c04531ba79b2295a9cba2356e3ea98feec9342767bd70762bc2dde503	11607 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report
+1224	sha256	92fc160028b6658fa7c4606c84f8afe847917604378f91e21990fd84a0e9906e	7835 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-get
+250	sha256	0c829196089493c66d5a0367ceeb062f17b2415a32f19b17db5f78ae5c623876	3483 characters	https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	7e06628c1d8b5cc2b875a9c3228fbf6be734f23a13d6b783f82ce748d5ca2409	34237 characters	https://www.elastic.co/subscriptions/cloud
+133	sha256	615c823bc37708937bc275c1a3da87e43e013cc57301047bd5d0d9ef229c0c2e	218935 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-index-template
+1225	sha256	f110475640b9c54755cb5c7917bd4696b2bcc903ee303ddd0b560efafb36fe11	123721 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-rollover
+1226	sha256	e908cb8235893bdde88ebc450410f08c200f328f0c419ee862d45f10d4918167	218559 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-data-stream
+1209	sha256	16dfba2e39e54841ab7b57c7b3c442810bd340f52ddae87320666d7099cdc215	119570 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping
+1227	sha256	8b642295f5b647612b1c870550b3e8ec4c42b57daeb432aa49977e4b98173a1c	9153 characters	https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management/index-lifecycle
+967	github-tree	6c6ffda0b3a186fbec000ff24f5cfa7ea0f10283	416d56e5286b02e3967a332feec99033248845e5	https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness
+957	github-tree	1dc7cebcf5be4dbc0467f56b0dae68d3660894c4	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103
+327	sha256	00bf3c813ded26b844a3f7f57340fa7fba1b4e58bbb9537190888f2f41a519d4	36319 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store

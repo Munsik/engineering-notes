@@ -1,0 +1,819 @@
+{
+  "input": {
+    "stored": [
+      1,
+      2,
+      2,
+      3
+    ],
+    "ledgers": {
+      "short": [
+        1,
+        2,
+        3
+      ],
+      "long": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "latest": {
+      "early": "12:00",
+      "boundary": "12:30",
+      "active": "13:00"
+    }
+  },
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "f01226d3daee",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "pmAEQfHEQXuCGVnIQE6fKg",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "PUT",
+      "receipts",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "seq": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "receipts"
+      }
+    ],
+    [
+      "PUT",
+      "receipts/_doc/0",
+      {
+        "seq": 1
+      },
+      null,
+      201,
+      {
+        "_index": "receipts",
+        "_id": "0",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "receipts/_doc/1",
+      {
+        "seq": 2
+      },
+      null,
+      201,
+      {
+        "_index": "receipts",
+        "_id": "1",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "receipts/_doc/2",
+      {
+        "seq": 2
+      },
+      null,
+      201,
+      {
+        "_index": "receipts",
+        "_id": "2",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "receipts/_doc/3",
+      {
+        "seq": 3
+      },
+      null,
+      201,
+      {
+        "_index": "receipts",
+        "_id": "3",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "receipts/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM receipts | STATS copies = COUNT(*) BY seq | SORT seq"
+      },
+      "initial",
+      200,
+      {
+        "took": 417,
+        "is_partial": false,
+        "completion_time_in_millis": 1797946618551,
+        "documents_found": 4,
+        "values_loaded": 4,
+        "rows_emitted": 23,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 13998873,
+        "driver_nanos": 15144375,
+        "start_time_in_millis": 1797946618134,
+        "expiration_time_in_millis": 1798378618384,
+        "columns": [
+          {
+            "name": "copies",
+            "type": "long"
+          },
+          {
+            "name": "seq",
+            "type": "integer"
+          }
+        ],
+        "values": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "receipts/_doc/4",
+      {
+        "seq": 4
+      },
+      null,
+      201,
+      {
+        "_index": "receipts",
+        "_id": "4",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 4,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "receipts/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM receipts | STATS copies = COUNT(*) BY seq | SORT seq"
+      },
+      "late",
+      200,
+      {
+        "took": 9,
+        "is_partial": false,
+        "completion_time_in_millis": 1797946618746,
+        "documents_found": 5,
+        "values_loaded": 5,
+        "rows_emitted": 30,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 876917,
+        "driver_nanos": 906124,
+        "start_time_in_millis": 1797946618737,
+        "expiration_time_in_millis": 1798378618584,
+        "columns": [
+          {
+            "name": "copies",
+            "type": "long"
+          },
+          {
+            "name": "seq",
+            "type": "integer"
+          }
+        ],
+        "values": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "pauses",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "rule_id": {
+              "type": "keyword"
+            },
+            "group_hash": {
+              "type": "keyword"
+            },
+            "action_type": {
+              "type": "keyword"
+            },
+            "@timestamp": {
+              "type": "date"
+            },
+            "expiry": {
+              "type": "date"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "pauses"
+      }
+    ],
+    [
+      "PUT",
+      "pauses/_doc/early00",
+      {
+        "rule_id": "r",
+        "group_hash": "early",
+        "@timestamp": "2026-12-01T11:00:00Z",
+        "action_type": "snooze",
+        "expiry": "2026-12-01T13:00:00Z"
+      },
+      null,
+      201,
+      {
+        "_index": "pauses",
+        "_id": "early00",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "pauses/_doc/early10",
+      {
+        "rule_id": "r",
+        "group_hash": "early",
+        "@timestamp": "2026-12-01T11:10:00Z",
+        "action_type": "unsnooze",
+        "expiry": null
+      },
+      null,
+      201,
+      {
+        "_index": "pauses",
+        "_id": "early10",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "pauses/_doc/early20",
+      {
+        "rule_id": "r",
+        "group_hash": "early",
+        "@timestamp": "2026-12-01T11:20:00Z",
+        "action_type": "snooze",
+        "expiry": "2026-12-01T12:00:00Z"
+      },
+      null,
+      201,
+      {
+        "_index": "pauses",
+        "_id": "early20",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "pauses/_doc/boundary00",
+      {
+        "rule_id": "r",
+        "group_hash": "boundary",
+        "@timestamp": "2026-12-01T11:00:00Z",
+        "action_type": "snooze",
+        "expiry": "2026-12-01T13:00:00Z"
+      },
+      null,
+      201,
+      {
+        "_index": "pauses",
+        "_id": "boundary00",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "pauses/_doc/boundary10",
+      {
+        "rule_id": "r",
+        "group_hash": "boundary",
+        "@timestamp": "2026-12-01T11:10:00Z",
+        "action_type": "unsnooze",
+        "expiry": null
+      },
+      null,
+      201,
+      {
+        "_index": "pauses",
+        "_id": "boundary10",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 4,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "pauses/_doc/boundary20",
+      {
+        "rule_id": "r",
+        "group_hash": "boundary",
+        "@timestamp": "2026-12-01T11:20:00Z",
+        "action_type": "snooze",
+        "expiry": "2026-12-01T12:30:00Z"
+      },
+      null,
+      201,
+      {
+        "_index": "pauses",
+        "_id": "boundary20",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 5,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "pauses/_doc/active00",
+      {
+        "rule_id": "r",
+        "group_hash": "active",
+        "@timestamp": "2026-12-01T11:00:00Z",
+        "action_type": "snooze",
+        "expiry": "2026-12-01T13:00:00Z"
+      },
+      null,
+      201,
+      {
+        "_index": "pauses",
+        "_id": "active00",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 6,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "pauses/_doc/active10",
+      {
+        "rule_id": "r",
+        "group_hash": "active",
+        "@timestamp": "2026-12-01T11:10:00Z",
+        "action_type": "unsnooze",
+        "expiry": null
+      },
+      null,
+      201,
+      {
+        "_index": "pauses",
+        "_id": "active10",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 7,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "pauses/_doc/active20",
+      {
+        "rule_id": "r",
+        "group_hash": "active",
+        "@timestamp": "2026-12-01T11:20:00Z",
+        "action_type": "snooze",
+        "expiry": "2026-12-01T13:00:00Z"
+      },
+      null,
+      201,
+      {
+        "_index": "pauses",
+        "_id": "active20",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 8,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "pauses/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM pauses\n| WHERE action_type IN (\"ack\", \"unack\", \"snooze\", \"unsnooze\")\n| EVAL indef_at = CASE(action_type == \"snooze\" AND expiry IS NULL, @timestamp, NULL)\n| STATS acks = COUNT(*) WHERE action_type == \"ack\",\n        unacks = COUNT(*) WHERE action_type == \"unack\",\n        snooze_until = MAX(expiry) WHERE action_type == \"snooze\",\n        last_snooze = MAX(@timestamp) WHERE action_type == \"snooze\",\n        last_unsnooze = MAX(@timestamp) WHERE action_type == \"unsnooze\",\n        last_indef = MAX(indef_at)\n  BY group_hash, rule_id\n| EVAL snoozed = last_snooze > COALESCE(last_unsnooze, TO_DATETIME(\"1970-01-01T00:00:00Z\"))\n    AND (last_indef == last_snooze OR snooze_until > TO_DATETIME(\"2026-12-01T12:30:00Z\"))\n| WHERE acks > unacks OR snoozed\n| LIMIT 50"
+      },
+      "candidates",
+      200,
+      {
+        "took": 227,
+        "is_partial": false,
+        "completion_time_in_millis": 1797946619685,
+        "documents_found": 9,
+        "values_loaded": 42,
+        "rows_emitted": 57,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 17953916,
+        "driver_nanos": 20909791,
+        "start_time_in_millis": 1797946619458,
+        "expiration_time_in_millis": 1798378619585,
+        "columns": [
+          {
+            "name": "acks",
+            "type": "long"
+          },
+          {
+            "name": "unacks",
+            "type": "long"
+          },
+          {
+            "name": "snooze_until",
+            "type": "date"
+          },
+          {
+            "name": "last_snooze",
+            "type": "date"
+          },
+          {
+            "name": "last_unsnooze",
+            "type": "date"
+          },
+          {
+            "name": "last_indef",
+            "type": "date"
+          },
+          {
+            "name": "group_hash",
+            "type": "keyword"
+          },
+          {
+            "name": "rule_id",
+            "type": "keyword"
+          },
+          {
+            "name": "snoozed",
+            "type": "boolean"
+          }
+        ],
+        "values": [
+          [
+            0,
+            0,
+            "2026-12-01T13:00:00.000Z",
+            "2026-12-01T11:20:00.000Z",
+            "2026-12-01T11:10:00.000Z",
+            null,
+            "early",
+            "r",
+            true
+          ],
+          [
+            0,
+            0,
+            "2026-12-01T13:00:00.000Z",
+            "2026-12-01T11:20:00.000Z",
+            "2026-12-01T11:10:00.000Z",
+            null,
+            "boundary",
+            "r",
+            true
+          ],
+          [
+            0,
+            0,
+            "2026-12-01T13:00:00.000Z",
+            "2026-12-01T11:20:00.000Z",
+            "2026-12-01T11:10:00.000Z",
+            null,
+            "active",
+            "r",
+            true
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM pauses | WHERE rule_id == \"r\" AND group_hash == \"early\" | SORT @timestamp DESC | KEEP action_type, expiry | LIMIT 1"
+      },
+      "early",
+      200,
+      {
+        "took": 32,
+        "is_partial": false,
+        "completion_time_in_millis": 1797946619775,
+        "documents_found": 1,
+        "values_loaded": 3,
+        "rows_emitted": 10,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 6771001,
+        "driver_nanos": 9417666,
+        "start_time_in_millis": 1797946619743,
+        "expiration_time_in_millis": 1798378619585,
+        "columns": [
+          {
+            "name": "action_type",
+            "type": "keyword"
+          },
+          {
+            "name": "expiry",
+            "type": "date"
+          }
+        ],
+        "values": [
+          [
+            "snooze",
+            "2026-12-01T12:00:00.000Z"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM pauses | WHERE rule_id == \"r\" AND group_hash == \"boundary\" | SORT @timestamp DESC | KEEP action_type, expiry | LIMIT 1"
+      },
+      "boundary",
+      200,
+      {
+        "took": 10,
+        "is_partial": false,
+        "completion_time_in_millis": 1797946619851,
+        "documents_found": 1,
+        "values_loaded": 3,
+        "rows_emitted": 10,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1250291,
+        "driver_nanos": 1330959,
+        "start_time_in_millis": 1797946619841,
+        "expiration_time_in_millis": 1798378619786,
+        "columns": [
+          {
+            "name": "action_type",
+            "type": "keyword"
+          },
+          {
+            "name": "expiry",
+            "type": "date"
+          }
+        ],
+        "values": [
+          [
+            "snooze",
+            "2026-12-01T12:30:00.000Z"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM pauses | WHERE rule_id == \"r\" AND group_hash == \"active\" | SORT @timestamp DESC | KEEP action_type, expiry | LIMIT 1"
+      },
+      "active",
+      200,
+      {
+        "took": 9,
+        "is_partial": false,
+        "completion_time_in_millis": 1797946619914,
+        "documents_found": 1,
+        "values_loaded": 3,
+        "rows_emitted": 10,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 925166,
+        "driver_nanos": 941126,
+        "start_time_in_millis": 1797946619905,
+        "expiration_time_in_millis": 1798378619786,
+        "columns": [
+          {
+            "name": "action_type",
+            "type": "keyword"
+          },
+          {
+            "name": "expiry",
+            "type": "date"
+          }
+        ],
+        "values": [
+          [
+            "snooze",
+            "2026-12-01T13:00:00.000Z"
+          ]
+        ]
+      }
+    ]
+  ]
+}

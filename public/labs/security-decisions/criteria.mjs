@@ -47,8 +47,8 @@ export const criteria = {
   ],
   '12': [
     ["수집기가 받았다는 기록만 봅니다.", "Check only the collector receipt."],
-    ["검색되는 사본이 하나라도 있으면 통과합니다.", "Pass if at least one copy is searchable."],
-    ["수집을 확인하고 발생 후 5분 안에 검색되며 사본이 하나여야 합니다.", "Require a receipt, one copy and search visibility within five minutes of emission."],
+    ["검색되는 복사본이 하나라도 있으면 통과합니다.", "Pass if at least one copy is searchable."],
+    ["수집을 확인하고 발생 후 5분 안에 검색되며 복사본이 하나여야 합니다.", "Require a receipt, one copy and search visibility within five minutes of emission."],
   ],
   '13': [
     ["장애 중에는 모두 허용하고 평소에는 승인에 따릅니다.", "Allow all during outages. Otherwise use the online decision."],
@@ -151,8 +151,8 @@ export const criteria = {
   ],
   '33': [
     ["링크를 닫았으면 종결합니다.", "Close once the link is disabled."],
-    ["링크를 닫고 사본이 있으면 그 사본도 처리해야 합니다.", "Require revocation and resolution of any copy."],
-    ["링크와 사본 조치에 더해 후속 수신자 확인도 끝내야 합니다.", "Require revocation, resolution of copies and downstream follow-up."],
+    ["링크를 닫고 복사본이 있으면 그 복사본도 처리해야 합니다.", "Require revocation and resolution of any copy."],
+    ["링크와 복사본 조치에 더해 후속 수신자 확인도 끝내야 합니다.", "Require revocation, resolution of copies and downstream follow-up."],
   ],
   '34': [
     ["실행 중지 표시만 봅니다.", "Check only the stop indicator."],

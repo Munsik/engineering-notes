@@ -1,0 +1,36 @@
+{
+  "order": "ABCDEFGH",
+  "business_block": {
+    "initial": "11111111",
+    "additional": "11111001"
+  },
+  "visible_rule": {
+    "initial": {"first": "11100000", "second": "110100?0", "either": "111100?0"},
+    "additional": {"first": "11000000", "either": "1110010?"}
+  },
+  "new_receipts": {
+    "initial-first-0": "DEFGH",
+    "initial-first-1": "DEFGH",
+    "initial-second-0": "CEFGH",
+    "initial-second-1": "CEFH",
+    "initial-either-0": "EFGH",
+    "initial-either-1": "EFH",
+    "additional-first-0": "CDEFGH",
+    "additional-first-1": "CDEFGH",
+    "additional-either-0": "DEGH",
+    "additional-either-1": "DEG",
+    "recovery": "EFG"
+  },
+  "recovery": [
+    ["E", "stored", 46],
+    ["E", "blocked", null],
+    ["F", "blocked", null],
+    ["F", "stored", 47],
+    ["G", "no_reply", 48],
+    ["G", "duplicate", 48]
+  ],
+  "attempts": 86,
+  "submitted": 49,
+  "replies": 48,
+  "receipts": 48
+}

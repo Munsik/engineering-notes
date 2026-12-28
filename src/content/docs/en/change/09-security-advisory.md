@@ -1,149 +1,97 @@
 ---
 title: "Choosing a patch version from an Elastic security advisory"
 description: "Match affected versions and conditions in the advisory to the components you run. For a bundled JDK issue, check which JDK the process actually uses."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: 5691d4260a3ab89e9411f26aadbb58d0dfab653c
 sidebar:
   label: 09. Security advisories
   order: 9
 ---
 
-When a security advisory comes out, the security team asks about impact the same day. "Is our Elasticsearch affected, and when will it be fixed?" If the operations team cannot produce the version of each component right away, a whole day goes into working out whether it applies. It is also common for a vulnerability scanner to flag the JDK in the Elasticsearch install path and report it as "critical."
-This article goes through reading the advisory, deciding whether it applies, choosing a target version and reporting, in that order.
+A scanner finds a JDK named in a security advisory in the Elasticsearch installation directory. Is it the one serving order searches? Before scheduling emergency maintenance, check what the process is running and which conditions the advisory specifies.
 
 :::note[Scope]
-- Elastic Stack 9.x. The official pages were rechecked in November 2026.
-- The version inventory script is in [`labs/change/version-inventory.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/version-inventory.sh).
-- The Elasticsearch, Kibana and Fleet APIs the script calls were called on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 to check the response structure. We ran the full script twice in a separate local lab on December 18.
+- Reviewed on December 21, 2026 for patch decisions on self-managed Elastic Stack 9.x. We distinguish the [reports collected on 9.6.0](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/inventory.json) from a [replay with synthetic inputs](https://github.com/Munsik/engineering-notes/blob/74836db21030ccda8065bc4d183815a6beee2f2c/labs/change/inventory-scope/README.md).
+- The [self-managed subscription matrix](https://www.elastic.co/subscriptions) includes the Fleet app and Elastic Agent in Basic. Check API privileges separately. We did not install a patch or change subscription tiers in this test.
 :::
 
-## Where official information is published
+[Key takeaway](#key-takeaway)
 
-| Information | Where |
+## Version ranges and applicability conditions
+
+Read the [Elastic Security Advisory (ESA)](https://www.elastic.co/product-security) for the advisory ID, CVE, affected products and versions, severity, fixes and mitigations. A dependency issue may carry the upstream CVE. Assign someone to review notices from the [announcements forum](https://discuss.elastic.co/c/announcements/security-announcements/31) or its [RSS feed](https://discuss.elastic.co/c/announcements/security-announcements.rss).
+
+| Evidence | What to record |
 | --- | --- |
-| Security advisories (Elastic Security Advisory, ESA) | The [Product security](https://www.elastic.co/product-security) page and the [Security Announcements forum](https://discuss.elastic.co/c/announcements/security-announcements/31). The forum can be followed by [RSS](https://discuss.elastic.co/c/announcements/security-announcements.rss) |
-| Fixes per version | Release notes per product (for example [Elasticsearch release notes](https://www.elastic.co/docs/release-notes/elasticsearch)) |
-| Known problems | Known issues per product (for example [Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues), [Fleet Server known issues](https://www.elastic.co/docs/release-notes/fleet-server/known-issues)) |
-| Maintenance periods | The [End of life](https://www.elastic.co/support/eol) page, the [support policy](https://www.elastic.co/support_policy) |
+| The running version is in range and all required conditions hold. | Plan remediation. Check the fixed versions and any interim measures the advisory offers. |
+| Configuration and runtime records show a required feature is off. | Document where and when the condition was absent. Reassess before enabling it. |
+| Some nodes did not respond or their versions are missing. | Keep them in scope as unverified. Assign an owner and a deadline for the next check. |
 
-Connecting the RSS feed to a team channel gets you advisories fastest. Decide in advance who receives them and who makes the call.
+## Checking the running JDK
 
-## Reading an advisory
-
-There are five things to check in an ESA.
-
-1. Affected products and version range
-2. Fixed versions
-3. The conditions under which the vulnerability works. Only with a particular feature turned on, only for authenticated users, only with particular settings, and so on
-4. Mitigations. Whether settings can block it before you upgrade
-5. Severity and CVE number
-
-Item 3 matters most. Even if your version is in range, the real risk is low if the conditions do not apply. For example, if a vulnerability only works when a particular plugin or feature is in use, whether you use that feature is what decides it. In the report, record whether the version applies and whether the conditions apply separately.
-
-## Version inventory
-
-Collecting versions after an advisory comes out is too late. Keep a table of versions per component at all times.
-
-| Component | How to check |
-| --- | --- |
-| Elasticsearch | `GET _nodes?filter_path=nodes.*.name,nodes.*.version,nodes.*.jvm.version,nodes.*.jvm.vm_vendor,nodes.*.os.name` |
-| Elasticsearch plugins | `GET _cat/plugins?v` |
-| Kibana | `version.number` in `GET kbn:/api/status`. Each instance, if there are several |
-| Fleet-managed Agents | `local_metadata.elastic.agent.version` from the Fleet API `GET kbn:/api/fleet/agents`. In the Fleet screen, filter with KQL in the search bar, such as `local_metadata.elastic.agent.version : "9.5.4"` |
-| Standalone Agents, Beats | The inventory in your configuration management tool, or the version field in the monitoring data Agent and Beats send |
-| Logstash | `version` from the node API at `GET :9600/` |
-| Application clients | Each application's dependency list |
-| OS | The `os` information in `_nodes` |
-
-![The Fleet Agents list filtered with KQL. Entering the version named in an advisory shows the number of affected Agents and their hosts right away.](../../../../assets/change/fleet-agent-versions.jpg)
+The [nodes info API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-info) requires the cluster privilege `monitor` or `manage`. Compare the response with the expected node list and check for failed nodes.
 
 ```console
-# Version and JVM per Elasticsearch node
-GET _nodes?filter_path=nodes.*.name,nodes.*.version,nodes.*.jvm.version,nodes.*.jvm.vm_vendor,nodes.*.jvm.using_bundled_jdk,nodes.*.os.pretty_name
-
-# List of Fleet Agents. Aggregate by local_metadata.elastic.agent.version in the result. Page through with page and perPage
-GET kbn:/api/fleet/agents?perPage=100&page=1
+GET _nodes/jvm,plugins?filter_path=_nodes,nodes.*.name,nodes.*.version,nodes.*.jvm.version,nodes.*.jvm.using_bundled_jdk,nodes.*.plugins.name,nodes.*.plugins.version
 ```
 
-If `jvm.using_bundled_jdk` is `true`, the node uses the JDK that ships with Elasticsearch. The script gathers these results into one table and saves it with the date. Run it automatically every week and you have an up-to-date table on the day an advisory comes out.
+A true value for `jvm.using_bundled_jdk` indicates that the node uses the bundled JDK. As [Elastic explains](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/installing-elasticsearch), Elasticsearch uses only a subset of JVM features. Even when the file version matches, check whether Elasticsearch uses the affected feature. Failing to find an ESA does not establish safety either.
 
-## Judging bundled JDK vulnerabilities
+For a separately installed JDK, compare `ES_JAVA_HOME` with the observed `jvm.version`. Check the [support matrix](https://www.elastic.co/support/matrix) and the JDK supplier’s advisories. If applicability is unclear, collect the runtime versions and a redacted scanner report and follow [Elastic’s product security inquiry process](https://www.elastic.co/product-security).
 
-Elasticsearch ships with a bundled OpenJDK. The official documentation says the bundled JVM is treated like any other Elasticsearch dependency and that Elastic takes care of updates and security fixes. It also says that because Elasticsearch uses only part of the JVM's features, bugs and vulnerabilities in the bundled JVM often concern features Elasticsearch does not use, and that Elastic analyzes dependency vulnerabilities and issues an ESA where needed ([Installing Elasticsearch](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/installing-elasticsearch)).
+## What the inventory covers
 
-So the order for deciding is:
+The [inventory script](https://github.com/Munsik/engineering-notes/blob/main/labs/change/version-inventory.sh) records JVM details by node, a [plugin listing](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-plugins), [Kibana status](https://www.elastic.co/docs/api/kibana/operation/operation-get-status) and Fleet counts by version. The plugin listing is for human inspection. Use nodes info for automated decisions. The script keeps only values under `nodes` through `filter_path`, so nodes that fail to respond do not appear in its node table. Check the failure count in the `_nodes` object from the request above. If you run multiple Kibana instances, verify each one individually rather than relying on one response from a load balancer.
 
-1. Check whether there is an ESA for that JDK vulnerability. If there is, follow the fixed version in the ESA.
-2. If there is no ESA, Elastic's analysis has often found no impact. Explain this to the security team with the official wording above, and with the point that support for the bundled JVM follows Elastic's support policy and EOL schedule.
-3. Check whether the JDK version the scanner flagged is actually in use. If you run a separate JDK through `ES_JAVA_HOME`, that JDK is yours to manage.
-4. Whatever the conclusion, plan to move to the latest bundled JDK at the next regular patch upgrade.
+The [Fleet agents API](https://www.elastic.co/docs/api/kibana/operation/operation-get-fleet-agents) requires `fleet-agents-read`. The script queries the default space. By default, the API excludes inactive agents and includes agentless entries. This example requests the first page with inactive agents included and agentless entries excluded. Align spaces, filters, collection times and page coverage before comparing reports.
 
-If you cannot reach a conclusion, contact Elastic support. Send the nodes' `jvm.version` and the scanner report with it.
+```console
+GET kbn:/api/fleet/agents?page=1&perPage=100&showInactive=true&showAgentless=false
+```
+
+![A separate Fleet view filtered to 9.5.4 shows three offline agents.](../../../../assets/change/fleet-agent-versions.jpg)
+
+The screenshot, captured on Elastic Cloud Hosted 9.5.5 on November 28, 2026, illustrates filtering. The experiment below used a different list.
+
+## Reconciling the report with the source
+
+The [Hosted 9.5.5 summary](https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md) covers API calls and shell checks only. On December 18, 2026 the [test harness](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/inventory.py) used a separate directory and a key with a ten-minute lifetime for each run on [local 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks). Runs on the same day would otherwise write to the same filename.
+
+[Both reports](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/inventory.json) recorded one node running bundled JDK 27.0.1.1, two agents on 9.5.4 and one on 9.5.5. The distribution matched all three entries from a [separate query](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/server.py) in each run. Elapsed times were 0.218 and 0.208 seconds, a difference of 0.010 seconds. All three entries fit on one page, leaving multi-page coverage untested.
+
+### When the counts match but the targets change
+
+In a [new offline test](https://github.com/Munsik/engineering-notes/blob/74836db21030ccda8065bc4d183815a6beee2f2c/labs/change/inventory-scope/replay.py), we supplied synthetic responses to the original shell script. In the reference list, A and B ran 9.5.4 and C ran 9.5.5. Would the report reveal a swap of the versions on A and C?
+
+To measure overlap, add the smaller of the reference and observed counts for each version. Separately, count reference IDs with the expected version. Both denominators are three. The report omits IDs, so we used the synthetic source records for the second calculation.
+
+| Measured with synthetic input | [Run 1](https://github.com/Munsik/engineering-notes/blob/74836db21030ccda8065bc4d183815a6beee2f2c/labs/change/inventory-scope/run1.json) | [Run 2](https://github.com/Munsik/engineering-notes/blob/74836db21030ccda8065bc4d183815a6beee2f2c/labs/change/inventory-scope/run2.json) |
+| --- | --- | --- |
+| Version counts before swap | 3/3 | 3/3 |
+| ID and version before swap | 3/3 | 3/3 |
+| Version counts after swap | 3/3 | 3/3 |
+| ID and version after swap | 1/3 | 1/3 |
+
+The difference between runs was zero in each row. The report still showed two agents on 9.5.4, but the pair changed from A and B to B and C. **Counts alone cannot identify patch targets.** Recheck agent IDs and versions immediately before maintenance. Leave missing versions marked as unverified.
+
+[Go to the key takeaway](#key-takeaway)
 
 ## Choosing which version to go to
 
-Fixes are often released on several lines (for example 8.19.x, 9.4.x and 9.5.x). Criteria for choosing:
+Start with the products and fixes listed in the advisory. If your current minor release has a fix, include it as a candidate. Otherwise, check the [maintenance policy](https://www.elastic.co/support/eol) and [upgrade path](https://www.elastic.co/docs/deploy-manage/upgrade). Support may continue after the maintenance term ends.
 
-| Situation | Version to go to |
-| --- | --- |
-| Your current minor has a fix patch | The latest patch of your current minor. Lowest risk |
-| Your current minor is out of maintenance | The latest patch of a supported minor. Follow the minor upgrade procedure |
-| On 8.x | Close the gap with the 8.19 fix patch first, and plan the 9.x upgrade separately |
-| You need time before upgrading | Apply the ESA's mitigations first and schedule the patch |
+Read the candidate’s [release notes](https://www.elastic.co/docs/release-notes/elasticsearch) and [known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues), then replay representative requests in staging. Even if the advisory only names Kibana, the [self-managed upgrade procedure](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana) calls for upgrading Elasticsearch first and bringing Kibana to the same version. Report affected products separately from components that must change with them.
 
-Once you have a candidate version, always read its release notes and known issues. There have been real cases where another serious problem was found right after a security patch and the advice was to go straight to the next patch. Treat a patch upgrade within the same minor as a normal change, and a minor upgrade as a high-risk change ([02](../02-change-process/#classify-the-change)).
+## What to send to the security team
 
-You do not have to upgrade every component at once. If the ESA only affects Kibana, upgrade only Kibana to a patch of the same minor. But Kibana has to be on the same version as Elasticsearch, so in practice Elasticsearch often goes to the same patch too ([Upgrade Kibana](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana)).
+- The advisory link, check time, node or agent ID, runtime version and separate findings for the version range and applicability conditions
+- Unverified assets and owners, the basis and review date for temporary measures, target versions and test dates
+- Runtime versions collected after maintenance, application test results and any outstanding exceptions
 
-## Report template for the security team
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
 
-| Item | Example |
-| --- | --- |
-| Advisory | ESA number, CVE, publication date |
-| Affected products and versions | The range in the original advisory |
-| Versions in our environment | The inventory table (with its date) |
-| Version in range | Yes or no |
-| Conditions apply | Whether we use the feature, whether there is a path reachable from outside |
-| Current mitigation | Settings applied, network controls |
-| Action plan | Target version, date applied in the test environment, date applied in production |
-| Basis for the decision | The original ESA, links to official documentation |
+**Scope an advisory against each running component.**
 
-Separating "version in range" from "conditions apply" lets the security team judge the risk accurately, and lets the operations team avoid unnecessary emergency changes.
+The product version alone may not settle a bundled JDK issue. Compare each node’s runtime with the advisory conditions and keep unverified nodes in scope. Matching version counts can hide a change in targets, so recheck agent IDs and versions immediately before maintenance. Reassess when a disabled feature is turned on or the advisory conditions change.
 
-## What to have in place beforehand
-
-- A subscription to the security advisory RSS feed, and a named owner
-- Weekly automatic collection of the component version inventory
-- The EOL dates of the versions in use, in the calendar
-- A regular patch cycle that moves to the latest patch of the same minor every quarter. If patches are put off, a security advisory forces you to skip several patches at once and the change gets bigger
-- The test environment kept on the same version as production
-
-## Reconcile the report against Fleet
-
-On December 18, 2026 we compared `version-inventory.sh` with the [Fleet agents API](https://www.elastic.co/docs/api/doc/kibana/operation/operation-get-fleet-agents) on local Elasticsearch and Kibana 9.6.0. Each run used a new ten-minute API key restricted to cluster `monitor` and Fleet read access in the default space. We revoked it after use and separated output directories because same-day filenames collide.
-
-Both runs exited 0 and found one node (bundled JDK 27.0.1.1), zero extra plugins, two 9.5.4 clients and one 9.5.5 Fleet Server. Summing matched counts per version and dividing by the API total gave 3/3 twice. Script wall time was 0.218 and 0.208 seconds, a spread of 0.010 seconds.
-
-Equal totals can hide a different set of patch targets. If version counts diverge, check key scope, snapshot timing and pagination. Three agents fit on one page, so this does not validate multi-page traversal.
-
-[Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [inventory.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/inventory.py) · [inventory.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/inventory.json)
-
-## Decision guide
-
-| Decision | Guide |
-| --- | --- |
-| Getting notices | Connect the security announcement RSS to a team channel. Decide in advance who receives and who judges |
-| Judging a notice | Check separately whether the version is affected and whether the trigger conditions apply |
-| Version inventory | Collected automatically every week, before any notice |
-| Bundled JDK vulnerabilities | Follow the ESA if there is one. If not, explain with the official statement and support policy. A separate JDK is yours to manage |
-| Target version | The latest patch of the current minor. If that minor is out of maintenance, a supported minor. If you need time, apply mitigations first |
-| Reporting | A template that separates version applicability, condition applicability, mitigation status and the action plan |
-| Routine | Quarterly patch cycle, EOL dates on the calendar, staging kept on the production version |
-
-## References
-
-- [Product security](https://www.elastic.co/product-security)
-- [Security Announcements](https://discuss.elastic.co/c/announcements/security-announcements/31)
-- [End of life](https://www.elastic.co/support/eol)
-- [Installing Elasticsearch (bundled JVM)](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/installing-elasticsearch)
-- [Elasticsearch release notes](https://www.elastic.co/docs/release-notes/elasticsearch)
-- [Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)
+</aside>

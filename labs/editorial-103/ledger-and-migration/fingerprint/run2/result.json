@@ -1,0 +1,445 @@
+{
+ "label": "run2",
+ "started": "2026-12-25T18:51:24+0900",
+ "input_sha256": "ccd373480f36c2793b332c094a4401cf3fc2a498d87b3368b8f8a887b8650f9b",
+ "runner_sha256": "b34ca51999d42d48a77c7754135ba8990168b59e99e81b11de166ddb3b7297ef",
+ "images": {
+  "docker.elastic.co/elasticsearch/elasticsearch:9.6.0": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "docker.elastic.co/logstash/logstash:9.5.5": "sha256:d170c92166492ff82433395734121dcd2c73140038a03e252299384a01c9aae5"
+ },
+ "es": {
+  "version": {
+   "number": "9.6.0",
+   "build_flavor": "default",
+   "build_type": "docker",
+   "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+   "build_date": "2026-12-01T21:35:14.664057884Z",
+   "build_snapshot": false,
+   "lucene_version": "10.5.2",
+   "minimum_wire_compatibility_version": "8.19.0",
+   "minimum_index_compatibility_version": "8.0.0"
+  },
+  "tagline": "You Know, for Search"
+ },
+ "rollover": {
+  "3-rollover-resend-e1": {
+   "a": {
+    "acknowledged": true,
+    "shards_acknowledged": true,
+    "old_index": ".ds-logs-lab.fpa-default-2026.12.25-000001",
+    "new_index": ".ds-logs-lab.fpa-default-2026.12.25-000002",
+    "rolled_over": true,
+    "dry_run": false,
+    "lazy": false,
+    "conditions": {}
+   },
+   "b": {
+    "acknowledged": true,
+    "shards_acknowledged": true,
+    "old_index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+    "new_index": ".ds-logs-lab.fpb-default-2026.12.25-000002",
+    "rolled_over": true,
+    "dry_run": false,
+    "lazy": false,
+    "conditions": {}
+   }
+  }
+ },
+ "steps": [
+  {
+   "step": "1-five-events",
+   "sent": [
+    "e1",
+    "e2",
+    "e3",
+    "e4",
+    "e5"
+   ],
+   "logstash": {
+    "exit": 0,
+    "seconds": 7.5,
+    "conflict_lines": 1,
+    "conflict_status_409": 1
+   },
+   "state": {
+    "a": {
+     "count": 4,
+     "docs": [
+      {
+       "index": ".ds-logs-lab.fpa-default-2026.12.25-000001",
+       "id": "f0199e4cedea4b9051fd035510b090772c1ea93c486687871e750f60b81f49a2",
+       "seq": 1,
+       "event": "e1"
+      },
+      {
+       "index": ".ds-logs-lab.fpa-default-2026.12.25-000001",
+       "id": "469dc174dccc35e11cb07ce97be60c75b3378fd7479aac9d5cacf7f3db8ce93a",
+       "seq": 2,
+       "event": "e2"
+      },
+      {
+       "index": ".ds-logs-lab.fpa-default-2026.12.25-000001",
+       "id": "4e425d23fcf8cfaa1eea522a221fa1015cc0abc5767325ffc689cd42ab4a2cb3",
+       "seq": 4,
+       "event": "e4"
+      },
+      {
+       "index": ".ds-logs-lab.fpa-default-2026.12.25-000001",
+       "id": "03de97929e7049a30ce0a062892349cbf73e540def12ef6ad857da99ddd4331e",
+       "seq": 5,
+       "event": "e5"
+      }
+     ]
+    },
+    "b": {
+     "count": 5,
+     "docs": [
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "id": "ec4afda6252cd6636be5cd6a12649de76cf41063e0509ac391c62105374a1351",
+       "seq": 1,
+       "event": "e1"
+      },
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "id": "f09f017eadf083afcdb5681ca33699d05fc4f0a77302d520941be142239ed8a1",
+       "seq": 2,
+       "event": "e2"
+      },
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "id": "1c113f4dcb4e4b7382ef34a1d922d0480563a1388b3829b0a59b04c6900827fb",
+       "seq": 3,
+       "event": "e3"
+      },
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "id": "ecaf45a7d373ed15cdca50b19931102e9acb48d848e80c425f01199942b340cb",
+       "seq": 4,
+       "event": "e4"
+      },
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "id": "a68814df4737b9ed33dd620842febc2acfb1035f93121812cdf08f8276f5423a",
+       "seq": 5,
+       "event": "e5"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": "2-resend-e1",
+   "sent": [
+    "e1"
+   ],
+   "logstash": {
+    "exit": 0,
+    "seconds": 7.3,
+    "conflict_lines": 2,
+    "conflict_status_409": 2
+   },
+   "state": {
+    "a": {
+     "count": 4,
+     "docs": [
+      {
+       "index": ".ds-logs-lab.fpa-default-2026.12.25-000001",
+       "id": "f0199e4cedea4b9051fd035510b090772c1ea93c486687871e750f60b81f49a2",
+       "seq": 1,
+       "event": "e1"
+      },
+      {
+       "index": ".ds-logs-lab.fpa-default-2026.12.25-000001",
+       "id": "469dc174dccc35e11cb07ce97be60c75b3378fd7479aac9d5cacf7f3db8ce93a",
+       "seq": 2,
+       "event": "e2"
+      },
+      {
+       "index": ".ds-logs-lab.fpa-default-2026.12.25-000001",
+       "id": "4e425d23fcf8cfaa1eea522a221fa1015cc0abc5767325ffc689cd42ab4a2cb3",
+       "seq": 4,
+       "event": "e4"
+      },
+      {
+       "index": ".ds-logs-lab.fpa-default-2026.12.25-000001",
+       "id": "03de97929e7049a30ce0a062892349cbf73e540def12ef6ad857da99ddd4331e",
+       "seq": 5,
+       "event": "e5"
+      }
+     ]
+    },
+    "b": {
+     "count": 5,
+     "docs": [
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "id": "ec4afda6252cd6636be5cd6a12649de76cf41063e0509ac391c62105374a1351",
+       "seq": 1,
+       "event": "e1"
+      },
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "id": "f09f017eadf083afcdb5681ca33699d05fc4f0a77302d520941be142239ed8a1",
+       "seq": 2,
+       "event": "e2"
+      },
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "id": "1c113f4dcb4e4b7382ef34a1d922d0480563a1388b3829b0a59b04c6900827fb",
+       "seq": 3,
+       "event": "e3"
+      },
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "id": "ecaf45a7d373ed15cdca50b19931102e9acb48d848e80c425f01199942b340cb",
+       "seq": 4,
+       "event": "e4"
+      },
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "id": "a68814df4737b9ed33dd620842febc2acfb1035f93121812cdf08f8276f5423a",
+       "seq": 5,
+       "event": "e5"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": "3-rollover-resend-e1",
+   "sent": [
+    "e1"
+   ],
+   "logstash": {
+    "exit": 0,
+    "seconds": 6.7,
+    "conflict_lines": 0,
+    "conflict_status_409": 0
+   },
+   "state": {
+    "a": {
+     "count": 5,
+     "docs": [
+      {
+       "index": ".ds-logs-lab.fpa-default-2026.12.25-000001",
+       "id": "f0199e4cedea4b9051fd035510b090772c1ea93c486687871e750f60b81f49a2",
+       "seq": 1,
+       "event": "e1"
+      },
+      {
+       "index": ".ds-logs-lab.fpa-default-2026.12.25-000002",
+       "id": "f0199e4cedea4b9051fd035510b090772c1ea93c486687871e750f60b81f49a2",
+       "seq": 1,
+       "event": "e1"
+      },
+      {
+       "index": ".ds-logs-lab.fpa-default-2026.12.25-000001",
+       "id": "469dc174dccc35e11cb07ce97be60c75b3378fd7479aac9d5cacf7f3db8ce93a",
+       "seq": 2,
+       "event": "e2"
+      },
+      {
+       "index": ".ds-logs-lab.fpa-default-2026.12.25-000001",
+       "id": "4e425d23fcf8cfaa1eea522a221fa1015cc0abc5767325ffc689cd42ab4a2cb3",
+       "seq": 4,
+       "event": "e4"
+      },
+      {
+       "index": ".ds-logs-lab.fpa-default-2026.12.25-000001",
+       "id": "03de97929e7049a30ce0a062892349cbf73e540def12ef6ad857da99ddd4331e",
+       "seq": 5,
+       "event": "e5"
+      }
+     ]
+    },
+    "b": {
+     "count": 6,
+     "docs": [
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "id": "ec4afda6252cd6636be5cd6a12649de76cf41063e0509ac391c62105374a1351",
+       "seq": 1,
+       "event": "e1"
+      },
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000002",
+       "id": "ec4afda6252cd6636be5cd6a12649de76cf41063e0509ac391c62105374a1351",
+       "seq": 1,
+       "event": "e1"
+      },
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "id": "f09f017eadf083afcdb5681ca33699d05fc4f0a77302d520941be142239ed8a1",
+       "seq": 2,
+       "event": "e2"
+      },
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "id": "1c113f4dcb4e4b7382ef34a1d922d0480563a1388b3829b0a59b04c6900827fb",
+       "seq": 3,
+       "event": "e3"
+      },
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "id": "ecaf45a7d373ed15cdca50b19931102e9acb48d848e80c425f01199942b340cb",
+       "seq": 4,
+       "event": "e4"
+      },
+      {
+       "index": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "id": "a68814df4737b9ed33dd620842febc2acfb1035f93121812cdf08f8276f5423a",
+       "seq": 5,
+       "event": "e5"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "data_streams": {
+  "a": {
+   "data_streams": [
+    {
+     "name": "logs-lab.fpa-default",
+     "timestamp_field": {
+      "name": "@timestamp"
+     },
+     "indices": [
+      {
+       "index_name": ".ds-logs-lab.fpa-default-2026.12.25-000001",
+       "index_uuid": "YvGFD5bCR0y8M0N46nNH2Q",
+       "managed_by": "Index Lifecycle Management",
+       "prefer_ilm": true,
+       "ilm_policy": "logs",
+       "index_mode": "logsdb"
+      },
+      {
+       "index_name": ".ds-logs-lab.fpa-default-2026.12.25-000002",
+       "index_uuid": "52d-HkKdTOa49V6cztF_oA",
+       "managed_by": "Index Lifecycle Management",
+       "prefer_ilm": true,
+       "ilm_policy": "logs",
+       "index_mode": "logsdb"
+      }
+     ],
+     "generation": 2,
+     "_meta": {
+      "description": "default logs template installed by x-pack",
+      "managed": true
+     },
+     "status": "YELLOW",
+     "template": "logs",
+     "ilm_policy": "logs",
+     "next_generation_managed_by": "Index Lifecycle Management",
+     "prefer_ilm": true,
+     "hidden": false,
+     "system": false,
+     "allow_custom_routing": false,
+     "replicated": false,
+     "rollover_on_write": false,
+     "index_mode": "logsdb",
+     "settings": {},
+     "mappings": {},
+     "failure_store": {
+      "enabled": true,
+      "rollover_on_write": true,
+      "indices": [],
+      "lifecycle": {
+       "enabled": true,
+       "effective_retention": "30d",
+       "retention_determined_by": "default_failures_retention"
+      }
+     }
+    }
+   ]
+  },
+  "b": {
+   "data_streams": [
+    {
+     "name": "logs-lab.fpb-default",
+     "timestamp_field": {
+      "name": "@timestamp"
+     },
+     "indices": [
+      {
+       "index_name": ".ds-logs-lab.fpb-default-2026.12.25-000001",
+       "index_uuid": "qe1p1gy2TrK5C_OwMlufAg",
+       "managed_by": "Index Lifecycle Management",
+       "prefer_ilm": true,
+       "ilm_policy": "logs",
+       "index_mode": "logsdb"
+      },
+      {
+       "index_name": ".ds-logs-lab.fpb-default-2026.12.25-000002",
+       "index_uuid": "a2ZcdIO7SeK32j9C1732og",
+       "managed_by": "Index Lifecycle Management",
+       "prefer_ilm": true,
+       "ilm_policy": "logs",
+       "index_mode": "logsdb"
+      }
+     ],
+     "generation": 2,
+     "_meta": {
+      "description": "default logs template installed by x-pack",
+      "managed": true
+     },
+     "status": "YELLOW",
+     "template": "logs",
+     "ilm_policy": "logs",
+     "next_generation_managed_by": "Index Lifecycle Management",
+     "prefer_ilm": true,
+     "hidden": false,
+     "system": false,
+     "allow_custom_routing": false,
+     "replicated": false,
+     "rollover_on_write": false,
+     "index_mode": "logsdb",
+     "settings": {},
+     "mappings": {},
+     "failure_store": {
+      "enabled": true,
+      "rollover_on_write": true,
+      "indices": [],
+      "lifecycle": {
+       "enabled": true,
+       "effective_retention": "30d",
+       "retention_determined_by": "default_failures_retention"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "settings": {
+  "a": {
+   ".ds-logs-lab.fpa-default-2026.12.25-000001": {
+    "settings": {
+     "index.mode": "logsdb",
+     "index.number_of_shards": "1"
+    }
+   },
+   ".ds-logs-lab.fpa-default-2026.12.25-000002": {
+    "settings": {
+     "index.mode": "logsdb",
+     "index.number_of_shards": "1"
+    }
+   }
+  },
+  "b": {
+   ".ds-logs-lab.fpb-default-2026.12.25-000002": {
+    "settings": {
+     "index.mode": "logsdb",
+     "index.number_of_shards": "1"
+    }
+   },
+   ".ds-logs-lab.fpb-default-2026.12.25-000001": {
+    "settings": {
+     "index.mode": "logsdb",
+     "index.number_of_shards": "1"
+    }
+   }
+  }
+ },
+ "finished": "2026-12-25T18:51:57+0900"
+}

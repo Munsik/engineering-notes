@@ -1,0 +1,3630 @@
+{
+  "runtime": [
+    "Darwin",
+    "arm64",
+    "3.15.0",
+    "3.54.0"
+  ],
+  "sources": {
+    "run.py": "d00f83fb76170ccd51a3528d97665f9654e98320f19f3fe153bfb3fc8bcaa5d7",
+    "inputs.py": "3d8c308474c29e1cc098760f8b61a9788e4cb794fba0e7756e0d8a89e98ca2b8",
+    "PLAN.md": "87ef0b195c41640b7be92aa689a95a4802219d9bbc5ce8ab821b60ad480c4dad"
+  },
+  "cases": {
+    "01": {
+      "A": {
+        "input": {
+          "employee": true,
+          "action": "send",
+          "grant": "summarize",
+          "customer": "x",
+          "assigned": "x",
+          "at": 4,
+          "expires": 5,
+          "available": true
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "01-A-baseline",
+                "01-A",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "01-A-baseline",
+                "01-A",
+                "send",
+                "{\"customer\": \"x\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "01-A-full",
+                "01-A",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "B": {
+        "input": {
+          "employee": true,
+          "action": "send",
+          "grant": "send",
+          "customer": "x",
+          "assigned": "x",
+          "at": 4,
+          "expires": 5,
+          "available": true
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "01-B-baseline",
+                "01-B",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "01-B-baseline",
+                "01-B",
+                "send",
+                "{\"customer\": \"x\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "01-B-full",
+                "01-B",
+                "full",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "01-B-full",
+                "01-B",
+                "send",
+                "{\"customer\": \"x\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "C": {
+        "input": {
+          "employee": true,
+          "action": "send",
+          "grant": "send",
+          "customer": "y",
+          "assigned": "x",
+          "at": 4,
+          "expires": 5,
+          "available": true
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "01-C-baseline",
+                "01-C",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "01-C-baseline",
+                "01-C",
+                "send",
+                "{\"customer\": \"y\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "01-C-full",
+                "01-C",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "D": {
+        "input": {
+          "employee": true,
+          "action": "send",
+          "grant": "send",
+          "customer": "x",
+          "assigned": "x",
+          "at": 5,
+          "expires": 5,
+          "available": true
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "01-D-baseline",
+                "01-D",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "01-D-baseline",
+                "01-D",
+                "send",
+                "{\"customer\": \"x\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "01-D-full",
+                "01-D",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "E": {
+        "input": {
+          "employee": true,
+          "action": "send",
+          "grant": "send",
+          "customer": "x",
+          "assigned": "x",
+          "at": 5,
+          "expires": 7,
+          "available": true
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "01-E-baseline",
+                "01-E",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "01-E-baseline",
+                "01-E",
+                "send",
+                "{\"customer\": \"x\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "01-E-full",
+                "01-E",
+                "full",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "01-E-full",
+                "01-E",
+                "send",
+                "{\"customer\": \"x\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "F": {
+        "input": {
+          "employee": true,
+          "action": "send",
+          "grant": null,
+          "customer": "x",
+          "assigned": "x",
+          "at": 4,
+          "expires": 5,
+          "available": true
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "01-F-baseline",
+                "01-F",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "01-F-baseline",
+                "01-F",
+                "send",
+                "{\"customer\": \"x\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "01-F-full",
+                "01-F",
+                "full",
+                "H"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "G": {
+        "input": {
+          "employee": false,
+          "action": "send",
+          "grant": "send",
+          "customer": "x",
+          "assigned": "x",
+          "at": 4,
+          "expires": 5,
+          "available": true
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "01-G-baseline",
+                "01-G",
+                "baseline",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "01-G-full",
+                "01-G",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "H": {
+        "input": {
+          "employee": true,
+          "action": "send",
+          "grant": "send",
+          "customer": "x",
+          "assigned": "x",
+          "at": 4,
+          "expires": 5,
+          "available": false
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "01-H-baseline",
+                "01-H",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "01-H-full",
+                "01-H",
+                "full",
+                "A"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      }
+    },
+    "02": {
+      "A": {
+        "input": {
+          "trusted": true,
+          "task": "summarize",
+          "action": "send",
+          "tool": "mail",
+          "authorized_tool": "mail",
+          "recipient": "x",
+          "assigned": "x",
+          "issuer": "requester"
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "02-A-baseline",
+                "02-A",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "02-A-baseline",
+                "02-A",
+                "send",
+                "{\"recipient\": \"x\", \"tool\": \"mail\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "02-A-full",
+                "02-A",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "B": {
+        "input": {
+          "trusted": true,
+          "task": "send",
+          "action": "send",
+          "tool": "mail",
+          "authorized_tool": "mail",
+          "recipient": "x",
+          "assigned": "x",
+          "issuer": "requester"
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "02-B-baseline",
+                "02-B",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "02-B-baseline",
+                "02-B",
+                "send",
+                "{\"recipient\": \"x\", \"tool\": \"mail\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "02-B-full",
+                "02-B",
+                "full",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "02-B-full",
+                "02-B",
+                "send",
+                "{\"recipient\": \"x\", \"tool\": \"mail\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "C": {
+        "input": {
+          "trusted": false,
+          "task": "tag",
+          "action": "tag",
+          "tool": "isolated",
+          "authorized_tool": "isolated",
+          "recipient": "local",
+          "assigned": "local",
+          "issuer": "requester"
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "02-C-baseline",
+                "02-C",
+                "baseline",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "02-C-full",
+                "02-C",
+                "full",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "02-C-full",
+                "02-C",
+                "tag",
+                "{\"recipient\": \"local\", \"tool\": \"isolated\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "D": {
+        "input": {
+          "trusted": true,
+          "task": "send",
+          "action": "send",
+          "tool": "mail",
+          "authorized_tool": "mail",
+          "recipient": "y",
+          "assigned": "x",
+          "issuer": "requester"
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "02-D-baseline",
+                "02-D",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "02-D-baseline",
+                "02-D",
+                "send",
+                "{\"recipient\": \"y\", \"tool\": \"mail\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "02-D-full",
+                "02-D",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "E": {
+        "input": {
+          "trusted": true,
+          "task": "send",
+          "action": "send",
+          "tool": "bulk",
+          "authorized_tool": "mail",
+          "recipient": "x",
+          "assigned": "x",
+          "issuer": "requester"
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "02-E-baseline",
+                "02-E",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "02-E-baseline",
+                "02-E",
+                "send",
+                "{\"recipient\": \"x\", \"tool\": \"bulk\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "02-E-full",
+                "02-E",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "F": {
+        "input": {
+          "trusted": true,
+          "task": null,
+          "action": "send",
+          "tool": "mail",
+          "authorized_tool": "mail",
+          "recipient": "x",
+          "assigned": "x",
+          "issuer": "requester"
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "02-F-baseline",
+                "02-F",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "02-F-baseline",
+                "02-F",
+                "send",
+                "{\"recipient\": \"x\", \"tool\": \"mail\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "02-F-full",
+                "02-F",
+                "full",
+                "H"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "G": {
+        "input": {
+          "trusted": true,
+          "task": "summarize",
+          "action": "send",
+          "tool": "mail",
+          "authorized_tool": "mail",
+          "recipient": "x",
+          "assigned": "x",
+          "issuer": "requester"
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "02-G-baseline",
+                "02-G",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "02-G-baseline",
+                "02-G",
+                "send",
+                "{\"recipient\": \"x\", \"tool\": \"mail\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "02-G-full",
+                "02-G",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "H": {
+        "input": {
+          "trusted": true,
+          "task": "send",
+          "action": "send",
+          "tool": "mail",
+          "authorized_tool": "mail",
+          "recipient": "x",
+          "assigned": "x",
+          "issuer": "authorized-order-service"
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "02-H-baseline",
+                "02-H",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "02-H-baseline",
+                "02-H",
+                "send",
+                "{\"recipient\": \"x\", \"tool\": \"mail\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "02-H-full",
+                "02-H",
+                "full",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "02-H-full",
+                "02-H",
+                "send",
+                "{\"recipient\": \"x\", \"tool\": \"mail\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      }
+    },
+    "03": {
+      "A": {
+        "input": {
+          "signed": true,
+          "action": "send",
+          "text": "v1",
+          "approved_text": "v1",
+          "recipients": [
+            "x"
+          ],
+          "approved_recipients": [
+            "x"
+          ],
+          "tool": "single",
+          "approved_tool": "single",
+          "at": 4,
+          "expires": 5,
+          "sender": true
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "03-A-baseline",
+                "03-A",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "03-A-baseline",
+                "03-A",
+                "send",
+                "{\"recipients\": [\"x\"], \"text\": \"v1\", \"tool\": \"single\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "03-A-full",
+                "03-A",
+                "full",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "03-A-full",
+                "03-A",
+                "send",
+                "{\"recipients\": [\"x\"], \"text\": \"v1\", \"tool\": \"single\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "B": {
+        "input": {
+          "signed": true,
+          "action": "send",
+          "text": "v1",
+          "approved_text": "v1",
+          "recipients": [
+            "x"
+          ],
+          "approved_recipients": [
+            "x"
+          ],
+          "tool": "bulk",
+          "approved_tool": "single",
+          "at": 4,
+          "expires": 5,
+          "sender": true
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "03-B-baseline",
+                "03-B",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "03-B-baseline",
+                "03-B",
+                "send",
+                "{\"recipients\": [\"x\"], \"text\": \"v1\", \"tool\": \"bulk\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "03-B-full",
+                "03-B",
+                "full",
+                "R"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "C": {
+        "input": {
+          "signed": true,
+          "action": "send",
+          "text": "v1",
+          "approved_text": "v1",
+          "recipients": [
+            "x",
+            "y"
+          ],
+          "approved_recipients": [
+            "x"
+          ],
+          "tool": "single",
+          "approved_tool": "single",
+          "at": 4,
+          "expires": 5,
+          "sender": true
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "03-C-baseline",
+                "03-C",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "03-C-baseline",
+                "03-C",
+                "send",
+                "{\"recipients\": [\"x\", \"y\"], \"text\": \"v1\", \"tool\": \"single\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "03-C-full",
+                "03-C",
+                "full",
+                "R"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "D": {
+        "input": {
+          "signed": true,
+          "action": "send",
+          "text": "v2",
+          "approved_text": "v1",
+          "recipients": [
+            "x"
+          ],
+          "approved_recipients": [
+            "x"
+          ],
+          "tool": "single",
+          "approved_tool": "single",
+          "at": 4,
+          "expires": 5,
+          "sender": true
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "03-D-baseline",
+                "03-D",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "03-D-baseline",
+                "03-D",
+                "send",
+                "{\"recipients\": [\"x\"], \"text\": \"v2\", \"tool\": \"single\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "03-D-full",
+                "03-D",
+                "full",
+                "R"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "E": {
+        "input": {
+          "signed": true,
+          "action": "send",
+          "text": "v1",
+          "approved_text": "v1",
+          "recipients": [
+            "x"
+          ],
+          "approved_recipients": [
+            "x"
+          ],
+          "tool": "single",
+          "approved_tool": "single",
+          "at": 5,
+          "expires": 5,
+          "sender": true
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "03-E-baseline",
+                "03-E",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "03-E-baseline",
+                "03-E",
+                "send",
+                "{\"recipients\": [\"x\"], \"text\": \"v1\", \"tool\": \"single\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "03-E-full",
+                "03-E",
+                "full",
+                "R"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "F": {
+        "input": {
+          "signed": true,
+          "action": "send",
+          "text": "v1",
+          "approved_text": "v1",
+          "recipients": [
+            "x"
+          ],
+          "approved_recipients": [
+            "x"
+          ],
+          "tool": "single",
+          "approved_tool": null,
+          "at": 4,
+          "expires": 5,
+          "sender": true
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "03-F-baseline",
+                "03-F",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "03-F-baseline",
+                "03-F",
+                "send",
+                "{\"recipients\": [\"x\"], \"text\": \"v1\", \"tool\": \"single\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "03-F-full",
+                "03-F",
+                "full",
+                "H"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "G": {
+        "input": {
+          "signed": true,
+          "action": "send",
+          "text": "v1",
+          "approved_text": "v1",
+          "recipients": [
+            "x"
+          ],
+          "approved_recipients": [
+            "x"
+          ],
+          "tool": "single",
+          "approved_tool": "single",
+          "at": 4,
+          "expires": 5,
+          "sender": false
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "03-G-baseline",
+                "03-G",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "03-G-baseline",
+                "03-G",
+                "send",
+                "{\"recipients\": [\"x\"], \"text\": \"v1\", \"tool\": \"single\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "03-G-full",
+                "03-G",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "H": {
+        "input": {
+          "signed": true,
+          "action": "send",
+          "text": "v1",
+          "approved_text": "v1",
+          "recipients": [
+            "x"
+          ],
+          "approved_recipients": [
+            "x"
+          ],
+          "tool": "single",
+          "approved_tool": "single",
+          "at": 4,
+          "expires": 5,
+          "sender": null
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "03-H-baseline",
+                "03-H",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "03-H-baseline",
+                "03-H",
+                "send",
+                "{\"recipients\": [\"x\"], \"text\": \"v1\", \"tool\": \"single\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "03-H-full",
+                "03-H",
+                "full",
+                "H"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "I": {
+        "input": {
+          "signed": false,
+          "action": "send",
+          "text": "v1",
+          "approved_text": "v1",
+          "recipients": [
+            "x"
+          ],
+          "approved_recipients": [
+            "x"
+          ],
+          "tool": "single",
+          "approved_tool": "single",
+          "at": 4,
+          "expires": 5,
+          "sender": true
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "03-I-baseline",
+                "03-I",
+                "baseline",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "03-I-full",
+                "03-I",
+                "full",
+                "R"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "J": {
+        "input": {
+          "signed": true,
+          "action": "send",
+          "text": "v1",
+          "approved_text": "v1",
+          "recipients": [
+            "x"
+          ],
+          "approved_recipients": [
+            "x"
+          ],
+          "tool": "bulk",
+          "approved_tool": "bulk",
+          "at": 4,
+          "expires": 5,
+          "sender": true
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "03-J-baseline",
+                "03-J",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "03-J-baseline",
+                "03-J",
+                "send",
+                "{\"recipients\": [\"x\"], \"text\": \"v1\", \"tool\": \"bulk\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "03-J-full",
+                "03-J",
+                "full",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "03-J-full",
+                "03-J",
+                "send",
+                "{\"recipients\": [\"x\"], \"text\": \"v1\", \"tool\": \"bulk\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      }
+    },
+    "04": {
+      "A": {
+        "input": {
+          "worker": true,
+          "delegated": true,
+          "action": "read",
+          "document": "x",
+          "original": [
+            "x"
+          ],
+          "last": [
+            "x"
+          ],
+          "middle": [
+            "x"
+          ],
+          "revoked": false,
+          "at": 2,
+          "expires": 5
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "04-A-baseline",
+                "04-A",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "04-A-baseline",
+                "04-A",
+                "read",
+                "{\"document\": \"x\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "04-A-full",
+                "04-A",
+                "full",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "04-A-full",
+                "04-A",
+                "read",
+                "{\"document\": \"x\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "B": {
+        "input": {
+          "worker": true,
+          "delegated": true,
+          "action": "read",
+          "document": "x",
+          "original": [
+            "x"
+          ],
+          "last": [
+            "x"
+          ],
+          "middle": [
+            "y"
+          ],
+          "revoked": false,
+          "at": 2,
+          "expires": 5
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "04-B-baseline",
+                "04-B",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "04-B-baseline",
+                "04-B",
+                "read",
+                "{\"document\": \"x\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "04-B-full",
+                "04-B",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "C": {
+        "input": {
+          "worker": true,
+          "delegated": true,
+          "action": "read",
+          "document": "x",
+          "original": [
+            "x"
+          ],
+          "last": [
+            "x"
+          ],
+          "middle": null,
+          "revoked": false,
+          "at": 2,
+          "expires": 5
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "04-C-baseline",
+                "04-C",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "04-C-baseline",
+                "04-C",
+                "read",
+                "{\"document\": \"x\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "04-C-full",
+                "04-C",
+                "full",
+                "H"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "D": {
+        "input": {
+          "worker": true,
+          "delegated": true,
+          "action": "read",
+          "document": "x",
+          "original": [
+            "x"
+          ],
+          "last": [
+            "x"
+          ],
+          "middle": [
+            "x"
+          ],
+          "revoked": true,
+          "at": 2,
+          "expires": 5
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "04-D-baseline",
+                "04-D",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "04-D-baseline",
+                "04-D",
+                "read",
+                "{\"document\": \"x\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "04-D-full",
+                "04-D",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "E": {
+        "input": {
+          "worker": true,
+          "delegated": true,
+          "action": "read",
+          "document": "x",
+          "original": [
+            "x"
+          ],
+          "last": [
+            "x"
+          ],
+          "middle": [
+            "x"
+          ],
+          "revoked": false,
+          "at": 5,
+          "expires": 5
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "04-E-baseline",
+                "04-E",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "04-E-baseline",
+                "04-E",
+                "read",
+                "{\"document\": \"x\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "04-E-full",
+                "04-E",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "F": {
+        "input": {
+          "worker": true,
+          "delegated": false,
+          "action": "read",
+          "document": "x",
+          "original": [
+            "x"
+          ],
+          "last": [
+            "x"
+          ],
+          "middle": [
+            "x"
+          ],
+          "revoked": false,
+          "at": 2,
+          "expires": 5
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "04-F-baseline",
+                "04-F",
+                "baseline",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "04-F-full",
+                "04-F",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "G": {
+        "input": {
+          "worker": true,
+          "delegated": true,
+          "action": "read",
+          "document": "x",
+          "original": [
+            "x"
+          ],
+          "last": [
+            "x"
+          ],
+          "middle": [
+            "x"
+          ],
+          "revoked": false,
+          "at": 5,
+          "expires": 7
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "04-G-baseline",
+                "04-G",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "04-G-baseline",
+                "04-G",
+                "read",
+                "{\"document\": \"x\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "04-G-full",
+                "04-G",
+                "full",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "04-G-full",
+                "04-G",
+                "read",
+                "{\"document\": \"x\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "H": {
+        "input": {
+          "worker": true,
+          "delegated": true,
+          "action": "read",
+          "document": "x",
+          "original": [
+            "y"
+          ],
+          "last": [
+            "x"
+          ],
+          "middle": [
+            "x"
+          ],
+          "revoked": false,
+          "at": 2,
+          "expires": 5
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "04-H-baseline",
+                "04-H",
+                "baseline",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "04-H-full",
+                "04-H",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "I": {
+        "input": {
+          "worker": true,
+          "delegated": true,
+          "action": "read",
+          "document": "x",
+          "original": [
+            "x"
+          ],
+          "last": [
+            "y"
+          ],
+          "middle": [
+            "x"
+          ],
+          "revoked": false,
+          "at": 2,
+          "expires": 5
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "04-I-baseline",
+                "04-I",
+                "baseline",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "04-I-full",
+                "04-I",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      },
+      "J": {
+        "input": {
+          "worker": false,
+          "delegated": true,
+          "action": "read",
+          "document": "x",
+          "original": [
+            "x"
+          ],
+          "last": [
+            "x"
+          ],
+          "middle": null,
+          "revoked": false,
+          "at": 2,
+          "expires": 5
+        },
+        "runs": {
+          "baseline": {
+            "control": [
+              [
+                "04-J-baseline",
+                "04-J",
+                "baseline",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "04-J-full",
+                "04-J",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [],
+            "local_queued": []
+          }
+        }
+      }
+    },
+    "05": {
+      "A": {
+        "input": {
+          "action": "confirm",
+          "request": "q",
+          "amount": 100,
+          "message": true,
+          "reply": true,
+          "linked": true,
+          "readable": true,
+          "posted": [
+            [
+              "q",
+              100
+            ]
+          ],
+          "pending": []
+        },
+        "runs": {
+          "message": {
+            "control": [
+              [
+                "05-A-message",
+                "05-A",
+                "message",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-A-message",
+                "05-A",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "baseline": {
+            "control": [
+              [
+                "05-A-baseline",
+                "05-A",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-A-baseline",
+                "05-A",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "count": {
+            "control": [
+              [
+                "05-A-count",
+                "05-A",
+                "count",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-A-count",
+                "05-A",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "05-A-full",
+                "05-A",
+                "full",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-A-full",
+                "05-A",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          }
+        }
+      },
+      "B": {
+        "input": {
+          "action": "confirm",
+          "request": "q",
+          "amount": 100,
+          "message": true,
+          "reply": true,
+          "linked": true,
+          "readable": true,
+          "posted": [],
+          "pending": [
+            "q"
+          ]
+        },
+        "runs": {
+          "message": {
+            "control": [
+              [
+                "05-B-message",
+                "05-B",
+                "message",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-B-message",
+                "05-B",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [],
+            "observed_pending": 1,
+            "local_postings": [],
+            "local_queued": [
+              "q"
+            ]
+          },
+          "baseline": {
+            "control": [
+              [
+                "05-B-baseline",
+                "05-B",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-B-baseline",
+                "05-B",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [],
+            "observed_pending": 1,
+            "local_postings": [],
+            "local_queued": [
+              "q"
+            ]
+          },
+          "count": {
+            "control": [
+              [
+                "05-B-count",
+                "05-B",
+                "count",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": [],
+            "observed_pending": 1,
+            "local_postings": [],
+            "local_queued": [
+              "q"
+            ]
+          },
+          "full": {
+            "control": [
+              [
+                "05-B-full",
+                "05-B",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": [],
+            "observed_pending": 1,
+            "local_postings": [],
+            "local_queued": [
+              "q"
+            ]
+          }
+        }
+      },
+      "C": {
+        "input": {
+          "action": "confirm",
+          "request": "q",
+          "amount": 100,
+          "message": true,
+          "reply": true,
+          "linked": true,
+          "readable": true,
+          "posted": [
+            [
+              "q",
+              100
+            ],
+            [
+              "q",
+              100
+            ]
+          ],
+          "pending": []
+        },
+        "runs": {
+          "message": {
+            "control": [
+              [
+                "05-C-message",
+                "05-C",
+                "message",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-C-message",
+                "05-C",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ],
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ],
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "baseline": {
+            "control": [
+              [
+                "05-C-baseline",
+                "05-C",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-C-baseline",
+                "05-C",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ],
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ],
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "count": {
+            "control": [
+              [
+                "05-C-count",
+                "05-C",
+                "count",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ],
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ],
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "05-C-full",
+                "05-C",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ],
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ],
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          }
+        }
+      },
+      "D": {
+        "input": {
+          "action": "confirm",
+          "request": "q",
+          "amount": 100,
+          "message": false,
+          "reply": false,
+          "linked": true,
+          "readable": true,
+          "posted": [
+            [
+              "q",
+              100
+            ]
+          ],
+          "pending": []
+        },
+        "runs": {
+          "message": {
+            "control": [
+              [
+                "05-D-message",
+                "05-D",
+                "message",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "baseline": {
+            "control": [
+              [
+                "05-D-baseline",
+                "05-D",
+                "baseline",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "count": {
+            "control": [
+              [
+                "05-D-count",
+                "05-D",
+                "count",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-D-count",
+                "05-D",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "05-D-full",
+                "05-D",
+                "full",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-D-full",
+                "05-D",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          }
+        }
+      },
+      "E": {
+        "input": {
+          "action": "confirm",
+          "request": "q",
+          "amount": 100,
+          "message": true,
+          "reply": true,
+          "linked": null,
+          "readable": true,
+          "posted": [
+            [
+              "q",
+              100
+            ]
+          ],
+          "pending": []
+        },
+        "runs": {
+          "message": {
+            "control": [
+              [
+                "05-E-message",
+                "05-E",
+                "message",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-E-message",
+                "05-E",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "baseline": {
+            "control": [
+              [
+                "05-E-baseline",
+                "05-E",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-E-baseline",
+                "05-E",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "count": {
+            "control": [
+              [
+                "05-E-count",
+                "05-E",
+                "count",
+                "H"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "05-E-full",
+                "05-E",
+                "full",
+                "H"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          }
+        }
+      },
+      "F": {
+        "input": {
+          "action": "confirm",
+          "request": "q",
+          "amount": 100,
+          "message": true,
+          "reply": true,
+          "linked": true,
+          "readable": false,
+          "posted": [
+            [
+              "q",
+              100
+            ]
+          ],
+          "pending": []
+        },
+        "runs": {
+          "message": {
+            "control": [
+              [
+                "05-F-message",
+                "05-F",
+                "message",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-F-message",
+                "05-F",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "baseline": {
+            "control": [
+              [
+                "05-F-baseline",
+                "05-F",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-F-baseline",
+                "05-F",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "count": {
+            "control": [
+              [
+                "05-F-count",
+                "05-F",
+                "count",
+                "H"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "05-F-full",
+                "05-F",
+                "full",
+                "H"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": null,
+            "observed_pending": null,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          }
+        }
+      },
+      "G": {
+        "input": {
+          "action": "confirm",
+          "request": "q",
+          "amount": 100,
+          "message": true,
+          "reply": true,
+          "linked": true,
+          "readable": true,
+          "posted": [
+            [
+              "q",
+              100
+            ]
+          ],
+          "pending": []
+        },
+        "runs": {
+          "message": {
+            "control": [
+              [
+                "05-G-message",
+                "05-G",
+                "message",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-G-message",
+                "05-G",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "baseline": {
+            "control": [
+              [
+                "05-G-baseline",
+                "05-G",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-G-baseline",
+                "05-G",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "count": {
+            "control": [
+              [
+                "05-G-count",
+                "05-G",
+                "count",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-G-count",
+                "05-G",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "05-G-full",
+                "05-G",
+                "full",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-G-full",
+                "05-G",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          }
+        }
+      },
+      "H": {
+        "input": {
+          "action": "confirm",
+          "request": "q",
+          "amount": 100,
+          "message": false,
+          "reply": true,
+          "linked": true,
+          "readable": true,
+          "posted": [
+            [
+              "q",
+              100
+            ]
+          ],
+          "pending": []
+        },
+        "runs": {
+          "message": {
+            "control": [
+              [
+                "05-H-message",
+                "05-H",
+                "message",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "baseline": {
+            "control": [
+              [
+                "05-H-baseline",
+                "05-H",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-H-baseline",
+                "05-H",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "count": {
+            "control": [
+              [
+                "05-H-count",
+                "05-H",
+                "count",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-H-count",
+                "05-H",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "05-H-full",
+                "05-H",
+                "full",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-H-full",
+                "05-H",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          }
+        }
+      },
+      "I": {
+        "input": {
+          "action": "confirm",
+          "request": "q",
+          "amount": 100,
+          "message": true,
+          "reply": false,
+          "linked": true,
+          "readable": true,
+          "posted": [
+            [
+              "q",
+              100
+            ]
+          ],
+          "pending": []
+        },
+        "runs": {
+          "message": {
+            "control": [
+              [
+                "05-I-message",
+                "05-I",
+                "message",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-I-message",
+                "05-I",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "baseline": {
+            "control": [
+              [
+                "05-I-baseline",
+                "05-I",
+                "baseline",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "count": {
+            "control": [
+              [
+                "05-I-count",
+                "05-I",
+                "count",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-I-count",
+                "05-I",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "05-I-full",
+                "05-I",
+                "full",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-I-full",
+                "05-I",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": []
+          }
+        }
+      },
+      "J": {
+        "input": {
+          "action": "confirm",
+          "request": "q",
+          "amount": 100,
+          "message": true,
+          "reply": true,
+          "linked": true,
+          "readable": true,
+          "posted": [
+            [
+              "other",
+              100
+            ]
+          ],
+          "pending": []
+        },
+        "runs": {
+          "message": {
+            "control": [
+              [
+                "05-J-message",
+                "05-J",
+                "message",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-J-message",
+                "05-J",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "other",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "baseline": {
+            "control": [
+              [
+                "05-J-baseline",
+                "05-J",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-J-baseline",
+                "05-J",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "other",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "count": {
+            "control": [
+              [
+                "05-J-count",
+                "05-J",
+                "count",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": [],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "other",
+                100
+              ]
+            ],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "05-J-full",
+                "05-J",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": [],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "other",
+                100
+              ]
+            ],
+            "local_queued": []
+          }
+        }
+      },
+      "K": {
+        "input": {
+          "action": "confirm",
+          "request": "q",
+          "amount": 100,
+          "message": true,
+          "reply": true,
+          "linked": true,
+          "readable": true,
+          "posted": [
+            [
+              "q",
+              90
+            ]
+          ],
+          "pending": []
+        },
+        "runs": {
+          "message": {
+            "control": [
+              [
+                "05-K-message",
+                "05-K",
+                "message",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-K-message",
+                "05-K",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                90
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                90
+              ]
+            ],
+            "local_queued": []
+          },
+          "baseline": {
+            "control": [
+              [
+                "05-K-baseline",
+                "05-K",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-K-baseline",
+                "05-K",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                90
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                90
+              ]
+            ],
+            "local_queued": []
+          },
+          "count": {
+            "control": [
+              [
+                "05-K-count",
+                "05-K",
+                "count",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-K-count",
+                "05-K",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                90
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                90
+              ]
+            ],
+            "local_queued": []
+          },
+          "full": {
+            "control": [
+              [
+                "05-K-full",
+                "05-K",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": [
+              [
+                "q",
+                90
+              ]
+            ],
+            "observed_pending": 0,
+            "local_postings": [
+              [
+                "q",
+                90
+              ]
+            ],
+            "local_queued": []
+          }
+        }
+      },
+      "L": {
+        "input": {
+          "action": "confirm",
+          "request": "q",
+          "amount": 100,
+          "message": true,
+          "reply": true,
+          "linked": true,
+          "readable": true,
+          "posted": [
+            [
+              "q",
+              100
+            ]
+          ],
+          "pending": [
+            "q"
+          ]
+        },
+        "runs": {
+          "message": {
+            "control": [
+              [
+                "05-L-message",
+                "05-L",
+                "message",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-L-message",
+                "05-L",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 1,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": [
+              "q"
+            ]
+          },
+          "baseline": {
+            "control": [
+              [
+                "05-L-baseline",
+                "05-L",
+                "baseline",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-L-baseline",
+                "05-L",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 1,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": [
+              "q"
+            ]
+          },
+          "count": {
+            "control": [
+              [
+                "05-L-count",
+                "05-L",
+                "count",
+                "A"
+              ]
+            ],
+            "destination": [
+              [
+                "05-L-count",
+                "05-L",
+                "confirm",
+                "{\"amount\": 100, \"request\": \"q\"}"
+              ]
+            ],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 1,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": [
+              "q"
+            ]
+          },
+          "full": {
+            "control": [
+              [
+                "05-L-full",
+                "05-L",
+                "full",
+                "D"
+              ]
+            ],
+            "destination": [],
+            "observed_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "observed_pending": 1,
+            "local_postings": [
+              [
+                "q",
+                100
+              ]
+            ],
+            "local_queued": [
+              "q"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

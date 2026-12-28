@@ -1,0 +1,801 @@
+version	dataset	config	run	metric	clock	minimum	value_or_median	maximum	difference_from_std	order
+9.5.5	base	std	1	cpu_ms_1k	ingest		37.766666666666666		0.0	reference
+9.5.5	base	std	2	cpu_ms_1k	ingest		15.533333333333333		0.0	reference
+9.5.5	base	std	1	docs_s	ingest		24208.2918537567		0.0	reference
+9.5.5	base	std	2	docs_s	ingest		41896.48805967938		0.0	reference
+9.5.5	base	std	1	term_count	client	2.507959	2.781333	3.606917	0.0	reference
+9.5.5	base	std	2	term_count	client	1.542208	2.084542	2.580541	0.0	reference
+9.5.5	base	std	1	term_count	server	0	0	1	0	reference
+9.5.5	base	std	2	term_count	server	0	0	0	0	reference
+9.5.5	base	std	1	range_terms_agg	client	3.526417	5.631583	47.28125	0.0	reference
+9.5.5	base	std	2	range_terms_agg	client	2.634209	3.046583	5.749	0.0	reference
+9.5.5	base	std	1	range_terms_agg	server	1	2	44	0	reference
+9.5.5	base	std	2	range_terms_agg	server	1	1	1	0	reference
+9.5.5	base	std	1	fetch_100_source	client	5.561458	7.38475	9.19475	0.0	reference
+9.5.5	base	std	2	fetch_100_source	client	4.279292	4.732375	5.783458	0.0	reference
+9.5.5	base	std	1	fetch_100_source	server	1	2	4	0	reference
+9.5.5	base	std	2	fetch_100_source	server	1	1	1	0	reference
+9.5.5	base	std	1	match_message	client	2.175583	2.667666	3.480666	0.0	reference
+9.5.5	base	std	2	match_message	client	1.3015	1.48625	5.4625	0.0	reference
+9.5.5	base	std	1	match_message	server	0	0	0	0	reference
+9.5.5	base	std	2	match_message	server	0	0	4	0	reference
+9.5.5	base	std-bc	1	cpu_ms_1k	ingest		21.0		-16.766666666666666	same_sign
+9.5.5	base	std-bc	2	cpu_ms_1k	ingest		14.966666666666667		-0.5666666666666664	same_sign
+9.5.5	base	std-bc	1	docs_s	ingest		36014.51636967254		11806.224515915845	same_sign
+9.5.5	base	std-bc	2	docs_s	ingest		42965.24238810129		1068.7543284219064	same_sign
+9.5.5	base	std-bc	1	term_count	client	2.478084	3.086375	37.002	0.3050419999999998	tie_or_reversal
+9.5.5	base	std-bc	2	term_count	client	1.183458	1.63625	1.9825	-0.4482919999999999	tie_or_reversal
+9.5.5	base	std-bc	1	term_count	server	0	0	2	0	tie_or_reversal
+9.5.5	base	std-bc	2	term_count	server	0	0	0	0	tie_or_reversal
+9.5.5	base	std-bc	1	range_terms_agg	client	3.076542	4.8175	36.789791	-0.8140830000000001	same_sign
+9.5.5	base	std-bc	2	range_terms_agg	client	2.323834	2.759708	20.808	-0.2868750000000002	same_sign
+9.5.5	base	std-bc	1	range_terms_agg	server	1	1	3	-1	tie_or_reversal
+9.5.5	base	std-bc	2	range_terms_agg	server	1	1	19	0	tie_or_reversal
+9.5.5	base	std-bc	1	fetch_100_source	client	11.740542	12.525667	20.246708	5.140917	same_sign
+9.5.5	base	std-bc	2	fetch_100_source	client	11.616709	12.693167	13.569667	7.9607920000000005	same_sign
+9.5.5	base	std-bc	1	fetch_100_source	server	7	7	9	5	same_sign
+9.5.5	base	std-bc	2	fetch_100_source	server	6	7	8	6	same_sign
+9.5.5	base	std-bc	1	match_message	client	1.957333	2.267	3.16575	-0.4006660000000002	tie_or_reversal
+9.5.5	base	std-bc	2	match_message	client	1.717166	2.159416	2.664083	0.6731659999999997	tie_or_reversal
+9.5.5	base	std-bc	1	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	base	std-bc	2	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	base	std-syn	1	cpu_ms_1k	ingest		16.433333333333334		-21.333333333333332	same_sign
+9.5.5	base	std-syn	2	cpu_ms_1k	ingest		15.133333333333333		-0.40000000000000036	same_sign
+9.5.5	base	std-syn	1	docs_s	ingest		41981.82823953454		17773.53638577784	same_sign
+9.5.5	base	std-syn	2	docs_s	ingest		44820.48275695566		2923.9946972762773	same_sign
+9.5.5	base	std-syn	1	term_count	client	2.200833	2.444291	48.652708	-0.33704199999999984	same_sign
+9.5.5	base	std-syn	2	term_count	client	1.816542	1.984083	2.45175	-0.10045899999999985	same_sign
+9.5.5	base	std-syn	1	term_count	server	0	0	45	0	tie_or_reversal
+9.5.5	base	std-syn	2	term_count	server	0	0	0	0	tie_or_reversal
+9.5.5	base	std-syn	1	range_terms_agg	client	2.957625	3.577791	25.445958	-2.053792	tie_or_reversal
+9.5.5	base	std-syn	2	range_terms_agg	client	3.272291	3.5155	7.372458	0.4689169999999998	tie_or_reversal
+9.5.5	base	std-syn	1	range_terms_agg	server	1	1	22	-1	tie_or_reversal
+9.5.5	base	std-syn	2	range_terms_agg	server	1	1	2	0	tie_or_reversal
+9.5.5	base	std-syn	1	fetch_100_source	client	6.026084	7.480417	22.771375	0.09566699999999972	same_sign
+9.5.5	base	std-syn	2	fetch_100_source	client	5.635083	6.086875	9.634584	1.3544999999999998	same_sign
+9.5.5	base	std-syn	1	fetch_100_source	server	2	3	18	1	tie_or_reversal
+9.5.5	base	std-syn	2	fetch_100_source	server	1	1	5	0	tie_or_reversal
+9.5.5	base	std-syn	1	match_message	client	1.895334	2.766541	5.461833	0.09887500000000005	same_sign
+9.5.5	base	std-syn	2	match_message	client	1.494	1.993083	5.162334	0.5068329999999999	same_sign
+9.5.5	base	std-syn	1	match_message	server	0	0	3	0	tie_or_reversal
+9.5.5	base	std-syn	2	match_message	server	0	0	3	0	tie_or_reversal
+9.5.5	base	logsdb	1	cpu_ms_1k	ingest		28.166666666666668		-9.599999999999998	tie_or_reversal
+9.5.5	base	logsdb	2	cpu_ms_1k	ingest		16.566666666666666		1.0333333333333332	tie_or_reversal
+9.5.5	base	logsdb	1	docs_s	ingest		28766.5157747177		4558.223920961002	tie_or_reversal
+9.5.5	base	logsdb	2	docs_s	ingest		40799.67013466696		-1096.817925012423	tie_or_reversal
+9.5.5	base	logsdb	1	term_count	client	2.178916	2.745875	5.982291	-0.03545800000000021	same_sign
+9.5.5	base	logsdb	2	term_count	client	1.629291	2.079959	6.219708	-0.004582999999999782	same_sign
+9.5.5	base	logsdb	1	term_count	server	0	0	0	0	tie_or_reversal
+9.5.5	base	logsdb	2	term_count	server	0	0	2	0	tie_or_reversal
+9.5.5	base	logsdb	1	range_terms_agg	client	3.691041	4.519	45.065583	-1.1125829999999999	same_sign
+9.5.5	base	logsdb	2	range_terms_agg	client	2.360709	2.738916	9.635625	-0.3076669999999999	same_sign
+9.5.5	base	logsdb	1	range_terms_agg	server	1	2	23	0	tie_or_reversal
+9.5.5	base	logsdb	2	range_terms_agg	server	0	1	7	0	tie_or_reversal
+9.5.5	base	logsdb	1	fetch_100_source	client	8.033292	9.076459	41.615583	1.6917089999999995	same_sign
+9.5.5	base	logsdb	2	fetch_100_source	client	6.133	6.614209	8.048667	1.8818339999999996	same_sign
+9.5.5	base	logsdb	1	fetch_100_source	server	3	4	37	2	same_sign
+9.5.5	base	logsdb	2	fetch_100_source	server	2	2	3	1	same_sign
+9.5.5	base	logsdb	1	match_message	client	1.75925	1.9925	2.471167	-0.6751660000000002	tie_or_reversal
+9.5.5	base	logsdb	2	match_message	client	1.449708	1.920833	2.012791	0.43458299999999994	tie_or_reversal
+9.5.5	base	logsdb	1	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	base	logsdb	2	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	base	columnar	1	cpu_ms_1k	ingest		19.233333333333334		-18.53333333333333	same_sign
+9.5.5	base	columnar	2	cpu_ms_1k	ingest		14.033333333333333		-1.5	same_sign
+9.5.5	base	columnar	1	docs_s	ingest		39471.60200042268		15263.310146665983	same_sign
+9.5.5	base	columnar	2	docs_s	ingest		47004.897542275554		5108.409482596173	same_sign
+9.5.5	base	columnar	1	term_count	client	4.180042	4.818792	29.761417	2.037459	same_sign
+9.5.5	base	columnar	2	term_count	client	3.952333	4.522958	6.556416	2.438416	same_sign
+9.5.5	base	columnar	1	term_count	server	2	2	27	2	same_sign
+9.5.5	base	columnar	2	term_count	server	2	2	3	2	same_sign
+9.5.5	base	columnar	1	range_terms_agg	client	8.719167	10.336833	54.923958	4.70525	same_sign
+9.5.5	base	columnar	2	range_terms_agg	client	7.624541	8.173083	9.928792	5.1265	same_sign
+9.5.5	base	columnar	1	range_terms_agg	server	6	7	52	5	same_sign
+9.5.5	base	columnar	2	range_terms_agg	server	5	6	7	5	same_sign
+9.5.5	base	columnar	1	fetch_100_source	client	7.357333	8.861208	40.517958	1.4764579999999992	same_sign
+9.5.5	base	columnar	2	fetch_100_source	client	6.511333	7.583042	8.296417	2.8506669999999996	same_sign
+9.5.5	base	columnar	1	fetch_100_source	server	3	4	35	2	same_sign
+9.5.5	base	columnar	2	fetch_100_source	server	3	3	3	2	same_sign
+9.5.5	base	columnar	1	match_message	client	1.907125	2.602041	23.306834	-0.06562500000000027	tie_or_reversal
+9.5.5	base	columnar	2	match_message	client	1.587958	2.02175	2.525958	0.5354999999999999	tie_or_reversal
+9.5.5	base	columnar	1	match_message	server	0	0	1	0	tie_or_reversal
+9.5.5	base	columnar	2	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	hicard	std	1	cpu_ms_1k	ingest		18.466666666666665		0.0	reference
+9.5.5	hicard	std	2	cpu_ms_1k	ingest		17.066666666666666		0.0	reference
+9.5.5	hicard	std	1	docs_s	ingest		39022.8948967223		0.0	reference
+9.5.5	hicard	std	2	docs_s	ingest		39992.4274338654		0.0	reference
+9.5.5	hicard	std	1	term_count	client	1.621333	2.22375	29.222	0.0	reference
+9.5.5	hicard	std	2	term_count	client	1.961709	2.301667	2.981541	0.0	reference
+9.5.5	hicard	std	1	term_count	server	0	0	1	0	reference
+9.5.5	hicard	std	2	term_count	server	0	0	0	0	reference
+9.5.5	hicard	std	1	range_terms_agg	client	3.71725	3.892042	29.346833	0.0	reference
+9.5.5	hicard	std	2	range_terms_agg	client	3.291084	3.766583	5.548625	0.0	reference
+9.5.5	hicard	std	1	range_terms_agg	server	1	2	27	0	reference
+9.5.5	hicard	std	2	range_terms_agg	server	1	1	3	0	reference
+9.5.5	hicard	std	1	fetch_100_source	client	4.48525	4.825667	13.757083	0.0	reference
+9.5.5	hicard	std	2	fetch_100_source	client	4.379875	5.014041	5.7095	0.0	reference
+9.5.5	hicard	std	1	fetch_100_source	server	1	1	1	0	reference
+9.5.5	hicard	std	2	fetch_100_source	server	1	1	1	0	reference
+9.5.5	hicard	std	1	match_message	client	1.428333	1.846584	2.959417	0.0	reference
+9.5.5	hicard	std	2	match_message	client	1.34325	1.564625	3.674667	0.0	reference
+9.5.5	hicard	std	1	match_message	server	0	0	1	0	reference
+9.5.5	hicard	std	2	match_message	server	0	0	1	0	reference
+9.5.5	hicard	std-bc	1	cpu_ms_1k	ingest		17.0		-1.466666666666665	tie_or_reversal
+9.5.5	hicard	std-bc	2	cpu_ms_1k	ingest		17.166666666666668		0.10000000000000142	tie_or_reversal
+9.5.5	hicard	std-bc	1	docs_s	ingest		40799.54945057542		1776.654553853121	same_sign
+9.5.5	hicard	std-bc	2	docs_s	ingest		40473.15820148078		480.7307676153796	same_sign
+9.5.5	hicard	std-bc	1	term_count	client	1.516791	2.094042	4.038166	-0.12970799999999993	same_sign
+9.5.5	hicard	std-bc	2	term_count	client	1.800208	2.020458	2.24425	-0.28120900000000004	same_sign
+9.5.5	hicard	std-bc	1	term_count	server	0	0	2	0	tie_or_reversal
+9.5.5	hicard	std-bc	2	term_count	server	0	0	0	0	tie_or_reversal
+9.5.5	hicard	std-bc	1	range_terms_agg	client	3.472791	4.392708	5.256709	0.5006659999999998	tie_or_reversal
+9.5.5	hicard	std-bc	2	range_terms_agg	client	3.284625	3.610667	4.63725	-0.15591599999999994	tie_or_reversal
+9.5.5	hicard	std-bc	1	range_terms_agg	server	1	2	2	0	tie_or_reversal
+9.5.5	hicard	std-bc	2	range_terms_agg	server	1	1	2	0	tie_or_reversal
+9.5.5	hicard	std-bc	1	fetch_100_source	client	11.785292	13.35325	16.796333	8.527583	same_sign
+9.5.5	hicard	std-bc	2	fetch_100_source	client	10.872625	12.029083	14.071916	7.015042	same_sign
+9.5.5	hicard	std-bc	1	fetch_100_source	server	7	8	8	7	same_sign
+9.5.5	hicard	std-bc	2	fetch_100_source	server	7	7	8	6	same_sign
+9.5.5	hicard	std-bc	1	match_message	client	1.915917	2.434667	3.162917	0.5880830000000001	same_sign
+9.5.5	hicard	std-bc	2	match_message	client	1.313917	1.774542	7.782333	0.20991700000000013	same_sign
+9.5.5	hicard	std-bc	1	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	hicard	std-bc	2	match_message	server	0	0	6	0	tie_or_reversal
+9.5.5	hicard	std-syn	1	cpu_ms_1k	ingest		16.8		-1.6666666666666643	same_sign
+9.5.5	hicard	std-syn	2	cpu_ms_1k	ingest		15.8		-1.2666666666666657	same_sign
+9.5.5	hicard	std-syn	1	docs_s	ingest		41134.32446988154		2111.429573159243	same_sign
+9.5.5	hicard	std-syn	2	docs_s	ingest		42821.4420092049		2829.0145753394972	same_sign
+9.5.5	hicard	std-syn	1	term_count	client	1.529958	2.157125	4.814708	-0.06662499999999971	same_sign
+9.5.5	hicard	std-syn	2	term_count	client	1.547042	2.1575	5.660708	-0.14416699999999993	same_sign
+9.5.5	hicard	std-syn	1	term_count	server	0	0	1	0	tie_or_reversal
+9.5.5	hicard	std-syn	2	term_count	server	0	0	3	0	tie_or_reversal
+9.5.5	hicard	std-syn	1	range_terms_agg	client	3.70125	4.298792	7.696542	0.4067499999999997	same_sign
+9.5.5	hicard	std-syn	2	range_terms_agg	client	3.384833	4.110208	36.138292	0.3436250000000003	same_sign
+9.5.5	hicard	std-syn	1	range_terms_agg	server	1	2	5	0	tie_or_reversal
+9.5.5	hicard	std-syn	2	range_terms_agg	server	1	1	33	0	tie_or_reversal
+9.5.5	hicard	std-syn	1	fetch_100_source	client	6.174	9.511666	16.046	4.685999	same_sign
+9.5.5	hicard	std-syn	2	fetch_100_source	client	4.868875	5.5085	6.987667	0.494459	same_sign
+9.5.5	hicard	std-syn	1	fetch_100_source	server	2	4	6	3	tie_or_reversal
+9.5.5	hicard	std-syn	2	fetch_100_source	server	1	1	3	0	tie_or_reversal
+9.5.5	hicard	std-syn	1	match_message	client	1.574292	2.159334	5.684208	0.31274999999999986	same_sign
+9.5.5	hicard	std-syn	2	match_message	client	1.167417	1.663167	3.231042	0.09854200000000013	same_sign
+9.5.5	hicard	std-syn	1	match_message	server	0	0	3	0	tie_or_reversal
+9.5.5	hicard	std-syn	2	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	hicard	logsdb	1	cpu_ms_1k	ingest		20.733333333333334		2.2666666666666693	same_sign
+9.5.5	hicard	logsdb	2	cpu_ms_1k	ingest		18.933333333333334		1.8666666666666671	same_sign
+9.5.5	hicard	logsdb	1	docs_s	ingest		35087.074496306406		-3935.8204004158906	same_sign
+9.5.5	hicard	logsdb	2	docs_s	ingest		39311.01205122487		-681.4153826405309	same_sign
+9.5.5	hicard	logsdb	1	term_count	client	1.893125	2.350166	2.887667	0.1264160000000003	tie_or_reversal
+9.5.5	hicard	logsdb	2	term_count	client	1.316167	1.507042	2.407875	-0.7946250000000001	tie_or_reversal
+9.5.5	hicard	logsdb	1	term_count	server	0	0	0	0	tie_or_reversal
+9.5.5	hicard	logsdb	2	term_count	server	0	0	1	0	tie_or_reversal
+9.5.5	hicard	logsdb	1	range_terms_agg	client	3.431083	3.803917	6.958958	-0.08812499999999979	tie_or_reversal
+9.5.5	hicard	logsdb	2	range_terms_agg	client	2.908	4.118083	40.013584	0.3515000000000006	tie_or_reversal
+9.5.5	hicard	logsdb	1	range_terms_agg	server	1	1	4	-1	tie_or_reversal
+9.5.5	hicard	logsdb	2	range_terms_agg	server	1	2	10	1	tie_or_reversal
+9.5.5	hicard	logsdb	1	fetch_100_source	client	7.277333	8.128458	9.330875	3.302791	same_sign
+9.5.5	hicard	logsdb	2	fetch_100_source	client	7.358666	8.350292	8.950584	3.336251	same_sign
+9.5.5	hicard	logsdb	1	fetch_100_source	server	3	4	5	3	same_sign
+9.5.5	hicard	logsdb	2	fetch_100_source	server	3	4	4	3	same_sign
+9.5.5	hicard	logsdb	1	match_message	client	1.3645	1.583584	3.578	-0.2629999999999999	tie_or_reversal
+9.5.5	hicard	logsdb	2	match_message	client	1.592208	1.918709	5.577209	0.35408400000000007	tie_or_reversal
+9.5.5	hicard	logsdb	1	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	hicard	logsdb	2	match_message	server	0	0	3	0	tie_or_reversal
+9.5.5	hicard	columnar	1	cpu_ms_1k	ingest		14.933333333333334		-3.5333333333333314	same_sign
+9.5.5	hicard	columnar	2	cpu_ms_1k	ingest		16.066666666666666		-1.0	same_sign
+9.5.5	hicard	columnar	1	docs_s	ingest		43947.024088524544		4924.129191802247	same_sign
+9.5.5	hicard	columnar	2	docs_s	ingest		43172.637439354476		3180.210005489076	same_sign
+9.5.5	hicard	columnar	1	term_count	client	6.2515	7.000084	8.730459	4.776334	same_sign
+9.5.5	hicard	columnar	2	term_count	client	5.010959	5.422917	6.202083	3.12125	same_sign
+9.5.5	hicard	columnar	1	term_count	server	4	4	5	4	same_sign
+9.5.5	hicard	columnar	2	term_count	server	3	3	3	3	same_sign
+9.5.5	hicard	columnar	1	range_terms_agg	client	14.750833	16.075792	61.024542	12.18375	same_sign
+9.5.5	hicard	columnar	2	range_terms_agg	client	14.009542	17.585541	71.384	13.818957999999999	same_sign
+9.5.5	hicard	columnar	1	range_terms_agg	server	12	13	58	11	same_sign
+9.5.5	hicard	columnar	2	range_terms_agg	server	11	15	68	14	same_sign
+9.5.5	hicard	columnar	1	fetch_100_source	client	8.016666	8.383709	9.377625	3.5580419999999995	same_sign
+9.5.5	hicard	columnar	2	fetch_100_source	client	6.767083	7.565709	17.591416	2.5516680000000003	same_sign
+9.5.5	hicard	columnar	1	fetch_100_source	server	4	5	5	4	same_sign
+9.5.5	hicard	columnar	2	fetch_100_source	server	3	3	14	2	same_sign
+9.5.5	hicard	columnar	1	match_message	client	1.643834	1.885708	4.196625	0.03912399999999994	same_sign
+9.5.5	hicard	columnar	2	match_message	client	1.506833	2.087125	3.125125	0.5225	same_sign
+9.5.5	hicard	columnar	1	match_message	server	0	0	2	0	tie_or_reversal
+9.5.5	hicard	columnar	2	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	fields200	std	1	cpu_ms_1k	ingest		78.2		0.0	reference
+9.5.5	fields200	std	2	cpu_ms_1k	ingest		71.3		0.0	reference
+9.5.5	fields200	std	1	docs_s	ingest		11005.507761386725		0.0	reference
+9.5.5	fields200	std	2	docs_s	ingest		11862.9220973611		0.0	reference
+9.5.5	fields200	std	1	term_count	client	1.850125	2.2305	3.167833	0.0	reference
+9.5.5	fields200	std	2	term_count	client	1.857916	2.176416	28.023875	0.0	reference
+9.5.5	fields200	std	1	term_count	server	0	0	0	0	reference
+9.5.5	fields200	std	2	term_count	server	0	0	25	0	reference
+9.5.5	fields200	std	1	range_terms_agg	client	2.000958	2.196875	3.402792	0.0	empty
+9.5.5	fields200	std	2	range_terms_agg	client	2.045	2.539625	3.4945	0.0	empty
+9.5.5	fields200	std	1	range_terms_agg	server	0	0	1	0	empty
+9.5.5	fields200	std	2	range_terms_agg	server	0	0	0	0	empty
+9.5.5	fields200	std	1	fetch_100_source	client	9.42475	10.513583	14.856084	0.0	reference
+9.5.5	fields200	std	2	fetch_100_source	client	9.817375	10.538458	11.295292	0.0	reference
+9.5.5	fields200	std	1	fetch_100_source	server	2	3	6	0	reference
+9.5.5	fields200	std	2	fetch_100_source	server	2	2	3	0	reference
+9.5.5	fields200	std	1	match_message	client	1.006875	1.083292	2.357	0.0	reference
+9.5.5	fields200	std	2	match_message	client	1.01725	1.142791	10.440875	0.0	reference
+9.5.5	fields200	std	1	match_message	server	0	0	0	0	reference
+9.5.5	fields200	std	2	match_message	server	0	0	0	0	reference
+9.5.5	fields200	std-bc	1	cpu_ms_1k	ingest		69.7		-8.5	same_sign
+9.5.5	fields200	std-bc	2	cpu_ms_1k	ingest		70.3		-1.0	same_sign
+9.5.5	fields200	std-bc	1	docs_s	ingest		12070.57817895178		1065.0704175650553	same_sign
+9.5.5	fields200	std-bc	2	docs_s	ingest		12162.747781045506		299.8256836844048	same_sign
+9.5.5	fields200	std-bc	1	term_count	client	1.952208	2.300625	3.117208	0.07012499999999999	tie_or_reversal
+9.5.5	fields200	std-bc	2	term_count	client	1.364458	1.879625	3.072084	-0.296791	tie_or_reversal
+9.5.5	fields200	std-bc	1	term_count	server	0	0	1	0	tie_or_reversal
+9.5.5	fields200	std-bc	2	term_count	server	0	0	0	0	tie_or_reversal
+9.5.5	fields200	std-bc	1	range_terms_agg	client	1.83625	2.167166	2.575125	-0.029708999999999985	empty
+9.5.5	fields200	std-bc	2	range_terms_agg	client	1.576959	1.974292	4.836083	-0.5653330000000001	empty
+9.5.5	fields200	std-bc	1	range_terms_agg	server	0	0	0	0	empty
+9.5.5	fields200	std-bc	2	range_terms_agg	server	0	0	3	0	empty
+9.5.5	fields200	std-bc	1	fetch_100_source	client	46.908875	50.446666	52.472333	39.933082999999996	same_sign
+9.5.5	fields200	std-bc	2	fetch_100_source	client	28.405375	28.829334	30.570667	18.290875999999997	same_sign
+9.5.5	fields200	std-bc	1	fetch_100_source	server	33	34	35	31	same_sign
+9.5.5	fields200	std-bc	2	fetch_100_source	server	17	17	18	15	same_sign
+9.5.5	fields200	std-bc	1	match_message	client	1.606208	1.75025	2.357959	0.6669580000000002	same_sign
+9.5.5	fields200	std-bc	2	match_message	client	1.115666	1.4075	3.669416	0.2647090000000001	same_sign
+9.5.5	fields200	std-bc	1	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	fields200	std-bc	2	match_message	server	0	0	2	0	tie_or_reversal
+9.5.5	fields200	std-syn	1	cpu_ms_1k	ingest		64.9		-13.299999999999997	same_sign
+9.5.5	fields200	std-syn	2	cpu_ms_1k	ingest		70.8		-0.5	same_sign
+9.5.5	fields200	std-syn	1	docs_s	ingest		12882.094669939703		1876.5869085529775	same_sign
+9.5.5	fields200	std-syn	2	docs_s	ingest		12131.57039864344		268.64830128233916	same_sign
+9.5.5	fields200	std-syn	1	term_count	client	1.523416	1.886375	2.840792	-0.34412500000000024	tie_or_reversal
+9.5.5	fields200	std-syn	2	term_count	client	1.732583	2.310667	20.670083	0.1342509999999999	tie_or_reversal
+9.5.5	fields200	std-syn	1	term_count	server	0	0	1	0	tie_or_reversal
+9.5.5	fields200	std-syn	2	term_count	server	0	0	0	0	tie_or_reversal
+9.5.5	fields200	std-syn	1	range_terms_agg	client	1.684375	1.985208	5.07825	-0.21166699999999983	empty
+9.5.5	fields200	std-syn	2	range_terms_agg	client	2.095791	2.410875	4.341917	-0.12875000000000014	empty
+9.5.5	fields200	std-syn	1	range_terms_agg	server	0	0	3	0	empty
+9.5.5	fields200	std-syn	2	range_terms_agg	server	0	0	0	0	empty
+9.5.5	fields200	std-syn	1	fetch_100_source	client	12.692791	14.604	17.635083	4.090416999999999	same_sign
+9.5.5	fields200	std-syn	2	fetch_100_source	client	10.980042	12.809833	36.548708	2.271374999999999	same_sign
+9.5.5	fields200	std-syn	1	fetch_100_source	server	5	5	6	2	same_sign
+9.5.5	fields200	std-syn	2	fetch_100_source	server	4	5	22	3	same_sign
+9.5.5	fields200	std-syn	1	match_message	client	0.9945	1.431917	2.258542	0.3486250000000002	same_sign
+9.5.5	fields200	std-syn	2	match_message	client	0.985584	1.267625	1.641917	0.12483400000000011	same_sign
+9.5.5	fields200	std-syn	1	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	fields200	std-syn	2	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	fields200	logsdb	1	cpu_ms_1k	ingest		75.7		-2.5	tie_or_reversal
+9.5.5	fields200	logsdb	2	cpu_ms_1k	ingest		88.8		17.5	tie_or_reversal
+9.5.5	fields200	logsdb	1	docs_s	ingest		11336.89390759719		331.3861462104651	tie_or_reversal
+9.5.5	fields200	logsdb	2	docs_s	ingest		9957.174896732853		-1905.7472006282478	tie_or_reversal
+9.5.5	fields200	logsdb	1	term_count	client	1.779041	2.134125	6.225042	-0.0963750000000001	same_sign
+9.5.5	fields200	logsdb	2	term_count	client	1.581666	1.958917	3.670541	-0.2174990000000001	same_sign
+9.5.5	fields200	logsdb	1	term_count	server	0	0	4	0	tie_or_reversal
+9.5.5	fields200	logsdb	2	term_count	server	0	0	2	0	tie_or_reversal
+9.5.5	fields200	logsdb	1	range_terms_agg	client	1.7095	2.14875	2.658334	-0.04812499999999975	empty
+9.5.5	fields200	logsdb	2	range_terms_agg	client	1.910125	2.618333	4.622459	0.07870799999999978	empty
+9.5.5	fields200	logsdb	1	range_terms_agg	server	0	0	0	0	empty
+9.5.5	fields200	logsdb	2	range_terms_agg	server	0	0	1	0	empty
+9.5.5	fields200	logsdb	1	fetch_100_source	client	14.140083	15.778292	20.567208	5.264709	same_sign
+9.5.5	fields200	logsdb	2	fetch_100_source	client	15.665834	19.634708	22.097291	9.09625	same_sign
+9.5.5	fields200	logsdb	1	fetch_100_source	server	7	8	10	5	same_sign
+9.5.5	fields200	logsdb	2	fetch_100_source	server	8	8	11	6	same_sign
+9.5.5	fields200	logsdb	1	match_message	client	0.962084	1.102	1.448542	0.01870800000000017	same_sign
+9.5.5	fields200	logsdb	2	match_message	client	1.863875	2.024042	5.983	0.8812510000000002	same_sign
+9.5.5	fields200	logsdb	1	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	fields200	logsdb	2	match_message	server	0	0	1	0	tie_or_reversal
+9.5.5	fields200	columnar	1	cpu_ms_1k	ingest		65.3		-12.900000000000006	same_sign
+9.5.5	fields200	columnar	2	cpu_ms_1k	ingest		64.1		-7.200000000000003	same_sign
+9.5.5	fields200	columnar	1	docs_s	ingest		12882.43680978819		1876.9290484014655	same_sign
+9.5.5	fields200	columnar	2	docs_s	ingest		13280.641061856311		1417.7189644952105	same_sign
+9.5.5	fields200	columnar	1	term_count	client	3.00675	3.407584	4.331375	1.1770839999999998	same_sign
+9.5.5	fields200	columnar	2	term_count	client	2.693958	3.451042	45.359	1.274626	same_sign
+9.5.5	fields200	columnar	1	term_count	server	1	1	2	1	same_sign
+9.5.5	fields200	columnar	2	term_count	server	1	1	4	1	same_sign
+9.5.5	fields200	columnar	1	range_terms_agg	client	1.717417	2.074917	3.837208	-0.12195799999999979	empty
+9.5.5	fields200	columnar	2	range_terms_agg	client	1.970875	2.310625	4.6425	-0.2290000000000001	empty
+9.5.5	fields200	columnar	1	range_terms_agg	server	0	0	2	0	empty
+9.5.5	fields200	columnar	2	range_terms_agg	server	0	0	1	0	empty
+9.5.5	fields200	columnar	1	fetch_100_source	client	18.11075	20.293083	30.657	9.779499999999999	same_sign
+9.5.5	fields200	columnar	2	fetch_100_source	client	18.219417	22.320708	27.157708	11.78225	same_sign
+9.5.5	fields200	columnar	1	fetch_100_source	server	9	10	19	7	same_sign
+9.5.5	fields200	columnar	2	fetch_100_source	server	9	10	14	8	same_sign
+9.5.5	fields200	columnar	1	match_message	client	0.992375	1.294917	2.644667	0.21162500000000017	same_sign
+9.5.5	fields200	columnar	2	match_message	client	1.2825	1.934208	5.187333	0.791417	same_sign
+9.5.5	fields200	columnar	1	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	fields200	columnar	2	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	longmsg	std	1	cpu_ms_1k	ingest		35.3		0.0	reference
+9.5.5	longmsg	std	2	cpu_ms_1k	ingest		35.7		0.0	reference
+9.5.5	longmsg	std	1	docs_s	ingest		21121.4666254379		0.0	reference
+9.5.5	longmsg	std	2	docs_s	ingest		21142.721082922933		0.0	reference
+9.5.5	longmsg	std	1	term_count	client	1.619375	1.847	2.111875	0.0	reference
+9.5.5	longmsg	std	2	term_count	client	1.932542	2.229583	2.594375	0.0	reference
+9.5.5	longmsg	std	1	term_count	server	0	0	0	0	reference
+9.5.5	longmsg	std	2	term_count	server	0	0	0	0	reference
+9.5.5	longmsg	std	1	range_terms_agg	client	1.74125	2.038291	4.83225	0.0	empty
+9.5.5	longmsg	std	2	range_terms_agg	client	2.179958	2.675541	3.737292	0.0	empty
+9.5.5	longmsg	std	1	range_terms_agg	server	0	0	2	0	empty
+9.5.5	longmsg	std	2	range_terms_agg	server	0	0	0	0	empty
+9.5.5	longmsg	std	1	fetch_100_source	client	4.021	5.8485	6.737	0.0	reference
+9.5.5	longmsg	std	2	fetch_100_source	client	4.508791	5.989625	7.338375	0.0	reference
+9.5.5	longmsg	std	1	fetch_100_source	server	1	1	1	0	reference
+9.5.5	longmsg	std	2	fetch_100_source	server	1	1	2	0	reference
+9.5.5	longmsg	std	1	match_message	client	1.004875	1.119083	3.724709	0.0	reference
+9.5.5	longmsg	std	2	match_message	client	1.496042	1.828041	4.327083	0.0	reference
+9.5.5	longmsg	std	1	match_message	server	0	0	2	0	reference
+9.5.5	longmsg	std	2	match_message	server	0	0	2	0	reference
+9.5.5	longmsg	std-bc	1	cpu_ms_1k	ingest		30.8		-4.4999999999999964	tie_or_reversal
+9.5.5	longmsg	std-bc	2	cpu_ms_1k	ingest		36.9		1.1999999999999957	tie_or_reversal
+9.5.5	longmsg	std-bc	1	docs_s	ingest		22736.371580313382		1614.904954875481	tie_or_reversal
+9.5.5	longmsg	std-bc	2	docs_s	ingest		20891.41291056648		-251.30817235645372	tie_or_reversal
+9.5.5	longmsg	std-bc	1	term_count	client	1.7095	2.208667	6.688167	0.3616670000000002	same_sign
+9.5.5	longmsg	std-bc	2	term_count	client	2.087	2.381458	34.3705	0.15187499999999998	same_sign
+9.5.5	longmsg	std-bc	1	term_count	server	0	0	4	0	tie_or_reversal
+9.5.5	longmsg	std-bc	2	term_count	server	0	0	4	0	tie_or_reversal
+9.5.5	longmsg	std-bc	1	range_terms_agg	client	1.890292	2.340416	4.241708	0.30212499999999975	empty
+9.5.5	longmsg	std-bc	2	range_terms_agg	client	1.985791	2.272416	3.437583	-0.40312499999999973	empty
+9.5.5	longmsg	std-bc	1	range_terms_agg	server	0	0	2	0	empty
+9.5.5	longmsg	std-bc	2	range_terms_agg	server	0	0	1	0	empty
+9.5.5	longmsg	std-bc	1	fetch_100_source	client	11.029208	11.901959	16.364958	6.053459	same_sign
+9.5.5	longmsg	std-bc	2	fetch_100_source	client	12.657041	13.9675	53.181542	7.977874999999999	same_sign
+9.5.5	longmsg	std-bc	1	fetch_100_source	server	6	7	10	6	same_sign
+9.5.5	longmsg	std-bc	2	fetch_100_source	server	6	7	45	6	same_sign
+9.5.5	longmsg	std-bc	1	match_message	client	1.233791	1.4335	3.147042	0.31441699999999995	same_sign
+9.5.5	longmsg	std-bc	2	match_message	client	1.790833	1.98975	2.94775	0.16170899999999988	same_sign
+9.5.5	longmsg	std-bc	1	match_message	server	0	0	1	0	tie_or_reversal
+9.5.5	longmsg	std-bc	2	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	longmsg	std-syn	1	cpu_ms_1k	ingest		31.7		-3.599999999999998	tie_or_reversal
+9.5.5	longmsg	std-syn	2	cpu_ms_1k	ingest		41.0		5.299999999999997	tie_or_reversal
+9.5.5	longmsg	std-syn	1	docs_s	ingest		22435.379305194037		1313.9126797561366	tie_or_reversal
+9.5.5	longmsg	std-syn	2	docs_s	ingest		18994.385924324277		-2148.3351585986566	tie_or_reversal
+9.5.5	longmsg	std-syn	1	term_count	client	1.596625	2.229333	4.654625	0.38233300000000003	same_sign
+9.5.5	longmsg	std-syn	2	term_count	client	2.0695	2.679583	3.058042	0.4500000000000002	same_sign
+9.5.5	longmsg	std-syn	1	term_count	server	0	0	1	0	tie_or_reversal
+9.5.5	longmsg	std-syn	2	term_count	server	0	0	0	0	tie_or_reversal
+9.5.5	longmsg	std-syn	1	range_terms_agg	client	2.387791	3.016417	7.091125	0.978126	empty
+9.5.5	longmsg	std-syn	2	range_terms_agg	client	2.059084	2.9505	4.460125	0.27495899999999995	empty
+9.5.5	longmsg	std-syn	1	range_terms_agg	server	0	0	1	0	empty
+9.5.5	longmsg	std-syn	2	range_terms_agg	server	0	0	1	0	empty
+9.5.5	longmsg	std-syn	1	fetch_100_source	client	5.251208	6.971875	9.112667	1.1233750000000002	same_sign
+9.5.5	longmsg	std-syn	2	fetch_100_source	client	8.6785	12.914583	42.191375	6.924958	same_sign
+9.5.5	longmsg	std-syn	1	fetch_100_source	server	1	2	2	1	same_sign
+9.5.5	longmsg	std-syn	2	fetch_100_source	server	2	5	36	4	same_sign
+9.5.5	longmsg	std-syn	1	match_message	client	1.379	1.710333	2.679833	0.59125	same_sign
+9.5.5	longmsg	std-syn	2	match_message	client	1.645167	2.221083	2.774542	0.3930420000000001	same_sign
+9.5.5	longmsg	std-syn	1	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	longmsg	std-syn	2	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	longmsg	logsdb	1	cpu_ms_1k	ingest		35.0		-0.29999999999999716	tie_or_reversal
+9.5.5	longmsg	logsdb	2	cpu_ms_1k	ingest		63.1		27.4	tie_or_reversal
+9.5.5	longmsg	logsdb	1	docs_s	ingest		21093.562526843205		-27.904098594695824	same_sign
+9.5.5	longmsg	logsdb	2	docs_s	ingest		14729.235501677485		-6413.485581245448	same_sign
+9.5.5	longmsg	logsdb	1	term_count	client	1.60625	1.935958	4.882916	0.08895800000000009	same_sign
+9.5.5	longmsg	logsdb	2	term_count	client	2.223791	2.545375	8.415167	0.3157920000000001	same_sign
+9.5.5	longmsg	logsdb	1	term_count	server	0	0	0	0	tie_or_reversal
+9.5.5	longmsg	logsdb	2	term_count	server	0	0	5	0	tie_or_reversal
+9.5.5	longmsg	logsdb	1	range_terms_agg	client	1.478375	1.692208	5.551416	-0.34608300000000014	empty
+9.5.5	longmsg	logsdb	2	range_terms_agg	client	2.393292	2.688208	6.446709	0.012666999999999984	empty
+9.5.5	longmsg	logsdb	1	range_terms_agg	server	0	0	4	0	empty
+9.5.5	longmsg	logsdb	2	range_terms_agg	server	0	0	2	0	empty
+9.5.5	longmsg	logsdb	1	fetch_100_source	client	8.236833	9.910583	16.373834	4.062083000000001	same_sign
+9.5.5	longmsg	logsdb	2	fetch_100_source	client	9.724084	12.415833	42.416667	6.426207999999999	same_sign
+9.5.5	longmsg	logsdb	1	fetch_100_source	server	4	5	11	4	same_sign
+9.5.5	longmsg	logsdb	2	fetch_100_source	server	4	5	34	4	same_sign
+9.5.5	longmsg	logsdb	1	match_message	client	1.054375	1.336833	1.685709	0.2177499999999999	same_sign
+9.5.5	longmsg	logsdb	2	match_message	client	1.619791	1.893416	2.440083	0.06537499999999996	same_sign
+9.5.5	longmsg	logsdb	1	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	longmsg	logsdb	2	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	longmsg	columnar	1	cpu_ms_1k	ingest		32.3		-3.0	tie_or_reversal
+9.5.5	longmsg	columnar	2	cpu_ms_1k	ingest		79.3		43.599999999999994	tie_or_reversal
+9.5.5	longmsg	columnar	1	docs_s	ingest		22452.718507417027		1331.2518819791258	tie_or_reversal
+9.5.5	longmsg	columnar	2	docs_s	ingest		12067.822003926896		-9074.899078996037	tie_or_reversal
+9.5.5	longmsg	columnar	1	term_count	client	3.220125	3.731042	4.864875	1.884042	same_sign
+9.5.5	longmsg	columnar	2	term_count	client	3.630417	3.950833	42.399333	1.72125	same_sign
+9.5.5	longmsg	columnar	1	term_count	server	1	1	2	1	same_sign
+9.5.5	longmsg	columnar	2	term_count	server	1	1	39	1	same_sign
+9.5.5	longmsg	columnar	1	range_terms_agg	client	2.093208	2.281542	2.813125	0.24325099999999988	empty
+9.5.5	longmsg	columnar	2	range_terms_agg	client	2.908584	3.954667	6.546042	1.2791260000000002	empty
+9.5.5	longmsg	columnar	1	range_terms_agg	server	0	0	0	0	empty
+9.5.5	longmsg	columnar	2	range_terms_agg	server	0	1	3	1	empty
+9.5.5	longmsg	columnar	1	fetch_100_source	client	8.10575	9.227458	17.375708	3.378958000000001	same_sign
+9.5.5	longmsg	columnar	2	fetch_100_source	client	9.42375	10.643333	50.858	4.653708	same_sign
+9.5.5	longmsg	columnar	1	fetch_100_source	server	4	4	12	3	same_sign
+9.5.5	longmsg	columnar	2	fetch_100_source	server	4	5	43	4	same_sign
+9.5.5	longmsg	columnar	1	match_message	client	1.049959	1.246291	5.346917	0.127208	same_sign
+9.5.5	longmsg	columnar	2	match_message	client	2.279584	2.986375	6.686208	1.1583339999999998	same_sign
+9.5.5	longmsg	columnar	1	match_message	server	0	0	0	0	tie_or_reversal
+9.5.5	longmsg	columnar	2	match_message	server	0	0	2	0	tie_or_reversal
+9.6.0	base	std	1	cpu_ms_1k	ingest		37.46666666666667		0.0	reference
+9.6.0	base	std	2	cpu_ms_1k	ingest		15.6		0.0	reference
+9.6.0	base	std	1	docs_s	ingest		24466.39298262074		0.0	reference
+9.6.0	base	std	2	docs_s	ingest		41353.538295		0.0	reference
+9.6.0	base	std	1	term_count	client	2.120125	2.895875	3.8495	0.0	reference
+9.6.0	base	std	2	term_count	client	1.448459	1.714333	42.706458	0.0	reference
+9.6.0	base	std	1	term_count	server	0	0	1	0	reference
+9.6.0	base	std	2	term_count	server	0	0	40	0	reference
+9.6.0	base	std	1	range_terms_agg	client	3.371	5.255083	49.587583	0.0	reference
+9.6.0	base	std	2	range_terms_agg	client	2.908875	3.2435	3.96	0.0	reference
+9.6.0	base	std	1	range_terms_agg	server	1	2	7	0	reference
+9.6.0	base	std	2	range_terms_agg	server	1	1	1	0	reference
+9.6.0	base	std	1	fetch_100_source	client	6.12875	7.817709	53.791667	0.0	reference
+9.6.0	base	std	2	fetch_100_source	client	4.292334	4.732875	5.803792	0.0	reference
+9.6.0	base	std	1	fetch_100_source	server	2	2	15	0	reference
+9.6.0	base	std	2	fetch_100_source	server	1	1	2	0	reference
+9.6.0	base	std	1	match_message	client	2.726042	3.263833	4.97925	0.0	reference
+9.6.0	base	std	2	match_message	client	1.355792	1.907708	5.460834	0.0	reference
+9.6.0	base	std	1	match_message	server	0	0	1	0	reference
+9.6.0	base	std	2	match_message	server	0	0	2	0	reference
+9.6.0	base	std-bc	1	cpu_ms_1k	ingest		18.566666666666666		-18.900000000000002	same_sign
+9.6.0	base	std-bc	2	cpu_ms_1k	ingest		15.233333333333333		-0.36666666666666714	same_sign
+9.6.0	base	std-bc	1	docs_s	ingest		39537.90121707817		15071.508234457433	same_sign
+9.6.0	base	std-bc	2	docs_s	ingest		42658.24775926139		1304.7094642613883	same_sign
+9.6.0	base	std-bc	1	term_count	client	1.993417	2.717084	4.5725	-0.17879100000000037	tie_or_reversal
+9.6.0	base	std-bc	2	term_count	client	1.910667	2.095458	2.647208	0.3811249999999997	tie_or_reversal
+9.6.0	base	std-bc	1	term_count	server	0	0	1	0	tie_or_reversal
+9.6.0	base	std-bc	2	term_count	server	0	0	0	0	tie_or_reversal
+9.6.0	base	std-bc	1	range_terms_agg	client	3.158583	3.655875	38.6445	-1.599208	tie_or_reversal
+9.6.0	base	std-bc	2	range_terms_agg	client	3.053084	3.605625	7.781583	0.3621249999999998	tie_or_reversal
+9.6.0	base	std-bc	1	range_terms_agg	server	1	1	35	-1	tie_or_reversal
+9.6.0	base	std-bc	2	range_terms_agg	server	1	1	2	0	tie_or_reversal
+9.6.0	base	std-bc	1	fetch_100_source	client	9.136042	11.847666	15.570584	4.0299570000000005	same_sign
+9.6.0	base	std-bc	2	fetch_100_source	client	9.246125	11.333333	36.304167	6.600458	same_sign
+9.6.0	base	std-bc	1	fetch_100_source	server	5	6	8	4	same_sign
+9.6.0	base	std-bc	2	fetch_100_source	server	5	6	30	5	same_sign
+9.6.0	base	std-bc	1	match_message	client	1.828458	2.475041	6.854542	-0.7887919999999999	same_sign
+9.6.0	base	std-bc	2	match_message	client	1.505291	1.777625	3.545292	-0.13008299999999995	same_sign
+9.6.0	base	std-bc	1	match_message	server	0	0	4	0	tie_or_reversal
+9.6.0	base	std-bc	2	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	base	std-syn	1	cpu_ms_1k	ingest		14.666666666666666		-22.800000000000004	same_sign
+9.6.0	base	std-syn	2	cpu_ms_1k	ingest		15.0		-0.5999999999999996	same_sign
+9.6.0	base	std-syn	1	docs_s	ingest		45003.451767000704		20537.058784379966	same_sign
+9.6.0	base	std-syn	2	docs_s	ingest		43755.003077405316		2401.4647824053172	same_sign
+9.6.0	base	std-syn	1	term_count	client	1.435958	2.11425	2.978	-0.781625	tie_or_reversal
+9.6.0	base	std-syn	2	term_count	client	1.680167	2.008458	2.605	0.29412499999999997	tie_or_reversal
+9.6.0	base	std-syn	1	term_count	server	0	0	0	0	tie_or_reversal
+9.6.0	base	std-syn	2	term_count	server	0	0	0	0	tie_or_reversal
+9.6.0	base	std-syn	1	range_terms_agg	client	2.843625	3.480209	23.865375	-1.774874	same_sign
+9.6.0	base	std-syn	2	range_terms_agg	client	2.787833	3.167709	5.686667	-0.07579100000000016	same_sign
+9.6.0	base	std-syn	1	range_terms_agg	server	1	1	1	-1	tie_or_reversal
+9.6.0	base	std-syn	2	range_terms_agg	server	1	1	2	0	tie_or_reversal
+9.6.0	base	std-syn	1	fetch_100_source	client	5.928875	7.770625	38.092375	-0.047083999999999904	tie_or_reversal
+9.6.0	base	std-syn	2	fetch_100_source	client	4.816	5.76375	6.759333	1.030875	tie_or_reversal
+9.6.0	base	std-syn	1	fetch_100_source	server	2	3	32	1	tie_or_reversal
+9.6.0	base	std-syn	2	fetch_100_source	server	1	1	2	0	tie_or_reversal
+9.6.0	base	std-syn	1	match_message	client	1.72	2.124334	14.100292	-1.1394989999999998	same_sign
+9.6.0	base	std-syn	2	match_message	client	1.37875	1.539416	5.442792	-0.36829200000000006	same_sign
+9.6.0	base	std-syn	1	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	base	std-syn	2	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	base	logsdb	1	cpu_ms_1k	ingest		28.2		-9.26666666666667	tie_or_reversal
+9.6.0	base	logsdb	2	cpu_ms_1k	ingest		16.766666666666666		1.166666666666666	tie_or_reversal
+9.6.0	base	logsdb	1	docs_s	ingest		28757.76427774293		4291.37129512219	tie_or_reversal
+9.6.0	base	logsdb	2	docs_s	ingest		40304.11357118395		-1049.424723816046	tie_or_reversal
+9.6.0	base	logsdb	1	term_count	client	2.239084	2.61525	4.242625	-0.2806250000000001	tie_or_reversal
+9.6.0	base	logsdb	2	term_count	client	1.504208	2.389459	8.365833	0.6751259999999999	tie_or_reversal
+9.6.0	base	logsdb	1	term_count	server	0	0	2	0	tie_or_reversal
+9.6.0	base	logsdb	2	term_count	server	0	0	3	0	tie_or_reversal
+9.6.0	base	logsdb	1	range_terms_agg	client	3.091	3.597208	48.813792	-1.6578749999999998	same_sign
+9.6.0	base	logsdb	2	range_terms_agg	client	2.760084	3.1425	31.206	-0.10099999999999998	same_sign
+9.6.0	base	logsdb	1	range_terms_agg	server	1	1	46	-1	tie_or_reversal
+9.6.0	base	logsdb	2	range_terms_agg	server	1	1	29	0	tie_or_reversal
+9.6.0	base	logsdb	1	fetch_100_source	client	6.961792	8.182875	31.071666	0.36516599999999944	same_sign
+9.6.0	base	logsdb	2	fetch_100_source	client	4.89375	5.909917	8.355583	1.1770420000000001	same_sign
+9.6.0	base	logsdb	1	fetch_100_source	server	2	3	26	1	same_sign
+9.6.0	base	logsdb	2	fetch_100_source	server	2	2	2	1	same_sign
+9.6.0	base	logsdb	1	match_message	client	1.467167	1.962792	2.33275	-1.301041	same_sign
+9.6.0	base	logsdb	2	match_message	client	1.308083	1.578875	1.798125	-0.32883299999999993	same_sign
+9.6.0	base	logsdb	1	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	base	logsdb	2	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	base	columnar	1	cpu_ms_1k	ingest		23.066666666666666		-14.400000000000002	same_sign
+9.6.0	base	columnar	2	cpu_ms_1k	ingest		15.133333333333333		-0.4666666666666668	same_sign
+9.6.0	base	columnar	1	docs_s	ingest		33584.223183000475		9117.830200379736	same_sign
+9.6.0	base	columnar	2	docs_s	ingest		44019.6663441086		2666.1280491086	same_sign
+9.6.0	base	columnar	1	term_count	client	1.544167	2.304834	11.319834	-0.5910410000000001	tie_or_reversal
+9.6.0	base	columnar	2	term_count	client	2.222125	2.449875	7.420792	0.7355419999999999	tie_or_reversal
+9.6.0	base	columnar	1	term_count	server	0	0	8	0	tie_or_reversal
+9.6.0	base	columnar	2	term_count	server	0	0	0	0	tie_or_reversal
+9.6.0	base	columnar	1	range_terms_agg	client	9.611167	10.633041	60.736708	5.3779580000000005	same_sign
+9.6.0	base	columnar	2	range_terms_agg	client	7.915625	8.644833	30.580625	5.401333	same_sign
+9.6.0	base	columnar	1	range_terms_agg	server	7	8	57	6	same_sign
+9.6.0	base	columnar	2	range_terms_agg	server	5	6	28	5	same_sign
+9.6.0	base	columnar	1	fetch_100_source	client	6.006458	7.603125	33.047042	-0.21458399999999944	tie_or_reversal
+9.6.0	base	columnar	2	fetch_100_source	client	4.606166	5.2565	6.393583	0.523625	tie_or_reversal
+9.6.0	base	columnar	1	fetch_100_source	server	1	3	28	1	tie_or_reversal
+9.6.0	base	columnar	2	fetch_100_source	server	1	1	1	0	tie_or_reversal
+9.6.0	base	columnar	1	match_message	client	1.713166	2.049209	3.190917	-1.2146240000000001	tie_or_reversal
+9.6.0	base	columnar	2	match_message	client	1.794125	2.149125	3.658042	0.24141700000000021	tie_or_reversal
+9.6.0	base	columnar	1	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	base	columnar	2	match_message	server	0	0	2	0	tie_or_reversal
+9.6.0	hicard	std	1	cpu_ms_1k	ingest		19.866666666666667		0.0	reference
+9.6.0	hicard	std	2	cpu_ms_1k	ingest		17.133333333333333		0.0	reference
+9.6.0	hicard	std	1	docs_s	ingest		36490.22981698781		0.0	reference
+9.6.0	hicard	std	2	docs_s	ingest		39373.038605751135		0.0	reference
+9.6.0	hicard	std	1	term_count	client	1.484541	2.289375	45.164541	0.0	reference
+9.6.0	hicard	std	2	term_count	client	1.552708	2.181958	4.335708	0.0	reference
+9.6.0	hicard	std	1	term_count	server	0	0	0	0	reference
+9.6.0	hicard	std	2	term_count	server	0	0	2	0	reference
+9.6.0	hicard	std	1	range_terms_agg	client	3.4895	4.589833	44.504083	0.0	reference
+9.6.0	hicard	std	2	range_terms_agg	client	3.479167	4.108334	7.077208	0.0	reference
+9.6.0	hicard	std	1	range_terms_agg	server	1	2	41	0	reference
+9.6.0	hicard	std	2	range_terms_agg	server	1	2	5	0	reference
+9.6.0	hicard	std	1	fetch_100_source	client	4.511708	5.201333	6.385666	0.0	reference
+9.6.0	hicard	std	2	fetch_100_source	client	4.282084	5.223583	7.444167	0.0	reference
+9.6.0	hicard	std	1	fetch_100_source	server	1	1	2	0	reference
+9.6.0	hicard	std	2	fetch_100_source	server	1	1	2	0	reference
+9.6.0	hicard	std	1	match_message	client	1.432375	1.668458	2.321042	0.0	reference
+9.6.0	hicard	std	2	match_message	client	1.655333	1.860958	2.433166	0.0	reference
+9.6.0	hicard	std	1	match_message	server	0	0	0	0	reference
+9.6.0	hicard	std	2	match_message	server	0	0	0	0	reference
+9.6.0	hicard	std-bc	1	cpu_ms_1k	ingest		16.566666666666666		-3.3000000000000007	same_sign
+9.6.0	hicard	std-bc	2	cpu_ms_1k	ingest		17.0		-0.13333333333333286	same_sign
+9.6.0	hicard	std-bc	1	docs_s	ingest		41011.416494146826		4521.186677159014	same_sign
+9.6.0	hicard	std-bc	2	docs_s	ingest		39969.941495495674		596.9028897445387	same_sign
+9.6.0	hicard	std-bc	1	term_count	client	2.38	2.732708	5.232292	0.443333	same_sign
+9.6.0	hicard	std-bc	2	term_count	client	1.91775	2.2085	2.675042	0.026542000000000066	same_sign
+9.6.0	hicard	std-bc	1	term_count	server	0	0	1	0	tie_or_reversal
+9.6.0	hicard	std-bc	2	term_count	server	0	0	0	0	tie_or_reversal
+9.6.0	hicard	std-bc	1	range_terms_agg	client	3.6235	4.412375	6.891625	-0.17745799999999967	same_sign
+9.6.0	hicard	std-bc	2	range_terms_agg	client	3.789666	4.002167	4.718459	-0.10616700000000012	same_sign
+9.6.0	hicard	std-bc	1	range_terms_agg	server	1	1	4	-1	tie_or_reversal
+9.6.0	hicard	std-bc	2	range_terms_agg	server	1	2	2	0	tie_or_reversal
+9.6.0	hicard	std-bc	1	fetch_100_source	client	10.153	11.471584	15.412084	6.270251	same_sign
+9.6.0	hicard	std-bc	2	fetch_100_source	client	9.507125	10.8145	12.843875	5.590917000000001	same_sign
+9.6.0	hicard	std-bc	1	fetch_100_source	server	5	6	8	5	same_sign
+9.6.0	hicard	std-bc	2	fetch_100_source	server	6	6	6	5	same_sign
+9.6.0	hicard	std-bc	1	match_message	client	1.776334	2.006666	3.238416	0.33820800000000006	same_sign
+9.6.0	hicard	std-bc	2	match_message	client	1.689709	2.141708	4.008	0.28075000000000006	same_sign
+9.6.0	hicard	std-bc	1	match_message	server	0	0	1	0	tie_or_reversal
+9.6.0	hicard	std-bc	2	match_message	server	0	0	1	0	tie_or_reversal
+9.6.0	hicard	std-syn	1	cpu_ms_1k	ingest		15.333333333333334		-4.533333333333333	same_sign
+9.6.0	hicard	std-syn	2	cpu_ms_1k	ingest		16.3		-0.8333333333333321	same_sign
+9.6.0	hicard	std-syn	1	docs_s	ingest		42393.041001329606		5902.811184341794	same_sign
+9.6.0	hicard	std-syn	2	docs_s	ingest		41730.55765157212		2357.5190458209836	same_sign
+9.6.0	hicard	std-syn	1	term_count	client	2.048708	2.485083	4.718167	0.19570799999999977	tie_or_reversal
+9.6.0	hicard	std-syn	2	term_count	client	1.542833	1.959708	2.312709	-0.22224999999999984	tie_or_reversal
+9.6.0	hicard	std-syn	1	term_count	server	0	0	2	0	tie_or_reversal
+9.6.0	hicard	std-syn	2	term_count	server	0	0	0	0	tie_or_reversal
+9.6.0	hicard	std-syn	1	range_terms_agg	client	3.67975	4.0245	6.891375	-0.5653329999999999	tie_or_reversal
+9.6.0	hicard	std-syn	2	range_terms_agg	client	3.485	4.245583	14.562584	0.13724899999999973	tie_or_reversal
+9.6.0	hicard	std-syn	1	range_terms_agg	server	1	1	4	-1	tie_or_reversal
+9.6.0	hicard	std-syn	2	range_terms_agg	server	1	2	12	0	tie_or_reversal
+9.6.0	hicard	std-syn	1	fetch_100_source	client	4.959666	6.190375	36.713375	0.9890420000000004	same_sign
+9.6.0	hicard	std-syn	2	fetch_100_source	client	4.715583	5.696542	21.657084	0.47295900000000035	same_sign
+9.6.0	hicard	std-syn	1	fetch_100_source	server	1	2	31	1	tie_or_reversal
+9.6.0	hicard	std-syn	2	fetch_100_source	server	1	1	18	0	tie_or_reversal
+9.6.0	hicard	std-syn	1	match_message	client	1.7615	2.146417	2.669125	0.477959	tie_or_reversal
+9.6.0	hicard	std-syn	2	match_message	client	1.260334	1.591583	1.67025	-0.2693749999999999	tie_or_reversal
+9.6.0	hicard	std-syn	1	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	hicard	std-syn	2	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	hicard	logsdb	1	cpu_ms_1k	ingest		28.6		8.733333333333334	same_sign
+9.6.0	hicard	logsdb	2	cpu_ms_1k	ingest		18.133333333333333		1.0	same_sign
+9.6.0	hicard	logsdb	1	docs_s	ingest		28179.212069914887		-8311.017747072925	same_sign
+9.6.0	hicard	logsdb	2	docs_s	ingest		37693.959967512536		-1679.0786382385995	same_sign
+9.6.0	hicard	logsdb	1	term_count	client	1.758167	2.0335	2.3935	-0.2558750000000001	same_sign
+9.6.0	hicard	logsdb	2	term_count	client	1.910459	2.151083	3.536042	-0.030874999999999986	same_sign
+9.6.0	hicard	logsdb	1	term_count	server	0	0	0	0	tie_or_reversal
+9.6.0	hicard	logsdb	2	term_count	server	0	0	1	0	tie_or_reversal
+9.6.0	hicard	logsdb	1	range_terms_agg	client	3.529916	3.794833	53.992542	-0.7949999999999995	tie_or_reversal
+9.6.0	hicard	logsdb	2	range_terms_agg	client	3.418834	5.160167	47.629084	1.0518330000000002	tie_or_reversal
+9.6.0	hicard	logsdb	1	range_terms_agg	server	1	1	52	-1	tie_or_reversal
+9.6.0	hicard	logsdb	2	range_terms_agg	server	2	2	44	0	tie_or_reversal
+9.6.0	hicard	logsdb	1	fetch_100_source	client	7.259875	8.025375	9.956416	2.8240420000000004	same_sign
+9.6.0	hicard	logsdb	2	fetch_100_source	client	6.919792	7.638458	8.661166	2.4148750000000003	same_sign
+9.6.0	hicard	logsdb	1	fetch_100_source	server	3	3	5	2	same_sign
+9.6.0	hicard	logsdb	2	fetch_100_source	server	3	3	3	2	same_sign
+9.6.0	hicard	logsdb	1	match_message	client	1.693792	1.993541	6.171667	0.325083	same_sign
+9.6.0	hicard	logsdb	2	match_message	client	1.758958	2.051792	3.801417	0.19083399999999995	same_sign
+9.6.0	hicard	logsdb	1	match_message	server	0	0	4	0	tie_or_reversal
+9.6.0	hicard	logsdb	2	match_message	server	0	0	2	0	tie_or_reversal
+9.6.0	hicard	columnar	1	cpu_ms_1k	ingest		24.433333333333334		4.566666666666666	same_sign
+9.6.0	hicard	columnar	2	cpu_ms_1k	ingest		22.666666666666668		5.533333333333335	same_sign
+9.6.0	hicard	columnar	1	docs_s	ingest		31109.186103249405		-5381.043713738407	same_sign
+9.6.0	hicard	columnar	2	docs_s	ingest		33520.92184235248		-5852.116763398655	same_sign
+9.6.0	hicard	columnar	1	term_count	client	2.794875	3.219584	24.681666	0.9302089999999996	same_sign
+9.6.0	hicard	columnar	2	term_count	client	2.924458	3.554875	8.73975	1.3729170000000002	same_sign
+9.6.0	hicard	columnar	1	term_count	server	1	1	2	1	same_sign
+9.6.0	hicard	columnar	2	term_count	server	1	1	1	1	same_sign
+9.6.0	hicard	columnar	1	range_terms_agg	client	13.44225	15.276667	67.651834	10.686834000000001	same_sign
+9.6.0	hicard	columnar	2	range_terms_agg	client	15.711916	35.377333	81.529333	31.268999	same_sign
+9.6.0	hicard	columnar	1	range_terms_agg	server	11	12	65	10	same_sign
+9.6.0	hicard	columnar	2	range_terms_agg	server	13	32	79	30	same_sign
+9.6.0	hicard	columnar	1	fetch_100_source	client	5.492625	6.104417	20.487542	0.9030839999999998	same_sign
+9.6.0	hicard	columnar	2	fetch_100_source	client	4.991375	5.630833	7.608458	0.40725000000000033	same_sign
+9.6.0	hicard	columnar	1	fetch_100_source	server	1	1	10	0	tie_or_reversal
+9.6.0	hicard	columnar	2	fetch_100_source	server	1	2	3	1	tie_or_reversal
+9.6.0	hicard	columnar	1	match_message	client	1.668292	1.922583	2.323167	0.25412499999999993	same_sign
+9.6.0	hicard	columnar	2	match_message	client	1.401375	1.989083	6.843042	0.12812500000000004	same_sign
+9.6.0	hicard	columnar	1	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	hicard	columnar	2	match_message	server	0	0	1	0	tie_or_reversal
+9.6.0	fields200	std	1	cpu_ms_1k	ingest		72.9		0.0	reference
+9.6.0	fields200	std	2	cpu_ms_1k	ingest		72.5		0.0	reference
+9.6.0	fields200	std	1	docs_s	ingest		11540.119376476387		0.0	reference
+9.6.0	fields200	std	2	docs_s	ingest		11656.282797104419		0.0	reference
+9.6.0	fields200	std	1	term_count	client	1.764167	2.077083	3.035042	0.0	reference
+9.6.0	fields200	std	2	term_count	client	1.548125	2.349792	6.905708	0.0	reference
+9.6.0	fields200	std	1	term_count	server	0	0	0	0	reference
+9.6.0	fields200	std	2	term_count	server	0	0	2	0	reference
+9.6.0	fields200	std	1	range_terms_agg	client	1.928042	2.233959	7.8255	0.0	empty
+9.6.0	fields200	std	2	range_terms_agg	client	1.660334	1.998916	2.363375	0.0	empty
+9.6.0	fields200	std	1	range_terms_agg	server	0	0	6	0	empty
+9.6.0	fields200	std	2	range_terms_agg	server	0	0	0	0	empty
+9.6.0	fields200	std	1	fetch_100_source	client	8.99325	9.923667	17.899291	0.0	reference
+9.6.0	fields200	std	2	fetch_100_source	client	9.326083	10.359041	11.639083	0.0	reference
+9.6.0	fields200	std	1	fetch_100_source	server	2	3	7	0	reference
+9.6.0	fields200	std	2	fetch_100_source	server	2	3	3	0	reference
+9.6.0	fields200	std	1	match_message	client	0.995625	1.139	1.39775	0.0	reference
+9.6.0	fields200	std	2	match_message	client	1.154583	1.268917	2.376291	0.0	reference
+9.6.0	fields200	std	1	match_message	server	0	0	0	0	reference
+9.6.0	fields200	std	2	match_message	server	0	0	1	0	reference
+9.6.0	fields200	std-bc	1	cpu_ms_1k	ingest		66.7		-6.200000000000003	same_sign
+9.6.0	fields200	std-bc	2	cpu_ms_1k	ingest		69.5		-3.0	same_sign
+9.6.0	fields200	std-bc	1	docs_s	ingest		12522.938305227868		982.8189287514815	same_sign
+9.6.0	fields200	std-bc	2	docs_s	ingest		12318.594327349669		662.3115302452497	same_sign
+9.6.0	fields200	std-bc	1	term_count	client	1.414	1.902125	7.674166	-0.17495799999999995	same_sign
+9.6.0	fields200	std-bc	2	term_count	client	1.326125	1.556041	1.935875	-0.7937509999999999	same_sign
+9.6.0	fields200	std-bc	1	term_count	server	0	0	6	0	tie_or_reversal
+9.6.0	fields200	std-bc	2	term_count	server	0	0	0	0	tie_or_reversal
+9.6.0	fields200	std-bc	1	range_terms_agg	client	1.767458	2.297666	6.728708	0.06370699999999996	empty
+9.6.0	fields200	std-bc	2	range_terms_agg	client	1.518708	1.690167	3.561333	-0.30874899999999994	empty
+9.6.0	fields200	std-bc	1	range_terms_agg	server	0	0	1	0	empty
+9.6.0	fields200	std-bc	2	range_terms_agg	server	0	0	0	0	empty
+9.6.0	fields200	std-bc	1	fetch_100_source	client	22.16975	25.737916	28.144916	15.814248999999998	same_sign
+9.6.0	fields200	std-bc	2	fetch_100_source	client	22.984	23.599375	25.914667	13.240333999999999	same_sign
+9.6.0	fields200	std-bc	1	fetch_100_source	server	13	14	16	11	same_sign
+9.6.0	fields200	std-bc	2	fetch_100_source	server	13	13	15	10	same_sign
+9.6.0	fields200	std-bc	1	match_message	client	1.210458	1.621416	1.829916	0.48241599999999996	same_sign
+9.6.0	fields200	std-bc	2	match_message	client	1.051667	1.564292	3.103042	0.29537499999999994	same_sign
+9.6.0	fields200	std-bc	1	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	fields200	std-bc	2	match_message	server	0	0	2	0	tie_or_reversal
+9.6.0	fields200	std-syn	1	cpu_ms_1k	ingest		62.2		-10.700000000000003	same_sign
+9.6.0	fields200	std-syn	2	cpu_ms_1k	ingest		67.9		-4.599999999999994	same_sign
+9.6.0	fields200	std-syn	1	docs_s	ingest		13246.722436390772		1706.603059914385	same_sign
+9.6.0	fields200	std-syn	2	docs_s	ingest		12331.318102387824		675.0353052834053	same_sign
+9.6.0	fields200	std-syn	1	term_count	client	1.849875	2.016042	3.6435	-0.0610409999999999	same_sign
+9.6.0	fields200	std-syn	2	term_count	client	1.220833	1.526958	3.83875	-0.8228339999999998	same_sign
+9.6.0	fields200	std-syn	1	term_count	server	0	0	1	0	tie_or_reversal
+9.6.0	fields200	std-syn	2	term_count	server	0	0	0	0	tie_or_reversal
+9.6.0	fields200	std-syn	1	range_terms_agg	client	1.90025	2.103625	13.323292	-0.13033399999999995	empty
+9.6.0	fields200	std-syn	2	range_terms_agg	client	1.393959	1.739625	3.921958	-0.25929099999999994	empty
+9.6.0	fields200	std-syn	1	range_terms_agg	server	0	0	11	0	empty
+9.6.0	fields200	std-syn	2	range_terms_agg	server	0	0	0	0	empty
+9.6.0	fields200	std-syn	1	fetch_100_source	client	10.2335	12.019875	16.448792	2.0962080000000007	same_sign
+9.6.0	fields200	std-syn	2	fetch_100_source	client	10.690792	14.429084	52.153417	4.070043	same_sign
+9.6.0	fields200	std-syn	1	fetch_100_source	server	4	4	8	1	same_sign
+9.6.0	fields200	std-syn	2	fetch_100_source	server	4	5	15	2	same_sign
+9.6.0	fields200	std-syn	1	match_message	client	1.026708	1.725917	5.773042	0.5869169999999999	tie_or_reversal
+9.6.0	fields200	std-syn	2	match_message	client	1.069708	1.21825	1.436667	-0.05066700000000002	tie_or_reversal
+9.6.0	fields200	std-syn	1	match_message	server	0	0	1	0	tie_or_reversal
+9.6.0	fields200	std-syn	2	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	fields200	logsdb	1	cpu_ms_1k	ingest		72.0		-0.9000000000000057	tie_or_reversal
+9.6.0	fields200	logsdb	2	cpu_ms_1k	ingest		87.8		15.299999999999997	tie_or_reversal
+9.6.0	fields200	logsdb	1	docs_s	ingest		11837.606680105962		297.48730362957576	tie_or_reversal
+9.6.0	fields200	logsdb	2	docs_s	ingest		9943.20173904753		-1713.0810580568887	tie_or_reversal
+9.6.0	fields200	logsdb	1	term_count	client	1.657166	1.956041	3.798083	-0.1210420000000001	tie_or_reversal
+9.6.0	fields200	logsdb	2	term_count	client	1.953542	2.498041	5.86225	0.1482490000000003	tie_or_reversal
+9.6.0	fields200	logsdb	1	term_count	server	0	0	0	0	tie_or_reversal
+9.6.0	fields200	logsdb	2	term_count	server	0	0	1	0	tie_or_reversal
+9.6.0	fields200	logsdb	1	range_terms_agg	client	1.858084	2.026583	4.326584	-0.207376	empty
+9.6.0	fields200	logsdb	2	range_terms_agg	client	1.884416	2.332666	3.18025	0.3337500000000002	empty
+9.6.0	fields200	logsdb	1	range_terms_agg	server	0	0	0	0	empty
+9.6.0	fields200	logsdb	2	range_terms_agg	server	0	0	1	0	empty
+9.6.0	fields200	logsdb	1	fetch_100_source	client	12.711583	13.818041	16.914208	3.894373999999999	same_sign
+9.6.0	fields200	logsdb	2	fetch_100_source	client	11.854292	14.118042	19.103	3.7590010000000014	same_sign
+9.6.0	fields200	logsdb	1	fetch_100_source	server	6	6	7	3	same_sign
+9.6.0	fields200	logsdb	2	fetch_100_source	server	5	6	8	3	same_sign
+9.6.0	fields200	logsdb	1	match_message	client	0.973375	1.085917	1.562958	-0.05308299999999999	tie_or_reversal
+9.6.0	fields200	logsdb	2	match_message	client	1.066292	1.28725	3.75875	0.018332999999999933	tie_or_reversal
+9.6.0	fields200	logsdb	1	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	fields200	logsdb	2	match_message	server	0	0	2	0	tie_or_reversal
+9.6.0	fields200	columnar	1	cpu_ms_1k	ingest		70.0		-2.9000000000000057	tie_or_reversal
+9.6.0	fields200	columnar	2	cpu_ms_1k	ingest		103.2		30.700000000000003	tie_or_reversal
+9.6.0	fields200	columnar	1	docs_s	ingest		12076.226287082512		536.1069106061259	tie_or_reversal
+9.6.0	fields200	columnar	2	docs_s	ingest		8651.893592503608		-3004.3892046008114	tie_or_reversal
+9.6.0	fields200	columnar	1	term_count	client	2.042042	2.941875	5.564334	0.864792	same_sign
+9.6.0	fields200	columnar	2	term_count	client	1.923833	2.705167	41.833583	0.355375	same_sign
+9.6.0	fields200	columnar	1	term_count	server	0	0	3	0	tie_or_reversal
+9.6.0	fields200	columnar	2	term_count	server	0	0	3	0	tie_or_reversal
+9.6.0	fields200	columnar	1	range_terms_agg	client	1.774042	2.327291	5.01325	0.09333200000000019	empty
+9.6.0	fields200	columnar	2	range_terms_agg	client	1.976084	2.372208	5.248333	0.3732920000000002	empty
+9.6.0	fields200	columnar	1	range_terms_agg	server	0	0	1	0	empty
+9.6.0	fields200	columnar	2	range_terms_agg	server	0	0	1	0	empty
+9.6.0	fields200	columnar	1	fetch_100_source	client	10.718708	12.435959	17.587916	2.5122920000000004	same_sign
+9.6.0	fields200	columnar	2	fetch_100_source	client	11.323542	15.10175	43.005125	4.742709	same_sign
+9.6.0	fields200	columnar	1	fetch_100_source	server	3	4	7	1	same_sign
+9.6.0	fields200	columnar	2	fetch_100_source	server	4	5	30	2	same_sign
+9.6.0	fields200	columnar	1	match_message	client	1.164666	1.531	4.294833	0.3919999999999999	same_sign
+9.6.0	fields200	columnar	2	match_message	client	1.213375	1.536792	5.165875	0.26787499999999986	same_sign
+9.6.0	fields200	columnar	1	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	fields200	columnar	2	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	longmsg	std	1	cpu_ms_1k	ingest		32.3		0.0	reference
+9.6.0	longmsg	std	2	cpu_ms_1k	ingest		36.6		0.0	reference
+9.6.0	longmsg	std	1	docs_s	ingest		22242.260645542134		0.0	reference
+9.6.0	longmsg	std	2	docs_s	ingest		20459.59391607312		0.0	reference
+9.6.0	longmsg	std	1	term_count	client	1.284208	1.85625	2.704	0.0	reference
+9.6.0	longmsg	std	2	term_count	client	1.595792	2.001041	2.477833	0.0	reference
+9.6.0	longmsg	std	1	term_count	server	0	0	0	0	reference
+9.6.0	longmsg	std	2	term_count	server	0	0	0	0	reference
+9.6.0	longmsg	std	1	range_terms_agg	client	1.816458	2.378625	23.717584	0.0	empty
+9.6.0	longmsg	std	2	range_terms_agg	client	1.908916	2.324208	14.7995	0.0	empty
+9.6.0	longmsg	std	1	range_terms_agg	server	0	0	1	0	empty
+9.6.0	longmsg	std	2	range_terms_agg	server	0	0	12	0	empty
+9.6.0	longmsg	std	1	fetch_100_source	client	3.816583	4.782958	7.003208	0.0	reference
+9.6.0	longmsg	std	2	fetch_100_source	client	4.394	6.096375	9.991875	0.0	reference
+9.6.0	longmsg	std	1	fetch_100_source	server	1	1	1	0	reference
+9.6.0	longmsg	std	2	fetch_100_source	server	1	1	3	0	reference
+9.6.0	longmsg	std	1	match_message	client	1.071166	1.454792	4.299333	0.0	reference
+9.6.0	longmsg	std	2	match_message	client	1.517083	1.6895	6.258917	0.0	reference
+9.6.0	longmsg	std	1	match_message	server	0	0	2	0	reference
+9.6.0	longmsg	std	2	match_message	server	0	0	0	0	reference
+9.6.0	longmsg	std-bc	1	cpu_ms_1k	ingest		30.7		-1.5999999999999979	same_sign
+9.6.0	longmsg	std-bc	2	cpu_ms_1k	ingest		34.7		-1.8999999999999986	same_sign
+9.6.0	longmsg	std-bc	1	docs_s	ingest		23058.399647230835		816.1390016887017	same_sign
+9.6.0	longmsg	std-bc	2	docs_s	ingest		21416.639680130116		957.0457640569948	same_sign
+9.6.0	longmsg	std-bc	1	term_count	client	1.603167	2.511166	6.33825	0.6549159999999998	same_sign
+9.6.0	longmsg	std-bc	2	term_count	client	2.006458	3.213	7.328875	1.2119590000000002	same_sign
+9.6.0	longmsg	std-bc	1	term_count	server	0	0	0	0	tie_or_reversal
+9.6.0	longmsg	std-bc	2	term_count	server	0	0	2	0	tie_or_reversal
+9.6.0	longmsg	std-bc	1	range_terms_agg	client	1.437	2.16	7.110458	-0.21862499999999985	empty
+9.6.0	longmsg	std-bc	2	range_terms_agg	client	2.085166	2.63225	4.101541	0.3080419999999999	empty
+9.6.0	longmsg	std-bc	1	range_terms_agg	server	0	0	1	0	empty
+9.6.0	longmsg	std-bc	2	range_terms_agg	server	0	0	1	0	empty
+9.6.0	longmsg	std-bc	1	fetch_100_source	client	10.271083	11.529791	38.536167	6.746833	same_sign
+9.6.0	longmsg	std-bc	2	fetch_100_source	client	10.674	11.73925	29.119	5.642875	same_sign
+9.6.0	longmsg	std-bc	1	fetch_100_source	server	5	5	32	4	same_sign
+9.6.0	longmsg	std-bc	2	fetch_100_source	server	5	5	15	4	same_sign
+9.6.0	longmsg	std-bc	1	match_message	client	1.470291	1.583292	2.407709	0.12849999999999984	same_sign
+9.6.0	longmsg	std-bc	2	match_message	client	1.572625	1.867	4.086917	0.1775	same_sign
+9.6.0	longmsg	std-bc	1	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	longmsg	std-bc	2	match_message	server	0	0	1	0	tie_or_reversal
+9.6.0	longmsg	std-syn	1	cpu_ms_1k	ingest		30.3		-1.9999999999999964	tie_or_reversal
+9.6.0	longmsg	std-syn	2	cpu_ms_1k	ingest		40.6		4.0	tie_or_reversal
+9.6.0	longmsg	std-syn	1	docs_s	ingest		22863.785332899908		621.5246873577744	tie_or_reversal
+9.6.0	longmsg	std-syn	2	docs_s	ingest		19136.032071989754		-1323.5618440833678	tie_or_reversal
+9.6.0	longmsg	std-syn	1	term_count	client	1.507584	2.152375	3.951709	0.2961250000000002	same_sign
+9.6.0	longmsg	std-syn	2	term_count	client	1.939416	2.423542	3.601709	0.422501	same_sign
+9.6.0	longmsg	std-syn	1	term_count	server	0	0	0	0	tie_or_reversal
+9.6.0	longmsg	std-syn	2	term_count	server	0	0	1	0	tie_or_reversal
+9.6.0	longmsg	std-syn	1	range_terms_agg	client	1.676917	2.214791	6.262542	-0.16383400000000004	empty
+9.6.0	longmsg	std-syn	2	range_terms_agg	client	2.020375	3.257875	9.425667	0.9336669999999998	empty
+9.6.0	longmsg	std-syn	1	range_terms_agg	server	0	0	0	0	empty
+9.6.0	longmsg	std-syn	2	range_terms_agg	server	0	0	5	0	empty
+9.6.0	longmsg	std-syn	1	fetch_100_source	client	4.194541	5.97125	7.458416	1.1882920000000006	same_sign
+9.6.0	longmsg	std-syn	2	fetch_100_source	client	6.828125	9.370041	28.364	3.2736660000000004	same_sign
+9.6.0	longmsg	std-syn	1	fetch_100_source	server	1	2	2	1	same_sign
+9.6.0	longmsg	std-syn	2	fetch_100_source	server	2	3	15	2	same_sign
+9.6.0	longmsg	std-syn	1	match_message	client	1.181166	1.417917	1.968708	-0.03687499999999999	tie_or_reversal
+9.6.0	longmsg	std-syn	2	match_message	client	1.706542	2.014209	5.778916	0.32470900000000014	tie_or_reversal
+9.6.0	longmsg	std-syn	1	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	longmsg	std-syn	2	match_message	server	0	0	1	0	tie_or_reversal
+9.6.0	longmsg	logsdb	1	cpu_ms_1k	ingest		33.3		1.0	same_sign
+9.6.0	longmsg	logsdb	2	cpu_ms_1k	ingest		59.6		23.0	same_sign
+9.6.0	longmsg	logsdb	1	docs_s	ingest		21410.41864182953		-831.8420037126052	same_sign
+9.6.0	longmsg	logsdb	2	docs_s	ingest		14993.980947485774		-5465.6129685873475	same_sign
+9.6.0	longmsg	logsdb	1	term_count	client	1.50575	1.996791	3.014625	0.14054100000000003	same_sign
+9.6.0	longmsg	logsdb	2	term_count	client	2.4545	3.14425	6.4645	1.1432090000000001	same_sign
+9.6.0	longmsg	logsdb	1	term_count	server	0	0	0	0	tie_or_reversal
+9.6.0	longmsg	logsdb	2	term_count	server	0	0	3	0	tie_or_reversal
+9.6.0	longmsg	logsdb	1	range_terms_agg	client	1.581	2.0575	2.936875	-0.3211249999999999	empty
+9.6.0	longmsg	logsdb	2	range_terms_agg	client	1.990125	3.236875	5.682875	0.9126669999999999	empty
+9.6.0	longmsg	logsdb	1	range_terms_agg	server	0	0	0	0	empty
+9.6.0	longmsg	logsdb	2	range_terms_agg	server	0	0	1	0	empty
+9.6.0	longmsg	logsdb	1	fetch_100_source	client	8.6265	9.476333	10.604833	4.6933750000000005	same_sign
+9.6.0	longmsg	logsdb	2	fetch_100_source	client	9.430209	11.946916	41.968584	5.850541	same_sign
+9.6.0	longmsg	logsdb	1	fetch_100_source	server	3	4	4	3	same_sign
+9.6.0	longmsg	logsdb	2	fetch_100_source	server	4	5	34	4	same_sign
+9.6.0	longmsg	logsdb	1	match_message	client	1.382792	1.808125	5.650834	0.3533329999999999	same_sign
+9.6.0	longmsg	logsdb	2	match_message	client	1.974458	2.210583	5.937792	0.5210830000000002	same_sign
+9.6.0	longmsg	logsdb	1	match_message	server	0	0	4	0	tie_or_reversal
+9.6.0	longmsg	logsdb	2	match_message	server	0	0	0	0	tie_or_reversal
+9.6.0	longmsg	columnar	1	cpu_ms_1k	ingest		34.8		2.5	same_sign
+9.6.0	longmsg	columnar	2	cpu_ms_1k	ingest		89.0		52.4	same_sign
+9.6.0	longmsg	columnar	1	docs_s	ingest		21538.78887437114		-703.4717711709927	same_sign
+9.6.0	longmsg	columnar	2	docs_s	ingest		10720.163617517772		-9739.43029855535	same_sign
+9.6.0	longmsg	columnar	1	term_count	client	2.323916	2.644041	3.303333	0.7877910000000001	same_sign
+9.6.0	longmsg	columnar	2	term_count	client	2.612542	3.381125	54.080167	1.380084	same_sign
+9.6.0	longmsg	columnar	1	term_count	server	0	0	0	0	tie_or_reversal
+9.6.0	longmsg	columnar	2	term_count	server	0	0	48	0	tie_or_reversal
+9.6.0	longmsg	columnar	1	range_terms_agg	client	2.36425	2.830542	6.906167	0.4519169999999999	empty
+9.6.0	longmsg	columnar	2	range_terms_agg	client	2.6015	2.8925	5.060791	0.568292	empty
+9.6.0	longmsg	columnar	1	range_terms_agg	server	0	0	0	0	empty
+9.6.0	longmsg	columnar	2	range_terms_agg	server	0	0	3	0	empty
+9.6.0	longmsg	columnar	1	fetch_100_source	client	5.653583	6.285833	9.6415	1.5028750000000004	same_sign
+9.6.0	longmsg	columnar	2	fetch_100_source	client	7.786875	11.342084	55.739833	5.245709	same_sign
+9.6.0	longmsg	columnar	1	fetch_100_source	server	2	2	3	1	same_sign
+9.6.0	longmsg	columnar	2	fetch_100_source	server	3	5	48	4	same_sign
+9.6.0	longmsg	columnar	1	match_message	client	1.2475	1.405875	5.361417	-0.0489170000000001	tie_or_reversal
+9.6.0	longmsg	columnar	2	match_message	client	2.488917	2.998375	22.331667	1.3088749999999998	tie_or_reversal
+9.6.0	longmsg	columnar	1	match_message	server	0	0	4	0	tie_or_reversal
+9.6.0	longmsg	columnar	2	match_message	server	0	0	20	0	tie_or_reversal

@@ -1,0 +1,22 @@
+[
+  "GET",
+  "/_cat/indices?expand_wildcards=all&format=json&h=index,uuid,docs.count",
+  200,
+  [
+    {
+      "index": ".ds-.logs-elasticsearch.deprecation-default-2026.12.27-000001",
+      "uuid": "r1pMcwj0Q--LSuBvRP88AA",
+      "docs.count": "1"
+    },
+    {
+      "index": ".ds-ilm-history-7-2026.12.27-000001",
+      "uuid": "Spztk99LTMuyZ2tuhsepiA",
+      "docs.count": "3"
+    },
+    {
+      "index": "lab-fields-50000",
+      "uuid": "XXxfNBvFQoqzcXvo24xdVQ",
+      "docs.count": "1"
+    }
+  ]
+]

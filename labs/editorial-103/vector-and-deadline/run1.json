@@ -1,0 +1,695 @@
+{
+  "input": [
+    999,
+    1000,
+    1001,
+    1000,
+    null
+  ],
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "?filter_path=version.number",
+      null,
+      null,
+      200,
+      {
+        "version": {
+          "number": "9.6.0"
+        }
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.status,license.type",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "samples",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "383": {
+              "type": "dense_vector",
+              "dims": 383,
+              "element_type": "float"
+            },
+            "384": {
+              "type": "dense_vector",
+              "dims": 384,
+              "element_type": "float"
+            },
+            "cosine": {
+              "type": "dense_vector",
+              "dims": 4,
+              "similarity": "cosine"
+            },
+            "dot_product": {
+              "type": "dense_vector",
+              "dims": 4,
+              "similarity": "dot_product"
+            },
+            "exact": {
+              "type": "date",
+              "format": "epoch_millis"
+            },
+            "rounded": {
+              "type": "date",
+              "format": "epoch_millis"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "samples"
+      }
+    ],
+    [
+      "GET",
+      "samples/_mapping",
+      null,
+      null,
+      200,
+      {
+        "samples": {
+          "mappings": {
+            "properties": {
+              "383": {
+                "type": "dense_vector",
+                "dims": 383,
+                "index": true,
+                "similarity": "cosine",
+                "index_options": {
+                  "type": "int8_hnsw",
+                  "m": 16,
+                  "ef_construction": 100
+                }
+              },
+              "384": {
+                "type": "dense_vector",
+                "dims": 384,
+                "index": true,
+                "similarity": "cosine",
+                "index_options": {
+                  "type": "bbq_hnsw",
+                  "m": 16,
+                  "ef_construction": 100,
+                  "rescore_vector": {
+                    "oversample": 3.0
+                  }
+                }
+              },
+              "cosine": {
+                "type": "dense_vector",
+                "dims": 4,
+                "index": true,
+                "similarity": "cosine",
+                "index_options": {
+                  "type": "int8_hnsw",
+                  "m": 16,
+                  "ef_construction": 100
+                }
+              },
+              "dot_product": {
+                "type": "dense_vector",
+                "dims": 4,
+                "index": true,
+                "similarity": "dot_product",
+                "index_options": {
+                  "type": "int8_hnsw",
+                  "m": 16,
+                  "ef_construction": 100
+                }
+              },
+              "exact": {
+                "type": "date",
+                "format": "epoch_millis"
+              },
+              "rounded": {
+                "type": "date",
+                "format": "epoch_millis"
+              }
+            }
+          }
+        }
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/cosine0",
+      {
+        "cosine": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "samples",
+        "_id": "cosine0",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/cosine1",
+      {
+        "cosine": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "samples",
+        "_id": "cosine1",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/cosine2",
+      {
+        "cosine": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      null,
+      400,
+      {
+        "error": {
+          "root_cause": [
+            {
+              "type": "document_parsing_exception",
+              "reason": "[1:31] failed to parse: The [cosine] similarity does not support vectors with zero magnitude. Preview of invalid vector: [0.0, 0.0, 0.0, 0.0]"
+            }
+          ],
+          "type": "document_parsing_exception",
+          "reason": "[1:31] failed to parse: The [cosine] similarity does not support vectors with zero magnitude. Preview of invalid vector: [0.0, 0.0, 0.0, 0.0]",
+          "caused_by": {
+            "type": "illegal_argument_exception",
+            "reason": "The [cosine] similarity does not support vectors with zero magnitude. Preview of invalid vector: [0.0, 0.0, 0.0, 0.0]"
+          }
+        },
+        "status": 400
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/cosine3",
+      {
+        "cosine": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "samples",
+        "_id": "cosine3",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/dot_product0",
+      {
+        "dot_product": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "samples",
+        "_id": "dot_product0",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/dot_product1",
+      {
+        "dot_product": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      null,
+      400,
+      {
+        "error": {
+          "root_cause": [
+            {
+              "type": "document_parsing_exception",
+              "reason": "[1:36] failed to parse: The [dot_product] similarity can only be used with unit-length vectors. Preview of invalid vector: [1.0, 1.0, 1.0, 1.0]"
+            }
+          ],
+          "type": "document_parsing_exception",
+          "reason": "[1:36] failed to parse: The [dot_product] similarity can only be used with unit-length vectors. Preview of invalid vector: [1.0, 1.0, 1.0, 1.0]",
+          "caused_by": {
+            "type": "illegal_argument_exception",
+            "reason": "The [dot_product] similarity can only be used with unit-length vectors. Preview of invalid vector: [1.0, 1.0, 1.0, 1.0]"
+          }
+        },
+        "status": 400
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/dot_product2",
+      {
+        "dot_product": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      null,
+      400,
+      {
+        "error": {
+          "root_cause": [
+            {
+              "type": "document_parsing_exception",
+              "reason": "[1:36] failed to parse: The [dot_product] similarity can only be used with unit-length vectors. Preview of invalid vector: [0.0, 0.0, 0.0, 0.0]"
+            }
+          ],
+          "type": "document_parsing_exception",
+          "reason": "[1:36] failed to parse: The [dot_product] similarity can only be used with unit-length vectors. Preview of invalid vector: [0.0, 0.0, 0.0, 0.0]",
+          "caused_by": {
+            "type": "illegal_argument_exception",
+            "reason": "The [dot_product] similarity can only be used with unit-length vectors. Preview of invalid vector: [0.0, 0.0, 0.0, 0.0]"
+          }
+        },
+        "status": 400
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/dot_product3",
+      {
+        "dot_product": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      null,
+      201,
+      {
+        "_index": "samples",
+        "_id": "dot_product3",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 4,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/a",
+      {
+        "exact": 999,
+        "rounded": 0
+      },
+      null,
+      201,
+      {
+        "_index": "samples",
+        "_id": "a",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 5,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/b",
+      {
+        "exact": 1000,
+        "rounded": 1000
+      },
+      null,
+      201,
+      {
+        "_index": "samples",
+        "_id": "b",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 6,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/c",
+      {
+        "exact": 1001,
+        "rounded": 1000
+      },
+      null,
+      201,
+      {
+        "_index": "samples",
+        "_id": "c",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 7,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/d",
+      {
+        "exact": 1000,
+        "rounded": 1000
+      },
+      null,
+      201,
+      {
+        "_index": "samples",
+        "_id": "d",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 8,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "samples/_doc/e",
+      {},
+      null,
+      201,
+      {
+        "_index": "samples",
+        "_id": "e",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 9,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "samples/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "samples/_search?filter_path=hits.hits._id,_shards.failed,timed_out",
+      {
+        "query": {
+          "bool": {
+            "filter": {
+              "range": {
+                "exact": {
+                  "lte": 1000
+                }
+              }
+            },
+            "must": {
+              "ids": {
+                "values": [
+                  "a",
+                  "b",
+                  "c",
+                  "d",
+                  "e"
+                ]
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "timed_out": false,
+        "_shards": {
+          "failed": 0
+        },
+        "hits": {
+          "hits": [
+            {
+              "_id": "a"
+            },
+            {
+              "_id": "b"
+            },
+            {
+              "_id": "d"
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "samples/_search?filter_path=hits.hits._id,_shards.failed,timed_out",
+      {
+        "query": {
+          "bool": {
+            "must_not": {
+              "exists": {
+                "field": "exact"
+              }
+            },
+            "must": {
+              "ids": {
+                "values": [
+                  "a",
+                  "b",
+                  "c",
+                  "d",
+                  "e"
+                ]
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "timed_out": false,
+        "_shards": {
+          "failed": 0
+        },
+        "hits": {
+          "hits": [
+            {
+              "_id": "e"
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "samples/_search?filter_path=hits.hits._id,_shards.failed,timed_out",
+      {
+        "query": {
+          "bool": {
+            "filter": {
+              "range": {
+                "rounded": {
+                  "lte": 1000
+                }
+              }
+            },
+            "must": {
+              "ids": {
+                "values": [
+                  "a",
+                  "b",
+                  "c",
+                  "d",
+                  "e"
+                ]
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "timed_out": false,
+        "_shards": {
+          "failed": 0
+        },
+        "hits": {
+          "hits": [
+            {
+              "_id": "a"
+            },
+            {
+              "_id": "b"
+            },
+            {
+              "_id": "c"
+            },
+            {
+              "_id": "d"
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "samples/_search?filter_path=hits.hits._id,_shards.failed,timed_out",
+      {
+        "query": {
+          "bool": {
+            "must_not": {
+              "exists": {
+                "field": "rounded"
+              }
+            },
+            "must": {
+              "ids": {
+                "values": [
+                  "a",
+                  "b",
+                  "c",
+                  "d",
+                  "e"
+                ]
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "timed_out": false,
+        "_shards": {
+          "failed": 0
+        },
+        "hits": {
+          "hits": [
+            {
+              "_id": "e"
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

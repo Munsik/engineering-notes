@@ -1,0 +1,130 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+search/09-agents-in-production.md	2-3	2-3	제목·설명: 운영 사용자 권한으로 실행, 실행 기록 없는 경우 감시	본문 요약	n/a	EN description은 'missing runs as well as runs that report an error'로 같은 의미
+search/09-agents-in-production.md	13	10	09:03 신호, 09:02 예약 완료 여부, 수동/예약 권한 차이	authorization 문서	ok	도입 예시
+search/09-agents-in-production.md	16	13	Agent Builder 9.3 GA, Workflows 9.4 GA, 문서 확인일 2026-12-25	applies_to; 이번 재확인 2026-12-26	ok	확인일은 이전 회차 값. 이번 GET에서 값 변동 없음
+search/09-agents-in-production.md	17	14	기존 실험 ECH 9.5.5 Kibana API, run_as는 로컬 9.6.0	ech-9.5.5.json _env; ops-checks/environment.json	ok	-
+search/09-agents-in-production.md	18	15	실험 정의·결과 위치, 07과 같은 실험	labs 트리	ok	-
+search/09-agents-in-production.md	20	17	구독표와 Platinum 기존 고객, Basic 실험은 합성 문서 조회만	subscriptions 2쪽; arrival-and-delivery license basic	ok	-
+search/09-agents-in-production.md	29	26	run_as 먼저 확인, 표는 미지정 기본값	authorization	ok	-
+search/09-agents-in-production.md	31-37	28-34	권한 주체 표	permissions; authorization	ok	-
+search/09-agents-in-production.md	39	36	07에서 관리자 찾음/DLS 키 못 찾음; 필요한 권한 목록	context-assembly ech-9.5.5.json; permissions	ok	-
+search/09-agents-in-production.md	41	38	전용 계정 저장, Created By=마지막 저장자, 키 자동 갱신 안 됨, 재저장·토글, rule 저장자 확인	authorization	revise	KO '그 계정으로' 삭제(문서에 없는 한정)
+search/09-agents-in-production.md	43	40	run_as 요건·시험 제한·Triggered by/Run as·비활성 시 실패	service-account 문서	ok	-
+search/09-agents-in-production.md	45	42	단계별 권한, ai.agent 기본, 커넥터, 하위 workflow	service-account; authorization	ok	-
+search/09-agents-in-production.md	51	48	1분 heartbeat 예약, API 키 무효화	ech-9.5.5.json stale_api_key; lab-wf-heartbeat.yaml	ok	YAML은 저장 파일과 같음(주석·description 제외)
+search/09-agents-in-production.md	79	76	시작 시각, 시간대·종료 시각 없음, 관리 키 이름, 만료 없음, 삭제·역할 변경 미시험	ech-9.5.5.json	revise	1회 진행임을 추가(C12)
+search/09-agents-in-production.md	81-89	78-86	시각·결과 표	ech-9.5.5.json(agents-in-production)	ok	재집계 일치
+search/09-agents-in-production.md	91	88	실패 중 Enabled, 5건 중 3완료 2실패, 보충 여부 미확인, 실패 기록 남음	ech-9.5.5.json(agents-in-production)	ok	-
+search/09-agents-in-production.md	97	94	회차별 기록 권고, 예제는 회차 판별 불가	YAML 본문(@timestamp, workflow, execution_id만)	ok	-
+search/09-agents-in-production.md	99	96	A·B 수신 묶음 시험 결과, 워크플로 미실행	receipts-and-buckets run1/2	ok	-
+search/09-agents-in-production.md	101	98	업무 ID 설계 권고	운영 권고	n/a	-
+search/09-agents-in-production.md	103	100	v2/v1 409 시험, 1/2 일치, v1 보존, 외부 전송 미시험	encoding-and-retries run1/2; create API	ok	-
+search/09-agents-in-production.md	105-112	102-109	유예 시간 판단표와 미재현 고지	운영 권고	n/a	표는 예시로 명시
+search/09-agents-in-production.md	116-123	113-120	ES|QL 조건: 문서 없음 또는 3분 이상 경과 시 한 행	arrival heartbeat1/2	ok	-
+search/09-agents-in-production.md	125	122	미래 시각 1→0→1행, Trial 두 번, 예약 미실행	restart-and-tools run1/2	ok	'자체 구축'(125)과 '자체 관리형'(103,133) 용어 혼용(사실 오류 아님)
+search/09-agents-in-production.md	127	124	조회 오류 별도 감시, workflows.failed 권한	authorization	ok	-
+search/09-agents-in-production.md	129	126	실행 이력 API 필드·스페이스·Run as	executions API; service-account	ok	-
+search/09-agents-in-production.md	131	128	integration 미리 보기·요건, 9.5.5 미사용	elastic_workflows	ok	-
+search/09-agents-in-production.md	133	130	A·A·C 2/3→3/3, Basic 두 번, 3분 경계·1ms	arrival-and-delivery	ok	-
+search/09-agents-in-production.md	139	136	경보 폭주 시 LLM 한도·중복 케이스 위험	settings 문서 'Noisy detection rules…create or update a case'	ok	LLM 한도는 일반 추론
+search/09-agents-in-production.md	143-151	140-148	concurrency 설정·전략 표·key 범위·host 예시	settings	ok	'호스트별로 나눠 실행'은 권고
+search/09-agents-in-production.md	155	152	20초 대기 workflow 1초 안 4회	ech-9.5.5.json(agents-in-production) concurrency_queue; yaml	revise	1회 묶음임을 추가. EN 'I'→'We' 통일
+search/09-agents-in-production.md	157-164	154-161	상태·시각 표, 3번 종료 미기록, 약 3초, failed 0건	ech-9.5.5.json(agents-in-production)	ok	재집계 gaps 3,3
+search/09-agents-in-production.md	168	165	12.8초/1회, 23.4초/3회, 비용 추정 금지	context-assembly ech-9.5.5.json	ok	-
+search/09-agents-in-production.md	170-177	167-174	병목 표와 부하 시험 권고	EIS rate limits; 권고	ok	Kibana 행은 일반 권고(n/a)
+search/09-agents-in-production.md	181-189	178-186	9.5.5 실험 API, 백업 주의 필드	ech-9.5.5.json(agents-in-production) definition_backup; Kibana API	ok	-
+search/09-agents-in-production.md	191-200	188-197	삭제 후 같은 id 409, 5초 뒤 409, -1 생성, 재사용 시점 미확인	ech-9.5.5.json(agents-in-production)	revise	'한 번 확인' 추가(C12)
+search/09-agents-in-production.md	201	198	운영 workflow는 지우지 않고 Enabled 끔, PUT, Git	권고; PUT API	revise	EN에 'instead of deleting it' 추가(KO와 일치)
+search/09-agents-in-production.md	205-209	202-206	LLM 교체 시 비교 항목	권고	n/a	-
+search/09-agents-in-production.md	211	208	폐쇄망 LLM 연결 방식과 function calling	agent-builder/models	revise	OpenAI connector 9.5 deprecated 반영, 근거 없는 '고르지 못합니다'를 문서 요구 사항으로 좁힘, 링크 추가
+search/09-agents-in-production.md	215	212	2026-12-18 로컬 9.6.0 trial, create_doc ops-allowed만, refresh 후 증가분	ops-checks README·environment.json·identity.py; 커밋 73be951 2026-12-18	ok	-
+search/09-agents-in-production.md	217-222	214-219	run_as 표	token-on.json	ok	report.py 두 번 통과
+search/09-agents-in-production.md	224	221	security_exception, 401, 관리자 재시도 흔적 없음	token-on.json	ok	'흔적 없음'=대상 문서 증가 0
+search/09-agents-in-production.md	226	223	ES 단독 credential 없음, 토큰 off 400, 재시작 후 결과, 예약·외부 커넥터 제외	es-only, roles, token-off, retry_identity.py	ok	-
+search/09-agents-in-production.md	235-239	232-236	핵심 판단(C26 별도)	ech-9.5.5.json(agents-in-production)	ok	수정 안 함. 사실(5건 중 2건 실패, 이력 남음) 일치
+search/09-agents-in-production.md	243-252	240-249	요약 표	본문 대응	ok	9.6+ run_as, queue/drop/cancel, 409
+search/11-agent-traces.md	2	2	제목: tool 알림이 놓치는 오류와 chat span 추적	본문 전체	n/a	제목
+search/11-agent-traces.md	3	3	9.6.0에서 문자열 두 요청에 chat span 오류, tool span 없음	ech-9.6.0.json	ok	"EN 설명은 ""Check the caller’s records"" 축약, 의미 일치"
+search/11-agent-traces.md	13	10	도입 상황(실행 Ok, 절 누락, 경보 없음)	가상 상황	n/a	질문형 도입
+search/11-agent-traces.md	16	13	이전 표의 HTTP 200 세 건을 미확인으로, 보관 기록엔 Ok만 있고 HTTP 없음	ech-9.6.0.json; git ad77a44(2026-12-21)	ok	정정 날짜와 커밋 날짜 일치
+search/11-agent-traces.md	16	13	dashboard 150건은 대화 차례 수	ech-9.6.0.json dashboard.conversations; agent-traces-dashboard	ok	-
+search/11-agent-traces.md	20	17	통지 동작 미연결, 기록으로 경보 생성·유지·복구 확인	rules.console actions []; ech-9.6.0.json	ok	정정 12-19 = dc46b1f(2026-12-19)
+search/11-agent-traces.md	24	21	2026-12-24 세 문서 재확인, 9.5부터, 일부 9.6, Serverless 미사용	collect-traces/create-alerts/agent-traces-dashboard applies_to; git 210861f(12-24)	ok	이번 회차 12-26 재확인도 동일 applies_to
+search/11-agent-traces.md	25	22	ECH 9.6.0 실측, 새 space 기본값	ech-9.6.0.json _env; README	ok	-
+search/11-agent-traces.md	25	22	Kibana API Enterprise 구독 필요	endpoint-agent-builder	ok	-
+search/11-agent-traces.md	25	22	Hosted 과금은 실행과 모델 사용량 구분	billing-dimensions	ok	-
+search/11-agent-traces.md	25	22	기록만으로 계약·청구액 확인 불가	자체 판단	ok	-
+search/11-agent-traces.md	26	23	실험 정의·결과는 labs/search/agent-traces, 정상 실행은 rag-eval	main bc6c19e 트리	ok	-
+search/11-agent-traces.md	35	32	없는 index 두 요청 agent Ok, tool Error	ech-9.6.0.json	ok	단일 실행
+search/11-agent-traces.md	36	33	없는 index 오류 2건 tool span, 예제 기준 5건 초과, 문자열 두 요청 tool span 없음	ech-9.6.0.json; create-alerts	ok	-
+search/11-agent-traces.md	37	34	두 번째 문자열 요청 13회 호출 117,721토큰	ech-9.6.0.json	ok	-
+search/11-agent-traces.md	38	35	48,859·117,721, 100,000 초과는 두 번째만	ech-9.6.0.json	ok	대화당 한 요청 가정을 명시
+search/11-agent-traces.md	39	36	1시간 구간에서 규칙마다 경보 하나 유지, 통지 미연결	ech-9.6.0.json first_5_runs; rules.console	ok	-
+search/11-agent-traces.md	40	37	토큰·처리 시간 기본 확인, 해시로 묶기, 실제 ID는 권한 점검	collect-traces	ok	-
+search/11-agent-traces.md	44	41	기본적으로 차례당 trace 1개, span 설명, 조회한 data stream	collect-traces; queries.console	ok	-
+search/11-agent-traces.md	48-50	45-47	span 표(필드·값)	agent-traces-dashboard; ech-9.6.0.json	ok	status.message는 실험 관측
+search/11-agent-traces.md	52	49	차례 선택 필터와 각각의 한계	agent-traces-dashboard	ok	-
+search/11-agent-traces.md	54	51	추적 설정에서 항목 따로 제어	collect-traces	ok	-
+search/11-agent-traces.md	56	53	"대화 내용 기본 비수집, 이 실험 input.messages ""[]"", 질문·응답·시스템 프롬프트 따로, 도구 인자·결과는 설정 하나"	collect-traces; agent-traces-dashboard; ech README env	revise	조정자: 보관 기록이 없어 관측 문장을 기록 부재로 바꿈
+search/11-agent-traces.md	57	54	도구 이름 기본/사용자 도구 custom/includeRealNames 범위	collect-traces	ok	-
+search/11-agent-traces.md	58	55	16자리 해시, includeRealIds, includeUserData	collect-traces	ok	-
+search/11-agent-traces.md	60	57	9.5.5부터 space별, 다음 차례 적용	collect-traces	ok	-
+search/11-agent-traces.md	60	57	기존 해시가 실제 ID로 바뀌지 않음	"collect-traces ""Existing traces are not rewritten."""	revise	"KO ""해시에서 실제 ID를 알아낼 수는 없습니다""→""이미 기록된 trace는 다시 쓰이지 않아 저장된 해시가 실제 ID로 바뀌지 않습니다"""
+search/11-agent-traces.md	60	57	data stream 읽기 가능 사용자에게 보임, read·view_index_metadata	collect-traces	ok	-
+search/11-agent-traces.md	62	59	ai.prompt 채점 호출은 data stream에 없고 ai.agent는 있음	rag-eval/results/ech-9.6.0.json note	ok	-
+search/11-agent-traces.md	68	65	3일 집계 146/352/110/184, 오류 span 0	ech-9.6.0.json	ok	하위 항목 조회 시점 차이 가능(records.tsv 참고)
+search/11-agent-traces.md	70	67	모델 입력에 이전 대화·도구 결과, 여러 호출	monitor-usage	ok	-
+search/11-agent-traces.md	70	67	query는 기간 내 chat span을 대화별 합산, 기간 전 시작 대화는 앞부분 누락	쿼리 의미(WHERE @timestamp)	ok	-
+search/11-agent-traces.md	84	81	convs는 대화 ID 행 수, NULL 그룹	esql-null-values	ok	-
+search/11-agent-traces.md	86	83	462건, 3,051,226+65,256=3,116,482, ai.agent 146건과 일치, 호출별 ID 없음	ech-9.6.0.json; rag-eval ech-9.6.0.json	ok	-
+search/11-agent-traces.md	88	85	146건과 150행, 117,721, 12-19 스트림 조회 불가, 중앙값 20,217.5 제외	ech-9.6.0.json; recheck-9.6.0.json span_query 400	ok	-
+search/11-agent-traces.md	92	89	오류 span 없던 앞선 집계, ES|QL 도구 2개·전용 에이전트·converse 5회, 인자 고정·1회 지시	error-tests.console; ech-9.6.0.json	ok	-
+search/11-agent-traces.md	94	91	문자열 두 요청 동일 입력, conversation_id 미지정, 실제 대화 ID 미기록	error-tests.console; converse API 문서	ok	-
+search/11-agent-traces.md	96-107	93-104	도구 정의 코드(tags 생략)	error-tests.console	ok	EN은 설명 문자열을 번역. tags 필드 생략은 축약
+search/11-agent-traces.md	109-114	106-111	실패 표	ech-9.6.0.json	ok	-
+search/11-agent-traces.md	116	113	실패 단계에 따라 확인할 기록이 달랐음	ech-9.6.0.json	ok	-
+search/11-agent-traces.md	118	115	없는 index: tool Error·tool_error, agent Ok	ech-9.6.0.json	ok	-
+search/11-agent-traces.md	119	116	문자열: 첫째 chat에 Failed parsing..., agent Ok; 둘째 13 중 12 오류, HTTP 500; 개별 메시지 없음; tool span 없음	ech-9.6.0.json	ok	-
+search/11-agent-traces.md	120	117	없는 connector 404, trace 없음, 내부 단계 미확인	ech-9.6.0.json	ok	-
+search/11-agent-traces.md	124	121	가정 사례(같은 대화의 두 질문)	가상	n/a	-
+search/11-agent-traces.md	126	123	View Trace, trace_id로 span 수집	collect-traces; agent-traces-dashboard	ok	-
+search/11-agent-traces.md	127	124	기본 설정에서 도구 결과 미저장	collect-traces	ok	-
+search/11-agent-traces.md	128	125	9.5.5부터 설정 못 읽으면 trace 없음·Kibana 오류, 404 사례는 미확인	collect-traces	ok	-
+search/11-agent-traces.md	130	127	chat 오류 4+12=16, 사용자 수 알 수 없음	ech-9.6.0.json	ok	-
+search/11-agent-traces.md	134	131	당시 집계는 임계값 전 건수, 두 규칙 임계값·합산 순서 다름	queries.console; rules.console; create-alerts	ok	-
+search/11-agent-traces.md	138	135	256,000 초과 해당 없음, 최대 117,721	create-alerts; ech-9.6.0.json	ok	-
+search/11-agent-traces.md	139	136	4회 중 1회, 0.25, 20회 미만	create-alerts; ech-9.6.0.json	ok	-
+search/11-agent-traces.md	140	137	failures > 5, 2건 미달, 문자열 요청 빠짐	create-alerts; ech-9.6.0.json	ok	-
+search/11-agent-traces.md	142	139	문서의 한계(처리된 오류 미집계, 256,000 예시, 압축)	create-alerts	ok	-
+search/11-agent-traces.md	144	141	execute_tool Error 주의사항과 9.6.0 결과 비교	create-alerts (9.5 배지)	revise	주의사항이 9.5 한정 표시. 한영 수정
+search/11-agent-traces.md	146	143	쿼리는 토큰만 비교, 규칙 밖 실행 시 기간 맞추기	create-alerts; rules.console	ok	-
+search/11-agent-traces.md	148-155	145-152	토큰 규칙 쿼리	rules.console	ok	동일 문자열
+search/11-agent-traces.md	157	154	llm_errors > 0 변형은 대화 ID마다 한 행, 경보 미등록	쿼리 의미; rules.console	ok	-
+search/11-agent-traces.md	161	158	호출별 합산 후 합계, 출력 NULL이면 입력도 빠짐, 진단 쿼리는 따로 합산	esql-null-values; tokens1/2.json; queries.console	ok	-
+search/11-agent-traces.md	163	160	9.6.0 Trial 2회, 60k/10k/40k, 70,000·110,000·110,001	policies-and-tokens/tokens1.json, tokens2.json	ok	-
+search/11-agent-traces.md	165	162	실제 총량 미지, 5,000 예시 115,000, 과거 누락 여부 미확인	예시 계산; ech-9.6.0.json	ok	-
+search/11-agent-traces.md	171	166	등록 규칙 조건, 가상 3+3 사례, 1h/1m, groupBy row, 통지 없음	rules.console	ok	-
+search/11-agent-traces.md	173	168	로컬 9.6.0 Basic 2노드 순차, 0·2·5·6, 2/20·3/20, 필터만	trace-thresholds run1/2.json	ok	-
+search/11-agent-traces.md	176-183	171-178	규칙 JSON(tags 생략)	rules.console	ok	tags 생략은 축약
+search/11-agent-traces.md	185	180	이전 실행 일치 제외 옵션 없음, 이벤트 로그와 경보 문서로 확인	create-alerts; rules.console	ok	-
+search/11-agent-traces.md	187	182	처음 5회 new 1, active 5	ech-9.6.0.json; recheck-9.6.0.json	ok	-
+search/11-agent-traces.md	188	183	경보 문서 인스턴스당 1, consecutive_matches 5, instance id	ech-9.6.0.json	ok	-
+search/11-agent-traces.md	189	184	새 경보 각 1, 60번 실행 기회(가정), 수신 기록 필요	ech-9.6.0.json	ok	-
+search/11-agent-traces.md	190	185	reason은 행 수, 1	ech-9.6.0.json	ok	-
+search/11-agent-traces.md	192	187	12-19 재집계, 00:46~01:43 직전, 53·54, 신규·복구 1, 밀리초 일치	recheck-9.6.0.json; ech-9.6.0.json	ok	-
+search/11-agent-traces.md	194	189	00:39:57 마지막 오류, 00:47 경보, 01:40:05.921/01:40:06.908, 987ms	ech-9.6.0.json; recheck-9.6.0.json	ok	-
+search/11-agent-traces.md	196	191	운영 조언(이벤트 ID와 수신 기록 대조 등)	"일반 판단; create-alerts ""Keep it smaller than the time window to avoid gaps"""	ok	-
+search/11-agent-traces.md	202	195	space별 설치, 2026-12-14 12:00~15 01:00 UTC 조회	agent-traces-dashboard; ech-9.6.0.json; 스크린숏 시간 범위	ok	스크린숏에는 시간대 표기 없음, JSON에 UTC
+search/11-agent-traces.md	204	197	캡션: 입력 3,255,634, 출력 66,821, LLM 요청 487, 모델별 추이	agent-traces-dashboard-tokens.jpg	ok	이미지와 일치. 이미지에 배포 버전 표시는 없음(버전은 요약 JSON _env와 본문)
+search/11-agent-traces.md	206	199	487, 150차례 6.40/8.05/49.40, 차례 단위, p95 재계산 불가, 반례 9.5/10초	ech-9.6.0.json; observations	ok	-
+search/11-agent-traces.md	208	201	462건은 다른 기간, 로그 20건 trace ID 그룹 4개	recheck-9.6.0.json	revise	"""trace ID는 4개뿐""→""trace ID로 묶으면 4개 그룹뿐""(null 그룹 배제 불가)"
+search/11-agent-traces.md	210	203	합성 7건 상관 실험, 경계, 순서 반전 동일, 실제 측정 아님	correlation run1/2.json; trial.py	ok	-
+search/11-agent-traces.md	212	205	캡션: custom- hash 에이전트, tool span 186 중 오류 2, 98.9%	agent-traces-dashboard-agent-tool.jpg	ok	이미지와 일치
+search/11-agent-traces.md	216	209	모델·에이전트 오류 건수 패널 없음, 최대 48.57초	ech-9.6.0.json llm_or_agent_error_panel none; agent-traces-dashboard	ok	-
+search/11-agent-traces.md	217	210	custom-<hash>는 익명 ID, 이름 기록 켜도 기존 ID 불변	collect-traces	ok	-
+search/11-agent-traces.md	218	211	98.9% = 184/186, 문자열 요청은 분모 밖	ech-9.6.0.json	ok	-
+search/11-agent-traces.md	220	213	9.6.0 합성 3건, 2/3그룹, 누락 2+1, 두 회차 동일	windows-and-turns run1/2.json	ok	-
+search/11-agent-traces.md	229-231	222-224	핵심 판단 블록	ech-9.6.0.json; create-alerts	ok	변경 안 함(C26은 조정자 담당). 사실 오류 없음
+search/11-agent-traces.md	237-243	230-236	판단 표	ech-9.6.0.json; collect-traces; agent-traces-dashboard	ok	-
+search/11-agent-traces.md	56	53	"이 실험에서도 input.messages는 ""[]"""	labs에 값 기록 없음	revise	조정자: 기록 부재로 좁힘
+search/11-agent-traces.md	요점	요점	문자열을 보낸 두 요청	본문과 영어 string argument	revise	"조정자: ""인자로 문자열을 보낸""으로 맞춤"

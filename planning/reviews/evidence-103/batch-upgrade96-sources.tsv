@@ -1,0 +1,11 @@
+source_id	method	digest	detail	url
+498	sha256	eefc355fe5bd638f393642804a7a126daece604914c554285a56d14a2bb16049	18402 characters	https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes
+1490	github-tree	e269f28781f99c84f66886b7be2d02727722871f	6c4a0ae51f507f5166fdb469d1111cc998490357	https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/change/upgrade-95-96
+1365	sha256	a85e5ff94cdad93aa7388dc433c5ef9c810e2024d3c2ae96239bf04da14c87b8	10598 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/data-stream-lifecycle-settings
+369	sha256	7c76de6a071571afb50e045d1a83ebab3dc8ce5d84d68395af70b76f1a841ae5	2580 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/ingest-settings
+1491	github-blob	f51cf3c823b9c9748ac6fd9ef22819d15e781a49	6c4a0ae51f507f5166fdb469d1111cc998490357	https://github.com/Munsik/engineering-notes/blob/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/change/upgrade-95-96/precheck-96.py
+1252	sha256	bcea1bf3560cd49c2522c19b229f4c81b96fc11af096c27395d95c19f96549e5	218027 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-template
+332	sha256	05ab32fc396eb40c2485d4b525b5d35513f7e632b1797bf8cf0b68bb0a702338	18464 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/modify-data-stream
+390	sha256	c5929b924a5cfbc7bc2ad6938fcbc73c003d724f1653039bc5260d9cc7cd3ce9	33038 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector
+1492	github-tree	559203c7b09e9d4bd0f01a049afe722feb0a4d81	6c4a0ae51f507f5166fdb469d1111cc998490357	https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/editorial-103/vector-and-exclusions
+499	sha256	613444c4e14408433e38dc9960af835cdcca9d42e9fa3375f55ec200b0592cb8	88537 characters	https://www.elastic.co/docs/release-notes/elasticsearch/known-issues

@@ -1,0 +1,37 @@
+slug	ko_line	en_line	item	article_value	doc_value	url	verdict	note
+ml/anomaly-detection/08-hands-on-lab.md	21	18	이상 탐지 작업 구독(자체 구축·ECH)	Platinum 또는 Enterprise	Anomaly detection 행: Platinum·Enterprise check, Basic/Standard·Gold hyphen	https://www.elastic.co/subscriptions ; https://www.elastic.co/subscriptions/cloud	ok	2026-12-26 GET, HTML 속성으로 판독
+ml/anomaly-detection/08-hands-on-lab.md	21	18	이상 탐지 알림 규칙 구독	Platinum 또는 Enterprise	only available on Platinum and Enterprise tiers	동일	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	21	18	Serverless 구독	언급 없음(자체 구축·ECH로 한정)	-	-	n/a	범위 한정 문장 정확
+ml/anomaly-detection/08-hands-on-lab.md	36	33	ES|QL .ml-anomalies view 적용	Stack 9.6 이상, Serverless	Stack 9.6+ GA, Serverless GA	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	16,36	13,33	이상 탐지 기능 상태	(명시 없음) 9.x	Serverless 3종 GA, Stack GA	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection	ok	GA 문구는 본문에 없음. 07(batch117) 문장과 같은 근거
+ml/anomaly-detection/08-hands-on-lab.md	30	27	datafeed 생성 권한	manage_ml + read	Index read, Cluster manage_ml	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	62	59	preconfigured 작업 생성	작업 3·데이터 피드 3	The wizard creates three jobs and three datafeeds.	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	63-66	60-63	샘플 작업 함수와 bucket_span	low_count / count partition response.keyword / high_distinct_count over clientip / 1h	v9.6.0 JSON 동일	raw.githubusercontent.com/elastic/kibana/v9.6.0/.../sample_data_weblogs/ml/*.json	ok	샘플 model_memory_limit 10mb, model_plot enabled(본문 미기재)
+ml/anomaly-detection/08-hands-on-lab.md	67	64	summary_count_field_name	low_request_rate만 doc_count	low_request_rate만 summary_count_field_name doc_count, datafeed aggregations	동일	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	83-89	80-86	estimate API 필드	overall_cardinality, max_bucket_cardinality, analysis_config	필드 존재(v9 API)	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-estimate-model-memory	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	98	95	datafeed start/end 경계	start 포함, end 제외	"This value is inclusive. / ""The end time value is exclusive."""	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	117	114	model_memory_limit	64mb(실습 지정)	지정값	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job	n/a	기본값 주장 아님
+ml/anomaly-detection/08-hands-on-lab.md	119	116	model_plot_config.enabled	false(실습 지정)	-	-	n/a	-
+ml/anomaly-detection/08-hands-on-lab.md	120	117	results_index_name	지정	put-job 필드	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	158	155	records 요청	record_score 50, exclude_interim, sort, desc, page.size 10	필드 존재; exclude_interim 기본 false, record_score 기본 0	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	162	159	influencers 요청 influencer_score	50	get-influencers API 미확인(미링크)	-	n/a	코드 예시
+ml/anomaly-detection/08-hands-on-lab.md	170	167	overall_buckets top_n·overall_score·exclude_interim	1, 50, true	top_n 평균 설명 존재	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-overall-buckets	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	173	170	_stats 필드	model_size_stats.memory_status ok, data_counts.processed_record_count	memory_status enum ok/soft_limit/hard_limit	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	175	172	page.from	0부터 10씩	page.from 기본 0	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records	ok	page.size 문서 기본 10000(본문은 요청의 10)
+ml/anomaly-detection/08-hands-on-lab.md	212-216	209-213	custom_rules 필드	actions skip_result, conditions applies_to actual lt 20, scope filter_type include	"actions 기본 [""skip_result""], applies_to actual/typical/diff_from_typical/time, filter_type 기본 include"	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	208	205	_update detectors[detector_index, custom_rules]	예시	필드 존재	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	224	221	skip_result 단독 동작	결과만 생략, 모델 갱신	Unless you also specify skip_model_update , the model will be updated as usual	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	234,247	231,244	calendar job_ids	작업 ID 또는 그룹	job identifiers or group names	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-calendar	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	248	245	scheduled event 기본값	skip_result·skip_model_update true	둘 다 default: true	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	266	263	알림 규칙 Severity 기본	75로 시작	The default severity threshold is 75	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	267	264	Check interval	버킷 길이(1h)	recommended to set this close to the job’s bucket span	동일	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	267	264	Alert delay·Flapping·Test	있음	Advanced options Alert delay, Flapping Detection, Test 미리보기	동일	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	268	265	Anomaly filter(KQL)	Record 규칙에 사용	only available for the Record and Influencer result types	동일	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	269	266	jobs health rule	작업 지정	health checks(Datafeed is not started 등)	동일	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	281-291	278-288	forecast duration	7d	duration default 1d; job must be open	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast	ok	본문은 _open 먼저 호출
+ml/anomaly-detection/08-hands-on-lab.md	302	299	population 예측	미지원(오류)	an error occurs … over_field_name	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast	ok	혼합 작업은 9.6.0에서 672건(문서와 다른 관측)
+ml/anomaly-detection/08-hands-on-lab.md	320	317	revert delete_intervening_results	true 지정	default false	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-revert-model-snapshot	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	326	323	reset	모델·결과 삭제	All model state and results are deleted.	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-reset-job	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	311	308	model_snapshots 필드	timestamp, latest_record_time_stamp, latest_result_time_stamp	필드 존재	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-model-snapshots	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	387	384	필터 삭제 제약	참조 작업 먼저 삭제	you cannot delete the filter	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-delete-filter	ok	-
+ml/anomaly-detection/08-hands-on-lab.md	61	58	Create job 진입 경로	(개정 전) Machine Learning → Anomaly Detection → Jobs → (개정) Stack Management → Anomaly Detection Jobs	"문서 경로 미기재; 9.5.5 화면 breadcrumb ""Stack Management > Anomaly detection jobs > Create job"""	src/assets/ml-ad/kibana-job-wizards.jpg, jobs-list.jpg	revise	9.6.0 화면으로는 미확인

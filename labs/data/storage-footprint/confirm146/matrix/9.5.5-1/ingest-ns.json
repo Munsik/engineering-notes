@@ -1,0 +1,22 @@
+{
+  "base-std": 12392448084,
+  "base-std-bc": 8329974417,
+  "base-std-syn": 7145948916,
+  "base-logsdb": 10428791667,
+  "base-columnar": 7600400916,
+  "hicard-std": 7687794583,
+  "hicard-std-bc": 7353022375,
+  "hicard-std-syn": 7293179209,
+  "hicard-logsdb": 8550157125,
+  "hicard-columnar": 6826400791,
+  "fields200-std": 9086359500,
+  "fields200-std-bc": 8284607292,
+  "fields200-std-syn": 7762712708,
+  "fields200-logsdb": 8820758209,
+  "fields200-columnar": 7762506541,
+  "longmsg-std": 4734519708,
+  "longmsg-std-bc": 4398239167,
+  "longmsg-std-syn": 4457245792,
+  "longmsg-logsdb": 4740782875,
+  "longmsg-columnar": 4453803666
+}

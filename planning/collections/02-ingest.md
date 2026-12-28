@@ -1,5 +1,9 @@
 # 2. 데이터를 어떻게 안정적으로 들여올 것인가
 
+2026-12-22 [08 재검토](../reviews/evidence-103/batch-rollout-review.md). 07의 용량과 05의 순번 대조를 바탕으로 실제 배포를 확대할지 결정한다. 정책을 받았지만 저장량을 모르면 어떻게 할까? 합계나 호스트 수가 같아도 누락이 있는가? 마감 구간과 카나리별 중복·누락, 대조군 정책, 재확인 담당자와 시각을 남기고 확대 또는 보류를 결정하면 이 경로를 마친다.
+
+수집 경로가 끊겼다가 복구된 날을 잡고, 송신과 저장을 같은 구간에서 맞춘다. 04의 경로 기록에서 05의 ID 차이를 구한 뒤 06의 지연을 보고 재집계할 시각을 정한다. 누락·중복·지연·미확인과 담당자를 남긴 인계 기록이 종료 과제다. [05의 실험 한계와 반례](../reviews/evidence-103/batch-ingest-review.md)를 확인한다.
+
 데이터가 제대로 들어오지 않으면 그 뒤의 모든 기능이 의미가 없습니다.
 도입 프로젝트마다 빠지지 않는 질문은 세 가지입니다. 무엇으로 받을지, 수집기가 멈춰도 끊기지 않게 하려면 어떻게 할지, 원본을 빠짐없이 받았다는 것을 어떻게 증명할지입니다.
 이 컬렉션은 수집기 선택에서 시작해 무중단 구성, UDP syslog, 건수 정합성, 흐름 대시보드, 하드웨어 산정, 대규모 Fleet 운영까지 실무 순서대로 다룹니다.
@@ -8,6 +12,10 @@
 - labs: `labs/ingest/`
 - 공통 기준: Elastic Agent(Fleet 관리와 standalone), Logstash, Elasticsearch, Kibana 9.x. self-managed와 Elastic Cloud Hosted 기준. Serverless와 다른 점은 글마다 따로 적는다
 - 공통 데이터: 순번(`seq`)과 송신 시각을 넣은 synthetic 로그. 송신 측에서 보낸 건수를 정확히 알 수 있어야 유실과 중복을 셀 수 있다. `labs/_datagen/loggen.py`를 확장하거나 `labs/ingest/_sender/`에 송신기를 둔다
+
+## 수집 06 개정 · 2026-12-22
+
+04의 수신 경계와 05의 송신 ID 대조를 거친 당직자는 어느 데이터셋이 조용한지, 증설 전에 어느 기록을 더 볼지 결정한다. [P7의 그룹 키](../../labs/ingest/flow-dashboard/panels.esql)와 [배포 패널](../../labs/ingest/flow-dashboard/dashboard.json)을 확인한다. 같은 호스트의 다른 데이터셋이 정상 수신되면 호스트 단위 표에서 누락이 가려진다. 소스별 마지막 수신 시각과 미결 ID, 담당자와 재점검 시각을 남긴다. 07에서 필요한 용량은 이 표만으로 결정하지 않는다.
 
 ## 진행 메모 (2026-11-26)
 
@@ -44,6 +52,10 @@
 ---
 
 ## 2-1. 수집기는 무엇으로 고를 것인가
+
+2026-12-22 개정 검토. [01](../reviews/evidence-103/batch-retryitem-review.md)에서 파일 공개와 전송 재개 시점을 구별했다. 전송 경로를 정할 때 항목별 실패와 재전송 뒤 중복까지 확인한다.
+
+2026-12-21 [수집 01 재심](../reviews/evidence-103/batch-collect-review.md). 송신 측이 원본을 지우기 전에 어디까지 확인해야 할까? 기존 수신기를 교체할 때 어느 사본을 재생할 수 있을까? [메모리와 디스크 큐](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison), [PQ의 한계](https://www.elastic.co/docs/reference/logstash/persistent-queues), [통합별 출력](https://www.elastic.co/docs/reference/fleet/integration-level-outputs)을 대조했다. 버퍼 앞의 누락과 받은 뒤의 중복을 [동일 건수 비교](../../labs/editorial-103/record-sets/)로 구분한다. 수신 경로별 원본 보관과 재전송 주체를 남기고 상세 대조는 05에서 다룬다.
 
 상태: `발행` (2026-11-26, lab 9.5.5 확인)
 예정 파일: `ingest/01-choose-collector.md`
@@ -96,12 +108,16 @@
 - [x] Agent는 memory queue만 사용자가 설정 가능, disk queue는 불가(Beats and Elastic Agent capabilities 표)
 - [x] EDOT Collector의 Stack 9.x GA 상태와 log 수집 범위, Fleet 관리 여부
 - [x] Elastic Agent의 OpenTelemetry 기반 실행 모드(hybrid, otel mode) 상태
-- [x] Logstash의 Fleet 중앙 관리(Logstash central pipeline management) 라이선스 조건
-- [ ] Agent integration이 없는 원천에서 쓸 수 있는 범용 input(custom logs, HTTP endpoint, CEL) 목록 (custom logs와 CEL은 글에 반영. HTTP endpoint input은 다루지 않음)
+- [x] Kibana의 Logstash 중앙 관리(Logstash central pipeline management) 라이선스 조건
+- [x] 2026-12-21 전용 integration이 없을 때 쓰는 Filestream, HTTP Endpoint, CEL의 패키지 조건과 적용 예를 한영 본문에서 대조했다.
 
 ---
 
 ## 2-2. 파싱은 어디서 할 것인가
+
+2026-12-21 [롤백 재심](../reviews/evidence-103/batch-parse-review.md). 통합 업그레이드 전에 정책 접근 권한과 패키지 롤백 구독을 따로 점검한다. Agent 실행 파일 복구와 구분한다.
+
+2026-12-21 [개정 검토](../reviews/evidence-103/batch-parse-review.md). 수집 경로를 정한 뒤 기대 ID별로 필수 값까지 검색되는지 확인한다. 다음 글에서 경로 중단과 복구를 점검한다. 처리량 비교는 유보한다.
 
 상태: `발행` (2026-11-26, lab 9.5.5 확인) (기존 2-1 계획을 옮김)
 예정 파일: `ingest/02-where-to-parse.md`, `labs/ingest/where-to-parse/`
@@ -144,11 +160,17 @@
 - [x] failure store의 버전별 상태(GA 여부)와 기본 동작
 - [x] integration pipeline에서 `@custom` pipeline이 호출되는 위치와 이름 규칙
 - [x] Logstash `filter-elastic_integration`의 요구 조건
-- [ ] Streams의 Stack GA 범위(classic stream, wired stream) (Streams GA 버전만 반영. classic, wired 구분은 다루지 않음)
+- [x] 2026-12-21 기존 classic의 품질을 확인하는 Streams UI와 wired 신규 수집을 구분했다. [Get data into Streams](https://www.elastic.co/docs/solutions/observability/streams/get-data-in)에서 Stack 9.2+ 화면은 GA, Ingest new data with wired streams는 preview다.
 
 ---
 
 ## 2-3. 수집기가 멈춰도 로그가 끊기지 않게 하려면
+
+2026-12-23 개정 범위. 출력 재시도 때 같은 ID면 충분한지, 롤오버 뒤 어디까지 셀지 묻는다. 수집 담당자는 [같은 사건의 쓰기 대상](../../labs/editorial-103/visibility-and-rollover/plan.ko.md)과 사본별 내용을 중지 판단에 추가하고 05에서 송신 목록과 대조한다. 입력별 포화 시 동작, 재시작 시간과 PQ 손상 시 복구 범위는 확인 필요.
+
+2026-12-21 [개정 검토](../reviews/evidence-103/batch-delivery-review.md). 다음 노드를 멈추기 전에 송신 목록과 저장 순번을 대조해 누락과 초과 사본을 따로 남긴다. 2-4의 UDP 수신 경계와 2-5의 대사 절차로 이어진다. 출력 합계만으로 중복을 세지 않는다.
+
+2026-12-22. 수집 담당자는 ACK가 앞서면 언제 다시 셀지, 순번이 다시 시작되면 어느 로그를 재생할지 결정한다. 고정한 송신 구간, 검색 반영 뒤의 누락과 중복, [실행별 ID 비교](../../labs/editorial-103/retries-and-revisions/README.ko.md)를 중지 승인 기록에 남긴다. 초기 실험안의 장애 조합은 실제로 확인한 범위와 구분한다.
 
 상태: `발행` (2026-11-26, lab 9.5.5 확인) (신규)
 예정 파일: `ingest/03-no-gap-ingest.md`, `labs/ingest/no-gap/`
@@ -234,8 +256,14 @@
 
 ## 2-4. UDP syslog를 유실 없이 받으려면
 
+2026-12-23 [04편 대조](../reviews/evidence-103/batch-packet-review.md). 순번을 받은 뒤에는 원문 길이와 끝 표시도 비교한다. 메시지 단위 한도와 소켓 대기열을 별도로 기록한다.
+
+2026-12-21 [개정 검토](../reviews/evidence-103/batch-packet-review.md). 전체 경로에서 누락을 셀 때는 송신 순번과 저장된 고유 순번을 대조한다. 소켓 드롭과 일치해도 두 번의 버퍼 조정 결과가 뒤집히면 일괄 확대를 보류한다. 재시작과 VIP 시험은 아래 초기 설계에 있던 과제다.
+
 상태: `발행` (2026-11-26, lab 9.5.5 확인) (신규)
 예정 파일: `ingest/04-syslog-udp.md`, `labs/ingest/syslog-udp/`
+
+2026-12-22 개정. 수신기 건수와 송신 성공 순번을 대조해 누락률 보고를 보류할 조건을 정한다. 같은 수신 목록에서 송신 범위와 지연 도착을 달리한 [04편 검토](../reviews/evidence-103/batch-packet-review.md)를 추가했다.
 
 ### 이 글이 답하는 질문
 
@@ -295,14 +323,18 @@
 
 - [x] UDP input 지표 `system_packet_drops`, `receive_queue_length`는 Linux 전용
 - [x] Filebeat syslog input deprecated 8.14.0
-- [x] Agent Custom UDP logs, System/syslog integration에서 `read_buffer`를 설정할 수 있는 위치
-- [x] Agent UDP input 지표가 Fleet 모니터링 데이터(`metrics-elastic_agent.*`)에 들어가는지
+- [x] Custom UDP Logs 2.5.1의 `read_buffer_size`가 입력의 `read_buffer`에 전달되는지 확인
+- [ ] System 통합의 syslog 입력에서 설정 위치 확인 필요
+- [ ] 과거 모니터링 인덱스에서 UDP 지표별 저장 여부와 필드 형식 확인 필요
 - [x] HAProxy의 UDP 지원 범위(버전, 에디션). 대안으로 nginx stream, LVS
-- [x] rsyslog disk-assisted queue 설정 항목과 재시작 시 보존 동작
+- [x] rsyslog disk-assisted queue 설정과 정상 종료 시 저장 조건을 문서로 확인
+- [ ] relay 재시작과 VIP 전환 뒤 순번 대조 필요
 
 ---
 
 ## 2-5. 수집 누락이 없다는 것을 어떻게 확인하는가
+
+2026-12-21 [개정 검토](../reviews/evidence-103/batch-ledger-review.md). 마감 때 송신에 실패한 ID와 성공했지만 저장되지 않은 ID를 분리한다. 저장 건수가 같아도 성공 목록이 없으면 재처리 대상과 수집률을 확정할 수 없다. 06에서 재조회 시각을 정한다.
 
 상태: `발행` (2026-11-26, lab 9.5.5 확인) (신규)
 예정 파일: `ingest/05-count-reconciliation.md`, `labs/ingest/reconciliation/`
@@ -371,10 +403,20 @@
 
 ---
 
+### 2026-12-22 요점 재심
+
+수신 경로를 정한 뒤 같은 실행의 송신 성공 목록과 마감 시각의 순번별 건수를 대조한다. 누락을 복구해도 초과분이 남는 경우를 구분한다. 06의 대시보드에는 이 대조가 끝난 범위만 보고한다. [후속 검증](../reviews/evidence-103/batch-ledger-review.md)
+
 ## 2-6. 수집 흐름을 대시보드로 어떻게 보는가
+
+2026-12-23 · 수집 05에서 빠진 송신 ID를 구분한 당직자는 등록 목록에서 무수신 표와 시각 이상 목록을 나눠 남긴다. 같은 소스의 미래 시각이 정상 기록을 가리는가? 조회 종료 시각을 바꿔도 표가 비는가? [시간 상한 시험](../../labs/editorial-103/clock-and-arrays/)은 색인된 단일 시각만 다룬다. 07의 증설 판단은 보류한다. [공식 출처와 확인 필요 항목](../reviews/evidence-103/batch-flow-review.md)
+
+2026-12-21 재심. 수신 대비 ACK와 송신 대비 고유 저장을 분리한다. 마지막 수신 시각이 없는 소스까지 등록 목록과 대조하고 미확인 대상과 재점검 시각을 기록한다. [대조 기록](../reviews/evidence-103/batch-flow-review.md)
 
 상태: `발행` (2026-11-26, lab 9.5.5 확인) (신규)
 예정 파일: `ingest/06-flow-dashboard.md`, `labs/ingest/flow-dashboard/`
+
+2026-12-22 개정. 입력과 처리량이 함께 줄면 증설할 것인가? 같은 두 지표에서 송신 기록만 바꿔 [먼저 조사할 구간](../reviews/evidence-103/batch-flow-review.md)을 정한다.
 
 ### 이 글이 답하는 질문
 
@@ -422,14 +464,14 @@
 
 ### 확인할 사실
 
-- [x] Streams는 Stack 9.1 preview, 9.2부터 GA
-- [x] Streams Map, Streams sources, destinations는 Serverless preview, Stack unavailable. 수집 전 처리와 라우팅은 private preview
-- [x] Lens 차트 종류에 sankey 없음(Kibana 문서의 chart 목록 기준)
-- [x] Logstash Stack Monitoring pipeline viewer의 9.x 상태와 Agent 기반 모니터링에서 쓸 수 있는지
-- [ ] ES|QL control과 ES|QL 차트의 dashboard GA 버전 (다루지 않음. 대시보드는 ES|QL 패널 기준으로 씀)
-- [x] Logstash integration이 flow metrics를 수집하는지와 필드 이름
+- [x] Streams의 Stack GA는 9.2부터다. Data Set Quality는 별도 베타 기능이다.
+- [x] Streams Map은 Serverless preview로 표기되며 수집 전 처리는 private preview다.
+- [x] Logstash 패키지에서 Metrics (Elastic Agent)와 Metrics (Stack Monitoring)의 UI가 다르다.
+- [x] 배포용 P7의 하한만 적용한 경우와 종료 시각을 포함한 예제의 차이를 대조했다.
+- [ ] 확인 필요. Streams 최초 미리 보기 시점, Map의 Stack 제공 여부와 sources·destinations별 단계, Lens의 Sankey 지원 범위, pipeline viewer와 설치된 패키지별 flow 필드, ES|QL control·차트 최초 GA, 실제 대시보드 필터의 영향은 별도 확인한다.
 
 ---
+
 
 ## 2-7. 수집 계층에 자원은 얼마나 필요한가
 
@@ -452,7 +494,7 @@
 - Agent output performance preset(`balanced` 기본, `throughput`, `scale`, `latency`)의 의미와 고르는 기준
 - Logstash: heap 4GB에서 8GB 권장, Xms와 Xmx 동일, 물리 메모리의 50%에서 75% 이내, `pipeline.workers` 기본(core 수), `pipeline.batch.size`, inflight count, `worker_utilization` 기반 조정
 - Logstash PQ 디스크: 버틸 장애 시간 x 초당 수신량 x 이벤트 크기에 여유를 더하는 계산(공식 문서 예시: 1,000 EPS, 1KB, 12시간)
-- Fleet Server: 공식 scalability 표(2,000대 2GB에서 100,000대 16GB, 16 vCPU)와 Elasticsearch hot tier 권장
+- Fleet Server: 공식 scalability 표(ECH에서 2,000대는 2 GiB와 8 vCPU, 100,000대는 32 GiB와 24 vCPU)와 Elasticsearch hot tier 권장
 - 실측: 같은 파싱 파이프라인에서 core당 처리량, worker 수와 batch 크기에 따른 변화, PQ 켬과 끔의 처리량 차이, `queue.checkpoint.writes: 1`의 비용
 - 산정 표와 예시: 하루 1TB, 5TB 로그에서 Logstash 대수(N+1 포함)
 
@@ -461,6 +503,8 @@
 - Elasticsearch 클러스터 sizing(설계 컬렉션과 별도 sizing 자료로 연결)
 
 ### labs 실험 설계
+
+2026년 12월 20일 재검토. 아래는 최초 계획이다. 실제로 확인한 범위는 [두 번의 프리셋과 큐 비교](../../labs/field-validation/)다. 코어별 한계와 체크포인트 쓰기 비용은 미측정이다. [공식 프리셋 표](https://www.elastic.co/docs/reference/fleet/es-output-settings#es-output-settings-performance-tuning-settings)와 로컬 조건을 구분했다.
 
 - Logstash 1대, 고정 파이프라인(dissect, date, mutate), 입력은 generator나 송신기, 출력은 Elasticsearch와 null 두 가지
 - 변수: `pipeline.workers`(1, 2, 4, core 수), `pipeline.batch.size`(125, 500, 1,000), queue(memory, PQ, PQ + `checkpoint.writes: 1`)
@@ -481,7 +525,7 @@
 - [x] Logstash heap 4GB에서 8GB, 50%에서 75% 이내 권장
 - [x] Fleet Server scalability 표의 값. 내부 sizing 기준(2,000대 4GB, 4 vCPU 등)과 다르므로 공식 표를 기준으로 쓰고 차이를 설명
 - [x] performance preset별 실제 설정값 표(`bulk_max_size`, `worker`, `queue.mem.events` 등)
-- [ ] Logstash `pipeline.batch.metrics.sampling_mode`(9.2 preview)를 실측에 쓸 수 있는지 (실측을 하지 않아 다루지 않음)
+- [x] [배치 크기 표본 설정](https://www.elastic.co/docs/reference/logstash/logstash-settings-file)의 기술 미리 보기 상태와 기본값 `minimal` 확인. 이번 실험은 외부 CPU 카운터와 전량 검색 시각을 사용했다. 이 옵션의 성능 영향은 측정하지 않았다.
 
 ---
 
@@ -528,3 +572,82 @@
 - [x] 업그레이드 API의 rollout 기간, 배치 관련 옵션
 - [x] Fleet Server 확장과 이중화에 대한 공식 권장
 - [x] agent 상태(healthy, unhealthy, offline) 판정 기준
+
+### 2026-12-22 재검토 · 수집 08
+
+07에서 확보한 처리 여유가 정책 반영이나 수집 완료를 보장하지는 않는다. 배포 책임자는 작은 그룹의 정책 ID와 목표 revision, 대조군의 변경 여부, 같은 마감 구간의 송신·저장 순번을 남긴다. 공유 설정이 함께 바뀌거나 순번이 어긋나면 다음 그룹을 보류한다. 구간을 다시 대조하고 문제가 해소되면 확대한다. 송신 근거 자체가 없으면 05·06으로 돌아간다.
+
+[정책과 이미지 교체](../../labs/field-validation/)는 위의 계획과 달리 Agent 두 대에서 측정했다. [별도 합성 조회](../../labs/editorial-103/receipt-windows/)는 대상별 수신 차이만 확인했다. 실제 CA 교체와 단절, Fleet 명령에 의한 롤백, 대규모 소요 시간은 미확인이다. [대조 근거](../reviews/evidence-103/batch-fleet-review.md)
+
+### 08 개정 검토 · 2026-12-22
+
+배포 담당자가 예정된 송신자와 파일별 순번을 대조하고 다음 그룹 배포 여부를 남긴다. A와 B가 각각 1번을 보낼 때는 순번 두 개만으로 B의 누락을 찾을 수 없다. [근거](../reviews/evidence-103/batch-fleetcheck-review.md)
+
+### 수집 02 개정 검토 · 2026-12-22
+
+당직 수집 엔지니어가 01의 전송 경로를 고른 뒤 실패한 문서를 다시 넣을지 정한다. 요청 실패와 개별 문서 실패는 같은가? 실패 저장소에 60건이 남았다면 다시 넣을까? 05의 ID별 건수 대조보다 앞서 문서별 응답과 필수 필드 복구를 기록한다. 같은 상태 코드라도 실패 단계가 다르면 조치가 달라진다. 보관 응답으로 과거 화면의 모든 수치와 실제 통지, 처리 성능을 예측하지 않는다.
+
+### 수집 05 개정 검토 · 2026-12-23
+
+04에서 송신 성공 범위를 확보한 당직자는 순번 없는 문서가 있으면 원문과 추출 결과를 먼저 대조한다. 2번을 확인하지 못한 상태에서 재전송해도 되는가? 마감 후 무엇을 보고 수집률을 확정할까? 06의 지연 기록과 대조해 미확인 ID, 담당자와 다음 확인 시각을 남긴다. [근거](../reviews/evidence-103/batch-ledger-review.md)
+
+### 2-1 개정 검토 · 2026-12-23
+
+[경로별 재전송 판단](../reviews/evidence-103/batch-retryitem-review.md). 송신 기록을 지워도 될지 결정하는 운영자를 위해 수집 03의 롤오버와 구분해 일반 인덱스와 라우팅을 고정했다. ID가 있으면 원본도 같을까? 같은 409 중 어느 건이 다른가? 항목 응답과 저장 값, 정정할 원본을 함께 남겨 05의 누락 확인에 쓴다.
+
+- [x] 사용자 설정 가능 큐, 9.2 자체 모니터링과 Collector 전용 모드의 Fleet 등록 제한, 패키지별 최소 버전, integration별 출력과 Kibana의 중앙 관리 구독을 구분했다. 기존 목록의 Logstash 중앙 관리 주체를 Kibana로 정정한다.
+- [ ] 확인 필요. Collector 자체 GA 표시는 모든 로그 입력의 GA를 뜻하지 않는다. 과거 hybrid 명칭별 최초 도입판, 개별 배포의 패키지 지원, 강제 종료 뒤 재시도와 보관 기한은 별도 확인한다.
+
+### 2-8 재등록 뒤 배포 확대 · 2026-12-23
+
+07의 용량 판단에 이어 배포 담당자가 새 등록으로 수집이 넘어갔는지 판단한다. 같은 호스트가 두 번 보일 때 누가 새 파일을 읽었는가? 순번이 맞아도 다음 그룹으로 넘어갈 수 없는 경우는 무엇인가? 05의 누락 대조에 실행 구간과 수집자 확인을 더해 기존 08을 개정했다. 수집자가 바뀌면 버전별 총량만으로는 판단할 수 없다. 이전 ID와 ID 누락을 구분하고 새 구간에서 매핑, 목표 정책과 대조군, 순번 대조 결과를 남긴다. 전환이 확인되지 않으면 보류하고 입력과 등록을 재확인한다. 대규모 배포 시간은 추정하지 않는다. [사실 목록과 근거](../reviews/evidence-103/batch-fleetcheck-review.md)
+
+### 2026-12-24 개정 범위
+
+03의 중단 판단은 송신 원장과 사본 수, 05의 대조는 원장 범위 밖의 순번까지 남긴다. 06에서는 송신량과 수신량을 먼저 대조하고 ACK 대상까지 경로에 표시한다. [대조 근거](../reviews/evidence-103/batch64-review.md)
+
+### 2026-12-24 후속 점검
+
+04에서 수신 프로세스가 쓰는 주소 계열과 소켓을 먼저 확인한다. 05로 넘길 기록은 같은 시간대의 송신 성공 순번과 소켓별 증가량이다. [근거와 반례](../reviews/evidence-103/batch69-review.md)
+
+### 2026-12-24 후속 점검
+
+05에서 같은 실행의 송신 성공 순번과 대조하기 전에 문서마다 순번이 하나인지 확인한다. 누락 후보와 지연 도착을 나눠 06에서 관찰할 항목을 남긴다. [근거와 반례](../reviews/evidence-103/batch71-review.md)
+
+### 수집 02 · 2026-12-24 개정 기록
+
+01에서 수집 경로를 고른 운영자가 파싱 실패 후 분류를 계속할지 결정한다. 원문만으로도 분류할 수 있는가? 후속 표시가 있다면 이름까지 복원됐는가? 03의 전달 확인이나 05의 건수 대조에 앞서 02에 [처리 위치](https://www.elastic.co/docs/manage-data/ingest/transform-enrich/error-handling)별 반례를 추가했다. 실패한 ID의 오류 표시, 후속 처리, 필수 필드 유무를 따로 남긴다. [모의 결과](../reviews/evidence-103/batch83-review.md)로 적재 여부는 결정할 수 없다.
+
+[04 계측 예시 개정](../reviews/evidence-103/batch85-review.md) · 누락을 소켓에 귀속하기 전에 매핑과 표본 시각을 확인한다. 수신기별로 송신 순번과 소켓 증가량, 쿼리 구간을 나란히 남겨 05에서 저장 ID와 대조한다.
+
+### 2026-12-24 · 05 후속 검토
+
+04의 수신량을 확인한 뒤 05에서는 송신 성공 순번마다 저장 건수를 대조한다. 원문 배열과 매핑에 따라 값 수가 달라질 수 있어 마감 전에 순번 추출을 검증한다. 성공 목록이 없으면 복구 대상 확정을 미룬다. [보관과 재시도, 대조 결과](../reviews/evidence-103/batch87-review.md)
+
+### 2026-12-24 · 06 후속 검토
+
+05의 송신 성공 목록에 지점을 붙여 06에서 같은 호스트의 수신 시각이 섞이는지 확인한다. 등록했지만 수신을 확인하지 못한 지점은 별도로 남긴다. 07의 증설 판단 전에 출력 대기와 입력 감소를 구별한다. [지점별 수신 경계](../reviews/evidence-103/batch88-review.md)
+
+### 2026-12-25 · 03 수집기 중단 결정
+
+02에서 정한 처리 위치를 옮길 때 정책과 통합별 출력 자격을 확인한다. 송신 실행과 순번별로 누락·초과를 남긴 뒤 다음 중단을 결정한다. 04에서 UDP 수신 경계를, 05에서 저장 내역을 좁힌다. [실행이 바뀐 반례](../reviews/evidence-103/batch90-review.md)
+
+### 수집 01 · 2026-12-25 개정
+
+파일 끝까지 읽었으면 삭제해도 될까? 뒤쪽 큐가 원본을 대신할 수 있을까? 수집기 교체 담당자는 사본 위치와 만료 시각, 재전송 담당자를 기록한다. 오류 표시가 없어도 파이프라인이 보관 대상 한 건을 버린 [비교](../reviews/evidence-103/batch95-review.md)를 확인하고 02에서 처리 위치를 정한다.
+
+### 2026-12-25 · 08 정책 전달 뒤의 수집자
+
+07에서 용량을 정한 운영자가 05의 송신 목록을 이용해 카나리별로 다음 그룹을 배포할지 정한다. 정책을 받았다는 기록만으로 확대할 수 있을까? 두 등록의 태그가 같으면 어떤 기록이 더 필요할까? 정책 재할당과 버전별 적용 조건, 순번과 등록의 조합을 [1385·445·1766·1767 및 구독표](../reviews/evidence-103/batch96-review.md)에서 대조했다. 실제 수집자나 전환 후 구간이 미확인이면 재확인 담당자와 시각을 남긴다.
+
+### 2026-12-25 · 06의 증설 재검토
+
+수집 당직자는 송신량이 유지됐는지, ACK와 문서 수가 맞아도 누락된 ID가 있는지 묻는다. 04의 수신 경계와 05의 송신 구간을 가져와 06에서 수신 시각 누락과 중복 ID를 확인한다. 담당자가 미확인 ID와 다음 대조 시각을 기록하고 입력 포화가 반복되는지 확인한 뒤 07의 용량 산정으로 넘어간다. [검산과 반례](../reviews/evidence-103/batch101-review.md)
+
+### 2026-12-25 · 수집 04 개정
+
+03의 송신 확인 범위에서 출발한다. 수신 지표가 0이면 누락이 없는가? 끝이 잘린 메시지도 버퍼를 키우면 되는가? 당직자는 실행별 송신 대장과 원문 길이, 소켓 드롭의 같은 구간 증감을 남긴다. 메시지 한도와 큐 정체를 분리한 뒤 수신 버퍼 변경을 결정하고 05에서 저장 ID를 대조한다. [순번 재사용과 지연 도착](../reviews/evidence-103/batch102-review.md)
+
+### 2026-12-25 · 수집 01 개정
+
+파일을 닫으면 수집이 끝나는가? 기존 수집기를 교체하면 누가 다시 보낼 수 있는가? 운영자는 복구 가능한 사본과 만료 시각, 송신 ID를 먼저 기록한다. 이후 02에서 파싱 위치를 정하고 05에서 저장 결과를 대조한다. [파일 크기가 같아도 달랐던 첫 출력](../reviews/evidence-103/batch103-review.md)

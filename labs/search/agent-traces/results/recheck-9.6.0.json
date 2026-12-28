@@ -1,0 +1,82 @@
+{
+  "checked": "2026-12-19",
+  "platform": "Elastic Cloud Hosted",
+  "version": "9.6.0",
+  "method": "Manually transcribed aggregate results from recheck.console. Read-only reaggregation of retained records. No new agent calls or notification actions.",
+  "streams": [
+    "logs-agent_builder.otel-notes-96"
+  ],
+  "span_query": "400 verification_exception: Unknown index [traces-agent_builder.otel-notes-96]",
+  "rules": [
+    {
+      "rule": "notes-96-tool-fail",
+      "first_window": {
+        "first_seen": "2026-12-15T00:47:01.525Z",
+        "last_seen": "2026-12-15T00:51:02.694Z",
+        "runs": 5,
+        "created": 1,
+        "active": 5
+      },
+      "events": {
+        "first_seen": "2026-12-15T00:47:02.412Z",
+        "last_seen": "2026-12-15T01:40:06.908Z",
+        "active": 53,
+        "created": 1,
+        "recovered": 1
+      },
+      "alert": {
+        "start": "2026-12-15T00:47:01.485Z",
+        "end": "2026-12-15T01:40:05.921Z",
+        "status": "recovered"
+      }
+    },
+    {
+      "rule": "notes-96-conv-tokens",
+      "first_window": {
+        "first_seen": "2026-12-15T00:47:04.508Z",
+        "last_seen": "2026-12-15T00:51:05.701Z",
+        "runs": 5,
+        "created": 1,
+        "active": 5
+      },
+      "events": {
+        "first_seen": "2026-12-15T00:47:05.440Z",
+        "last_seen": "2026-12-15T01:41:06.299Z",
+        "active": 54,
+        "created": 1,
+        "recovered": 1
+      },
+      "alert": {
+        "start": "2026-12-15T00:47:04.482Z",
+        "end": "2026-12-15T01:41:05.298Z",
+        "status": "recovered"
+      }
+    }
+  ],
+  "log_groups": [
+    {
+      "n": 1,
+      "first_seen": "2026-12-15T00:39:51.084Z",
+      "last_seen": "2026-12-15T00:39:51.084Z",
+      "severity_text": null
+    },
+    {
+      "n": 1,
+      "first_seen": "2026-12-15T00:39:57.586Z",
+      "last_seen": "2026-12-15T00:39:57.586Z",
+      "severity_text": null
+    },
+    {
+      "n": 4,
+      "first_seen": "2026-12-15T00:40:04.990Z",
+      "last_seen": "2026-12-15T00:40:18.679Z",
+      "severity_text": null
+    },
+    {
+      "n": 14,
+      "first_seen": "2026-12-15T00:40:26.181Z",
+      "last_seen": "2026-12-15T00:41:12.595Z",
+      "severity_text": null
+    }
+  ]
+}

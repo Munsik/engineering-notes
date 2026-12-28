@@ -1,0 +1,5 @@
+# 2026-12-27T05:40:43Z dense_vector formats (after-96.sh)
+### POST /notes-vec/_search?filter_path=hits.hits._id,hits.hits.fields
+{"hits":{"hits":[{"_id":"1","fields":{"v":[1.0,2.0,3.0]}},{"_id":"2","fields":{"v":[1.0,2.0,3.0]}}]}}
+### POST /notes-vec/_search?filter_path=hits.hits._id,hits.hits.fields,hits.hits._source
+{"hits":{"hits":[{"_id":"1","_source":{"v":"P4AAAEAAAABAQAAA"},"fields":{"v":["P4AAAEAAAABAQAAA"]}},{"_id":"2","_source":{"v":[1.0,2.0,3.0]},"fields":{"v":["P4AAAEAAAABAQAAA"]}}]}}

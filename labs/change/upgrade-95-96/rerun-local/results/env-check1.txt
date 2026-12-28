@@ -1,0 +1,19 @@
+# 2026-12-27T05:42:40Z env-check
+### GET /
+{
+  "version" : {
+    "number" : "9.6.0",
+    "build_hash" : "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf"
+  }
+}
+
+### GET /_license (attempt 2)
+{"type": "basic", "status": "active"}
+### GET /_cluster/settings?include_defaults=true (selected keys)
+data_streams.lifecycle.minimum.enabled [('defaults', 'true')]
+data_streams.lifecycle.prefer_by_default.metrics_enabled [('defaults', 'true')]
+data_streams.lifecycle.target.merge.policy.time_series_floor_segment [('defaults', '512mb')]
+data_streams.lifecycle.target.merge.policy.time_series_merge_factor [('defaults', '8')]
+ingest.pipeline.max_pipeline_size [('defaults', '1mb')]
+ingest.pipeline.max_pipelines [('defaults', '10000')]
+ingest.pipeline.max_total_metadata_size [('defaults', '25mb')]

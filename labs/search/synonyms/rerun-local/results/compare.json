@@ -1,0 +1,65 @@
+{
+ "env1": {
+  "controls": {
+   "a1": {
+    "create_status": 200,
+    "health": "red"
+   },
+   "c0": {
+    "1_health": "green",
+    "1_search_노트북": 1,
+    "2_put_bad_rule_failed": 0,
+    "2_search_노트북": 1,
+    "3_health_after_reopen": "green",
+    "3_search_after_reopen": 1
+   },
+   "d1": {
+    "health_after_reopen": "green",
+    "put_bad_rule_failures": 0,
+    "put_good_rule_failures": 0,
+    "search_노트북": 1,
+    "search_무선이어폰": 1,
+    "tokens_에서": []
+   },
+   "h1": {
+    "failed": 0,
+    "health": "green",
+    "validator_create": 200
+   }
+  },
+  "fails": [],
+  "timing_notes": []
+ },
+ "env1_equals_env2_on_judged_and_controls": true,
+ "env2": {
+  "controls": {
+   "a1": {
+    "create_status": 200,
+    "health": "red"
+   },
+   "c0": {
+    "1_health": "green",
+    "1_search_노트북": 1,
+    "2_put_bad_rule_failed": 0,
+    "2_search_노트북": 1,
+    "3_health_after_reopen": "green",
+    "3_search_after_reopen": 1
+   },
+   "d1": {
+    "health_after_reopen": "green",
+    "put_bad_rule_failures": 0,
+    "put_good_rule_failures": 0,
+    "search_노트북": 1,
+    "search_무선이어폰": 1,
+    "tokens_에서": []
+   },
+   "h1": {
+    "failed": 0,
+    "health": "green",
+    "validator_create": 200
+   }
+  },
+  "fails": [],
+  "timing_notes": []
+ }
+}

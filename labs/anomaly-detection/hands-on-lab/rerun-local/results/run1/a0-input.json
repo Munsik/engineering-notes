@@ -1,0 +1,45 @@
+{
+ "native": {
+  "min_t": {
+   "value": 1797727142912.0,
+   "value_as_string": "2026-12-20T00:39:02.912Z"
+  },
+  "max_t": {
+   "value": 1802987126749.0,
+   "value_as_string": "2027-02-18T21:45:26.749Z"
+  },
+  "codes": {
+   "value": 3
+  },
+  "ips": {
+   "value": 1001
+  },
+  "urls": {
+   "value": 448
+  }
+ },
+ "filtered": 14074,
+ "span": 5259983837.0,
+ "ok": true,
+ "delta_ms": -1209600000,
+ "aligned": {
+  "min_t": {
+   "value": 1796517542912.0,
+   "value_as_string": "2026-12-06T00:39:02.912Z"
+  },
+  "max_t": {
+   "value": 1801777526749.0,
+   "value_as_string": "2027-02-04T21:45:26.749Z"
+  },
+  "codes": {
+   "value": 3
+  },
+  "ips": {
+   "value": 1001
+  },
+  "urls": {
+   "value": 448
+  }
+ },
+ "aligned_ok": true
+}

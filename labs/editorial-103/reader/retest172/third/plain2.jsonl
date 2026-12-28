@@ -1,0 +1,4 @@
+{"slug": "access/01-roles-and-spaces.md", "lang": "ko", "hash": "3b53d7518125989eb09a9c666e3cea19e20ffac01f7e788670fde38aa31be3e3", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}
+{"slug": "access/01-roles-and-spaces.md", "lang": "en", "hash": "fdeefb2416f9045471d40d86286e18afb5b5c5e263c28afb39e69b93994cc69d", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}
+{"slug": "access/04-api-keys.md", "lang": "ko", "hash": "74c0365aabc36170aad143959ef1248e8f6515910828ce6a786e52e59604d484", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}
+{"slug": "access/04-api-keys.md", "lang": "en", "hash": "9c49cb08eb27c69d308882ab524ecdf17be78200275e7846edb99f859e88ed23", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}

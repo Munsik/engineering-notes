@@ -1,0 +1,483 @@
+{
+  "input": "Synthetic UTC events in the bulk request bodies",
+  "run": 2,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "2664dde2da2b",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "62wZBRfHQ1GJr9-DF4vf4w",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "uid": "ba473a95-0616-4ec4-8d47-6bec46af0c44",
+          "type": "trial",
+          "issue_date": "2026-12-22T09:34:00.084Z",
+          "issue_date_in_millis": 1797932040084,
+          "expiry_date": "2027-01-21T09:34:00.084Z",
+          "expiry_date_in_millis": 1800524040084,
+          "max_nodes": 1000,
+          "max_resource_units": null,
+          "issued_to": "docker-cluster",
+          "issuer": "elasticsearch",
+          "start_date_in_millis": -1
+        }
+      }
+    ],
+    [
+      "PUT",
+      "events",
+      {
+        "mappings": {
+          "properties": {
+            "@timestamp": {
+              "type": "date"
+            },
+            "log.level": {
+              "type": "keyword"
+            },
+            "user": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "events"
+      }
+    ],
+    [
+      "POST",
+      "events/_bulk?refresh=true",
+      "{\"index\": {\"_id\": \"0\"}}\n{\"@timestamp\": \"2026-01-01T00:00:00Z\", \"log.level\": \"ERROR\", \"user\": 1}\n{\"index\": {\"_id\": \"1\"}}\n{\"@timestamp\": \"2026-01-01T00:14:59Z\", \"log.level\": \"INFO\", \"user\": \"pending\"}\n{\"index\": {\"_id\": \"2\"}}\n{\"@timestamp\": \"2026-01-01T00:15:00Z\", \"log.level\": \"ERROR\", \"user\": 3}\n{\"index\": {\"_id\": \"3\"}}\n{\"@timestamp\": \"2026-01-01T00:15:01Z\", \"log.level\": \"ERROR\", \"user\": 4}\n",
+      null,
+      200,
+      {
+        "errors": true,
+        "took": 0,
+        "items": [
+          {
+            "index": {
+              "_index": "events",
+              "_id": "0",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 2,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 0,
+              "_primary_term": 1,
+              "status": 201
+            }
+          },
+          {
+            "index": {
+              "_index": "events",
+              "_id": "1",
+              "status": 400,
+              "error": {
+                "type": "document_parsing_exception",
+                "reason": "[1:69] failed to parse field [user] of type [integer] in document with id '1'. Preview of field's value: 'pending'",
+                "caused_by": {
+                  "type": "number_format_exception",
+                  "reason": "For input string: \"pending\""
+                }
+              }
+            }
+          },
+          {
+            "index": {
+              "_index": "events",
+              "_id": "2",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 2,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 1,
+              "_primary_term": 1,
+              "status": 201
+            }
+          },
+          {
+            "index": {
+              "_index": "events",
+              "_id": "3",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 2,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 2,
+              "_primary_term": 1,
+              "status": 201
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "events/_search",
+      {
+        "query": {
+          "match_all": {}
+        },
+        "size": 10
+      },
+      null,
+      200,
+      {
+        "took": 30,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 3,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "events",
+              "_id": "0",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-01-01T00:00:00Z",
+                "log.level": "ERROR",
+                "user": 1
+              }
+            },
+            {
+              "_index": "events",
+              "_id": "2",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-01-01T00:15:00Z",
+                "log.level": "ERROR",
+                "user": 3
+              }
+            },
+            {
+              "_index": "events",
+              "_id": "3",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-01-01T00:15:01Z",
+                "log.level": "ERROR",
+                "user": 4
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM events | WHERE @timestamp >= \"2026-01-01T00:00:00Z\" | STATS total = COUNT(*), errors = COUNT(*) WHERE log.level == \"ERROR\""
+      },
+      null,
+      200,
+      {
+        "took": 427,
+        "is_partial": false,
+        "completion_time_in_millis": 1797932047064,
+        "documents_found": 3,
+        "values_loaded": 3,
+        "rows_emitted": 11,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 15433502,
+        "driver_nanos": 15452166,
+        "start_time_in_millis": 1797932046637,
+        "expiration_time_in_millis": 1798364047050,
+        "columns": [
+          {
+            "name": "total",
+            "type": "long"
+          },
+          {
+            "name": "errors",
+            "type": "long"
+          }
+        ],
+        "values": [
+          [
+            3,
+            3
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM events | WHERE @timestamp >= \"2026-01-01T00:00:00Z\" AND @timestamp < \"2026-01-01T00:15:00Z\" | STATS total = COUNT(*), errors = COUNT(*) WHERE log.level == \"ERROR\""
+      },
+      null,
+      200,
+      {
+        "took": 21,
+        "is_partial": false,
+        "completion_time_in_millis": 1797932047154,
+        "documents_found": 1,
+        "values_loaded": 1,
+        "rows_emitted": 7,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 2852583,
+        "driver_nanos": 3185708,
+        "start_time_in_millis": 1797932047133,
+        "expiration_time_in_millis": 1798364047050,
+        "columns": [
+          {
+            "name": "total",
+            "type": "long"
+          },
+          {
+            "name": "errors",
+            "type": "long"
+          }
+        ],
+        "values": [
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "events/_bulk?refresh=true",
+      "{\"index\": {\"_id\": \"1\"}}\n{\"@timestamp\": \"2026-01-01T00:14:59Z\", \"log.level\": \"INFO\", \"user\": 2}\n",
+      null,
+      200,
+      {
+        "errors": false,
+        "took": 0,
+        "items": [
+          {
+            "index": {
+              "_index": "events",
+              "_id": "1",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 2,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": 3,
+              "_primary_term": 1,
+              "status": 201
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "events/_search",
+      {
+        "query": {
+          "match_all": {}
+        },
+        "size": 10
+      },
+      null,
+      200,
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 4,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "events",
+              "_id": "0",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-01-01T00:00:00Z",
+                "log.level": "ERROR",
+                "user": 1
+              }
+            },
+            {
+              "_index": "events",
+              "_id": "2",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-01-01T00:15:00Z",
+                "log.level": "ERROR",
+                "user": 3
+              }
+            },
+            {
+              "_index": "events",
+              "_id": "3",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-01-01T00:15:01Z",
+                "log.level": "ERROR",
+                "user": 4
+              }
+            },
+            {
+              "_index": "events",
+              "_id": "1",
+              "_score": 1.0,
+              "_source": {
+                "@timestamp": "2026-01-01T00:14:59Z",
+                "log.level": "INFO",
+                "user": 2
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM events | WHERE @timestamp >= \"2026-01-01T00:00:00Z\" | STATS total = COUNT(*), errors = COUNT(*) WHERE log.level == \"ERROR\""
+      },
+      null,
+      200,
+      {
+        "took": 11,
+        "is_partial": false,
+        "completion_time_in_millis": 1797932047330,
+        "documents_found": 4,
+        "values_loaded": 4,
+        "rows_emitted": 13,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1732832,
+        "driver_nanos": 1635750,
+        "start_time_in_millis": 1797932047319,
+        "expiration_time_in_millis": 1798364047252,
+        "columns": [
+          {
+            "name": "total",
+            "type": "long"
+          },
+          {
+            "name": "errors",
+            "type": "long"
+          }
+        ],
+        "values": [
+          [
+            4,
+            3
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM events | WHERE @timestamp >= \"2026-01-01T00:00:00Z\" AND @timestamp < \"2026-01-01T00:15:00Z\" | STATS total = COUNT(*), errors = COUNT(*) WHERE log.level == \"ERROR\""
+      },
+      null,
+      200,
+      {
+        "took": 8,
+        "is_partial": false,
+        "completion_time_in_millis": 1797932047373,
+        "documents_found": 2,
+        "values_loaded": 2,
+        "rows_emitted": 9,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 703208,
+        "driver_nanos": 639291,
+        "start_time_in_millis": 1797932047365,
+        "expiration_time_in_millis": 1798364047252,
+        "columns": [
+          {
+            "name": "total",
+            "type": "long"
+          },
+          {
+            "name": "errors",
+            "type": "long"
+          }
+        ],
+        "values": [
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ]
+  ]
+}

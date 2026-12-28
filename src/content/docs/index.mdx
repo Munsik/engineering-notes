@@ -1,23 +1,26 @@
 ---
 title: Engineering Notes
-description: Elastic Stack 구축과 운영, 보안 탐지 설계를 다룹니다. 검색과 RAG, 로그 수집, 장애 대응 실측 자료를 읽고 SIEM 탐지 룰을 직접 비교해 보세요.
+description: 김문식의 보안 엔지니어링과 Elastic Stack 실무 기록입니다. 로그 수집부터 탐지와 대응까지, 실험으로 확인한 결과와 판단의 한계를 살펴보세요.
 template: splash
 hero:
-  tagline: 검색과 보안, 운영 현장에서 내린 판단과 그 근거를 글과 실험으로 공유합니다.
+  tagline: 보안 통제가 실제로 작동했는지 어떻게 알 수 있을까요? 로그가 남는 과정부터 탐지와 대응까지, 직접 확인한 결과와 그 한계를 기록합니다.
 ---
 
 import ProblemFinder from '../../components/ProblemFinder.astro';
+import StartHere from '../../components/StartHere.astro';
 import AreaLatest from '../../components/AreaLatest.astro';
 import AreaSections from '../../components/AreaSections.astro';
 import RecentActivity from '../../components/RecentActivity.astro';
 
-<AreaLatest />
+<StartHere />
 
 <ProblemFinder />
 
 <span id="최근-글"></span>
 
 ## 최근 소식
+
+<AreaLatest />
 
 <RecentActivity />
 
@@ -32,9 +35,9 @@ import RecentActivity from '../../components/RecentActivity.astro';
 <aside class="site-author not-content" aria-label="글쓴이">
   <div>
     <p class="site-author__who"><strong>김문식 Munsik Kim</strong>Solutions Architect</p>
-    <p class="site-author__lead">고객의 문제와 목표에서 출발해,<br /> 결과까지 함께 책임지는 기술 파트너</p>
-    <p class="site-author__body">고객사 보안 조직에서 시스템을 직접 운영한 경험을 바탕으로, 컨설턴트와 Solutions Architect로 고객 곁에서 아키텍처를 설계하고 구축해 왔습니다.</p>
-    <p class="site-author__links"><a href="/engineering-notes/about/">소개와 경력</a><a href="https://github.com/Munsik">GitHub</a><a href="https://www.linkedin.com/in/munsik-kim-69a9ab144">LinkedIn</a></p>
+    <p class="site-author__lead">경보 한 건을 보고 어디까지 판단할 수 있을까요?</p>
+    <p class="site-author__body">보안 정책과 관제를 맡을 때는 사건의 흔적을 찾았습니다. 지금은 시스템을 설계하면서 그 흔적이 어디서 빠지는지, 어떤 증거가 있어야 판단을 내릴 수 있는지 검증합니다.</p>
+    <p class="site-author__links"><a href="/engineering-notes/about/">소개와 경력</a><a href="https://github.com/Munsik">GitHub @Munsik</a><a href="https://www.linkedin.com/in/munsik-kim-69a9ab144">LinkedIn</a></p>
   </div>
   <ul class="site-author__facts">
     <li><strong>10년+</strong><span>고객사 보안 조직에서 운영</span></li>
@@ -43,4 +46,4 @@ import RecentActivity from '../../components/RecentActivity.astro';
   </ul>
 </aside>
 
-<p class="site-disclaimer">공식 문서를 대신하지 않는 개인 기록입니다. 직접 실행하고 측정한 내용을 중심으로 쓰고, 글마다 확인한 제품 버전과 날짜를 맨 위에 적습니다.</p>
+<p class="site-disclaimer">공식 문서를 대신하지 않는 개인 기록입니다. 직접 실행하고 측정한 내용을 중심으로 쓰고, 제품 동작과 적용 조건은 해당 버전의 공식 문서와 함께 확인해 주세요.</p>

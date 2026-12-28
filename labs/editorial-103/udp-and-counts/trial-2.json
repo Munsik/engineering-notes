@@ -1,0 +1,1 @@
+[{"rows": [[100, 0], [200, 1]], "counts": [2, 2], "latency": 150, "error_fraction": 0.5, "shared": true}, {"rows": [[100, 0], [null, 1]], "counts": [1, 2], "latency": 100, "error_fraction": 0.5, "shared": false}]

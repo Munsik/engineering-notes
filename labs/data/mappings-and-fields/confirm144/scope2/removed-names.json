@@ -1,0 +1,17 @@
+[
+  "GET",
+  "/_cat/indices?expand_wildcards=all&format=json&h=index,uuid,docs.count",
+  200,
+  [
+    {
+      "index": ".ds-.logs-elasticsearch.deprecation-default-2026.12.27-000001",
+      "uuid": "hUvGfI2eSweBpKr-3OBx0A",
+      "docs.count": "1"
+    },
+    {
+      "index": ".ds-ilm-history-7-2026.12.27-000001",
+      "uuid": "cjLsPTo2RV6WsCDy48h44w",
+      "docs.count": "3"
+    }
+  ]
+]

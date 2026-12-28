@@ -3,6 +3,7 @@
 // - 디자인은 public/og-default.png와 같은 계열입니다(어두운 배경, 로고, 하늘색 강조).
 // - 글꼴은 npm 패키지 pretendard의 TTF를 빌드할 때만 읽습니다. 사이트 방문자는 이 글꼴을 받지 않습니다.
 import { readFileSync } from 'node:fs';
+import { author } from '../site-seo.mjs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import satori from 'satori';
@@ -60,7 +61,7 @@ export async function renderOgImage({ title, eyebrow }) {
       ),
       el('div', { display: 'flex', width: 1032, borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: '#374151', paddingTop: 26, justifyContent: 'space-between', fontSize: 26 }, [
         el('div', { color: '#38bdf8' }, 'munsik.github.io/engineering-notes'),
-        el('div', { color: '#9ca3af' }, 'Munsik Kim · Principal SA, Elastic'),
+        el('div', { color: '#9ca3af' }, `${author.name} · Principal SA, ${author.worksFor}`),
       ]),
     ],
   );

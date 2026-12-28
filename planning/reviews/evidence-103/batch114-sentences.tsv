@@ -1,0 +1,268 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+detection/03-silencing.md	2-3	2-3	제목·설명: ack와 snooze 차이, 점검 범위, 종료 뒤 첫 통지	본문 전체	ok	-
+detection/03-silencing.md	13	10	도입 상황(배포 중 경보 닫힘·재개방, 인계)	서술적 상황	n/a	"EN은 ""during maintenance"", KO는 ""점검이 끝나면"" 확인. 의미 차이 경미, 사실 주장 아님"
+detection/03-silencing.md	16	13	2026-12-14 ECH 9.6.0, 02 두 번째 실험 규칙·정책, UTC, 12-18 로컬과 다름	ech-9.6.0.json _env(date, cluster); 02-setup.console 주석; ops-checks/README	ok	-
+detection/03-silencing.md	17	14	2026-12-23 문서 확인, 9.5 실험·9.6.0 GA, Serverless 표시(추가), MW 권한	L02–L04; batch-detection-sources 해시가 12-26 GET과 동일	ok	마지막 커밋 8a03949 2026-12-23 12:50 KST와 날짜 정합
+detection/03-silencing.md	18	15	Classic connector 없음, 전달 미확인, 규칙 끄기 제외	"02-setup.console ""actions"": []; ech classic.actions"	ok	-
+detection/03-silencing.md	19	16	생성 코드·요약 대조, 각 ECH 실험 1회(추가), 요청·수신 원문 없음, 수신=workflow 도달	ech-9.6.0.json 구조(요약 문자열만), _env.note	ok	-
+detection/03-silencing.md	21	18	구독표 MW Platinum·Enterprise, Workflows Enterprise, Platinum 기존 고객용, workflow 구독·역할 요건, 개별 계약 확인 필요	L07–L09	ok	-
+detection/03-silencing.md	28	25	dispatcher가 정책 평가 전에 거름, 정책 중지는 그 경로만, 마지막 열은 ECH 관측	L10	ok	-
+detection/03-silencing.md	32	29	ack 행: 대상 alert 하나, 해제/닫힘까지, 자동 만료 없음, ack·unack 각 1, suppress(ack)	reduce-notification-noise Acknowledge 행; ack API; ech silence_actions·counts	ok	-
+detection/03-silencing.md	33	30	resolve 행: 즉시 닫힘, 조건 유지 시 새 alert, 통지는 정책, deactivate 1, suppress(deactivate)	reduce-notification-noise Resolve 행; ech	ok	-
+detection/03-silencing.md	34	31	alert snooze 행: series 범위, 새 alert 포함, 자동/Unsnooze, Indefinitely, expiry, 자동 만료 시 기록 없음	reduce-notification-noise Snooze scope; ech exp1·exp3	ok	새 alert 포함은 ECH 1회 관측+문서
+detection/03-silencing.md	35	32	action policy snooze 행: 정책 하나, 자동 해제, suppress 미관측	reduce-notification-noise Note; ech counts.policy_snooze	ok	-
+detection/03-silencing.md	36	33	maintenance window 행: alerting_v2 생략 시 V2 제외, query 생략 시 공간 전체, 일정 종료, maintenance_window:<id>	L11; 9.6.0 소스	ok	-
+detection/03-silencing.md	38	35	ack·snooze·MW 건너뛴 횟수는 남고 정책 중지 suppress 없음	ech counts	ok	-
+detection/03-silencing.md	42	39	규칙 1분/2분, p95>2000, 2000=high, 08:31–08:56 네 서비스, beta 재개방, delta 08:38 데이터 중단·08:40 no_data, 정책 넷, int3 08:46:50	02-setup.console; ech _env, rule_events_main, late_items	ok	-
+detection/03-silencing.md	44-45	41-42	rep1 per_alert every_time, pst3 per_status_interval 3m	02-setup.console	ok	-
+detection/03-silencing.md	47	44	workflow가 받은 내용 색인, 분 단위 목록으로 같은 분 중복 구분 불가	02-setup.console workflow; ech legend	ok	-
+detection/03-silencing.md	51-56	48-53	조작 시각표	ech silence_actions	ok	-
+detection/03-silencing.md	62	57	수신 시각(분), i=inactive	ech _legend	ok	-
+detection/03-silencing.md	66-69	61-64	서비스별 수신 분	ech notifications_by_policy_minute	ok	-
+detection/03-silencing.md	71	66	47–50 rep1 무수신, delta 닫힘, eps snooze 겹침, alpha부터 비교	ech	ok	-
+detection/03-silencing.md	75	70	ack 뒤 38–41 무수신, 억제 4건, 정책별 건수 불명, 42분 수신, pst3 35→42, 39 억제, 재전송 여부 불명	ech	ok	-
+detection/03-silencing.md	77	72	alpha 같은 episode, ack 자동 만료 없음	ech rule_events_main.alpha; ack API	ok	-
+detection/03-silencing.md	81	76	08:38:30 resolve, 08:38:33 inactive, 회복 통지 없음, 08:39 새 경보·pst3 통지	ech	ok	-
+detection/03-silencing.md	83	78	resolve 뒤 조건 유지 시 새 경보, 통지는 정책, 평가 주기 1분	reduce-notification-noise; 02-setup.console	ok	-
+detection/03-silencing.md	87	82	UI 선택지와 Custom 6분	ua-alert-snooze.jpg	ok	-
+detection/03-silencing.md	89	84	캡처 대체 텍스트: Dec 14, 2026 8:50 AM	ua-alert-snooze.jpg	ok	화면 시간대 표기는 없음
+detection/03-silencing.md	91	86	08:44:22+6=08:50:22, expiry 08:50:11.334, 원문 없음, suppress 7, pst3 43→50, rep1 51, 단정 불가, 자동 만료 unsnooze 없음	ech	ok	-
+detection/03-silencing.md	95	90	exp3 구성: 11:33–38, 11:43–48, rep1형 정책, snz 11:34:23 1시간, ctl 대조	ech _env.experiment_3, experiment_3_snooze_new_episode	ok	-
+detection/03-silencing.md	97	92	두 서비스 첫 alert 11:40 닫힘, 11:43 새 episode	ech	ok	-
+detection/03-silencing.md	101-103	96-98	exp3 표 수치	ech	ok	-
+detection/03-silencing.md	105	100	series 키 rule_id+group_hash, snz 회복·재개방·회복 통지 모두 없음	reduce-notification-noise; ech exp3 notifications	ok	-
+detection/03-silencing.md	111	106	08:47:16–08:51 rep1 중지 요청, 400 계약	ech; L13	ok	-
+detection/03-silencing.md	115	110	요청 본문	gen.py	ok	-
+detection/03-silencing.md	118	113	alpha pst3 50, rep1 51	ech	ok	-
+detection/03-silencing.md	124	119	08:41부터 4분 gamma만	gen.py mw; ech	ok	-
+detection/03-silencing.md	139	134	scope.alerting/alerting_v2 의미, alerting 생략 시 Classic 제외, 필드별 KQL	L14; gen.py	ok	-
+detection/03-silencing.md	141	136	gamma 41–44 무수신, MW 억제 4, 45 두 정책 수신, pst3 39/45/49/53, 타이머 불명	ech	ok	-
+detection/03-silencing.md	143	138	beta rep1 매분, alpha·eps 겹침, 공간 전체 설명	"ech; maintenance-windows ""within its space"""	ok	-
+detection/03-silencing.md	147	142	gamma 점검 전 개방, 두 번째 점검 09:25–09:33 8분 zeta·theta	ech _env.experiment_2	ok	-
+detection/03-silencing.md	151-152	146-147	zeta/theta 표	ech experiment_2	ok	-
+detection/03-silencing.md	154	149	theta 종료 뒤 첫 실행 통지	ech theta notifications 09:33	ok	-
+detection/03-silencing.md	156	151	zeta active 4 억제, 회복 세 정책, payload 서비스명 없음, 다른 실험에서 group_hash 추가	ech	ok	-
+detection/03-silencing.md	160	155	14:27 기준, 세 서비스 14:31 개방·14:36 닫힘, window 14:29–14:43, mw2에 group_hash	ech experiment_4	ok	-
+detection/03-silencing.md	166-170	161-165	exp4 표	ech experiment_4	ok	-
+detection/03-silencing.md	172	167	mw2 suppress 6, mw1 5, 14:36:25 mw1·out 수신, mw2 14:47까지 없음, 한 번의 관측	ech	ok	-
+detection/03-silencing.md	174	169	group_hash는 .rule-events에서 확인, 다른 규칙 중복 가능성	ech group_hash_source(9.6.0 build_alert_events.ts)	ok	-
+detection/03-silencing.md	176	171	회복만 온 경우 처리 권고	운영 권고	n/a	-
+detection/03-silencing.md	178	173	Classic MW 회복 규칙, theta 09:33은 활성 통지	L15; ech	ok	-
+detection/03-silencing.md	182	177	Classic 규칙 notes-96-ua2-classic event log·alert 문서	02-setup.console; ech classic	ok	-
+detection/03-silencing.md	186-187	181-182	event log window id 분포	ech experiment_2 classic_event_log	ok	-
+detection/03-silencing.md	189-191	184-186	첫 기록 window ID 없음, connector 없어 발송 판정 불가	ech; 02-setup.console	ok	-
+detection/03-silencing.md	193	188	alert 문서 maintenance_window_ids 마지막 값, zeta 있음, theta·gamma 없음	ech	ok	-
+detection/03-silencing.md	195	190	Classic snooze 평가 계속·action 중지, 예약 200, 공개 GET snooze 필드 없음, 확인 필요	L16–L17; ech	ok	-
+detection/03-silencing.md	199	194	ack·무기한 중지 만료 없음, 후보, 50행 제한	ack API; exp3 expiry null; 쿼리 LIMIT 50	ok	-
+detection/03-silencing.md	201	196	첫 쿼리 선택 조건	11-snooze-results.console 5번	ok	-
+detection/03-silencing.md	216	211	WHERE 없이 2행, 있으면 0행, actor 객체, actor.type user	ech find_silences_query; 9.6.0 alert_actions.ts actor object	ok	-
+detection/03-silencing.md	218-224	213-219	첫 쿼리 오판 두 건과 표	ech experiment_3_indefinite_and_unsnooze	ok	-
+detection/03-silencing.md	226	221	무기한 expiry null, 미리 해제해도 과거 expiry 남음	ech exp3	ok	-
+detection/03-silencing.md	246	241	해제 뒤 1행/0행, MAX(expiry) 한계, 50행, ack 차이 한계	ech; receipt-and-silence	ok	-
+detection/03-silencing.md	248	243	정책 목록 모든 페이지	L18	ok	-
+detection/03-silencing.md	254	249	snoozed_until 생략 계약 vs 요약의 잔존·null, 확인 필요	L19; ech	ok	-
+detection/03-silencing.md	256	251	_find 경로, 일회성 종료 뒤 archived	L20; ech; 9.6.0 소스	ok	-
+detection/03-silencing.md	260	255	ES 9.6.0 고정 시각·합성 이력, 11:00/11:10/11:20 이력	receipt-and-silence check.py·run1·run2	ok	-
+detection/03-silencing.md	262	257	후보 세 그룹, 첫 중지 13:00이 최댓값, 끝 제외로 한 그룹, 두 회차, Kibana 미확인	receipt-and-silence run1·run2	revise→ok	"KO ""과거 만료 시각"" → ""해제한 첫 중지의 만료 시각""(12:30 기준 13:00은 미래라 오독 소지). EN은 ""earlier"" 그대로"
+detection/03-silencing.md	268	263	ack/unack 경보 ID 지정, 쿼리는 규칙·그룹 합산	L22–L23; 쿼리 BY group_hash, rule_id	ok	-
+detection/03-silencing.md	270	265	09:44 합성, 09:33 A 개방, 09:34 ack, 해제 없음, 11:43 ECH는 그룹 snooze	collector-and-alert compare.py; ech exp3	ok	-
+detection/03-silencing.md	272-277	267-272	네 경우 표	collector-and-alert run1	ok	-
+detection/03-silencing.md	279	274	B 해제 시 확인 2·해제 1로 후보 유지, B 해제 상태	compare.py cleared	ok	-
+detection/03-silencing.md	281	276	B 미확인 시 처리 권고	운영 권고	n/a	-
+detection/03-silencing.md	289	284	12-18 로컬 9.6.0, west·east 5000ms, 1분 규칙, 정책 하나, workflow 문서 계수, KQL 없음, 같은 실행 교차 구간(추가)	alerts.py, explicit.py, environment.json, windows.json, explicit.json	ok	-
+detection/03-silencing.md	291-294	286-289	표: 구간 1·2 각각 4/4/0/4, 2/2/2/2	report.py·recompute.py	revise→ok	"열 이름 ""회차/Runs""를 ""구간/Window""로 바꿈(독립 실행으로 오독 방지)"
+detection/03-silencing.md	296	291	시작 포함·끝 제외, 계산식, notified 제외, 0/4·2/4, 차이 0%p, [object Object]	report.py; alerts.json	revise→ok	"회차 간→""두 구간 간"", EN ""runs""→""windows"""
+detection/03-silencing.md	298	293	직전 평가, fire, 첫 평가, suppress 시각, executed_at +6s, 50% 의미, 한계, 상태 조회 시작	recompute.py	revise→ok	"두 그룹의 suppress는 63.97초와 63.94초(EN ""respectively"")가 그룹별 시각처럼 읽힘 → 구간별 두 그룹 동시 기록으로 수정"
+detection/03-silencing.md	307-311	302-306	핵심 판단(theta 09:33, zeta 활성 없음, ECH 11:43 그룹 중지)	ech exp2·exp3	ok	수정하지 않음
+detection/03-silencing.md	315	310	합성 문서 ES|QL 두 번, A·B와 A·A 두 줄, 늦은 B 세 줄	handoff run1·run2	ok	-
+detection/03-silencing.md	317	312	인계 기록 항목	운영 권고	n/a	-
+detection/03-silencing.md	321-325	316-320	고르는 기준 표	위 근거들(theta 관측, ack 범위, expiry, 정책 중지 기록 없음, resolve 문서)	ok	-
+search/03-esql.md	13	10	도입 질문: 사전 필터로 실행 시간 감소	ech-runtime.json 4·7행 중앙값 735→153	ok	질문형 도입
+search/03-esql.md	16	13	정정 공지: 빈 입력·파싱·점수·상위 10개 비교 범위를 좁힘	git log 2026-12-21 개정(batch-search-review.md)	ok	편집 이력
+search/03-esql.md	20	17	9.5.x 기준, 9.6.0 실측 별도, 12/21 문서 대조, 자체 운영·ECH, 12/23 여러 index 확인	batch-search-review.md 12-21; e1a0c2e 2026-12-23	ok	-
+search/03-esql.md	21	18	A–G 9.5.7 단일 노드 Basic vCPU1 heap1GB 보안 끔; 회차 중앙값; 예열·측정 횟수; took 대체	labs/search/esql/README.md, run.py, common.py	ok	개별 시간 없음 명시
+search/03-esql.md	22	19	lab-logs 100만 match_only_text, lab-map-dynamic 30만 dynamic text; loggen.py	query-dsl/run.py N=1000000·n=300000; loggen.mapping()	ok	-
+search/03-esql.md	23	20	H는 ECH 9.5.5 동작 기록; Dev Tools 예제 일부 다름	exp_h.json _env; 03-esql.console	ok	-
+search/03-esql.md	24	21	9.6 runtime 동작 12/14 ECH 9.6.0; 20만 표 12/18; option·analyzer 문서 한 건	03-esql-runtime-search-96.console 헤더; ech-runtime.json 커밋 2026-12-18	ok	-
+search/03-esql.md	26	23	12/18 추가 실측 링크	labs/repeat-96/README.md	ok	-
+search/03-esql.md	29	26	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	33	30	GA 기준 버전, 검색 기능표 첫 지원은 preview 포함	esql-for-search 표	ok	-
+search/03-esql.md	35	32	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	37	34	FROM index·data stream·alias, METADATA _score,_index; GA	commands/from	ok	view·subquery 생략
+search/03-esql.md	38	35	TS 9.4 GA(9.2,9.3 preview)	commands/ts 배지	ok	-
+search/03-esql.md	39	36	PROMQL 9.5 GA(9.4 preview)	commands/promql 배지	ok	-
+search/03-esql.md	40	37	WHERE 등 GA	esql-commands	ok	배지 개별 미확인, 기존 명령
+search/03-esql.md	41	38	EVAL GA	esql-commands	ok	-
+search/03-esql.md	42	39	STATS BY, 집계별 WHERE	"performance ""8.16 Per-aggregation WHERE"""	ok	-
+search/03-esql.md	43	40	INLINE STATS 9.3 GA(9.2 preview)	inlinestats-by 배지	ok	-
+search/03-esql.md	44	41	DISSECT, GROK GA	esql-commands	ok	-
+search/03-esql.md	45	42	ENRICH GA	esql-commands	ok	-
+search/03-esql.md	46	43	LOOKUP JOIN 9.1 GA(9.0 preview)	lookup-join 배지	ok	-
+search/03-esql.md	47	44	MV_EXPAND GA	esql-commands	ok	기존 대조 기록 batch-lang-sources 1477
+search/03-esql.md	48	45	FORK 9.4 GA	fork 배지	ok	-
+search/03-esql.md	49	46	FUSE 9.5 GA	fuse 배지	ok	-
+search/03-esql.md	50	47	RERANK 9.4 GA	rerank 배지	ok	-
+search/03-esql.md	51	48	COMPLETION 9.3 GA	completion 배지	ok	-
+search/03-esql.md	52	49	CHANGE_POINT 9.2 GA, Platinum	change-point 배지·Note	ok	-
+search/03-esql.md	53	50	SAMPLE 9.5 GA	sample 배지	ok	-
+search/03-esql.md	55	52	12/23 구독표 ES|QL Basic·Standard; CHANGE_POINT·CATEGORIZE Platinum; RERANK·COMPLETION 미실행	subscriptions, subscriptions/cloud (2026-12-26 재확인), change-point, categorize Note	ok	미실행은 run.py에 해당 실험 없음
+search/03-esql.md	59	56	함수 목록 위치	esql-functions-operators	ok	-
+search/03-esql.md	61	58	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	63	60	검색 함수: 타입·analyzer에 따라 단어나 값 전체	esql-runtime-search Supported types	ok	-
+search/03-esql.md	64	61	TRANGE 9.3 GA, WHERE TRANGE(1h)	trange 배지·예제	ok	-
+search/03-esql.md	65	62	CATEGORIZE 9.1 GA Platinum	categorize	ok	-
+search/03-esql.md	66	63	COUNT_DISTINCT 근사	"count_distinct ""approximate number"""	revise	출처 링크 추가(C21)
+search/03-esql.md	67	64	CASE, COALESCE	functions list	ok	-
+search/03-esql.md	68	65	문자열 함수 조건 pushdown 여부 profile 확인	exp_b (TO_LOWER Count, CONCAT Filter)	ok	권고
+search/03-esql.md	69	66	형 변환 함수	functions list	ok	-
+search/03-esql.md	70	67	CIDR_MATCH, MV_COUNT, MV_FIRST	functions list	ok	-
+search/03-esql.md	72	69	9.6.0 세 문서 두 회차 COUNT(*) 3, COUNT(tag) 4, exists 2; COUNT 필드 다중 값	boundaries run1/2; count 문서	ok	-
+search/03-esql.md	76	73	값 전체 vs 분석 단어 구분	esql-for-search	ok	-
+search/03-esql.md	78	75	필터는 일치 여부만	"esql-for-search ""binary yes/no"""	ok	-
+search/03-esql.md	79	76	검색 함수 analyzer·동의어·점수; MATCH/QSTR/KQL 9.1 GA	esql-for-search; performance 9.1 행	ok	-
+search/03-esql.md	81	78	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	83	80	MATCH ↔ match, 옵션	Query DSL 대응 (기존 대조)	ok	MATCH 함수 페이지 미링크
+search/03-esql.md	84	81	MATCH_PHRASE ↔ match_phrase	기존 대조	ok	-
+search/03-esql.md	85	82	QSTR ↔ query_string	기존 대조	ok	-
+search/03-esql.md	86	83	KQL ↔ kql	기존 대조	ok	-
+search/03-esql.md	90	87	METADATA _score와 SORT _score DESC	"esql-metadata-fields 예시 ""Sort results by search score"""	ok	-
+search/03-esql.md	100	97	F: pool 조회와 점수 3.0 각 한 건, 분포·비용 알 수 없음	exp_f.json	ok	단일 기록 명시
+search/03-esql.md	104	101	FROM 가까운 WHERE, 사이 명령 중요	limitations position	ok	-
+search/03-esql.md	105	102	F: EVAL 뒤 MATCH 100,110, STATS 뒤 오류; H: STATS·LIMIT 뒤 거절	exp_f.json, exp_h.json	ok	각 단일 기록(F·H). 본문에는 회차 수 미기재
+search/03-esql.md	107	104	runtime search 9.5 preview 9.6 GA; CONCAT keyword; TO_TEXT	esql-runtime-search	ok	-
+search/03-esql.md	109	106	12/18 ECH 9.6.0 20만 건, 8서비스×25,000; COUNT(*)로 끝남; 순서 바꿔 4회	console.py search(); ech-runtime.json; README	ok	-
+search/03-esql.md	111	108	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	113	110	1행 25,000, 27·9·9·8, 9	ech-runtime.json	ok	records.tsv
+search/03-esql.md	114	111	2행 0, 879·390·382·603, 496.5	ech-runtime.json	ok	-
+search/03-esql.md	115	112	3행	ech-runtime.json	ok	-
+search/03-esql.md	116	113	4행	ech-runtime.json	ok	-
+search/03-esql.md	117	114	5행	ech-runtime.json	ok	-
+search/03-esql.md	118	115	6행 50,000, 1822	ech-runtime.json	ok	-
+search/03-esql.md	119	116	7행 153	ech-runtime.json	ok	-
+search/03-esql.md	121	118	2행 네 번 0; 4·7행 25,000; documents_found 200,000→25,000; 735→153; ID 없음	ech-runtime.json	ok	-
+search/03-esql.md	123	120	took 정의; 중앙값 정의; 범위; 부분 응답 없음; 노드 3→4, shard 2개 이동	REST 문서 took; README 23행	ok	-
+search/03-esql.md	125	122	cart의 payment failed는 4행만; 7행은 조건 추가	논리(입력 생성 규칙)	ok	예상 서술
+search/03-esql.md	127	124	9.6.0 Trial 세 문서 같은 index 두 번; keyword·text	membership-and-score run1/2	ok	-
+search/03-esql.md	129	126	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	131	128	A payment request handled	run input	ok	-
+search/03-esql.md	132	129	B cart payment failed	run input	ok	-
+search/03-esql.md	133	130	C payment payment failed	run input	ok	-
+search/03-esql.md	135	132	MATCH B,C; 교체 A,C	membership check.py 2회	ok	-
+search/03-esql.md	137	134	추가 조합은 예상, 실행 안 함	membership run 쿼리 2개만	ok	-
+search/03-esql.md	139	136	메시지+서비스 → C만 (예상)	논리	ok	예상 명시
+search/03-esql.md	140	137	합친 열 → 셋 다, 추가 후 A,C (예상)	논리	ok	-
+search/03-esql.md	142	139	여러 index에서 _id 같아도 바뀜; 기본 라우팅·매핑; _id 42	index-and-filter run 입력	ok	-
+search/03-esql.md	144	141	logs-a cart payment failed	run input	ok	-
+search/03-esql.md	145	142	logs-b payment request handled	run input	ok	-
+search/03-esql.md	147	144	_index,_id 남기기	esql-metadata-fields	ok	절차
+search/03-esql.md	155	152	9.6.0 Trial 두 노드 같은 순서; 각 42 한 건; logs-a 복귀; 사용자 라우팅 ID 중복	index-and-filter check.py; routing 문서	ok	-
+search/03-esql.md	157	154	documents_found 작업량; 1행 1 vs 25,000; is_partial; LIMIT 생략 1,000	esql-rest; ech-runtime; API; limit	ok	-
+search/03-esql.md	159	156	절차 권고	-	n/a	권고
+search/03-esql.md	161	158	2행 9.6.0; CONCAT keyword	ech-runtime; concat	ok	-
+search/03-esql.md	163	160	ECH 9.5.5 0건 원인은 확인 필요(소제목)	exp_h.json; run.py@e2c89ed	확인 필요	전체 값·TO_TEXT 대조 기록 없음. 9.6.0 콘솔 주석은 다른 버전
+search/03-esql.md	165	162	H message 1, CONCAT 0; 현재 코드 검색 기록 없음; 예상 1건	exp_h.json; run.py@e2c89ed	ok	예상은 9.6.0 콘솔 주석과도 일치(확인 필요 유지)
+search/03-esql.md	167	164	9.5 runtime 제약	esql-runtime-search	ok	-
+search/03-esql.md	169	166	9.6 MATCH_PHRASE·MATCH, operator·fuzziness, STATS/LIMIT/FORK 뒤, FUSE 불가, TO_TEXT standard	esql-runtime-search; limitations	ok	-
+search/03-esql.md	171	168	boost 1.0, 반복, MATCH_PHRASE 행당, FORK/하위 query 예외	esql-runtime-search Scoring	ok	-
+search/03-esql.md	173	170	12/14 ECH 9.6.0 문서 한 건, 주석, 원본·반복 없음	03-esql-runtime-search-96.console	ok	-
+search/03-esql.md	175	172	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	177	174	STATS BY message 뒤 MATCH 오류	console 12행 주석	ok	주석 기록만
+search/03-esql.md	178	175	STATS BY svc, m=TO_TEXT… 1행	console 20행	ok	-
+search/03-esql.md	179	176	LIMIT 뒤 indexed 오류	console 36행	ok	-
+search/03-esql.md	180	177	LIMIT 뒤 TO_TEXT 1건	console 40행	ok	-
+search/03-esql.md	181	178	CONCAT 0건	console 24행	ok	-
+search/03-esql.md	182	179	TO_TEXT 1건	console 32행	ok	-
+search/03-esql.md	184	181	MATCH_PHRASE 구·역순, OR/AND, fuzziness, 3.0	console 44–66행	ok	-
+search/03-esql.md	186	183	english 예제 해석 한계; TO_TEXT(message, analyzer) 400	"console 68–78행; runtime 문서 ""TO_TEXT rejects the analyzer option on a field mapped"""	ok	-
+search/03-esql.md	188	185	그룹 키·text TO_TEXT 위치 제약; SCORE 9.3 preview	esql-runtime-search; score 배지	ok	-
+search/03-esql.md	190	187	색인 시점 필드 비교 권고	"runtime 문서 Performance ""index that value instead"""	ok	-
+search/03-esql.md	194	191	A 마지막 건수 100,110, 29,948	exp_a.json	ok	-
+search/03-esql.md	196	193	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	198	195	A match_only_text 행	exp_a.json	ok	-
+search/03-esql.md	199	196	A text 행	exp_a.json	ok	-
+search/03-esql.md	201	198	LIKE/AND/PHRASE 의미; exhausted pool 예; 8.18·9.0 LIKE pushdown, 앞 와일드카드	performance	ok	-
+search/03-esql.md	202	199	match_only_text 위치 없음 _source; 문서 수 차이	match-only-text; exp_a 범위	ok	-
+search/03-esql.md	206	203	pushdown 정의; 7행은 조건 추가	performance filter-early	ok	-
+search/03-esql.md	208	205	LuceneSourceOperator 있어도 FilterOperator	exp_b eval_then_where operators	ok	기록 근거
+search/03-esql.md	226	223	B 두 요청 125,063; operator 경로; profile 끈 별도 요청	exp_b.json; run.py	ok	-
+search/03-esql.md	228	225	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	230	227	B keyword_eq	exp_b	ok	-
+search/03-esql.md	231	228	B keyword_in	exp_b	ok	건수 179,786(본문 미기재)
+search/03-esql.md	232	229	B range	exp_b	ok	-
+search/03-esql.md	233	230	B cidr	exp_b	ok	-
+search/03-esql.md	234	231	B like	exp_b	ok	-
+search/03-esql.md	235	232	B to_lower	exp_b	ok	-
+search/03-esql.md	236	233	B concat	exp_b	ok	-
+search/03-esql.md	238	235	Discover 처리 문서 수는 단서	performance Inspect	ok	권고
+search/03-esql.md	240	237	캡션 60K / 1, ECH 9.5.5 lab	이미지	revise	60,000→60K 수정. ECH 9.5.5는 이미지에서 확인 불가: 확인 필요
+search/03-esql.md	242	239	9.5.7 TO_LOWER Count; CONCAT 두 회차 Filter	exp_b	ok	-
+search/03-esql.md	243	240	Payment 대문자 예	논리	ok	-
+search/03-esql.md	247	244	text는 검색 함수 없으면 keyword처럼	limitations keyword fallback	ok	-
+search/03-esql.md	248	245	dynamic 기본 mapping index에서 확인	exp_f.json (단일)	revise	KO에 실험 F·1회 명시 추가(EN과 맞춤)
+search/03-esql.md	250	247	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	252	249	== pool exhausted 0	exp_f	ok	단일
+search/03-esql.md	253	250	MATCH AND 29,948	exp_f	ok	단일
+search/03-esql.md	254	251	HOST-00007 0	exp_f	ok	단일
+search/03-esql.md	255	252	host-00007 1,499	exp_f	ok	단일
+search/03-esql.md	257	254	하위 필드 doc values; .keyword ignore_above 256; _source; 256자 초과 누락	performance doc values; keyword	ok	-
+search/03-esql.md	261	258	anti-pattern 세 가지	performance common anti-patterns	ok	-
+search/03-esql.md	265	262	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	267	264	C no_keep	exp_c	ok	-
+search/03-esql.md	268	265	C keep4	exp_c	ok	-
+search/03-esql.md	269	266	C keep4_limit100	exp_c	ok	-
+search/03-esql.md	271	268	C 재직렬화 UTF-8, 전송량 미확인	run.py exp_c	ok	-
+search/03-esql.md	273	270	FROM 기본 1,000 상한 10,000; TS·PROMQL 별도; 9.6.0 두 회차 10,000/10,003/1,000	limit; esql-limits run1/2	ok	-
+search/03-esql.md	275	272	LIMIT 5|STATS 5, STATS|LIMIT 5 10,003 두 회차	esql-limits	ok	-
+search/03-esql.md	288	285	D 중앙값; 후자 빠름; auth 한 그룹; 125,099/7,589/15,078	exp_d.json	ok	-
+search/03-esql.md	290	287	9.6.0 trial 두 회차 500,503,200,null; 2; 0; null vs 0	reconciliation run1/2	ok	-
+search/03-esql.md	292	289	경보 표시 권고	-	n/a	-
+search/03-esql.md	296	293	G 중앙값; 분리 안 함; 12,536; 추출값 미확인	exp_g.json; run.py	ok	-
+search/03-esql.md	300	297	E 최근 4시간 ERROR host별; 3/4, 20/18; host-00171 345; 1위만; gte vs >	exp_e.json; run.py	ok	-
+search/03-esql.md	302	299	terms 근사; DSL만 request_cache=false; now 캐시 불가	terms; run.py; shard-request-cache	ok	-
+search/03-esql.md	306	303	FROM * mapping	"performance ""Restrict the index pattern"""	ok	-
+search/03-esql.md	307	304	고유값 많은 STATS BY circuit breaker; DATE_TRUNC/BUCKET	performance	ok	-
+search/03-esql.md	308	305	LOOKUP JOIN 앞 거르기, lookup index 작게	"performance ""Filter before LOOKUP JOIN"""	ok	-
+search/03-esql.md	309	306	TS 9.4 GA	performance; ts 배지	ok	-
+search/03-esql.md	310	307	근사 STATS 9.4 preview 9.5 GA; 경보 미사용	esql-query-approximation	revise	Enterprise 구독 요건 추가
+search/03-esql.md	314	311	예제 공통 설명	-	n/a	-
+search/03-esql.md	318	315	구간 포함 규칙 예; 여섯 예제 종료 제외	본문 예제 6개(331,346,357,371,387,414) 확인	ok	10:16 예는 가정
+search/03-esql.md	320	317	9.6.0 Trial 두 번: 실패 중 1/1, 복구 후 3/4, 종료 미만 1/2	partial-results run1/2 [[3,3]],[[1,1]],[[4,3]],[[2,1]]	ok	실패 중 1/1은 종료 미만 조건 값(시작만이면 3/3). 문장 순서상 이해 가능
+search/03-esql.md	322	319	분모 예: 1/2 vs 1/1	산술	ok	가정 명시
+search/03-esql.md	324	321	요청 실패율 계산법	-	ok	권고
+search/03-esql.md	342	339	BUCKET 간격	esql-commands/functions	ok	-
+search/03-esql.md	353	350	CATEGORIZE 9.1 GA Platinum, 첫 그룹 키 한 번	categorize	ok	-
+search/03-esql.md	363	360	같은 형식 다른 원인	-	ok	일반 서술
+search/03-esql.md	367	364	INLINE STATS 9.3 GA 행에 합계	inlinestats-by	ok	-
+search/03-esql.md	381	378	PERCENTILE 근사	percentile	ok	-
+search/03-esql.md	383	380	n·parsed 대조 권고	-	ok	논리
+search/03-esql.md	395	392	LOOKUP JOIN 9.1 GA index.mode lookup	lookup-join	ok	-
+search/03-esql.md	423	420	불일치 null, 다중 값, 두 행 반복	lookup-join	ok	-
+search/03-esql.md	427	424	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	429	426	Inspect query·took, 렌더링 구분	performance Inspect	ok	-
+search/03-esql.md	430	427	profile 형식 변경 가능	API profile	ok	-
+search/03-esql.md	431	428	Query activity 9.4 preview, monitor/read, manage/all	query-activity	ok	-
+search/03-esql.md	432	429	Query logging 9.4 preview 9.6 GA, data stream 기록; ES|QL 파일 로그 9.1 GA	query-logs; esql-query-log	revise	파일 기록·별도 수집으로 수정
+search/03-esql.md	434	431	Inspect 캡션: 문서 수, query 시간, Kibana 시간	이미지 60000/12ms/57ms	revise	렌더링 시간 표기 → 표시된 요청 시간
+search/03-esql.md	436	433	Query activity 캡션: 언어 무관, 오른쪽 취소	이미지; query-activity 문서	ok	-
+search/03-esql.md	443	440	핵심 판단 제목	C26 조정자	n/a	미변경
+search/03-esql.md	445	442	세 문서 두 회차 B,C → A,C; C 한 건 예상	membership run1/2	ok	C26 조정자
+search/03-esql.md	447	444	절차	-	n/a	C26 조정자
+search/03-esql.md	451	448	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	453	450	MATCH/MATCH_PHRASE 권장	-	n/a	-
+search/03-esql.md	454	451	_score 정렬	metadata	ok	-
+search/03-esql.md	455	452	.keyword 길이	keyword	ok	-
+search/03-esql.md	456	453	원래 필드 사전 필터 조건	실험	n/a	권고
+search/03-esql.md	457	454	조건부 COUNT 빈 입력 0	reconciliation	ok	-
+search/03-esql.md	458	455	KEEP/LIMIT	-	n/a	-
+search/03-esql.md	459	456	상위 N 대조	-	n/a	-
+search/03-esql.md	460	457	profile Filter/ValuesSourceReader	exp_b	ok	-
+search/03-esql.md	462	459	변경 기록 권고	-	n/a	-
+search/03-esql.md	466	463	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	467	464	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	468	465	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	469	466	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	470	467	링크·표 머리·참고 문서	-	n/a	-
+search/03-esql.md	471	468	링크·표 머리·참고 문서	-	n/a	-
+detection/03-silencing.md	38	35	표의 reason 값은 관측 문구	Kibana v9.6.0 alert_actions.ts 주석	revise	조정자: 문구 불안정 주의 추가
+search/03-esql.md	320	317	복구 전 오류율 1/1	partial-results README: 종료 미만 1/1, 시작만 3/3	revise	조정자: 조건을 밝히고 3/3을 함께 적음
+search/03-esql.md	240	237	Discover 캡션의 ECH 9.5.5	이미지로 버전 확인 불가, 촬영일이 실험 H와 같음	확인 필요	유지. V07 보류

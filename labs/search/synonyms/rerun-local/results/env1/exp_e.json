@@ -1,0 +1,28 @@
+{
+  "r2": {
+    "rule": "갤럭시, galaxy",
+    "valid": true,
+    "reason": null
+  },
+  "r3": {
+    "rule": "그리고, 그러나",
+    "valid": false,
+    "reason": "term: 그리고 was completely eliminated by analyzer"
+  },
+  "r4": {
+    "rule": "무선이어폰, 블루투스이어폰",
+    "valid": true,
+    "reason": null
+  },
+  "r5": {
+    "rule": "의, 에서",
+    "valid": false,
+    "reason": "term: 에서 was completely eliminated by analyzer"
+  },
+  "prod_set_after": [
+    "노트북, 랩탑",
+    "갤럭시, galaxy",
+    "무선이어폰, 블루투스이어폰"
+  ],
+  "validator_health": "green"
+}

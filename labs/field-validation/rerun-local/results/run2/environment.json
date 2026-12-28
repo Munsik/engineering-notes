@@ -1,0 +1,202 @@
+{
+ "root": {
+  "name": "3da7be29c623",
+  "cluster_name": "docker-cluster",
+  "cluster_uuid": "lPeLzXGwRrWkEimRIarXLw",
+  "version": {
+   "number": "9.6.0",
+   "build_flavor": "default",
+   "build_type": "docker",
+   "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+   "build_date": "2026-12-01T21:35:14.664057884Z",
+   "build_snapshot": false,
+   "lucene_version": "10.5.2",
+   "minimum_wire_compatibility_version": "8.19.0",
+   "minimum_index_compatibility_version": "8.0.0"
+  },
+  "tagline": "You Know, for Search"
+ },
+ "license": {
+  "license": {
+   "status": "active",
+   "uid": "c1aac428-eb7c-4880-a4d6-ff57f10a736b",
+   "type": "trial",
+   "issue_date": "2026-12-27T07:34:53.005Z",
+   "issue_date_in_millis": 1798356893005,
+   "expiry_date": "2027-01-26T07:34:53.005Z",
+   "expiry_date_in_millis": 1800948893005,
+   "max_nodes": 1000,
+   "max_resource_units": null,
+   "issued_to": "docker-cluster",
+   "issuer": "elasticsearch",
+   "start_date_in_millis": -1
+  }
+ },
+ "nodes": {
+  "_nodes": {
+   "total": 1,
+   "successful": 1,
+   "failed": 0
+  },
+  "cluster_name": "docker-cluster",
+  "nodes": {
+   "W1LPULgASLOV8_SIbCUS9g": {
+    "name": "3da7be29c623",
+    "transport_address": "172.17.0.2:9300",
+    "host": "172.17.0.2",
+    "ip": "172.17.0.2",
+    "version": "9.6.0",
+    "transport_version": 9610006,
+    "index_version": 9127000,
+    "component_versions": {
+     "api_key_version": 8150099,
+     "transform_config_version": 10000099,
+     "ml_config_version": 12000099
+    },
+    "build_flavor": "default",
+    "build_type": "docker",
+    "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+    "roles": [
+     "data",
+     "data_cold",
+     "data_content",
+     "data_frozen",
+     "data_hot",
+     "data_warm",
+     "ingest",
+     "master",
+     "ml",
+     "remote_cluster_client",
+     "transform"
+    ],
+    "attributes": {
+     "transform.config_version": "10.0.0",
+     "xpack.installed": "true",
+     "ml.config_version": "12.0.0",
+     "ml.max_jvm_size": "1073741824",
+     "ml.allocated_processors_double": "2.0",
+     "ml.allocated_processors": "2",
+     "ml.machine_memory": "2147483648"
+    },
+    "os": {
+     "refresh_interval_in_millis": 1000,
+     "name": "Linux",
+     "pretty_name": "Red Hat Enterprise Linux 9.9 (Plow)",
+     "arch": "aarch64",
+     "version": "6.6.119-0-virt",
+     "available_processors": 2,
+     "allocated_processors": 2
+    },
+    "jvm": {
+     "pid": 53,
+     "version": "27.0.1.1",
+     "vm_name": "OpenJDK 64-Bit Server VM",
+     "vm_version": "27.0.1.1+4-22",
+     "vm_vendor": "Oracle Corporation",
+     "using_bundled_jdk": true,
+     "start_time_in_millis": 1798356884240,
+     "mem": {
+      "heap_init_in_bytes": 1073741824,
+      "heap_max_in_bytes": 1073741824,
+      "non_heap_init_in_bytes": 7667712,
+      "non_heap_max_in_bytes": 0,
+      "direct_max_in_bytes": 536870912
+     },
+     "gc_collectors": [
+      "G1 Young Generation",
+      "G1 Concurrent GC",
+      "G1 Old Generation"
+     ],
+     "memory_pools": [
+      "CodeHeap 'non-nmethods'",
+      "Metaspace",
+      "CodeHeap 'profiled nmethods'",
+      "Compressed Class Space",
+      "G1 Eden Space",
+      "G1 Old Gen",
+      "G1 Survivor Space",
+      "CodeHeap 'non-profiled nmethods'"
+     ],
+     "using_compressed_ordinary_object_pointers": "true",
+     "input_arguments": [
+      "-Des.networkaddress.cache.ttl=60",
+      "-Des.networkaddress.cache.negative.ttl=10",
+      "-XX:+AlwaysPreTouch",
+      "-Xss1m",
+      "-Djava.awt.headless=true",
+      "-Dfile.encoding=UTF-8",
+      "-Djna.nosys=true",
+      "-XX:-OmitStackTraceInFastThrow",
+      "-Dio.netty.noUnsafe=true",
+      "-Dio.netty.noKeySetOptimization=true",
+      "-Dio.netty.recycler.maxCapacityPerThread=0",
+      "--add-opens=org.apache.lucene.core/org.apache.lucene.codecs.lucene99=org.elasticsearch.server",
+      "--add-opens=org.apache.lucene.core/org.apache.lucene.codecs.hnsw=org.elasticsearch.server",
+      "--add-opens=org.apache.lucene.core/org.apache.lucene.internal.vectorization=org.elasticsearch.server",
+      "-Dlog4j.shutdownHookEnabled=false",
+      "-Dlog4j2.disable.jmx=true",
+      "-Dlog4j2.formatMsgNoLookups=true",
+      "-Djava.locale.providers=CLDR",
+      "-Dorg.apache.lucene.vectorization.upperJavaFeatureVersion=27",
+      "-Des.path.home=/usr/share/elasticsearch",
+      "-Des.distribution.type=docker",
+      "-Des.java.type=bundled JDK",
+      "--enable-native-access=org.apache.lucene.core,org.elasticsearch.foreign,org.elasticsearch.nativeaccess,org.elasticsearch.simdjson,org.elasticsearch.simdvec",
+      "--enable-native-access=ALL-UNNAMED",
+      "--illegal-native-access=deny",
+      "-Des.cgroups.hierarchy.override=/",
+      "-XX:ReplayDataFile=logs/replay_pid%p.log",
+      "-XX:CompileCommand=quiet",
+      "-XX:CompileCommand=dontinline,java.nio.*::putArray",
+      "-XX:CompileCommand=dontinline,java.nio.*::putBuffer",
+      "-XX:CompileCommand=dontinline,java.nio.*::getArray",
+      "-XX:+EnableDynamicAgentLoading",
+      "-Djdk.attach.allowAttachSelf=true",
+      "--patch-module=java.base=/usr/share/elasticsearch/lib/entitlement-bridge/elasticsearch-entitlement-bridge-9.6.0.jar",
+      "--add-exports=java.base/org.elasticsearch.entitlement.bridge=org.elasticsearch.entitlement,java.logging,java.net.http,java.naming,jdk.net,jdk.zipfs,jdk.management.agent",
+      "-XX:+UseG1GC",
+      "-Djava.io.tmpdir=/tmp/elasticsearch-6885778545392209891",
+      "--add-modules=jdk.incubator.vector",
+      "-Dorg.apache.lucene.store.defaultReadAdvice=normal",
+      "-Dorg.apache.lucene.store.MMapDirectory.sharedArenaMaxPermits=1",
+      "--add-opens=java.base/java.nio=org.apache.arrow.memory.core,ALL-UNNAMED",
+      "--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED",
+      "-XX:+HeapDumpOnOutOfMemoryError",
+      "-XX:+ExitOnOutOfMemoryError",
+      "-XX:ErrorFile=hs_err_pid%p.log",
+      "-Xlog:gc*,gc+age=trace,safepoint:file=gc.log:utctime,level,pid,tags:filecount=32,filesize=64m",
+      "-Xms1g",
+      "-Xmx1g",
+      "-XX:MaxDirectMemorySize=536870912",
+      "-XX:G1HeapRegionSize=4m",
+      "-XX:G1IHOP=30",
+      "-XX:G1ReservePercent=15",
+      "--module-path=/usr/share/elasticsearch/lib",
+      "--add-modules=jdk.net",
+      "--add-modules=jdk.management.agent",
+      "--add-modules=ALL-MODULE-PATH",
+      "-Djdk.module.main=org.elasticsearch.server"
+     ]
+    }
+   }
+  }
+ },
+ "health": {
+  "cluster_name": "docker-cluster",
+  "status": "green",
+  "timed_out": false,
+  "number_of_nodes": 1,
+  "number_of_data_nodes": 1,
+  "active_primary_shards": 0,
+  "active_shards": 0,
+  "relocating_shards": 0,
+  "initializing_shards": 0,
+  "unassigned_shards": 0,
+  "unassigned_primary_shards": 0,
+  "delayed_unassigned_shards": 0,
+  "number_of_pending_tasks": 0,
+  "number_of_in_flight_fetch": 0,
+  "task_max_waiting_in_queue_millis": 0,
+  "active_shards_percent_as_number": 100.0
+ }
+}

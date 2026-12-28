@@ -1,0 +1,677 @@
+{
+  "plugin_sha512": "42da7d07eff67f4e0d7c76baf5063d321a78274f6433b1dff6ce427aa666a5e8905d084aa8816e610c50a029fc5b8e44a6b68e49adfb445c0041b4f950608f76",
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "a857c96050c3",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "vWqQeUFiSvK-tY-CoKNbsQ",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "basic"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "signals",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "at": {
+              "type": "date"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "signals"
+      }
+    ],
+    [
+      "PUT",
+      "latencies",
+      {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "at": {
+              "type": "date"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "latencies"
+      }
+    ],
+    [
+      "PUT",
+      "signals/_doc/a1",
+      {
+        "host": "a",
+        "seq": 1
+      },
+      null,
+      201,
+      {
+        "_index": "signals",
+        "_id": "a1",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "signals/_doc/b1",
+      {
+        "host": "b",
+        "seq": 1
+      },
+      null,
+      201,
+      {
+        "_index": "signals",
+        "_id": "b1",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "signals/_doc/a2",
+      {
+        "host": "a",
+        "seq": 2
+      },
+      null,
+      201,
+      {
+        "_index": "signals",
+        "_id": "a2",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "latencies/_doc/0",
+      {
+        "at": 0,
+        "ms": 10
+      },
+      null,
+      201,
+      {
+        "_index": "latencies",
+        "_id": "0",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "latencies/_doc/5",
+      {
+        "at": 300000,
+        "ms": 10
+      },
+      null,
+      201,
+      {
+        "_index": "latencies",
+        "_id": "5",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "latencies/_doc/10",
+      {
+        "at": 600000,
+        "ms": 100
+      },
+      null,
+      201,
+      {
+        "_index": "latencies",
+        "_id": "10",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "latencies/_doc/15",
+      {
+        "at": 900000,
+        "ms": 100
+      },
+      null,
+      201,
+      {
+        "_index": "latencies",
+        "_id": "15",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "latencies/_doc/20",
+      {
+        "at": 1200000,
+        "ms": 100
+      },
+      null,
+      201,
+      {
+        "_index": "latencies",
+        "_id": "20",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 4,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "latencies/_doc/25",
+      {
+        "at": 1500000,
+        "ms": 10
+      },
+      null,
+      201,
+      {
+        "_index": "latencies",
+        "_id": "25",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 5,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "signals,latencies/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 2,
+          "successful": 2,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "POST",
+      "signals/_search",
+      {
+        "query": {
+          "ids": {
+            "values": [
+              "a1",
+              "b1"
+            ]
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 45,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "signals",
+              "_id": "a1",
+              "_score": 1.0,
+              "_source": {
+                "host": "a",
+                "seq": 1
+              }
+            },
+            {
+              "_index": "signals",
+              "_id": "b1",
+              "_score": 1.0,
+              "_source": {
+                "host": "b",
+                "seq": 1
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "signals/_search",
+      {
+        "query": {
+          "ids": {
+            "values": [
+              "a1",
+              "a2"
+            ]
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "signals",
+              "_id": "a1",
+              "_score": 1.0,
+              "_source": {
+                "host": "a",
+                "seq": 1
+              }
+            },
+            {
+              "_index": "signals",
+              "_id": "a2",
+              "_score": 1.0,
+              "_source": {
+                "host": "a",
+                "seq": 2
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "signals/_search",
+      {
+        "query": {
+          "ids": {
+            "values": [
+              "a1",
+              "b1"
+            ]
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "signals",
+              "_id": "a1",
+              "_score": 1.0,
+              "_source": {
+                "host": "a",
+                "seq": 1
+              }
+            },
+            {
+              "_index": "signals",
+              "_id": "b1",
+              "_score": 1.0,
+              "_source": {
+                "host": "b",
+                "seq": 1
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "latencies/_search",
+      {
+        "size": 0,
+        "aggs": {
+          "periods": {
+            "date_histogram": {
+              "field": "at",
+              "fixed_interval": "15m",
+              "offset": "0m"
+            },
+            "aggs": {
+              "mean": {
+                "avg": {
+                  "field": "ms"
+                }
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 20,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 6,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": []
+        },
+        "aggregations": {
+          "periods": {
+            "buckets": [
+              {
+                "key_as_string": "1970-01-01T00:00:00.000Z",
+                "key": 0,
+                "doc_count": 3,
+                "mean": {
+                  "value": 40.0
+                }
+              },
+              {
+                "key_as_string": "1970-01-01T00:15:00.000Z",
+                "key": 900000,
+                "doc_count": 3,
+                "mean": {
+                  "value": 70.0
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      "POST",
+      "latencies/_search",
+      {
+        "size": 0,
+        "aggs": {
+          "periods": {
+            "date_histogram": {
+              "field": "at",
+              "fixed_interval": "15m",
+              "offset": "10m"
+            },
+            "aggs": {
+              "mean": {
+                "avg": {
+                  "field": "ms"
+                }
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 6,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": []
+        },
+        "aggregations": {
+          "periods": {
+            "buckets": [
+              {
+                "key_as_string": "1969-12-31T23:55:00.000Z",
+                "key": -300000,
+                "doc_count": 2,
+                "mean": {
+                  "value": 10.0
+                }
+              },
+              {
+                "key_as_string": "1970-01-01T00:10:00.000Z",
+                "key": 600000,
+                "doc_count": 3,
+                "mean": {
+                  "value": 100.0
+                }
+              },
+              {
+                "key_as_string": "1970-01-01T00:25:00.000Z",
+                "key": 1500000,
+                "doc_count": 1,
+                "mean": {
+                  "value": 10.0
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      "POST",
+      "latencies/_search",
+      {
+        "size": 0,
+        "aggs": {
+          "periods": {
+            "date_histogram": {
+              "field": "at",
+              "fixed_interval": "15m",
+              "offset": "0m"
+            },
+            "aggs": {
+              "mean": {
+                "avg": {
+                  "field": "ms"
+                }
+              }
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 6,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": []
+        },
+        "aggregations": {
+          "periods": {
+            "buckets": [
+              {
+                "key_as_string": "1970-01-01T00:00:00.000Z",
+                "key": 0,
+                "doc_count": 3,
+                "mean": {
+                  "value": 40.0
+                }
+              },
+              {
+                "key_as_string": "1970-01-01T00:15:00.000Z",
+                "key": 900000,
+                "doc_count": 3,
+                "mean": {
+                  "value": 70.0
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  ]
+}

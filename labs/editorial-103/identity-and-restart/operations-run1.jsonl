@@ -1,0 +1,5 @@
+{"case": "earlier_start", "last": 1200000, "meets_lower_bound": false, "offset_ms": -1, "resume": 1200001, "start": 900000, "timestamp": 1199999}
+{"case": "earlier_start", "last": 1200000, "meets_lower_bound": false, "offset_ms": 0, "resume": 1200001, "start": 900000, "timestamp": 1200000}
+{"case": "earlier_start", "last": 1200000, "meets_lower_bound": true, "offset_ms": 1, "resume": 1200001, "start": 900000, "timestamp": 1200001}
+{"bucket_start": 1200000, "case": "equal_counts", "count": 2, "input_ms_id_latency": [[1210000, "A", 100], [1200000, "B", 900]], "mean_ms": 500, "span_ms": 300000}
+{"bucket_start": 1200000, "case": "equal_counts", "count": 2, "input_ms_id_latency": [[1210000, "A", 100], [1200000, "C", 100]], "mean_ms": 100, "span_ms": 300000}

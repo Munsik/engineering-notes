@@ -1,7 +1,7 @@
 ---
 title: Operations
 description: The problems you actually run into in production, step by step. Everyday checks, red and yellow health, node failures, full disks, slow clusters, heavy queries, unstable clusters, recoverability, checks on air-gapped networks and the first 30 minutes of an incident.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: d715fd5148e4d64c4ddf8991040154e611c9ee75
 sidebar:
   label: Overview
   order: 0
@@ -11,7 +11,7 @@ On a production cluster, the time usually goes to the same few places. A node re
 This collection is ordered so you can follow it as those things happen: everyday checks, early signs, response by type, recoverability design and incident response.
 
 :::note[Scope]
-- Elasticsearch 9.x on Linux, self-managed. Each article notes where Elastic Cloud Hosted differs.
+- Elasticsearch 9.x on Linux, self-managed. Assume a procedure is unverified on Elastic Cloud Hosted unless the article says otherwise.
 - Sources are the official troubleshooting documentation, production guidance, the Elasticsearch source and release notes. Judgments and recommendations without a source come from my field experience, and anything not verified in the official documentation is marked "(unverified)".
 - The diagnostic commands are in [`labs/operations/`](https://github.com/Munsik/engineering-notes/tree/main/labs/operations) in the repository.
 :::
@@ -28,8 +28,8 @@ This collection is ordered so you can follow it as those things happen: everyday
 | Prevention | [06. Heavy queries](06-expensive-queries/) | Risky query types, protection settings, canceling running queries |
 | Failure | [07. Unstable cluster](07-unstable-cluster/) | Repeated node-left, master changes, a large cluster state |
 | Recoverability | [08. Recoverability](08-recoverability/) | Replicas, zones, snapshots, rolling restarts |
-| Checks | [09. Offline diagnostics](09-offline-diagnostics/) | Gathering the same information without a diagnostics file |
-| Incident response | [10. First 30 minutes](10-incident-runbook/) | Preserving information, the order of mitigations, support requests |
+| Checks | [09. Offline diagnostics](09-offline-diagnostics/) | Setting export boundaries and finding gaps in collected evidence |
+| Incident response | [10. First 30 minutes](10-incident-runbook/) | Saving evidence before restart, mitigating impact and checking document IDs |
 
 ## Find by symptom
 
@@ -49,5 +49,7 @@ This collection is ordered so you can follow it as those things happen: everyday
 | `put-mapping` piling up in pending tasks | [07](07-unstable-cluster/#when-the-cluster-state-is-large) |
 | Rolling restarts take a long time | [08](08-recoverability/#rolling-restart) |
 | Diagnostics files cannot leave the site | [09](09-offline-diagnostics/) |
+| Every diagnostic request succeeded but a replica is missing | [09](09-offline-diagnostics/#a-higher-http-success-rate-with-a-missing-replica) |
+| Health returned to green but a document is missing | [10](10-incident-runbook/#why-only-one-document-appeared-after-health-returned-to-green) |
 | An outage is happening and you do not know where to start | [10](10-incident-runbook/) |
 | Nobody can log in, APIs return 401 | [10](10-incident-runbook/#when-nobody-can-log-in) |

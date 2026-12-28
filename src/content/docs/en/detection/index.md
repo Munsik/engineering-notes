@@ -1,7 +1,7 @@
 ---
 title: Alerting design
 description: How to design Kibana alerting rules so that silence can be trusted. Missing data, rule execution failures, broken notification paths, spikes and flapping are each handled with rule settings or a watchdog rule.
-translatedFrom: ace4fadbb9f2bf790c24078f42587d637fbb8745
+translatedFrom: 1ed2838d35487fd23a61790646d5968eb9186f71
 sidebar:
   label: Overview
   order: 0
@@ -28,12 +28,14 @@ This series covers how to tell those apart when you put Kibana alerting rules in
 
 | Question | Short answer | Details |
 | --- | --- | --- |
-| Will a threshold rule tell me when ingest stops? | Not by default. The custom threshold rule lets you choose the no-data behavior from 9.4. For an ES query rule you build a separate "count below N" rule. | [01](01-trustworthy-alerting/#when-there-is-no-data) |
-| What if data arrives a few minutes late? | A rule that looks at a short time window never sees the late values. Use a window longer than the delay, or watch ingest delay itself. | [01](01-trustworthy-alerting/#late-data) |
+| Will a threshold rule tell me when ingest stops? | Not by default. The 9.4.0 and 9.2.8 release notes both list no-data options for custom threshold rules. For an ES query rule you build a separate "count below N" rule. | [01](01-trustworthy-alerting/#when-there-is-no-data) |
+| What if data arrives a few minutes late? | Compare the event time, when the event became searchable and when the rule next ran. The event can age out before that run even if the window exceeds the ingest delay. | [01](01-trustworthy-alerting/#late-data) |
 | How do I stop short spikes from alerting? | Use alert delay so the condition must hold for several runs in a row. | [01](01-trustworthy-alerting/#spikes-and-flapping) |
 | A rule fails and nobody notices | Rule runs are recorded in the event log. Add a rule that looks for failed runs. | [01](01-trustworthy-alerting/#rule-execution-failures) |
 | How do I find out the chat integration is broken? | Send a heartbeat alert at a fixed time every day and check on the receiving side that it arrived. | [01](01-trustworthy-alerting/#the-notification-path) |
 | Can I move a Classic rule to Universal Alerting directly? | I did not find a conversion feature in the 9.6 documentation. Rewrite the rule in ES\|QL and run it next to the Classic rule to compare. | [02](02-universal-alerting/#migration-order) |
 | A Universal Alerting alert is open but no notification arrived | Check Failed and Throttled in the alert's Policy history. For alerts no policy picked up, check `unmatched` in the event log. | [02](02-universal-alerting/#notifications-action-policies-and-workflows) |
-| What should I use to pause notifications during a deployment? | For work with a known start and end, use a maintenance window scoped with KQL. Alerts still open when it ends are notified right away, but the recovery notification for an alert that opened and closed inside the window went out during the window. | [03](03-silencing/#alerts-that-open-and-close-inside-a-maintenance-window) |
-| How do I find an acknowledge or snooze that someone forgot to lift? | Acks and alert snoozes are recorded in `.alert-actions`, so find them with ES\|QL. An action policy snooze leaves no record, so read `snoozed_until` on the policy. | [03](03-silencing/#finding-forgotten-pauses) |
+| What should I use to pause notifications during a deployment? | Scope a maintenance window to the service and check another service as a control. On Hosted 9.6.0, the first evaluation after the window sent a notification for theta. For alerts that recovered during maintenance, delivery depended on the scope. | [03](03-silencing/#alerts-that-open-and-close-inside-a-maintenance-window) |
+| How do I find an acknowledge or snooze that someone forgot to lift? | Use `.alert-actions` to find candidates, then check the current alert. For an action policy, inspect `snoozed_until`. The two logs we checked did not show that pause. | [03](03-silencing/#finding-forgotten-pauses) |
+
+Could a quiet shift hide an outage? Finish with a handoff that lists each expected recipient, the last evaluation before maintenance, the first one after it and any missing receipts. Assign someone to follow up on gaps.

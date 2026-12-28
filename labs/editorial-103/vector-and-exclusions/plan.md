@@ -1,0 +1,6 @@
+# Comparison plan · 2026-12-22
+
+At a2463a1ac39f8f92967c9b92696d3815d1f514f9, before capture. Run twice serially on separate empty, offline 9.6.0 Basic nodes. Expect the same HTTP status, values and ID sets across nodes. Stop on missing calls, failed shards, timeout or mismatch. No timing, scoring or generalization.
+
+1. A client needs a string it can decode into exactly three big-endian float32 values (1, 2, 3). One shard, exclude_source_vectors=false. Index those coordinates once as Base64 and once as numbers. Request default fields, binary, then default again. Expect 0/2, 2/2, 0/2 decodable strings. Withdraw the format recommendation if decoding or parity fails. Check historical upgrade files separately.
+2. Retain every request except an explicitly identified health probe. Four synthetic IDs in one minute [0,60000 ms). A is a probe, B is a user on the same health path, C a user on a different path, D has no origin label. B,C,D must stay visible for triage. Compare a broad path exclusion with an origin exclusion, then restore the unfiltered query. Repeat the same ID write for C before counting. Fail if the broad exclusion keeps B or the narrower query drops B or D. An unknown origin is not proof of a user request. Test search input selection only, never infer model training, anomaly scores, alert delivery or business outcomes.

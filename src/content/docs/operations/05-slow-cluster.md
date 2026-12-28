@@ -1,6 +1,6 @@
 ---
 title: "Elasticsearch 검색과 적재가 느릴 때 병목 진단 순서"
-description: "전체 클러스터와 일부 노드, 개별 요청 중 어디서 지연이 생겼는지 구분합니다. 같은 시간대의 hot threads, thread pool 대기열과 실행 중인 task를 대조합니다."
+description: "검색이나 적재가 느려진 시각에 어느 노드의 대기열이 늘었는지 확인합니다. 거부 횟수의 변화와 실행 중인 작업을 대조하고 서버 처리 시간과 사용자 대기 시간을 구분합니다."
 related:
   - operations/06-expensive-queries
   - data/04-shards-and-bulk
@@ -10,230 +10,162 @@ sidebar:
   order: 5
 ---
 
-"어제부터 dashboard가 느리다"는 문의에는 원인이 여러 겹으로 섞여 있습니다. CPU가 모자랄 수도 있고, 노드 하나에 쓰기가 몰렸을 수도 있고, 사용자 한 명의 query가 thread를 다 잡고 있을 수도 있습니다. 클러스터는 멀쩡한데 클라이언트가 끊긴 연결을 붙잡고 있는 경우도 있습니다.
-범위를 구분하지 않고 설정부터 바꾸면 원인을 덮어 버립니다. 그래서 먼저 범위를 나누고, 범위마다 확인할 곳을 봅니다.
+dashboard가 느려졌는데 클러스터 평균 CPU는 낮고 점검할 때는 검색 대기열도 비어 있습니다. 방금 끝난 요청이 오래 기다렸는지, 특정 노드에서만 거부됐는지 어떻게 확인할까요?
 
-:::note[기준]
-- Elasticsearch 9.x 기준입니다. 공식 문서와 Elasticsearch 소스는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 적었습니다.
-- 명령 모음은 [`labs/operations/slow-cluster.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/slow-cluster.console)에 있습니다.
-- 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 공용 lab이라 클러스터 설정을 바꾸는 요청은 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했습니다.
+:::note[기준과 전제]
+2026년 12월 28일에 자체 운영 Elasticsearch 9.x 문서와 기존 기록을 대조했습니다. 12월 20일의 [조회 명령 여덟 개](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/slow-cluster.console)는 [9.6.0 Basic 격리 실험](https://github.com/Munsik/engineering-notes/tree/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst)에서 예열과 부하 시험 전에 실행했습니다. 실험 노드는 보안을 껐으므로 운영 계정의 권한까지 확인한 결과는 아닙니다. 정식 기능과 미리 보기 기능은 아래에서 구분합니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 범위부터 구분한다
 
-아래 순서는 제가 쓰는 방법입니다. 앞 단계에서 범위가 좁혀지면 그 범위의 절로 바로 갑니다.
+느린 패널에서 [Inspect](https://www.elastic.co/docs/explore-analyze/dashboards/using)를 열어 대상 index, 시간 범위와 요청을 기록합니다. 같은 조건에서 검색 자체가 느리면 [검색과 적재 부하](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance)를 살핍니다. 검색이 빨라도 화면이 늦게 뜨면 [Kibana의 트래픽과 응답 처리](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-traffic-scaling-considerations)도 확인하세요. 검색 응답의 [`took`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)은 조정 노드가 요청을 받은 뒤 응답을 보낼 준비가 될 때까지의 시간입니다. 검색 풀 대기는 포함하지만 응답 직렬화와 클라이언트까지의 전송은 빠집니다. 따라서 왕복 시간에서 `took`을 빼도 네트워크 지연만 따로 구할 수는 없습니다.
 
 ```mermaid
 flowchart TD
-    A["느려졌다는 신고"] --> B{"모든 노드의 CPU, queue가 높은가"}
-    B -- "예" --> C["처리량 대비 자원 부족<br/>또는 클러스터 전체에 걸린 무거운 작업"]
-    B -- "일부 노드만" --> D["노드 쏠림(hot spotting)<br/>하드웨어 차이, shard 배치"]
-    B -- "아니오" --> E{"특정 요청만 느린가"}
-    E -- "예" --> F["느린 요청 찾기<br/>tasks, query log, slow log, profile"]
-    E -- "아니오" --> G{"클러스터 지표는 정상인데<br/>클라이언트만 느리거나 끊기나"}
-    G -- "예" --> H["클라이언트 연결<br/>timeout, 연결 재사용, keepalive"]
-    G -- "아니오" --> I["cluster 작업 적체<br/>pending tasks"]
+    A["같은 시간대의 노드별 CPU와 대기열"] --> B{"어디에 부하가 몰렸나?"}
+    B -->|전체| C["공통 요청과 처리량 변화 확인"]
+    B -->|일부| D["shard 배치와 노드별 작업 비교"]
+    B -->|관측되지 않음| E["거부 누계의 변화와 요청 기록 대조"]
+    E --> F["클라이언트 시간과 서버 시간 비교"]
 ```
-
-첫 판단에 쓰는 명령입니다.
 
 ```console
-GET _cat/nodes?v&s=cpu:desc&h=name,node.role,master,cpu,load_1m,load_5m,heap.percent,available_processors
-GET _cat/thread_pool/search,write?v&s=n,nn&h=n,nn,a,q,r,c
-GET _cat/pending_tasks?v
+GET _cat/nodes?format=json&s=cpu:desc&h=name,node.role,cpu,heap.percent,available_processors
+GET _cat/thread_pool/search,write,write_coordination?format=json&h=node_name,name,active,queue,rejected,completed
+GET _cluster/pending_tasks
 ```
 
-- `available_processors` 열은 Stack 9.3부터 GA입니다([High CPU usage](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage)). 같은 tier인데 이 값이 다른 노드가 있으면 하드웨어부터 맞춥니다.
-- `cat nodes`의 `cpu`는 순간값이고, thread pool의 `rejected`와 `completed`는 노드가 시작된 뒤의 누적값입니다. 한 번만 보지 말고 몇 분 간격으로 두 번 이상 봅니다([Task queue backlog](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)).
-- 공식 문서는 CPU가 오래 95%를 넘으면 조사하라고 권합니다. load average를 processor 수로 나눈 값은 그 자체로는 부족하고 응답 시간과 같이 봐야 한다고 설명합니다(같은 High CPU usage 문서).
+[노드 목록](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes)의 `available_processors`는 JVM에 보이는 논리 프로세서 수입니다. [CPU 진단 지침](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage)에서 이 열은 9.3부터 지원합니다. 이전 버전에서는 이 열을 빼세요. 9.0에서는 두 번째 요청에서 `write_coordination`도 빼세요. 여기서 `cpu`는 최근 시스템 CPU 사용률입니다. CPU가 95%를 장시간 넘으면 조사하라는 권고가 있지만, 그 아래에서도 대기와 사용자 지연이 함께 늘면 해당 노드를 살핍니다.
 
-## CPU가 높을 때: hot threads
+## CPU가 높을 때
 
-`GET _nodes/hot_threads`는 일정 시간(기본 500ms) 동안 CPU를 많이 쓴 Java thread의 stack trace를 보여 줍니다. 특정 task와 바로 이어지지는 않지만, 노드가 무엇에 시간을 쓰는지 알려 줍니다.
-
-```console
-GET _nodes/hot_threads?threads=5
-GET _nodes/<node_name>/hot_threads?threads=10&interval=1s
-```
-
-stack trace에서 아래 이름이 보이면 무엇이 돌고 있는지 짐작할 수 있습니다([High CPU usage](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage)).
-
-| stack trace에 보이는 것 | 의미 |
-| --- | --- |
-| `org.elasticsearch.action.search`, `org.elasticsearch.search` | 검색 |
-| `org.elasticsearch.xpack.esql` | ES\|QL |
-| `org.elasticsearch.index.fielddata.ordinals.GlobalOrdinalsBuilder.build` | global ordinals 생성(keyword 집계 첫 실행, refresh 직후) |
-| `org.elasticsearch.ingest.Pipeline`, `org.elasticsearch.grok` | ingest pipeline, grok |
-| `org.elasticsearch.cluster.metadata.Metadata.findAliases` | alias 해석(alias, index가 아주 많을 때) |
-| `org.elasticsearch.common.regex` | 정규식 |
-
-thread 이름도 단서입니다. `[search]`면 검색, `[write]`면 적재, `[management]`면 통계 수집 같은 관리 작업입니다. 몇 분 간격으로 다시 떠서 같은 stack trace가 계속 나오면 그 작업은 진행되지 않고 있습니다(같은 문서).
-
-CPU가 GC 때문에 높은 경우도 많습니다. hot threads에서 `other` CPU가 크거나 GC 로그에 긴 GC가 이어지면 [03의 heap 압박](../03-node-failure-triage/#heap-압박의-원인-좁히기)으로 갑니다.
+[`GET _nodes/hot_threads?threads=5`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-hot-threads)로 CPU를 많이 쓴 스레드의 호출 경로를 확인합니다. 기본 측정 간격은 500 ms입니다. [호출 경로](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage)에 `org.elasticsearch.search`가 보이면 검색을, `GlobalOrdinalsBuilder.build`는 전역 순번 생성을, `org.elasticsearch.ingest.Pipeline`은 적재 전 처리를 조사합니다. 같은 경로가 반복돼도 동일 작업이 멈췄다고 단정하지 마세요. 작업 ID와 경과 시간을 함께 기록하고 가비지 컬렉션(GC)이 길었다면 [heap 점검](../01-daily-checks/)을 이어갑니다.
 
 ## thread pool과 거부
 
-요청은 thread pool에서 실행됩니다. thread가 모두 바쁘면 queue에서 기다리고, queue가 차면 429 `es_rejected_execution_exception`으로 거부됩니다([Rejected requests](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests)).
+[스레드 풀](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-thread-pool)에서 `active`와 `queue`는 조회 시점의 실행·대기 작업 수입니다. [누적값](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)인 `rejected`와 `completed`는 노드 시작 이후 거부·완료한 작업 수입니다. 같은 노드와 풀에서 구간 종료 값과 시작 값의 차이를 구하세요. 재시작 전후는 나눠 봅니다. 거부가 늘어도 [HTTP 429](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests)의 오류 유형을 확인하세요. 메모리 차단기도 429를 반환할 수 있습니다.
 
-9.x의 기본 크기입니다. `P`는 노드에 할당된 processor 수입니다.
+[스레드 풀의 기본 크기](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings)는 [노드 정보](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-info)의 할당 프로세서 수 `P`로 계산합니다. [이전 9.6.0 평가판 노드 두 대](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts)에서는 모두 `P=2`였습니다. 아래 표의 실측값은 두 노드에서 같았습니다.
 
-| pool | 크기 | queue | 비고 |
-| --- | --- | --- | --- |
-| `search` | `P × 3 / 2 + 1` | 크기 × 1000 | 8.x까지는 queue가 1000으로 고정 |
-| `write` | `P` | `max(10000, P × 750)` | 9.1까지는 10000 고정. 9.0까지는 bulk도 이 pool에서 처리 |
-| `write_coordination` | `P` | 10000 | 9.1부터. bulk 요청 조정 |
-| `management` | 최대 5(scaling) | - | 통계 수집, 상태 조회 같은 관리 작업 |
+| 풀 | 기본 스레드 수와 대기열 크기 | 실측 스레드 / 대기열 |
+| --- | --- | --- |
+| `search` | ⌊3P/2⌋ + 1개, 9.x 대기열은 스레드 수 × 1,000 | 4개 / 4,000칸 |
+| `write` | P개, 9.1까지 10,000칸, 이후 10,000과 750P 중 큰 값 | 2개 / 10,000칸 |
+| `write_coordination` | P개, 10,000칸. 9.1부터 대량 요청 조정에 사용하며 9.0에서는 `write`가 담당 | 2개 / 10,000칸 |
 
-근거: [Thread pool settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings). 9.0과 9.5 소스(`DefaultBuiltInExecutorBuilders.java`)에서도 같은 값을 확인했습니다.
+대기열이 길게 유지되면 오래 걸리는 작업을 찾습니다. 짧은 급등이 반복되면 호출을 나눠 보내고 성공한 요청의 지연과 거부율이 함께 낮아지는지 봅니다. 큐를 늘리기 전에 같은 부하로 시험하세요.
 
-queue가 커졌다고 거부가 사라지지는 않습니다. 기다리는 요청이 많아질 뿐이라 응답은 더 느려지고 heap도 더 씁니다. 공식 문서도 thread pool 크기 조정은 부하 시험을 한 뒤에만 하라고 설명합니다([Task queue backlog](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)).
+<span id="대기열이-비어도-거부된-검색"></span>
 
-`queue`가 계속 높으면 오래 걸리는 작업이나 CPU를 많이 쓰는 작업이 있다는 뜻이고, 잠깐씩 튀면 요청이 한꺼번에 몰리고 있습니다. 앞의 경우는 아래의 task 확인으로, 뒤의 경우는 요청을 나눠 보내는 쪽으로 풉니다(같은 문서).
+### 대기열이 비었던 두 시점 사이의 검색 거부
 
-## 오래 걸리는 task 찾기
+12월 20일의 별도 시험에서는 매회 새 9.6.0 Basic 노드에서 검색 스레드를 한 개, 대기열을 네 칸으로 제한했습니다. primary shard 하나에 합성 문서 3만 건을 넣고 요청 캐시를 끈 채 같은 합계 집계로 다섯 번 예열했습니다. 열 건씩 순차, 동시, 다시 순차로 보냈습니다. 각 구간 직전과 직후에 조회한 대기 작업 수는 모두 0이었습니다.
+
+| 구간 | 429 / 전체 요청 | 검색 풀 거부 누계 (전 → 후) |
+| --- | --- | --- |
+| 처음 순차 | 0/10 | 0 → 0 |
+| 동시 | 6/10 | 0 → 6 |
+| 다시 순차 | 0/10 | 6 → 6 |
+
+[1회차](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/raw/run1.jsonl)와 [2회차](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/raw/run2.jsonl)의 결과가 같았습니다. 표는 한 회차 기준입니다. 회차별 기록 54행 중 세 구간에서 보낸 검색 30건만 셌습니다. 나머지 24행은 준비와 점검, 예열, 구간 전후 통계와 프로파일링 요청입니다.
+
+동시 구간에서 두 회차 모두 `query` 단계 다섯 건과 `fetch` 단계 한 건이 거부됐습니다. 이때 검색 풀 거부 누계가 6건 늘었습니다. 다시 순차로 보낸 구간에서는 누계가 6에 머물러 새 거부는 0건이었습니다.
+
+거부 순간의 단서는 429 응답에 남았습니다. 회차마다 여섯 건 모두 `error.type`은 `search_phase_execution_exception`이었고 `error.caused_by.type`은 `es_rejected_execution_exception`이었습니다. 내부 사유를 보면 검색 스레드 한 개가 작업 중이었고 대기열 네 칸이 모두 찼습니다. 두 회차 모두 `fetch`에서 거부된 응답은 `error.root_cause` 배열이 비어 있어 이 배열만 읽으면 원인을 놓칩니다.
+
+두 회차 모두 동시 구간에서 `completed`는 32에서 41로 늘었습니다. 검색 풀에서 끝낸 작업은 아홉 건인데 HTTP 요청은 네 건만 성공했습니다. 하나의 검색도 여러 작업으로 나뉠 수 있고, `query`를 마쳐도 `fetch`가 거부되면 요청은 실패합니다. 성공 건수는 응답에서 세세요.
+
+구간 앞뒤의 두 표본만으로 그사이에 기다린 작업이 없었다고 단정할 수 없습니다. 개별 요청의 대기 시간도 알 수 없습니다.
+
+위 표에는 합성 문서를 검색한 시험 요청만 들어 있습니다. 실제 고객의 운영 트래픽은 관찰하지 않았으므로 그 환경에서 몇 건이 거부됐는지는 알 수 없습니다. 운영 환경의 동시 요청 한도를 이 표로 정하지 마세요.
+
+[핵심 판단](#key-takeaway)
+
+## 오래 걸리는 작업 찾기
 
 ```console
-GET _tasks?detailed=true&human=true&group_by=none&actions=indices:data/read/search*,indices:data/read/esql*
-GET _tasks?detailed=true&human=true&actions=indices:*write*
+GET _tasks?detailed=true&group_by=none&actions=indices:data/read/search*,indices:data/read/esql*
+GET _tasks?detailed=true&group_by=none&actions=indices:*write*
 ```
 
-- `running_time_in_nanos`가 큰 task를 봅니다. CPU 시간이 아니라 경과 시간입니다.
-- `description`에 검색 대상 index와 query 본문이 들어 있습니다. ES|QL은 query 문자열이 그대로 보입니다.
-- `indices:*search*`는 Query DSL과 async search만 잡고 ES|QL, EQL, SQL은 잡지 않습니다. 위처럼 action을 따로 지정합니다([Find and cancel long-running queries](https://www.elastic.co/docs/reference/query-languages/query-task-management)).
-- 요청을 보낸 쪽이 `X-Opaque-Id` header를 넣었다면 `headers`에서 출처를 알 수 있습니다. Kibana는 이 header에 화면 정보를 넣습니다.
-
-취소하는 방법과 실행 중인 query를 막는 설정은 [06](../06-expensive-queries/)에서 다룹니다.
+[작업 목록 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list)는 실험 단계입니다. [실행 중인 query 조회](https://www.elastic.co/docs/reference/query-languages/query-task-management)에는 클러스터 `monitor` 권한이 필요합니다. 첫 요청은 일반 검색과 ES|QL을 골라 봅니다. EQL과 SQL 등은 별도 필터를 추가하세요. `running_time_in_nanos`는 작업 시작 후 경과한 나노초입니다. CPU 사용 시간과 구분하세요. `description`과 호출자가 남긴 `X-Opaque-Id`가 있으면 대상과 출처를 대조합니다. 하위 작업도 있어 작업 수를 사용자 요청 수로 해석할 수 없습니다. 짧은 작업은 조회 사이에 끝날 수 있습니다. 취소 전에는 [업무 영향](../06-expensive-queries/)을 먼저 확인하세요.
 
 ## cluster 작업이 쌓일 때
 
-`GET _cat/pending_tasks`는 master가 아직 처리하지 못한 cluster state 변경입니다. 클러스터가 불안정할 때는 쌓일 수 있지만, 평소에 계속 쌓이면 설정이나 요청 패턴을 봐야 합니다([Task queue backlog](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)).
-
-| 쌓이는 task | 흔한 원인 |
-| --- | --- |
-| `ilm-` | ILM은 기본 10분마다 돕니다(`indices.lifecycle.poll_interval`). 계속 보이면 이 값을 줄여 두었거나, master heap에 비해 index가 많음 |
-| `put-mapping` | dynamic mapping으로 새 필드가 계속 생김. [07의 mapping explosion](../07-unstable-cluster/#cluster-state가-클-때) |
-| `shard-started` | recovery가 진행 중. `cluster.routing.allocation.*`를 바꿔 두었으면 확인 |
+[`GET _cluster/pending_tasks`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-pending-tasks)는 클러스터 상태 변경을 보여 줍니다. 검색 대기열과 따로 봅니다. [밀린 작업](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)에 `put-mapping`이 반복되면 신규 필드 증가를, `shard-started`가 많으면 복구 진행을 확인합니다. index 수명 주기 관리(ILM) 작업은 [기본 점검 간격 10분](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-lifecycle-management-settings)과 실제 설정을 비교합니다. 이름만으로 원인을 확정하지 않습니다.
 
 ## 일부 노드만 느릴 때: 쏠림
 
-같은 tier의 노드 가운데 몇 대만 CPU, heap, 디스크가 계속 높으면 쏠림(hot spotting)입니다. 공식 문서는 30초 넘게 계속되거나 반복되면 문제로 보라고 설명합니다([Hot spotting](https://www.elastic.co/docs/troubleshoot/elasticsearch/hotspotting)).
-
-| 원인 | 확인 |
-| --- | --- |
-| 하드웨어가 다름(CPU, 디스크, 네트워크, 같은 호스트의 다른 프로세스) | `GET _cat/nodes?v&s=name&h=name,node.role,disk.total,heap.max,available_processors` |
-| shard 수나 크기가 고르지 않음 | `GET _cat/allocation?v&s=node&h=node,shards,disk.percent,disk.indices,disk.used` |
-| 쓰기가 많은 index의 shard가 몇 노드에 몰림 | `GET _cat/thread_pool/write,search?v&s=n,nn&h=n,nn,q,a,r,c` |
-| 재시작한 노드가 rollover 뒤 새 shard를 많이 받음 | `cat allocation`의 shard 수, `cat recovery` |
-
-쓰기 쏠림에는 공식 문서가 두 가지를 권합니다. 쓰기가 많은 index의 primary와 replica 수를 indexing 노드 수에 맞추고, `index.routing.allocation.total_shards_per_node`로 한 노드에 들어가는 shard 수를 제한합니다(같은 문서). 실측과 진단 순서는 [데이터 설계 04](../../data/04-shards-and-bulk/#한-shard나-노드에-쓰기가-몰릴-때)에 있습니다.
-
-`total_shards_per_node`를 너무 빠듯하게 잡으면 노드 하나가 빠졌을 때 shard를 둘 곳이 없어 YELLOW나 RED가 됩니다. 남는 노드 수로 계산해서 정합니다.
+[쏠림 진단](https://www.elastic.co/docs/troubleshoot/elasticsearch/hotspotting)에서는 같은 계층에서 CPU, heap, 디스크 사용률이 반복해서 튀거나 오래 높은 노드를 찾습니다. 문서에 나온 30초는 예시입니다. [할당 현황](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-allocation)과 쓰기 대기열을 나란히 보고 [쓰기 집중](../../data/04-shards-and-bulk/)이 있는지 확인합니다. [index별 노드당 shard 상한](https://www.elastic.co/docs/reference/elasticsearch/index-settings/total-shards-per-node)을 정하기 전에 노드가 빠져도 남은 자리에 모든 복사본이 들어갈지 계산하세요.
 
 ## 느린 요청을 기록해 두기
 
-장애 시간에 사람이 없었다면 나중에 볼 기록이 필요합니다. 도구가 버전마다 다릅니다.
+| 확인할 것 | 도구와 범위 |
+| --- | --- |
+| shard별 query·fetch 시간, 문서별 색인 시간 | [Slow log](https://www.elastic.co/docs/reference/elasticsearch/index-settings/slow-log)는 정식 기능입니다. index별 임계값 기본값은 `-1`로 기록이 꺼져 있습니다. |
+| Elasticsearch에서 본 query 전체 시간 | [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs)은 Stack 9.4에서 미리 보기로 도입돼 9.6부터 정식입니다. Serverless는 지원하지 않고 ECE는 4.2 이상이 필요합니다. 과부하 때 일부 기록이 누락될 수 있습니다. |
+| 검색 도중의 스레드 상태 | [Search task watchdog](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/search-settings)은 9.4부터 정식이며 기본은 꺼져 있습니다. 데이터 노드와 조정 노드의 기준은 각각 3초입니다. 조정 노드에서는 미완료 shard 하위 요청이 없어야 기록합니다. |
+| 지금 실행 중인 query | [Kibana Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity)는 Stack 9.4부터 미리 보기입니다. 조회에는 클러스터 monitor와 해당 기능의 읽기 권한이 필요합니다. |
 
-| 도구 | 상태 | 남기는 것 |
-| --- | --- | --- |
-| search slow log | GA | shard 단위 query, fetch 단계 시간. index마다 설정. 기본은 꺼짐(`-1`) |
-| indexing slow log | GA | 문서 단위 indexing 시간. 적재 쪽은 이것뿐 |
-| query logging | Stack 9.4부터 preview | Query DSL, ES\|QL, EQL, SQL 요청 전체 시간. coordinating node의 `*_querylog.json` |
-| search task watchdog | Stack 9.4부터 GA | 오래 걸리는 검색이 실행 중일 때 hot threads를 로그에 남김. 기본은 꺼짐 |
-| Query activity(Kibana) | Stack 9.4부터 preview | 지금 실행 중인 query 목록과 취소 |
+**query 로그의 `-1`은 어떻게 읽어야 할까요?** 검토 당시 [공식 문서](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs)는 `elasticsearch.querylog.threshold`의 기본값을 0으로 설명했습니다. 9.6.0 Basic의 [첫 번째](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/settings/run1.jsonl)와 [두 번째](https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/settings/run2.jsonl) 설정 시험에서 조회한 기본값은 모두 `-1`이었습니다. 해당 버전의 [기본값 선언](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/common/logging/activity/QueryLogger.java)과 [실행 시간 비교](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/common/logging/activity/ActivityLogger.java)를 보면 query 로깅을 켰을 때 0과 음수는 모두 실행 시간으로 걸러내지 않습니다. 로깅 자체는 기본적으로 꺼져 있습니다.
 
-근거: [Slow log settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/slow-log), [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs), [Search task watchdog settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/search-settings#search-task-watchdog-settings), [Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity). watchdog과 query logging의 설정 이름과 기본값은 9.5 소스(`SearchTaskWatchdog.java`, `QueryLogging.java`)에서도 확인했습니다.
+설정 시험은 앞의 부하 시험과 다른 노드 두 대에서 각각 요청 19건으로 진행했습니다. 두 회차 모두 query 로깅을 켜고 임계값을 2초로 설정한 뒤 재정의를 지우자 로깅은 다시 꺼지고 임계값도 `-1`로 돌아왔습니다. 반면 shard별 느린 검색 로그에서 `-1`은 해당 수준의 기록을 끕니다.
 
-slow log는 shard에서 걸린 시간만 남깁니다. 요청이 coordinating node에서 기다린 시간이나 여러 shard를 모으는 시간은 빠집니다. 공식 문서도 검색은 query logging으로 옮기라고 권합니다. 9.4 이전이거나 preview 기능을 운영에 쓰기 어려우면 slow log를 씁니다.
+이 시험은 설정 반영을 확인했습니다. 실제 로그 전달이나 누락률은 측정하지 않았습니다. query 본문과 사용자 정보가 기록될 수 있으므로 접근 범위와 보관 기간을 먼저 정하고 조사가 끝나면 원래 설정으로 돌리세요.
 
-```console
-PUT logs-app-*/_settings
-{
-  "index.search.slowlog.threshold.query.warn": "5s",
-  "index.search.slowlog.threshold.query.info": "2s",
-  "index.search.slowlog.threshold.fetch.warn": "1s",
-  "index.search.slowlog.include.user": true
-}
-
-PUT _cluster/settings
-{
-  "persistent": {
-    "elasticsearch.querylog.enabled": true,
-    "elasticsearch.querylog.threshold": "2s"
-  }
-}
-
-PUT _cluster/settings
-{
-  "persistent": {
-    "search.task_watchdog.enabled": true
-  }
-}
-```
-
-- data stream에 `_settings`로 준 slow log 설정은 지금 있는 backing index에만 들어갑니다. rollover 뒤에도 남기려면 index template의 settings에도 넣습니다.
-- query logging의 `threshold` 기본값은 0이라 모든 query를 남깁니다. 켤 때는 값을 꼭 줍니다. 처리량을 넘는 기록은 버려질 수 있습니다(Query logging 문서).
-- watchdog은 coordinating node와 data node 모두 기본 3초 기준입니다(`search.task_watchdog.coordinator_threshold`, `data_node_threshold`). 로그의 hot threads는 gzip으로 압축하고 base64로 인코딩한 값이라 `base64 --decode | gzip --decompress`로 풉니다.
-- 찾은 query 하나를 자세히 보려면 `"profile": true`를 붙여 다시 실행하거나 Kibana의 Search Profiler를 씁니다. profile은 그 요청만 느려지므로 운영 시간에는 범위를 줄여서 돌립니다.
+검색 하나를 더 자세히 보려면 [Profile API](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-profile)나 [Kibana Search Profiler](https://www.elastic.co/docs/explore-analyze/query-filter/tools/search-profiler)를 사용합니다. [자체 운영 구독표](https://www.elastic.co/subscriptions)의 Query profiler는 Basic에 포함됩니다. 프로파일링은 실행 비용을 늘리고 네트워크, 대기열, 조정 노드의 결과 병합 시간은 측정하지 않습니다. 재현 환경에서 병목 구간을 찾는 데 쓰세요.
 
 ## 클러스터는 정상인데 클라이언트만 느릴 때
 
-클러스터 지표가 정상인데 애플리케이션에서만 timeout이나 연결 오류가 나면 클라이언트와 그 사이 네트워크를 봅니다.
+[검색 본문의 timeout](https://www.elastic.co/docs/solutions/search/the-search-api)은 shard마다 query 단계가 시작될 때부터 적용됩니다. 전체 요청의 마감 시각을 보장하지 않습니다. 부분 응답을 받으면 `timed_out`과 실패한 shard 수를 확인합니다. HTTP 연결이 닫히면 Elasticsearch가 검색을 취소합니다. 클라이언트가 대기를 중단했을 때 실제로 연결을 닫는지, 첫 작업이 남았는지 재시도 전에 확인하세요.
 
-**timeout 뒤에도 검색은 계속 돈다.** 클라이언트 timeout은 클라이언트가 기다리기를 멈출 뿐입니다. Elasticsearch는 HTTP 연결이 닫혀야 검색을 자동으로 취소합니다. 공식 문서는 요청을 중단하거나 timeout이 나면 HTTP 연결을 닫도록 클라이언트를 설정하라고 권합니다([Search cancellation](https://www.elastic.co/docs/solutions/search/the-search-api#global-search-cancellation)). 연결을 닫지 않고 같은 요청을 다시 보내는 재시도는 클러스터에 같은 검색을 쌓습니다.
+한동안 사용하지 않은 연결을 재사용할 때만 실패하면 새 연결과 비교합니다. 중간 장비의 유휴 제한과 탐사 패킷이 타이머를 초기화하는지 확인합니다. [Linux 기본값](https://docs.kernel.org/networking/ip-sysctl.html)은 TCP keepalive를 켜고 별도로 덮어쓰지 않았을 때 첫 탐사까지 7,200초입니다. [Elasticsearch HTTP 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings)에서 `http.tcp.keep_idle`과 `http.tcp.keep_interval`은 각각 첫 탐사까지의 대기와 이후 간격입니다. Linux와 macOS에서 명시하는 값은 각각 최대 300초입니다. 장비가 탐사를 무시한다면 클라이언트 연결 풀에서 유휴 제한 전에 연결을 교체하는 방법을 시험하세요.
 
-**search API의 `timeout`은 shard 단위다.** 요청 본문의 `timeout`은 shard마다 query 단계에 적용되고, 넘으면 그 shard까지의 부분 결과와 `"timed_out": true`를 돌려줍니다. 전체 요청 시간을 막는 장치가 아닙니다([Search timeout](https://www.elastic.co/docs/solutions/search/the-search-api#search-timeout)).
+## 동시 요청 수에 따른 거부율과 응답 시간
 
-**한가한 시간대에만 연결 오류가 난다.** 낮에는 괜찮다가 새벽이나 주말에 첫 요청이 실패하면, 중간 장비(방화벽, NAT, 부하 분산기)의 idle timeout을 의심합니다. 연결 pool에 남은 연결을 장비가 먼저 끊었는데 클라이언트는 모르고 그 연결로 요청을 보내 RST나 timeout을 받는 경우입니다.
+[2026년 12월 18일 시험](https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks)은 열 건씩 보낸 앞의 시험과 구성이 다릅니다. [기존 실행기](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/load.py)는 2 vCPU를 공유하는 [9.6.0 노드 세 대](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/cluster.py) 중 n2에 primary shard 하나를 뒀습니다. 검색 스레드는 한 개, 대기열은 네 칸입니다. 같은 합성 문서 3만 건과 스크립트 집계로 요청 캐시를 끄고 다섯 번 예열했습니다.
 
-| 확인 | 내용 |
-| --- | --- |
-| 중간 장비 idle timeout | 장비 담당자에게 값을 확인 |
-| OS keepalive 시작 시간 | `sysctl net.ipv4.tcp_keepalive_time`. Linux 기본값은 7200초라 대부분의 장비 idle timeout보다 깁니다 |
-| Elasticsearch HTTP keepalive | `http.tcp.keep_idle`, `http.tcp.keep_interval`. 기본은 OS 값을 따르고, 300초를 넘게 줄 수 없음. 정적 설정이라 재시작 필요 |
-| 클라이언트 연결 pool | idle 연결을 장비 timeout보다 먼저 닫는 옵션, 실패 시 다른 노드로 재시도 |
+같은 클러스터에서 클라이언트 수를 1개, 10개, 1개, 10개 순으로 바꿨습니다. 각 구간에서 6초 동안 요청을 보냈고, 클라이언트마다 응답을 받은 뒤 40 ms를 기다렸다가 다시 요청했습니다. 네 구간에서 모두 1,513건을 보냈습니다.
 
-근거: [Networking settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings). keepalive 값을 장비 idle timeout보다 짧게 두면 연결이 살아 있는 동안 장비가 끊지 않습니다. 노드 사이 transport 연결도 같은 이유로 끊기면 클러스터가 불안정해집니다. 그 경우는 [07](../07-unstable-cluster/#연결이-밖에서-끊길-때)에서 다룹니다.
+| 클라이언트와 회차 | HTTP 429 / 전체 요청 | 성공 건수와 왕복 시간 p95 |
+| --- | --- | --- |
+| 1개, 1회차 | 0 / 82 | 82건, 33.50 ms |
+| 10개, 1회차 | 347 / 661 | 314건, 113.04 ms |
+| 1개, 2회차 | 0 / 83 | 83건, 32.92 ms |
+| 10개, 2회차 | 360 / 687 | 327건, 103.54 ms |
 
-## 검색 요청을 늘리자 GC보다 먼저 달라진 지표
+[요청별 기록](https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/load.json)에서 429 건수를 전체 요청 수로 나누면 클라이언트가 열 개일 때 각각 52.50%와 52.40%였습니다. 두 구간 모두 검색 풀 거부 누계의 증가량과 429 건수가 같았습니다. 이때의 오류 본문은 남아 있지 않아 개별 요청의 거부 사유나 단계를 확인할 수 없습니다.
 
-2026년 12월 18일 Rancher Desktop(2 vCPU)의 Elasticsearch 9.6.0 노드 3대에서 단일 shard의 문서 3만 건에 같은 스크립트 집계를 실행했습니다. 요청 캐시를 끄고 5회 예열했습니다. 검색 스레드 1개, 대기열 4칸으로 의도적으로 좁혀 두고, 클라이언트 1개와 10개를 번갈아 6초씩 두 번 실행했습니다. 각 클라이언트는 응답 뒤 40ms를 쉬었습니다.
+성공한 요청의 p95는 HTTP 200의 왕복 시간을 짧은 순으로 정렬하고 성공 건수의 95%를 올림한 순번에서 읽었습니다. 클라이언트가 열 개일 때는 314건 중 299번째와 327건 중 311번째가 각각 p95였습니다. 두 회차의 p95 차이는 클라이언트가 열 개일 때 9.50 ms, 한 개일 때 0.58 ms였습니다. 절반 넘는 시도가 거부된 구간에서 성공한 요청의 지연만으로 사용자 경험을 판단할 수 없습니다.
 
-| 동시 클라이언트 | 거절 / 전체 요청 | 성공한 요청 p95 | 데이터 노드 CPU | GC 누적 시간 증가분 |
-| --- | --- | --- | --- | --- |
-| 1개, 1회차 | 0 / 82 | 33.50 ms | 32.37% | 16 ms |
-| 10개, 1회차 | 347 / 661 | 113.04 ms | 102.02% | 0 ms |
-| 1개, 2회차 | 0 / 83 | 32.92 ms | 33.04% | 13 ms |
-| 10개, 2회차 | 360 / 687 | 103.54 ms | 102.82% | 9 ms |
+| 클라이언트와 회차 | n2 프로세스 CPU | GC 누적 시간 증가분 |
+| --- | --- | --- |
+| 1개, 1회차 | 32.37% | 16 ms |
+| 10개, 1회차 | 102.02% | 0 ms |
+| 1개, 2회차 | 33.04% | 13 ms |
+| 10개, 2회차 | 102.82% | 9 ms |
 
-p95는 성공 응답의 왕복 시간을 정렬해 건수의 95%를 올림한 순번의 값입니다. 빨리 끝난 429를 섞으면 사용자가 실제로 받은 결과의 지연이 가려집니다. CPU는 shard를 처리한 노드의 프로세스 CPU 시간 증가분을 관측 시간으로 나눈 값으로 한 코어가 100%입니다. GC는 같은 구간의 collector별 소요 시간 증가분을 합쳤습니다.
+CPU는 n2의 프로세스 CPU 시간 증가분을 관측 시간으로 나눈 값입니다. 남은 요청이 끝나기를 기다린 시간도 포함하며 한 코어가 100%입니다. GC는 같은 구간의 수집기별 누적 시간 증가분을 합했습니다. 열 개의 클라이언트를 사용한 두 구간 모두 진행 중에 대기열 네 칸이 찬 시점이 있었고, GC 시간 증가분은 한 개일 때보다 작았습니다.
 
-10개일 때 대기열은 두 번 모두 4칸을 채웠고, [검색 거절](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests) 증가분이 HTTP 429 건수와 일치했습니다. 거절률은 52.50%, 52.40%였습니다. 성공 p95는 두 번에 9.50 ms 차이가 났지만 GC 시간은 저부하 때보다 짧았습니다. 이런 경우에는 heap 증설에 앞서 동시 요청을 제한하고 집계 비용을 줄인 뒤 같은 부하를 다시 걸어 봅니다. 이 수치는 작은 대기열에서 증상을 재현한 값이라 기본 구성의 용량 산정에 쓸 수 없습니다.
-
-[환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [load.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/load.py) · [load.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/load.json)
+이 경우에는 동시 요청 수를 줄여 같은 작업을 다시 비교해 볼 수 있습니다. 거부율과 성공한 요청의 지연이 함께 줄었는지, 필요한 처리량을 유지했는지 확인하세요. 한 클러스터에서 고정 순서로 관측한 네 구간만으로 기본 설정의 처리 용량이나 개선 폭을 예측할 수 없습니다.
 
 ## 판단 기준
 
-| 상황 | 먼저 할 것 |
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**지연이 발생한 시각에 한 노드의 대기열만 급증했다면 그 노드부터 조사하세요.**
+
+지금 대기열이 비어 있어도 그사이에 작업이 밀렸을 수 있습니다. 같은 노드와 풀에서 거부 누계가 얼마나 늘었는지 보고 429 응답의 내부 사유와 대조하세요. 재시작 전후의 누계는 따로 봅니다. 대기열이 찼다면 그 시간대의 작업과 CPU를 많이 쓴 스레드를 확인하세요.
+
+서버 처리 시간은 짧은데 화면이 늦게 뜬다면 느린 패널의 Inspect에서 시작하세요. 해당 요청의 서버 처리 시간과 클라이언트 왕복 시간, 패널별 응답 시간을 비교한 뒤 대기열을 바꿀 근거가 있는지 판단하세요.
+
+</aside>
+
+| 관찰한 상황 | 다음 확인 |
 | --- | --- |
-| 모든 노드 CPU가 높음 | hot threads로 무엇인지 확인. 무거운 작업이 아니면 처리량에 비해 노드가 모자람 |
-| 몇 노드만 높음 | 하드웨어, shard 배치, 쓰기 index의 shard 수 |
-| `search` queue가 계속 높음 | 오래 걸리는 검색 task를 찾아 취소하고 [06](../06-expensive-queries/)의 보호 설정 |
-| `write` 거부 | bulk 크기와 동시성, 쏠림. queue 크기를 키우는 것은 마지막 |
-| pending tasks가 계속 쌓임 | `put-mapping`이면 필드 증가, `ilm-`이면 poll 주기와 index 수 |
-| 클러스터는 정상, 클라이언트만 오류 | 클라이언트 timeout 처리, 연결 pool, 중간 장비 idle timeout |
-| 원인을 못 찾고 지나감 | 다음을 위해 query logging이나 slow log, watchdog을 켜 둠 |
-
-## 참고 문서
-
-- [High CPU usage](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage)
-- [Task queue backlog](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)
-- [Rejected requests](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests)
-- [Thread pool settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings)
-- [Find and cancel long-running queries](https://www.elastic.co/docs/reference/query-languages/query-task-management)
-- [Hot spotting](https://www.elastic.co/docs/troubleshoot/elasticsearch/hotspotting)
-- [Slow log settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/slow-log)
-- [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs)
-- [Search task watchdog settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/search-settings)
-- [Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity)
-- [Search cancellation](https://www.elastic.co/docs/solutions/search/the-search-api)
-- [Networking settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings)
+| 대기열이 비었지만 거부 누계가 늘어남 | 오류 유형과 요청이 몰린 시각 |
+| 일부 노드만 바쁨 | 노드별 shard 배치와 작업량 |
+| 서버 시간은 짧지만 사용자는 오래 기다림 | 클라이언트 측 시간, 연결 재사용과 패널별 요청 |

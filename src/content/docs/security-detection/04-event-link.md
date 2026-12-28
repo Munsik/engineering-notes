@@ -20,7 +20,9 @@ related:
 
 승인받지 않은 전송 한 건은 확인됐지만 앞선 권한 변경 기록은 없습니다. 다른 전송은 승인 여부가 불분명하고 직전에 권한이 바뀌었습니다. 어느 쪽에서 두 기록을 연결해야 할까요?
 
-[사례별로 직접 판단하기](#decision-08) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/plan.json)
+[사례별로 직접 판단하기](#decision-08) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 9건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -72,11 +74,13 @@ related:
 <aside id="key-takeaway" data-next="전송 자체에 위반 근거가 있는지 먼저 보고, 연관성을 판단할 때는 작업 번호와 발생 순서를 확인하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**한 건의 기록으로 위반이 확인되면 다른 로그를 기다리지 말고 조사하세요.**
+**시각이 가깝다는 이유만으로 두 기록을 한 사건으로 묶지 마세요.**
 
-실습에서는 앞선 변경 기록이 없어도 위반을 확인한 전송이 있었습니다. 반면 2분 차이로 일어난 변경과 전송은 작업 번호가 달랐습니다.
+작업 번호가 다른 변경과 전송은 2분 간격이어도 별개로 다뤘습니다. 반출 기록 하나로 위반이 확인되면 앞선 변경 이력을 기다리지 말고 조사하세요.
 
 탐지 담당자는 직접 확인한 위반과 두 기록을 연결해야 드러나는 징후를 따로 시험하세요. 후자는 작업 번호와 순서가 확인될 때만 묶고, 시간 범위는 실제 업무 지연에 맞춰 정하세요.
+
+앞선 기록이 늦게 도착하면 작업 번호와 순서가 일치할 때만 기존 사건을 갱신하세요. 같은 전송을 새 위반으로 세면 조사량이 부풀려집니다.
 
 </aside>
 
@@ -99,6 +103,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. AU-6과 SI-4는 기록 검토와 감시를, AU-8은 시각 기록을 다룹니다. 같은 작업에서 권한 변경 후 0분부터 10분까지를 연결하는 조건은 실습용입니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AU-6, AU-8, SI-4](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

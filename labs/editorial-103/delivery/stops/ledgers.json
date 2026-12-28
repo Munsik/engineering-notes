@@ -1,0 +1,62 @@
+{
+  "stop-1": {
+    "both_paths": 0,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 0,
+    "same_timestamp": 0,
+    "send_sha256": "973fb9fc3d1ae8ec3098a9c20f13e026a2a9935357fbe2bb6774ccafc8a8187d",
+    "store_sha256": "afd8501c19dabe908fcdb331d9c85aef790a37ef083e0cdadc89d7172d3bcab6",
+    "stored_rows": 4000
+  },
+  "stop-2": {
+    "both_paths": 0,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 0,
+    "same_timestamp": 0,
+    "send_sha256": "eba08113db021f4d66d1e2504b715464db1ec52caa356effda0174af777c6753",
+    "store_sha256": "ceb4a213d7316539fb40ed98f5dce0f972b9710a7227f9313340bc0242b7d84a",
+    "stored_rows": 4000
+  },
+  "stop-3": {
+    "both_paths": 0,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 0,
+    "same_timestamp": 0,
+    "send_sha256": "7b9b5e1c26d3ae2f01182eba22b3bedb7de8fe2eb99393ea58a89b97a1ebd471",
+    "store_sha256": "1d630e194f14ee176669979f3888e3343d7dcc9a15141c37c21a767a09a05c2f",
+    "stored_rows": 4000
+  },
+  "stop-4": {
+    "both_paths": 0,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 0,
+    "same_timestamp": 0,
+    "send_sha256": "1fb631c4b722c1c6ecb1d602d803092814025e7fb9166939840addc33fd5fdb5",
+    "store_sha256": "4224c37434174b5007124150f5ec6251b8899d59f8417c1a0d0886e9578bf9b8",
+    "stored_rows": 4000
+  },
+  "stop-5": {
+    "both_paths": 0,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 0,
+    "same_timestamp": 0,
+    "send_sha256": "d89c941e76d9fad2b6402e2c1e8f465b1471f1eb904cf3d64c4d29f37a3ab268",
+    "store_sha256": "c83f8a42b8f4743e583dfc9c4a518e1e85cb0e4e192bbd8d7da2bc630f9e165b",
+    "stored_rows": 4000
+  },
+  "stop-6": {
+    "both_paths": 0,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 0,
+    "same_timestamp": 0,
+    "send_sha256": "e7a958cda35141439d392e4dd3bb048597ebcbeb3c28e5c1e0c824b69b46e11a",
+    "store_sha256": "656509aaafb560d6e0cdc38df743143def65b536510fdb9632576efd04cb4acd",
+    "stored_rows": 4000
+  }
+}

@@ -137,7 +137,7 @@ def setup():
         "execution_id": {"type": "keyword"}}}})
     req(out, "PUT notes-96-eval-judgments", {"settings": ONE, "mappings": {"properties": {
         "judge_run_id": {"type": "keyword"}, "rubric": {"type": "keyword"}, "source_run_id": {"type": "keyword"},
-        "judge_model": {"type": "keyword"}, "agent_model": {"type": "keyword"}, "variant": {"type": "keyword"},
+        "requested_connector_id": {"type": "keyword"}, "judge_model": {"type": "keyword"}, "agent_model": {"type": "keyword"}, "variant": {"type": "keyword"},
         "qid": {"type": "keyword"}, "kind": {"type": "keyword"}, "verdict": {"type": "keyword"},
         "det_correct": {"type": "boolean"}, "passages_found": {"type": "integer"},
         "unsupported_claims": {"type": "text"}, "reason": {"type": "text"},

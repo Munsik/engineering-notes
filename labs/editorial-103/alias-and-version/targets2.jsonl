@@ -1,0 +1,5 @@
+{"case": "stable", "before": ["v1"], "success": true, "targets": ["v2"], "target_matches": true}
+{"case": "extra", "before": ["v1", "v3"], "success": true, "targets": ["v2", "v3"], "target_matches": false}
+{"case": "missing", "before": ["v3"], "success": false, "targets": ["v3"], "target_matches": false}
+{"case": "recovered", "before": ["v1"], "success": true, "targets": ["v2"], "target_matches": true}
+{"case": "repeated", "before": ["v2"], "success": false, "targets": ["v2"], "target_matches": true}

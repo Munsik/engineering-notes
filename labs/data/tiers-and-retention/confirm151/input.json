@@ -1,0 +1,6 @@
+{
+  "tier151-hot": {"h1": {"@timestamp":"2026-11-30T00:00:00Z","entry":"h1"}},
+  "tier151-csrc": {"c1": {"@timestamp":"2026-11-14T00:00:00Z","entry":"c1"}},
+  "tier151-fsrc": {"f1": {"@timestamp":"2026-11-01T00:00:00Z","entry":"f1"}, "f2": {"@timestamp":"2026-11-02T00:00:00Z","entry":"f2"}},
+  "tier151-ilm": {"i1": {"@timestamp":"2026-11-04T00:00:00Z","entry":"i1"}, "i2": {"@timestamp":"2026-11-05T00:00:00Z","entry":"i2"}}
+}

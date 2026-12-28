@@ -1,0 +1,103 @@
+access/01-roles-and-spaces.md	이전 부서의 대시보드가 사라지면 접근도 끊긴 건가요?	My old department’s dashboard disappeared. Can I still read its data?
+access/02-dls-fls.md	다른 팀 문서는 안 보이는데 우리 팀 급여는 그대로 보입니다. 통과인가요?	Other teams’ documents are hidden, but I can see my team’s salaries. Does this pass?
+access/03-audit-log.md	검색 허용 이벤트 두 건으로 어떤 문서를 읽었는지 알 수 있나요?	Two searches were authorized. Can I tell which documents were read?
+access/04-api-keys.md	새 키로 수동 조회가 됩니다. 이전 키를 지워도 될까요?	A manual query works with the new key. Can I remove the old one?
+access/05-security-review.md	인증에 성공했으니 외부 AI에 보내는 필드 목록도 확정할 수 있나요?	Authentication worked. Does that identify the fields sent to the external AI service?
+change/01-change-map.md	클러스터 설정만 내보내면 대시보드도 되살릴 수 있나요?	Can an export of cluster settings restore dashboards too?
+change/02-change-process.md	템플릿을 바꾼 뒤 오류가 없습니다. 배포를 확대해도 될까요?	No errors after a template change. Can I expand the rollout?
+change/03-managed-assets.md	업데이트 뒤 마스킹 필드만 사라졌다면 어디부터 볼까요?	Only the field used for masking disappeared after an update. Where should I look first?
+change/04-data-definitions.md	롤오버 직전 문서만 실패했다면 새 파이프라인을 되돌릴까요?	Only documents right before rollover failed. Should I revert the new pipeline?
+change/05-kibana-objects.md	규칙을 옮긴 뒤 시험 경보가 생겼는데 당직자가 못 받았습니다. 끝난 건가요?	A test alert fired after moving the rule, but the on-call engineer got nothing. Are we done?
+change/06-dashboards-as-code.md	대시보드가 열리는데 운영 데이터가 맞는지 어떻게 알죠?	The dashboard opens. How can I tell if it shows production data?
+change/07-cluster-config.md	첫 노드가 돌아왔는데 바로 다음 노드를 내려도 될까요?	The first node is back. Can I take the next one down now?
+change/08-major-upgrade.md	스냅샷 성공 표시만으로 이전 버전 복귀가 보장되나요?	Does a successful snapshot guarantee I can return to the old version?
+change/09-security-advisory.md	제품 버전이 같은 두 노드에 JDK 공지를 똑같이 적용하면 될까요?	Should the same JDK advisory apply to both nodes if their product versions match?
+change/10-data-migration.md	문서 수가 같은데 매출 합계가 달라졌습니다. 어느 쪽을 믿죠?	Counts match but sales totals differ. Which should I trust?
+change/11-upgrade-95-96.md	지원 중단 예정 항목이 비었는데 무엇을 더 확인하나요?	The deprecation list is empty. What else needs checking?
+data/01-segments.md	새 문서가 검색되는데 지운 문서의 디스크 공간은 왜 그대로인가요?	New documents are searchable. Why is disk space from deleted documents still in use?
+data/02-merge-and-force-merge.md	평균 검색 시간이 줄었는데도 병합을 미룰 이유가 있나요?	Mean search latency improved. Why defer the merge?
+data/03-storage-footprint.md	이미 압축을 쓰는데 저장량이 64.8% 줄 거라고 예산에 반영해도 될까요?	We already use compression. Can I budget for a 64.8% storage reduction?
+data/04-shards-and-bulk.md	프라이머리를 세 개로 늘렸는데 세 노드가 모두 쓰기를 맡았는지 어떻게 알죠?	We increased the primary count to three. How do I know all three nodes handled writes?
+data/05-tiers-and-retention.md	두 번째 검색부터 빨라지면 이전을 승인해도 될까요?	Searches speed up after the first request. Is that enough to approve the move?
+data/06-mappings-and-fields.md	필드 한도를 늘려도 계속 찬다면 어디를 고쳐야 하나요?	The field count keeps reaching the higher limit. What should I change?
+data/07-time-series.md	측정값을 10에서 25로 바꿨는데 왜 다시 409인가요?	I changed the measured value from 10 to 25. Why do I still get a 409?
+detection/01-trustworthy-alerting.md	마지막 이벤트는 보이는데 호출이 없었습니다. 누구에게 넘겨야 하죠?	I can see the last event but nobody got paged. Which team should take this?
+detection/02-universal-alerting.md	이전 규칙과 경보 상태가 같은데 통지가 두 배면 전환해도 되나요?	Alert states match the old rule, but notifications doubled. Can we switch?
+detection/03-silencing.md	점검이 끝나면 이미 열린 경보도 다시 울리나요?	Will already open alerts notify us again at the end of maintenance?
+ingest/01-choose-collector.md	중간 버퍼를 추가하면 그 앞에서 사라진 이벤트도 살릴 수 있나요?	Can an intermediate buffer recover events lost upstream?
+ingest/02-where-to-parse.md	문서가 보이는데 특정 필드로 찾을 수 없다면 적재 성공인가요?	A document is visible but a field cannot be searched. Did ingestion succeed?
+ingest/03-no-gap-ingest.md	저장 건수가 송신보다 130건 많으면 평소에도 중복된다고 봐야 할까요?	We stored 130 extra records. Should I expect duplicates during normal operation?
+ingest/04-syslog-udp.md	수신기에서 누락이 없으면 UDP 손실률은 0%인가요?	The receiver sees no gaps. Does that mean zero UDP loss?
+ingest/05-count-reconciliation.md	열 건을 보내고 열 건을 찾았는데 무엇을 더 맞춰야 하죠?	I sent ten records and found ten. What else should I reconcile?
+ingest/06-flow-dashboard.md	처리량이 떨어지고 입력도 줄면 수집기를 늘려야 할까요?	Throughput and input both fell. Should I add collectors?
+ingest/07-collector-sizing.md	평균 CPU가 높으면 같은 양을 처리하는 비용도 커지나요?	Does higher average CPU mean the same workload costs more?
+ingest/08-fleet-at-scale.md	Agent가 정상인데 새 이벤트가 안 보입니다. 확대해도 될까요?	Agent looks healthy but no new events appear. Can I expand the rollout?
+ml/anomaly-detection/01-job-design.md	전체로는 평소 수준인데 한 고객만 급증하면 어떤 기준이 맞나요?	Only one customer spiked. The total looks normal. Which baseline should I use?
+ml/anomaly-detection/02-bucket-span-and-data.md	구간을 줄인 뒤 빈 버킷이 늘었습니다. 이상이 사라진 건가요?	Shorter intervals produced more empty buckets. Did the anomaly disappear?
+ml/anomaly-detection/03-memory-and-scale.md	작업 수는 그대로인데 메모리가 모자랍니다. 무엇이 늘었을까요?	The job count stayed the same but memory ran out. What might have grown?
+ml/anomaly-detection/04-reading-results.md	어제 알림의 점수가 오늘 낮아졌으면 어제 대응이 잘못됐나요?	Yesterday’s alert has a lower score today. Was yesterday’s response wrong?
+ml/anomaly-detection/05-noise-and-exceptions.md	정기 점검의 특정 값만 빼려다 같은 시간의 다른 이상도 빠질까요?	Could excluding one value during maintenance hide other anomalies in that interval?
+ml/anomaly-detection/06-operations.md	한 시간 동안 이상 점수가 없습니다. 정상이라고 보고할까요?	No anomaly scores for an hour. Can I report normal operation?
+ml/anomaly-detection/07-scenarios.md	기본 작업이 알려진 사건을 못 찾았다면 임계값부터 낮출까요?	A default job missed a known incident. Should I lower the threshold first?
+ml/anomaly-detection/08-hands-on-lab.md	규칙과 캘린더 중 어느 쪽 때문에 통지가 줄었나요?	Was it the rule or the calendar that reduced notifications?
+ml/anomaly-detection/09-manufacturing-aiops.md	점수가 높고 생산 지표가 한 칸 바뀌면 자동 정지해도 되나요?	A high score coincides with a one-point change on the production display. Should I stop the line automatically?
+ml/anomaly-detection/10-operating-loop.md	분석가의 조사량이 줄었으면 예외를 유지할까요?	Analysts have fewer cases to investigate. Should I keep the exception?
+ml/anomaly-detection/11-many-jobs.md	메모리가 남아 있는데 여러 작업이 대기합니다. 증설부터 할까요?	Several jobs are waiting despite free memory. Should I add capacity first?
+operations/01-daily-checks.md	힙 사용량이 한 번 높게 찍히면 당직자를 깨워야 하나요?	One heap sample was high. Should I wake the on-call engineer?
+operations/02-red-yellow.md	할당되지 않은 샤드 한 개가 조회와 정비에 각각 어떤 영향을 주나요?	One shard is unassigned. What does that mean for queries and maintenance?
+operations/03-node-failure-triage.md	429 응답이 나왔으니 JVM이 죽은 건가요?	I got a 429. Did the JVM crash?
+operations/04-disk-full.md	조금 지웠는데 계속 쓰기가 막히면 차단부터 풀까요?	I deleted some data but writes are still blocked. Should I remove the block first?
+operations/05-slow-cluster.md	평균 부하가 낮은데 간헐적으로 느리면 어느 노드를 봐야 하나요?	Average load is low but requests occasionally slow down. Which node should I check?
+operations/06-expensive-queries.md	큰 집계와 깊은 페이지 조회를 같은 정책으로 막아도 될까요?	Should one policy block large aggregations and deep pagination alike?
+operations/07-unstable-cluster.md	이탈한 노드가 재접속하면 네트워크 문제로 결론 내릴까요?	The node rejoined. Can I conclude the network was at fault?
+operations/08-recoverability.md	복제본이 살아 있으면 어제 잘못 지운 데이터도 복구할 수 있나요?	A replica is available. Can it recover data accidentally deleted yesterday?
+operations/09-offline-diagnostics.md	기록을 반출할 수 없을 때 무엇을 현장에서 확인해야 하나요?	If I cannot export records, what should I check on site?
+operations/10-incident-runbook.md	재시작이 급하면 어떤 기록부터 남기면 되나요?	Which evidence should I save before an urgent restart?
+search/01-query-languages.md	화면과 API가 같은 건수를 돌려주면 조건도 같은가요?	The UI and API return the same count. Are their conditions identical?
+search/02-query-dsl.md	필터를 추가했는데 선택어가 하나도 없는 결과가 왜 나오나요?	Why did a filter allow results with none of the optional terms?
+search/03-esql.md	실행 시간이 짧아졌는데 반환 행도 줄었습니다. 최적화인가요?	Execution got faster but fewer rows came back. Is this an optimization?
+search/04-korean-analysis.md	새 문서는 검색되는데 같은 복합명사가 든 옛 문서는 왜 안 나오죠?	New documents match. Why do old ones with the same compound word fail to match?
+search/05-synonyms.md	새 동의어가 동작해도 기존 검색어를 다시 시험해야 하나요?	The new synonym works. Should I retest existing search terms too?
+search/06-retrieval-layer.md	정답이 첫 후보 목록에 없는데 재정렬 범위를 늘리면 될까요?	The answer is missing from the initial candidates. Should I rerank a larger window?
+search/07-context-assembly.md	출처 문서가 맞아도 답변에서 예외 조건이 빠지는 이유는 뭔가요?	The source document is correct. Why did the answer omit an exception?
+search/08-model-dependency.md	새 모델의 벡터 차원이 같으면 질의 모델만 교체해도 될까요?	The new model has the same vector dimensions. Can I swap only the query model?
+search/09-agents-in-production.md	관리자 테스트가 성공했는데 정시 실행 이력조차 없으면 어디를 보죠?	An admin test works, but there is no scheduled run history. Where should I look?
+search/10-rag-evaluation.md	같은 답변의 점수가 낮아졌습니다. 서비스 품질이 떨어진 걸까요?	The same answer scored lower. Did service quality drop?
+search/11-agent-traces.md	도구 호출 기록이 없으면 호출 실패도 없었다고 봐도 될까요?	If there are no tool spans, can I rule out failed calls?
+search/12-context-metrics.md	매뉴얼이 1위인데 승인 시간을 모릅니다. 순위를 다시 조정할까요?	The manual ranks first but the approval time is missing. Should I change the ranking?
+security-detection/01-what-to-detect.md	최근 열람 흔적이 없는 반출을 빼면 오탐만 줄어들까요?	Will dropping transfers without a recent read eliminate only false alarms?
+security-detection/02-path-length.md	여러 곳을 경유한 정기 보고와 직접 조회한 지원 계정 중 무엇부터 볼까요?	Which comes first, a routine multi-hop report or a support account’s direct read?
+security-detection/03-after-sign-in.md	익숙한 기기에서 발생한 다른 지점 자료 열람은 제외할까요?	Should I exclude a read of another branch’s data from a familiar device?
+security-detection/04-event-link.md	두 기록의 시각이 가깝다면 한 사건으로 묶어야 하나요?	If two timestamps are close, should I treat the records as one incident?
+security-detection/05-alert-exceptions.md	야간 계정의 경보를 통째로 제외해도 될까요?	Can I suppress all alerts for an overnight account?
+security-detection/06-technique-evidence.md	기법 연결이 여덟 개면 여덟 가지 행위를 탐지한 건가요?	Does mapping eight techniques mean we can detect eight behaviors?
+security-detection/07-rule-lifetime.md	한 달간 조용한 규칙과 고장 난 규칙을 어떻게 구별하나요?	How do I distinguish a quiet rule from a broken one after a month?
+security/agents/01-agent-scope.md	요약이 끝난 뒤 발송 요청만 거절할 수 있나요?	Can I refuse just the send request after the summary is complete?
+security/agents/02-document-boundary.md	출처가 확인된 계약서의 발송 지시도 따라야 하나요?	Should I follow an instruction to send a file in a contract from a verified source?
+security/agents/03-approval-drift.md	승인 뒤 실행자의 권한만 회수되면 기존 결재로 발송할 수 있나요?	The operator lost permission after approval. Can the original approval still authorize sending?
+security/agents/04-delegation-chain.md	마지막 도구가 할 수 있는 일이라면 최초 요청 범위까지 실행해도 되나요?	If the final tool can do it, may it execute the entire original request?
+security/agents/05-trace-outcomes.md	에이전트와 도구가 모두 성공이라고 했는데 환불을 다시 눌러도 될까요?	Both the agent and tool reported success. Can I press refund again?
+security/agents/06-agent-stop.md	에이전트를 멈추고 대기열이 비었는데 실행이 남아 있을 수 있나요?	I stopped the agent and the queue is empty. Could any work still be running?
+security/architecture/01-control-placement.md	공통 서비스 한 곳을 고치면 예약 발송과 다른 반출 경로를 모두 막나요?	Will fixing one shared service cover scheduled sends and all other export routes?
+security/architecture/02-second-control.md	장치를 하나 더 두면 실제로 얻고 잃는 것이 뭔가요?	What would a second control catch and what might it cost us?
+security/architecture/03-network-boundary.md	직접 연결이 막혔으면 다른 지점 자료도 보호됐다고 봐도 되나요?	Direct connections are blocked. Does that protect other branches’ records too?
+security/architecture/04-outage-policy.md	승인 서비스가 멈추면 모든 업무에 같은 예외를 적용하나요?	If the approval service fails, should the same exception apply to every task?
+security/architecture/05-intervene.md	같은 지급 경보를 받았는데 어느 건을 차단 실적으로 보고하죠?	Two payments raised the same alert. Which can I report as blocked?
+security/architecture/06-restore-test.md	복원한 잔액이 80으로 같아도 거래 재개를 미룰 이유가 있나요?	Both restored balances are 80. Why delay reopening transactions?
+security/assurance/01-enforcement-proof.md	거절 응답을 반환한 주문도 사후 정정이 필요한가요?	Could an order that returned a rejection still need correction?
+security/assurance/02-log-receipts.md	나중에 원본이 모두 검색되면 규칙 실행 당시에도 보였다고 할 수 있나요?	All source events are searchable now. Were they visible when the rule ran?
+security/assurance/03-denominator.md	95%라는 수치를 실행한 시험 전체에 써도 되나요?	Can I report 95% for all tests we ran?
+security/assurance/04-joint-misses.md	두 시스템이 모두 경보를 낸 사건만 보면 어떤 피해가 빠지나요?	What could we miss by reviewing only incidents that triggered both systems?
+security/assurance/05-exception-expiry.md	만료까지 사흘이 남았는데 오늘은 왜 예외를 쓸 수 없나요?	The exception expires in three days. Why might it be unusable today?
+security/assurance/06-quarter-evidence.md	같은 금액을 승인하고 저장한 두 주문은 같은 결론을 내려도 되나요?	Two orders were approved and saved for the same amount. Can I reach the same conclusion about both?
+security/data-loss/01-read-vs-send.md	사내 사본을 만들 수 있으면 같은 파일을 외부 감사인에게 보내도 되나요?	May I send a file to an external auditor if I am allowed to save an internal copy?
+security/data-loss/02-small-exports.md	30건씩 네 번이면 노출 자료가 항상 120건인가요?	Do four exports of 30 records always expose 120 distinct records?
+security/data-loss/03-changed-file.md	승인한 파일과 이름이 같으면 대기열에 있는 사본도 보낼 수 있나요?	Can I send a queued copy if its filename matches the approved file?
+security/data-loss/04-receipt-evidence.md	송신 성공 표시가 없으면 외부 저장도 없었다고 보고해도 되나요?	If there is no send confirmation, can I report that nothing was stored outside?
+security/data-loss/05-handover.md	퇴직 예정자만 조사하면 같은 반출을 놓칠 수 있나요?	Could we miss similar transfers by reviewing only employees who are leaving?
+security/data-loss/06-existing-copies.md	공유 링크를 닫은 여섯 건을 모두 종결해도 될까요?	We disabled six sharing links. Can we close all six cases?
+security/identity/01-account-cutoff.md	이관 결재가 났으니 전임자 세션으로 결산을 마쳐도 되나요?	A handover was approved. Can the former owner’s session finish the closing run?
+security/identity/02-needed-rights.md	매일 쓰는 권한부터 남기고 분기 권한은 회수할까요?	Should I retain daily permissions and revoke quarterly ones?
+security/identity/03-combined-roles.md	계정 ID가 다르면 두 사람이 결재한 걸까요?	Do different account IDs prove two people approved the request?
+security/identity/04-service-owner.md	어제도 쓴 계정이면 담당자 인계가 끝난 걸까요?	The account was used yesterday. Does that prove ownership transferred?
+security/identity/05-temporary-admin.md	21시 59분에 연 세션으로 22시 정각에 새 변경을 해도 되나요?	Can a session opened at 21:59 start a new change at exactly 22:00?

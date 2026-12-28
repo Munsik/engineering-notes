@@ -1,0 +1,158 @@
+slug	ko_line	en_line	statement	source_or_record	verdict	note
+ml/anomaly-detection/05-noise-and-exceptions.md	3	3	설명: 호스트와 승인 시간으로 예외 한정, 두 장애가 확정 레코드에 남는지 확인	권고(본문 96·144행)	n/a	권고
+ml/anomaly-detection/05-noise-and-exceptions.md	13	10	도입 상황(매주 점검 급증, 같은 15분 주문 지연)	가상 사례	n/a	-
+ml/anomaly-detection/05-noise-and-exceptions.md	16	13	9.6.0 기준, 자체 구축·ECH의 규칙과 일정	downloads; custom-rules; run-jobs	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	16	13	두 기능 Stack GA, Serverless 제외	custom-rules·run-jobs applies_to	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	18	15	구독표 Platinum·Enterprise, 자체 구축 Platinum 신규 판매 없음	subscriptions, subscriptions/cloud	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	20	17	2026-12-18 실측 환경	repeat-96 README	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	28	25	발송만 멈추려면 알림 03, 분석 변경은 설정 내보내기	권고, 내부 링크	n/a	-
+ml/anomaly-detection/05-noise-and-exceptions.md	32	29	불필요 데이터는 datafeed query must_not	datafeed query는 ES 쿼리(run-jobs Datafeeds)	ok	일반 동작
+ml/anomaly-detection/05-noise-and-exceptions.md	33	30	Alert delay 연속 일치 횟수	ml-configuring-alerts	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	34	31	high_*/low_* 방향 함수	함수 참조(비링크)	ok	ml-metric-functions의 high_mean/low_mean 등 기존 명칭
+ml/anomaly-detection/05-noise-and-exceptions.md	35	32	actual·typical·diff_from_typical 하한 조건	put-job applies_to	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	36	33	filter list로 범위 제한	put-job scope; run-jobs Custom rules	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	37	34	exclude_frequent 값, rare 계열 불가	put-job; rare 문서	revise(EN)	"EN ""Unavailable""→""Do not use it with rare functions."""
+ml/anomaly-detection/05-noise-and-exceptions.md	38	35	skip_model_update로 학습 제외	put-job actions	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	39	36	datafeed query 분할 또는 partition	설계 권고	n/a	-
+ml/anomaly-detection/05-noise-and-exceptions.md	40	37	일회성 점검은 분석 전 calendar	"run-jobs ""before your anomaly detection job analyzes"""	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	41	38	Flapping, Include interim results	ml-configuring-alerts	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	44	41	skip_result만: 결과 없음, 학습함	put-job actions	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	44	41	skip_model_update만: 갱신 제외, 결과 평소대로	put-job actions	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	44	41	이미 저장한 결과는 그대로	"Security ""Changes to rules only affect new results."""	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	47	44	검색 조건 시험 9.6.0 Basic, 4건 결과, 두 회차	vector-and-exclusions run1·2	ok	records.tsv
+ml/anomaly-detection/05-noise-and-exceptions.md	47	44	발신자 표시 불신 시 원본 대조; 입력 선택만	권고/범위 한정	n/a	-
+ml/anomaly-detection/05-noise-and-exceptions.md	51	48	탐지기마다 custom rule, Kibana는 job rule	custom-rules 문서	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	51	48	실행 중 작업도 API·Kibana로 변경 가능	update-job; 10장 실습(열린 작업 _update)	ok	문서 직접 문구 없음, 실습 근거
+ml/anomaly-detection/05-noise-and-exceptions.md	55	52	actions 설명(기본, 조합)	put-job/update-job	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	56	53	scope 설명	put-job	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	57	54	conditions 설명	put-job	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	58	55	함수별 제약과 확인 필요	put-job; rare 문서	ok	확인 필요 유지
+ml/anomaly-detection/05-noise-and-exceptions.md	60	57	Anomalies 표 Actions → Configure job rules	Kibana v9.6.0 links_menu.tsx	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	62	59	그림 대체 텍스트	job-rule.jpg 판독	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	64	61	actual 101, typical 1.17, 조건 < 20, 101·20 미해당, 편집 예일 뿐	job-rule.jpg; lt 의미(put-job)	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	68	65	ECH 9.6.0, 4,032개, high_mean 15분 두 작업, 한쪽만 >120 skip_result, 120 정확히는 미해당	repeat-96 README·console.py·ech-ml.json; put-job gt	ok	120 경계는 gt 연산 정의(실측 아님)
+ml/anomaly-detection/05-noise-and-exceptions.md	70	67	2026-12-16 18:00~19:00 UTC 네 구간 확정 record_score; 평균은 입력 계산	ech-ml.json; console.py	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	70	67	높은 점수일수록 더 이례적	record_score 정의(04장·ml-ad-explain 계열)	ok	비링크 일반 정의
+ml/anomaly-detection/05-noise-and-exceptions.md	72-77	69-74	표 수치	ech-ml.json	ok	records.tsv
+ml/anomaly-detection/05-noise-and-exceptions.md	79	76	두 회차 동일, 4→3, 75 이상 1→2, 90 이상 1→1, 시각 18:00→18:15, 반올림 전	ech-ml.json	ok	records.tsv
+ml/anomaly-detection/05-noise-and-exceptions.md	81	78	로컬 h12 11표본 55분, 4건 vs 0건, 원인 분리 불가	local-ml.json; gen_metrics.py; ml.py	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	83	80	원인 미분리, 호스트 구분 없음, 경보·발송 미측정	console.py(ECH ad 입력에 host 없음)	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	89	86	iowait actual lt 0.25 skip_result	Kibana v9.6.0 모듈	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	90	87	DNS actual lt 350 skip_result	Kibana v9.6.0 모듈	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	91	88	하우스키핑 process filter list(Security 예)	optimizing-anomaly-results	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	92	89	응답코드 actual lt N	예시(N 미정)	n/a	-
+ml/anomaly-detection/05-noise-and-exceptions.md	93	90	부하 테스트 서버 skip_result+skip_model_update	put-job skip_model_update 설명	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	94	91	폐기 장비 filter list(09장 H6)	09장 553행 이하	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	96	93	시험용 예시 가정, batch-01만 120 초과 숨김, 시각 조건 없음, 점검 후에도 적용	코드 블록; put-job(조건에 time 미사용)	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	98-112	95-109	코드 블록(PUT filter, update detector)	put-filter, update-job 스키마	ok	"detector_index 0은 첫 탐지기; update는 custom_rules 배열 전체를 대체하므로 ""기존 규칙이 없는"" 가정 필요(본문에 명시)"
+ml/anomaly-detection/05-noise-and-exceptions.md	115	112	scope 빼면 주문도 제외, 조건 빼면 작은 값도, influencer만이면 불가	put-job scope 문구	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	119	116	9.6.0 Trial, host별 15분, 4,032개, 2025-12-14 평균 203.33	restore-and-scope	ok	records.tsv
+ml/anomaly-detection/05-noise-and-exceptions.md	121	118	작업당 8,064개, post data deprecated	restore-and-scope; post-data	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	123	120	2→0→1, 두 회차 동일, 97.34, exclude_interim, 통지 미확인	restore-and-scope; get-records	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	127	124	10장 h07 결과, 첫 반영·02:15 확인 필요, 원본 보존 권고	10장 본문 198행 이하	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	129	126	필터 공유 가능, 가정 시나리오	put-filter; update-filter	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	131-134	128-131	표: 공유 시 기준도 orders, 분리 시 변경안만	index-and-filter run1·2	ok	설정상 범위(점수 아님)
+ml/anomaly-detection/05-noise-and-exceptions.md	136	133	2노드 실험 서술, 미개방, 반영 시점·점수 미확인	index-and-filter	ok	records.tsv
+ml/anomaly-detection/05-noise-and-exceptions.md	138	135	철회 판단과 근거 한계	판단(권고)	n/a	-
+ml/anomaly-detection/05-noise-and-exceptions.md	140	137	작업 설정 경로 확인, 필터 items 저장, 권한 monitor_ml/manage_ml	get-jobs, get-filters	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	144	141	한 작업이면 calendar가 주문 장애도 가림	run-jobs(작업 단위 구독)	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	144	141	이미 분석한 구간 불변	"run-jobs ""not updated retroactively"""	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	144	141	모델이 주간 점검 패턴 학습 가능	"run-jobs ""weekly maintenance periods ... already handled"""	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	144	141	길거나 잦은 예외는 학습 지연·이상 누락 가능	"run-jobs ""long or frequent scheduled events ... might be missed"""	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	146	143	기본 true 두 개, 레코드 없음·갱신 생략, 구간 0점, 0점≠무장애, .ics 첫 회	post-calendar-events; run-jobs	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	148	145	재전송 전 확인 권고; 두 회차 ID 2개; 삭제 후 0; 작업 미연결	calendar-retry-and-direction	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	150	147	예시 시각 교체 권고	권고	n/a	-
+ml/anomaly-detection/05-noise-and-exceptions.md	153-163	150-160	calendar 코드	put-calendar, put-calendar-job(그룹), post-calendar-events	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	166	163	09장 그룹에 추가해도 기존 이상 남음	run-jobs 소급 불가	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	168	165	Settings 위치, 세 패널	DST 문서; settings.jpg	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	174	171	DST calendar force_time_shift, 시간대별 작업 분리	ml-ad-dst-calendars; post-calendar-events	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	176	173	한국은 DST 없음	IANA tz Asia/Seoul(1988 이후 DST 없음)	ok	공식 출처 비링크. 일반 사실
+ml/anomaly-detection/05-noise-and-exceptions.md	182	179	custom rule 앞으로만, 과거 남음	Security 문서	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	183	180	calendar 분석 전 등록	run-jobs	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	184	181	revert: 닫고 실행, delete_intervening_results 기본 false, 재입력엔 삭제	revert API; ml-reverting-model-snapshot(비링크)	ok	닫고 실행은 API 경로 한정 문구. 참고 링크 보완 여부 조정자 판단
+ml/anomaly-detection/05-noise-and-exceptions.md	185	182	reset: 닫힌 작업, 결과·모델 상태 삭제	reset-job	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	186	183	clone 후 재실행, rule 확정 후 실행	"Security ""Only run the job after you have completed all job rule changes."""	ok	-
+ml/anomaly-detection/05-noise-and-exceptions.md	193-199	190-196	핵심 판단(요점)	restore-and-scope, index-and-filter, 본문 96행	ok	수정하지 않음(C26은 조정자 소관). 사실 부분은 위 실험과 일치
+ml/anomaly-detection/05-noise-and-exceptions.md	203	200	06장에서 경보 실행 이력 대조	권고	n/a	-
+search/01-query-languages.md	13	10	도입 사례(결제 오류 두 건, 어제 주문 오류 섞임)	가상 사례(306~263행 표와 identity-and-restart)	n/a	설정 문장
+search/01-query-languages.md	15	12	정렬·강조는 Query DSL, KQL 조건은 _search의 kql 쿼리에	C11, C25 계열; kql query 문서	ok	-
+search/01-query-languages.md	15	12	서비스별 오류 건수는 ES|QL에서 거른 뒤 집계	"KQL 페이지 ""For those tasks, use … ES|QL"""	ok	권고
+search/01-query-languages.md	18	15	9.5.x 기준, 9.6.0 결과 별도 표시, 2026-12-25 확인	release-notes 9.6.0; 본 회차 GET 날짜 2026-12-25	ok	-
+search/01-query-languages.md	19	16	9.5.7 단일 노드 vCPU 1·heap 1GB·Basic·보안 끔	labs/search/README.md 27행, query-languages/README	ok	-
+search/01-query-languages.md	20	17	Dev Tools 예제 파일, lab-logs 적재 후 실행	console blob 96c06be	ok	-
+search/01-query-languages.md	21	18	9.6.0에서 일곱 표현 ID를 두 차례 대조	R02	ok	-
+search/01-query-languages.md	21	18	SQL API Basic, JDBC/ODBC 비Basic	C04	ok	-
+search/01-query-languages.md	28	25	공식 문서 일곱 언어	C05	ok	-
+search/01-query-languages.md	32	29	Query DSL: _search, hits·집계, 점수·하이라이트·페이지·집계·retriever hybrid	Query languages 페이지; RRF retriever 문서(미링크)	ok	JSON 길어짐·조인 어려움은 평가
+search/01-query-languages.md	33	30	ES|QL: _query, Kibana 여러 화면, 표, LOOKUP JOIN·파싱·검색 함수·_score	esql-kibana, esql-for-search, 구독표 Lookup Joins Basic	ok	-
+search/01-query-languages.md	33	30	LIMIT 생략 1,000, 상한 10,000	C06	ok	-
+search/01-query-languages.md	34	31	PromQL: ES|QL PROMQL, 시계열 인덱스, 일부 문법	C07	ok	-
+search/01-query-languages.md	35	32	EQL: _eql/search, 이벤트·시퀀스, @timestamp 기본, 집계·변환 불가	C08, eql-pipe-ref(head/tail)	ok	EQL pipes filter, aggregate 문장(eql-syntax)은 있으나 지원 pipe는 head/tail뿐
+search/01-query-languages.md	36	33	SQL: _sql, JDBC/ODBC, BI, _sql/translate	"Query languages ""JDBC and ODBC drivers are available""; R01 translate"	ok	-
+search/01-query-languages.md	37	34	KQL: 검색창, kql query, KQL(), 필터만	C09	ok	-
+search/01-query-languages.md	38	35	Lucene: 검색창, query_string, 정규식·fuzzy·와일드카드, nested·scripted 불가	C10	ok	-
+search/01-query-languages.md	40	37	kql/KQL() 9.1 GA, options 9.3.0+	C11, C12	ok	-
+search/01-query-languages.md	40	37	Discover와 같은 인덱스·시간·필터 적용	권고	n/a	-
+search/01-query-languages.md	42	39	bare payment는 기본 검색 필드에 따라 다른 필드도 검색	C13 default_field *	ok	-
+search/01-query-languages.md	42	39	case_insensitive 기본 false, DSL 범위 필드명·keyword/text, ES|QL keyword	C13, C14	ok	-
+search/01-query-languages.md	44	41	Discover 언어 메뉴 그림 설명	asset-sources 95행	n/a	화면 검증은 조정자
+search/01-query-languages.md	48	45	먼저 결과 형태를 정함	권고	n/a	-
+search/01-query-languages.md	50-65	47-62	흐름도 분기	표·본문과 동일 근거	ok	-
+search/01-query-languages.md	67	64	_search에 하이라이트·search_after	paginate 페이지 search_after; search API highlight	ok	-
+search/01-query-languages.md	68	65	계산·조인·표는 ES|QL 검토	esql-for-search, LOOKUP JOIN	ok	권고
+search/01-query-languages.md	69	66	WHERE KQL(...) 뒤 STATS	"esql-kibana 132행 ""WHERE KQL()"""	ok	-
+search/01-query-languages.md	70	67	앞이 열린 와일드카드 용어 증가	운영 06 내부 링크(C15)	ok	-
+search/01-query-languages.md	71	68	BI 드라이버 버전·구독 확인	C04	ok	-
+search/01-query-languages.md	73	70	순서 조건 EQL sequence, by 그룹, maxspan 초과 시 끊김	C16	ok	"끊김은 ""must occur within this duration""의 풀이"
+search/01-query-languages.md	90	87	9.5.7 합성 100만 건, 일곱 표현 같은 건수	R01, query-dsl/results/load.json count 1000000	ok	-
+search/01-query-languages.md	92-99	89-96	표: 각 677	R01	ok	-
+search/01-query-languages.md	101	98	DSL 3·ES|QL 3·SQL 1, 개별 ID 없음, translate는 서비스 조건 하나	R01, run.py 42행	ok	-
+search/01-query-languages.md	103	100	EQL fields의 service.name은 표시 필드, 다른 서비스 혼입 가능	EQL syntax sequence by 의미	ok	-
+search/01-query-languages.md	103	100	기록된 실행은 user.name·log.level만 요청, 3개 요청 3개 반환	run.py 45~48행, result eql_sequence_found 3	ok	-
+search/01-query-languages.md	105	102	"같은 KQL 문자열을 kql와 KQL()에, ES|QL 문자열 따옴표 \"""	코드 블록	ok	-
+search/01-query-languages.md	159-161	156-158	text 필드 토큰 확인, ==는 대소문자·전체 비교, LIKE 전체 값 패턴	C18	ok	-
+search/01-query-languages.md	163	160	KQL()로 시험, match는 MATCH(필드, 검색어), 입력 형식 다름	C19	ok	-
+search/01-query-languages.md	165	162	그림 설명	asset-sources 94행	n/a	-
+search/01-query-languages.md	169	166	언어에 따라 입력 항목이 달라짐	C25	ok	-
+search/01-query-languages.md	173	170	Discover KQL·Lucene·ES|QL	C21, C22	revise	근거 셀 보강
+search/01-query-languages.md	174	171	Dashboard 검색창 KQL·Lucene, 패널 data view·ES|QL	C23, C24	revise	Lucene 근거 없음 → 기본 KQL로 축소
+search/01-query-languages.md	175	172	ES query rule 4언어, DSL 4필드	C25	ok	-
+search/01-query-languages.md	176	173	Security 규칙 언어	C26~C29	revise	링크 3개 추가
+search/01-query-languages.md	177	174	Maps ES|QL layer	C30	ok	-
+search/01-query-languages.md	178	175	Agent Builder 두 도구	C31, C32	ok	-
+search/01-query-languages.md	179	176	Timeline KQL·EQL·ES|QL	C33	ok	-
+search/01-query-languages.md	180	177	SLO good·total·대상 KQL filter	C34	revise	축소
+search/01-query-languages.md	181	178	Workflows 두 단계	C35, C36	ok	-
+search/01-query-languages.md	182	179	Transform source.query DSL	C37	ok	-
+search/01-query-languages.md	183	180	datafeed DSL	C38	ok	-
+search/01-query-languages.md	184	181	Watcher search input DSL	C39	revise	Serverless 불가 추가
+search/01-query-languages.md	186	183	규칙에 _search 통째로 붙여도 size·sort 미적용	"C25 ""other DSL fields are not considered"""	ok	-
+search/01-query-languages.md	186	183	시간 범위·발송 문서 수 확인	"rule-type-es-query ""number of documents to send"""	ok	-
+search/01-query-languages.md	188	185	구독 문장 전체	C40~C42	ok	-
+search/01-query-languages.md	190	187	Agent Builder 도구 9.3 GA, Workflows 9.4 GA, API 키	C31, C32, C36, C43	ok	-
+search/01-query-languages.md	192	189	규칙 그림 설명	asset-sources 96행	n/a	-
+search/01-query-languages.md	196	193	LIMIT 1,000/10,000, 두 설정 독립, Discover·시계열 별도	C44, C45	ok	-
+search/01-query-languages.md	196	193	9.6.0 두 회차 10,003·5·각 1행	R05	ok	-
+search/01-query-languages.md	197	194	METADATA _score 없으면 MATCH도 필터, SORT _score DESC	C47	ok	-
+search/01-query-languages.md	198	195	dateFormat:tz, 규칙 미적용, SET 우선, 클러스터 설정, UTC	C48, C49	revise	9.6 이상 명시
+search/01-query-languages.md	198	195	예시: 서울 09~18시, 15분 전 하한, 상한 없음	코드 블록(DATE_EXTRACT hour_of_day, >=9 <18)	ok	-
+search/01-query-languages.md	214	211	KQL >= / query_string :>=, 괄호, nested는 nested 쿼리	C50, C51; Lucene 페이지 nested 불가	ok	-
+search/01-query-languages.md	220	217	9.6.0 seed 42, 100만, seq, 7표현 2회, 677	R02, R03, language.py	ok	-
+search/01-query-languages.md	222	219	seq 고유 677, 한쪽에만 0, size/LIMIT/fetch_size 5,000, 커서 검사, 정렬 저장, 부분 여부·순서 확인 불가	R02, C52	ok	-
+search/01-query-languages.md	226	223	생성기 두 번, 500=455·503=222, 677 일치, 재조회 아님	R03	ok	-
+search/01-query-languages.md	228	225	998609→689 사본 677행, 1 누락·1 중복	R04	ok	-
+search/01-query-languages.md	230	227	모의 응답 시험 결과	고정 language.py의 compare() 코드(순번만 저장, cursor만 검사)	revise	원 기록 없는 모의 시험 서술을 코드 동작으로 좁힘(조정자) · 원 기록 미발견. 본 회차 코드 재현은 일치. 조정자가 기록 경로 확인 또는 재현 기록 첨부 판단
+search/01-query-languages.md	234-236	231-233	timed_out·_shards.failed·allow_partial_search_results, is_partial·allow_partial_results, SQL cursor	C57~C60	ok	-
+search/01-query-languages.md	238	235	size·LIMIT 때문에 일부 ID만 보일 수 있음	C06, C44	ok	-
+search/01-query-languages.md	240	237	PIT, 절대 시각, query·sort 유지, 최신 PIT ID, _shard_doc, PIT 닫기	C61	ok	절대 시각은 권고
+search/01-query-languages.md	244-251	241-248	두 날짜 예시와 판단	query-check.py(R07 보조) substitution/wrong_index	ok	-
+search/01-query-languages.md	253-261	250-258	METADATA _index,_id, STATS BY 두 필드, 기대 결과	C62, C63, R07	ok	-
+search/01-query-languages.md	263	260	9.6.0 Trial 두 회차	R07	ok	-
+search/01-query-languages.md	265	262	사용자 지정 라우팅 같은 _id	C65	ok	-
+search/01-query-languages.md	267	264	다른 샤드 b·b 실험	R08	ok	-
+search/01-query-languages.md	269-271	266-268	null 티켓 실험	R09, C68	ok	-
+search/01-query-languages.md	275-286	272-283	태그 실험·다중값 null·MV_EXPAND	R10, C70, C71	ok	-
+search/01-query-languages.md	288	285	가정 사례(단일값만)	논리	ok	-
+search/01-query-languages.md	290	287	r로 시작 태그 실험	R11	ok	-
+search/01-query-languages.md	296	293	A팀 비교	R12	ok	-
+search/01-query-languages.md	309-318	306-315	판단 표 권장	본문 근거 재사용	ok	BI 도구 연결 | SQL과 JDBC/ODBC는 구독 조건이 본문 21·188행에 있음

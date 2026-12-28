@@ -1,0 +1,9 @@
+{
+  "images": {
+    "docker.elastic.co/elasticsearch/elasticsearch:9.6.0": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+    "docker.elastic.co/logstash/logstash:9.5.5": "sha256:d170c92166492ff82433395734121dcd2c73140038a03e252299384a01c9aae5",
+    "docker.elastic.co/beats/filebeat:9.5.5": "sha256:4b2042fcbeb781800bc7271d400f764bb7d670310dfd4fe03ade53d6c7ab78aa",
+    "python:3.12-alpine": "sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89"
+  },
+  "docker": "29.1.3 2 6212427776"
+}

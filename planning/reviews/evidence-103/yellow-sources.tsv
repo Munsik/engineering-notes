@@ -1,0 +1,28 @@
+source_id	method	digest	detail	url
+1064	github-blob	70032ca8e5113cc6608d50bcc5b0cdfdb4c95387	789e830295f922699e0b88c979d1d49175657193	https://github.com/Munsik/engineering-notes/blob/789e830295f922699e0b88c979d1d49175657193/labs/operations/red-yellow.console
+1065	sha256	24b9fd85aa61a6151cb57f7a9ae9bf0a1e15f424c623028e219e374f66c4eaac	12656 characters	https://www.elastic.co/docs/deploy-manage/stack-settings
+1066	sha256	8ef3eae59b8ccc8580e3332b4475d35c4ddd028d8517fab42a914bac693aac91	12120 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health
+551	sha256	3a99454b87b6942c3112003e319365cf0fc1e0dd3ec6b04dee51e4fb4c3f0045	10181 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status
+128	sha256	8fe9d221507627bd04990c4db904a4da7c661e0f9a43b68c8ac77b8afe515e49	15516 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-index
+127	sha256	22e79a1c04531ba79b2295a9cba2356e3ea98feec9342767bd70762bc2dde503	11607 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report
+1067	github-tree	24f40693159106ec5b5d32638bd5a1501c462e0b	789e830295f922699e0b88c979d1d49175657193	https://github.com/Munsik/engineering-notes/tree/789e830295f922699e0b88c979d1d49175657193/labs/operations/yellow-write
+889	github-blob	5b4c067c978c88b4de3754170da48868fd16f1d4	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json
+1015	github-tree	7b2bc245f1745d5dadaff9d871fdc0db81e59fc9	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96
+154	sha256	17d92f7fac9fd4ab17c443b8170ede4ed70019730bc0254e019c887503c973f6	67092 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-search
+967	github-tree	6c6ffda0b3a186fbec000ff24f5cfa7ea0f10283	416d56e5286b02e3967a332feec99033248845e5	https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness
+122	sha256	65bdf8c5eb42f319816050098f90f2bee88bc2aa9dc08bba0ba4b5d934accc2c	20232 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-shards
+1068	sha256	26c25897b609e9dbbb6fbe96dc099d8f80c24623da37b2d71f3dd7c98f994f43	6062 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain
+537	sha256	52f03c523c3ea072b49d6cb560aa3071cde766fb70887e9c5fc4d5e128a53132	5404 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards
+535	sha256	5ab467a062c4eb2d208b31f5c16149aa036b0fe7c7bb16a89b2d108e9bfa8364	13054 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/cluster-allocation-api-examples
+226	sha256	b655b52bdd2296c5d6de4318e5d8e5de45e90a6d2323b257d98e2a3db510aecb	12873 characters	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch
+365	sha256	8124be62cb4708b970995f78d087dd635a8d92e461d895e4e52663a4081e43dd	26171 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings
+1069	sha256	53f9d41456dc2a76af602328e83c6d9afd55f885d6d2202114ec2ca90a9a4fdb	1287 characters	https://www.elastic.co/docs/reference/elasticsearch/index-settings/data-tier-allocation
+126	sha256	b0e9190f2b7aff99fc322a0ca0b3ffb252046c212a8150e826a004a1e486d3fc	6527 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-reroute
+1070	sha256	fdca04c32b14c9608d6fa197a97085f0e7d8458de417d88d5afcd7dde3d84417	1181 characters	https://www.elastic.co/docs/reference/elasticsearch/index-settings/total-shards-per-node
+1071	sha256	9fada4f1777f76ae6fc8ebb05356320e7a2110c47fb1eee979a51f86c1c86a05	7839 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-recovery
+184	sha256	105f06eabf0c4862b2a1c2ae5b75b1940e881a02aa3a0957743ee38ff45914c1	8635 characters	https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures
+1072	sha256	81fd46224106d3245c51726aa3f193212a34b403282f327795bb1bd20adc53c5	1692 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings
+125	sha256	328b29567cd00dbf184e89a12cf84919dd59283679d6aeccc03344e9439d9a73	2327 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings
+553	sha256	120009c0945b46cc06761fbad89618c56f15d0e34bdc2760ae0167e63dc1088d	6936 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/restore-from-snapshot
+219	sha256	7cf8ac91b5bc71c09b41465b3747313dd6be3e8959110ec342539160ac23f2ee	16868 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore
+957	github-tree	1dc7cebcf5be4dbc0467f56b0dae68d3660894c4	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103

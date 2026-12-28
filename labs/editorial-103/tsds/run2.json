@@ -1,0 +1,308 @@
+{
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "start_ms": 1797692987000,
+  "http": [
+    [
+      "GET",
+      "?filter_path=version.number",
+      null,
+      200,
+      {
+        "version": {
+          "number": "9.6.0"
+        }
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type",
+      null,
+      200,
+      {
+        "license": {
+          "type": "basic"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_index_template/notes-disk-probe",
+      {
+        "data_stream": {},
+        "index_patterns": [
+          "notes-disk-probe"
+        ],
+        "priority": 501,
+        "template": {
+          "mappings": {
+            "properties": {
+              "@timestamp": {
+                "type": "date"
+              },
+              "host": {
+                "type": "keyword",
+                "time_series_dimension": true
+              },
+              "device": {
+                "type": "keyword",
+                "time_series_dimension": true
+              },
+              "used": {
+                "type": "long",
+                "time_series_metric": "gauge"
+              }
+            }
+          },
+          "settings": {
+            "index.mode": "time_series",
+            "index.routing_path": [
+              "host",
+              "device"
+            ],
+            "index.number_of_replicas": 0,
+            "index.number_of_shards": 1
+          }
+        }
+      },
+      200,
+      {
+        "acknowledged": true
+      }
+    ],
+    [
+      "PUT",
+      "_data_stream/notes-disk-probe",
+      null,
+      200,
+      {
+        "acknowledged": true
+      }
+    ],
+    [
+      "POST",
+      "notes-disk-probe/_bulk?refresh=true",
+      [
+        {
+          "create": {}
+        },
+        {
+          "@timestamp": 1797692987000,
+          "host": "h",
+          "device": "a",
+          "used": 10
+        },
+        {
+          "create": {}
+        },
+        {
+          "@timestamp": 1797692987000,
+          "host": "h",
+          "device": "a",
+          "used": 10
+        },
+        {
+          "create": {}
+        },
+        {
+          "@timestamp": 1797692987000,
+          "host": "h",
+          "device": "a",
+          "used": 25
+        },
+        {
+          "create": {}
+        },
+        {
+          "@timestamp": 1797692987000,
+          "host": "h",
+          "device": "b",
+          "used": 25
+        },
+        {
+          "create": {}
+        },
+        {
+          "@timestamp": 1797692988000,
+          "host": "h",
+          "device": "a",
+          "used": 25
+        },
+        {
+          "create": {
+            "_id": "my-fingerprint"
+          }
+        },
+        {
+          "@timestamp": 1797692989000,
+          "host": "h",
+          "device": "a",
+          "used": 25
+        }
+      ],
+      200,
+      {
+        "errors": true,
+        "took": 0,
+        "items": [
+          {
+            "create": {
+              "_index": ".ds-notes-disk-probe-2026.12.19-000001",
+              "_id": "KIwnTyIckI_j-Of_-7bcZsERjQNLMF3QTcVtlhE-WY_F4P_6cgG91qt___5dcSXph20_ZAg",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 1,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": -2,
+              "_primary_term": 0,
+              "status": 201
+            }
+          },
+          {
+            "create": {
+              "_index": ".ds-notes-disk-probe-2026.12.19-000001",
+              "_id": "KIwnTyIckI_j-Of_-7bcZsERjQNLMF3QTcVtlhE-WY_F4P_6cgG91qt___5dcSXph20_ZAg",
+              "status": 409,
+              "failure_store": "not_enabled",
+              "error": {
+                "type": "version_conflict_engine_exception",
+                "reason": "[KIwnTyIckI_j-Of_-7bcZsERjQNLMF3QTcVtlhE-WY_F4P_6cgG91qt___5dcSXph20_ZAg][KIwnTyIckI_j-Of_-7bcZsERjQNLMF3QTcVtlhE-WY_F4P_6cgG91qs@2026-12-19T15:09:47.000Z]: version conflict, document already exists (current version [1])",
+                "index_uuid": "PvLF1wASRfugVsVIwPA3hw",
+                "shard": "0",
+                "index": ".ds-notes-disk-probe-2026.12.19-000001"
+              }
+            }
+          },
+          {
+            "create": {
+              "_index": ".ds-notes-disk-probe-2026.12.19-000001",
+              "_id": "KIwnTyIckI_j-Of_-7bcZsERjQNLMF3QTcVtlhE-WY_F4P_6cgG91qt___5dcSXph20_ZAg",
+              "status": 409,
+              "failure_store": "not_enabled",
+              "error": {
+                "type": "version_conflict_engine_exception",
+                "reason": "[KIwnTyIckI_j-Of_-7bcZsERjQNLMF3QTcVtlhE-WY_F4P_6cgG91qt___5dcSXph20_ZAg][KIwnTyIckI_j-Of_-7bcZsERjQNLMF3QTcVtlhE-WY_F4P_6cgG91qs@2026-12-19T15:09:47.000Z]: version conflict, document already exists (current version [1])",
+                "index_uuid": "PvLF1wASRfugVsVIwPA3hw",
+                "shard": "0",
+                "index": ".ds-notes-disk-probe-2026.12.19-000001"
+              }
+            }
+          },
+          {
+            "create": {
+              "_index": ".ds-notes-disk-probe-2026.12.19-000001",
+              "_id": "KIwnTyIckI_j-Of_-7bcZsH07PgQMF3QTf8fLYU7xWSyfyVycMV6Uf1___5dcSXphyk4w1k",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 1,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": -2,
+              "_primary_term": 0,
+              "status": 201
+            }
+          },
+          {
+            "create": {
+              "_index": ".ds-notes-disk-probe-2026.12.19-000001",
+              "_id": "KIwnTyIckI_j-Of_-7bcZsERjQNLMF3QTcVtlhE-WY_F4P_6cgG91qt___5dcSXln20_ZAg",
+              "_version": 1,
+              "result": "created",
+              "forced_refresh": true,
+              "_shards": {
+                "total": 1,
+                "successful": 1,
+                "failed": 0
+              },
+              "_seq_no": -2,
+              "_primary_term": 0,
+              "status": 201
+            }
+          },
+          {
+            "create": {
+              "_index": ".ds-notes-disk-probe-2026.12.19-000001",
+              "_id": "my-fingerprint",
+              "status": 400,
+              "failure_store": "not_enabled",
+              "error": {
+                "type": "document_parsing_exception",
+                "reason": "[1:69] failed to parse: _id must be unset or set to [KIwnTyIckI_j-Of_-7bcZsERjQNLMF3QTcVtlhE-WY_F4P_6cgG91qt___5dcSXht20_ZAg] but was [my-fingerprint] because [.ds-notes-disk-probe-2026.12.19-000001] is in time_series mode",
+                "caused_by": {
+                  "type": "illegal_argument_exception",
+                  "reason": "_id must be unset or set to [KIwnTyIckI_j-Of_-7bcZsERjQNLMF3QTcVtlhE-WY_F4P_6cgG91qt___5dcSXht20_ZAg] but was [my-fingerprint] because [.ds-notes-disk-probe-2026.12.19-000001] is in time_series mode"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "notes-disk-probe/_search?size=10&track_total_hits=true",
+      null,
+      200,
+      {
+        "took": 33,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 3,
+            "relation": "eq"
+          },
+          "max_score": 1,
+          "hits": [
+            {
+              "_index": ".ds-notes-disk-probe-2026.12.19-000001",
+              "_id": "KIwnTyIckI_j-Of_-7bcZsERjQNLMF3QTcVtlhE-WY_F4P_6cgG91qt___5dcSXln20_ZAg",
+              "_score": 1,
+              "_source": {
+                "@timestamp": 1797692988000,
+                "host": "h",
+                "device": "a",
+                "used": 25
+              }
+            },
+            {
+              "_index": ".ds-notes-disk-probe-2026.12.19-000001",
+              "_id": "KIwnTyIckI_j-Of_-7bcZsERjQNLMF3QTcVtlhE-WY_F4P_6cgG91qt___5dcSXph20_ZAg",
+              "_score": 1,
+              "_source": {
+                "@timestamp": 1797692987000,
+                "host": "h",
+                "device": "a",
+                "used": 10
+              }
+            },
+            {
+              "_index": ".ds-notes-disk-probe-2026.12.19-000001",
+              "_id": "KIwnTyIckI_j-Of_-7bcZsH07PgQMF3QTf8fLYU7xWSyfyVycMV6Uf1___5dcSXphyk4w1k",
+              "_score": 1,
+              "_source": {
+                "@timestamp": 1797692987000,
+                "host": "h",
+                "device": "b",
+                "used": 25
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

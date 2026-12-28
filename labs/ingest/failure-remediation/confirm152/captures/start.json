@@ -1,0 +1,34 @@
+{
+  "utc": "2026-12-27T11:35:23.920545+00:00",
+  "images": {
+    "9.5.5": {
+      "tag": "docker.elastic.co/elasticsearch/elasticsearch:9.5.5",
+      "id": "sha256:13b4a40bb095774f5fda635e45fd5677cc6a26565e42b24997b0c72b88e75984"
+    },
+    "9.6.0": {
+      "tag": "docker.elastic.co/elasticsearch/elasticsearch:9.6.0",
+      "id": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17"
+    }
+  },
+  "pins": {
+    "history": {
+      "run.py": "a57cd6a2d74f268a1f1fffcd0bc6c92143999726618d158a1f9be48ed0a56ebf",
+      "remediate.console": "4e05a595633de22c6e890bd71111c98665ee5ee953214d219ca7a395abb8e7ff",
+      "results/remediation.json": "5c218b7c39a28eac9bed5d9f13b06b04762be5686aeeabbd2bfd9fbc2562ddcf",
+      "../../replay/failure.py": "435dd34827ef510eb362b93f1bd8b75889a31381e1edfbe21cb61fb4db06e37b",
+      "../../replay/results/failure1.json": "70f4930bec137665d4c3a17ed900f49f901c413832d2b73abd38fe50f09fde96",
+      "../../replay/results/failure2.json": "70f4930bec137665d4c3a17ed900f49f901c413832d2b73abd38fe50f09fde96"
+    },
+    "protocol": {
+      "PLAN.md": "646cc66cb49297a10a1bfb63e41d40eaed9f81a1f662630025e664e742e1381e",
+      "PLAN.ko.md": "fb566f01ee826c6e36b71d53d30b37260df694c7bd0c5781babf054a4a6f3f13",
+      "protocol.py": "cea24502ff9ee16837efed6b720a72ffc63ed032bd788b81e3a4c9e01ac7efe1",
+      "record.py": "a37015a29c6e21519712dc0ca6e9c2e091fd7865dc1d5b5ea79d842493c2acfb",
+      "verify.py": "93634255858787522fc27508dafc98098f5c8c631c28462272276ef45ffbfd6a"
+    }
+  },
+  "requests": "2.32.3",
+  "python": "3.14.2",
+  "arch": "arm64",
+  "docker": "29.1.3"
+}

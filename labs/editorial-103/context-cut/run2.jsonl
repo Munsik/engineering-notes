@@ -1,0 +1,3 @@
+{"stage": "full", "chars": 78, "text": "[base] Apply by Friday.\n[exception] Extensions. Apply by Monday with approval.", "ids": ["base", "exception"], "missing": []}
+{"stage": "cut", "chars": 47, "text": "[base] Apply by Friday.\n[exception] Extensions.", "ids": ["base", "exception"], "missing": ["exception"]}
+{"stage": "restore", "chars": 78, "text": "[base] Apply by Friday.\n[exception] Extensions. Apply by Monday with approval.", "ids": ["base", "exception"], "missing": []}

@@ -1,0 +1,196 @@
+{
+  "archived": [
+    {
+      "deployment_errors": [
+        400,
+        400
+      ],
+      "events": {
+        "full": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "gap": [
+          1,
+          1,
+          1,
+          0,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "hits_and_complete_at_3": {
+        "bge-m3:latest": {
+          "lex": [
+            30,
+            24
+          ],
+          "rrf": [
+            35,
+            33
+          ],
+          "vec": [
+            36,
+            34
+          ]
+        },
+        "embeddinggemma-2:270m": {
+          "lex": [
+            30,
+            24
+          ],
+          "rrf": [
+            34,
+            31
+          ],
+          "vec": [
+            32,
+            30
+          ]
+        }
+      },
+      "language_ids": 677,
+      "phrase": {
+        "after/splitko": [],
+        "after/wholeko": [
+          "a"
+        ],
+        "before/splitko": [
+          "a"
+        ],
+        "before/wholeko": []
+      },
+      "score_bounds": [
+        4,
+        4
+      ]
+    },
+    {
+      "deployment_errors": [
+        400
+      ],
+      "events": {
+        "full": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "gap": [
+          1,
+          1,
+          1,
+          0,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "hits_and_complete_at_3": {
+        "bge-m3:latest": {
+          "lex": [
+            30,
+            24
+          ],
+          "rrf": [
+            35,
+            33
+          ],
+          "vec": [
+            36,
+            34
+          ]
+        },
+        "embeddinggemma-2:270m": {
+          "lex": [
+            30,
+            24
+          ],
+          "rrf": [
+            34,
+            31
+          ],
+          "vec": [
+            32,
+            30
+          ]
+        }
+      },
+      "language_ids": 677,
+      "phrase": {
+        "after/splitko": [],
+        "after/wholeko": [
+          "a"
+        ],
+        "before/splitko": [
+          "a"
+        ],
+        "before/wholeko": []
+      },
+      "score_bounds": [
+        5,
+        118
+      ]
+    }
+  ],
+  "available_slots": 499,
+  "input_sha256": {
+    "anomaly-detection/many-jobs/results/ech-9.5.5.json": "be1c61b0e551170d0c0379cca6a0b52ea083691cca24010664589e8fde043c6f",
+    "change/upgrade-95-96/results/960-pipeline-size.txt": "afdea49c246bffc52ac56e20b548b6bd70ee2787250f16df38e5c949dd60a0c4",
+    "change/upgrade-95-96/results/rerun/960-after.txt": "870b742aa404b4ecfd02b4b2b83b391197aa98f159b2b8f904eb380858e26a13",
+    "controlled/results/events.json": "484e87b3176e6cf202af875dbb3d3cb6a6ed6cc9c033384f533c9af7bd1219c3",
+    "editorial-103/restart-and-tools/run1.json": "81d16a0110b369bffede083d64b65dc909cbd724d6542aada355edbb23a77e63",
+    "editorial-103/restart-and-tools/run2.json": "4e881347d57d5edbf9481fc32645aa7666762e558e3fd71be9ddbe40fc662414",
+    "editorial-103/stored-terms/run1.json": "4372ab667c845cb2d98e64f32fb8e42bd5886fc2d3e53faeee00d7fabdc09a24",
+    "editorial-103/stored-terms/run2.json": "4598ab24b45e8c07aa11691f4d986f1aecc1a0272ac6b46e6505bd8b5a956c11",
+    "replay/results/language1.json": "1c44271c680ac99dd550b70efe149f96dc0c105b9ef4fbc5b5e6a8a7ea410ca3",
+    "replay/results/language2.json": "1c44271c680ac99dd550b70efe149f96dc0c105b9ef4fbc5b5e6a8a7ea410ca3",
+    "replay/results/rank1.json": "4aa3e34ccf6fffbc6499bd3ce6eb33282241a301481bb149e3a93b91f24365b6",
+    "replay/results/rank2.json": "d56a03e2ee58c5430cf9180938bedbf09ab9d7e84ed1c664509ef2b3177716d3",
+    "replay/results/web1.json": "5483252c02fbbc61b63b3610a72ec7d76d2715edf1e48adcab322ba532e31bee",
+    "replay/results/web2.json": "cdc759c2c34f232382c77ebbfbe84b0d00430e56c940dfb48c8a24bd81524aa5",
+    "search/agent-traces/results/ech-9.6.0.json": "37c1d929d475d4dd3a68c29ad21bb786b2abf5ab1ec8005cff6e548859acfc06",
+    "search/rag-eval/results/ech-9.6.0.json": "25c4e075f823b4fb143bd84db04d38800f7bc43e36b6f125b1e20b20355dd855"
+  },
+  "judge_only": [
+    "u02"
+  ],
+  "manual_only": [
+    "q17"
+  ],
+  "receipts": 12,
+  "simulated_missing": 1,
+  "tokens": [
+    48859,
+    117721
+  ]
+}

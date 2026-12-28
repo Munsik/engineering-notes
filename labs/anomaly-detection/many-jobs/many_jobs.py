@@ -6,10 +6,10 @@
   split     같은 데이터(../operating-loop/gen_metrics.py)를 host 50대별 job 50개와
             partition job 1개로 돌려 model_bytes를 비교한다.
   upgrade   job이 열린 상태에서 upgrade mode를 켜고 끌 때 걸리는 시간과 재할당 시간을 잰다.
-  cleanup   이 스크립트가 만든 job과 datafeed를 지운다.
+  cleanup   두 접두사와 일치하는 기존 작업까지 강제로 종료하고 삭제한다.
 
-본문 수치는 ECH 9.5.5(ML node 32GB 1대)에서 같은 절차를 Kibana console proxy로 실행해 얻었다.
-기존 job과 섞이지 않도록 lab-many-, lab-split- 접두사와 group을 쓴다.
+본문의 ECH 9.5.5 수치는 콘솔을 사용한 별도 실험이다. 이 코드는 당시 실행 순서와 관측 대상을 재현하지 않는다.
+격리한 전용 배포에서만 실행한다. upgrade는 전체 ML 작업에 영향을 준다. README.md를 먼저 확인한다.
 
 사용법:
     ES=https://... ES_API_KEY=... python3 many_jobs.py alloc --count 500

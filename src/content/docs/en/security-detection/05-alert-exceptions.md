@@ -1,7 +1,7 @@
 ---
 title: "Does cutting false alarms make a rule better?"
-description: "Compare alert counts and missed violations under account-wide and job-specific exceptions."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+description: "Exempting an entire account can hide violations. Narrow the exception to an approved job and recipient, then recount the missed cases."
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 Overnight settlement alerts are piling up. The on-call team wants to exempt the account. Should the exception also cover a file sent to an unfamiliar destination?
 
-[Try the cases](#decision-10) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/plan.json)
+[Try the cases](#decision-10) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 10 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/plan.json).
 
 ## Conditions for the exercise
 
@@ -69,6 +71,8 @@ Four of eight original alerts are violations. Exempting the night account leaves
 
 A scoped exception removes the scheduled close (A) and approved retry (C). Four of the remaining six alerts are violations. It retains the destination change (B) and unscheduled job (D). All three rules miss the original gap (I).
 
+**What if the approval record was wrong?** Keep the [alerts from both runs](https://github.com/Munsik/engineering-notes/blob/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/labels.py) fixed and suppose a recipient review reclassifies only A as a violation. The job-and-destination exception still suppresses A. Violations rise from five to six and missed violations from one to two. Reopen suppressed transfers for the affected period if an approval changes. This is a sensitivity check on synthetic labels.
+
 ## Applying the decision
 
 <aside id="key-takeaway" data-next="Check suppressed transfers against the recipient investigation. Review transfers that never triggered an alert separately." aria-labelledby="takeaway-label" tabindex="-1">
@@ -80,7 +84,11 @@ Exempting the whole account cut alerts from 8 to 4 and detections from 4 of 5 vi
 
 Review every alert the exception removes. Roll it back if it hides a violation, and sample transfers that never triggered an alert separately.
 
+After withdrawing the exception, compare a routine settlement file with a test delivery to another recipient. Overnight alert volume alone cannot tell you which one returned.
+
 </aside>
+
+Transfer I never triggered an alert. That differs from a failed lookup of the alert history. Suppose the overnight job ID matches but the destination approval cannot be retrieved. Keep the alert while you check. This last example is outside the ten measured cases.
 
 ```mermaid
 flowchart TD
@@ -102,6 +110,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. SI-4.5 leaves alert conditions to the organization. We chose a night account, job and destination to test suppression. Transfers excluded from the alert queue can still be sampled for audit review under AU-6.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · SI-4.5, AU-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

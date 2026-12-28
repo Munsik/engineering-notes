@@ -1,0 +1,15 @@
+1 {'seconds': 0.5, 'shards': {'total': 11, 'failed': 0, 'successful': 11}, 'count': 12} True {'title': 'fixture*', 'seq': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]} 12.22 16.16
+2 {'seconds': 0.61, 'shards': {'total': 11, 'failed': 0, 'successful': 11}, 'count': 12} True {'title': 'fixture*', 'seq': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]} 10.83 12.96
+{'first': 201, 'same_dims_same_time_other_value': 409, 'same_dims_next_second': 201, 'custom_id': 400}
+trial standard 1 7100501 120000 59.17084166666667
+trial logsdb 1 3078632 120000 25.655266666666666
+trial time_series 1 3052989 120000 25.441575
+trial time_series 2 3053053 120000 25.442108333333334
+trial logsdb 2 3083560 120000 25.69633333333333
+trial standard 2 7069632 120000 58.9136
+basic standard 1 7047359 120000 58.72799166666667
+basic logsdb 1 4917644 120000 40.98036666666667
+basic time_series 1 5794156 120000 48.28463333333333
+basic time_series 2 5794646 120000 48.288716666666666
+basic logsdb 2 4907384 120000 40.894866666666665
+basic standard 2 7114773 120000 59.289775

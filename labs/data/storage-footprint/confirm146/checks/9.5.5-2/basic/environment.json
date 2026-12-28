@@ -1,0 +1,35 @@
+{
+  "start": "2026-12-27T10:03:06.003504+00:00",
+  "version": "9.5.5",
+  "tier": "basic",
+  "image": "docker.elastic.co/elasticsearch/elasticsearch:9.5.5",
+  "opts": [
+    "--pull=never",
+    "--cpus=1",
+    "--memory=3g",
+    "-p",
+    "127.0.0.1::9200",
+    "-e",
+    "discovery.type=single-node",
+    "-e",
+    "xpack.security.enabled=false",
+    "-e",
+    "xpack.ml.enabled=false",
+    "-e",
+    "ingest.geoip.downloader.enabled=false",
+    "-e",
+    "ES_JAVA_OPTS=-Xms1g -Xmx1g",
+    "-e",
+    "xpack.license.self_generated.type=basic"
+  ],
+  "image_id": "sha256:13b4a40bb095774f5fda635e45fd5677cc6a26565e42b24997b0c72b88e75984",
+  "docker_cpu": "1000000000",
+  "docker_mem": "3221225472",
+  "client": [
+    "Darwin",
+    "25.6.0",
+    "arm64",
+    "3.14.2",
+    "2.32.3"
+  ]
+}

@@ -1,0 +1,38 @@
+source_id	method	digest	detail	url
+1280	github-blob	3ffde93faa84b117814b3792001ffd143590e7ab	67357004b23cacb64aa8f54edb4e20e4df378a77	https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/README.md
+161	sha256	4f7193c35f43c44934c6eb980a24d980431fc19f4639cfd0965a924d5bf23dfa	9315 characters	https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards
+270	sha256	6cc2de75dae00d475dee1bc297fac82831d2a5066db3d973ca2252aa8c188311	7995 characters	https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code
+566	sha256	f7138d8bffcf034e714f821036a415cc6a734f4c80acbd14e2947902a42a931d	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	7e06628c1d8b5cc2b875a9c3228fbf6be734f23a13d6b783f82ce748d5ca2409	34237 characters	https://www.elastic.co/subscriptions/cloud
+1281	sha256	bb65a473131886bbd18552679cf9b7739bdb55df4a13a4724de31e246715c3b6	14832 characters	https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/kibana-privileges
+1282	github-blob	fb6406591d41f2c1ec90de7bcee721d269d2b29a	67357004b23cacb64aa8f54edb4e20e4df378a77	https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/github-actions.yml
+163	sha256	1baf6e00efaba3a17f873214aab6bb349c28b7e00977b1ceb75ba9a37968bf88	395168 characters	https://www.elastic.co/docs/api/kibana/operation/operation-get-dashboard
+170	sha256	667f7367aa35a6c09275d7685173bc59d91e0a9c50ab5d9aaa4aa4ea4b0a100f	398728 characters	https://www.elastic.co/docs/api/kibana/operation/operation-upsert-dashboard
+272	sha256	81b53cab509c2aa169e67d30e193986a39a9bcf387d31f696ac01e9419644ed8	9917 characters	https://www.elastic.co/docs/explore-analyze/dashboards/sharing
+267	sha256	ab68fb96078740f68c96e7ab652500f2f629f0872f92db5c9c013e132925875d	5302 characters	https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically
+1283	github-blob	6412acb8b4f2bfddc045e16a97b7ee39a8e0f949	67357004b23cacb64aa8f54edb4e20e4df378a77	https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/scripts/read-dashboard.sh
+280	sha256	74f5d682016bcd754d405349e94c0aca6044cc61d83fb8afd841801007166ead	9433 characters	https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects
+166	sha256	e3265004be2fa52e3c411caf4e55f561f394863e98c06a17c896ab7f1d467376	2740 characters	https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export
+269	sha256	a484ca9bed413ff96c741041860f11b243aad9c329dc8c6b27deb93a612d3909	5582 characters	https://www.elastic.co/docs/explore-analyze/dashboards/import-dashboards
+162	sha256	79ca546d8dfd1a483bbaf77fe9686238de1ecbb728ec913cb1190b01641b307f	3825 characters	https://www.elastic.co/docs/api/kibana/group/endpoint-visualizations
+1284	github-blob	2247c2165020d4ba0b284c7c42c216bf764b542f	67357004b23cacb64aa8f54edb4e20e4df378a77	https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/README.md
+1285	sha256	18479760c9eddec9efaad6b161d050172ad02fbef6e36906f4afe6b3756164ab	397479 characters	https://www.elastic.co/docs/api/kibana/operation/operation-create-dashboard
+1286	github-blob	7e1f73b62f6561dfcafc061e876bde580b957356	67357004b23cacb64aa8f54edb4e20e4df378a77	https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/scripts/drift.sh
+1287	github-blob	f7ca88782eada88a6113be6ffa1208c79f06011b	67357004b23cacb64aa8f54edb4e20e4df378a77	https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/scripts/deploy.sh
+1288	github-blob	9ecd5dbe9e2d4ce9f596ae738d826ab2eb305dbe	67357004b23cacb64aa8f54edb4e20e4df378a77	https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/guards.sh
+1289	github-blob	acc28a42edf191103ee9d350cf28e4873e705d3c	67357004b23cacb64aa8f54edb4e20e4df378a77	https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/raw/guards.txt
+1290	github-tree	8a97acd08a4e8c881c672ce57aebfd6f61ca4da5	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/change/dashboards-as-code
+1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
+916	github-blob	d8cacd42b2915574a769aea132c54e38b918fba4	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json
+917	github-blob	a81d5acc6ee2247bcba3c3d34da9d3457d99280f	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json
+915	github-blob	fa0e400d233076ed1fef80d954ee8a75874c558f	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json
+914	github-blob	19393485b673b0ac9408ac4cae5803bfd074a051	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-conflict.json
+1291	github-blob	88de9009fd7a2f9b29b7d5d45937ef371ba22a40	67357004b23cacb64aa8f54edb4e20e4df378a77	https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/run.py
+1292	github-blob	079d64840b2e490ad81fcb7febbf31a1194cf579	67357004b23cacb64aa8f54edb4e20e4df378a77	https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/check.py
+1293	github-blob	fdf231bce0a71a5e63ae81d75f89ed7ad38d169d	67357004b23cacb64aa8f54edb4e20e4df378a77	https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/raw/run1.jsonl
+1294	github-blob	ff9663716eee5294c82043dc7e88f5845d55e400	67357004b23cacb64aa8f54edb4e20e4df378a77	https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboard-time/raw/run2.jsonl
+1295	sha256	17d92f7fac9fd4ab17c443b8170ede4ed70019730bc0254e019c887503c973f6	67092 characters	https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-search
+1296	sha256	cd39c9d3ef02803b9ea1bfc766f99e4dfd9929c4793411b027fc96287694cf0d	5152 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query
+1143	sha256	f81f4e4b587547163db8689abee4907f47e81e690f25e98a62a1b5c5e368660d	19277 characters	https://www.elastic.co/docs/explore-analyze/dashboards/using
+1297	github-blob	ddc55d2d4bf07fa67aa1cde5b355fb0acc23792e	67357004b23cacb64aa8f54edb4e20e4df378a77	https://github.com/Munsik/engineering-notes/blob/67357004b23cacb64aa8f54edb4e20e4df378a77/labs/change/dashboards-as-code/dashboards/web-logs-overview.json
+1033	github-blob	833fdc93de35d6d6f9bcd514df3d368d0e98962f	87edbea41ecb69450b1eea71859c01b004297e97	https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md

@@ -1,0 +1,10 @@
+# Restoring synonym sets and scoping exceptions
+
+[한국어](README.ko.md) · [Criteria set before the runs](plan.ko.md)
+
+On December 22, 2026, we used two fresh, network-isolated Docker nodes in sequence. Each ran self-managed Elasticsearch 9.6.0 Trial with security enabled, one CPU, 3400m of memory and a 768m heap. [Run 1](run1.json) and [run 2](run2.json) include the image ID, platform, Python version, requests and responses. Neither comparison uses the installed Nori analyzer.
+
+1. We made no changes while paging through 11 rules. The default GET reported a count of 11 but returned 10 entries. Restoring just those entries to another set lost r10 in both runs. Including the next page restored all 11 IDs and rules. We did not test query matches or live recovery.
+2. Starting December 1, 2025 at 00:00 UTC, each host contributed 4,032 readings five minutes apart, or 8,064 per job. Latency was 50 + (7i mod 11) ms with another 150 ms at indices 3960 through 3962. In the 15 minutes starting December 14 at 18:00 UTC, high_mean partitioned by host returned final records for batch and orders. Skipping results above 120 ms removed both. Restricting that rule to batch retained orders. Both runs had identical membership and all reported scores were 97.343910857944. We checked whether the order spike remained available to investigate. Delivery and general detection accuracy are unknown.
+
+From the repository root, run python3 -B labs/editorial-103/restore-and-scope/compare.py to verify the captures. To repeat in a separate copy without run files, make the Docker image available locally, place analysis-nori-9.6.0.zip in the working directory and add --capture. See the [shared helper](../field-visibility/trial.py) for the version and plugin hash. Each repeated data body is recorded by generator and SHA-256. We used the deprecated [post data API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-data) only for this test. The first verifier rejected HTTP 202. We corrected the expected status for that endpoint and checked closed job state and record counts separately using the original responses.

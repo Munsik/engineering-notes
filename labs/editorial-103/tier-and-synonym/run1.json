@@ -1,0 +1,842 @@
+{
+  "input": {
+    "a": "navy case",
+    "b": "red case"
+  },
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "25b3a10ab59a",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "H4Zz1w_PSB2jv8WryJSPuw",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "book",
+      {
+        "settings": {
+          "number_of_replicas": 0,
+          "number_of_shards": 1
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "book"
+      }
+    ],
+    [
+      "PUT",
+      "book/_doc/a?refresh=true",
+      {
+        "item": "entry"
+      },
+      null,
+      201,
+      {
+        "_index": "book",
+        "_id": "a",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "book/_settings",
+      {
+        "index.routing.allocation.include._tier_preference": "data_hot,data_cold"
+      },
+      null,
+      200,
+      {
+        "acknowledged": true
+      }
+    ],
+    [
+      "GET",
+      "book/_search_shards?filter_path=shards.node",
+      null,
+      null,
+      200,
+      {
+        "shards": [
+          [
+            {
+              "node": "wy_pXgExSsalHectvr0DQA"
+            }
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "book/_search?request_cache=false",
+      {
+        "query": {
+          "match_all": {}
+        }
+      },
+      "all",
+      200,
+      {
+        "took": 26,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "book",
+              "_id": "a",
+              "_score": 1.0,
+              "_source": {
+                "item": "entry"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "book/_search?request_cache=false",
+      {
+        "query": {
+          "term": {
+            "_tier": "data_hot"
+          }
+        }
+      },
+      "data_hot,data_cold",
+      200,
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "book",
+              "_id": "a",
+              "_score": 1.0,
+              "_source": {
+                "item": "entry"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "book/_settings",
+      {
+        "index.routing.allocation.include._tier_preference": "data_cold,data_hot"
+      },
+      null,
+      200,
+      {
+        "acknowledged": true
+      }
+    ],
+    [
+      "GET",
+      "book/_search_shards?filter_path=shards.node",
+      null,
+      null,
+      200,
+      {
+        "shards": [
+          [
+            {
+              "node": "wy_pXgExSsalHectvr0DQA"
+            }
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "book/_search?request_cache=false",
+      {
+        "query": {
+          "match_all": {}
+        }
+      },
+      "all",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "book",
+              "_id": "a",
+              "_score": 1.0,
+              "_source": {
+                "item": "entry"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "book/_search?request_cache=false",
+      {
+        "query": {
+          "term": {
+            "_tier": "data_hot"
+          }
+        }
+      },
+      "data_cold,data_hot",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 0,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": []
+        }
+      }
+    ],
+    [
+      "PUT",
+      "book/_settings",
+      {
+        "index.routing.allocation.include._tier_preference": "data_hot,data_cold"
+      },
+      null,
+      200,
+      {
+        "acknowledged": true
+      }
+    ],
+    [
+      "GET",
+      "book/_search_shards?filter_path=shards.node",
+      null,
+      null,
+      200,
+      {
+        "shards": [
+          [
+            {
+              "node": "wy_pXgExSsalHectvr0DQA"
+            }
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "book/_search?request_cache=false",
+      {
+        "query": {
+          "match_all": {}
+        }
+      },
+      "all",
+      200,
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "book",
+              "_id": "a",
+              "_score": 1.0,
+              "_source": {
+                "item": "entry"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "book/_search?request_cache=false",
+      {
+        "query": {
+          "term": {
+            "_tier": "data_hot"
+          }
+        }
+      },
+      "data_hot,data_cold",
+      200,
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "book",
+              "_id": "a",
+              "_score": 1.0,
+              "_source": {
+                "item": "entry"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_synonyms/colors",
+      {
+        "synonyms_set": [
+          {
+            "id": "base",
+            "synonyms": "grey => gray"
+          }
+        ]
+      },
+      null,
+      201,
+      {
+        "result": "created",
+        "reload_analyzers_details": {
+          "_shards": {
+            "total": 1,
+            "successful": 1,
+            "failed": 0
+          },
+          "reload_details": []
+        }
+      }
+    ],
+    [
+      "PUT",
+      "cases",
+      {
+        "settings": {
+          "number_of_replicas": 0,
+          "number_of_shards": 1,
+          "analysis": {
+            "filter": {
+              "colors": {
+                "type": "synonym_graph",
+                "synonyms_set": "colors",
+                "updateable": true
+              }
+            },
+            "analyzer": {
+              "lookup": {
+                "type": "custom",
+                "tokenizer": "standard",
+                "filter": [
+                  "colors"
+                ]
+              }
+            }
+          }
+        },
+        "mappings": {
+          "properties": {
+            "title": {
+              "type": "text",
+              "analyzer": "standard",
+              "search_analyzer": "lookup"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "cases"
+      }
+    ],
+    [
+      "PUT",
+      "cases/_doc/a?refresh=true",
+      {
+        "title": "navy case"
+      },
+      null,
+      201,
+      {
+        "_index": "cases",
+        "_id": "a",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "cases/_doc/b?refresh=true",
+      {
+        "title": "red case"
+      },
+      null,
+      201,
+      {
+        "_index": "cases",
+        "_id": "b",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "cases/_search?request_cache=false",
+      {
+        "query": {
+          "match": {
+            "title": "blue case"
+          }
+        }
+      },
+      "before",
+      200,
+      {
+        "took": 12,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 0.18232156,
+          "hits": [
+            {
+              "_index": "cases",
+              "_id": "a",
+              "_score": 0.18232156,
+              "_source": {
+                "title": "navy case"
+              }
+            },
+            {
+              "_index": "cases",
+              "_id": "b",
+              "_score": 0.18232156,
+              "_source": {
+                "title": "red case"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "cases/_search?request_cache=false",
+      {
+        "query": {
+          "match": {
+            "title": {
+              "query": "blue case",
+              "operator": "and"
+            }
+          }
+        }
+      },
+      "before",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 0,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": []
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_synonyms/colors",
+      {
+        "synonyms_set": [
+          {
+            "id": "base",
+            "synonyms": "grey => gray"
+          },
+          {
+            "id": "color",
+            "synonyms": "blue => navy"
+          }
+        ]
+      },
+      null,
+      200,
+      {
+        "result": "updated",
+        "reload_analyzers_details": {
+          "_shards": {
+            "total": 2,
+            "successful": 2,
+            "failed": 0
+          },
+          "reload_details": [
+            {
+              "index": "cases",
+              "reloaded_analyzers": [
+                "lookup"
+              ],
+              "reloaded_node_ids": [
+                "wy_pXgExSsalHectvr0DQA"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "cases/_search?request_cache=false",
+      {
+        "query": {
+          "match": {
+            "title": "blue case"
+          }
+        }
+      },
+      "after",
+      200,
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 0.8754687,
+          "hits": [
+            {
+              "_index": "cases",
+              "_id": "a",
+              "_score": 0.8754687,
+              "_source": {
+                "title": "navy case"
+              }
+            },
+            {
+              "_index": "cases",
+              "_id": "b",
+              "_score": 0.18232156,
+              "_source": {
+                "title": "red case"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "cases/_search?request_cache=false",
+      {
+        "query": {
+          "match": {
+            "title": {
+              "query": "blue case",
+              "operator": "and"
+            }
+          }
+        }
+      },
+      "after",
+      200,
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 0.8754687,
+          "hits": [
+            {
+              "_index": "cases",
+              "_id": "a",
+              "_score": 0.8754687,
+              "_source": {
+                "title": "navy case"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_synonyms/colors",
+      {
+        "synonyms_set": [
+          {
+            "id": "base",
+            "synonyms": "grey => gray"
+          }
+        ]
+      },
+      null,
+      200,
+      {
+        "result": "updated",
+        "reload_analyzers_details": {
+          "_shards": {
+            "total": 2,
+            "successful": 2,
+            "failed": 0
+          },
+          "reload_details": [
+            {
+              "index": "cases",
+              "reloaded_analyzers": [
+                "lookup"
+              ],
+              "reloaded_node_ids": [
+                "wy_pXgExSsalHectvr0DQA"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "cases/_search?request_cache=false",
+      {
+        "query": {
+          "match": {
+            "title": "blue case"
+          }
+        }
+      },
+      "removed",
+      200,
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 0.18232156,
+          "hits": [
+            {
+              "_index": "cases",
+              "_id": "a",
+              "_score": 0.18232156,
+              "_source": {
+                "title": "navy case"
+              }
+            },
+            {
+              "_index": "cases",
+              "_id": "b",
+              "_score": 0.18232156,
+              "_source": {
+                "title": "red case"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "cases/_search?request_cache=false",
+      {
+        "query": {
+          "match": {
+            "title": {
+              "query": "blue case",
+              "operator": "and"
+            }
+          }
+        }
+      },
+      "removed",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 0,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": []
+        }
+      }
+    ]
+  ]
+}

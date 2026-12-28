@@ -1,0 +1,49 @@
+slug	ko_line	en_line	figure	raw_file	code	recomputed_value	match	note
+ml/anomaly-detection/06-operations.md	38	35	최신 12개 시작 00:05~01:00, 범위 지정 00:00~00:55	labs/editorial-103/restart-and-tools/run1.json,run2.json (9faa1b9 tree 197e579 = HEAD)	restart-and-tools/compare.py (offline replay, 2회 출력 sha256 68cb680b… 동일)	full/gap 최신 12: slot 1..12, 범위: slot 0..11	Y	서로 다른 cluster_uuid 2회, 9.6.0 Trial, image sha256:af6b869f…
+ml/anomaly-detection/06-operations.md	40-43	37-40	00:15/00:20 1·1, 0·2, 합계 12	restart-and-tools run1/run2	compare.py	gap 범위 [3,0],[4,2], 합 12	Y	직접 입력(_data) 사용, datafeed 미시험 — 본문 45행 명시
+ml/anomaly-detection/06-operations.md	45	42	두 번 모두 같은 결과(Trial 9.6.0)	restart-and-tools run1/run2	compare.py	관측값 2회 동일	Y	편차 0
+ml/anomaly-detection/06-operations.md	49	46	size 12→8→12, count 12, 최이른 행 00:20, 복원 시 0건 재표시	labs/editorial-103/bucket-and-source/run1,run2/responses.jsonl (ee45ee6 tree 0f5b667 = HEAD)	자체 파서 ml06_bucket.py 2회(sha256 1bce59b8… 동일); 원 compare.py는 Docker 기동이라 미실행	size12: 12행(00:15=0), size8: 8행(최소 00:20), count 12 3회	Y	_data 응답에 deprecation Warning 299 기록 → 지원 중단 예고 문장 일치
+ml/anomaly-detection/06-operations.md	57	54	A100·B900 평균 500, C 대체 100, 차 400	labs/editorial-103/identity-and-restart/operations-run1/2.jsonl	operations-check.py 2회(출력 동일)	500, 100, 차 400	Y	산술 예시. 실제 job 점수 아님을 본문 명시
+ml/anomaly-detection/06-operations.md	59	56	B 발생 299999ms·도착 300000ms, 발생 기준 AB/C, 도착 기준 A/BC, Basic 9.6.0 2회	labs/editorial-103/arrival-and-delivery/run1.json,run2.json (cf2ffcc tree 0465d2b = HEAD)	check.py 2회(출력 sha256 0004105c… 동일)	['AB','C','A','BC'] 2회	Y	license basic assert, cluster_uuid 상이
+ml/anomaly-detection/06-operations.md	195	192	rule2 11:24:08 new(08:00, 53.1), 11:25:08 recovered	labs/anomaly-detection/alert-ingested/results/ech-9.6.0.json (cf2ffcc blob 011232c = HEAD)	수기 요약 대조(원본 로그 없음)	요약에 동일 문구	Y(요약)	단일 실습·수기 요약. 원본 이벤트 로그 미보관 → 본문에 공개(이번 개정)
+ml/anomaly-detection/06-operations.md	196	193	12:00 56.2점 12:05:30 기록, rule1 12:05:43(13초 뒤), 12:06:46 recovered	ech-9.6.0.json	수기 요약 대조, 12:05:43−12:05:30=13s	13s	Y(요약)	단일 실습
+ml/anomaly-detection/06-operations.md	197	194	08:00 53.1→35.7, event.ingested 불변	ech-9.6.0.json buckets[0].memo	요약 대조	일치	Y(요약)	단일 실습
+ml/anomaly-detection/06-operations.md	198	195	rule1 실패 뒤 첫 성공 11:24:44에 08:00 경보	ech-9.6.0.json ml_saved_object, alerts.rule1	요약 대조	실패 11:16~11:23:43	Y(요약)	몇 분간 ≈ 8분
+ml/anomaly-detection/06-operations.md	202	199	12:20 56.2/12:25 35.7, 기록 12:25:30/12:30:30	ech-9.6.0.json	arrival-and-delivery/historical.py 2회(동일 출력 cf227ee9…) assert	일치	Y(요약)	단일 실습
+ml/anomaly-detection/06-operations.md	206-207	203-204	rule3 12:25:55·12:30:56 새 경보 없음; rule4 12:25:42·12:30:44, 12:30:44 new, 12:35:43 recovered	ech-9.6.0.json alerts.rule3/rule4	historical.py assert + 직접 대조	일치	Y(요약)	rule3 중간 실행 시각 미기록 — 표에 명시
+ml/anomaly-detection/06-operations.md	209	206	rule3 12:10:55 경보	ech-9.6.0.json alerts.rule3	대조	일치	Y(요약)	-
+ml/anomaly-detection/06-operations.md	330	327	1,440건 24h, 15분 900ms, high_mean 5m, 규칙 1m·6h·25점·지연 1/2	labs/replay/results/spike.json(blob 4b9ea5f, main=HEAD), labs/replay/timing.py, alert-ingested/03-rules.console	ml06_recompute.py 2회(sha256 bfe34926… 동일)	n=1440, 900ms 15건 12:45~12:59, 60s 간격	Y	설정값은 timing.py+03-rules.console 코드에서 확인(severity 25, includeInterim false, lookback 6h, interval 1m)
+ml/anomaly-detection/06-operations.md	332	329	12:45/12:50/12:55 기준 도달, 최고 53.99, 기록 차 4ms/69ms, 세 결과 뒤 다음 실행	labs/replay/results/timing.json(blob a06cbc7, main=HEAD)	ml06_recompute.py	timed-1 4ms, timed-2 69ms, max 53.99, 다음 execute-start > 마지막 기록	Y	-
+ml/anomaly-detection/06-operations.md	334-337	331-334	규칙별 성공 3회, 41.23s/47.26s, 지연2 경보 없음	timing.json .kibana-event-log-*	ml06_recompute.py + historical.py	41226ms, 47260ms, 지연2 new-instance 0	Y	같은 클러스터·같은 시각 두 job(독립 환경 2회 아님); 편차 6,034ms
+ml/anomaly-detection/06-operations.md	293	290	T 경계: 누적 1→2건, 최신 입력 T+1ms, Trial 9.6.0 2회	labs/editorial-103/identity-and-restart/run1.json,run2.json (c5ffa10 tree 5621a9d; HEAD tree 624fc89은 reading* 추가만, run 파일 불변)	check.py 2회(출력 e85d5309… 동일)	[1,1,0]→[2,2,1] 2회	Y	license trial, 9.6.0
+ml/anomaly-detection/06-operations.md	352	349	핵심 판단: 12건, 00:15 0/00:20 2	restart-and-tools	compare.py	일치	Y	C26 범위 — 수정 안 함
+ml/anomaly-detection/06-operations.md	354	351	핵심 판단: 버킷 3개, 연속 2회 새 경보 없음	timing.json	ml06_recompute.py	일치	Y	C26 범위 — 수정 안 함
+ml/anomaly-detection/09-manufacturing-aiops.md	176	173	0.8149→0.815→82	labs/editorial-103/rounding/run1.json,run2.json	rounding/check.py; recompute.py R1	(0.8149,0.815,81,82)	match	9.6.0, 2회 동일. 값 0.8149는 문서에 직접 표시
+ml/anomaly-detection/09-manufacturing-aiops.md	182	179	0.8144·0.8145 double 81·81 / scaled 0.814·0.815 → 81·82, 차이 0.01%p	labs/editorial-103/rounding/run1.json,run2.json	recompute.py R1	81,81 / 81,82; 0.8145-0.8144=0.0001	match	두 회차, 편차 0
+ml/anomaly-detection/09-manufacturing-aiops.md	183	180	0.8123·0.8132 둘 다 81, 차이 0.09%p	rounding/run1.json,run2.json	recompute.py R1	81,81; 0.0009	match	-
+ml/anomaly-detection/09-manufacturing-aiops.md	167	164	0.8123→81, 0.8150→82(double 반올림)	rounding/run1.json	recompute.py R1	raw_pct 81 / 82	match	-
+ml/anomaly-detection/09-manufacturing-aiops.md	793	790	2라인 15→0건, 서비스·거래 집계 매분 2건 동일	labs/editorial-103/lines-and-handlers/run1.json,run2.json	compare.py; recompute.py R2	L2 15→0; per_minute [2] ×15	match	9.6.0 trial 2회. ML 경보 미시험(본문 명시)
+ml/anomaly-detection/09-manufacturing-aiops.md	803	800	실패율 10%→90%→10%, 실패 필드 값 1	weights-and-windows/es1.json,es2.json	compare.py; recompute.py R3	10,90,10; value_count 1	match	trial 9.6.0 2회
+ml/anomaly-detection/09-manufacturing-aiops.md	805	802	0/2=0%, unknown 2건 분모 0→0, 1/2=50%, 0%	pipeline-and-outcomes/run1.json,run2.json	compare.py; recompute.py R4	0.0,0.0(0/0),50.0,0.0	match	trial 9.6.0 2회
+ml/anomaly-detection/09-manufacturing-aiops.md	807	804	103건, 분별 평균 26.67%(4/15), 요청 기준 3.88%(4/103)	versions-and-rates/run1.json,run2.json	compare.py; recompute.py R5	26.67 / 3.88	match	입력 traffic으로 재계산. 집계 응답 failed 4/99 확인. ML 미실행(본문 명시)
+ml/anomaly-detection/09-manufacturing-aiops.md	1966	1962	2026-12-18, ECH 9.6.0, 데이터 노드 4대	labs/field-validation/README.md (Five field checks · 2026-12-18; 'ECH 9.6.0, four data nodes')	-	-	README-only	mes.json에 버전·노드 수 없음 → 본문에 README 기록임을 추가
+ml/anomaly-detection/09-manufacturing-aiops.md	1966	1962	job 2개 각 1,352건 처리 후 종료	labs/field-validation/mes.json	recompute.py R6	1352,1352 closed	match	두 job=같은 입력 2회
+ml/anomaly-detection/09-manufacturing-aiops.md	1966	1962	처음 14일 1,500~1,590건, 15일째 첫 구간 장애, 정상 7구간	labs/field-validation/mes.mjs (입력 생성기, sha 검증)	recompute.py R6	1500..1590; 2026-11-15T00:00Z; 7	match	생성기 정의값(관측값 아님)
+ml/anomaly-detection/09-manufacturing-aiops.md	1970	1966	응답 시간 50.54→600ms, 94.89/94.89	mes.json	recompute.py R6	50539.8µs=50.54ms; 600000µs; 94.89	match	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1971	1967	분당 처리량 100.06→10, 94.89	mes.json	recompute.py R6	100.06; 10	match	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1972	1968	실패율 1.19→35%, 94.89	mes.json	recompute.py R6	1.19; 35	match	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1973	1969	15분 건수 1,497.98→150, 94.89	mes.json	recompute.py R6	1497.98; 150	match	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1975	1971	11-14 00:00 UTC 1,530건, 확정 이상 0건 / 11-15 150건, job별 4개	mes.json, mes.mjs	recompute.py R6	cnt[1248]=1530; count 0,4,0,4	match	exclude_interim true
+ml/anomaly-detection/09-manufacturing-aiops.md	1977	1973	분당 처리량=15분 건수÷15	mes.mjs	recompute.py R6	1530/15=102.0, 150/15=10	match	생성기 정의
+ml/anomaly-detection/09-manufacturing-aiops.md	1979	1975	장애 응답 2회씩·전날 1회씩 수동 전달, connector명, 20%·절반 지시	mes.mjs runs [2,4,2,4,1,3], steps.json, mes.yaml	recompute.py R7	connectorId 6/6 동일	match	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1983	1979	승인 AI 1,817/1,619ms, 대기 진입 2/2, 표시 2/2	steps.json	recompute.py R7	1817,1619; gate 2; marker 2	match	회차 차 198ms
+ml/anomaly-detection/09-manufacturing-aiops.md	1984	1980	거절 1,615/1,549ms, 2/2, 0/2	steps.json	recompute.py R7	1615,1549; 0	match	회차 차 66ms
+ml/anomaly-detection/09-manufacturing-aiops.md	1985	1981	전날 1,551/1,615ms, 0/2, 0/2	steps.json	recompute.py R7	1551,1615	match	회차 차 64ms
+ml/anomaly-detection/09-manufacturing-aiops.md	1987	1983	여섯 실행 모두 완료	labs/field-validation/README.md	-	-	README-only	본문이 이미 README 기록으로 한정
+ml/anomaly-detection/09-manufacturing-aiops.md	1987	1983	gate.output에 응답자·설비 ID 없음	steps.json + mes.mjs check _source	recompute.py R7	keys ['response'] ×4	match(사유 보정)	투영이 response.approved만 선택 → 본문 사유를 정정
+ml/anomaly-detection/09-manufacturing-aiops.md	1989	1985	거절 뒤 표시 0/2, 분모에서 승인·전날 제외	steps.json	recompute.py R7	marker_after_reject 0/2	match	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1997	1993	5건 중 표시 3건, approved==false→C, OR IS NULL→C,D, Basic 9.6.0 2회	approval-and-grades/run1.json,run2.json	check.py; recompute.py R8	[[C]], [[C],[D]]; basic	match	-
+ml/anomaly-detection/09-manufacturing-aiops.md	1999	1995	일치 2→0→1(미확인 1)→2, Trial 9.6.0 2회	targets-and-routing/run1.log,run2.log, run1/2/responses.jsonl	recompute.py R9	2,0,1(+1 unknown),2	match	compare.py는 Docker를 띄우므로 재실행 안 함. log 2개 바이트 동일
+ml/anomaly-detection/09-manufacturing-aiops.md	1886	1884	9.5.5 추정 H1 29mb, L1 491mb	없음(labs·planning 검색 0건)	-	-	no-record	단일·미기록 관측 → 양 언어에서 값 삭제·조건 안내로 축소
+ml/anomaly-detection/09-manufacturing-aiops.md	1819	1817	생성 직후 closed/stopped(스크린샷)	src/assets/ml-ad/mfg-jobs-list.jpg (366143b, 2026-11-25)	-	화면: Job state closed, Datafeed stopped	match	배포·버전·촬영일 기록 없음(asset-sources는 Git 최초 추가만)
+ml/anomaly-detection/09-manufacturing-aiops.md	1926	1924	calendar 화면 KST, 이벤트 2건	src/assets/ml-ad/mfg-calendar.jpg (366143b)	-	08:00–20:00, 12-31~01-02 표시	match	배포·버전 미기록

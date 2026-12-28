@@ -1,7 +1,11 @@
-"""Check both locales against the published captures and the built home pages."""
+"""Check both locales against the published captures and the built home pages.
+
+Use a Git checkout with full history for links to archived captures.
+"""
 
 import json
 import re
+import subprocess
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -280,7 +284,70 @@ def evidence():
     return values
 
 
+REPO = re.escape("https://github.com/Munsik/engineering-notes/")
+REF = r"(?:main|[0-9a-f]{40})"
+LAB = re.compile(r"\(" + REPO + rf"tree/{REF}/labs/replay\)")
+TARGET = re.compile(
+    r"\(" + REPO + rf"(tree|blob)/({REF})/(labs/replay(?:/[\w.-]+)*)\)"
+)
+
+
+def check_target(kind, ref, path):
+    target = ROOT / path
+    assert ".." not in target.parts, path
+    assert (target.is_dir() if kind == "tree" else target.is_file()), path
+    if ref == "main":
+        return
+    # The local checkout supplies the published captures. Check a pinned
+    # result against its exact bytes, even if the setup uses another ref.
+    spec = f"{ref}:{path}"
+    query = ["git", "cat-file"]
+    actual = subprocess.check_output([*query, "-t", spec], cwd=ROOT).strip()
+    assert actual == kind.encode(), spec
+    if kind == "blob" and path.startswith("labs/replay/results/"):
+        data = subprocess.check_output([*query, "blob", spec], cwd=ROOT)
+        assert data == target.read_bytes(), spec
+
+
+def evidence_section(text, files, article):
+    # A setup link may occur in the introduction, and one row can contain
+    # both a current and a historical setup. Count complete rows, not links.
+    rows = []
+    for line in re.finditer(r"^.*$", text, re.M):
+        anchor = LAB.search(line[0])
+        if not anchor:
+            continue
+        targets = TARGET.findall(line[0])
+        paths = {path for _, _, path in targets}
+        if all(
+            (name.startswith("udp-") and "labs/replay/results" in paths)
+            or f"labs/replay/results/{name}.json" in paths
+            for name in files
+        ):
+            rows.append((line.start() + anchor.start(), targets))
+    assert len(rows) == 1, (article, len(rows))
+    end, targets = rows[0]
+    for kind, ref, path in targets:
+        check_target(kind, ref, path)
+        if path == "labs/replay/results" and ref != "main":
+            for name in files:
+                if name.startswith("udp-"):
+                    check_target("blob", ref, f"{path}/{name}.json")
+    before = text[:end]
+    assert "\n## " in before, article
+    return before.rsplit("\n## ", 1)[1]
+
+
 def normalized(text):
+    # Keep the link labels but never use digits from a commit ID as evidence.
+    text = re.sub(r"\]\(https?://[^)]+\)", "]", text)
+    months = (
+        "January February March April May June July August September "
+        "October November December"
+    ).split()
+    for month, name in enumerate(months, 1):
+        text = re.sub(rf"\b{name}(?= \d{{1,2}}\b)", str(month), text)
+    text = re.sub(r"\bhalf (?:a )?second\b", "0.5 seconds", text, flags=re.I)
     text = re.sub(r"(?<=\d),(?=\d{3}\b|\d{3}[^0-9])", "", text)
     text = re.sub(r"(\d+)만", lambda m: str(int(m[1]) * 10000), text)
     for word, number in [
@@ -312,6 +379,10 @@ def normalized(text):
     )
 
 
+def numeric_signature(body):
+    return Counter(re.findall(r"(?<![\d.])(?:\d+\.\d+|\d{2,})(?!\d|\.\d)", body))
+
+
 def main():
     version = json.loads((HERE / "environment.json").read_text())["version"]["number"]
     assert version == "9.6.0"
@@ -339,28 +410,14 @@ def main():
                     posts[href]["v"] == version and posts[href]["k"] == version[:-2]
                 ), href
             text = f.read_text()
-            anchor = "/tree/main/labs/replay)"
-            assert anchor in text, f
-            section = text.split(anchor)[0].rsplit("\n## ", 1)[1]
-            line = next(t for t in text.splitlines() if anchor in t)
-            assert all(
-                name.startswith("udp-")
-                and "/labs/replay/results)" in line
-                or "/labs/replay/results/" + name + ".json)" in line
-                for name in files
-            ), f
-            for target in re.findall(r"/main/(labs/replay[^)]*)\)", line):
-                assert (ROOT / target).exists(), target
-            body = normalized(section)
+            body = normalized(evidence_section(text, files, f))
             assert metrics, key
             for v in set(map(str, metrics)):
                 assert re.search(r"(?<![\d.])" + re.escape(v) + r"(?!\d|\.\d)", body), (
                     f,
                     v,
                 )
-            nums = Counter(
-                re.findall(r"(?<![\d.])(?:\d+\.\d+|\d{2,})(?!\d|\.\d)", body)
-            )
+            nums = numeric_signature(body)
             if not locale:
                 signatures[key] = nums
             else:
@@ -373,7 +430,7 @@ def main():
             f
             for f in (DOCS / locale).rglob("*.md")
             if (locale or "en" not in f.relative_to(DOCS).parts)
-            and "/tree/main/labs/replay)" in f.read_text()
+            and LAB.search(f.read_text())
         }
         assert seen == linked, seen ^ linked
         print(locale or "ko", len(facts), "articles checked")
