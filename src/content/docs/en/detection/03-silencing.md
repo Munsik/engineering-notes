@@ -1,13 +1,13 @@
 ---
 title: "Kibana alert suppression and what happens after maintenance"
 description: "Choose between acknowledging one alert and snoozing a series. Check which services a maintenance window covers and who receives the first notification afterward."
-translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
+translatedFrom: 41aed7f6f9ba9b9be45da5a42ad5b439e2ba7fdb
 sidebar:
   label: 03. Pausing notifications
   order: 3
 tags: [alerts, changes]
 measuredVersions: ["9.6.0"]
-lastReviewed: '2026-12-27'
+lastReviewed: '2026-12-28'
 ---
 
 A latency alert clears during a deployment, then the same service triggers another alert. Does the earlier acknowledgment still apply? Before handing off, check whether other services continued to send notifications during maintenance.
@@ -16,7 +16,7 @@ A latency alert clears during a deployment, then the same service triggers anoth
 - The December 14, 2026 tests on Elastic Cloud Hosted (ECH) 9.6.0 started with the rule and policies from the [second experiment in 02](../02-universal-alerting/#second-experiment). Times are UTC. The December 18 local tests used different inputs and a different environment.
 - Documentation checked December 23, 2026. [Universal Alerting](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview) was experimental in Stack 9.5 and [became generally available in 9.6.0](https://www.elastic.co/docs/release-notes/kibana). The overview also lists Serverless Observability projects as generally available, but these tests did not cover Serverless. For [maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows), the Kibana Maintenance Windows privilege is `Read` for viewing and `All` for full access.
 - Classic delivery remains unverified because the rule had no connector. These tests excluded disabling rules.
-- Compare the [test code](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing) with the [ECH summary](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json). Each ECH experiment ran once, and the archive lacks a complete set of requests and payloads. On December 26 we repeated experiments 1 to 4 once each in two independent local 9.6.0 environments (new containers, empty data, trial license), using the same generators and the ECH operation times. Every behavior described below matched ECH in both runs. Receipt times differed by up to one minute and suppression counts by one or two. Locally, alert snoozes went through the internal API that the Alerts page calls instead of the page itself. A receipt here means the workflow received a notification. It says nothing about whether a person read it. [Plan, raw responses and comparison](https://github.com/Munsik/engineering-notes/tree/6a598610d33301cafa17af45c9c0febd6672dace/labs/detection/silencing/rerun-local)
+- Compare the [test code](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing) with the [ECH summary](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json). Each ECH experiment ran once, and the archive lacks a complete set of requests and payloads. On December 26 we repeated experiments 1 to 4 once each in two independent local 9.6.0 environments (new containers, empty data, trial license), using the same generators and the ECH operation times. Compared with ECH, receipt times differed by up to one minute and suppression counts by up to two. Locally, alert snoozes went through the internal API that the Alerts page calls instead of the page itself. A receipt here means the workflow received a notification. It says nothing about whether a person read it. [Plan, raw responses and comparison](https://github.com/Munsik/engineering-notes/tree/6a598610d33301cafa17af45c9c0febd6672dace/labs/detection/silencing/rerun-local)
 
 The [self-managed](https://www.elastic.co/subscriptions) and [ECH](https://www.elastic.co/subscriptions/cloud) subscription tables list Maintenance Windows under Platinum and Enterprise and Elastic Workflows under Enterprise. Self-managed Platinum is for existing customers only. To [invoke a workflow from a policy](https://www.elastic.co/docs/explore-analyze/alerting/esql/notifications-actions), you need a subscription that includes workflows and the appropriate role privileges. Individual entitlements remain unverified.
 :::
@@ -136,9 +136,13 @@ POST kbn:/api/maintenance_window
 
 In the [create API](https://www.elastic.co/docs/api/kibana/operation/operation-post-maintenance-window), `scope.alerting` selects Classic and `scope.alerting_v2` selects Universal Alerting. Supplying `scope` without `alerting` excludes Classic. The example uses different KQL fields to select only `gamma` in each system.
 
-The workflow recorded no receipts for `gamma` from 08:41 through 08:44. Four suppressions in `.alert-actions` gave the reason `maintenance_window:<id>`. Both policies had receipts at 08:45, when the window ended. The `pst3` receipts after 08:39 came at 08:45, 08:49 and 08:53. Minute-level records cannot tell us when an internal timer reset.
+On ECH, the workflow recorded no receipts for `gamma` from 08:41 through 08:44. Four suppressions in `.alert-actions` gave the reason `maintenance_window:<id>`. Both policies had receipts at 08:45, when the window ended. The `pst3` receipts after 08:39 came at 08:45, 08:49 and 08:53. Minute-level records cannot tell us when an internal timer reset.
 
 `beta` had a `rep1` receipt every minute of the window. An acknowledgment for `alpha` and a snooze for `eps` partly overlapped it. Check the space-wide behavior described in the docs against your filter. Trigger the same condition on a matching and a nonmatching service and compare receipts.
+
+In both local runs, Kibana suppressed four notifications for `gamma` during the window. In the first run, a notification dispatched just before maintenance triggered a workflow after the window began. The [`fire` event for `rep1`](https://github.com/Munsik/engineering-notes/blob/6a598610d33301cafa17af45c9c0febd6672dace/labs/detection/silencing/rerun-local/results/run1/exp1-alert-actions.json#L2445-L2450) was recorded at 16:02:59.874. The [window opened](https://github.com/Munsik/engineering-notes/blob/6a598610d33301cafa17af45c9c0febd6672dace/labs/detection/silencing/rerun-local/results/run1/exp1-meta.json#L10) at 16:03:00, and the [workflow started](https://github.com/Munsik/engineering-notes/blob/6a598610d33301cafa17af45c9c0febd6672dace/labs/detection/silencing/rerun-local/results/run1/exp1-notify.json#L429-L432) at 16:03:01.
+
+The [dispatcher](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/about-action-policies) runs on a separate schedule from the rule. If a notification arrives during maintenance, compare the `fire` timestamp in `.alert-actions` with the workflow start time to check whether Kibana dispatched it before the window opened.
 
 ## Alerts that open and close inside a maintenance window
 
