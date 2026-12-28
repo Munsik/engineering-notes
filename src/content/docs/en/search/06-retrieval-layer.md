@@ -1,13 +1,13 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
+translatedFrom: 41aed7f6f9ba9b9be45da5a42ad5b439e2ba7fdb
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
 tags: [search, rag]
 measuredVersions: ["9.5.5", "9.6.0"]
-lastReviewed: '2026-12-24'
+lastReviewed: '2026-12-28'
 ---
 
 Search puts the right manual first, yet the answer omits the section you need. Before switching rerankers, check the chunk boundaries and trace where the section dropped out.
@@ -177,7 +177,7 @@ EIS serves embedding, rerank and LLM models on GPUs that Elastic operates. You u
 | jina-embeddings-v5-text-nano | `.jina-embeddings-v5-text-nano` | 768 | 8K tokens |
 | jina-embeddings-v3 | `.jina-embeddings-v3` | 1024 | Previous generation. Not in the Jina model table of the docs as of November 2026, but listed in [EIS supported models](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-supported-models), and the lab had the endpoint |
 
-- On ECH 9.4 and later, a `semantic_text` field created without `inference_id` uses `.jina-embeddings-v5-text-small`. The default endpoint differs by version and deployment type, so always set `inference_id` on production indices ([08](../08-model-dependency/)).
+- When you add a `semantic_text` field on ECH 9.4 or later, check **the Elasticsearch version used to create the index**. If you omit `inference_id` and leave the index default unchanged, the [default endpoint](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-setup-configuration#default-endpoints) is `.elser-2-elastic` for indices created before 9.4 and `.jina-embeddings-v5-text-small` for indices created on 9.4 or later. In production, [set `inference_id` explicitly on indices and index templates](../08-model-dependency/).
 - The EIS model table lists v5 text small as generally available and shows 9.3 in the Stack Version column. The endpoint on ECH 9.5.5 reported `ga` in this experiment. Check availability on your deployment before adopting it.
 - `jina-embeddings-v5-omni-small` and `jina-embeddings-v5-omni-nano` put text, images and PDFs in one vector space. They are GA in Stack 9.3. `semantic_text` accepts text only from 9.4, and the `semantic` field accepts every format from 9.5 ([Jina v5 omni embedding models](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#jina-embeddings-v5-omni)). I did not use them because this article covers text documents only.
 - To try shorter vectors, set a smaller `dimensions` value on a separate endpoint and compare ranks on the same queries.
