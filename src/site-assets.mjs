@@ -68,6 +68,17 @@ const items = [
     ),
   ),
   lab(
+    'myths',
+    search,
+    'myths/',
+    [retrieval],
+    koEn('검색과 운영에 관한 오해와 진실', 'Search and operations myths'),
+    koEn(
+      '동의어를 바꾸면 검색 결과에 바로 반영될까요? UDP 수신 버퍼를 키우면 로그 유실이 줄어들까요? 먼저 예상하고 실제 측정 결과와 비교해 보세요.',
+      'Do synonym changes take effect immediately? Does a larger UDP buffer reduce log loss? Make a prediction and compare it with recorded results.',
+    ),
+  ),
+  lab(
     'reranking',
     search,
     'reranking.html?id=800&window=30',
@@ -530,6 +541,70 @@ const items = [
   },
 ];
 
+// Each key matches the board's notes backlink in engineering-mythbusters
+// docs/myths/content.js. Keep measurements and verdicts on the board.
+export const mythTopics = {
+  'change/11-upgrade-95-96': [
+    ['upgrade-deprecations', koEn('지원 중단 경고가 없으면 업그레이드 후에도 동작이 같을까요?', 'Do zero deprecation warnings guarantee unchanged behavior after an upgrade?')],
+  ],
+  'data/03-storage-footprint': [
+    ['logsdb-savings', koEn('LogsDB로 바꾸면 저장 공간이 60% 줄어들까요?', 'Will switching to LogsDB save 60% of disk space?')],
+  ],
+  'data/06-mappings-and-fields': [
+    ['field-limit', koEn('필드 수 한도를 넘는 문서는 항상 거부될까요?', 'Are documents over the field limit always rejected?')],
+  ],
+  'detection/03-silencing': [
+    ['mw-scope', koEn('유지보수 시간에는 모든 알림이 멈출까요?', 'Does a maintenance window silence every alert?')],
+  ],
+  'ingest/02-where-to-parse': [
+    ['failure-store', koEn('failure store에 문서가 남아 있으면 복구가 덜 된 걸까요?', 'Do documents in the failure store mean recovery is incomplete?')],
+  ],
+  'ingest/04-syslog-udp': [
+    ['udp-buffer', koEn('UDP 수신 버퍼를 키우면 로그 유실이 줄어들까요?', 'Does a larger UDP receive buffer reduce log loss?')],
+  ],
+  'ingest/06-flow-dashboard': [
+    ['ack-complete', koEn('Filebeat의 ACK가 100%면 로그 유실이 없을까요?', 'Does a 100% Filebeat ACK rate rule out log loss?')],
+  ],
+  'ml/anomaly-detection/06-operations': [
+    ['ad-alert-delay', koEn('Alert delay가 2면 이상 버킷이 두 번 연속 나올 때 알림이 올까요?', 'With an alert delay of two, do two consecutive anomalous buckets trigger an alert?')],
+  ],
+  'search/03-esql': [
+    ['esql-like', koEn('ES|QL에서 같은 행을 반환하면 LIKE와 MATCH의 속도도 비슷할까요?', 'Are LIKE and MATCH equally fast when they return the same rows?')],
+  ],
+  'search/04-korean-analysis': [
+    ['nori-modes', koEn('Nori의 decompound_mode에 따라 검색 결과가 달라질까요?', 'Does Nori’s decompound_mode change search results?')],
+    ['nori-enough', koEn('짧은 한국어 문의에는 Nori 키워드 검색만으로 충분할까요?', 'Is Nori keyword search enough for short Korean queries?')],
+    ['no-space', koEn('띄어쓰기를 생략하면 Nori 검색 결과가 얼마나 달라질까요?', 'What happens when users omit spaces in Korean queries?')],
+  ],
+  'search/05-synonyms': [
+    ['synonym-live', koEn('동의어를 바꾸면 모든 검색에 바로 반영될까요?', 'Do all searches pick up a synonym change immediately?')],
+    ['synonym-strict', koEn('lenient를 false로 두면 잘못된 동의어 규칙을 모두 걸러낼까요?', 'Does disabling leniency catch every invalid synonym rule?')],
+  ],
+  'search/06-retrieval-layer': [
+    ['rerank-rescue', koEn('후보에 없는 문서를 reranker가 찾아낼 수 있을까요?', 'Can a reranker recover a missing candidate?')],
+    ['hybrid-best', koEn('하이브리드 검색은 두 검색 방식 중 더 나은 쪽을 항상 따라잡을까요?', 'Can hybrid search underperform the better of its two inputs?')],
+    ['basic-hybrid', koEn('Basic 라이선스로 하이브리드 검색을 할 수 있을까요?', 'Can you run hybrid search on a Basic license?')],
+    ['tie-order', koEn('애플리케이션과 Elasticsearch의 RRF 순위가 다르면 오류일까요?', 'Do different RRF rankings necessarily mean a bug?')],
+    ['linear-vs-rrf', koEn('Linear가 RRF보다 항상 나을까요?', 'Does linear fusion always beat RRF?')],
+    ['int8-quality', koEn('int8 양자화 후에도 검색 순위가 유지될까요?', 'Does int8 quantization preserve the ranking?')],
+    ['int8-disk', koEn('int8을 쓰면 벡터 저장 공간이 4분의 1로 줄어들까요?', 'Does int8 cut vector storage to a quarter?')],
+    ['post-filter', koEn('벡터 검색 전후에 필터를 걸면 결과가 같을까요?', 'Does it matter when you filter a vector search?')],
+  ],
+  'search/07-context-assembly': [
+    ['deadline', koEn('평균 점수만 보고 검색 방식을 골라도 될까요?', 'Is the best average score enough to choose a search method?')],
+    ['retry', koEn('검색을 한 번 더 하면 더 많은 문의가 해결될까요?', 'Does a second search resolve more tickets?')],
+    ['more-context', koEn('문서를 더 많이 넘기면 답변이 더 정확해질까요?', 'Do more passages make answers more accurate?')],
+  ],
+  'search/08-model-dependency': [
+    ['model-swap', koEn('차원이 같으면 inference_id만 바꿔도 될까요?', 'If the dimensions match, can you just change inference_id?')],
+    ['bigger-model', koEn('임베딩 모델이 클수록 정답이 먼저 나올까요?', 'Does a larger embedding model always rank the answer higher?')],
+  ],
+  'search/12-context-metrics': [
+    ['rerank-depth', koEn('reranking 후보를 늘리면 항상 더 좋은 결과가 나올까요?', 'Does a larger reranking window always help?')],
+    ['rerank-all', koEn('모든 질문에 reranking을 적용해야 할까요?', 'Does every query need reranking?')],
+  ],
+};
+
 export const paths = [
   [koEn('검색 결과가 기대와 달라요', 'My search results look wrong'), 'hybrid-search', 'search-lab'],
   [
@@ -547,6 +622,7 @@ export const paths = [
 const changes = [
   ['2026-12-25', 'oncall-3am', koEn('장애 대응 게임 ‘새벽 3시 장애 당직’ 공개', 'On Call at 3 A.M., an incident response game')],
   ['2026-12-22', 'signal-harbor', koEn('Elastic Stack 입문 게임 ‘Signal Harbor’ 공개', 'Signal Harbor, a game for learning the Elastic Stack')],
+  ['2026-12-21', 'myths', koEn('오해와 진실에서 내 예상과 실측 결과 비교하기', 'Test your predictions on the myth board')],
   ['2026-12-19', 'control-placement', koEn('반출 승인 재검사 위치 비교', 'Compare approval checks across export routes')],
   [
     '2026-12-18',
@@ -618,7 +694,13 @@ export function catalog(locale, base) {
       const group = matches.filter((a) => a.kind === kind);
       if (group.length) selected.push(group.find((a) => a.articles[0] === id) ?? group[0]);
     }
-    return { selected, moreLabs: matches.filter((a) => a.kind === 'experiments').length > 1 };
+    const claims = (mythTopics[id] ?? []).map(([key, title]) => {
+      const url = new URL(get('myths').link);
+      url.searchParams.set('myth', key);
+      url.hash = 'mythCard';
+      return { title: title[locale], link: url.href };
+    });
+    return { selected, moreLabs: matches.filter((a) => a.kind === 'experiments').length > 1, claims };
   }
   return { root, assets, activity, routes, recommendations };
 }

@@ -15,7 +15,7 @@ async function check(browser, lang, width) {
   p.setDefaultTimeout(8000);
   const errors = [];
   p.on('pageerror', (error) => errors.push(error.message));
-  const fit = async (id) => {
+  const fit = async (id, content = 'main') => {
     await p.evaluate(() => document.fonts.ready);
     if (process.env.HUB_SHOTS)
       await p.screenshot({ path: process.env.HUB_SHOTS + '/' + lang + width + id + '.png' });
@@ -29,7 +29,7 @@ async function check(browser, lang, width) {
       ),
       id + ' nav',
     );
-    assert(!/undefined|\[object Object\]/.test(await p.innerText('main')), id);
+    assert(!/undefined|\[object Object\]/.test(await p.innerText(content)), id);
   };
   try {
     await p.goto(root);
@@ -73,7 +73,7 @@ async function check(browser, lang, width) {
     assert.equal(await fallback.inputValue(), citation);
     await p.click('.hub-nav a');
     for (const [kind, count] of [
-      ['experiments', 47],
+      ['experiments', 48],
       ['games', 5],
       ['tools', 1],
       ['workshops', 1],
@@ -85,6 +85,11 @@ async function check(browser, lang, width) {
       await p.click('.hub-nav a[href$="/' + kind + '/"]');
       await p.waitForURL(root + kind + '/');
       assert.equal(await p.locator('[data-asset]').count(), count);
+      if (kind === 'experiments') {
+        const board = 'https://munsik.github.io/engineering-mythbusters/myths/?lang=' + lang;
+        assert.equal(await p.getAttribute('.directory aside .secondary', 'href'), board);
+        assert.equal(await p.getAttribute('#myths .primary', 'href'), board);
+      }
       if (kind === 'games')
         assert.equal(await p.getAttribute('#oncall-disk', 'href'), 'https://munsik.github.io/oncall-3am/?case=2&lang=' + lang);
       if (kind === 'tools' || kind === 'workshops') {
@@ -106,6 +111,22 @@ async function check(browser, lang, width) {
       await p.click('.hub-nav a');
     }
     await p.waitForSelector('[data-kind="all"]');
+    for (const [article, keys] of [
+      ['search/05-synonyms', ['synonym-live', 'synonym-strict']],
+      ['ingest/02-where-to-parse', ['failure-store']],
+      ['ingest/04-syslog-udp', ['udp-buffer']],
+      ['ingest/06-flow-dashboard', ['ack-complete']],
+      ['detection/03-silencing', ['mw-scope']],
+    ]) {
+      await p.goto(root + article + '/');
+      await p.click('a.jump-practice');
+      await p.waitForSelector('#practice:target');
+      const links = p.locator('[data-myths] a');
+      assert.deepEqual(await links.evaluateAll(as => as.map(a => a.href)), keys.map(key =>
+        'https://munsik.github.io/engineering-mythbusters/myths/?lang=' + lang + '&myth=' + key + '#mythCard'));
+      // The articles quote raw output such as [object Object]. Check the rendered card.
+      await fit(article.replace('/', '-'), '[data-myths]');
+    }
     assert.deepEqual(errors, []);
     console.log('PASS', lang, width);
   } finally {
