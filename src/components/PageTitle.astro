@@ -101,9 +101,9 @@ const stale = isTranslation && translationStatus(entry.filePath, entry.data.tran
 	collection && id !== collection.dir && !route.isFallback && (
 		<p class="en-byline">
 			<a rel="author" href={href('about')}>{locale === 'en' ? author.name : author.alternateName + ' · ' + author.name}</a>
-      {published && <span>{locale === 'en' ? 'Published' : '첫 발행'} <time datetime={published}>{published}</time></span>}
+      {published && <>{' '}<span>{locale === 'en' ? 'Published' : '첫 발행'} <time datetime={published}>{published}</time></span></>}
       {update && published && update > published && (
-        <span data-article-update>{t(locale, 'kindUpdate')} <time datetime={update}>{update}</time></span>
+        <>{' '}<span data-article-update>{t(locale, 'kindUpdate')} <time datetime={update}>{update}</time></span></>
       )}
       <button class="cite" data-pagefind-ignore type="button" aria-live="polite" data-citation={citation} data-copied={t(locale,'copied')}>
         {locale === 'en' ? 'Copy citation' : '인용 정보 복사'}

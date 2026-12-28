@@ -44,18 +44,19 @@ async function relatedArticles() {
 	return results;
 }
 const articles = await relatedArticles();
+// Pagefind skips native nav elements. Keep the landmark and index only the topic labels.
 const tags = route.isFallback ? [] : route.entry.data.tags ?? [];
 const root = base + (locale === 'en' ? '/en/' : '/');
 const label = locale === 'en' ? 'Related articles' : '함께 읽을 글';
 ---
 {!route.isFallback && collection && collection.dir !== id && <ReadingEnd id={id} />}
 {tags.length > 0 && (
-	<nav class="article-topics" aria-label={locale === 'en' ? 'Topics' : '태그'} data-pagefind-ignore>
-		<div data-article-tags>
-			{tags.map(key => <a href={`${root}tags/${key}/`}>{articleTags[key][locale]}</a>)}
+	<div role="navigation" class="article-topics" aria-label={locale === 'en' ? 'Topics' : '태그'}>
+		<div data-article-tags data-pagefind-weight="2">
+			{tags.map((key, index) => <>{index > 0 && ' '}<a href={`${root}tags/${key}/`}>{articleTags[key][locale]}</a></>)}
 		</div>
-		<a href={root + 'articles/'}>{locale === 'en' ? 'All articles' : '전체 글'} →</a>
-	</nav>
+		<a data-pagefind-ignore href={root + 'articles/'}>{locale === 'en' ? 'All articles' : '전체 글'} →</a>
+	</div>
 )}
 {!route.isFallback && collection && <RelatedAssets id={id} />}
 {articles.length > 0 && (
@@ -72,7 +73,7 @@ const label = locale === 'en' ? 'Related articles' : '함께 읽을 글';
 <Footer />
 
 <style>
-	nav { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--sl-color-gray-5); }
+	nav, .article-topics { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--sl-color-gray-5); }
 	ul { padding-inline-start: 1.2rem; margin-block: 0.5rem 0; }
 	a { display: inline-block; padding-block: 0.3rem; overflow-wrap: anywhere; }
 	.article-topics, [data-article-tags] { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
