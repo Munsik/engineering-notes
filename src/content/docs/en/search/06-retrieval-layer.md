@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: 41aed7f6f9ba9b9be45da5a42ad5b439e2ba7fdb
+translatedFrom: 879446192c0bec483daf54237f2d34e8db6faec1
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
