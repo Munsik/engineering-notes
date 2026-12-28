@@ -61,6 +61,7 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/sd-tests/node_modules" node scripts/check-reading.cjs
           NODE_PATH="$RUNNER_TEMP/sd-tests/node_modules" node labs/security-detection/browser.cjs
           NODE_PATH="$RUNNER_TEMP/sd-tests/node_modules" node scripts/check-hub.cjs
+          NODE_PATH="$RUNNER_TEMP/sd-tests/node_modules" node scripts/check-404.cjs
           if ! git diff --quiet "$BASE_SHA" HEAD -- planning/reviews/evidence-103/matrix.tsv labs/editorial-103/provenance/viewport.cjs; then
             NODE_PATH="$RUNNER_TEMP/sd-tests/node_modules" node labs/editorial-103/provenance/viewport.cjs
           fi
