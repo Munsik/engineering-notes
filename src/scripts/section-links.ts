@@ -1,3 +1,5 @@
+import { alignAfterDiagrams } from '../lib/article-fragments';
+
 // Starlight keeps the fragment when changing locale. Resolve the other
 // language's slug on arrival, without adding a second history entry.
 const aliasData = document.querySelector<HTMLTemplateElement>('[data-section-aliases]');
@@ -29,36 +31,7 @@ function alignInitialSection() {
     history.replaceState(history.state, '', url);
   }
 
-  // A Mermaid block above the destination changes height when the SVG is
-  // inserted. Do not wait for unrelated diagrams below the requested section.
-  const diagrams = [...document.querySelectorAll('main pre.mermaid')].filter(node =>
-    node.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
-  if (!diagrams.length && original) return;
-
-  const hash = location.hash;
-  const controls = new AbortController();
-  const observer = new MutationObserver(align);
-  const stop = () => {
-    observer.disconnect();
-    controls.abort();
-    window.clearTimeout(timeout);
-  };
-  const timeout = window.setTimeout(stop, 10000);
-  for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide']) {
-    window.addEventListener(event, stop, { passive: true, signal: controls.signal });
-  }
-  function align() {
-    if (diagrams.some(node => !node.hasAttribute('data-processed'))) return;
-    observer.disconnect();
-    document.fonts.ready.then(() => requestAnimationFrame(() => {
-      if (!controls.signal.aborted && hash === location.hash) {
-        target?.scrollIntoView({ block: 'start', behavior: 'instant' });
-      }
-      stop();
-    }));
-  }
-  for (const node of diagrams) observer.observe(node, { attributes: true, attributeFilter: ['data-processed'] });
-  align();
+  alignAfterDiagrams(location.hash, !original);
 }
 
 alignInitialSection();

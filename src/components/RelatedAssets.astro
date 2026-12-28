@@ -9,7 +9,7 @@ const { selected, moreLabs } = recommendations(id);
 ---
 {selected.length>0 && <nav class="practice not-content" data-practice tabindex="-1" id="practice" aria-label={en?'Hands-on resources':'직접 해보기'} data-pagefind-ignore>
   <strong>{en?'Try it yourself':'직접 해보기'}</strong>
-  {selected.map(a=><a href={a.link}><small>{sections[a.kind][locale]} · {a.kind === 'experiments' ? 'Mythbusters' : 'GitHub'}</small><span>{a.title} ↗</span></a>)}
+  {selected.map(a=><a href={a.link}><small>{sections[a.kind][locale]}{a.kind === 'experiments' ? ' · Mythbusters' : a.kind === 'games' ? '' : ' · GitHub'}</small><span>{a.title} ↗</span></a>)}
   {moreLabs && <a class="all" href={root+'experiments/'}>{en?'Browse all experiments':'전체 실험 보기'} →</a>}
 </nav>}
 <style>
