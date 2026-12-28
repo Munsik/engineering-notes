@@ -77,6 +77,8 @@ async function check(browser, lang, width) {
     await page.click('.hub-intro nav a[href*="updates"], .hub-intro nav a[href="#최근-소식"]');
     await landed(lang === 'ko' ? '최근-소식' : 'latest-updates');
     await page.goto(prefix);
+    await page.click('.topics [data-topic="elastic"] header a');
+    await page.waitForURL(prefix + 'elastic/');
     const route = page.locator('[data-path="routing"]');
     await page.locator('.finder > summary').press('Enter');
     await route.locator('summary').press('Space');
@@ -85,6 +87,7 @@ async function check(browser, lang, width) {
     await page.goBack();
     await route.locator('a').first().waitFor();
     assert(await route.evaluate(el => el.open && el.closest('.finder').open));
+    await page.goto(prefix);
     await page.click('[data-topic="security"] a[href$="#placement-lab"]');
     const lab = page.locator('#placement-lab');
     const top = await landed('placement-lab');

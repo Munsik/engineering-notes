@@ -35,17 +35,30 @@ async function check(browser, lang, width) {
     await p.goto(root);
     await fit('home');
     const { posts, updates } = JSON.parse(await p.locator('[data-ra-data]').textContent());
-    for (const card of await p.locator('.topics section[data-topic]').all()) {
+    const cards = p.locator('.topics section[data-topic]');
+    assert.equal(await p.locator('.finder, #start').count(), 0);
+    for (const card of await cards.all()) {
+      const dir = await card.getAttribute('data-topic');
+      const articles = posts.filter(item => item.area === dir);
+      assert.equal(parseInt((await card.locator('header > span').innerText()).match(/\d+/)[0]), articles.length);
+      if (!articles.length) continue;
+      assert.equal(await card.locator('.story').getAttribute('href'), articles[0].h);
       const href = await card.locator('.story').getAttribute('href');
       const post = posts.find(item => item.h === href);
       const revision = updates.find(u => u.posts.some(item => item.h === href) && u.d > post.d);
       assert.equal(await card.locator('time').getAttribute('datetime'), revision?.d ?? post.d, href);
       if (revision) assert.match(await card.locator('small').innerText(), lang === 'ko' ? /업데이트/ : /Updated/);
     }
-    await p.click('.finder > summary');
-    await p.click('.paths summary');
-    assert.equal(await p.locator('.paths details').count(), 4);
-    await fit('finder');
+    for (const [dir, ids] of [['security', ['rules', 'slack']], ['elastic', ['hybrid-search', 'routing']]]) {
+      await p.click(`.topics [data-topic="${dir}"] header a`);
+      await p.waitForURL(root + dir + '/');
+      assert.equal(await p.locator('#start li').count(), dir === 'security' ? 6 : 3);
+      await p.click('.finder > summary');
+      await p.click('.paths summary');
+      assert.deepEqual(await p.locator('.paths details').evaluateAll(items => items.map(el => el.dataset.path)), ids);
+      await fit(dir + '-finder');
+      if (dir === 'security') await p.goto(root);
+    }
     await p.click('.paths details[open] a[href*="experiments/"]');
     await p.waitForURL(root + 'experiments/#hybrid-search');
     await p.waitForSelector('#hybrid-search:target');

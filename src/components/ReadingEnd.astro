@@ -1,6 +1,6 @@
 ---
 import { author, contentLicense, repositoryLicense } from '../site-seo.mjs';
-import { firstPath } from '../lib/first-path.mjs';
+import { areaStarts } from '../site-assets.mjs';
 import { toLocale } from '../lib/i18n.mjs';
 import { pageUrl, imageNotice } from '../lib/agent-markdown.mjs';
 
@@ -10,14 +10,16 @@ const locale = toLocale(route.locale);
 const en = locale === 'en';
 const images = imageNotice(route.entry.body, en);
 const root = import.meta.env.BASE_URL.replace(/\/$/, '') + (en ? '/en/' : '/');
-const index = firstPath.findIndex(step => step.id === id);
-const next = firstPath[index + 1];
+const match = Object.entries(areaStarts).find(([, guide]) => guide.steps.some(step => step.id === id));
+const guide = match?.[1];
+const index = guide?.steps.findIndex(step => step.id === id) ?? -1;
+const next = guide?.steps[index + 1];
 ---
-{index >= 0 && <nav class="path" aria-label={en ? 'Shift handover' : '야간 인수인계'} data-pagefind-ignore>
-  <a href={root + '#start'}>{en ? 'No alerts overnight' : '야간 경보 점검'} · {index + 1}/{firstPath.length}</a>
-  {index === 3 && <p>{en ? 'Hand over the intervals you verified, any gaps and who will recheck them. Continue for a quarterly review.' : '확인한 시간대와 공백, 재확인할 담당자를 적어 인계하세요. 분기 보고가 필요하면 다음 단계로 이어집니다.'}</p>}
+{match && guide && <nav class="path" aria-label={guide.name[locale]} data-pagefind-ignore>
+  <a href={root + match[0] + '/#start'}>{guide.name[locale]} · {index + 1}/{guide.steps.length}</a>
+  {match[0] === 'security' && index === 3 && <p>{en ? 'Hand over the intervals you verified, any gaps and who will recheck them. Continue for a quarterly review.' : '확인한 시간대와 공백, 재확인할 담당자를 적어 인계하세요. 분기 보고가 필요하면 다음 단계로 이어집니다.'}</p>}
   {next ? <a class="next" href={root + next.id + '/'}>{en ? 'Next' : '다음 단계'} · {next[locale]} →</a>
-    : <p>{en ? 'Finish the review with a list of verified intervals, gaps, owners and dates for retesting.' : '기간별로 확인한 범위와 미확인 구간, 담당자와 재검증 일정을 남기면 점검이 끝납니다.'}</p>}
+    : <p>{guide.finish[locale]}</p>}
 </nav>}
 <aside data-article-rights data-pagefind-ignore aria-label={en ? 'Attribution and reuse' : '출처와 재사용'}>
   <p>{author.name} (<a href={author.githubUrl}>@{author.githubLogin}</a>) · <a href={pageUrl(route.id)}>{en ? 'Original article' : '원문'}</a> · <a rel="license" href={contentLicense}>CC BY 4.0</a></p>

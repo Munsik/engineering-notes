@@ -1,6 +1,6 @@
 ---
 // 시리즈 카드 목록입니다. src/site-areas.mjs의 컬렉션(화면 이름은 시리즈)을 순서대로 그립니다.
-// - area를 주면 그 영역의 시리즈만 그립니다. 홈에서는 AreaSections가 영역마다 이 컴포넌트를 씁니다.
+// - area를 주면 그 영역의 시리즈만 그립니다. 영역 개요에서는 AreaSections가 이 컴포넌트를 씁니다.
 // - 제목과 설명은 컬렉션 index.md의 title, description을, 글 수는 그 폴더의 공개된 글 수를 씁니다.
 // - 날짜는 보여 주지 않습니다. 새 글과 업데이트는 홈 "최근 글"(RecentActivity.astro)이 맡습니다.
 // - li의 data-dir는 기술 지도(AreaSections.astro)가 단계별로 카드를 밝게 하거나 흐리게 할 때 씁니다.
@@ -15,7 +15,7 @@ interface Props {
 }
 const { area } = Astro.props;
 
-// 영어 홈에서는 영어 번역이 있는 컬렉션만, 영어 제목과 글 수로 그립니다.
+// 영어 개요에서는 영어 번역이 있는 컬렉션만, 영어 제목과 글 수로 그립니다.
 const locale = toLocale(Astro.locals.starlightRoute.locale);
 const docs = await getCollection('docs');
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');

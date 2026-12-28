@@ -10,6 +10,8 @@ import { pageUrl } from '../lib/agent-markdown.mjs';
 import { author, contentLicense } from '../site-seo.mjs';
 import { siteUpdates } from '../site-updates.mjs';
 import { catalog } from '../site-assets.mjs';
+import StartHere from './StartHere.astro';
+import ProblemFinder from './ProblemFinder.astro';
 import HubNav from './HubNav.astro';
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { getCollection } from 'astro:content';
@@ -87,6 +89,10 @@ const stale = isTranslation && translationStatus(entry.filePath, entry.data.tran
 	)
 }
 <Default />
+{area?.dir === id && !route.isFallback && <div data-pagefind-ignore>
+  <StartHere area={id} />
+  <ProblemFinder area={id} />
+</div>}
 {
 	collection && id !== collection.dir && !route.isFallback && (
 		<p class="en-byline">

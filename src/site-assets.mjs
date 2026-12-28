@@ -1,3 +1,4 @@
+import { firstPath } from './lib/first-path.mjs';
 // One record drives the directory, in-article suggestions and dated home entries.
 // Dates describe a specific published change, not the last commit in a repository.
 const koEn = (ko, en) => ({ ko, en });
@@ -605,16 +606,37 @@ export const mythTopics = {
   ],
 };
 
+export const areaStarts = {
+  elastic: {
+    name: koEn('검색 결과 점검', 'Search quality'),
+    question: koEn('문서는 찾았는데 왜 답에 필요한 내용이 빠졌을까요?', 'Why is the answer incomplete when search found the right document?'),
+    intro: koEn('같은 질문으로 검색 결과와 모델에 전달된 문단을 비교해 보세요. 필요한 근거가 어느 단계에서 빠졌는지 찾을 수 있습니다.', 'Use the same question to compare the search results with the passages sent to the model. Find the step where the evidence went missing.'),
+    steps: [
+      { id: retrieval, ko: '검색 결과 비교하기', en: 'Compare retrieval methods' },
+      { id: context, ko: '모델에 전달된 문단 확인하기', en: 'Inspect the passages sent to the model' },
+      { id: metrics, ko: '필요한 근거가 남았는지 평가하기', en: 'Measure how much evidence remains' },
+    ],
+    finish: koEn('빠진 근거가 검색 결과에 있었는지, 모델 입력에도 남았는지 기록하세요.', 'Record whether the evidence appeared in the results and reached the model.'),
+  },
+  security: {
+    name: koEn('야간 경보 점검', 'No alerts overnight'),
+    question: koEn('밤새 경보가 없었다면 정상으로 보고해도 될까요?', 'No alerts overnight. Can you give the all-clear?'),
+    intro: koEn('확인한 범위와 판단을 보류할 구간을 나눠 야간 인수인계를 작성해 보세요. 분기 보고까지 맡았다면 마지막 두 단계로 이어집니다.', 'Prepare a shift handover that separates verified activity from gaps in coverage. Continue to the last two steps for a quarterly review.'),
+    steps: firstPath,
+    finish: koEn('기간별로 확인한 범위와 미확인 구간, 담당자와 재검증 일정을 남기면 점검이 끝납니다.', 'Finish the review with a list of verified intervals, gaps, owners and dates for retesting.'),
+  },
+};
+
 export const paths = [
-  [koEn('검색 결과가 기대와 달라요', 'My search results look wrong'), 'hybrid-search', 'search-lab'],
+  ['elastic', koEn('검색 결과가 기대와 달라요', 'My search results look wrong'), 'hybrid-search', 'search-lab'],
   [
-    koEn('RAG 답변에 필요한 내용이 빠져요', 'My RAG answers leave out important details'),
+    'elastic', koEn('RAG 답변에 필요한 내용이 빠져요', 'My RAG answers leave out important details'),
     'routing',
     'retry',
   ],
-  [koEn('보안 경보가 너무 많이 발생해요', 'I get too many security alerts'), 'rules', 'triage'],
+  ['security', koEn('보안 경보가 너무 많이 발생해요', 'I get too many security alerts'), 'rules', 'triage'],
   [
-    koEn('AI 에이전트를 운영에 도입하려고 해요', 'I want to put an agent into production'),
+    'security', koEn('AI 에이전트의 실행 권한을 점검하고 싶어요', 'I need to review what an AI agent can run'),
     'slack',
   ],
 ];
@@ -686,7 +708,7 @@ export function catalog(locale, base) {
     const item = get(id);
     return { d, t: title[locale], h: item.url, s: sections[item.kind][locale], type: item.kind };
   });
-  const routes = paths.map(([title, ...ids]) => ({ title: title[locale], steps: ids.map(get) }));
+  const routes = paths.map(([area, title, ...ids]) => ({ area, title: title[locale], steps: ids.map(get) }));
   function recommendations(id) {
     const matches = assets.filter((a) => a.articles.includes(id) && !a.link.startsWith(root));
     const selected = [];

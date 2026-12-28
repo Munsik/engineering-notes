@@ -1,4 +1,4 @@
-// One set of article IDs connects the home page to the next step in each note.
+// One set of article IDs connects the security overview to the next step in each note.
 export const firstPath = [
   { id: 'security-detection/01-what-to-detect', ko: '탐지할 행위 정하기', en: 'Define the activity' },
   { id: 'security/assurance/02-log-receipts', ko: '원천 기록 찾기', en: 'Find the source records' },

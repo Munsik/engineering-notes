@@ -1,19 +1,16 @@
 ---
-// 홈 "주제별 시리즈"입니다. src/site-areas.mjs의 영역(화면 이름은 주제별 시리즈)마다 이름, 개요 링크, 기술 지도, 시리즈 카드를 그립니다.
-// - 이름은 영역 개요(<dir>/index.md)의 title이고, 개요 페이지로 링크합니다.
+// 영역 개요 아래 시리즈 지도와 카드를 그립니다.
 // - 기술 지도는 영역의 map 설정을 따릅니다. map이 없는 영역은 시리즈 카드만 그립니다.
 //   단계를 누르면 그 단계를 다루는 시리즈 카드만 밝게 남깁니다. 스크립트가 없어도 지도와 카드는 그대로 보입니다.
 // - 영역을 추가할 때 이 파일은 고치지 않습니다. 영역 index.md가 draft면 production build에서 빠집니다.
 import { getCollection } from 'astro:content';
-import { Icon } from '@astrojs/starlight/components';
 import CollectionCards from './CollectionCards.astro';
 import { siteAreas } from '../site-areas.mjs';
 import { localizedId, t, toLocale } from '../lib/i18n.mjs';
 
-// 영어 홈에서는 영어 번역이 있는 영역과 시리즈만 그립니다.
+// 영어 개요에서는 영어 번역이 있는 영역과 시리즈만 그립니다.
 const locale = toLocale(Astro.locals.starlightRoute.locale);
 const docs = await getCollection('docs');
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const isIndex = (id: string, dir: string) => id === dir || id === `${dir}/index`;
 const visible = (d: { data: { draft?: boolean } }) => !(import.meta.env.PROD && d.data.draft);
 
@@ -34,7 +31,7 @@ const stage = (s: Stage) => {
 	return { label, note, dirs: dirs.join(' '), count: t(locale, 'articleCount', { n }), empty: n === 0 };
 };
 
-const areas = [...siteAreas].sort((a,b) => Number(b.dir === 'security') - Number(a.dir === 'security'))
+const areas = siteAreas.filter(area => area.dir === Astro.props.area)
 	.map((area) => {
 		const id = localizedId(area.dir, locale);
 		const index = docs.find((d) => d.id === id || d.id === `${id}/index`);
@@ -44,24 +41,15 @@ const areas = [...siteAreas].sort((a,b) => Number(b.dir === 'security') - Number
 			flow: area.map.flow.map((cell) => cell.map(stage)),
 			across: area.map.across.map((cell) => cell.map(stage)),
 		};
-		return { dir: area.dir, href: `${base}/${id}/`, index, map };
+		return { dir: area.dir, index, map };
 	})
 	.filter(({ index }) => index && visible(index));
 ---
 
 {
-	areas.map(({ dir, href, index, map }) => (
+	areas.map(({ dir, index, map }) => (
 		<section class="en-area" id={`area-${dir}`} data-area={dir}>
-			<div class="en-area-head">
-				<h3>
-					<a href={href}>{index!.data.title}</a>
-				</h3>
-				<a class="en-area-go" href={href}>
-					{t(locale, 'areaOverview', { name: index!.data.title })}
-					<Icon name="right-arrow" size="1rem" />
-				</a>
-			</div>
-			<p class="en-area-desc">{index!.data.description}</p>
+			<h2>{locale === 'en' ? 'Explore the series' : '시리즈 한눈에 보기'}</h2>
 			{map?.hint && <p class="en-map-hint">{map.hint}</p>}
 			{map && (
 				<div class="en-map not-content" role="group" aria-label={t(locale, 'mapLabel', { name: index!.data.title })}>
@@ -135,34 +123,7 @@ const areas = [...siteAreas].sort((a,b) => Number(b.dir === 'security') - Number
 	.en-area + .en-area {
 		margin-top: 2.5rem;
 	}
-	.en-area-head {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: baseline;
-		gap: 0.5rem 1rem;
-	}
-	.en-area-head h3 {
-		margin: 0;
-	}
-	.en-area-head h3 a {
-		color: var(--sl-color-white);
-		text-decoration: none;
-	}
-	.en-area-go {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		color: var(--sl-color-text-accent);
-		font-size: var(--sl-text-sm);
-		font-weight: 600;
-		text-decoration: none;
-	}
-	.en-area-desc {
-		margin: 0.5rem 0 1rem;
-		color: var(--sl-color-gray-2);
-	}
-
+	.en-area h2 { margin-bottom: 1rem; }
 	.en-map-hint {
 		margin: 0 0 0.75rem;
 		color: var(--sl-color-gray-2);
