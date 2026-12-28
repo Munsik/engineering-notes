@@ -44,6 +44,15 @@ function* elements(node) {
   if (node.tagName) yield node;
   for (const child of node.childNodes ?? []) yield* elements(child);
 }
+const plain = node => node.value ?? (node.childNodes ?? []).map(plain).join('');
+const hasClass = (el, name) => el?.attrs?.some(a => a.name === 'class' && a.value.split(/\s+/).includes(name));
+// Starlight can fall back to the root locale for frame controls. Check only generated UI,
+// leaving code samples, explicit frame titles and bilingual prose alone.
+const codeUI = {
+  ko: { copy: '클립보드로 복사', copied: '복사 완료!', terminal: '터미널 창' },
+  en: { copy: 'Copy to clipboard', copied: 'Copied!', terminal: 'Terminal window' },
+};
+const frames = { ko: { buttons: 0, terminals: 0 }, en: { buttons: 0, terminals: 0 } };
 const pages = new Map();
 const articles = new Map();
 const directories = new Map();
@@ -79,6 +88,20 @@ for (const file of readdirSync('dist', { recursive: true }).filter((f) => /(^|\/
   assert.ok(schema.length, `JSON-LD 누락: ${url}`);
   const base = baseIdOf(id);
   const nodes = [...elements(html)];
+  for (const el of nodes) {
+    const parent = el.parentNode;
+    if (el.tagName === 'button' && hasClass(parent, 'copy') && hasClass(parent.parentNode, 'frame')) {
+      const attrs = attributes(el);
+      assert.equal(attrs.title, codeUI[locale].copy, `${file} copy button`);
+      assert.equal(attrs['data-copied'], codeUI[locale].copied, `${file} copy confirmation`);
+      frames[locale].buttons++;
+    }
+    if (el.tagName === 'span' && parent?.tagName === 'figcaption' && hasClass(el, 'sr-only') &&
+        hasClass(parent.parentNode, 'is-terminal')) {
+      assert.equal(plain(el), codeUI[locale].terminal, `${file} terminal label`);
+      frames[locale].terminals++;
+    }
+  }
   const marked = (attribute) => nodes.find((el) => el.attrs.some((a) => a.name === attribute));
   const targets = (attribute) => {
     const group = marked(attribute);
@@ -122,7 +145,6 @@ for (const file of readdirSync('dist', { recursive: true }).filter((f) => /(^|\/
   assert.equal(value(labels[0]), locale === 'ko' ? '핵심 판단' : 'Key takeaway', file);
   assert.ok(nodes.slice(0, nodes.indexOf(sections[0])).some((el) =>
     el.tagName === 'a' && attributes(el).href === '#key-takeaway'), file);
-  const plain = node => node.value ?? (node.childNodes ?? []).map(plain).join('');
   // The newest editorial update on the home page also appears beside the original publication date.
   const update = siteUpdates.find((entry) => entry.docs.includes(base))?.date;
   const stamp = marked('data-article-update');
@@ -208,3 +230,8 @@ console.log(`글 ${articles.size}개, 관련 글 링크 ${[...related.values()].
 console.log(`SEO 검사 통과: 공개 HTML ${pages.size}개, 사이트맵 URL ${listed.size}개`);
 
 console.log(`핵심 판단, 저자, 인용 정보, 라이선스 검사 통과: ${takeaways.size}개`);
+
+for (const [lang, { buttons, terminals }] of Object.entries(frames)) {
+  assert.ok(buttons && terminals, `${lang} 코드 블록 검사 대상이 없습니다`);
+  console.log(`${lang} 코드 블록 검사 통과: 복사 버튼과 알림 ${buttons}개, 터미널 이름 ${terminals}개`);
+}
