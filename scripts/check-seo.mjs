@@ -61,6 +61,14 @@ const related = new Map();
 const archiveRows = new Map();
 const articleTopics = new Map();
 const articleDates = new Map();
+const seriesInfo = new Map();
+function versionLabel(nodes) {
+  const labels = nodes.filter(el => el.attrs.some(a => a.name === 'data-measured-versions'));
+  assert.equal(labels.length, 1, 'Expected one version label');
+  const text = plain(labels[0]).trim().replace(/\s+/g, ' ');
+  assert.match(text, /^(측정 버전|Measured versions?) · (해당 없음|Not applicable|\d+\.\d+\.\d+(, \d+\.\d+\.\d+)*)$/);
+  return text;
+}
 const headlines = new Set();
 const takeaways = new Map();
 const articleGroups = new Map();
@@ -121,13 +129,21 @@ for (const file of readdirSync('dist', { recursive: true }).filter((f) => /(^|\/
       const children = [...elements(row)];
       const link = children.find(el => el.tagName === 'a' && hasClass(el, 'headline'));
       const dates = children.filter(el => el.tagName === 'time').map(el => attributes(el).datetime);
-      return { href: new URL(attributes(link).href, url).href, dates };
+      return { href: new URL(attributes(link).href, url).href, dates, versions: versionLabel(children) };
     });
     archiveRows.set(url, rows);
   }
   if (!base) directories.set(locale, targets('data-article-directory'));
   const collection = findCollection(base);
   if (!collection || base === collection.dir) continue;
+  const panel = marked('data-series-info');
+  assert.ok(panel, file);
+  const position = plain(marked('data-series-position')).trim();
+  const neighbors = [...elements(panel)].filter(el => el.tagName === 'a').map(el => {
+    const { href, rel } = attributes(el);
+    return [rel, new URL(href, url).href];
+  });
+  seriesInfo.set(url, { position, neighbors, versions: versionLabel([...elements(panel)]) });
   const article = schema.find((item) => [item['@type']].flat().includes('Article'));
   assert.equal(article?.mainEntityOfPage, url, file);
   assert.equal(article.inLanguage, locale, file);
@@ -237,7 +253,8 @@ for (const locale of new Set(articles.values())) {
     const expected = urls.filter(url => index === indexes[0] || articleTopics.get(url).includes(index));
     assert.deepEqual(rows.map(row => row.href).sort(), expected.sort(), index);
     let last;
-    for (const { href, dates } of rows) {
+    for (const { href, dates, versions } of rows) {
+      assert.equal(versions, seriesInfo.get(href).versions, href);
       assert.deepEqual(dates, articleDates.get(href), href);
       assert.ok(!last || dates[0] <= last, index);
       last = dates[0];
@@ -252,7 +269,19 @@ for (const locale of new Set(articles.values())) {
   assert.deepEqual([items].flat().map((item) => item.link).sort(), urls.sort(), `RSS 글 목록 오류: ${locale}`);
 }
 for (const group of articleGroups.values()) {
-  for (const url of group) {
+  const en = articles.get(group[0]) === 'en';
+  const byPosition = new Map(group.map(url => [seriesInfo.get(url).position, url]));
+  const ordered = group.map((_, i) => {
+    const key = en ? `${i + 1} of ${group.length}` : `${group.length}편 중 ${i + 1}편`;
+    const url = byPosition.get(key);
+    assert.ok(url, `${group[0]} is missing ${key}`);
+    return url;
+  });
+  for (const [index, url] of ordered.entries()) {
+    const expected = [];
+    if (index > 0) expected.push(['prev', ordered[index - 1]]);
+    if (index + 1 < ordered.length) expected.push(['next', ordered[index + 1]]);
+    assert.deepEqual(seriesInfo.get(url).neighbors, expected, url);
     const targets = related.get(url);
     assert.ok(targets.length >= Math.min(3, group.length - 1) && targets.length <= 3, `추천 개수 오류: ${url}`);
     assert.equal(new Set(targets).size, targets.length, `중복 추천: ${url}`);

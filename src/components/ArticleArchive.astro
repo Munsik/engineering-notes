@@ -1,4 +1,5 @@
 ---
+import MeasuredVersions from './MeasuredVersions.astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { articleTags, tagKeys } from '../../planning/article-tags.mjs';
 import { siteActivity } from '../lib/site-activity.mjs';
@@ -71,6 +72,7 @@ const areas = Object.entries(areaNames).filter(([area]) => entries.some(p => p.a
           <div class="detail">
             <div class="path">{areaNames[post.area]} <span aria-hidden="true">/</span> {post.s}</div>
             <a class="headline" href={post.h}>{post.t}</a>
+            <MeasuredVersions locale={locale} versions={post.measuredVersions} />
             <div class="topics">
               {post.tags.map(key => key === tag
                 ? <span aria-current="page">{articleTags[key][locale]}</span>
@@ -113,7 +115,7 @@ const areas = Object.entries(areaNames).filter(([area]) => entries.some(p => p.a
   .path span { padding-inline: .23rem; color: var(--sl-color-gray-3); }
   .headline { display: block; padding-block: .2rem .4rem; font-size: clamp(1.05rem, 2vw, 1.22rem); font-weight: 650; line-height: 1.45; color: var(--sl-color-white); }
   .headline:hover { color: var(--sl-color-text-accent); }
-  .topics { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .topics { margin-top: .45rem; display: flex; flex-wrap: wrap; gap: .35rem; }
   .topics > * { display: inline-flex; align-items: center; font-size: .86rem; padding: .16rem .65rem; border: 1px solid var(--sl-color-gray-5); border-radius: 2rem; min-height: 32px; }
   .topics span { background: var(--sl-color-gray-6); }
   @media (max-width: 48rem) {

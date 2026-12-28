@@ -1,0 +1,50 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { baseIdOf, localeOfId, toLocale } from '../lib/i18n.mjs';
+import { findCollection } from '../site-areas.mjs';
+import MeasuredVersions from './MeasuredVersions.astro';
+
+interface Props { docs: CollectionEntry<'docs'>[]; dir: string }
+const { docs, dir } = Astro.props;
+const route = Astro.locals.starlightRoute;
+const locale = toLocale(route.locale);
+const en = locale === 'en';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const articles = docs.filter(doc => {
+  if (doc.data.draft || localeOfId(doc.id) !== locale) return false;
+  const id = baseIdOf(doc.id).replace(/\/index$/, '');
+  return id !== dir && findCollection(id)?.dir === dir;
+}).sort((a, b) => (a.data.sidebar.order ?? Infinity) - (b.data.sidebar.order ?? Infinity)
+  || a.id.localeCompare(b.id));
+const index = articles.findIndex(doc => doc.id === route.id);
+const previous = articles[index - 1];
+const next = articles[index + 1];
+const position = en ? `${index + 1} of ${articles.length}` : `${articles.length}편 중 ${index + 1}편`;
+const prevLabel = en ? 'Previous' : '이전';
+const nextLabel = en ? 'Next' : '다음';
+---
+{index >= 0 && (
+  <div class="series-info" data-series-info data-pagefind-ignore>
+    <MeasuredVersions locale={locale} versions={route.entry.data.measuredVersions ?? []} />
+    <nav aria-label={en ? 'In this series' : '시리즈 안에서 이동'}>
+      {previous && <a rel="prev" href={`${base}/${previous.id}/`} title={previous.data.title}
+        aria-label={`${prevLabel} · ${previous.data.title}`}>← {prevLabel}</a>}
+      <span data-series-position>{position}</span>
+      {next && <a rel="next" href={`${base}/${next.id}/`} title={next.data.title}
+        aria-label={`${nextLabel} · ${next.data.title}`}>{nextLabel} →</a>}
+    </nav>
+  </div>
+)}
+<style>
+  .series-info, nav, a { display: flex; align-items: center; }
+  .series-info { flex-wrap: wrap; gap: 0 1rem; justify-content: space-between; margin-top: .45rem; }
+  nav { gap: .875rem; font-size: .875rem; color: var(--sl-color-gray-2); }
+  nav span { font-variant-numeric: tabular-nums; }
+  a { min-height: 44px; font-weight: 600; text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: .2em; }
+  @media (max-width: 36rem) {
+    nav { flex-basis: 100%; justify-content: space-between; }
+    .series-info { margin-top: .5rem; }
+  }
+  @media print { a { display: none; } }
+</style>
