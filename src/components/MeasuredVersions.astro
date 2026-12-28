@@ -1,0 +1,12 @@
+---
+interface Props { locale: 'ko' | 'en'; versions: string[] }
+const { locale, versions } = Astro.props;
+const en = locale === 'en';
+---
+<span class="versions" data-measured-versions data-pagefind-ignore>
+  {en ? (versions.length > 1 ? 'Measured versions' : 'Measured version') : '측정 버전'} · <span>{versions.length ? versions.join(', ') : en ? 'Not applicable' : '해당 없음'}</span>
+</span>
+<style>
+  .versions { color: var(--sl-color-gray-2); font-size: .875rem; line-height: 1.5; }
+  .versions span { color: var(--sl-color-gray-1); font-weight: 600; font-variant-numeric: tabular-nums; }
+</style>

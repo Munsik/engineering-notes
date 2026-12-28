@@ -13,6 +13,7 @@ import { catalog } from '../site-assets.mjs';
 import StartHere from './StartHere.astro';
 import ProblemFinder from './ProblemFinder.astro';
 import HubNav from './HubNav.astro';
+import ArticleSeries from './ArticleSeries.astro';
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { getCollection } from 'astro:content';
 import { findArea, findCollection, findExtra } from '../site-areas.mjs';
@@ -89,6 +90,9 @@ const stale = isTranslation && translationStatus(entry.filePath, entry.data.tran
 	)
 }
 <Default />
+{collection && id !== collection.dir && !route.isFallback && (
+  <ArticleSeries docs={docs} dir={collection.dir} />
+)}
 {area?.dir === id && !route.isFallback && <div data-pagefind-ignore>
   <StartHere area={id} />
   <ProblemFinder area={id} />
@@ -230,6 +234,7 @@ const stale = isTranslation && translationStatus(entry.filePath, entry.data.tran
 		font-size: var(--sl-text-sm);
 		color: var(--sl-color-gray-3);
 	}
+	.en-byline { margin-top: 0; }
 	.en-translation-stale {
 		display: block;
 		margin-top: 0.25rem;

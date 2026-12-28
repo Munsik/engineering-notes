@@ -48,7 +48,9 @@ export async function siteActivity(locale, { includeTopics = false } = {}) {
         h: `${base}/${id}/`,
         s: collection.index.data.title,
         area: collection.area,
-        ...(includeTopics ? { tags: doc.data.tags ?? [], collection: collection.dir } : {}),
+        ...(includeTopics ? {
+          tags: doc.data.tags ?? [], collection: collection.dir, measuredVersions: doc.data.measuredVersions ?? [],
+        } : {}),
         v: [...(doc.data.measuredVersions ?? [])].sort(cmp).pop() ?? '',
       };
     })
