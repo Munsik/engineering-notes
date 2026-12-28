@@ -6,6 +6,7 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { siteUrl, contentLicense, repositoryLicense, author } from '../src/site-seo.mjs';
 import { baseIdOf, localeOfId, localizedId } from '../src/lib/i18n.mjs';
 import { publicationDay } from '../src/lib/git-dates.mjs';
+import { siteUpdates } from '../src/site-updates.mjs';
 import { findCollection } from '../src/site-areas.mjs';
 
 const credit = `${author.name} (@${author.githubLogin})`;
@@ -122,6 +123,18 @@ for (const file of readdirSync('dist', { recursive: true }).filter((f) => /(^|\/
   assert.ok(nodes.slice(0, nodes.indexOf(sections[0])).some((el) =>
     el.tagName === 'a' && attributes(el).href === '#key-takeaway'), file);
   const plain = node => node.value ?? (node.childNodes ?? []).map(plain).join('');
+  // The newest editorial update on the home page also appears beside the original publication date.
+  const update = siteUpdates.find((entry) => entry.docs.includes(base))?.date;
+  const stamp = marked('data-article-update');
+  if (update && update > publicationDay(new Date(article.datePublished))) {
+    assert.ok(stamp, file);
+    const time = stamp.childNodes.find((el) => el.tagName === 'time');
+    assert.equal(attributes(time).datetime, update, file);
+    assert.equal(plain(time), update, file);
+    assert.ok(plain(stamp).includes(locale === 'ko' ? '업데이트' : 'Updated'), file);
+  } else {
+    assert.ok(!stamp, file);
+  }
   const decision = plain(sections[0]).replace(value(labels[0]), '').replace(/\s+/g, ' ').trim();
   assert.ok(decision && !decision.includes('TODO'), file);
   assert.ok(!takeaways.has(decision), `Repeated takeaway: ${file} and ${takeaways.get(decision)}`);

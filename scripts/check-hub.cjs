@@ -34,6 +34,14 @@ async function check(browser, lang, width) {
   try {
     await p.goto(root);
     await fit('home');
+    const { posts, updates } = JSON.parse(await p.locator('[data-ra-data]').textContent());
+    for (const card of await p.locator('.topics section[data-topic]').all()) {
+      const href = await card.locator('.story').getAttribute('href');
+      const post = posts.find(item => item.h === href);
+      const revision = updates.find(u => u.posts.some(item => item.h === href) && u.d > post.d);
+      assert.equal(await card.locator('time').getAttribute('datetime'), revision?.d ?? post.d, href);
+      if (revision) assert.match(await card.locator('small').innerText(), lang === 'ko' ? /업데이트/ : /Updated/);
+    }
     await p.click('.finder > summary');
     await p.click('.paths summary');
     assert.equal(await p.locator('.paths details').count(), 4);
