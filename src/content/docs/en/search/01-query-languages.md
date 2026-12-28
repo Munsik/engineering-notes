@@ -1,10 +1,13 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Choose a language the target API or UI supports. Compare matching IDs over the same time window to catch differences between word searches and whole-value comparisons."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 01. Choosing a query language
   order: 1
+tags: [search]
+measuredVersions: ["9.5.7", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 Discover shows two payment errors. The application also shows two errors. You open yesterday’s and today’s logs and find an order error from yesterday in place of today’s payment error. Where would you look if the document IDs also matched?

@@ -1,7 +1,7 @@
 ---
 title: "When does a security exception become a risk?"
 description: "Identify when an exception must stop before expiry and what a renewal requires."
-translatedFrom: e8727e1f38c448b7d31812168e5bafdca9e44c08
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security/identity/05-temporary-admin
   - security/assurance/01-enforcement-proof
+tags: [audit, access]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 Your team can export data overnight on one condition. The owner must reconcile each export with the ledger the next day. The exception has three days left, but you can’t find the last two days of reconciliation records. Can you use the exception tonight?

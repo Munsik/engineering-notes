@@ -1,7 +1,7 @@
 ---
 title: "What does network segmentation protect?"
 description: "Separate denied direct connections from requests handled by an approved intermediary."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security/architecture/02-second-control
   - security/agents/01-agent-scope
+tags: [protection, access]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 An employee cannot connect to the ledger directly from the office network but can get a report for the assigned branch. Who checks a request for another branch through the same service? What does the blocked connection prove about those reports?

@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 02. RED와 YELLOW
   order: 2
+tags: [incidents, storage]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 클러스터가 노란색인데 검색은 됩니다. 다음 노드를 정비해도 될까요? 먼저 어느 index에서 복사본이 빠졌는지, 정비할 노드를 멈춰도 읽을 수 있는 복사본이 남는지 확인하세요.

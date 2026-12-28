@@ -1,10 +1,13 @@
 ---
 title: "Elastic Agent Builder and Workflows permissions and missed runs"
 description: "Test agents and workflows with production user permissions. For scheduled workflows, monitor missing runs as well as runs that report an error."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 09. Agents and Workflows in production
   order: 9
+tags: [agents, automation]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 The latest heartbeat arrived at 09:03. Did the job due at 09:02 run? Before you replay it, match the schedule to the execution history and the destination record. An administrator’s manual test can use different privileges from the scheduled run.

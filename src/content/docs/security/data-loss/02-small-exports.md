@@ -16,6 +16,9 @@ sidebar:
 related:
   - security/data-loss/01-read-vs-send
   - security-detection/05-alert-exceptions
+tags: [protection, alerts]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 감사팀은 한 번에 500건을 받았습니다. 같은 날 개인 보관함에는 30건씩 네 번 전달됐습니다. 네 번 모두 같은 30건이었다면 조사 순서를 바꾸시겠습니까?

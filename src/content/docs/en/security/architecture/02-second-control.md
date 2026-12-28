@@ -1,7 +1,7 @@
 ---
 title: "What does a second security control actually add?"
 description: "Identify violations blocked only by the second control and those missed by both. Include the cost of interrupting legitimate transfers."
-translatedFrom: ef02ea99cd8733f636299c4ee2397a2359a836c8
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -21,6 +21,9 @@ sidebar:
 related:
   - security/architecture/01-control-placement
   - security/architecture/04-outage-policy
+tags: [protection, audit]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 One control reports blocking three transfers. A second also reports three. Can the budget review claim six blocked transfers?

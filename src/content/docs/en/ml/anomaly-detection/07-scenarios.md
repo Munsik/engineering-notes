@@ -1,10 +1,13 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Compare 12 Kibana anomaly detection configurations. Match source averages to final records before adopting a rule that can hide 16% iowait."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
+tags: [anomalies, alerts]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-24'
 ---
 
 A host’s CPU I/O wait ratio (iowait) rose from about 1% to 16%. You can see the value in the source data, but the anomaly results are empty. Should the on-call engineer lower the score threshold or change the exception in the prebuilt Kibana job?

@@ -1,7 +1,7 @@
 ---
 title: "Can you trust a 95% detection rate?"
 description: "The reported 95% covers 19 detections in 20 resolved tests. Include five unresolved tests to bound the detection rate across all 25."
-translatedFrom: 9f3819478ff896a96dc5e33a00a1a260a7d1fda3
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security-detection/05-alert-exceptions
   - security-detection/06-technique-evidence
+tags: [audit, alerts]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 A drill report claims 95% detection. Alerts arrived for 19 of 20 reviewed violations. Five more violation tests ran, but their alert delivery records are unavailable. What would you report?

@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 08. 메이저 업그레이드
   order: 8
+tags: [changes, incidents, storage]
+measuredVersions: ["8.19.10", "9.5.5", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 업그레이드 전 스냅샷을 확보했습니다. 전환 뒤 두 시간 동안 받은 주문까지 이전 버전 환경에서 복구하려면 무엇이 더 필요할까요? 별도 클러스터를 준비하는 시간과 그 사이의 쓰기를 되살릴 경로가 복구 계획에 들어가야 합니다.

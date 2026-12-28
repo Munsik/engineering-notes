@@ -1,10 +1,13 @@
 ---
 title: "Diagnosing red or yellow Elasticsearch health and unassigned shards"
 description: "Identify the missing shard copy, check whether reads and writes can complete, and decide whether maintenance can proceed."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 02. Red and yellow
   order: 2
+tags: [incidents, storage]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 The cluster is yellow and searches still work. Can the next node go down for maintenance? Identify the affected indices and locate the remaining readable shard copies.

@@ -16,6 +16,9 @@ sidebar:
 related:
   - security-detection/01-what-to-detect
   - security-detection/04-event-link
+tags: [alerts, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 야간 정산 경보가 쌓이자 당직팀에서 정산 계정을 예외로 두자는 제안이 나왔습니다. 같은 계정으로 평소와 다른 수신처에 보낸 파일까지 조사 목록에서 빼도 될까요?

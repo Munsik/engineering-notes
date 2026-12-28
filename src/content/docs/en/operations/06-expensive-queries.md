@@ -1,10 +1,13 @@
 ---
 title: "Finding and limiting expensive Elasticsearch queries"
 description: "Inspect long-running search tasks. Choose limits and alternatives according to the cause, such as large aggregations, deep pagination or leading wildcards."
-translatedFrom: 606b03521f8cf3a6d6b38e48d409b65da2e0b17c
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 06. Heavy queries
   order: 6
+tags: [performance, incidents]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 You need logs from every service whose name ends in `-1`. Replacing `*-1` with the exact name `service-1` drops `api-1` from the results. Before you tune the query, decide what must be preserved. Do you need one exact name, every suffix match or a complete list of services?

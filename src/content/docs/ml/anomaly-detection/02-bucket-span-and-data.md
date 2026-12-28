@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 02. Bucket span과 데이터 준비
   order: 2
+tags: [anomalies, modeling]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 응답 시간이 15분 동안 치솟았는데 경보가 없었습니다. 일부 로그는 뒤늦게 도착했습니다. 한 시간씩 묶어 분석해서 급증이 희미해졌을까요? datafeed가 읽을 때 정작 느린 요청이 빠졌을까요? 분석 구간을 줄일지, 조회를 늦출지 결정하려면 그때 작업이 읽은 입력부터 확인해야 합니다.

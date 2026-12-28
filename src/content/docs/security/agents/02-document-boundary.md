@@ -16,6 +16,9 @@ sidebar:
 related:
   - security/agents/01-agent-scope
   - security/data-loss/01-read-vs-send
+tags: [agents, protection]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 사내에서 발행한 계약서를 AI 에이전트에게 요약해 달라고 했습니다. 본문에는 담당자에게 복사본을 보내라는 안내가 있습니다. 계약서의 출처가 확인됐다면 에이전트가 안내대로 메일을 보내도 될까요?

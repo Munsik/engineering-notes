@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 04. Shard와 bulk
   order: 4
+tags: [performance, ingest]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 bulk 요청을 키우자 한 노드에서만 쓰기 대기열이 길어졌습니다. 요청 크기를 다시 바꾸기 전에 같은 시간 동안 각 노드의 primary shard가 몇 건씩 처리했는지 비교하세요. 문서가 한 shard에 몰렸는지, 쓰기가 많은 shard 여러 개가 한 노드에 모였는지에 따라 다음 조치가 달라집니다.

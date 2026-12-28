@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 11. 9.6 업그레이드
   order: 11
+tags: [changes, audit]
+measuredVersions: ["9.5.7", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 다음 점검 시간에 Elasticsearch를 9.6.0으로 올리고 수집 pipeline을 다시 배포해도 될까요? 9.5.7 시험 환경에서 `GET _migration/deprecations`로 확인한 여섯 항목에는 경고가 없었습니다. 그래도 배포 요청이 받아들여지는지, 쓰기 index가 처음 교체된 뒤에도 기존 정책이 데이터를 지우는지 따로 확인해야 합니다.

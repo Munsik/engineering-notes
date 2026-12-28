@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 10. 운영 루프
   order: 10
+tags: [anomalies, alerts, incidents]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 매일 새벽 2시 배치 때마다 같은 호스트에서 지연 경보가 울립니다. 당직자가 이 호스트를 예외 목록에 넣자고 합니다. 배치 시간에만 경보를 줄이면서 낮에 같은 호스트에서 나는 장애는 계속 알릴 수 있을까요? [제조 업무의 승인 기록](../09-manufacturing-aiops/)에서 작업 시간과 대상을 찾고, [작업 중단](../06-operations/)으로 관측이 끊긴 구간을 표시하세요.

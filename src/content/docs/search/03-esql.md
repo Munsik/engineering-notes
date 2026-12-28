@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 03. ES|QL
   order: 3
+tags: [search]
+measuredVersions: ["9.5.5", "9.5.7", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 메시지와 서비스명을 합친 열에서 ES|QL로 `payment`를 찾았습니다. 실험에서는 `payment` 서비스의 로그만 먼저 남기자 실행 시간이 줄었습니다. `cart`가 남긴 `payment failed`도 찾아야 한다면 이 변경을 적용해도 될까요?

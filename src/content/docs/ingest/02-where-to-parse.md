@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 02. 파싱 위치
   order: 2
+tags: [ingest, modeling]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 같은 장비에서 보낸 로그 두 건 중 하나는 검색되지만 필드가 비어 있고, 다른 하나는 문서 자체가 없습니다. 운영 데이터와 분리한 시험용 스트림에서 원문을 한 건씩 다시 보내고, 변환 전후의 값과 색인 결과를 대조하세요.

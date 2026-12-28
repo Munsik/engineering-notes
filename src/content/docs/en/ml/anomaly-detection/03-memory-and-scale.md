@@ -1,10 +1,13 @@
 ---
 title: "Estimating model_memory_limit and node capacity in Elasticsearch ML"
 description: "When hosts change, count distinct names across the full period and per 15-minute bucket. Check peak memory, the effective limit and node assignment."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 03. Memory and scale
   order: 3
+tags: [anomalies, performance]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 A service replaces servers every night. Your job counts requests per host in 15-minute buckets. You still see at most 500 hosts in any bucket, but the number of distinct host names in a month has risen from 500 to 5,000. Can you keep the current memory limit?

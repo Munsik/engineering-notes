@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 02. Universal Alerting으로 옮길 때
   order: 2
+tags: [alerts, automation]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 `checkout` 장애로 Classic과 Universal의 `keep_last` 룰에서 모두 07:14에 경보가 활성화됐습니다. 그런데 Universal Alerting의 수신 기록은 07:25의 `recovering`부터 시작합니다. 이 ECH 시험에서는 Workflow를 룰보다 3분 늦게 만들었습니다. Classic 룰은 알림을 보내도록 설정하지 않아 경보 시각만 비교했습니다. 기존 룰을 꺼도 될지 판단하려면 새 룰의 알림 정책(action policy)과 수신 기록을 함께 봐야 합니다.

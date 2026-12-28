@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 06. 운영 체크리스트
   order: 6
+tags: [anomalies, automation]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 교대 직전, 주문 서버에서 900ms가 걸린 요청 한 건을 발견했습니다. 당직자에게는 알림이 오지 않았습니다. 중단됐던 datafeed는 다시 실행 중이고, 요청이 발생한 5분 동안 원본과 확정 버킷에는 똑같이 두 건이 잡힙니다. 그중 한 건이 이 요청인지 어떻게 확인할까요?

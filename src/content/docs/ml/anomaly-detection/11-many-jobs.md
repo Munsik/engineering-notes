@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 11. 작업이 많을 때
   order: 11
+tags: [anomalies, performance]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 재시작 뒤 이상 탐지 작업이 열리지 않으면 시작 시간을 나눠야 할까요, ML 노드를 늘려야 할까요? 먼저 [작업별 메모리 추정치](../03-memory-and-scale/)와 노드마다 더 받을 수 있는 작업 수를 확인하세요. 작업이 다시 열리면 실시간 입력을 처리하는지도 확인해야 합니다. [핵심 판단](#key-takeaway)

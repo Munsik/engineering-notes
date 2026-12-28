@@ -8,6 +8,9 @@ related:
 sidebar:
   label: "09. Use case: 공장 생산망 AIOps"
   order: 9
+tags: [anomalies, automation]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 2라인에서 생산 완료를 알리는 Track-out 로그가 끊겼습니다. 야간 당직자는 설비 인터페이스 재시작을 요청하기 전에 제조 실행 시스템(MES) 원장부터 엽니다. 같은 시간에 2라인의 생산 실적은 계속 들어왔을까요?

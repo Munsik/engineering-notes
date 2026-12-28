@@ -1,10 +1,13 @@
 ---
 title: "How Lucene segments change inside an Elasticsearch shard"
 description: "A document can become searchable before space from its previous version is reclaimed. Check refresh when GET and search disagree, and check merges and file references when storage stays high."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 01. Segment lifecycle
   order: 1
+tags: [modeling, performance, storage]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 You just wrote a document. A lookup by ID finds it, but search returns nothing. Later, search finds the document, yet the old version still takes up space. Will waiting solve both problems?

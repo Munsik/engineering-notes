@@ -1,10 +1,13 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
+tags: [modeling, storage]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 After a collector recovers, it sends two disk usage readings with the same timestamp. A search returns one point. Did the collector resend a reading, or did two disks end up in one series? Before replaying the backlog, match each source record to its write response in the time series data stream (TSDS).

@@ -1,10 +1,13 @@
 ---
 title: "Five Elasticsearch upgrade checks from 9.5.7 to 9.6.0"
 description: "The six deprecation categories checked on 9.5.7 had no warnings. Check TSDS lifecycle settings, lookup indices, pipeline size and dense_vector retrieval before moving to 9.6.0."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 11. 9.6 upgrade
   order: 11
+tags: [changes, audit]
+measuredVersions: ["9.5.7", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 Can you upgrade Elasticsearch to 9.6.0 and redeploy your ingest pipeline in the next maintenance window? In our 9.5.7 test, none of the six categories we checked in `GET _migration/deprecations` showed warnings. You still need to check whether the deployment request succeeds and whether the existing policy deletes data after the first rollover.

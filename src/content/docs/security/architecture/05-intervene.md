@@ -16,6 +16,9 @@ sidebar:
 related:
   - security/architecture/04-outage-policy
   - security-detection/05-alert-exceptions
+tags: [incidents, automation]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 이상 지급 경보가 두 건 들어왔습니다. 한 건은 결재를 기다리고 다른 한 건은 이미 송금됐습니다. 당직자는 어느 건을 차단 실적으로 보고할 수 있을까요? 그러려면 어떤 기록이 필요할까요?

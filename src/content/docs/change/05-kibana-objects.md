@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 05. Kibana 객체와 설정
   order: 5
+tags: [changes, access]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 운영 공간에서 dashboard가 정상적으로 열립니다. 그런데 시험 주문을 넣어도 당직자에게 알림이 오지 않습니다. 배포 기록에는 ‘가져오기 성공’이라고만 적혀 있습니다. 같은 파일을 다시 넣으면 기존 객체가 바뀔까요? 룰이 데이터를 읽고 알림을 보냈는지는 어디서 확인할까요?

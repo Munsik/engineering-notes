@@ -1,7 +1,7 @@
 ---
 title: "How far should an agent trust a document it reads?"
 description: "Distinguish a request found in a document from work the user actually assigned."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security/agents/01-agent-scope
   - security/data-loss/01-read-vs-send
+tags: [agents, protection]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 An AI agent is summarizing a contract issued by your organization. The text asks for a copy to be emailed to a coordinator. Once you verify where the contract came from, should the agent send the copy?

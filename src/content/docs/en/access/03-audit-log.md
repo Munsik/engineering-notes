@@ -1,10 +1,13 @@
 ---
 title: "Tracing data access with Elasticsearch and Kibana audit logs"
 description: "Distinguish permission to search from evidence that a document was returned. Check who requested a permission change, what it targeted and whether to log sensitive request bodies."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 03. Audit logs
   order: 3
+tags: [audit, access]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 An auditor wants to know who saw a particular document. You have a sign-in event and a search request. Can you establish that the response included the document? That distinction determines what to log and how long to keep it.

@@ -20,6 +20,9 @@ sidebar:
 related:
   - security/agents/01-agent-scope
   - security/data-loss/03-changed-file
+tags: [agents, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 검토자는 고객 한 명에게 보낼 안내문을 승인했습니다. 실행 시점에 에이전트가 발송 도구를 일괄 전송으로 바꿨습니다. 승인 번호와 문장이 그대로라면 다시 물어야 할까요?

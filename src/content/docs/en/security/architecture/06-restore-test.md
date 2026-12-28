@@ -1,7 +1,7 @@
 ---
 title: "Does a successful backup mean you can recover?"
 description: "Match transaction IDs, amounts and the restored balance to the closing statement. Verify a test entry on a new connection and select a copy for review before resuming writes."
-translatedFrom: 2dbd2032c1dab1f4768176a0e17ede6132f0d34f
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -21,6 +21,9 @@ sidebar:
 related:
   - security/architecture/04-outage-policy
   - security/assurance/01-enforcement-proof
+tags: [incidents, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 Last night’s backup finished and the restored ledger opens. New transactions will arrive as soon as the business reopens. What records should the recovery team show the person authorizing the restart?

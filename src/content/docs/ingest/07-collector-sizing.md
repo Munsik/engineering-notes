@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 07. 자원 산정
   order: 7
+tags: [ingest, performance]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 Elastic Agent의 프리셋을 바꿨더니 평균 CPU 사용률이 올랐습니다. 원래대로 돌려야 할까요? 한편 초당 이벤트 수가 같은데도 Logstash 큐가 예상보다 빨리 찹니다. CPU와 디스크를 산정할 때 각각 어떤 기록을 봐야 할까요?

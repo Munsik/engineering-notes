@@ -1,7 +1,7 @@
 ---
 title: "Should a security outage stop the business?"
 description: "Decide which reads may continue and which payments must wait during an approval outage."
-translatedFrom: a8a58fc25fa3e91e07075b83acc86faa79cfbb31
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security/architecture/01-control-placement
   - security/assurance/01-enforcement-proof
+tags: [incidents, protection]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 A customer wants to check a balance and the treasury team has requested a payment. The approval service is down. Which task can continue? When service returns, which records can show whether the payment already went through?

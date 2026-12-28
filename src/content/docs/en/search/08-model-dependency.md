@@ -1,10 +1,13 @@
 ---
 title: "Checking search quality when switching embedding models in Elasticsearch"
 description: "A new query model can change rankings even when dimensions match. Re-embed the documents and defer cutover if key results drop on the same queries."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 08. Model dependency
   order: 8
+tags: [rag, search]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 An employee needs approval to ship an emergency patch during the year-end release freeze. Your search page shows three results. You’ve reindexed every document with the new embedding model, and searches succeed. Before switching, how do you check that the approval procedure still appears in those three results?

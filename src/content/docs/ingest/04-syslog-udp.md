@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 04. UDP syslog
   order: 4
+tags: [ingest, performance]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 장비가 UDP 514로 보낸 로그가 피크 시간에만 줄어듭니다. 수신기의 드롭 지표는 0입니다. 수신 버퍼를 늘릴까요, 아니면 로그가 어느 구간에서 빠졌는지부터 확인할까요?

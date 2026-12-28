@@ -16,6 +16,9 @@ sidebar:
 related:
   - security/identity/01-account-cutoff
   - security/identity/04-service-owner
+tags: [access, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 장애 복구용 관리자 권한은 22시 정각에 만료됩니다. 21:59에 접속한 담당자가 22:01에도 설정을 저장할 수 있습니다. 세션을 끊으면 복구가 중단되고 그대로 두면 기한을 넘깁니다. 어느 승인을 확인해야 할까요?

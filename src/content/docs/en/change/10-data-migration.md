@@ -1,10 +1,13 @@
 ---
 title: "Migrating OpenSearch and older Elasticsearch data to Elasticsearch 9.x"
 description: "Choose a transfer method based on source version and access. Before cutover, compare mappings, document counts and the results of identical searches and aggregations."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 10. Data migration
   order: 10
+tags: [changes, storage, audit]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 Document counts match after migration, but daily revenue differs. Pause the cutover and find the first day that diverges. Which records, mappings and time zone settings could account for the discrepancy?

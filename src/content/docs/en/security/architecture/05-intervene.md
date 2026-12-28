@@ -1,7 +1,7 @@
 ---
 title: "When should you block an action and when should you investigate?"
 description: "Check the payment ledger and the stop record. Identify which payments you can still stop and which have settled and need a recovery review."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security/architecture/04-outage-policy
   - security-detection/05-alert-exceptions
+tags: [incidents, automation]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 Two payments triggered alerts. One is awaiting approval. The other has settled. Which payment, if either, can the analyst count as blocked? What records would support that conclusion?

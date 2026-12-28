@@ -1,7 +1,7 @@
 ---
 title: "Should you protect the most critical server first?"
 description: "Approval can expire after a file leaves the ledger. Check where each sender can stop a transfer and which jobs reach the receiver without passing through the shared service."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security-detection/01-what-to-detect
   - access/03-audit-log
+tags: [protection, access]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 One server holds the transaction ledger. Another service sends transaction records outside the organization. This quarter you can add one more approval check. Where would you put it?

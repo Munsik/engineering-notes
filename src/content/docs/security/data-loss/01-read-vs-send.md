@@ -16,6 +16,9 @@ sidebar:
 related:
   - security/architecture/01-control-placement
   - security/identity/01-account-cutoff
+tags: [protection, access]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 정산 담당자가 화면에서 거래를 확인한 뒤 같은 내역을 감사인에게 보내려 합니다. 사내에 파일을 저장해도 된다는 승인이 있습니다. 감사인 주소를 알고 있다면 바로 첨부해도 될까요?

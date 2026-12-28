@@ -1,7 +1,7 @@
 ---
 title: "Why block a file that was already approved?"
 description: "Compare file contents, recipient and expiry at approval and dispatch."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security/data-loss/01-read-vs-send
   - security/architecture/01-control-placement
+tags: [protection]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 A spelling correction is saved under the original audit filename. The operator retries with the old approval number. Does the unchanged name preserve approval?

@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 10. RAG와 agent 평가
   order: 10
+tags: [rag, audit]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-24'
 ---
 
 “동결 기간인데 급한 보안 패치를 내보내야 해요.” 사내 IT 에이전트는 긴급 변경을 등록할 곳으로 배포 시스템 Orbit을 안내했습니다. 매뉴얼에서 Orbit은 두 책임자의 승인 뒤 해당 배포의 승인 버튼이 열리는 곳입니다. 등록은 변경 관리 시스템에서 해야 합니다.

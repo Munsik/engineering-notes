@@ -1,10 +1,13 @@
 ---
 title: "Practicing Elasticsearch anomaly detection with Kibana web logs"
 description: "Compare three separate jobs with one job running three detectors on Kibana sample logs. Test rules and calendars separately and distinguish results from notifications."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 08. Hands-on lab
   order: 8
+tags: [anomalies]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 You want to exclude an anomaly in Kibana’s sample web logs. Which results disappear when you apply a rule or a calendar to the same interval? Save the original results to compare against each test.

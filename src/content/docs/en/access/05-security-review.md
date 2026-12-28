@@ -1,10 +1,13 @@
 ---
 title: "Evidence for an Elastic Stack security review"
 description: "Pair security settings with evidence of actual behavior. Identify the records needed to verify which fields reach an external AI service and where it processes them."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 05. Security review
   order: 5
+tags: [protection, audit, access]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 A reviewer asks which fields reach an external AI service. You brought a screenshot of the authentication settings. Which questions can it answer, and which require a record of the outgoing request?

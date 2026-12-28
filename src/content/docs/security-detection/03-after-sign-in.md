@@ -20,6 +20,9 @@ sidebar:
 related:
   - security-detection/04-event-link
   - security/identity/01-account-cutoff
+tags: [access, alerts]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 정산팀 계정이 평소 쓰던 기기에서 인증을 마쳤습니다. 곧바로 담당 지점이 늘었고 다른 지점의 거래 내역을 열었습니다. 출장 중 새 기기로 로그인한 직원도 있습니다. 누구에게 먼저 사실을 확인할까요? 우선 확인 대상으로 골랐다고 해서 계정 탈취가 확정되는 것은 아닙니다.

@@ -1,10 +1,13 @@
 ---
 title: "When Elasticsearch template, mapping and pipeline changes apply"
 description: "Templates apply when an index is created. A pipeline change affects the next document that uses it. Test index creation and ingestion separately."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 04. Data definitions
   order: 4
+tags: [changes, modeling]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 You want order logs to show a duration of `35ms` instead of the number `35`. You’ve chosen [where to put the change](../03-managed-assets/), and the template preview shows a field that accepts strings. If you change the pipeline now, will the next order make it into the index?

@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 08. 실습
   order: 8
+tags: [anomalies]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 Kibana 샘플 웹 로그에서 특정 구간의 이상을 제외하려고 합니다. 같은 구간에 룰과 캘린더를 각각 적용하면 어느 결과가 사라질까요? 비교할 수 있도록 변경 전 결과부터 저장하세요.

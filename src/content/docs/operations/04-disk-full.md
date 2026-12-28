@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 04. 디스크 부족
   order: 4
+tags: [storage, incidents]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 로그를 쓰던 index에서 HTTP 429와 함께 `cluster_block_exception`이 돌아왔습니다. 오류에 `flood-stage`와 `read-only-allow-delete`가 보입니다. 공간을 비운 직후에도 같은 요청이 실패한다면, 디스크 사용률과 index 차단 설정 중 무엇을 확인해야 할까요?

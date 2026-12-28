@@ -16,6 +16,9 @@ sidebar:
 related:
   - security/architecture/01-control-placement
   - security/assurance/01-enforcement-proof
+tags: [incidents, protection]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 고객은 잔액을 확인하려 하고 자금팀은 지급을 요청했습니다. 지금은 승인 서비스가 응답하지 않습니다. 두 업무 중 무엇을 계속할 수 있을까요? 복구 뒤 같은 지급이 두 번 나가지 않게 하려면 어떤 기록을 대조해야 할까요?

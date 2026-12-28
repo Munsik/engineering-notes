@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 06. 흐름 dashboard
   order: 6
+tags: [ingest, incidents]
+measuredVersions: ["9.5.3", "9.5.4", "9.5.5", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 수집기 입력량과 Elasticsearch 색인 처리량이 함께 줄었습니다. 수집기를 늘려야 할까요? 소스가 평소보다 적게 보내도 두 지표는 함께 내려갑니다. 먼저 같은 시간대에 소스가 몇 건을 성공적으로 보냈는지 송신 기록에서 확인하세요. 이 건수는 첫 번째 패널에 나오지 않습니다.

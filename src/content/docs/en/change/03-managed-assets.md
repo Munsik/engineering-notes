@@ -1,10 +1,13 @@
 ---
 title: "Preserving custom settings across Elastic integration upgrades"
 description: "After an integration upgrade, check that events still reach your custom pipeline. Verify settings on the new write index separately."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 03. Managed assets
   order: 3
+tags: [changes, automation]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 After a logging integration upgrade, a test event exposes a value that should have been masked. The masking pipeline is still there. Should you recreate it or wait for a new write index?

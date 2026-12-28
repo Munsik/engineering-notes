@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 01. role과 space 설계
   order: 1
+tags: [access, audit]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 인사팀 직원이 결제팀으로 옮긴 뒤 Kibana에서 예전 dashboard가 사라졌습니다. 이 직원이 같은 계정으로 인사팀 로그를 직접 검색하면 어떻게 될까요?

@@ -16,6 +16,9 @@ sidebar:
 related:
   - security-detection/05-alert-exceptions
   - security-detection/06-technique-evidence
+tags: [audit, alerts]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 모의훈련 보고서에 탐지율 95%라고 적혀 있습니다. 확인한 위반 20건 중 19건에서 경보가 왔습니다. 위반 시험을 5건 더 실행했지만 경보 수신 기록을 열 수 없습니다. 어떤 숫자를 보고하시겠습니까?

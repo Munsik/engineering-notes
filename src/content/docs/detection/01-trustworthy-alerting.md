@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 01. 조용한 실패 막기
   order: 1
+tags: [alerts, incidents, audit]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 오류 로그가 발생했는데 당직자에게 연락이 오지 않았습니다. 해당 로그가 검색되는지, 룰이 그 시각에 실행됐는지, 통지 요청을 수신처가 받았는지 차례로 확인하면 다시 시험할 구간이 좁아집니다.

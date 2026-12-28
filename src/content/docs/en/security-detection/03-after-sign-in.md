@@ -1,7 +1,7 @@
 ---
 title: "What can a successful sign-in tell you about account takeover?"
 description: "If a familiar device reads another branch’s records, match the session to the privilege change and the approved scope of work."
-translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -21,6 +21,9 @@ sidebar:
 related:
   - security-detection/04-event-link
   - security/identity/01-account-cutoff
+tags: [access, alerts]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 A familiar device signs in to a settlement account. Its branch list expands and it reads another branch’s transactions. A traveler also signs in from a new device. Whose activity would you verify first?

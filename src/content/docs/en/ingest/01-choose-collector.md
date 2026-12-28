@@ -1,10 +1,13 @@
 ---
 title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
 description: "Which events can you recover if a log file disappears during an outage? Compare direct delivery from Elastic Agent, Logstash queues and Kafka using sender records and replay options."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 01. Choosing a collector
   order: 1
+tags: [ingest]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 Elasticsearch has been down for an hour. The server team wants to delete a rotated log file because the collector reached the end. Meanwhile, a firewall sent each event just once over UDP. If you replace the collector now, who can resend the events from each source?

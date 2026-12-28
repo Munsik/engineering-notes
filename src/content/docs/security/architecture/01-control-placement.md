@@ -16,6 +16,9 @@ sidebar:
 related:
   - security-detection/01-what-to-detect
   - access/03-audit-log
+tags: [protection, access]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 거래 내역을 보관하는 원장 서버와 그 내역을 외부로 보내는 전송 서비스가 있습니다. 이번 분기에 한 곳에서만 반출 승인을 다시 확인하도록 바꿀 수 있다면 어디를 고르시겠습니까?

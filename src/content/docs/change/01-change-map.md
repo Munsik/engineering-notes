@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 01. 변경 대상과 관리 기준
   order: 1
+tags: [changes, audit]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 주문 코드가 숫자로 바뀌는 날, 담당자는 Git에서 index template을 바꾸고 운영 Kibana에서 dashboard를 고쳤습니다. 새 index가 생긴 뒤 일부 패널이 비었습니다. Git에서 이전 커밋을 다시 배포하면 오늘 만든 index와 dashboard까지 어제 상태로 돌아올까요?

@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 08. 장애 대비와 복구
   order: 8
+tags: [incidents, storage]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 주문 A가 삭제됐습니다. replica에도 삭제가 반영됐습니다. 어제 백업을 복원했더니 현재 주문과 건수가 같습니다. 복원본으로 바꿔도 오늘 받은 주문이 남을까요? [읽을 복사본이 없다면](../02-red-yellow/#남은-복사본이-없을-때) 먼저 복구에 쓸 원본을 찾으세요.

@@ -1,10 +1,13 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
+tags: [search, rag]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-24'
 ---
 
 Search puts the right manual first, yet the answer omits the section you need. Before switching rerankers, check the chunk boundaries and trace where the section dropped out.

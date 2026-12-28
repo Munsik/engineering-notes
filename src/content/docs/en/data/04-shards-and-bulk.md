@@ -1,10 +1,13 @@
 ---
 title: "Sizing Elasticsearch shards and bulk requests"
 description: "Estimate the primary count from volume and target shard size. Benchmark increasing bulk sizes with real documents and check for uneven writes across shards."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 5a20801d8c51eaabc58ec4c59985e1f08477cbe5
 sidebar:
   label: 04. Shards and bulk
   order: 4
+tags: [performance, ingest]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 After you increase the bulk size, the write queue grows on just one node. Before changing the batch size again, compare how many documents each primary shard indexed over the same interval and group the results by node. The next step depends on whether one shard took most of the writes or several busy shards shared a node.

@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 10. 첫 30분
   order: 10
+tags: [incidents, automation]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 검색 요청이 밀리자 팀에서 재시작을 제안했습니다. 지금 재시작하면 어떤 단서가 사라질까요? 서비스 영향이 커서 기다릴 수 없다면 한 사람은 복구를 맡고 다른 사람은 남길 수 있는 기록부터 확보합니다.

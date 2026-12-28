@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 06. 무거운 query
   order: 6
+tags: [performance, incidents]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 서비스 이름이 `-1`로 끝나는 로그를 찾고 싶습니다. 검색 비용을 줄이려고 `*-1`을 `service-1`로 바꾸면 `api-1`이 빠집니다. 검색 결과에서 서비스 하나가 사라진 셈입니다. 먼저 지켜야 할 조건이 정확한 이름인지, 접미사인지, 모든 서비스의 목록인지 구분하세요.

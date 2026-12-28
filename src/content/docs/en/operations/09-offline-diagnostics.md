@@ -1,10 +1,13 @@
 ---
 title: "Collecting Elasticsearch diagnostics in an air-gapped network"
 description: "Agree on export limits and recipients before collecting diagnostics. Match responses to incident logs on site and verify service recovery separately from collection success."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 09. Offline diagnostics
   order: 9
+tags: [incidents, audit]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 An isolated site cannot export diagnostics during an incident. Which records must stay on site, and what approved summary can explain the timeline and impact to a support team?

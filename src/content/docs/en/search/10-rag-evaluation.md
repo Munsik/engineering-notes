@@ -1,10 +1,13 @@
 ---
 title: "Evaluating RAG and AI agent answers with three LLM judges"
 description: "With the cited passages, a reviewer and GPT-5.2 each accepted 30 of 36 answers. GPT-5.2 missed a critical error. Compare verdicts on saved answers before switching judges."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10
+tags: [rag, audit]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-24'
 ---
 
 “We’re in a deployment freeze, but we need to ship an urgent security patch.” The IT help desk agent told the employee to register an emergency change in Orbit. That’s where the approval button for that deployment becomes available once both approvers sign off. The employee has to register the change in the change management system first.

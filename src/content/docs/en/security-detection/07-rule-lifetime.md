@@ -1,7 +1,7 @@
 ---
 title: "When does a detection rule need a new test?"
 description: "Check how a workflow change, a missing field and stale exceptions affect the same detection."
-translatedFrom: 606b03521f8cf3a6d6b38e48d409b65da2e0b17c
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -21,6 +21,9 @@ sidebar:
 related:
   - security-detection/05-alert-exceptions
   - security/assurance/02-log-receipts
+tags: [alerts, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 No alerts arrived this month. Did violations stop? A transfer application changed and its old destination field went blank. Can the rule stay in service next quarter?

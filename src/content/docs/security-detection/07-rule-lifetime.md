@@ -20,6 +20,9 @@ sidebar:
 related:
   - security-detection/05-alert-exceptions
   - security/assurance/02-log-receipts
+tags: [alerts, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 이번 달 경보가 한 건도 없습니다. 위반이 줄었을까요? 전송 프로그램이 바뀌면서 예전 수신처 필드가 비기 시작했습니다. 이 상태로 다음 분기에도 같은 룰을 쓸 수 있을까요?

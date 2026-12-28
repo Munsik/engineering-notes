@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 07. LLM context 조립
   order: 7
+tags: [rag, search]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-25'
 ---
 
 “승인을 받으면 월요일에 신청해도 되나요?” 답에는 금요일까지 신청하라는 안내만 있고, 기록에는 기본 기한과 연장 조건을 담은 두 절의 ID가 모두 남았습니다. 검색할 절 수부터 늘려야 할까요?

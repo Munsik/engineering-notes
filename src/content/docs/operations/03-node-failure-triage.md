@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 03. 노드 장애
   order: 3
+tags: [incidents]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 노드가 돌아왔는데 마지막 로그에는 오류가 없습니다. dashboard에서 같은 시각에 HTTP 429가 보였다면 그 요청 때문에 노드가 종료됐다고 볼 수 있을까요?

@@ -1,10 +1,13 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 06. Mappings and field count
   order: 6
+tags: [modeling, performance]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 The collector got a 201 for a log yesterday, but a search by request ID finds nothing. Each request creates a new field name under `stats.<request ID>.latency`, and the write index has reached its field limit. Will raising the limit make yesterday’s logs searchable? You need to decide which records to replay before the original logs expire.

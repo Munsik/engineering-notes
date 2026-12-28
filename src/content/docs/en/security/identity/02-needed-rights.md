@@ -1,7 +1,7 @@
 ---
 title: "How do you verify least privilege?"
 description: "Use task tests alongside activity history to decide which grants to retain."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -17,6 +17,9 @@ sidebar:
 related:
   - security/identity/01-account-cutoff
   - security/agents/01-agent-scope
+tags: [access, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 A quarter-end privilege has been idle for a month. An automated report still exercises an old department’s read grant every day. Which would you remove?

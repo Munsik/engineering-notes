@@ -1,7 +1,7 @@
 ---
 title: "Does a configured policy prove that a control worked?"
 description: "Apply the limit in force for each order and compare the expected decision with the actual decision and final write."
-translatedFrom: 9f41f7643ae72fec5ec6969c2c02e6765a983109
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -21,6 +21,9 @@ sidebar:
 related:
   - security/architecture/01-control-placement
   - security-detection/02-path-length
+tags: [audit, protection]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 An auditor picks an order above the approval limit. The rule is enabled and the policy server logged a denial. An order number still appeared. What evidence would settle the question?

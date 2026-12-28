@@ -20,6 +20,9 @@ sidebar:
 related:
   - security/architecture/01-control-placement
   - security-detection/01-what-to-detect
+tags: [access]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 09:00에 계약이 끝났습니다. 담당자가 새 로그인을 거절한 화면을 보여 줍니다. 그런데 08:55에 열어 둔 화면에서 09:01에 명세서를 다시 요청하면 어떻게 될까요? 09:04에 실행할 예약 작업은요?

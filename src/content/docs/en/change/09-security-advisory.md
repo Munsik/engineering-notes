@@ -1,10 +1,13 @@
 ---
 title: "Choosing a patch version from an Elastic security advisory"
 description: "Match affected versions and conditions in the advisory to the components you run. For a bundled JDK issue, check which JDK the process actually uses."
-translatedFrom: 5691d4260a3ab89e9411f26aadbb58d0dfab653c
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 09. Security advisories
   order: 9
+tags: [changes, audit]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-21'
 ---
 
 A scanner finds a JDK named in a security advisory in the Elasticsearch installation directory. Is it the one serving order searches? Before scheduling emergency maintenance, check what the process is running and which conditions the advisory specifies.

@@ -1,10 +1,13 @@
 ---
 title: "Moving Kibana saved objects and rules between environments"
 description: "Check destination IDs and copy counts after a Kibana import. For on-call alerts, match the rule execution and action result to a test notification received at the intended destination."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 05. Kibana objects
   order: 5
+tags: [changes, access]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 The dashboard opens in the production space, but a test order brings no notification to the on-call engineer. The deployment log says “import successful.” Will importing the file again update the existing object? Where can you check whether the rule read the data and sent a notification?

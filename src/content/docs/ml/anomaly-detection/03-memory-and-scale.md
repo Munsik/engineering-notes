@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 03. 메모리와 규모
   order: 3
+tags: [anomalies, performance]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 매일 밤 서버를 교체하는 서비스에서 15분마다 호스트별 요청 건수를 분석합니다. 한 구간에 보이는 호스트는 여전히 최대 500대인데, 한 달 치 로그에서 중복을 뺀 호스트 이름은 500개에서 5,000개로 늘었습니다. 기존 메모리 한도를 유지해도 될까요?

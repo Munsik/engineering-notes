@@ -20,6 +20,9 @@ sidebar:
 related:
   - security/assurance/01-enforcement-proof
   - security/assurance/02-log-receipts
+tags: [audit]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 분기 마지막 날, 화면에는 모든 승인 규칙이 켜져 있습니다. 5월에는 배포가 실패했고 6월에는 예외를 연장했습니다. 감사인이 4월부터 6월까지 통제가 계속 작동했는지 묻습니다. 어떤 기록을 내시겠습니까?

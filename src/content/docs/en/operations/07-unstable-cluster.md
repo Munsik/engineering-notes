@@ -1,10 +1,13 @@
 ---
 title: "Investigating repeated node-left events in Elasticsearch"
 description: "Match the node-left reason on the master at the time to the same node’s rejoin and shutdown records. Check master changes and failed reads separately."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 07. Unstable cluster
   order: 7
+tags: [incidents]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 A node disappears and comes back. The master logged `disconnected`. Should you start with the firewall? Follow the [node departure guide](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster) and find the next join event for the same node first. A process restart also closes the connection.

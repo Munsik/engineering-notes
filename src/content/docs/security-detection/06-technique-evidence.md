@@ -16,6 +16,9 @@ sidebar:
 related:
   - security-detection/04-event-link
   - security-detection/05-alert-exceptions
+tags: [alerts, audit]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 관제팀이 탐지 현황을 보고하려고 합니다. 한 행위에 기법 이름이 여러 개 붙어 있고, 다른 행위에는 이름이 하나도 없습니다. 어느 행위에서 경보가 실제로 도착했는지는 무엇으로 확인할까요?

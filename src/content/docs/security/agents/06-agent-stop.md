@@ -20,6 +20,9 @@ sidebar:
 related:
   - security/agents/05-trace-outcomes
   - security/identity/01-account-cutoff
+tags: [agents, incidents]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 에이전트 실행 창에는 중지됐다고 표시됩니다. 예약 발송은 10분 뒤이고, 그 전에 제출한 변경 한 건은 외부 시스템이 이미 처리했습니다. 대응 담당자는 어떤 상태까지 확인하고 사건을 닫아야 할까요?

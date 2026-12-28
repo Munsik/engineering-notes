@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 01. Query language 고르기
   order: 1
+tags: [search]
+measuredVersions: ["9.5.7", "9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 Discover에서 결제 오류 두 건을 찾았습니다. 서비스 검색창에도 두 건이 뜹니다. 그런데 어제와 오늘 로그를 함께 열어 보니 오늘 결제 오류 한 건이 빠지고 어제 주문 오류가 섞였습니다. 두 목록에 표시된 문서 ID까지 같다면 어디를 확인해야 할까요?

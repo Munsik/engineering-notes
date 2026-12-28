@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 06. Mapping과 필드 수
   order: 6
+tags: [modeling, performance]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 수집기는 어제 보낸 로그에 201 응답을 받았는데, 요청 ID로 검색하면 결과가 없습니다. 로그마다 `stats.<요청 ID>.latency`의 필드 이름이 달라지고, 쓰기 index는 필드 한도에 도달했습니다. 한도를 높이면 어제 로그도 찾을 수 있을까요? 원문 보관 기한이 끝나기 전에 다시 보낼 문서를 골라야 합니다.

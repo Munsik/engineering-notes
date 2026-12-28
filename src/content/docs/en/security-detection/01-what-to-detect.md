@@ -1,7 +1,7 @@
 ---
 title: "What should we detect? Designing SIEM use cases"
 description: "For suspected data loss, compare approved recipients with actual deliveries. Count false alarms and missed losses in the same simulated transfers."
-translatedFrom: 606b03521f8cf3a6d6b38e48d409b65da2e0b17c
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 head:
   - tag: script
     attrs:
@@ -18,6 +18,9 @@ related:
   - access/03-audit-log
   - detection/01-trustworthy-alerting
   - search/11-agent-traces
+tags: [alerts, protection]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 The audit team sends 80,000 customer transactions to an accounting firm. A branch employee uploads 20 to personal cloud storage. Which transfer should an analyst investigate first?
 

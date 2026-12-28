@@ -1,10 +1,13 @@
 ---
 title: "Reducing false positives in Elasticsearch anomaly detection"
 description: "Limit a maintenance exception to the approved host and time window. Check final records for order server incidents during maintenance and batch server incidents outside it."
-translatedFrom: 4a79b7d6c4f235483a9b8c06a07938af2758b53e
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 05. Noise and exceptions
   order: 5
+tags: [anomalies, alerts]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-27'
 ---
 
 Every week, response times spike on the batch server during maintenance. Last time, the order server slowed down in the same 15 minutes. The on-call engineer wants to skip only the planned spike. How can you still catch the order server incident and a batch server incident after maintenance? Will you review fewer records over the hour? If you clone the job and edit the exception list, will the original job still cover the same hosts?

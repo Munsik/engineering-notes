@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 05. 보안성 심의
   order: 5
+tags: [protection, audit, access]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 심의 자리에서 외부 AI 서비스로 어떤 필드가 넘어가는지 묻습니다. 인증 설정 화면만 준비했다면 어디까지 답할 수 있을까요? 심의 항목마다 설정으로 확인할 사실과 실제 요청 기록이 필요한 사실을 나눠 봅니다.

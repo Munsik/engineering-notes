@@ -16,6 +16,9 @@ sidebar:
 related:
   - security/architecture/02-second-control
   - security/agents/01-agent-scope
+tags: [protection, access]
+measuredVersions: []
+lastReviewed: '2026-12-27'
 ---
 
 업무망에서 원장에 직접 연결할 수 없는 직원도 보고서 서비스를 통해 자기 지점의 내역을 볼 수 있습니다. 같은 직원이 다른 지점의 보고서를 요청하면 어디서 막아야 할까요? 직접 연결을 차단한 기록만으로 두 지점의 자료가 구분되는지 알 수 있을까요?

@@ -17,6 +17,9 @@ related:
   - access/03-audit-log
   - detection/01-trustworthy-alerting
   - search/11-agent-traces
+tags: [alerts, protection]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 감사팀은 고객 거래 내역 8만 건을 회계법인에 보냈고, 영업점 직원은 20건을 개인 클라우드에 올렸습니다. 관제 분석가는 어느 전송부터 조사해야 할까요?
 

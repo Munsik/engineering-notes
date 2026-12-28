@@ -16,6 +16,9 @@ sidebar:
 related:
   - security/data-loss/01-read-vs-send
   - security/architecture/01-control-placement
+tags: [protection]
+measuredVersions: []
+lastReviewed: '2026-12-28'
 ---
 
 외부 감사용 파일에서 오탈자를 고친 뒤 같은 이름으로 저장했습니다. 담당자는 원래 승인 번호로 전송을 다시 요청합니다. 파일 이름이 같으면 승인도 그대로 유효할까요?

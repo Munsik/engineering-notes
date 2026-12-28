@@ -1,10 +1,13 @@
 ---
 title: "Elasticsearch API key expiry and rotation when owners change"
 description: "For routine API key rotation, verify actual workload completion before invalidating the old key. If exposure is suspected, contain it first and restore affected jobs."
-translatedFrom: b4360dbd6c61e74a637c140819af9f97e5594e9c
+translatedFrom: 6286af5e9ec9e7db0d23897a2d01de11c1b746b7
 sidebar:
   label: 04. API key lifecycle
   order: 4
+tags: [access, automation]
+measuredVersions: ["9.6.0"]
+lastReviewed: '2026-12-28'
 ---
 
 An engineer transfers teams. Which ingestion jobs and scheduled rules would stop if you invalidated that engineer’s API keys today? Trace each key to its workload and test the replacement with the same task.

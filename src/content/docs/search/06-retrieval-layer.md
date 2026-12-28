@@ -8,6 +8,9 @@ related:
 sidebar:
   label: 06. RAG 검색 계층 구성
   order: 6
+tags: [search, rag]
+measuredVersions: ["9.5.5", "9.6.0"]
+lastReviewed: '2026-12-24'
 ---
 
 검색 결과 맨 위에 맞는 매뉴얼이 떴는데, 답변에 필요한 절이 빠졌습니다. reranker를 바꾸기 전에 문서를 어디서 나눴는지, 어느 검색 단계에서 그 절이 빠졌는지 확인하세요.
