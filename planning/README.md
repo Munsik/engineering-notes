@@ -39,7 +39,7 @@ ROADMAP과 컬렉션 문서의 각 글에는 아래 상태 중 하나를 적습�
 
 ## 작업 흐름
 
-1. ROADMAP에서 다음 글을 고르고 상태를 `조사`로 바꿉니다.
+1. [글 선정 기준](ARTICLE-CHECKLIST.md#글-선정-기준)에 따라 ROADMAP에서 다음 글을 고르고 상태를 `조사`로 바꿉니다.
 2. `collections/`의 해당 항목을 보며 공식 출처를 읽고, "확인할 사실"을 하나씩 지웁니다.
 3. labs 실험을 돌리고 결과를 `labs/<collection>/<slug>/`에 남깁니다.
 4. `templates/use-case.md`를 복사해 초안을 씁니다.
